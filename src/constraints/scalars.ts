@@ -212,6 +212,38 @@ function wildmatchComponent(component: string): boolean {
 }
 
 /**
+ * Git LFS v3.8.0 lfs checkout operand: rootedPathPatterns hands each operand, unsplit and
+ * untrimmed, to filepathfilter.NewPattern and so to wildmatch v2.0.1, which panics (exit 2) on a
+ * component lfsWildmatchPatterns describes. At the top of the working tree the operand is used as
+ * is; below it, filepath.Rel cleans the path, so a `..` drops the component before it. Returns
+ * false only when the cleaned operand still holds such a component, so the panic happens in every
+ * directory. An operand with a backslash (a separator on Windows, an escape elsewhere), an
+ * absolute one, one with a volume name (an ASCII character and a colon) and one whose `..` climbs
+ * above where it starts depend on the platform or the location and are accepted.
+ */
+export function lfsCheckoutPattern(value: string): boolean {
+  // Go's Windows volume test reads the second byte, so only an ASCII first character can start
+  // a volume name: any other one is two or more UTF-8 bytes.
+  const volume = value.charCodeAt(0) < 0x80 && value[1] === ':';
+  if (value.includes('\\') || value.startsWith('/') || volume) {
+    return true;
+  }
+  const kept: string[] = [];
+  for (const part of value.split('/')) {
+    if (part === '..') {
+      // Climbing out of the directory git-lfs runs in can come back through a directory whose
+      // name filepath.Rel then absorbs, so what follows depends on the location.
+      if (kept.pop() === undefined) {
+        return true;
+      }
+    } else if (part !== '' && part !== '.') {
+      kept.push(part);
+    }
+  }
+  return kept.every((part) => part === '**' || wildmatchComponent(part));
+}
+
+/**
  * Git LFS v3.8.0 --include and --exclude: tools.CleanPaths splits the value at commas, trims each
  * pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands each
  * pattern to wildmatch v2.0.1 NewWildmatch. That turns a backslash before anything but \[]*?# into

@@ -2,8 +2,6 @@ import type { GitContext } from '../core/context.js';
 import type { BareRepo, Repo, WorktreeRepo } from '../core/repo.js';
 import type { ExecutionContext, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
-import { BareRepoImpl } from '../impl/bare-repo-impl.js';
-import { WorktreeRepoImpl } from '../impl/worktree-repo-impl.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
 /**
@@ -30,13 +28,22 @@ export function registerRepoState(target: Repo, state: RepoState): void {
 }
 
 /**
+ * Whether `value` itself carries registered state. Only the value's own property counts: an object
+ * that inherits a handle through its prototype was not created by type-git.
+ */
+function hasOwnRepoState(value: object): boolean {
+  return Object.hasOwn(value, REPO_STATE);
+}
+
+/**
  * The state of a repository that type-git opened. A value that only looks like a repository
- * (for example a plain `{ kind: 'worktree', workdir }`) has none, so commands refuse it instead of
- * running Git somewhere the caller did not open.
+ * (for example a plain `{ kind: 'worktree', workdir }`, a spread copy, or an object whose prototype
+ * is a handle) has none of its own, so commands refuse it instead of running Git somewhere the
+ * caller did not open.
  */
 export function repoStateOf(repo: Repo): RepoState {
   const state =
-    typeof repo === 'object' && repo !== null
+    typeof repo === 'object' && repo !== null && hasOwnRepoState(repo)
       ? (repo as { [REPO_STATE]?: RepoState })[REPO_STATE]
       : undefined;
   if (state === undefined) {
@@ -88,30 +95,22 @@ export function contextRunner(ctx: GitContext): CliRunner {
   return new CliRunner(ctx.runtime, ctx);
 }
 
-/**
- * The repository value for a worktree that type-git opened. While the classes remain, this is a
- * class instance: it has the methods of {@link WorktreeRepo} and still works as the handle every
- * command function takes.
- */
+/** Create a worktree repository value whose commands run through `runner`. */
 export function createWorktreeRepo(
   runner: CliRunner,
   workdir: string,
   lfsMode: LfsMode = 'enabled',
 ): WorktreeRepo {
-  return new WorktreeRepoImpl(runner, workdir, { lfs: lfsMode });
+  const repo = { kind: 'worktree', workdir } as WorktreeRepo;
+  registerRepoState(repo, { runner, context: { type: 'worktree', workdir }, lfsMode });
+  return Object.freeze(repo);
 }
 
-/** The repository value for a bare repository that type-git opened (a class instance for now). */
+/** Create a bare repository value whose commands run through `runner`. */
 export function createBareRepo(runner: CliRunner, gitDir: string): BareRepo {
-  return new BareRepoImpl(runner, gitDir);
-}
-
-/** Bind a command function to one target, for the nested operation objects of the classes. */
-export function bindRepo<R, A extends unknown[], T>(
-  fn: (target: R, ...args: A) => T,
-  repo: R,
-): (...args: A) => T {
-  return (...args: A) => fn(repo, ...args);
+  const repo = { kind: 'bare', gitDir } as BareRepo;
+  registerRepoState(repo, { runner, context: { type: 'bare', gitDir }, lfsMode: 'enabled' });
+  return Object.freeze(repo);
 }
 
 /** Whether a command target is a context rather than a repository. */
@@ -119,6 +118,6 @@ export function isGitContext(target: Repo | GitContext): target is GitContext {
   // A repository type-git opened carries its registered state; anything else with a runtime is
   // a context, whatever other keys (even `kind`) it has.
   return (
-    typeof target === 'object' && target !== null && !(REPO_STATE in target) && 'runtime' in target
+    typeof target === 'object' && target !== null && !hasOwnRepoState(target) && 'runtime' in target
   );
 }

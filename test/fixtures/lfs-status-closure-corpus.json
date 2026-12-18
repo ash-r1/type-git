@@ -4182,6 +4182,1162 @@
     },
     {
       "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:bogus:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:bogus:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:alpha",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:alpha",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-\\\\\\",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-\\\\\\",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a/[a-/b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a/[a-/b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[a-,b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[a-,b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "ok,[[:x:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=ok,[[:x:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x/[^[:nope:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x/[^[:nope:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:ALPHA:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:ALPHA:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:dİgit:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:dİgit:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "\\[[:x:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=\\[[:x:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a\\",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a\\",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a[",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a[",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        " , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        " , ",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude= , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude= , ",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
       "tokens": [],
       "argv": [
         "lfs",
@@ -73394,6 +74550,6940 @@
       ],
       "valid": true,
       "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [],
+      "argv": [
+        "lfs",
+        "env"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "-"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "-"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        {
+          "operand": "env"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "env"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "env"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "env"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "env"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "env"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "env"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "env"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "env"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "env"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "env"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--",
+        "env"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "--help=false",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs env",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "env",
+        "-h=false",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [],
+      "argv": [
+        "lfs",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "version"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "version"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "version"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "version"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-c"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-c=true"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-c=false"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--comics"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--comics=true"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--comics=false"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-c"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-c=true"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-c=false"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--comics"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--comics=true"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--comics=false"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--comics",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--comics=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--help",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--help=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-c",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-c=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-c",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-c=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--comics"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--comics"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--comics=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--help=false",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-h=false",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          true
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=true",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "-c",
+          false
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "-c=false",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics"
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          true
+        ],
+        [
+          "--comics",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=true",
+        "--comics=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-h",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--help",
+        "x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--help=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-c"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-c",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-c",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-c=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "-c",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "-c=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--comics"
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--comics",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs version",
+      "tokens": [
+        [
+          "--comics",
+          false
+        ],
+        [
+          "--comics",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "version",
+        "--comics=false",
+        "--comics=true",
+        "x"
+      ],
+      "valid": true,
       "status": 0,
       "diagnostic": ""
     }

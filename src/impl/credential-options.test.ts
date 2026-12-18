@@ -1,5 +1,5 @@
 /**
- * Credential and system-config options of `open()` against real Git and a local smart-HTTP
+ * Credential and system-config options of `openRepo()` against real Git and a local smart-HTTP
  * server that requires Basic authentication.
  */
 
@@ -13,24 +13,39 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { currentNodeRuntime, SocketCredentialBridge } from '../adapters/credential-bridge.js';
 import { NodeExecAdapter } from '../adapters/node/exec.js';
 import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions, StreamHandler } from '../core/adapters.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import {
+  type Credential,
   type CredentialConfig,
   type CredentialRequest,
   GitArgumentError,
   GitError,
 } from '../core/types.js';
-import { createGit } from './git-impl.js';
-
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 const USER = 'alice';
 const PASSWORD = 's3cret';
 const BASIC = `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}`;
+/** An access token that the server also accepts as `Authorization: Bearer <token>` */
+const BEARER_TOKEN = 'bearer-token';
+
+/** The version of the `git` on `PATH`, as [major, minor] */
+function gitVersion(): [number, number] {
+  const [major = 0, minor = 0] = (execFileSync('git', ['--version']).toString().match(/\d+/g) ?? [])
+    .slice(0, 2)
+    .map(Number);
+  return [major, minor];
+}
+
+/** Whether the `git` on `PATH` is `major.minor` or later */
+function gitAtLeast(major: number, minor: number): boolean {
+  const [actualMajor, actualMinor] = gitVersion();
+  return actualMajor > major || (actualMajor === major && actualMinor >= minor);
+}
 
 const IDENTITY: Record<string, string> = {
   GIT_AUTHOR_NAME: 'Test',
@@ -58,19 +73,21 @@ const LFS_POINTER = `version https://git-lfs.github.com/spec/v1\noid sha256:${LF
 /** A credential helper that answers `get` with the server's account. */
 const HELPER = `!f() { test "$1" = get && echo username=${USER} && echo password=${PASSWORD}; }; f`;
 
-describe('open() credential options against real Git', () => {
+describe('openRepo() credential options against real Git', () => {
   const spawned: SpawnOptions[] = [];
   const sockets = new Set<Socket>();
   const packProcesses = new Set<ChildProcess>();
   let tempDir: string;
-  let git: Git;
-  /** A Git whose adapters answer credential requests from JavaScript */
-  let bridged: Git;
+  let git: GitContext;
+  /** A context whose adapters answer credential requests from JavaScript */
+  let bridged: GitContext;
   let server: Server;
   let url: string;
   let clientCount = 0;
   /** Request paths that the server refused for lack of credentials */
   const refusedRequests: string[] = [];
+  /** Every `Authorization` header the server received */
+  const authorizations: string[] = [];
 
   /** Smart HTTP (protocol v0) for one bare repository, behind Basic authentication. */
   function serve(sourceRepo: string, req: IncomingMessage, res: ServerResponse): void {
@@ -80,7 +97,13 @@ describe('open() credential options against real Git', () => {
       res.end(LFS_CONTENT);
       return;
     }
-    if (req.headers.authorization !== BASIC) {
+    if (req.headers.authorization !== undefined) {
+      authorizations.push(req.headers.authorization);
+    }
+    if (
+      req.headers.authorization !== BASIC &&
+      req.headers.authorization !== `Bearer ${BEARER_TOKEN}`
+    ) {
       refusedRequests.push(req.url ?? '');
       req.resume();
       res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="test"' });
@@ -139,10 +162,10 @@ describe('open() credential options against real Git', () => {
     },
   };
 
-  /** createGit with the credential bridge, and `credential` for every command. */
-  function bridgedGit(credential?: CredentialConfig): Promise<Git> {
-    return createGit({
-      adapters: {
+  /** A context with the credential bridge, and `credential` for every command. */
+  function bridgedGit(credential?: CredentialConfig): GitContext {
+    return {
+      runtime: {
         exec: recording,
         fs: new NodeFsAdapter(),
         credential: new SocketCredentialBridge({ executable: process.execPath, evalArgs: ['-e'] }),
@@ -150,9 +173,8 @@ describe('open() credential options against real Git', () => {
       home: join(tempDir, 'home'),
       inheritEnv: { remove: PROXY_VARIABLES },
       env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
-      useLegacyVersion: USE_LEGACY_VERSION,
       ...(credential !== undefined ? { credential } : {}),
-    });
+    };
   }
 
   beforeAll(async () => {
@@ -167,17 +189,16 @@ describe('open() credential options against real Git', () => {
         return inner.spawn(options, handlers);
       },
     };
-    git = await createGit({
-      adapters: { exec, fs: new NodeFsAdapter() },
+    git = {
+      runtime: { exec, fs: new NodeFsAdapter() },
       home,
       // A proxy would answer instead of the local server, and a prompt would hang.
       inheritEnv: { remove: PROXY_VARIABLES },
       // System helpers (osxkeychain, Git Credential Manager) would run first and store the
       // test account; GIT_CONFIG_NOSYSTEM keeps them out.
       env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
-    bridged = await bridgedGit();
+    };
+    bridged = bridgedGit();
 
     const sourceRepo = join(tempDir, 'source.git');
     execFileSync('git', ['init', '-q', '--bare', sourceRepo]);
@@ -264,16 +285,16 @@ describe('open() credential options against real Git', () => {
   }
 
   it('fails as an authentication error without credentials', async () => {
-    const repo = await git.open(await client());
-    const error = await fetchError(repo.fetch({ remote: 'origin' }));
+    const repo = await tg.openRepo(git, await client());
+    const error = await fetchError(tg.fetch(repo, { remote: 'origin' }));
     expect(error.needsAuthentication(), error.context.stderr).toBe(true);
   });
 
   it('authenticates through credential.helper and through credentialHelper', async () => {
     for (const options of [{ credential: { helper: HELPER } }, { credentialHelper: HELPER }]) {
       const path = await client();
-      const repo = await git.open(path, options);
-      await repo.fetch({ remote: 'origin' });
+      const repo = await tg.openRepo(git, path, options);
+      await tg.fetch(repo, { remote: 'origin' });
       expect(execFileSync('git', ['-C', path, 'rev-parse', 'origin/main']).toString()).toMatch(
         /^[0-9a-f]{40}/,
       );
@@ -295,21 +316,21 @@ describe('open() credential options against real Git', () => {
       );
       await chmod(program, 0o755);
       const credential = { helper: 'custom', helperPath: program };
-      const repo = await git.open(await client(), { credential });
-      await repo.fetch({ remote: 'origin' });
+      const repo = await tg.openRepo(git, await client(), { credential });
+      await tg.fetch(repo, { remote: 'origin' });
       expect(spawned.at(-1)?.argv).toContain('credential.helper=custom');
-      // The same on createGit, for clone.
-      const withHelper = await bridgedGit(credential);
+      // The same on the context, for clone.
+      const withHelper = bridgedGit(credential);
       clientCount += 1;
       const target = join(tempDir, `clone-${clientCount}`);
-      await withHelper.clone(url, target);
+      await tg.clone(withHelper, url, target);
     },
   );
 
   it('reports a helper that answers with the wrong password as an authentication error', async () => {
     const wrong = HELPER.replace(PASSWORD, 'wrong');
-    const repo = await git.open(await client(), { credentialHelper: wrong });
-    const error = await fetchError(repo.fetch({ remote: 'origin' }));
+    const repo = await tg.openRepo(git, await client(), { credentialHelper: wrong });
+    const error = await fetchError(tg.fetch(repo, { remote: 'origin' }));
     expect(error.needsAuthentication(), error.context.stderr).toBe(true);
   });
 
@@ -321,53 +342,55 @@ describe('open() credential options against real Git', () => {
       `#!/bin/sh\ncase "$1" in Username*) echo ${USER};; *) echo ${PASSWORD};; esac\n`,
     );
     await chmod(askpass, 0o755);
-    const repo = await git.open(await client(), { env: { GIT_ASKPASS: askpass } });
-    await repo.fetch({ remote: 'origin' });
+    const repo = await tg.openRepo(git, await client(), { env: { GIT_ASKPASS: askpass } });
+    await tg.fetch(repo, { remote: 'origin' });
   });
 
   it('passes credential.username and clears helpers with an empty helper', async () => {
     const path = await client();
     // The username comes from config, so the helper must answer only the password.
     const passwordOnly = `!f() { test "$1" = get && echo password=${PASSWORD}; }; f`;
-    const repo = await git.open(path, { credential: { helper: passwordOnly, username: USER } });
-    await repo.fetch({ remote: 'origin' });
+    const repo = await tg.openRepo(git, path, {
+      credential: { helper: passwordOnly, username: USER },
+    });
+    await tg.fetch(repo, { remote: 'origin' });
     expect(spawned.at(-1)?.argv).toContain(`credential.username=${USER}`);
 
-    const cleared = await git.open(path, { credentialHelper: '' });
-    await cleared.status();
+    const cleared = await tg.openRepo(git, path, { credentialHelper: '' });
+    await tg.status(cleared);
     expect(spawned.at(-1)?.argv).toContain('credential.helper=');
-    await expect(git.open(path, { credential: { username: 'a\nb' } })).rejects.toBeInstanceOf(
-      GitArgumentError,
-    );
+    await expect(
+      tg.openRepo(git, path, { credential: { username: 'a\nb' } }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it('sets GIT_CONFIG_NOSYSTEM with ignoreSystemConfig', async () => {
     const path = await client();
-    // `'0'` here (the createGit env sets `'1'`) shows that the option sets the value itself.
-    const repo = await git.open(path, {
+    // `'0'` here (the context env sets `'1'`) shows that the option sets the value itself.
+    const repo = await tg.openRepo(git, path, {
       ignoreSystemConfig: true,
       env: { TYPE_GIT_PROBE: '1', GIT_CONFIG_NOSYSTEM: '0' },
     });
-    await repo.status();
+    await tg.status(repo);
     expect(spawned.at(-1)?.env).toMatchObject({ GIT_CONFIG_NOSYSTEM: '1', TYPE_GIT_PROBE: '1' });
     await expect(
-      git.open(path, { ignoreSystemConfig: 'yes' as unknown as boolean }),
+      tg.openRepo(git, path, { ignoreSystemConfig: 'yes' as unknown as boolean }),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it('refuses two different helpers', async () => {
     const path = await client();
     await expect(
-      git.open(path, { credentialHelper: 'store', credential: { helper: HELPER } }),
+      tg.openRepo(git, path, { credentialHelper: 'store', credential: { helper: HELPER } }),
     ).rejects.toThrow(/name different helpers/);
     // The same helper named twice is accepted.
-    await git.open(path, { credentialHelper: HELPER, credential: { helper: HELPER } });
+    await tg.openRepo(git, path, { credentialHelper: HELPER, credential: { helper: HELPER } });
   });
   describe('credentials that type-git answers itself', () => {
     it('authenticates through a provider, without the secret on the command line', async () => {
       const requests: CredentialRequest[] = [];
       let signalAborted: boolean | undefined;
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: {
           provider: (request, { signal }) => {
             requests.push(request);
@@ -376,7 +399,7 @@ describe('open() credential options against real Git', () => {
           },
         },
       });
-      await repo.fetch({ remote: 'origin' });
+      await tg.fetch(repo, { remote: 'origin' });
       const port = (server.address() as AddressInfo).port;
       expect(requests[0]).toMatchObject({ protocol: 'http', host: `127.0.0.1:${port}` });
       expect(signalAborted).toBe(false);
@@ -390,7 +413,7 @@ describe('open() credential options against real Git', () => {
     it('answers Git LFS through the same helper', async () => {
       const hosts: string[] = [];
       const path = await client();
-      const repo = await bridged.open(path, {
+      const repo = await tg.openRepo(bridged, path, {
         credential: {
           provider: (request) => {
             hosts.push(`${request.protocol}://${request.host}`);
@@ -398,7 +421,7 @@ describe('open() credential options against real Git', () => {
           },
         },
       });
-      await repo.fetch({ remote: 'origin', refspec: 'lfs:refs/remotes/origin/lfs' });
+      await tg.fetch(repo, { remote: 'origin', refspec: 'lfs:refs/remotes/origin/lfs' });
       const env = { ...process.env, GIT_LFS_SKIP_SMUDGE: '1', HOME: join(tempDir, 'home') };
       execFileSync('git', ['-C', path, 'config', 'lfs.url', url.replace('/repo.git', '/lfs')], {
         env,
@@ -406,7 +429,7 @@ describe('open() credential options against real Git', () => {
       execFileSync('git', ['-C', path, 'checkout', '-q', '-b', 'lfs', 'origin/lfs'], { env });
       const before = refusedRequests.length;
       hosts.length = 0;
-      await repo.lfs.fetch();
+      await tg.lfsFetch(repo);
       // git-lfs asked the server without credentials, was refused, then asked Git for them.
       expect(refusedRequests.slice(before)).toContain('/lfs/objects/batch');
       expect(hosts.length).toBeGreaterThan(0);
@@ -419,33 +442,28 @@ describe('open() credential options against real Git', () => {
         { username: USER, password: PASSWORD },
         { username: USER, token: PASSWORD },
       ]) {
-        const repo = await bridged.open(await client(), { credential });
-        await repo.fetch({ remote: 'origin' });
+        const repo = await tg.openRepo(bridged, await client(), { credential });
+        await tg.fetch(repo, { remote: 'origin' });
       }
       // Without `username`, the user name Git already knows (from the URL) is used. Asked
       // through `git credential fill`, because Git 2.25 fetches from a URL with a user name
       // differently (it fills the credential before the first request).
-      const tokenOnly = await bridgedGit({ token: PASSWORD });
-      const filled = await tokenOnly.raw(['credential', 'fill'], {
+      const tokenOnly = bridgedGit({ token: PASSWORD });
+      const filled = await tg.raw(tokenOnly, ['credential', 'fill'], {
         stdin: `protocol=http\nhost=example.com\nusername=${USER}\n\n`,
       });
       expect(filled.stdout).toContain(`username=${USER}\npassword=${PASSWORD}\n`);
-      const anonymous = await tokenOnly.raw(['credential', 'fill'], {
+      const anonymous = await tg.raw(tokenOnly, ['credential', 'fill'], {
         stdin: 'protocol=http\nhost=example.com\n\n',
       });
       expect(anonymous.stdout).toContain(`username=token\npassword=${PASSWORD}\n`);
     });
 
     it('sends the expiry and refresh token a provider returns', async () => {
-      const [major = 0, minor = 0] = (
-        execFileSync('git', ['--version']).toString().match(/\d+/g) ?? []
-      )
-        .slice(0, 2)
-        .map(Number);
-      const readsExpiry = major > 2 || (major === 2 && minor >= 40);
-      const readsRefreshToken = major > 2 || (major === 2 && minor >= 41);
+      const readsExpiry = gitAtLeast(2, 40);
+      const readsRefreshToken = gitAtLeast(2, 41);
       const expiry = new Date(Date.UTC(2100, 0, 1, 0, 0, 0, 999));
-      const fresh = await bridgedGit({
+      const fresh = bridgedGit({
         provider: () => ({
           username: USER,
           password: PASSWORD,
@@ -453,7 +471,7 @@ describe('open() credential options against real Git', () => {
           oauthRefreshToken: 'refresh-me',
         }),
       });
-      const filled = await fresh.raw(['credential', 'fill'], {
+      const filled = await tg.raw(fresh, ['credential', 'fill'], {
         stdin: 'protocol=http\nhost=example.com\n\n',
       });
       expect(filled.stdout).toContain(`username=${USER}\npassword=${PASSWORD}\n`);
@@ -461,11 +479,11 @@ describe('open() credential options against real Git', () => {
       expect(filled.stdout.includes('oauth_refresh_token=refresh-me\n')).toBe(readsRefreshToken);
 
       // Git does not use a password that has already expired: it asks the next helper.
-      const expired = await bridgedGit({
+      const expired = bridgedGit({
         provider: () => ({ username: USER, password: 'expired', passwordExpiry: new Date(-1000) }),
         fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
       });
-      const refilled = await expired.raw(['credential', 'fill'], {
+      const refilled = await tg.raw(expired, ['credential', 'fill'], {
         stdin: 'protocol=http\nhost=example.com\n\n',
       });
       expect(refilled.stdout).toContain(`password=${readsExpiry ? PASSWORD : 'expired'}\n`);
@@ -476,10 +494,10 @@ describe('open() credential options against real Git', () => {
         { username: USER, password: PASSWORD, oauthRefreshToken: 'a\nhost=evil' },
         { username: USER, password: PASSWORD, passwordExpiry: Object.create(Date.prototype) },
       ]) {
-        const repo = await bridged.open(await client(), {
+        const repo = await tg.openRepo(bridged, await client(), {
           credential: { provider: () => invalid },
         });
-        await expect(repo.fetch({ remote: 'origin' })).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.fetch(repo, { remote: 'origin' })).rejects.toBeInstanceOf(GitArgumentError);
       }
 
       // The answer is read once, so a getter cannot pass the check and then return a
@@ -493,31 +511,175 @@ describe('open() credential options against real Git', () => {
           enumerable: true,
         },
       );
-      const once = await bridged.open(await client(), { credential: { provider: () => answer } });
-      await once.fetch({ remote: 'origin' });
+      const once = await tg.openRepo(bridged, await client(), {
+        credential: { provider: () => answer },
+      });
+      await tg.fetch(once, { remote: 'origin' });
       expect(reads).toBe(1);
       const foreign = runInNewContext('new Date(Date.UTC(2100, 0, 1))') as Date;
       expect(foreign instanceof Date).toBe(false);
-      const otherRealm = await bridgedGit({
+      const otherRealm = bridgedGit({
         provider: () => ({ username: USER, password: PASSWORD, passwordExpiry: foreign }),
       });
-      const realmFilled = await otherRealm.raw(['credential', 'fill'], {
+      const realmFilled = await tg.raw(otherRealm, ['credential', 'fill'], {
         stdin: 'protocol=http\nhost=example.com\n\n',
       });
       expect(realmFilled.stdout).toContain(`password=${PASSWORD}\n`);
       expect(realmFilled.stdout.includes('password_expiry_utc=4102444800\n')).toBe(readsExpiry);
     });
 
+    it('passes a refresh token from an earlier helper to the provider', async () => {
+      // A helper answers with a password that has expired and a refresh token, as `cache` does.
+      // Git 2.41 and later drop the password, keep the token and ask the next helper.
+      const expired =
+        `!f() { test "$1" = get && echo username=${USER} && echo password=old && ` +
+        'echo password_expiry_utc=1 && echo oauth_refresh_token=refresh-me; }; f';
+      const requests: CredentialRequest[] = [];
+      const chained = bridgedGit({
+        helper: expired,
+        fallback: {
+          provider: (request) => {
+            requests.push(request);
+            return { username: USER, password: PASSWORD };
+          },
+        },
+      });
+      const filled = await tg.raw(chained, ['credential', 'fill'], {
+        stdin: 'protocol=http\nhost=example.com\n\n',
+      });
+      if (gitAtLeast(2, 41)) {
+        expect(filled.stdout).toContain(`password=${PASSWORD}\n`);
+        expect(requests).toHaveLength(1);
+        expect(requests[0]).toMatchObject({ username: USER, oauthRefreshToken: 'refresh-me' });
+      } else {
+        expect(requests.every((request) => request.oauthRefreshToken === undefined)).toBe(true);
+      }
+    });
+
+    it('answers with an authentication scheme when Git offers authtype', async () => {
+      // Git 2.46 and later offer `capability[]=authtype` for their own HTTP requests.
+      const offersAuthtype = gitAtLeast(2, 46);
+      const requests: CredentialRequest[] = [];
+      const repo = await tg.openRepo(bridged, await client(), {
+        credential: {
+          provider: (request) => {
+            requests.push(request);
+            return request.capabilities?.includes('authtype')
+              ? { authtype: 'Bearer', credential: BEARER_TOKEN }
+              : { username: USER, password: PASSWORD };
+          },
+        },
+      });
+      const seen = authorizations.length;
+      await tg.fetch(repo, { remote: 'origin' });
+      expect(requests.length).toBeGreaterThan(0);
+      expect(requests[0]?.capabilities?.includes('authtype') ?? false).toBe(offersAuthtype);
+      expect(authorizations.slice(seen).includes(`Bearer ${BEARER_TOKEN}`)).toBe(offersAuthtype);
+
+      // `git credential fill` offers the capability when its input does, and passes
+      // `ephemeral`, the expiry and the refresh token on.
+      const scheme = bridgedGit({
+        provider: () => ({
+          authtype: 'Bearer',
+          credential: BEARER_TOKEN,
+          ephemeral: true,
+          passwordExpiry: new Date(Date.UTC(2100, 0, 1)),
+          oauthRefreshToken: 'refresh-me',
+        }),
+      });
+      if (offersAuthtype) {
+        const filled = await tg.raw(scheme, ['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(filled.stdout).toContain(
+          `authtype=Bearer\ncredential=${BEARER_TOKEN}\nephemeral=1\n`,
+        );
+        expect(filled.stdout).toContain('oauth_refresh_token=refresh-me\n');
+        expect(filled.stdout).toContain('password_expiry_utc=4102444800\n');
+        // An expired scheme credential is skipped like an expired password, and its
+        // `ephemeral` does not carry over to the next answer.
+        const expired = bridgedGit({
+          provider: () => ({
+            authtype: 'Bearer',
+            credential: 'expired',
+            ephemeral: true,
+            passwordExpiry: new Date(-1000),
+          }),
+          fallback: { provider: () => ({ authtype: 'Bearer', credential: BEARER_TOKEN }) },
+        });
+        const refilled = await tg.raw(expired, ['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(refilled.stdout).toContain(`credential=${BEARER_TOKEN}\n`);
+        expect(refilled.stdout).not.toContain('ephemeral=1');
+        // A username and password that replace it are not ephemeral either.
+        const toPassword = bridgedGit({
+          provider: () => ({
+            authtype: 'Bearer',
+            credential: 'expired',
+            ephemeral: true,
+            passwordExpiry: new Date(-1000),
+          }),
+          fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
+        });
+        const passwordFill = await tg.raw(toPassword, ['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(passwordFill.stdout).toContain(`password=${PASSWORD}\n`);
+        expect(passwordFill.stdout).not.toContain('ephemeral=1');
+      }
+      // Without the capability, a scheme answer is refused instead of being dropped by Git.
+      await expect(
+        tg.raw(scheme, ['credential', 'fill'], { stdin: 'protocol=http\nhost=example.com\n\n' }),
+      ).rejects.toBeInstanceOf(GitArgumentError);
+
+      for (const invalid of [
+        { authtype: 'Bear er', credential: BEARER_TOKEN },
+        { authtype: '', credential: BEARER_TOKEN },
+        { authtype: 'Bearer', credential: '' },
+        { authtype: 'Bearer', credential: 'a\nhost=evil' },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, ephemeral: 'yes' },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, username: USER },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, passwordExpiry: new Date(Number.NaN) },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, oauthRefreshToken: 'a\nb' },
+        { authtype: 'Bearer' },
+      ]) {
+        const refused = bridgedGit({
+          provider: () => invalid as unknown as Credential,
+        });
+        await expect(
+          tg.raw(refused, ['credential', 'fill'], {
+            stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+          }),
+        ).rejects.toBeInstanceOf(GitArgumentError);
+      }
+
+      // A scheme credential that the server refuses is reported to onAuthFailure.
+      if (offersAuthtype) {
+        const failures: CredentialRequest[] = [];
+        const wrong = await tg.openRepo(bridged, await client(), {
+          credential: {
+            provider: () => ({ authtype: 'Bearer', credential: 'wrong' }),
+            onAuthFailure: (_failure, request) => failures.push(request),
+          },
+        });
+        const error = await fetchError(tg.fetch(wrong, { remote: 'origin' }));
+        expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).not.toHaveProperty('credential');
+      }
+    });
+
     it('reports a rejected credential to onAuthFailure', async () => {
       const failures: [Error, CredentialRequest][] = [];
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: {
           username: USER,
           password: 'wrong',
           onAuthFailure: (failure, request) => failures.push([failure, request]),
         },
       });
-      const error = await fetchError(repo.fetch({ remote: 'origin' }));
+      const error = await fetchError(tg.fetch(repo, { remote: 'origin' }));
       expect(error.needsAuthentication(), error.context.stderr).toBe(true);
       expect(failures).toHaveLength(1);
       expect(failures[0]?.[1]).toMatchObject({ protocol: 'http', username: USER });
@@ -537,66 +699,68 @@ describe('open() credential options against real Git', () => {
           fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
         },
       ] satisfies CredentialConfig[]) {
-        const repo = await bridged.open(await client(), { credential });
-        await repo.fetch({ remote: 'origin' });
+        const repo = await tg.openRepo(bridged, await client(), { credential });
+        await tg.fetch(repo, { remote: 'origin' });
       }
       expect(asked).toBe(2);
     });
 
     it('rejects with the error a provider threw, or with an invalid answer', async () => {
       const thrown = new Error('vault unavailable');
-      const failing = await bridged.open(await client(), {
+      const failing = await tg.openRepo(bridged, await client(), {
         credential: { provider: () => Promise.reject(thrown) },
       });
-      await expect(failing.fetch({ remote: 'origin' })).rejects.toBe(thrown);
+      await expect(tg.fetch(failing, { remote: 'origin' })).rejects.toBe(thrown);
 
       // A rejection without a reason is still reported as a provider failure.
-      const silent = await bridged.open(await client(), {
+      const silent = await tg.openRepo(bridged, await client(), {
         credential: { provider: () => Promise.reject() },
       });
-      await expect(silent.fetch({ remote: 'origin' })).rejects.toBeUndefined();
+      await expect(tg.fetch(silent, { remote: 'origin' })).rejects.toBeUndefined();
 
-      const invalid = await bridged.open(await client(), {
+      const invalid = await tg.openRepo(bridged, await client(), {
         credential: { provider: () => ({ username: USER, password: `${PASSWORD}\nhost=evil` }) },
       });
-      await expect(invalid.fetch({ remote: 'origin' })).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(tg.fetch(invalid, { remote: 'origin' })).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
     });
 
-    it('applies createGit credentials to clone, and replaces them with those of open()', async () => {
-      const withProvider = await bridgedGit({
+    it('applies context credentials to clone, and replaces them with those of openRepo()', async () => {
+      const withProvider = bridgedGit({
         provider: () => ({ username: USER, password: PASSWORD }),
       });
       clientCount += 1;
       const target = join(tempDir, `clone-${clientCount}`);
-      await withProvider.clone(url, target);
+      await tg.clone(withProvider, url, target);
       expect(execFileSync('git', ['-C', target, 'rev-parse', 'origin/main']).toString()).toMatch(
         /^[0-9a-f]{40}/,
       );
-      // A repository without its own credential keeps the createGit provider.
-      const inherited = await withProvider.open(await client());
-      await inherited.fetch({ remote: 'origin' });
-      // The credential of open() replaces the createGit one as a whole: the provider is gone.
-      const replaced = await withProvider.open(await client(), {
+      // A repository without its own credential keeps the context provider.
+      const inherited = await tg.openRepo(withProvider, await client());
+      await tg.fetch(inherited, { remote: 'origin' });
+      // The credential of openRepo() replaces the context one as a whole: the provider is gone.
+      const replaced = await tg.openRepo(withProvider, await client(), {
         credential: { username: USER },
       });
-      const error = await fetchError(replaced.fetch({ remote: 'origin' }));
+      const error = await fetchError(tg.fetch(replaced, { remote: 'origin' }));
       expect(error.needsAuthentication(), error.context.stderr).toBe(true);
       expect(spawned.at(-1)?.argv).toContain(`credential.username=${USER}`);
       expect(spawned.at(-1)?.argv.join(' ')).not.toContain('TYPE_GIT');
     });
 
     it('keeps the configured helpers first with configuredHelpers: keep', async () => {
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: { configuredHelpers: 'keep', token: PASSWORD, username: USER },
       });
-      await repo.fetch({ remote: 'origin' });
+      await tg.fetch(repo, { remote: 'origin' });
       expect(spawned.at(-1)?.argv).not.toContain('credential.helper=');
     });
 
     it('aborts a provider together with the command', async () => {
       const controller = new AbortController();
       let providerSignal: AbortSignal | undefined;
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: {
           provider: (_request, { signal }) => {
             providerSignal = signal;
@@ -605,7 +769,9 @@ describe('open() credential options against real Git', () => {
           },
         },
       });
-      const error = await fetchError(repo.fetch({ remote: 'origin', signal: controller.signal }));
+      const error = await fetchError(
+        tg.fetch(repo, { remote: 'origin', signal: controller.signal }),
+      );
       expect(error.kind).toBe('Aborted');
       expect(providerSignal?.aborted).toBe(true);
     });
@@ -619,42 +785,42 @@ describe('open() credential options against real Git', () => {
         }
       }
       const vault = new Vault();
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: vault as CredentialConfig,
         credentialHelper: '!false',
       });
-      await repo.fetch({ remote: 'origin' });
+      await tg.fetch(repo, { remote: 'origin' });
       expect(vault.calls).toBe(1);
     });
 
     it('keeps type-git helpers when an empty helper clears the configured ones', async () => {
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: { provider: () => ({ username: USER, password: PASSWORD }), helper: '' },
       });
-      await repo.fetch({ remote: 'origin' });
+      await tg.fetch(repo, { remote: 'origin' });
       const argv = spawned.at(-1)?.argv ?? [];
       const helpers = argv.filter((word) => word.startsWith('credential.helper='));
       expect(helpers[0]).toBe('credential.helper=');
       expect(helpers.at(-1)?.startsWith('credential.helper=!cd / && ')).toBe(true);
     });
 
-    it('answers with the configuration as it was when the runner was created', async () => {
+    it('answers with the configuration as it was when the repository was opened', async () => {
       const config: CredentialConfig = { url: 'https://a.example', token: 'first' };
-      const scoped = await bridgedGit(config);
+      const scoped = await tg.openRepo(bridgedGit(config), await client());
       config.url = 'https://b.example';
       config.token = 'second';
-      const filled = await scoped.raw(['credential', 'fill'], {
+      const filled = await tg.raw(scoped, ['credential', 'fill'], {
         stdin: 'protocol=https\nhost=a.example\n\n',
       });
       expect(filled.stdout).toContain('password=first\n');
     });
 
-    it('keeps every fallback level as it was when the runner was created', async () => {
+    it('keeps every fallback level as it was when the repository was opened', async () => {
       const fallback: CredentialConfig = { url: 'https://a.example', token: 'first' };
-      const scoped = await bridgedGit({ fallback });
+      const scoped = await tg.openRepo(bridgedGit({ fallback }), await client());
       fallback.url = 'https://b.example';
       fallback.token = 'second';
-      const filled = await scoped.raw(['credential', 'fill'], {
+      const filled = await tg.raw(scoped, ['credential', 'fill'], {
         stdin: 'protocol=https\nhost=a.example\n\n',
       });
       expect(filled.stdout).toContain('password=first\n');
@@ -662,13 +828,12 @@ describe('open() credential options against real Git', () => {
 
     it('keeps the credential that credential fill prints out of the audit end event', async () => {
       const ends: string[] = [];
-      const auditing = await createGit({
-        adapters: {
+      const auditing: GitContext = {
+        runtime: {
           exec: recording,
           fs: new NodeFsAdapter(),
           credential: new SocketCredentialBridge(currentNodeRuntime()),
         },
-        useLegacyVersion: USE_LEGACY_VERSION,
         env: { GIT_CONFIG_NOSYSTEM: '1' },
         credential: { token: PASSWORD },
         audit: {
@@ -678,8 +843,8 @@ describe('open() credential options against real Git', () => {
             }
           },
         },
-      });
-      const filled = await auditing.raw(['credential', 'fill'], {
+      };
+      const filled = await tg.raw(auditing, ['credential', 'fill'], {
         stdin: 'protocol=https\nhost=example.com\n\n',
       });
       expect(filled.stdout).toContain(`password=${PASSWORD}`);
@@ -691,13 +856,12 @@ describe('open() credential options against real Git', () => {
         (await readdir(tmpdir())).filter((name) => name.startsWith('type-git-cred-')).length;
       const before = await endpoints();
       let failAudit = false;
-      const auditing = await createGit({
-        adapters: {
+      const auditing: GitContext = {
+        runtime: {
           exec: recording,
           fs: new NodeFsAdapter(),
           credential: new SocketCredentialBridge(currentNodeRuntime()),
         },
-        useLegacyVersion: USE_LEGACY_VERSION,
         credential: { token: PASSWORD },
         audit: {
           onAudit: () => {
@@ -706,9 +870,9 @@ describe('open() credential options against real Git', () => {
             }
           },
         },
-      });
+      };
       failAudit = true;
-      await expect(auditing.raw(['version'])).rejects.toThrow('audit failed');
+      await expect(tg.raw(auditing, ['version'])).rejects.toThrow('audit failed');
       expect(await endpoints()).toBe(before);
     });
 
@@ -716,8 +880,8 @@ describe('open() credential options against real Git', () => {
       const inner = new SocketCredentialBridge(currentNodeRuntime());
       const cleanup = new Error('cannot remove endpoint');
       const ends: unknown[] = [];
-      const failingClose = await createGit({
-        adapters: {
+      const failingClose: GitContext = {
+        runtime: {
           exec: recording,
           fs: new NodeFsAdapter(),
           credential: {
@@ -734,7 +898,6 @@ describe('open() credential options against real Git', () => {
             },
           },
         },
-        useLegacyVersion: USE_LEGACY_VERSION,
         credential: { username: USER, password: PASSWORD },
         audit: {
           onAudit: (event) => {
@@ -743,8 +906,8 @@ describe('open() credential options against real Git', () => {
             }
           },
         },
-      });
-      const filled = await failingClose.raw(['credential', 'fill'], {
+      };
+      const filled = await tg.raw(failingClose, ['credential', 'fill'], {
         stdin: 'protocol=https\nhost=example.com\n\n',
       });
       expect(filled.exitCode).toBe(0);
@@ -754,7 +917,7 @@ describe('open() credential options against real Git', () => {
 
     it('answers only for the URL that url names', async () => {
       const hosts: string[] = [];
-      const scoped = await bridgedGit({
+      const scoped = bridgedGit({
         url: 'https://example.com',
         username: USER,
         provider: (request) => {
@@ -763,7 +926,7 @@ describe('open() credential options against real Git', () => {
         },
       });
       const fill = (host: string) =>
-        scoped.raw(['credential', 'fill'], {
+        tg.raw(scoped, ['credential', 'fill'], {
           stdin: `protocol=https\nhost=${host}\n\n`,
           env: { GIT_ASKPASS: 'false' },
         });
@@ -779,7 +942,9 @@ describe('open() credential options against real Git', () => {
 
     it('needs an adapter with a credential bridge, and checks the values', async () => {
       const path = await client();
-      await expect(git.open(path, { credential: { token: PASSWORD } })).rejects.toMatchObject({
+      await expect(
+        tg.openRepo(git, path, { credential: { token: PASSWORD } }),
+      ).rejects.toMatchObject({
         kind: 'CapabilityMissing',
       });
       for (const credential of [
@@ -791,11 +956,13 @@ describe('open() credential options against real Git', () => {
         { token: PASSWORD, url: 'https://example.com/?a=b' },
         { token: PASSWORD, url: '' },
       ]) {
-        await expect(bridged.open(path, { credential })).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.openRepo(bridged, path, { credential })).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
       }
       const cycle: CredentialConfig = { helper: HELPER };
       cycle.fallback = cycle;
-      await expect(bridged.open(path, { credential: cycle })).rejects.toThrow(/nested/);
+      await expect(tg.openRepo(bridged, path, { credential: cycle })).rejects.toThrow(/nested/);
     });
   });
 });

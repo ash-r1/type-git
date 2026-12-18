@@ -6,24 +6,13 @@ import { access, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { AuditEvent } from '../core/types.js';
-import { GitError } from '../core/types.js';
-import {
-  compareVersions,
-  createGit,
-  createGitSync,
-  LEGACY_GIT_VERSION,
-  MIN_GIT_VERSION,
-  parseVersion,
-} from './git-impl.js';
-
-/**
- * Whether to use legacy Git version mode.
- * Set TYPE_GIT_USE_LEGACY_VERSION=true for testing with Git 2.25.x
- */
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { LEGACY_GIT_VERSION, MIN_GIT_VERSION } from '../functions/git/check-version.js';
+import { compareVersions, parseVersion } from '../internal/version.js';
 
 // Normalize path separators for cross-platform comparison
 // Git on Windows outputs forward slashes, but Node.js path functions use backslashes
@@ -43,37 +32,18 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-describe('createGit version check', () => {
-  it('should check version by default and pass for current git', async () => {
-    // Use legacy version mode if environment variable is set (for Git 2.25.x testing)
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
-    expect(git).toBeDefined();
-    const version = await git.version();
-    expect(version).toMatch(GIT_VERSION_FORMAT_REGEX);
-  });
+describe('checkVersion', () => {
+  const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
-  it('should skip version check when skipVersionCheck is true', async () => {
-    const git = await createGit({ adapters: createNodeAdapters(), skipVersionCheck: true });
-    expect(git).toBeDefined();
-  });
-
-  it('should allow legacy version with useLegacyVersion option', async () => {
-    // This should pass since we expect git >= 2.25 to be installed
-    const git = await createGit({ adapters: createNodeAdapters(), useLegacyVersion: true });
-    expect(git).toBeDefined();
+  it('passes for the installed Git', async () => {
+    const ctx = { runtime: createNodeAdapters() };
+    await expect(tg.checkVersion(ctx, { legacy })).resolves.toMatch(GIT_VERSION_FORMAT_REGEX);
+    expect(await tg.version(ctx)).toMatch(GIT_VERSION_FORMAT_REGEX);
   });
 
   it('should export version constants', () => {
     expect(MIN_GIT_VERSION).toBe('2.30.0');
     expect(LEGACY_GIT_VERSION).toBe('2.25.0');
-  });
-
-  it('createGitSync should create git instance without version check', () => {
-    const git = createGitSync({ adapters: createNodeAdapters() });
-    expect(git).toBeDefined();
   });
 });
 
@@ -161,92 +131,76 @@ describe('compareVersions', () => {
 });
 
 describe('version validation errors', () => {
+  function reporting(version: string): GitContext {
+    const runtime = createNodeAdapters();
+    const originalSpawn = runtime.exec.spawn.bind(runtime.exec);
+    runtime.exec.spawn = async (options, handlers) => {
+      if (options.argv.includes('--version')) {
+        return { stdout: `git version ${version}\n`, stderr: '', exitCode: 0, aborted: false };
+      }
+      return originalSpawn(options, handlers);
+    };
+    return { runtime };
+  }
+
   it('should throw UnsupportedGitVersion for versions below MIN_GIT_VERSION', async () => {
-    // Create a mock adapter that returns an old version
-    const mockAdapters = createNodeAdapters();
-    const originalSpawn = mockAdapters.exec.spawn.bind(mockAdapters.exec);
+    const ctx = reporting('2.20.0');
+    await expect(tg.checkVersion(ctx)).rejects.toThrow(GitError);
+    await expect(tg.checkVersion(ctx)).rejects.toMatchObject({ kind: 'UnsupportedGitVersion' });
+  });
 
-    mockAdapters.exec.spawn = async (options, handlers) => {
-      // Intercept version check
-      if (options.argv.includes('--version')) {
-        return {
-          stdout: 'git version 2.20.0\n',
-          stderr: '',
-          exitCode: 0,
-          aborted: false,
-        };
-      }
-      return originalSpawn(options, handlers);
-    };
+  it('should accept version between LEGACY and MIN with legacy: true', async () => {
+    const ctx = reporting('2.27.0');
+    await expect(tg.checkVersion(ctx)).rejects.toMatchObject({ kind: 'UnsupportedGitVersion' });
+    await expect(tg.checkVersion(ctx, { legacy: true })).resolves.toBe('2.27.0');
+  });
 
-    await expect(createGit({ adapters: mockAdapters })).rejects.toThrow(GitError);
-
-    await expect(createGit({ adapters: mockAdapters })).rejects.toMatchObject({
+  it('should reject version below LEGACY_GIT_VERSION even with legacy: true', async () => {
+    await expect(tg.checkVersion(reporting('2.20.0'), { legacy: true })).rejects.toMatchObject({
       kind: 'UnsupportedGitVersion',
     });
   });
 
-  it('should accept version between LEGACY and MIN when useLegacyVersion is true', async () => {
-    // Create a mock adapter that returns a version in the legacy range
-    const mockAdapters = createNodeAdapters();
-    const originalSpawn = mockAdapters.exec.spawn.bind(mockAdapters.exec);
-
-    mockAdapters.exec.spawn = async (options, handlers) => {
-      // Intercept version check
-      if (options.argv.includes('--version')) {
-        return {
-          stdout: 'git version 2.27.0\n', // Between 2.25.0 and 2.30.0
-          stderr: '',
-          exitCode: 0,
-          aborted: false,
-        };
-      }
-      return originalSpawn(options, handlers);
-    };
-
-    // Should reject without useLegacyVersion
-    await expect(createGit({ adapters: mockAdapters })).rejects.toMatchObject({
+  it('honours an explicit minimum', async () => {
+    const ctx = reporting('2.40.0');
+    await expect(tg.checkVersion(ctx, { minimum: '2.45.0' })).rejects.toMatchObject({
       kind: 'UnsupportedGitVersion',
     });
-
-    // Should accept with useLegacyVersion
-    const git = await createGit({ adapters: mockAdapters, useLegacyVersion: true });
-    expect(git).toBeDefined();
+    await expect(tg.checkVersion(ctx, { minimum: '2.40.0' })).resolves.toBe('2.40.0');
   });
 
-  it('should reject version below LEGACY_GIT_VERSION even with useLegacyVersion', async () => {
-    const mockAdapters = createNodeAdapters();
-    const originalSpawn = mockAdapters.exec.spawn.bind(mockAdapters.exec);
-
-    mockAdapters.exec.spawn = async (options, handlers) => {
-      if (options.argv.includes('--version')) {
-        return {
-          stdout: 'git version 2.20.0\n', // Below 2.25.0
-          stderr: '',
-          exitCode: 0,
-          aborted: false,
-        };
-      }
-      return originalSpawn(options, handlers);
-    };
-
-    await expect(
-      createGit({ adapters: mockAdapters, useLegacyVersion: true }),
-    ).rejects.toMatchObject({
+  it('accepts a two-part minimum', async () => {
+    const ctx = reporting('2.40.0');
+    await expect(tg.checkVersion(ctx, { minimum: '2.41' })).rejects.toMatchObject({
       kind: 'UnsupportedGitVersion',
     });
+    await expect(tg.checkVersion(ctx, { minimum: '2.40' })).resolves.toBe('2.40.0');
+  });
+
+  it('refuses a malformed minimum before running Git', async () => {
+    const runtime = createNodeAdapters();
+    let spawned = 0;
+    runtime.exec.spawn = async () => {
+      spawned += 1;
+      return { stdout: 'git version 1.0.0\n', stderr: '', exitCode: 0, aborted: false };
+    };
+    for (const minimum of ['', '2', 'v2.38.0', '2.38.0.1', '2.38.x']) {
+      await expect(tg.checkVersion({ runtime }, { minimum }), minimum).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
+    expect(spawned).toBe(0);
   });
 });
 
 describe('GitImpl', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    git = {
+      runtime: createNodeAdapters(),
+    };
   });
 
   beforeEach(async () => {
@@ -259,7 +213,7 @@ describe('GitImpl', () => {
 
   describe('version', () => {
     it('should return git version', async () => {
-      const version = await git.version();
+      const version = await tg.version(git);
       expect(version).toMatch(GIT_VERSION_FORMAT_REGEX);
     });
   });
@@ -267,7 +221,7 @@ describe('GitImpl', () => {
   describe('init', () => {
     it('should initialize a new repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       expect(repo).toBeDefined();
       expect('workdir' in repo).toBe(true);
@@ -278,7 +232,7 @@ describe('GitImpl', () => {
 
     it('should initialize a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      const repo = await git.init(repoPath, { bare: true });
+      const repo = await tg.init(git, repoPath, { bare: true });
 
       expect(repo).toBeDefined();
       expect('gitDir' in repo).toBe(true);
@@ -289,11 +243,11 @@ describe('GitImpl', () => {
 
     it('should set initial branch', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath, { initialBranch: 'main' });
+      const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
 
       expect('workdir' in repo).toBe(true);
       if ('workdir' in repo) {
-        const result = await repo.raw(['symbolic-ref', '--short', 'HEAD']);
+        const result = await tg.raw(repo, ['symbolic-ref', '--short', 'HEAD']);
         expect(result.stdout.trim()).toBe('main');
       }
     });
@@ -301,7 +255,7 @@ describe('GitImpl', () => {
     it('should use separate git directory', async () => {
       const repoPath = join(tempDir, 'test-repo');
       const gitDirPath = join(tempDir, 'git-dir');
-      const repo = await git.init(repoPath, { separateGitDir: gitDirPath });
+      const repo = await tg.init(git, repoPath, { separateGitDir: gitDirPath });
 
       expect('workdir' in repo).toBe(true);
       if ('workdir' in repo) {
@@ -334,7 +288,7 @@ describe('GitImpl', () => {
       const controller = new AbortController();
       controller.abort(); // Already aborted
 
-      await expect(git.init(repoPath, { signal: controller.signal })).rejects.toThrow(GitError);
+      await expect(tg.init(git, repoPath, { signal: controller.signal })).rejects.toThrow(GitError);
 
       // Directory should be cleaned up
       expect(await exists(repoPath)).toBe(false);
@@ -346,7 +300,7 @@ describe('GitImpl', () => {
       controller.abort(); // Already aborted
 
       await expect(
-        git.init(repoPath, { signal: controller.signal, cleanupOnAbort: false }),
+        tg.init(git, repoPath, { signal: controller.signal, cleanupOnAbort: false }),
       ).rejects.toThrow(GitError);
 
       // Directory may or may not exist depending on how much git created before abort
@@ -357,87 +311,87 @@ describe('GitImpl', () => {
   describe('open', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await git.init(repoPath);
+      await tg.init(git, repoPath);
 
-      const repo = await git.open(repoPath);
+      const repo = await tg.openRepo(git, repoPath);
       expect(repo).toBeDefined();
       expect('workdir' in repo).toBe(true);
     });
 
     it('should throw for bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      await expect(git.open(repoPath)).rejects.toThrow(GitError);
-      await expect(git.open(repoPath)).rejects.toMatchObject({ kind: 'NotWorktreeRepo' });
+      await expect(tg.openRepo(git, repoPath)).rejects.toThrow(GitError);
+      await expect(tg.openRepo(git, repoPath)).rejects.toMatchObject({ kind: 'NotWorktreeRepo' });
     });
 
     it('should throw for non-repository path', async () => {
-      await expect(git.open(tempDir)).rejects.toThrow();
+      await expect(tg.openRepo(git, tempDir)).rejects.toThrow();
     });
   });
 
   describe('openBare', () => {
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      const repo = await git.openBare(repoPath);
+      const repo = await tg.openBareRepo(git, repoPath);
       expect(repo).toBeDefined();
       expect('gitDir' in repo).toBe(true);
     });
 
     it('should return undefined for a missing commit with verify and quiet', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      const repo = await git.openBare(repoPath);
+      const repo = await tg.openBareRepo(git, repoPath);
       await expect(
-        repo.revParse('HEAD^{commit}', { verify: true, quiet: true }),
+        tg.revParse(repo, 'HEAD^{commit}', { verify: true, quiet: true }),
       ).resolves.toBeUndefined();
-      await expect(repo.revParse('HEAD^{commit}', { verify: true })).rejects.toThrow(GitError);
+      await expect(tg.revParse(repo, 'HEAD^{commit}', { verify: true })).rejects.toThrow(GitError);
     });
 
     it('should throw for worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await git.init(repoPath);
+      await tg.init(git, repoPath);
 
-      await expect(git.openBare(repoPath)).rejects.toThrow(GitError);
-      await expect(git.openBare(repoPath)).rejects.toMatchObject({ kind: 'NotBareRepo' });
+      await expect(tg.openBareRepo(git, repoPath)).rejects.toThrow(GitError);
+      await expect(tg.openBareRepo(git, repoPath)).rejects.toMatchObject({ kind: 'NotBareRepo' });
     });
 
     it('should throw for non-repository path', async () => {
-      await expect(git.openBare(tempDir)).rejects.toThrow();
+      await expect(tg.openBareRepo(git, tempDir)).rejects.toThrow();
     });
   });
 
   describe('openRaw', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await git.init(repoPath);
+      await tg.init(git, repoPath);
 
-      const repo = await git.openRaw(repoPath);
+      const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
       expect('workdir' in repo).toBe(true);
     });
 
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      const repo = await git.openRaw(repoPath);
+      const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
       expect('gitDir' in repo).toBe(true);
     });
 
     it('should throw for non-repository path', async () => {
-      await expect(git.openRaw(tempDir)).rejects.toThrow();
+      await expect(tg.openAnyRepo(git, tempDir)).rejects.toThrow();
     });
   });
 
   describe('raw', () => {
     it('should execute raw git commands', async () => {
-      const result = await git.raw(['--version']);
+      const result = await tg.raw(git, ['--version']);
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain('git version');
     });
@@ -446,13 +400,12 @@ describe('GitImpl', () => {
 
 describe('WorktreeRepoImpl', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    git = {
+      runtime: createNodeAdapters(),
+    };
   });
 
   beforeEach(async () => {
@@ -466,24 +419,24 @@ describe('WorktreeRepoImpl', () => {
   describe('status', () => {
     it('should return empty status for new repo', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
-        const status = await repo.status();
+        const status = await tg.status(repo);
         expect(status.entries).toHaveLength(0);
       }
     });
 
     it('should detect untracked files', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         // Create an untracked file
         const { writeFile } = await import('node:fs/promises');
         await writeFile(join(repoPath, 'test.txt'), 'hello');
 
-        const status = await repo.status();
+        const status = await tg.status(repo);
         expect(status.entries.length).toBeGreaterThan(0);
         expect(status.entries.some((e) => e.path === 'test.txt')).toBe(true);
       }
@@ -493,30 +446,30 @@ describe('WorktreeRepoImpl', () => {
   describe('log', () => {
     it('should return empty log for repo without commits', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         // Git log on empty repo will fail, so we expect an error
-        await expect(repo.log()).rejects.toThrow();
+        await expect(tg.log(repo)).rejects.toThrow();
       }
     });
 
     it('should return commits', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         // Configure user
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
 
         // Create a commit
         const { writeFile } = await import('node:fs/promises');
         await writeFile(join(repoPath, 'test.txt'), 'hello');
-        await repo.raw(['add', 'test.txt']);
-        await repo.raw(['commit', '-m', 'Initial commit']);
+        await tg.raw(repo, ['add', 'test.txt']);
+        await tg.raw(repo, ['commit', '-m', 'Initial commit']);
 
-        const commits = await repo.log();
+        const commits = await tg.log(repo);
         expect(commits).toHaveLength(1);
         expect(commits[0]?.subject).toBe('Initial commit');
         expect(commits[0]?.author.name).toBe('Test User');
@@ -526,24 +479,24 @@ describe('WorktreeRepoImpl', () => {
 
     it('should limit commits with maxCount', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         // Configure user
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
 
         // Create multiple commits
         const { writeFile } = await import('node:fs/promises');
         await writeFile(join(repoPath, 'test1.txt'), 'hello1');
-        await repo.raw(['add', 'test1.txt']);
-        await repo.raw(['commit', '-m', 'First commit']);
+        await tg.raw(repo, ['add', 'test1.txt']);
+        await tg.raw(repo, ['commit', '-m', 'First commit']);
 
         await writeFile(join(repoPath, 'test2.txt'), 'hello2');
-        await repo.raw(['add', 'test2.txt']);
-        await repo.raw(['commit', '-m', 'Second commit']);
+        await tg.raw(repo, ['add', 'test2.txt']);
+        await tg.raw(repo, ['commit', '-m', 'Second commit']);
 
-        const commits = await repo.log({ maxCount: 1 });
+        const commits = await tg.log(repo, { maxCount: 1 });
         expect(commits).toHaveLength(1);
         expect(commits[0]?.subject).toBe('Second commit');
       }
@@ -553,10 +506,10 @@ describe('WorktreeRepoImpl', () => {
   describe('raw', () => {
     it('should execute commands in repo context', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
-        const result = await repo.raw(['rev-parse', '--show-toplevel']);
+        const result = await tg.raw(repo, ['rev-parse', '--show-toplevel']);
         expect(result.exitCode).toBe(0);
         // Use realpath to handle macOS symlinks (/tmp -> /private/tmp)
         // Normalize paths for cross-platform comparison (Git uses forward slashes on Windows)
@@ -569,18 +522,18 @@ describe('WorktreeRepoImpl', () => {
   describe('worktree', () => {
     it('should list worktrees', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         // Configure user and create initial commit
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
         const { writeFile } = await import('node:fs/promises');
         await writeFile(join(repoPath, 'test.txt'), 'hello');
-        await repo.raw(['add', 'test.txt']);
-        await repo.raw(['commit', '-m', 'Initial commit']);
+        await tg.raw(repo, ['add', 'test.txt']);
+        await tg.raw(repo, ['commit', '-m', 'Initial commit']);
 
-        const worktrees = await repo.worktree.list();
+        const worktrees = await tg.worktreeList(repo);
         expect(worktrees).toHaveLength(1);
         // Use realpath to handle macOS symlinks (/tmp -> /private/tmp)
         // Normalize paths for cross-platform comparison (Git uses forward slashes on Windows)
@@ -593,13 +546,12 @@ describe('WorktreeRepoImpl', () => {
 
 describe('openRaw and type guards', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    git = {
+      runtime: createNodeAdapters(),
+    };
   });
 
   beforeEach(async () => {
@@ -613,36 +565,36 @@ describe('openRaw and type guards', () => {
   describe('openRaw', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await git.init(repoPath);
+      await tg.init(git, repoPath);
 
-      const repo = await git.openRaw(repoPath);
+      const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
-      expect(await repo.isWorktree()).toBe(true);
-      expect(await repo.isBare()).toBe(false);
+      expect(await tg.isWorktree(repo)).toBe(true);
+      expect(await tg.isBare(repo)).toBe(false);
     });
 
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      const repo = await git.openRaw(repoPath);
+      const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
-      expect(await repo.isWorktree()).toBe(false);
-      expect(await repo.isBare()).toBe(true);
+      expect(await tg.isWorktree(repo)).toBe(false);
+      expect(await tg.isBare(repo)).toBe(true);
     });
 
     it('should throw for non-repository path', async () => {
-      await expect(git.openRaw(tempDir)).rejects.toThrow();
+      await expect(tg.openAnyRepo(git, tempDir)).rejects.toThrow();
     });
   });
 
   describe('isWorktree type guard', () => {
     it('should return true for worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await git.init(repoPath);
+      await tg.init(git, repoPath);
 
-      const repo = await git.openRaw(repoPath);
-      const isWorktree = await repo.isWorktree();
+      const repo = await tg.openAnyRepo(git, repoPath);
+      const isWorktree = await tg.isWorktree(repo);
       expect(isWorktree).toBe(true);
 
       // TypeScript type narrowing demonstration
@@ -655,20 +607,20 @@ describe('openRaw and type guards', () => {
 
     it('should return false for bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      const repo = await git.openRaw(repoPath);
-      expect(await repo.isWorktree()).toBe(false);
+      const repo = await tg.openAnyRepo(git, repoPath);
+      expect(await tg.isWorktree(repo)).toBe(false);
     });
   });
 
   describe('isBare type guard', () => {
     it('should return true for bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await git.init(repoPath, { bare: true });
+      await tg.init(git, repoPath, { bare: true });
 
-      const repo = await git.openRaw(repoPath);
-      const isBare = await repo.isBare();
+      const repo = await tg.openAnyRepo(git, repoPath);
+      const isBare = await tg.isBare(repo);
       expect(isBare).toBe(true);
 
       // TypeScript type narrowing demonstration
@@ -680,51 +632,50 @@ describe('openRaw and type guards', () => {
 
     it('should return false for worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await git.init(repoPath);
+      await tg.init(git, repoPath);
 
-      const repo = await git.openRaw(repoPath);
-      expect(await repo.isBare()).toBe(false);
+      const repo = await tg.openAnyRepo(git, repoPath);
+      expect(await tg.isBare(repo)).toBe(false);
     });
   });
 
   describe('type narrowing with open()', () => {
     it('should work with WorktreeRepo from open()', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       // Even with open(), we can still use the type guards
-      expect(await repo.isWorktree()).toBe(true);
-      expect(await repo.isBare()).toBe(false);
+      expect(await tg.isWorktree(repo)).toBe(true);
+      expect(await tg.isBare(repo)).toBe(false);
     });
 
     it('should work with BareRepo from open()', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      const repo = await git.init(repoPath, { bare: true });
+      const repo = await tg.init(git, repoPath, { bare: true });
 
       // Even with open(), we can still use the type guards
-      expect(await repo.isWorktree()).toBe(false);
-      expect(await repo.isBare()).toBe(true);
+      expect(await tg.isWorktree(repo)).toBe(false);
+      expect(await tg.isBare(repo)).toBe(true);
     });
   });
 
   describe('audit mode integration', () => {
     it('should emit audit events for all git operations', async () => {
       const auditEvents: AuditEvent[] = [];
-      const gitWithAudit = await createGit({
-        adapters: createNodeAdapters(),
-        useLegacyVersion: USE_LEGACY_VERSION,
+      const gitWithAudit = {
+        runtime: createNodeAdapters(),
         audit: {
           onAudit: (event: AuditEvent) => auditEvents.push(event),
         },
-      });
+      };
 
       // Initialize a repository
       const repoPath = join(tempDir, 'audit-test-repo');
-      await gitWithAudit.init(repoPath);
+      await tg.init(gitWithAudit, repoPath);
 
       // Open and run status
-      const repo = await gitWithAudit.open(repoPath);
-      await repo.status();
+      const repo = await tg.openRepo(gitWithAudit, repoPath);
+      await tg.status(repo);
 
       // Should have events for: init, rev-parse (from open), status
       // At minimum, we should see start/end pairs
@@ -751,22 +702,21 @@ describe('openRaw and type guards', () => {
 
     it('should propagate audit config to repository operations', async () => {
       const auditEvents: AuditEvent[] = [];
-      const gitWithAudit = await createGit({
-        adapters: createNodeAdapters(),
-        useLegacyVersion: USE_LEGACY_VERSION,
+      const gitWithAudit = {
+        runtime: createNodeAdapters(),
         audit: {
           onAudit: (event: AuditEvent) => auditEvents.push(event),
         },
-      });
+      };
 
       const repoPath = join(tempDir, 'audit-repo-test');
-      const repo = await gitWithAudit.init(repoPath);
+      const repo = await tg.init(gitWithAudit, repoPath);
 
       // Clear events from init
       auditEvents.length = 0;
 
       // Run repository operation
-      await repo.status();
+      await tg.status(repo);
 
       // Should have start and end events for status
       expect(auditEvents.length).toBe(2);

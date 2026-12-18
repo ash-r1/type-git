@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { createGit } from '../impl/git-impl.js';
 import { add } from './add.js';
 import { commit } from './commit.js';
 import {
@@ -27,6 +27,9 @@ import {
   configUnset,
   configUnsetRaw,
 } from './config.js';
+import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
+import { raw } from './repository.js';
 
 describe('config location', () => {
   let tempDir: string;
@@ -38,19 +41,18 @@ describe('config location', () => {
     // GIT_CONFIG_GLOBAL needs Git 2.32; HOME also isolates the legacy Git 2.25 job.
     globalFile = join(tempDir, '.gitconfig');
     await writeFile(globalFile, '[user]\n\tname = Global User\n[core]\n\tpager = global-pager\n');
-    const git = await createGit({
-      adapters: createNodeAdapters(),
+    const git: GitContext = {
+      runtime: createNodeAdapters(),
       env: {
         HOME: tempDir,
         XDG_CONFIG_HOME: join(tempDir, 'xdg'),
         GIT_CONFIG_GLOBAL: globalFile,
         GIT_CONFIG_NOSYSTEM: '1',
       },
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
-    await repo.raw(['config', 'user.name', 'Local User']);
-    await repo.raw(['config', 'user.email', 'local@example.com']);
+    };
+    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    await raw(repo, ['config', 'user.name', 'Local User']);
+    await raw(repo, ['config', 'user.email', 'local@example.com']);
   });
 
   afterEach(async () => {
@@ -195,13 +197,12 @@ describe('config location', () => {
       seen.push({ argv: options.argv, textDomainDir: options.env?.GIT_TEXTDOMAINDIR });
       return spawn(options, handlers);
     };
-    const localized = await createGit({
-      adapters: node,
+    const localized: GitContext = {
+      runtime: node,
       env: { HOME: tempDir, GIT_CONFIG_GLOBAL: globalFile, GIT_CONFIG_NOSYSTEM: '1' },
       localizedMessages: true,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    const localizedRepo = await localized.open(repo.workdir);
+    };
+    const localizedRepo = await openRepo(localized, repo.workdir);
     const dir = join(tempDir, 'not-a-file');
     await mkdir(dir);
     await expect(
@@ -231,8 +232,8 @@ describe('config location', () => {
       { GIT_TRACE2: '1', GIT_TRACE2_BRIEF: '1', GIT_TRACE2_PERF: '1', GIT_TRACE2_PERF_BRIEF: '1' },
     ],
   ])('reads through %s on stderr', async (_name, trace2) => {
-    const traced = await createGit({
-      adapters: createNodeAdapters(),
+    const traced: GitContext = {
+      runtime: createNodeAdapters(),
       env: {
         HOME: tempDir,
         XDG_CONFIG_HOME: join(tempDir, 'xdg'),
@@ -242,9 +243,8 @@ describe('config location', () => {
         GIT_TRACE2_EVENT: '1',
         ...trace2,
       },
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    const tracedRepo = (await traced.open(repo.workdir)) as WorktreeRepo;
+    };
+    const tracedRepo = await openRepo(traced, repo.workdir);
     await writeFile(join(repo.workdir, 'shared.config'), '[shared]\n\tvalue = from-blob\n');
     await add(repo, 'shared.config');
     await commit(repo, { message: 'shared config' });

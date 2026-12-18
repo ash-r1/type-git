@@ -1,8 +1,5 @@
 import type { RuntimeAdapters } from '../../core/adapters.js';
 import type { GitContext } from '../../core/context.js';
-import type { Git } from '../../core/git.js';
-import { type CreateGitOptions, createGit, createGitSync } from '../../impl/git-impl.js';
-import { GitClient } from '../../internal/client.js';
 import type { CliRunnerOptions } from '../../runner/cli-runner.js';
 import { currentBunRuntime, SocketCredentialBridge } from '../credential-bridge.js';
 import { BunExecAdapter, type BunExecAdapterOptions } from './exec.js';
@@ -58,37 +55,4 @@ export function createContext(options?: BunContextOptions): GitContext {
     ...settings,
     runtime: windowsHide === undefined ? bun : createBunAdapters({ windowsHide }),
   };
-}
-
-export type TypeGitOptions = Omit<CreateGitOptions, 'adapters'> & BunAdaptersOptions;
-
-/**
- * Separate Bun adapter options from `createGit` options so `windowsHide` reaches the
- * execution adapter and is not forwarded to `createGit`.
- */
-function splitOptions(options: TypeGitOptions | undefined): CreateGitOptions {
-  const { windowsHide, ...gitOptions } = options ?? {};
-  return {
-    ...gitOptions,
-    adapters: createBunAdapters(windowsHide === undefined ? undefined : { windowsHide }),
-  };
-}
-
-/** Git client preconfigured for Bun. */
-export class TypeGit extends GitClient {
-  public static async create(options?: TypeGitOptions): Promise<TypeGit> {
-    return new TypeGit(await createGit(splitOptions(options)));
-  }
-
-  /** @deprecated Use TypeGit.create() to check Git compatibility. */
-  public constructor(constructorOptions?: TypeGitOptions);
-  /** @internal */
-  public constructor(git: Git);
-  public constructor(optionsOrGit?: TypeGitOptions | Git) {
-    super(
-      optionsOrGit && 'open' in optionsOrGit
-        ? optionsOrGit
-        : createGitSync(splitOptions(optionsOrGit)),
-    );
-  }
 }

@@ -7,10 +7,12 @@
  */
 
 import { describe, expect, it, type Mock, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import type { RuntimeAdapters } from '../core/adapters.js';
+import type { WorktreeRepo } from '../core/repo.js';
 import type { LfsMode } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
 function createMockAdapters(): RuntimeAdapters {
   return {
@@ -46,9 +48,9 @@ function envForSubcommand(spawn: Mock, subcommand: string): Record<string, strin
   return (call?.[0] as { env?: Record<string, string> } | undefined)?.env;
 }
 
-function makeRepo(lfs?: LfsMode): { repo: WorktreeRepoImpl; spawn: Mock } {
+function makeRepo(lfs?: LfsMode): { repo: WorktreeRepo; spawn: Mock } {
   const adapters = createMockAdapters();
-  const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo', lfs ? { lfs } : undefined);
+  const repo = createWorktreeRepo(new CliRunner(adapters), '/repo', lfs);
   return { repo, spawn: adapters.exec.spawn as Mock };
 }
 
@@ -56,15 +58,15 @@ function makeRepo(lfs?: LfsMode): { repo: WorktreeRepoImpl; spawn: Mock } {
 const SMUDGE_OPERATIONS: ReadonlyArray<{
   name: string;
   subcommand: string;
-  run: (repo: WorktreeRepoImpl) => Promise<unknown>;
+  run: (repo: WorktreeRepo) => Promise<unknown>;
 }> = [
-  { name: 'checkout', subcommand: 'checkout', run: (r) => r.checkout('feature') },
-  { name: 'switch', subcommand: 'switch', run: (r) => r.switch('feature') },
-  { name: 'reset', subcommand: 'reset', run: (r) => r.reset('HEAD', { mode: 'hard' }) },
-  { name: 'merge', subcommand: 'merge', run: (r) => r.merge('feature') },
-  { name: 'pull', subcommand: 'pull', run: (r) => r.pull() },
-  { name: 'rebase', subcommand: 'rebase', run: (r) => r.rebase({ upstream: 'main' }) },
-  { name: 'restore', subcommand: 'restore', run: (r) => r.restore(['file.txt']) },
+  { name: 'checkout', subcommand: 'checkout', run: (r) => tg.checkout(r, 'feature') },
+  { name: 'switch', subcommand: 'switch', run: (r) => tg.switch(r, 'feature') },
+  { name: 'reset', subcommand: 'reset', run: (r) => tg.reset(r, 'HEAD', { mode: 'hard' }) },
+  { name: 'merge', subcommand: 'merge', run: (r) => tg.merge(r, 'feature') },
+  { name: 'pull', subcommand: 'pull', run: (r) => tg.pull(r) },
+  { name: 'rebase', subcommand: 'rebase', run: (r) => tg.rebase(r, { upstream: 'main' }) },
+  { name: 'restore', subcommand: 'restore', run: (r) => tg.restore(r, ['file.txt']) },
 ];
 
 describe('LFS skip-smudge mode', () => {
@@ -82,44 +84,44 @@ describe('LFS skip-smudge mode', () => {
 
   it('also injects GIT_LFS_SKIP_SMUDGE=1 with { skipDownload: true }', async () => {
     const { repo, spawn } = makeRepo({ skipDownload: true });
-    await repo.checkout('feature');
+    await tg.checkout(repo, 'feature');
     expect(envForSubcommand(spawn, 'checkout')).toMatchObject({ GIT_LFS_SKIP_SMUDGE: '1' });
   });
 
   it("does not set GIT_LFS_SKIP_SMUDGE for the 'enabled' mode", async () => {
     const { repo, spawn } = makeRepo('enabled');
-    await repo.checkout('feature');
+    await tg.checkout(repo, 'feature');
     expect(envForSubcommand(spawn, 'checkout')?.GIT_LFS_SKIP_SMUDGE).toBeUndefined();
   });
 
   it("does not set GIT_LFS_SKIP_SMUDGE for the 'disabled' mode", async () => {
     const { repo, spawn } = makeRepo('disabled');
-    await repo.checkout('feature');
+    await tg.checkout(repo, 'feature');
     expect(envForSubcommand(spawn, 'checkout')?.GIT_LFS_SKIP_SMUDGE).toBeUndefined();
   });
 
   it('does not set GIT_LFS_SKIP_SMUDGE for an empty object mode', async () => {
     const { repo, spawn } = makeRepo({});
-    await repo.checkout('feature');
+    await tg.checkout(repo, 'feature');
     expect(envForSubcommand(spawn, 'checkout')?.GIT_LFS_SKIP_SMUDGE).toBeUndefined();
   });
 
   it('honors setLfsMode() changes at runtime', async () => {
     const { repo, spawn } = makeRepo('enabled');
 
-    await repo.checkout('a');
+    await tg.checkout(repo, 'a');
     expect(envForSubcommand(spawn, 'checkout')?.GIT_LFS_SKIP_SMUDGE).toBeUndefined();
 
-    repo.setLfsMode({ skipSmudge: true });
+    tg.setLfsMode(repo, { skipSmudge: true });
     spawn.mockClear();
 
-    await repo.checkout('b');
+    await tg.checkout(repo, 'b');
     expect(envForSubcommand(spawn, 'checkout')).toMatchObject({ GIT_LFS_SKIP_SMUDGE: '1' });
   });
 
   it('does not inject GIT_LFS_SKIP_SMUDGE into non-smudge operations like status', async () => {
     const { repo, spawn } = makeRepo({ skipSmudge: true });
-    await repo.status();
+    await tg.status(repo);
     expect(envForSubcommand(spawn, 'status')?.GIT_LFS_SKIP_SMUDGE).toBeUndefined();
   });
 });

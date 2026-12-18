@@ -65,12 +65,13 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
 
-      # With no changesets left, changesets/action publishes package.json's version. It decides
-      # whether that version is on npm from `npm info`, and an empty answer, for whatever reason,
-      # counts as "not published": a commit without a changeset after a release can then try to
-      # publish the same version again and fails. Ask npm directly, without the workflow's auth
-      # token, and skip the step when the version is already there. A failed lookup leaves the
-      # step to run, as before.
+      # With no changesets left, changesets/action runs `changeset publish`, which publishes
+      # package.json's version if `npm info` does not list it. npm 12 prints `npm info --json` as an
+      # array, which @changesets/cli before 2.31.1 read as "no versions", so a commit without a
+      # changeset after a release tried to publish the same version again and failed. The cli is
+      # now past that, but the check stays as a guard against another change to that output: ask
+      # npm directly, without the workflow's auth token, and skip the step when the version is
+      # already there. A failed lookup leaves the step to run, as before.
       - name: Check whether this version is already on npm
         id: npm
         if: steps.tip.outputs.current == 'true'
@@ -102,12 +103,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
-
-      - name: Create Git Tag
-        if: steps.changesets.outputs.published == 'true'
-        run: |
-          PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          git tag "v${PACKAGE_VERSION}"
-          git push origin "v${PACKAGE_VERSION}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

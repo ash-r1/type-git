@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
+  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, an untracked directory sub/deeper in its working tree (lfs checkout cases that panic run again there), and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "lfs fetch",
@@ -50,6 +50,1264 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:bogus:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:bogus:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:alpha",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:alpha",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x[a-",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x[a-",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x[a-\\\\\\",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x[a-\\\\\\",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x[a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x[a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "a/[a-/b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=a/[a-/b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[a-,b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[a-,b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "ok,[[:x:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=ok,[[:x:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x/[^[:nope:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=x/[^[:nope:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:ALPHA:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:ALPHA:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "[[:dİgit:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=[[:dİgit:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "\\[[:x:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=\\[[:x:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "a[",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=a[",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        " , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        " , ",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude= , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude= , ",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "-I",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all",
+        "-I",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Cannot combine --all with --include or --exclude",
+      "site": "all-filters",
+      "delegated": false
     },
     {
       "command": "lfs fetch",
@@ -42755,6 +44013,1240 @@
     },
     {
       "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:bogus:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:bogus:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:alpha",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:alpha",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x[a-",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x[a-",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x[a-\\\\\\",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x[a-\\\\\\",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x[a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x[a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "a/[a-/b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=a/[a-/b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[a-,b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[a-,b",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "ok,[[:x:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=ok,[[:x:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x/[^[:nope:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=x/[^[:nope:]]",
+        "origin"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:ALPHA:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:ALPHA:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "[[:dİgit:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=[[:dİgit:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "\\[[:x:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=\\[[:x:]]",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "a\\"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=a\\",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "a[",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=a[",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        " , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        " , ",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude= , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude= , ",
+        "origin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
       "tokens": [],
       "argv": [
         "lfs",
@@ -67813,6 +70305,984 @@
       "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "site": "reference",
       "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "[[:bogus:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "[[:bogus:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "[[:bogus:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "[[:alpha"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "[[:alpha"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "[[:alpha"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "x[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "x[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "x[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "./x[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "./x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "./x[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "./x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "./x[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "./x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "a//[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "a//[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "a//[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "a//[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "a//[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "a//[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "x[a-/"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "x[a-/"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "x[a-/"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "x[a-/"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "x[a-/"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "x[a-/"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "a/../[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "a/../[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "a/../[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "a/../[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "a/../[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "a/../[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "[[:x:]]/.."
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "[[:x:]]/.."
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns-location",
+      "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "[[:x:]]/.."
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "[[:x:]]/.."
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns-location",
+      "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "[[:x:]]/.."
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "[[:x:]]/.."
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns-location",
+      "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "x[a-/../y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "x[a-/../y"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns-location",
+      "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "x[a-/../y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "x[a-/../y"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns-location",
+      "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "x[a-/../y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "x[a-/../y"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns-location",
+      "delegated": true
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": " [[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        " [[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": " [[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        " [[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": " [[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        " [[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "[a-,b"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "[a-,b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "[a-,b"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "[a-,b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "[a-,b"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "[a-,b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok,[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "ok,[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "ok,[[:x:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "x\\[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "x\\[a-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "x\\[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "x\\[a-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "x\\[a-"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "x\\[a-"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "[[:ALPHA:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "[[:ALPHA:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "[[:ALPHA:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "[[:dİgit:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "[[:dİgit:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "[[:dİgit:]]"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "a["
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        {
+          "operand": "ok"
+        },
+        {
+          "operand": "a["
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "ok",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs checkout",
+      "tokens": [
+        [
+          "--to",
+          ""
+        ],
+        {
+          "operand": "a["
+        }
+      ],
+      "argv": [
+        "lfs",
+        "checkout",
+        "--to=",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "lfs checkout",

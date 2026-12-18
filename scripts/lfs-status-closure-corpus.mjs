@@ -1,5 +1,6 @@
 // Independent native oracle for the `lfs status`, `lfs ls-files`, `lfs install`,
-// `lfs install hooks`, `lfs uninstall` and `lfs uninstall hooks` completion closures
+// `lfs install hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs env` and `lfs version`
+// completion closures
 // (docs/design/audit-completion.md, "Git LFS closures"). Every typed word of each command is
 // run alone with each operand shape, and every ordered pair of distinct words is run with the
 // first operand shapes. Each case runs in a fresh repository with one empty commit and fresh
@@ -52,6 +53,26 @@ function git(args, cwd = directory) {
 }
 const operand = (value) => ({ operand: value });
 /**
+ * Pattern lists that wildmatch v2.0.1 parses or panics on (see lfs-transfer-closure-corpus.mjs),
+ * each run with -I and --exclude and with no operand or one reference.
+ */
+const PATTERNS = [
+  '[[:bogus:]]',
+  '[[:alpha',
+  'x[a-',
+  'x[a-\\\\\\',
+  'a/[a-/b',
+  '[a-,b',
+  'ok,[[:x:]]',
+  'x/[^[:nope:]]',
+  '[[:ALPHA:]]',
+  '[[:d\u0130git:]]',
+  '\\[[:x:]]',
+  'x[a\\',
+  'a[',
+  ' , ',
+];
+/**
  * A boolean value attaches with '=' (pflag reads `-j=false` too); a string value attaches to
  * a long flag and follows a short one as its own word, as the strict builder spells them.
  */
@@ -83,6 +104,8 @@ const RULES = [
   [/^Could not scan for Git LFS tree: /, 'object-resolution'],
   [/^Only one of the --local, --system, --worktree, and --file options can be specified\.$/, 'destination'],
   [/^You cannot use --force and --manual options together$/, 'force-manual'],
+  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
+  [/^panic: (wildmatch: unknown class: |unclosed character class$|wildmatch: unclosed escape$|runtime error: index out of range )/, 'patterns'],
 ];
 const DELEGATED = new Set(['object-resolution']);
 const HELP = [['-h'], ['--help'], ['--help', false]];
@@ -134,6 +157,9 @@ const COMMANDS = {
       [operand('HEAD\n--branches')],
       [operand('HEAD'), operand('HEAD\n--not')],
     ],
+    extra: PATTERNS.flatMap((pattern) =>
+      [['-I', pattern], ['--exclude', pattern]].flatMap((word) => [[word], [word, operand('HEAD')]]),
+    ),
   },
   'lfs install': {
     words: [
@@ -219,6 +245,32 @@ const COMMANDS = {
     words: [...HELP, ['--']],
     operands: [[], [operand('x')], [operand('-x')]],
   },
+  // Neither command checks its operands; cobra reads them all as arguments.
+  'lfs env': {
+    words: [...HELP, ['-h', false], ['--']],
+    operands: [[], [operand('x')], [operand('')], [operand('-x')], [operand('-')], [operand('env')]],
+  },
+  'lfs version': {
+    words: [
+      ...HELP,
+      ['-h', false],
+      ['--'],
+      ['-c'],
+      ['-c', true],
+      ['-c', false],
+      ['--comics'],
+      ['--comics', true],
+      ['--comics', false],
+    ],
+    operands: [
+      [],
+      [operand('x')],
+      [operand('')],
+      [operand('-x')],
+      [operand('-')],
+      [operand('version')],
+    ],
+  },
 };
 /** A dash operand is typed only after `--`; the typed builder needs the separator spelled. */
 const placeSeparator = (tokens) => {
@@ -275,8 +327,11 @@ try {
     if (result.status !== 0 && site === undefined) {
       unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    // cobra prints the usage on stdout and exits 0 for an active help flag.
-    const help = result.status === 0 && /^git lfs [a-z-]+( [[<]|\n)/.test(result.stdout);
+    // cobra prints the usage on stdout and exits 0 for an active help flag; git-lfs has no
+    // usage text for lfs version and says so instead.
+    const help =
+      result.status === 0 &&
+      /^(git lfs [a-z-]+( [[<]|\n)|Sorry, no usage text found for ")/.test(result.stdout);
     // type-git refuses a dash-prefixed reference operand of lfs ls-files, even after --, where
     // git-lfs may accept it as a rev-list pseudo-option (docs: cli.lfs.ls-files.dash-reference),
     // and a line feed inside a reference splits it for git rev-list --stdin
@@ -347,15 +402,27 @@ try {
         token[1] !== false,
     );
   for (const row of cases.filter((candidate) => !candidate.delegated && !repositoryOnly(candidate))) {
+    // The rows of the wildmatch pattern list take their own families, so they add checks
+    // rather than displace the rows of the plainer shapes.
+    const wildmatch = row.tokens.some(
+      (token) =>
+        Array.isArray(token) &&
+        ['-I', '--include', '-X', '--exclude'].includes(token[0]) &&
+        PATTERNS.includes(token[1]),
+    );
     const families = [
-      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${row.tokens.length}`,
+      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${wildmatch}:${row.tokens.length}`,
       ...(row.site && row.site !== 'parser'
         ? [`${row.command}:${row.site}:${JSON.stringify(row.tokens.filter(Array.isArray))}`]
         : []),
       // Each operand shape with and without --deleted, which decides the empty-reference rule.
       // The separator keeps the accepted rows after -- apart from the refused rows before it.
-      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--deleted' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
+      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--deleted' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${wildmatch}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
+    // Every word of lfs env and lfs version alone gets a compile-time row of its own.
+    if ((row.command === 'lfs env' || row.command === 'lfs version') && row.tokens.length === 1) {
+      families.push(`${row.command}:word:${JSON.stringify(row.tokens)}`);
+    }
     const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
     if (family !== undefined) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
@@ -379,7 +446,7 @@ try {
       await writeFile(url, text);
     }
   }
-  console.log(`Generated/checked ${cases.length} independent lfs status/ls-files/install closure outcomes.`);
+  console.log(`Generated/checked ${cases.length} independent lfs status/ls-files/install/env/version closure outcomes.`);
 } finally {
   await rm(base, { recursive: true, force: true });
 }

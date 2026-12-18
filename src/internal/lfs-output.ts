@@ -127,7 +127,8 @@ function parseLfsDebugRecords(stdout: string): LfsDebugRecord[] {
       // being read as part of the next record's path. A path with line feeds can still spell
       // out whole records; lfsLsFilesDebug refuses repositories that hold one.
       'filepath: ((?:(?!\\n {4}size: )[\\s\\S])*)\\n',
-      ' {4}size: (\\d+)\\n',
+      // Git LFS prints the size with %d, so a leading zero is not its output.
+      ' {4}size: (0|[1-9]\\d*)\\n',
       'checkout: (true|false)\\n',
       'download: (true|false)\\n',
       ' {5}oid: sha256 ([a-f0-9]{64})\\n',

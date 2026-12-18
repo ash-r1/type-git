@@ -213,12 +213,22 @@ export function planCredential(
   return { parameters, helperPaths, slots };
 }
 
+/** `fields` without the keys whose value is `undefined` */
+function definedFields<T extends Record<string, unknown>>(fields: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+}
+
 /** Parse the `key=value` lines of a helper request. */
 export function parseCredentialRequest(lines: readonly string[]): CredentialRequest & {
   password?: string;
+  authtype?: string;
+  credential?: string;
 } {
   const fields = new Map<string, string>();
   const wwwAuth: string[] = [];
+  const capabilities: string[] = [];
   for (const line of lines) {
     const at = line.indexOf('=');
     if (at <= 0) {
@@ -228,21 +238,27 @@ export function parseCredentialRequest(lines: readonly string[]): CredentialRequ
     const value = line.slice(at + 1);
     if (key === 'wwwauth[]') {
       wwwAuth.push(value);
+    } else if (key === 'capability[]') {
+      if (!capabilities.includes(value)) {
+        capabilities.push(value);
+      }
     } else if (!fields.has(key)) {
       fields.set(key, value);
     }
   }
-  const optional = (key: string): string | undefined => fields.get(key);
-  const path = optional('path');
-  const username = optional('username');
-  const password = optional('password');
   return {
     protocol: fields.get('protocol') ?? '',
     host: fields.get('host') ?? '',
-    ...(path !== undefined ? { path } : {}),
-    ...(username !== undefined ? { username } : {}),
-    ...(wwwAuth.length > 0 ? { wwwAuth } : {}),
-    ...(password !== undefined ? { password } : {}),
+    ...definedFields({
+      path: fields.get('path'),
+      username: fields.get('username'),
+      wwwAuth: wwwAuth.length > 0 ? wwwAuth : undefined,
+      oauthRefreshToken: fields.get('oauth_refresh_token'),
+      capabilities: capabilities.length > 0 ? capabilities : undefined,
+      password: fields.get('password'),
+      authtype: fields.get('authtype'),
+      credential: fields.get('credential'),
+    }),
   };
 }
 
@@ -263,13 +279,24 @@ function fail(state: CredentialResponderState, error: unknown): void {
 }
 
 /** A provider's answer, read once: what the responder sends to Git. */
-type ProviderAnswer = {
-  username: string;
-  password: string;
-  /** `password_expiry_utc`: Unix seconds, at least 1 */
-  expirySeconds?: number;
-  oauthRefreshToken?: string;
-};
+type ProviderAnswer =
+  | {
+      username: string;
+      password: string;
+      /** `password_expiry_utc`: Unix seconds, at least 1 */
+      expirySeconds?: number;
+      oauthRefreshToken?: string;
+    }
+  | {
+      authtype: string;
+      credential: string;
+      ephemeral: boolean;
+      expirySeconds?: number;
+      oauthRefreshToken?: string;
+    };
+
+/** An HTTP authentication scheme name (RFC 9110 `token`). */
+const AUTH_SCHEME: RegExp = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 
 /** Unix seconds of a `Date` (also one from another realm), or `undefined` for anything else. */
 function dateSeconds(value: unknown): number | undefined {
@@ -293,31 +320,68 @@ function snapshotAnswer(value: unknown): ProviderAnswer | undefined {
     return undefined;
   }
   try {
-    const { username, password, passwordExpiry, oauthRefreshToken } = value as Credential;
+    const {
+      username,
+      password,
+      passwordExpiry,
+      oauthRefreshToken,
+      authtype,
+      credential,
+      ephemeral,
+    } = value as Record<string, unknown>;
+    const extras = snapshotExtras(passwordExpiry, oauthRefreshToken);
+    if (extras === undefined) {
+      return undefined;
+    }
+    if (authtype !== undefined || credential !== undefined) {
+      if (
+        typeof authtype !== 'string' ||
+        !AUTH_SCHEME.test(authtype) ||
+        typeof credential !== 'string' ||
+        credential === '' ||
+        PROTOCOL_BREAKING.test(credential) ||
+        (ephemeral !== undefined && typeof ephemeral !== 'boolean') ||
+        username !== undefined ||
+        password !== undefined
+      ) {
+        return undefined;
+      }
+      return { authtype, credential, ephemeral: ephemeral === true, ...extras };
+    }
     if (
       typeof username !== 'string' ||
       typeof password !== 'string' ||
       PROTOCOL_BREAKING.test(username) ||
-      PROTOCOL_BREAKING.test(password) ||
-      (oauthRefreshToken !== undefined &&
-        (typeof oauthRefreshToken !== 'string' || PROTOCOL_BREAKING.test(oauthRefreshToken)))
+      PROTOCOL_BREAKING.test(password)
     ) {
       return undefined;
     }
-    const expirySeconds = passwordExpiry === undefined ? undefined : dateSeconds(passwordExpiry);
-    if (passwordExpiry !== undefined && expirySeconds === undefined) {
-      return undefined;
-    }
-    return {
-      username,
-      password,
-      ...(expirySeconds !== undefined ? { expirySeconds } : {}),
-      ...(oauthRefreshToken !== undefined ? { oauthRefreshToken } : {}),
-    };
+    return { username, password, ...extras };
   } catch {
     // A getter that throws makes the answer invalid.
     return undefined;
   }
+}
+
+/**
+ * The expiry and refresh token of an answer, already read, or `undefined` when one of them is
+ * invalid.
+ */
+function snapshotExtras(
+  passwordExpiry: unknown,
+  oauthRefreshToken: unknown,
+): { expirySeconds?: number; oauthRefreshToken?: string } | undefined {
+  if (
+    oauthRefreshToken !== undefined &&
+    (typeof oauthRefreshToken !== 'string' || PROTOCOL_BREAKING.test(oauthRefreshToken))
+  ) {
+    return undefined;
+  }
+  const expirySeconds = passwordExpiry === undefined ? undefined : dateSeconds(passwordExpiry);
+  if (passwordExpiry !== undefined && expirySeconds === undefined) {
+    return undefined;
+  }
+  return definedFields({ expirySeconds, oauthRefreshToken });
 }
 
 /** `promise`, or `undefined` as soon as `signal` aborts. */
@@ -346,6 +410,63 @@ function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T | 
   });
 }
 
+/**
+ * Ask a provider, or `undefined` when it has no answer. A failure, or an answer that cannot be
+ * sent to Git, is recorded in `state` and returned as `'failed'`.
+ */
+async function askProvider(
+  provider: NonNullable<CredentialConfig['provider']>,
+  request: CredentialRequest,
+  signal: AbortSignal,
+  state: CredentialResponderState,
+): Promise<ProviderAnswer | 'failed' | undefined> {
+  let credential: Credential | undefined;
+  try {
+    // Stop waiting once the command is aborted: the helper process (which holds Git's stderr)
+    // only exits after it gets an answer. The provider gets its own copy of the request.
+    const copy: CredentialRequest = {
+      ...request,
+      ...definedFields({
+        wwwAuth: request.wwwAuth && [...request.wwwAuth],
+        capabilities: request.capabilities && [...request.capabilities],
+      }),
+    };
+    credential = await untilAborted(Promise.resolve(provider(copy, { signal })), signal);
+  } catch (error) {
+    fail(state, error);
+    return 'failed';
+  }
+  if (credential === undefined) {
+    return undefined;
+  }
+  const answer = snapshotAnswer(credential);
+  if (answer === undefined) {
+    fail(
+      state,
+      new GitArgumentError(
+        'credential.provider must return { username, password } strings without NUL or ' +
+          'line breaks, or { authtype, credential } (an HTTP scheme name and a non-empty ' +
+          'string without line breaks, with an optional ephemeral boolean), either with an ' +
+          'optional valid passwordExpiry Date and oauthRefreshToken string, or undefined',
+      ),
+    );
+    return 'failed';
+  }
+  if ('authtype' in answer && !request.capabilities?.includes('authtype')) {
+    fail(
+      state,
+      new GitArgumentError(
+        'credential.provider returned { authtype, credential }, but Git did not offer the ' +
+          'authtype capability for this request (Git offers it from 2.46 for its own HTTP ' +
+          'requests): return { username, password } when request.capabilities ' +
+          "does not include 'authtype'",
+      ),
+    );
+    return 'failed';
+  }
+  return answer;
+}
+
 /** Ask `config` for a credential: its provider, then its static password or token. */
 async function credentialFor(
   config: CredentialConfig,
@@ -354,31 +475,11 @@ async function credentialFor(
   state: CredentialResponderState,
 ): Promise<ProviderAnswer | { password: string } | undefined> {
   if (config.provider !== undefined) {
-    let credential: Credential | undefined;
-    try {
-      // Stop waiting once the command is aborted: the helper process (which holds Git's stderr)
-      // only exits after it gets an answer.
-      credential = await untilAborted(
-        Promise.resolve(config.provider({ ...request }, { signal })),
-        signal,
-      );
-    } catch (error) {
-      fail(state, error);
+    const answer = await askProvider(config.provider, request, signal, state);
+    if (answer === 'failed') {
       return undefined;
     }
-    if (credential !== undefined) {
-      const answer = snapshotAnswer(credential);
-      if (answer === undefined) {
-        fail(
-          state,
-          new GitArgumentError(
-            'credential.provider must return { username, password } strings without NUL or ' +
-              'line breaks (with an optional valid passwordExpiry Date and oauthRefreshToken ' +
-              'string), or undefined',
-          ),
-        );
-        return undefined;
-      }
+    if (answer !== undefined) {
       return answer;
     }
   }
@@ -392,6 +493,41 @@ async function credentialFor(
     return { username: config.username ?? request.username ?? 'token', password: config.token };
   }
   return undefined;
+}
+
+/**
+ * Sent with every answer: Git keeps an `ephemeral=1` from an earlier helper whose credential
+ * expired, and `credential-cache` then refuses to store the answer that replaced it.
+ */
+const NOT_EPHEMERAL = 'ephemeral=0';
+
+/** The `key=value` lines that send `answer` to Git. */
+function answerLines(answer: ProviderAnswer): string[] {
+  if ('authtype' in answer) {
+    return [
+      'capability[]=authtype',
+      `authtype=${answer.authtype}`,
+      `credential=${answer.credential}`,
+      `ephemeral=${answer.ephemeral ? 1 : 0}`,
+      ...extraLines(answer),
+    ];
+  }
+  return [
+    `username=${answer.username}`,
+    `password=${answer.password}`,
+    NOT_EPHEMERAL,
+    ...extraLines(answer),
+  ];
+}
+
+/** `password_expiry_utc` and `oauth_refresh_token` lines of an answer */
+function extraLines(answer: { expirySeconds?: number; oauthRefreshToken?: string }): string[] {
+  return [
+    ...(answer.expirySeconds !== undefined ? [`password_expiry_utc=${answer.expirySeconds}`] : []),
+    ...(answer.oauthRefreshToken !== undefined
+      ? [`oauth_refresh_token=${answer.oauthRefreshToken}`]
+      : []),
+  ];
 }
 
 /**
@@ -409,13 +545,15 @@ export function createCredentialResponder(
     slot: number,
     config: CredentialConfig,
     request: CredentialRequest,
-    password: string | undefined,
+    secret: { password?: string; authtype?: string; credential?: string },
   ): void => {
     const ours = answered
       .get(slot)
-      ?.some(
-        (credential) =>
-          credential.username === request.username && credential.password === password,
+      ?.some((answer) =>
+        'authtype' in answer
+          ? answer.credential === secret.credential &&
+            answer.authtype.toLowerCase() === secret.authtype?.toLowerCase()
+          : answer.username === request.username && answer.password === secret.password,
       );
     if (!ours || config.onAuthFailure === undefined) {
       return;
@@ -434,9 +572,9 @@ export function createCredentialResponder(
     if (config === undefined || signal.aborted) {
       return [];
     }
-    const { password, ...request } = parseCredentialRequest(lines);
+    const { password, authtype, credential: scheme, ...request } = parseCredentialRequest(lines);
     if (action === 'erase') {
-      rejected(slot, config, request, password);
+      rejected(slot, config, request, definedFields({ password, authtype, credential: scheme }));
       return [];
     }
     if (action !== 'get') {
@@ -446,19 +584,10 @@ export function createCredentialResponder(
     if (credential === undefined) {
       return [];
     }
-    if (!('username' in credential)) {
-      return [`password=${credential.password}`];
+    if (!('username' in credential || 'authtype' in credential)) {
+      return [`password=${credential.password}`, NOT_EPHEMERAL];
     }
     answered.set(slot, [...(answered.get(slot) ?? []), credential]);
-    return [
-      `username=${credential.username}`,
-      `password=${credential.password}`,
-      ...(credential.expirySeconds !== undefined
-        ? [`password_expiry_utc=${credential.expirySeconds}`]
-        : []),
-      ...(credential.oauthRefreshToken !== undefined
-        ? [`oauth_refresh_token=${credential.oauthRefreshToken}`]
-        : []),
-    ];
+    return answerLines(credential);
   };
 }

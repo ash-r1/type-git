@@ -2493,7 +2493,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Without --to the operands are path patterns, any number of any spelling (a dash-prefixed one after --; the empty string matches nothing); with --to and a stage there is exactly one, the conflicted file.",
+            "summary": "Without a nonempty --to the operands are path patterns, any number (a dash-prefixed one after --; the empty string matches nothing); with --to and a stage there is exactly one, the conflicted file. Once HEAD resolves, rootedPathPatterns hands each pattern to filepathfilter.NewPattern and so to wildmatch v2.0.1 without splitting it on commas, trimming it or dropping a trailing slash; at the top of the working tree the operand is used as is, and below it filepath.Rel cleans the path, so a `..` drops the component before it. wildmatch turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\"), a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"). type-git refuses an operand only when such a component survives that cleaning, so it panics in every directory (cli.lfs.checkout.patterns, lfsCheckout.patterns); an operand with a backslash, a leading slash or a volume name depends on the platform or the location and is left to git-lfs, as is a panic that a `..` removes below the top and one after a `..` that climbs above where the operand starts, which can come back in through a directory of the same name that filepath.Rel absorbs. git-lfs returns before building the filter, with exit 0, when it is not installed for the repository or there is no working tree; type-git refuses the operand there too.",
             "evidence": [
               "test/fixtures/lfs-transfer-closure-corpus.json",
               "src/commands/lfs-transfer-closure-corpus.test.ts",
@@ -2929,7 +2929,7 @@
           {
             "id": "values",
             "kind": "values",
-            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash or escape at the end of a component (\"index out of range\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise git-lfs exits 2 (\"cannot parse --above=<n>\", lfsMigrateInfo.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. --unit takes a byte unit; --pointers takes follow, no-follow or ignore; --top takes a decimal int that strconv reads (any value, negative included, is accepted); --fixup is a boolean switch.",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise git-lfs exits 2 (\"cannot parse --above=<n>\", lfsMigrateInfo.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. --unit takes a byte unit; --pointers takes follow, no-follow or ignore; --top takes a decimal int that strconv reads (any value, negative included, is accepted); --fixup is a boolean switch.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-migrate-closure-corpus.json",
@@ -3241,7 +3241,7 @@
           {
             "id": "values",
             "kind": "values",
-            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash or escape at the end of a component (\"index out of range\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise git-lfs exits 2 (\"cannot parse --above=<n>\", lfsMigrateImport.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. --object-map and -m/--message take any string; --verbose, --no-rewrite and --fixup are boolean switches.",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise git-lfs exits 2 (\"cannot parse --above=<n>\", lfsMigrateImport.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. --object-map and -m/--message take any string; --verbose, --no-rewrite and --fixup are boolean switches.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-migrate-closure-corpus.json",
@@ -3527,7 +3527,7 @@
           {
             "id": "values",
             "kind": "values",
-            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash or escape at the end of a component (\"index out of range\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --object-map and --remote take any string; --verbose is a boolean switch.",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --object-map and --remote take any string; --verbose is a boolean switch.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-migrate-closure-corpus.json",
@@ -11431,7 +11431,7 @@
             "id": "values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "-I/--include and -X/--exclude take one string each, attached or as the next word, of any spelling (the empty string included; git-lfs splits it on commas into path patterns).",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each, attached or as the next word (the empty string included). After the remote operand is checked, git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns). Without -I or -X it reads lfs.fetchinclude and lfs.fetchexclude instead, which the repository decides.",
             "evidence": [
               "test/fixtures/lfs-transfer-closure-corpus.json",
               "src/commands/lfs-transfer-closure-corpus.test.ts",
@@ -12188,7 +12188,7 @@
             "id": "values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "-I/--include and -X/--exclude take one string each, attached or as the next word, of any spelling (the empty string included; git-lfs splits it on commas into path patterns); every other flag is a boolean switch that the typed API spells bare or with an attached true or false.",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each, attached or as the next word (the empty string included). Without --all, once the references are resolved and --json with --prune is refused, git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns). Without -I or -X it reads lfs.fetchinclude and lfs.fetchexclude instead, which the repository decides; every other flag is a boolean switch that the typed API spells bare or with an attached true or false.",
             "evidence": [
               "test/fixtures/lfs-transfer-closure-corpus.json",
               "src/commands/lfs-transfer-closure-corpus.test.ts",
@@ -12403,7 +12403,7 @@
             "id": "values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "--include and --exclude (-I, -X) take any string, the empty one included, read as comma-separated gitignore-style patterns that never refuse; every other flag is a boolean switch spelled bare or with an attached true or false.",
+            "summary": "--include and --exclude (-I, -X) take one comma-separated pattern list each, the empty one included. After the references are checked and before the scan, git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash at the end of a component (\"index out of range\") or an escape that a range end leaves without its character (\"unclosed escape\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns). Without them no filter applies; every other flag is a boolean switch spelled bare or with an attached true or false.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -15906,16 +15906,115 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
     },
     "lfs env": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-status-closure-corpus.test.ts",
+        "test/types/lfs-status-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "envCommand",
+        "sources": {
+          "commands/command_env.go": [
+            "envCommand",
+            "init"
+          ],
+          "commands/commands.go": [
+            "getAPIClient",
+            "getTransferManifest",
+            "getTransferManifestOperationRemote",
+            "Print"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs env before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds; the command registers only the help flag.",
+            "evidence": [
+              "test/fixtures/lfs-status-closure-corpus.json",
+              "src/commands/lfs-status-closure-corpus.test.ts",
+              "test/types/lfs-status-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "lfs env takes no option values; only the help flag accepts an attached true or false.",
+            "evidence": [
+              "test/fixtures/lfs-status-closure-corpus.json",
+              "src/commands/lfs-status-closure-corpus.test.ts",
+              "test/types/lfs-status-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --); cobra registers no subcommand of lfs env, so no word selects another command.",
+            "evidence": [
+              "test/fixtures/lfs-status-closure-corpus.json",
+              "src/commands/lfs-status-closure-corpus.test.ts",
+              "test/types/lfs-status-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The Git version, the default and other remotes with their endpoints and access modes, the LFS environment and the filter.lfs.* settings that lfs env prints come from the installed Git and the configuration; it prints an error text in place of the Git version when Git cannot report one and goes on, inside or outside a repository. Inside a repository, reading the LFS environment creates the LFS object and temporary directories (.git/lfs/objects and .git/lfs/tmp); the command prints configuration warnings to stderr, and its PreRun hook setupHTTPLogger (run.go) writes an HTTP statistics log under the LFS log directory when GIT_LOG_STATS is set, only warning when it cannot. Help exits before any of this.",
+            "reason": "The installed Git, the repository, its configuration and the environment decide what lfs env prints and writes; the argv does not."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No platform-specific branch is reached in the commands package; the platform shows only in the printed values.",
+            "reason": "The operating system git-lfs runs on decides these values; the argv does not."
+          }
+        ],
+        "waived": {
+          "RegisterCommand": "Registers the command with cobra (run.go) with the default PreRun hook setupHTTPLogger, which refuses nothing and is described by the state obligation; cobra parsing is covered by the parser obligation."
+        }
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts",
+          "test/types/lfs-status-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts",
+          "test/types/lfs-status-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts",
+          "test/types/lfs-status-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-status-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-status-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs env closure over the git-lfs 3.8.0 commands package records that the command reaches no refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs ext": {
       "state": "partial",
@@ -17726,16 +17825,112 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
     },
     "lfs version": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-status-closure-corpus.test.ts",
+        "test/types/lfs-status-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "versionCommand",
+        "sources": {
+          "commands/command_version.go": [
+            "versionCommand",
+            "init"
+          ],
+          "commands/commands.go": [
+            "Print"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs version before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds; the command registers -c and --comics besides the help flag. git-lfs has no usage text for lfs version, so -h and --help print a line that says so and exit 0.",
+            "evidence": [
+              "test/fixtures/lfs-status-closure-corpus.json",
+              "src/commands/lfs-status-closure-corpus.test.ts",
+              "test/types/lfs-status-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-c and --comics take no separate value; -c, --comics and the help flags accept an attached value that strconv.ParseBool reads, such as -c=false or --comics=true.",
+            "evidence": [
+              "test/fixtures/lfs-status-closure-corpus.json",
+              "src/commands/lfs-status-closure-corpus.test.ts",
+              "test/types/lfs-status-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --); cobra registers no subcommand of lfs version, so no word selects another command.",
+            "evidence": [
+              "test/fixtures/lfs-status-closure-corpus.json",
+              "src/commands/lfs-status-closure-corpus.test.ts",
+              "test/types/lfs-status-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "lfs version clears the PreRun hook, so git-lfs reads no repository and no configuration (Git's dispatcher still reads the configuration before it runs git-lfs) and prints the user agent of the installed git-lfs, then one more line when -c or --comics is set.",
+            "reason": "The installed git-lfs decides the printed version; the argv does not."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No platform-specific branch is reached in the commands package; the user agent names the operating system and architecture.",
+            "reason": "The operating system git-lfs runs on decides the printed user agent; the argv does not."
+          }
+        ],
+        "waived": {
+          "RegisterCommand": "Registers the command and its flag with cobra (run.go); cobra parsing is covered by the parser obligation."
+        }
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts",
+          "test/types/lfs-status-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts",
+          "test/types/lfs-status-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts",
+          "test/types/lfs-status-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-status-closure-corpus.json",
+          "src/commands/lfs-status-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-status-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-status-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs version closure over the git-lfs 3.8.0 commands package records that the command reaches no refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "worktree": {
       "state": "complete",

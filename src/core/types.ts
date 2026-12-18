@@ -527,7 +527,7 @@ export type GitOpenOptions = {
   ignoreSystemConfig?: boolean;
   /**
    * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
-   * `credential.helper` (so it also replaces the `createGit` credential configuration). Setting
+   * `credential.helper` (so it also replaces the context's credential configuration). Setting
    * both to different values throws `GitArgumentError`.
    */
   credentialHelper?: string;
@@ -625,12 +625,25 @@ export type CredentialRequest = {
   username?: string;
   /** The server's `WWW-Authenticate` headers (Git 2.41 and later) */
   wwwAuth?: string[];
+  /**
+   * OAuth refresh token that an earlier helper returned with a password that has expired, such
+   * as one `cache` kept (Git 2.41 and later). A provider can use it to get a new access token.
+   */
+  oauthRefreshToken?: string;
+  /**
+   * What the asking program can accept in the answer (`capability[]`). `'authtype'` means the
+   * provider may answer with a {@link SchemeCredential}: Git 2.46 and later offer it for their
+   * own HTTP requests. Answer a request without it (older Git, and Git LFS versions that do not
+   * offer it) with a {@link PasswordCredential}.
+   */
+  capabilities?: string[];
 };
 
 /**
- * Credential response
+ * A user name and password. Git sends them with HTTP Basic authentication (or another scheme the
+ * server offers that works with a user name and password).
  */
-export type Credential = {
+export type PasswordCredential = {
   username: string;
   password: string;
   /**
@@ -649,7 +662,38 @@ export type Credential = {
    * only happens when {@link CredentialConfig.configuredHelpers} is `'keep'` or a `helper` is set.
    */
   oauthRefreshToken?: string;
+  authtype?: never;
+  credential?: never;
 };
+
+/**
+ * A pre-encoded credential for one HTTP authentication scheme, such as
+ * `{ authtype: 'Bearer', credential: accessToken }`: Git sends `Authorization: <authtype>
+ * <credential>`. Return it only when {@link CredentialRequest.capabilities} includes
+ * `'authtype'` (Git 2.46 and later, for Git's own HTTP requests); otherwise the command fails
+ * with `GitArgumentError`. `passwordExpiry` and `oauthRefreshToken` work as for a
+ * {@link PasswordCredential}: an expired `credential` is skipped the same way.
+ */
+export type SchemeCredential = {
+  /** Authentication scheme, such as `Bearer`: an HTTP token (letters, digits and `!#$%&'*+-.^_`|~`) */
+  authtype: string;
+  /** The value sent after the scheme, without line breaks */
+  credential: string;
+  /**
+   * Whether the credential is only good for a short time. Git still asks storage helpers to
+   * `store` it, with `ephemeral=1`, so that they can skip it.
+   */
+  ephemeral?: boolean;
+  /** When `credential` stops being valid (see {@link PasswordCredential.passwordExpiry}) */
+  passwordExpiry?: Date;
+  /** OAuth refresh token (see {@link PasswordCredential.oauthRefreshToken}) */
+  oauthRefreshToken?: string;
+  username?: never;
+  password?: never;
+};
+
+/** What a {@link CredentialConfig.provider} returns */
+export type Credential = PasswordCredential | SchemeCredential;
 
 /** Context passed to a {@link CredentialConfig.provider} call */
 export type CredentialProviderContext = {
@@ -660,9 +704,9 @@ export type CredentialProviderContext = {
 /**
  * Credential configuration for Git authentication (§6.4)
  *
- * Accepted by `createGit` (every command, including `clone` and `lsRemote`) and by `open`,
- * `openRaw` and `openBare` (that repository; it replaces the `createGit` configuration as a
- * whole, so a secret meant for one remote is not sent to another repository's remotes).
+ * Accepted in a context (every command, including `clone` and `lsRemote`) and by `openRepo`,
+ * `openBareRepo` and `openAnyRepo` (that repository; it replaces the context's configuration as
+ * a whole, so a secret meant for one remote is not sent to another repository's remotes).
  *
  * Git asks credential helpers for user names and passwords over HTTP(S), one after another, until
  * one answers with both. type-git puts its helpers in this order:
