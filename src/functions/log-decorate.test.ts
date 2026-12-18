@@ -9,19 +9,21 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { CommitDecoration, WorktreeRepo } from '../core/repo.js';
 import { GitError } from '../core/types.js';
-import { createGit } from '../impl/git-impl.js';
 import { parseFullDecorations } from '../parsers/index.js';
+import { clone } from './git/clone.js';
+import { init } from './git/init.js';
 import { log } from './log.js';
+import { raw } from './repository.js';
 
 const sorted = (decorations: CommitDecoration[] | undefined): string[] =>
   (decorations ?? []).map((d) => JSON.stringify(d)).sort();
 
 describe('log decorate and source', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
   let repo: WorktreeRepo;
   let first: string;
   let second: string;
@@ -33,23 +35,19 @@ describe('log decorate and source', () => {
       GIT_CONFIG_NOSYSTEM: '1',
     };
     await writeFile(env.GIT_CONFIG_GLOBAL, '');
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      env,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
-    await repo.raw(['config', 'user.email', 'test@example.com']);
-    await repo.raw(['config', 'user.name', 'Test User']);
-    await repo.raw(['commit', '--allow-empty', '-m', 'first']);
-    first = (await repo.raw(['rev-parse', 'HEAD'])).stdout.trim();
-    await repo.raw(['tag', 'v1']);
-    await repo.raw(['tag', '-a', '-m', 'annotated', 'v2']);
+    git = { runtime: createNodeAdapters(), env };
+    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    await raw(repo, ['config', 'user.email', 'test@example.com']);
+    await raw(repo, ['config', 'user.name', 'Test User']);
+    await raw(repo, ['commit', '--allow-empty', '-m', 'first']);
+    first = (await raw(repo, ['rev-parse', 'HEAD'])).stdout.trim();
+    await raw(repo, ['tag', 'v1']);
+    await raw(repo, ['tag', '-a', '-m', 'annotated', 'v2']);
     // A branch named like Git's shallow marker must still read as a branch.
-    await repo.raw(['branch', 'grafted']);
-    await repo.raw(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
-    await repo.raw(['commit', '--allow-empty', '-m', 'second']);
-    second = (await repo.raw(['rev-parse', 'HEAD'])).stdout.trim();
+    await raw(repo, ['branch', 'grafted']);
+    await raw(repo, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    await raw(repo, ['commit', '--allow-empty', '-m', 'second']);
+    second = (await raw(repo, ['rev-parse', 'HEAD'])).stdout.trim();
   });
 
   afterAll(async () => {
@@ -81,12 +79,12 @@ describe('log decorate and source', () => {
   });
 
   it('ignores log.decorate=short because type-git asks for full names', async () => {
-    await repo.raw(['config', 'log.decorate', 'short']);
+    await raw(repo, ['config', 'log.decorate', 'short']);
     try {
       const [head] = await log(repo, { decorate: true, maxCount: 1 });
       expect(head?.decorations).toContainEqual({ kind: 'ref', ref: 'refs/heads/main' });
     } finally {
-      await repo.raw(['config', '--unset', 'log.decorate']);
+      await raw(repo, ['config', '--unset', 'log.decorate']);
     }
   });
 
@@ -141,7 +139,7 @@ describe('log decorate and source', () => {
   });
 
   it('reports a detached HEAD without a target', async () => {
-    await repo.raw(['checkout', '-q', '--detach']);
+    await raw(repo, ['checkout', '-q', '--detach']);
     try {
       const [head] = await log(repo, { decorate: true, maxCount: 1 });
       expect(head?.decorations).toEqual([
@@ -149,12 +147,12 @@ describe('log decorate and source', () => {
         { kind: 'ref', ref: 'refs/heads/main' },
       ]);
     } finally {
-      await repo.raw(['checkout', '-q', 'main']);
+      await raw(repo, ['checkout', '-q', 'main']);
     }
   });
 
   it('marks shallow boundaries as grafted', async () => {
-    const shallow = await git.clone(pathToFileURL(repo.workdir).href, join(tempDir, 'shallow'), {
+    const shallow = await clone(git, pathToFileURL(repo.workdir).href, join(tempDir, 'shallow'), {
       depth: 1,
     });
     const commits = await log(shallow, { decorate: true });
@@ -164,13 +162,15 @@ describe('log decorate and source', () => {
   });
 
   it('marks replaced commits', async () => {
-    const other = await git.init(join(tempDir, 'replace'), { initialBranch: 'main' });
-    await other.raw(['config', 'user.email', 'test@example.com']);
-    await other.raw(['config', 'user.name', 'Test User']);
-    await other.raw(['commit', '--allow-empty', '-m', 'one']);
-    await other.raw(['commit', '--allow-empty', '-m', 'two']);
-    await other.raw(['commit', '--allow-empty', '-m', 'three']);
-    await other.raw(['replace', 'HEAD~2', 'HEAD~1']);
+    const other = (await init(git, join(tempDir, 'replace'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    await raw(other, ['config', 'user.email', 'test@example.com']);
+    await raw(other, ['config', 'user.name', 'Test User']);
+    await raw(other, ['commit', '--allow-empty', '-m', 'one']);
+    await raw(other, ['commit', '--allow-empty', '-m', 'two']);
+    await raw(other, ['commit', '--allow-empty', '-m', 'three']);
+    await raw(other, ['replace', 'HEAD~2', 'HEAD~1']);
     const commits = await log(other, { decorate: true });
     expect(commits.some((c) => c.decorations?.some((d) => d.kind === 'replaced'))).toBe(true);
   });
