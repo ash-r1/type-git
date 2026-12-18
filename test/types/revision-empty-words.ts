@@ -159,6 +159,12 @@ command(git, 'log', [{ operand: 'a@{u}^-0..HEAD' }, ['--']]);
 command(git, 'log', [{ operand: 'a^-0@{u}^-0..HEAD' }, ['--']]);
 // @ts-expect-error The same holds for the base of a final "^@".
 command(git, 'log', [{ operand: 'a^-0@{u}^-0^@' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD^{commit}^-0}..HEAD' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD^{commit}^-0}^@' }, ['--']]);
+// @ts-expect-error Without a final "}", "^-0" after "^{commit}" is a suffix.
+command(git, 'log', [{ operand: 'HEAD^{commit}^-0..HEAD' }, ['--']]);
+// @ts-expect-error peel_onion knows no type "foo", so the range never resolves.
+command(git, 'log', [{ operand: 'HEAD^{foo}^-0}..HEAD' }, ['--']]);
 // @ts-expect-error The last "^{" starts the peeled suffix, so "^-0" before it is a suffix.
 command(git, 'log', [{ operand: 'HEAD^{/2}^-0^{commit}..HEAD' }, ['--']]);
 // @ts-expect-error A "^-" after a closed "{...}" is a suffix as well.

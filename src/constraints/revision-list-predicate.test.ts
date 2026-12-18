@@ -62,12 +62,16 @@ describe('someFails predicate', () => {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
     // "@{upstream}" may replace a name with "^-" through branch.<name>.* ("a^-0@{u}"), and a
-    // final "^{/<regex>}" runs to the closing "}" of the word, even past a "}" in the regex.
+    // final "^{...}" peel runs to the closing "}" of the word, even past a "}" in a regex.
     for (const word of [
       'a^-0@{u}..HEAD',
       'a^-0@{u}^@',
       'HEAD^{/[}]|^-0}..HEAD',
       'HEAD^{/[}]|^-0}^@',
+      // peel_onion matches "commit}" as a prefix, so "commit}^-0" is still that peel.
+      'HEAD^{commit}^-0}..HEAD',
+      'HEAD^{commit}^-0}^@',
+      'HEAD^{}^-0}..HEAD',
     ]) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
@@ -77,6 +81,8 @@ describe('someFails predicate', () => {
       'a^-0@{u}^-0..HEAD',
       '~a^-0@{u}^-0..HEAD',
       'a^-0@{u}^-0^@',
+      'HEAD^{commit}^-0..HEAD',
+      'HEAD^{foo}^-0}..HEAD',
     ]) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
