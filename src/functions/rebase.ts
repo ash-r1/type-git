@@ -40,7 +40,7 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
  * ```
  */
 export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): Promise<void> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('rebase', opts);
   checkRebaseBackend(opts);

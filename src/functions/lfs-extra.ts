@@ -106,7 +106,7 @@ export async function lfsPreUpload(
   repo: WorktreeRepo,
   opts?: LfsPreUploadOpts & ExecOpts,
 ): Promise<LfsPreUploadResult> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   if (state.lfsMode === 'disabled') {
     return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
@@ -217,7 +217,7 @@ export async function lfsPreDownload(
   repo: WorktreeRepo,
   opts?: LfsPreDownloadOpts & ExecOpts,
 ): Promise<LfsPreDownloadResult> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
   // Arguments are checked before anything else, whatever the LFS mode or the oids list.

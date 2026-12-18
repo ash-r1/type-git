@@ -20,7 +20,7 @@ export async function switchBranch(
   branch: string,
   opts?: SwitchOpts & ExecOpts,
 ): Promise<void> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   // An empty startPoint is refused below by checkedRevision, before Git runs.
   validateInput(

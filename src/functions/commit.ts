@@ -21,7 +21,7 @@ export async function commit(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,
 ): Promise<CommitResult> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('commit', opts);
   validateInput('commitPaths', { ...opts }, 'commit');
   const args = ['commit'];

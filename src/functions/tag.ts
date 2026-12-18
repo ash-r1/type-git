@@ -21,7 +21,7 @@ export async function tagList(
   repo: WorktreeRepo,
   opts?: TagListOpts & ExecOpts,
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['tag', '--list'];
 
   // Existing options
@@ -82,7 +82,7 @@ export async function tagCreate(
   name: string,
   opts?: TagCreateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('tagCreate', opts);
   const args = ['tag'];
 
@@ -149,7 +149,7 @@ export async function tagCreate(
  * Wraps: `git tag -d <name>`
  */
 export async function tagDelete(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(
     context,
     ['tag', '-d', checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name))],
@@ -166,7 +166,7 @@ export async function tagDelete(repo: WorktreeRepo, name: string, opts?: ExecOpt
  * `git rev-parse <name>` for a lightweight tag. Signatures are not verified.
  */
 export async function tagShow(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<TagInfo> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   // Try to get tag info using cat-file
   const typeResult = await runner.runOrThrow(
     context,

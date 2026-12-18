@@ -17,6 +17,7 @@ import { add } from './add.js';
 import { branchCreate, branchCurrent, branchList } from './branch.js';
 import { commit } from './commit.js';
 import { diff, hasDiff } from './diff.js';
+import { fetch } from './fetch.js';
 import { version } from './git/version.js';
 import { log } from './log.js';
 import { remoteAdd, remoteList } from './remote.js';
@@ -202,6 +203,9 @@ describe('command functions', () => {
 
   it('names the expected target when a context and a handle are swapped', async () => {
     await expect(status(git as never)).rejects.toThrow(
+      /Expected a worktree handle but got a GitContext; open the repository first/,
+    );
+    await expect(fetch(git as never)).rejects.toThrow(
       /Expected a repository handle but got a GitContext; open the repository first/,
     );
     await expect(version(repo as never)).rejects.toThrow(
@@ -218,6 +222,21 @@ describe('command functions', () => {
     const fake = { kind: 'worktree', workdir: repo.workdir } as unknown as WorktreeRepo;
     await expect(tg.raw(fake, ['--version'])).rejects.toThrow(both);
     await expect(tg.lsRemote(fake, 'origin')).rejects.toThrow(both);
+  });
+
+  it('names only worktree factories in the functions that take a worktree handle', async () => {
+    const fake = { kind: 'worktree', workdir: repo.workdir } as unknown as WorktreeRepo;
+    const worktreeOnly =
+      'Expected a worktree handle created by type-git (openRepo, openAnyRepo, clone, init or ' +
+      'worktreeAdd)';
+    await expect(status(fake)).rejects.toThrow(worktreeOnly);
+    await expect(tg.add(fake, 'file.txt')).rejects.toThrow(worktreeOnly);
+    await expect(tg.lfsPull(fake)).rejects.toThrow(worktreeOnly);
+    // fetch also runs in a bare repository, so its error keeps naming openBareRepo.
+    await expect(fetch(fake)).rejects.toThrow(
+      'Expected a repository handle created by type-git (openRepo, openBareRepo, openAnyRepo, ' +
+        'clone, init or worktreeAdd)',
+    );
   });
 
   it('names only worktree handles for lfsVersion, which takes no bare repository', async () => {
