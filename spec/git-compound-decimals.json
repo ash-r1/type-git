@@ -1,13 +1,13 @@
 {
-  "version": "2.55.0",
+  "version": "2.56.1",
   "scope": "Compound decimal callbacks on the pinned LP64 strtoul and 32-bit int profile.",
   "sources": {
-    "builtin/shortlog.c": "ff2972d3b5f9fcc9a9c583eab7e60126a27630b1d494d2dd5b01c44ecd351375",
-    "builtin/show-branch.c": "efb56979219739c571df41d98e07d88ee90f3b9e3c704d03a8cc5bed4cddf187",
-    "diff.c": "91ee06889cd5c86375382d2bf18987db866a1210e9b7322cdfb850a1d59f042b",
-    "builtin/pack-objects.c": "a7332e1220db7595f9e6aa9ecad5adf7761e5e75069e03c09db51d8d914684c1",
-    "builtin/index-pack.c": "fada7323f7051c4d9b60eb4ed540d80e01150093b8dc3de00fe79313144e4b6f",
-    "pack.h": "00de3d5dac502c08ab917e9ee1f083f62fa3d1edb0d39e9e4a5c958d63140969"
+    "builtin/shortlog.c": "8cfa5318dd2d951a85a9e2a191cf859cd4c904213bef75744c8babce5ab483d7",
+    "builtin/show-branch.c": "118f13cfa2ea08bcb190969d133755d7b335819d0d46427e59986efae4198b64",
+    "diff.c": "769cea2ad762799cec6dbc9ff3b82aab444b8dc263b3bf3f2f063448ef2cd27f",
+    "builtin/pack-objects.c": "c5911d601c5fa75e85a05adb63b9d824f26eb2ba69aae22a4e02bc1552ce3167",
+    "builtin/index-pack.c": "cfd136fb7b19ed9bb246b769bd6fd7ee47a227e884e81d211ebbfaef376f2751",
+    "pack.h": "bc23e9c5194d8e4870bb2a1d03ecc94a47fdb3cdfbf158a112ff35babd2e5f0e"
   },
   "profiles": {
     "shortlog-wrap": {

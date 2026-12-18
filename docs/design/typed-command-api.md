@@ -38,15 +38,15 @@ Literal tuples are folded in order into normalized state. TypeScript tests each 
 
 ## Reproducible sources
 
-The pinned baselines are Git 2.55.0 and Git LFS 3.8.0. Sources and hashes are recorded in `spec/upstream/`. No command is executed during extraction.
+The pinned baselines are Git 2.56.1 and Git LFS 3.8.0. Sources and hashes are recorded in `spec/upstream/`. No command is executed during extraction.
 
 ```sh
 node scripts/import-lfs-options.mjs /path/to/git-lfs-3.8.0 /path/to/cobra-1.10.2
 # In the Git source tree, generate its required headers first:
 make hook-list.h config-list.h command-list.h
 # Back in Type-Git:
-python3 scripts/import-git-options.py /path/to/git-2.55.0
-python3 scripts/import-git-numeric-options.py /path/to/git-2.55.0
+python3 scripts/import-git-options.py /path/to/git-2.56.1
+python3 scripts/import-git-numeric-options.py /path/to/git-2.56.1
 pnpm commands:generate
 pnpm constraints:generate
 ```
@@ -88,7 +88,7 @@ In the pinned Git 2.55 source, `stash create` has no option parser: all words, i
 
 ## Revision and diff parser composition
 
-`log`, `show`, `diff`, `diff-files`, `diff-index`, and `diff-tree` combine the reviewed groups in `spec/git-option-groups.json` with their command-specific declarations. `diff --no-index` has its own scope because it accepts the diff parser without the revision parser. Manual revision spellings are extracted separately with `python3 scripts/import-revision-options.py /path/to/git-2.55.0`; the candidate inventory records source hashes and deliberately makes no completeness claim.
+`log`, `show`, `diff`, `diff-files`, `diff-index`, and `diff-tree` combine the reviewed groups in `spec/git-option-groups.json` with their command-specific declarations. `diff --no-index` has its own scope because it accepts the diff parser without the revision parser. Manual revision spellings are extracted separately with `python3 scripts/import-revision-options.py /path/to/git-2.56.1`; the candidate inventory records source hashes and deliberately makes no completeness claim.
 
 The revision candidate inventory includes branches that exist only to reject a removed spelling. For example, Git 2.55 accepts bare `--unpacked` and a following revision operand, but `revision.c:handle_revision_opt` explicitly rejects every `--unpacked=<packfile>` value. The reviewed group therefore keeps this option as a flag; the inventory's `value` candidate does not establish a supported value grammar. Native and compiler fixtures cover both outcomes in all six revision-group scopes.
 
@@ -630,9 +630,9 @@ The pinned inventory now has a typed CLI scope for every executable entry. `sh-i
 To verify the upstream evidence without modifying tracked snapshots:
 
 ```sh
-pnpm commands:upstream-check /path/to/git-2.55.0 /path/to/git-lfs-3.8.0 /path/to/cobra-1.10.2
+pnpm commands:upstream-check /path/to/git-2.56.1 /path/to/git-lfs-3.8.0 /path/to/cobra-1.10.2
 # Also reproduce expanded C tables on their recorded compiler/target profile:
-pnpm commands:upstream-check /path/to/git-2.55.0 /path/to/git-lfs-3.8.0 /path/to/cobra-1.10.2 --c-tables
+pnpm commands:upstream-check /path/to/git-2.56.1 /path/to/git-lfs-3.8.0 /path/to/cobra-1.10.2 --c-tables
 pnpm typecheck
 ```
 
@@ -1060,8 +1060,8 @@ member or literal NUL cannot be erased by deferral. A pinned 64-bit contract
 records 25 independent Git 2.55.0 final-depth outcomes. Other CRT behavior and
 transport-specific conversion remain separate audit obligations.
 
-The [Git 2.56.0 helper option table](https://github.com/git/git/blob/v2.56.0/builtin/submodule--helper.c)
-registers short `-i` for update initialization; the pinned 2.55.0 table does not.
+The [pinned Git 2.56.1 helper option table](https://github.com/git/git/blob/v2.56.1/builtin/submodule--helper.c)
+registers short `-i` for update initialization; Git 2.55 and earlier tables do not.
 The shell frontend forwards its final init spelling, so the helper capability
 changes whether `submodule update -i` is valid. Readonly
 `submodule--helper update -i -h` observation selects that capability without

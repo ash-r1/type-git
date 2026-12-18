@@ -32,7 +32,7 @@ corpus size:
   the source says. They witness a mapping; they never stand in for the enumeration.
 
 The claim is relative to the pinned baseline (`spec/upstream/command-inventory.json`,
-currently Git 2.55.0). A baseline change reopens every closure.
+currently Git 2.56.1). A baseline change reopens every closure.
 
 The extraction is syntactic. It finds every call site in the listed functions, including
 sites that argv cannot reach; those are still named, typically as `delegated` with the
@@ -199,4 +199,16 @@ place:
    (for example Git 2.56 exits 0 instead of 129 on a directly requested `-h`).
 4. Move the baseline in the repository (`--rebaseline`, then the other importers), update each
    closure's `git`, and re-audit the scopes the report names. A scope whose functions are all
-   unchanged still needs step 3, but not a new enumeration.
+   unchanged still needs step 3, but not a new enumeration. The source fingerprints of the
+   callback registries (`spec/git-*-callbacks.json`, `spec/git-compound-decimals.json`) and of
+   native fixtures that pin sources move too, after the functions they cite are compared.
+5. Replay the native corpora against the new release before a closure moves: run each
+   `scripts/*-corpus.mjs` with the new Git first on `PATH` and compare the fixtures it writes
+   with the checked-in ones. Differences that only reflect a cross-cutting change already
+   reviewed in step 3 (an exit status of a help request, a usage line, a `BUG()` line number)
+   do not reopen a scope. Any change in acceptance, or in a status that an obligation states,
+   keeps the scope open until it is re-audited. A corpus that a re-audit regenerates reads the
+   release it requires from `baselines.git` (`gitBaseline()` in `scripts/upstream-baseline.mjs`);
+   a fixture that was only replayed keeps the release it was recorded with.
+6. A scope whose closure still names the previous release is partial (`closure-baseline`), and
+   the README lists it as audited against that release until its re-audit lands.

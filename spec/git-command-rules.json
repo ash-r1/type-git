@@ -20515,6 +20515,18 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/history.c"
     }
   ],
+  "history drop": [
+    {
+      "id": "cli.history-drop.revision",
+      "kind": "arity",
+      "key": "operands",
+      "min": 1,
+      "max": 1,
+      "origin": "git",
+      "reason": "Native mode requires this number of arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/history.c"
+    }
+  ],
   "history reword": [
     {
       "id": "cli.history-reword.revision",
@@ -24966,6 +24978,7 @@
       "kind": "value",
       "key": "operand0",
       "allowed": [
+        "drop",
         "fixup",
         "reword",
         "split"

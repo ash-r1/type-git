@@ -1,10 +1,10 @@
 {
-  "baseline": "2.55.0",
+  "baseline": "2.56.1",
   "scope": "Literal option-test candidates; not proof of complete argument or callback semantics. Numeric shorthand -<n> and attached -n<n> require separate handling.",
   "files": [
     {
       "file": "revision.c",
-      "sha256": "55cc4e71cbcda1806c3e2ccfe2da2d4e1b391abca486511d666a111af6e1ab76",
+      "sha256": "5a0a9b4de308ddf75df9c6054760acebe6227d5178f8f348df945cc406dc6dab",
       "functions": [
         "handle_revision_opt",
         "handle_revision_pseudo_opt",
@@ -418,6 +418,14 @@
         "revision.c:handle_revision_opt"
       ]
     },
+    "--graph-indent": {
+      "forms": [
+        "flag"
+      ],
+      "sources": [
+        "revision.c:handle_revision_opt"
+      ]
+    },
     "--graph-lane-limit": {
       "forms": [
         "value"
@@ -634,6 +642,14 @@
       ]
     },
     "--no-graph": {
+      "forms": [
+        "flag"
+      ],
+      "sources": [
+        "revision.c:handle_revision_opt"
+      ]
+    },
+    "--no-graph-indent": {
       "forms": [
         "flag"
       ],
