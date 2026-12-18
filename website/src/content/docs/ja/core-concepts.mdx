@@ -5,139 +5,196 @@ description: type-gitの型安全な設計思想を理解する
 
 type-gitは**型安全性を最優先**に設計されています。このページでは、type-gitを他のgitライブラリと異なるものにしている主要なコンセプトを説明します。
 
+## 関数・コンテキスト・ハンドル
+
+Gitのコマンドはそれぞれ独立した関数です。第1引数で、コマンドをどこで実行するかを指定します。
+
+- **コンテキスト**（`GitContext`）：リポジトリを必要としないコマンド。`clone`、`init`、`lsRemote`、`version`、`raw`、グローバル設定の関数など。
+- **リポジトリハンドル**（`WorktreeRepo` または `BareRepo`）：リポジトリの中で実行するコマンド。`status`、`commit`、`fetch`、`push` など。
+
+```typescript
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
+
+const ctx = createContext();
+
+// リポジトリ非依存：コンテキストを渡す
+await git.clone(ctx, 'https://github.com/user/repo.git', './my-repo');
+await git.lsRemote(ctx, 'https://github.com/user/repo.git');
+const version = await git.version(ctx);
+
+// リポジトリ固有：ハンドルを渡す
+const repo = await git.openRepo(ctx, './my-repo');
+await git.status(repo);
+await git.commit(repo, { message: 'feat: add feature' });
+await git.push(repo);
+```
+
+コンテキストは普通のオブジェクトで、ランタイムアダプターと `env`・`inheritEnv`・`home`・`audit`・`credential` などの設定を持ちます。ハンドルは `{ kind: 'worktree', workdir: '/path/to/my-repo' }` のような凍結されたオブジェクトで、type-gitがリポジトリを開く・クローンする・初期化するときに作ります。ハンドルは開いたときのコンテキストも保持しているため、type-gitが作ったハンドルだけを受け付けます。
+
 ## 型安全性の哲学
 
 type-gitはあらゆるレベルで強力な型保証を提供します：
 
 ```typescript
 // すべての操作が型付きの結果を返す
-const status = await repo.status();
-// status.entries は PorcelainV2Entry[] 型
+const status = await git.status(repo);
+// status.entries は StatusEntry[] 型
 
-const commits = await repo.log({ maxCount: 10 });
+const commits = await git.log(repo, { maxCount: 10 });
 // commits は Commit[] 型
 
-const branches = await repo.branch.list();
+const branches = await git.branchList(repo);
 // branches は BranchInfo[] 型
 ```
 
 **`any`型は一切なし。** すべての戻り値、すべてのオプション、すべてのエラーが完全に型付けされています。
 
-## 3層API
-
-type-gitは3つの抽象化レベルを提供します：
+## APIのレベル
 
 ### 1. Raw API
 
-未処理の出力を直接取得：
+未加工の出力でgitコマンドに直接アクセス：
 
 ```typescript
-const result = await repo.raw(['log', '--oneline', '-5']);
-// { stdout: string, stderr: string, exitCode: number } を返す
+const result = await git.raw(repo, ['log', '--oneline', '-5']);
+// { stdout: string, stderr: string, exitCode: number, ... } を返す
 ```
 
-使用場面：
+使用する場面：
 - 型付きAPIでカバーされていない出力が必要
-- 自分で出力を処理したい
-- カスタムgitコマンドを実行
+- 出力を自分で処理したい
+- カスタムgitコマンドを実行する
 
 ### 2. Typed API
 
-パースされた型安全な出力：
+一般的な操作に対するパース済み・型安全な出力：
 
 ```typescript
-const status = await repo.status();
+const status = await git.status(repo);
 for (const entry of status.entries) {
   console.log(entry.path, entry.index, entry.workdir);
 }
 ```
 
-使用場面：
-- 構造化データが必要
+使用する場面：
+- 構造化データが欲しい
 - 型安全性が必要
-- 出力形式が予測可能
+- 出力フォーマットが予測可能
 
 ### 3. High-Level API
 
-一般的なワークフロー向けの便利メソッド：
+一般的なワークフローのための便利な関数：
 
 ```typescript
-await repo.branch.create('feature-x');
-await repo.stash.push({ message: 'WIP' });
-await repo.tag.create('v1.0.0', { message: 'Release' });
+await git.branchCreate(repo, 'feature-x');
+await git.stashPush(repo, { message: 'WIP' });
+await git.tagCreate(repo, 'v1.0.0', { message: 'Release' });
 ```
 
-使用場面：
-- クリーンで直感的なAPIが必要
-- 一般的なgit操作を行う
+### 4. Strict API
 
-## コンテキスト分離
-
-type-gitは操作を2つのコンテキストに分離します：
-
-### Git（リポジトリ非依存）
-
-リポジトリを必要としない操作：
+`type-git/strict` の `command()` は、引数リストをGitのオプション文法と照合します。リテラルの引数はコンパイル時に、動的な引数は実行時に検査します。
 
 ```typescript
-const git = new TypeGit();
+import { command } from 'type-git/strict';
 
-await git.clone(url, path);   // リモートリポジトリをクローン
-await git.init(path);         // 新規リポジトリ作成
-await git.lsRemote(url);      // リモートrefを一覧表示
-await git.version();          // gitバージョン取得
+await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
 ```
 
-### Repo（リポジトリ固有）
+## リポジトリを開く
 
-リポジトリコンテキストが必要な操作：
+type-gitには、型の保証が異なる**3つのリポジトリの開き方**があります。
+
+### openRepo() - ワークツリーのあるリポジトリ
+
+最も一般的な使い方です。`WorktreeRepo` を返します。
 
 ```typescript
-const repo = await git.open('./my-repo');
+const repo = await git.openRepo(ctx, './my-repo');
+// repo は WorktreeRepo：status() や commit() などワークツリー用の関数に渡せる
 
-await repo.status();
-await repo.commit({ message: 'feat: 機能追加' });
-await repo.push();
+// ベアリポジトリの場合は kind が 'NotWorktreeRepo' の GitError を投げる
 ```
 
-この分離により、有効なリポジトリコンテキストなしにリポジトリ固有の操作を誤って呼び出すことを防ぎます。
+### openBareRepo() - ベアリポジトリ
+
+サーバー側やバックアップ用のリポジトリ向けです。`BareRepo` を返します。
+
+```typescript
+const bareRepo = await git.openBareRepo(ctx, './my-repo.git');
+// bareRepo は BareRepo：fetch() や push() などワークツリーなしで動く関数に渡せる
+
+// ベアでない場合は kind が 'NotBareRepo' の GitError を投げる
+```
+
+### openAnyRepo() - 種類が分からないリポジトリ
+
+コンパイル時にリポジトリの種類が分からない場合に使います。
+
+```typescript
+const any = await git.openAnyRepo(ctx, path);
+// any は WorktreeRepo | BareRepo
+
+// kind で型を絞り込む
+if (any.kind === 'worktree') {
+  await git.status(any);
+} else {
+  await git.fetch(any, { remote: 'origin' });
+}
+```
 
 ## Output Contract
 
-type-gitはgitの**porcelain**および**機械可読**出力形式を使用して、信頼性の高いパースを実現します：
+type-gitは信頼性の高いパースのために、gitの**porcelain**および**機械可読**出力フォーマットを使用します：
 
 | 操作 | フォーマット | 安定性 |
 |-----------|--------|-----------|
 | `status()` | `--porcelain=v2` | 安定 |
 | `log()` | カスタムフォーマット文字列 | 安定 |
-| `branch.list()` | `--format=%(...)` | 安定 |
+| `branchList()` | `--format=%(...)` | 安定 |
 | `lsRemote()` | タブ区切り | 安定 |
 
-これにより、type-gitのパースは：
-- **予測可能**: gitバージョン間で出力形式が変わらない
-- **信頼性が高い**: 人間可読出力への正規表現ハックなし
-- **高速**: 最小限のパースオーバーヘッド
+これによりtype-gitのパースは：
+- **予測可能**：gitバージョン間で出力フォーマットが変わらない
+- **信頼性が高い**：人間向け出力への正規表現ハックなし
+- **高速**：最小限のパースオーバーヘッド
 
 ## エラーハンドリング
 
-すべてのgitエラーは型付きの`GitError`にラップされます：
+Gitの失敗は型付きの `GitError` として投げられます。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
 
 ```typescript
 import { GitError } from 'type-git';
 
 try {
-  await repo.push();
+  await git.push(repo);
 } catch (error) {
   if (error instanceof GitError) {
-    console.log(error.kind);     // 'NonZeroExit' | 'Aborted' | 'SpawnFailed'
-    console.log(error.category); // 'authentication' | 'network' | 'conflict' | ...
-    console.log(error.exitCode);
-    console.log(error.stderr);
+    console.log(error.kind);     // 'NonZeroExit' | 'Aborted' | 'SpawnFailed' | ...
+    console.log(error.category); // 'auth' | 'network' | 'conflict' | ...
+    console.log(error.context.exitCode);
+    console.log(error.context.stderr);
   }
 }
 ```
 
-`category`プロパティはセマンティックなエラー分類を提供し、特定のエラータイプを簡単に処理できます。
+### エラーの種類
+
+| 種類 | 説明 |
+|------|-------------|
+| `NonZeroExit` | Gitコマンドが0以外のコードで終了 |
+| `Aborted` | AbortSignalで操作がキャンセルされた |
+| `SpawnFailed` | gitプロセスの起動に失敗 |
+| `ParseError` | git出力のパースに失敗 |
+| `NotWorktreeRepo` | ワークツリーを期待したがベアリポジトリだった |
+| `NotBareRepo` | ベアを期待したがワークツリーのあるリポジトリだった |
+| `CapabilityMissing` | 必要な機能が利用できない |
+| `UnsupportedGitVersion` | インストールされているGitが必要なバージョンより古い |
+| `UnsafeRepoConfig` | 信頼できないリポジトリが、プログラムを実行しうる設定をしている |
+| `StdinWriteFailed` | Gitが標準入力をすべて読む前に閉じた（`failOnStdinError: true` のとき） |
+
+`category` プロパティはエラーを意味で分類するため、特定の種類のエラーを簡単に扱えます。
 
 ## 次のステップ
 

@@ -5,35 +5,66 @@ description: Understanding type-git's type-safe design philosophy
 
 type-git is designed with **type safety first**. This page explains the key concepts that make type-git different from other git libraries.
 
+## Functions, Contexts and Handles
+
+Every Git command is a standalone function. Its first argument says where the command runs:
+
+- A **context** (`GitContext`) for commands that need no repository: `clone`, `init`,
+  `lsRemote`, `version`, `raw`, the global config functions.
+- A **repository handle** (`WorktreeRepo` or `BareRepo`) for commands that run in a
+  repository: `status`, `commit`, `fetch`, `push`, ...
+
+```typescript
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
+
+const ctx = createContext();
+
+// Repository-agnostic: take the context
+await git.clone(ctx, 'https://github.com/user/repo.git', './my-repo');
+await git.lsRemote(ctx, 'https://github.com/user/repo.git');
+const version = await git.version(ctx);
+
+// Repository-specific: take a handle
+const repo = await git.openRepo(ctx, './my-repo');
+await git.status(repo);
+await git.commit(repo, { message: 'feat: add feature' });
+await git.push(repo);
+```
+
+A context is a plain object: the runtime adapters plus settings such as `env`, `inheritEnv`,
+`home`, `audit` and `credential`. A handle is a frozen object such as
+`{ kind: 'worktree', workdir: '/path/to/my-repo' }` that type-git creates when it opens,
+clones or initializes a repository. Only handles that type-git created are accepted, because a
+handle also carries the context it was opened with.
+
 ## Type Safety Philosophy
 
 type-git provides strong type guarantees at every level:
 
 ```typescript
 // Every operation returns typed results
-const status = await repo.status();
-// status.entries is typed as PorcelainV2Entry[]
+const status = await git.status(repo);
+// status.entries is typed as StatusEntry[]
 
-const commits = await repo.log({ maxCount: 10 });
+const commits = await git.log(repo, { maxCount: 10 });
 // commits is typed as Commit[]
 
-const branches = await repo.branch.list();
+const branches = await git.branchList(repo);
 // branches is typed as BranchInfo[]
 ```
 
 **No `any` types.** Every return value, every option, every error is fully typed.
 
-## Three-Layer API
-
-type-git provides three levels of abstraction:
+## Levels of API
 
 ### 1. Raw API
 
 Direct access to git commands with unprocessed output:
 
 ```typescript
-const result = await repo.raw(['log', '--oneline', '-5']);
-// Returns { stdout: string, stderr: string, exitCode: number }
+const result = await git.raw(repo, ['log', '--oneline', '-5']);
+// Returns { stdout: string, stderr: string, exitCode: number, ... }
 ```
 
 Use when:
@@ -46,7 +77,7 @@ Use when:
 Parsed, type-safe output for common operations:
 
 ```typescript
-const status = await repo.status();
+const status = await git.status(repo);
 for (const entry of status.entries) {
   console.log(entry.path, entry.index, entry.workdir);
 }
@@ -59,90 +90,64 @@ Use when:
 
 ### 3. High-Level API
 
-Convenience methods for common workflows:
+Convenience functions for common workflows:
 
 ```typescript
-await repo.branch.create('feature-x');
-await repo.stash.push({ message: 'WIP' });
-await repo.tag.create('v1.0.0', { message: 'Release' });
+await git.branchCreate(repo, 'feature-x');
+await git.stashPush(repo, { message: 'WIP' });
+await git.tagCreate(repo, 'v1.0.0', { message: 'Release' });
 ```
 
-Use when:
-- You want a clean, intuitive API
-- Doing common git operations
+### 4. Strict API
 
-## Context Separation
-
-type-git separates operations into two contexts:
-
-### Git (Repository-Agnostic)
-
-Operations that don't require a repository:
+`command()` from `type-git/strict` checks an argv against Git's option grammar, at compile time
+for literal arguments and at run time for dynamic ones:
 
 ```typescript
-const git = new TypeGit();
+import { command } from 'type-git/strict';
 
-await git.clone(url, path);   // Clone remote repo
-await git.init(path);         // Create new repo
-await git.lsRemote(url);      // List remote refs
-await git.version();          // Get git version
+await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
 ```
-
-### Repo (Repository-Specific)
-
-Operations that require a repository context:
-
-```typescript
-const repo = await git.open('./my-repo');
-
-await repo.status();
-await repo.commit({ message: 'feat: add feature' });
-await repo.push();
-```
-
-This separation ensures you can't accidentally call repository-specific operations without a valid repository context.
 
 ## Repository Opening
 
 type-git provides **three ways to open repositories** with different type guarantees:
 
-### open() - Worktree Repository
+### openRepo() - Worktree Repository
 
-The most common use case. Returns a `WorktreeRepo` type:
+The most common use case. Returns a `WorktreeRepo`:
 
 ```typescript
-const repo = await git.open('./my-repo');
-// repo is WorktreeRepo - full access to status(), commit(), etc.
+const repo = await git.openRepo(ctx, './my-repo');
+// repo is WorktreeRepo: status(), commit() and the other worktree functions accept it
 
 // Throws GitError with kind 'NotWorktreeRepo' if the repo is bare
 ```
 
-### openBare() - Bare Repository
+### openBareRepo() - Bare Repository
 
-For server-side or backup repositories. Returns a `BareRepo` type:
+For server-side or backup repositories. Returns a `BareRepo`:
 
 ```typescript
-const bareRepo = await git.openBare('./my-repo.git');
-// bareRepo is BareRepo - limited to fetch(), push(), etc.
+const bareRepo = await git.openBareRepo(ctx, './my-repo.git');
+// bareRepo is BareRepo: fetch(), push() and the other functions that work without a worktree
 
 // Throws GitError with kind 'NotBareRepo' if the repo is not bare
 ```
 
-### openRaw() - Unknown Repository Type
+### openAnyRepo() - Unknown Repository Type
 
 When you don't know the repository type at compile time:
 
 ```typescript
-const repo = await git.openRaw(path);
-// repo is WorktreeRepo | BareRepo
+const any = await git.openAnyRepo(ctx, path);
+// any is WorktreeRepo | BareRepo
 
-// Use type guards to narrow the type
-if ('workdir' in repo) {
-  // repo is WorktreeRepo
-  await repo.status();
+// Narrow the type with `kind`
+if (any.kind === 'worktree') {
+  await git.status(any);
 } else {
-  // repo is BareRepo
-  await repo.fetch('origin');
+  await git.fetch(any, { remote: 'origin' });
 }
 ```
 
@@ -154,7 +159,7 @@ type-git uses git's **porcelain** and **machine-readable** output formats for re
 |-----------|--------|-----------|
 | `status()` | `--porcelain=v2` | Stable |
 | `log()` | Custom format string | Stable |
-| `branch.list()` | `--format=%(...)` | Stable |
+| `branchList()` | `--format=%(...)` | Stable |
 | `lsRemote()` | Tab-separated | Stable |
 
 This means type-git's parsing is:
@@ -164,19 +169,20 @@ This means type-git's parsing is:
 
 ## Error Handling
 
-All git errors are wrapped in a typed `GitError`:
+Git failures are thrown as a typed `GitError`. Invalid arguments are refused with
+`GitArgumentError` before Git starts.
 
 ```typescript
 import { GitError } from 'type-git';
 
 try {
-  await repo.push();
+  await git.push(repo);
 } catch (error) {
   if (error instanceof GitError) {
     console.log(error.kind);     // 'NonZeroExit' | 'Aborted' | 'SpawnFailed' | ...
-    console.log(error.category); // 'authentication' | 'network' | 'conflict' | ...
-    console.log(error.exitCode);
-    console.log(error.stderr);
+    console.log(error.category); // 'auth' | 'network' | 'conflict' | ...
+    console.log(error.context.exitCode);
+    console.log(error.context.stderr);
   }
 }
 ```
@@ -192,6 +198,9 @@ try {
 | `NotWorktreeRepo` | Expected worktree but found bare repository |
 | `NotBareRepo` | Expected bare but found worktree repository |
 | `CapabilityMissing` | Required capability is missing |
+| `UnsupportedGitVersion` | The installed Git is older than required |
+| `UnsafeRepoConfig` | An untrusted repository sets configuration that could run a program |
+| `StdinWriteFailed` | Git closed standard input before reading all of it (with `failOnStdinError: true`) |
 
 The `category` property provides semantic error classification, making it easy to handle specific error types.
 

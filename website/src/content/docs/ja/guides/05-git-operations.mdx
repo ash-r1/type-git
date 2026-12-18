@@ -3,174 +3,151 @@ title: Git操作
 description: ブランチ、スタッシュ、タグ、LFS、ワークツリー操作
 ---
 
-## 主要なインターフェース
+## 主要な型
 
-### TypeGit
+### GitContext
 
-各ランタイム向けに事前設定された便利クラス：
-
-```typescript
-import { TypeGit } from 'type-git/node';
-
-const git = new TypeGit();
-// Node.jsアダプターで自動設定
-```
-
-**使用場面:** ほとんどのアプリケーション。最もシンプルな開始方法。
-
-### Git
-
-リポジトリ非依存の操作のためのコアインターフェース：
+ランタイムアダプターと、すべてのコマンドに共通する設定を持つ普通のオブジェクトです。
 
 ```typescript
-interface Git {
-  open(path: string): Promise<WorktreeRepo | BareRepo>;
-  clone(url: string, path: string, opts?: CloneOpts): Promise<WorktreeRepo | BareRepo>;
-  init(path: string, opts?: InitOpts): Promise<WorktreeRepo | BareRepo>;
-  lsRemote(url: string, opts?: LsRemoteOpts): Promise<LsRemoteResult>;
-  version(): Promise<string>;
-  raw(argv: string[]): Promise<RawResult>;
-}
+import type { GitContext } from 'type-git';
+import { createContext, node } from 'type-git/node';
+
+// 補助関数を使う
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
+
+// 直接書く
+const plain = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies GitContext;
 ```
 
-**使用場面:** 基礎となるインターフェースが必要な場合、またはカスタムアダプターで`createGit()`を使用する場合。
+コンテキストの関数は、これを第1引数に取ります。
+
+```typescript
+git.openRepo(ctx, path, opts?): Promise<WorktreeRepo>;
+git.openBareRepo(ctx, path, opts?): Promise<BareRepo>;
+git.openAnyRepo(ctx, path, opts?): Promise<WorktreeRepo | BareRepo>;
+git.clone(ctx, url, path, opts?): Promise<WorktreeRepo | BareRepo>; // bare/mirror で絞り込まれる
+git.init(ctx, path, opts?): Promise<WorktreeRepo | BareRepo>; // bare で絞り込まれる
+git.lsRemote(ctx, url, opts?): Promise<LsRemoteResult>;
+git.version(ctx): Promise<string>;
+git.checkVersion(ctx, opts?): Promise<string>; // Gitが古すぎるときは例外を投げる
+git.raw(ctx, argv, opts?): Promise<RawResult>;
+```
 
 ### WorktreeRepo
 
-作業ディレクトリを持つ標準リポジトリ：
+作業ディレクトリのある通常のリポジトリのハンドルです：`{ kind: 'worktree', workdir }`。リポジトリの関数はすべてこれを受け付けます。
 
 ```typescript
-interface WorktreeRepo {
-  readonly workdir: string;
-
-  // コア操作
-  status(opts?: StatusOpts): Promise<StatusPorcelain>;
-  log(opts?: LogOpts): Promise<Commit[]>;
-  add(paths: string[], opts?: AddOpts): Promise<void>;
-  commit(opts?: CommitOpts): Promise<CommitResult>;
-
-  // リモート操作
-  fetch(opts?: FetchOpts): Promise<void>;
-  push(opts?: PushOpts): Promise<void>;
-  pull(opts?: PullOpts): Promise<void>;
-
-  // ネストされた操作
-  branch: BranchOperations;
-  stash: StashOperations;
-  tag: TagOperations;
-  lfs: LfsOperations;
-  lfsExtra: LfsExtraOperations;
-  worktree: WorktreeOperations;
-
-  // rawアクセス
-  raw(argv: string[]): Promise<RawResult>;
-}
+git.status(repo, opts?): Promise<StatusPorcelain>;
+git.log(repo, opts?): Promise<Commit[]>;
+git.add(repo, paths, opts?): Promise<void>;
+git.commit(repo, opts?): Promise<CommitResult>;
+git.fetch(repo, opts?): Promise<void>;
+git.push(repo, opts?): Promise<void>;
+git.pull(repo, opts?): Promise<void>;
+git.raw(repo, argv, opts?): Promise<RawResult>;
 ```
 
 ### BareRepo
 
-作業ディレクトリのないリポジトリ（ミラー、サーバー）：
-
-```typescript
-interface BareRepo {
-  readonly gitDir: string;
-
-  fetch(opts?: FetchOpts): Promise<void>;
-  push(opts?: PushOpts): Promise<void>;
-  raw(argv: string[]): Promise<RawResult>;
-}
-```
-
-**注意:** ベアリポジトリは作業ディレクトリがないため、操作が制限されます。
-
-### CliRunner
-
-低レベルのコマンド実行エンジン：
-
-```typescript
-class CliRunner {
-  constructor(adapters: RuntimeAdapters, options?: CliRunnerOptions);
-
-  run(context: ExecutionContext, args: string[], opts?: ExecOpts): Promise<RawResult>;
-  runOrThrow(context: ExecutionContext, args: string[], opts?: ExecOpts): Promise<RawResult>;
-}
-```
-
-**使用場面:** カスタムgitラッパーの構築やtype-gitの拡張。
+作業ディレクトリのないリポジトリ（ミラー、サーバー）のハンドルです：`{ kind: 'bare', gitDir }`。`fetch`・`push`・`lsRemote`・`raw` など、作業ディレクトリなしで動く関数だけが受け付けます。`BareRepo` を `status` に渡すと型エラーになります。
 
 ### GitError
 
-セマンティック情報を持つ構造化エラー：
+意味情報を持つ構造化されたエラー：
 
 ```typescript
 class GitError extends Error {
-  readonly kind: 'NonZeroExit' | 'Aborted' | 'SpawnFailed';
-  readonly category: GitErrorCategory;
-  readonly exitCode: number;
-  readonly stdout: string;
-  readonly stderr: string;
-  readonly argv: string[];
+  readonly kind: GitErrorKind; // 'NonZeroExit' | 'Aborted' | 'SpawnFailed' | ...
+  readonly category: GitErrorCategory; // 'auth' | 'network' | 'conflict' | ...
+  readonly context: {
+    argv?: string[];
+    workdir?: string;
+    gitDir?: string;
+    exitCode?: number;
+    stdout?: string;
+    stderr?: string;
+  };
+  isRetryable(): boolean;
+  needsAuthentication(): boolean;
 }
 ```
 
-## ネストされた操作
+不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
 
-いくつかの操作は名前空間プロパティの下にグループ化されています：
+## グループ化された操作
+
+関連する操作は名前の接頭辞が共通です。
 
 ### branch
 
 ```typescript
-await repo.branch.list();                    // ブランチ一覧
-await repo.branch.current();                 // 現在のブランチ名を取得
-await repo.branch.create('feature-x');       // ブランチ作成
-await repo.branch.delete('old-branch');      // ブランチ削除
-await repo.branch.rename('old', 'new');      // ブランチ名変更
+await git.branchList(repo); // ブランチ一覧
+await git.branchCurrent(repo); // 現在のブランチ名を取得（detached HEAD では null）
+await git.branchCreate(repo, 'feature-x'); // ブランチ作成
+await git.branchDelete(repo, 'old-branch'); // ブランチ削除
+await git.branchRename(repo, 'old', 'new'); // ブランチ名変更
 ```
 
 ### stash
 
 ```typescript
-await repo.stash.list();                     // スタッシュ一覧
-await repo.stash.push({ message: 'WIP' });   // 変更をスタッシュ
-await repo.stash.pop();                      // 最新のスタッシュを適用
-await repo.stash.apply({ index: 1 });        // 特定のスタッシュを適用
-await repo.stash.drop(0);                    // スタッシュエントリを削除
-await repo.stash.clear();                    // 全スタッシュをクリア
+await git.stashList(repo); // スタッシュ一覧
+await git.stashPush(repo, { message: 'WIP' }); // 変更をスタッシュ
+await git.stashPop(repo); // 最新のスタッシュをポップ
+await git.stashApply(repo, { index: 1 }); // 特定のスタッシュを適用
+await git.stashDrop(repo, 0); // スタッシュエントリを削除
+await git.stashClear(repo); // すべてのスタッシュをクリア
 ```
 
 ### tag
 
 ```typescript
-await repo.tag.list();                       // タグ一覧
-await repo.tag.create('v1.0.0');             // 軽量タグを作成
-await repo.tag.create('v1.0.0', {            // 注釈付きタグを作成
-  message: 'Release 1.0'
+await git.tagList(repo); // タグ一覧
+await git.tagCreate(repo, 'v1.0.0'); // 軽量タグを作成
+await git.tagCreate(repo, 'v1.0.0', {
+  // 注釈付きタグを作成
+  message: 'Release 1.0',
 });
-await repo.tag.delete('old-tag');            // タグ削除
-await repo.tag.show('v1.0.0');               // タグ情報を取得
+await git.tagDelete(repo, 'old-tag'); // タグ削除
+await git.tagShow(repo, 'v1.0.0'); // タグ情報を取得
 ```
 
-### lfs / lfsExtra
+### LFS
+
+LFSの関数は `type-git/lfs` エントリーにあります。
 
 ```typescript
-// 基本LFS
-await repo.lfs.pull();
-await repo.lfs.push();
-await repo.lfs.status();
+import * as lfs from 'type-git/lfs';
+
+// 基本的なLFS
+await lfs.lfsPull(repo);
+await lfs.lfsPush(repo);
+await lfs.lfsStatus(repo);
 
 // 高度なLFS（2フェーズパターン）
-await repo.lfsExtra.preUpload();
-await repo.lfsExtra.preDownload({ ref: 'main' });
+await lfs.lfsPreUpload(repo);
+await lfs.lfsPreDownload(repo, { ref: 'main' });
 ```
+
+`git.setLfsMode(repo, mode)` は、`switch`・`restore`・`reset`・`merge`・`pull`・`rebase` がLFSファイルを扱う方法を変えるため、メインエントリーにあります。
 
 ### worktree
 
 ```typescript
-await repo.worktree.list();                  // ワークツリー一覧
-await repo.worktree.add('./wt', {            // ワークツリー追加
-  branch: 'feature-x'
+await git.worktreeList(repo); // ワークツリー一覧
+const wt = await git.worktreeAdd(repo, './wt', {
+  // ワークツリーを追加し、その WorktreeRepo ハンドルを返す
+  branch: 'feature-x',
 });
-await repo.worktree.remove('./wt');          // ワークツリー削除
-await repo.worktree.lock('./wt');            // ワークツリーをロック
-await repo.worktree.unlock('./wt');          // ワークツリーのロック解除
+await git.worktreeLock(repo, './wt'); // ワークツリーをロック
+await git.worktreeUnlock(repo, './wt'); // ワークツリーのロックを解除
+await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 ```
+
+## その他のエントリー
+
+- `type-git/plumbing`：`revParse` や `lsTree` などのplumbingコマンド
+- `type-git/legacy`：互換性のために残しているコマンド（`checkout` など）
+- `type-git/strict`：Gitのオプション文法と照合する `command(target, name, args)`

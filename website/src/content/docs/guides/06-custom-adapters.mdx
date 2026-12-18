@@ -12,26 +12,33 @@ For special use cases, you can create custom adapters to control how type-git ex
 - Custom file system (virtual FS, cloud storage)
 - Logging/auditing all git operations
 
+An adapter pair goes in the `runtime` field of a context. A context is a plain object, so no
+factory is needed: `{ runtime: { exec, fs } }` is a complete context.
+
 ## ExecAdapter Interface
 
 ```typescript
 interface ExecAdapter {
   getCapabilities(): Capabilities;
   spawn(options: SpawnOptions, handlers?: StreamHandler): Promise<SpawnResult>;
+  spawnBytes?(options: SpawnOptions, handlers?: Pick<StreamHandler, 'onStderr'>): Promise<SpawnResult<Uint8Array>>;
   spawnStreaming?(options: SpawnOptions): SpawnHandle;
 }
 
 type SpawnOptions = {
   argv: string[];
+  stdin?: string | Uint8Array;
   env?: Record<string, string>;
   cwd?: string;
   signal?: AbortSignal;
+  // ...
 };
 
-type SpawnResult = {
-  stdout: string;
+type SpawnResult<Output = string> = {
+  stdout: Output;
   stderr: string;
   exitCode: number;
+  signal?: string;
   aborted: boolean;
 };
 ```
@@ -41,19 +48,22 @@ type SpawnResult = {
 ```typescript
 interface FsAdapter {
   createTempFile(prefix?: string): Promise<string>;
+  createTempDirectory?(prefix?: string): Promise<string>;
   deleteFile(filePath: string): Promise<void>;
   deleteDirectory(dirPath: string): Promise<void>;
   exists(filePath: string): Promise<boolean>;
   tail(options: TailOptions): Promise<void>;
-  tailStreaming?(filePath: string, options?: TailStreamingOptions): TailHandle;
+  tailStreaming?(filePath: string, options?: { signal?: AbortSignal; pollInterval?: number }): TailHandle;
+  // ...
 }
 ```
 
 ## Example: Logging Adapter
 
 ```typescript
-import { createGit, createNodeAdapters } from 'type-git/node';
-import type { ExecAdapter, SpawnOptions, SpawnResult } from 'type-git';
+import * as git from 'type-git';
+import type { ExecAdapter, GitContext, SpawnOptions, SpawnResult, StreamHandler } from 'type-git';
+import { node } from 'type-git/node';
 
 class LoggingExecAdapter implements ExecAdapter {
   private inner: ExecAdapter;
@@ -78,14 +88,19 @@ class LoggingExecAdapter implements ExecAdapter {
 }
 
 // Usage
-const nodeAdapters = createNodeAdapters();
-const git = createGit({
-  adapters: {
-    exec: new LoggingExecAdapter(nodeAdapters.exec),
-    fs: nodeAdapters.fs,
+const ctx = {
+  runtime: {
+    exec: new LoggingExecAdapter(node.exec),
+    fs: node.fs,
   },
-});
+} satisfies GitContext;
+
+const repo = await git.openRepo(ctx, './repo');
 ```
+
+The wrapper forwards only `spawn`. Optional methods it leaves out are treated as unsupported:
+without `spawnBytes`, commands that read binary output fail with a `CapabilityMissing` error.
+Forward them too if you need those commands.
 
 ## Example: Mock Adapter for Testing
 
@@ -94,7 +109,7 @@ class MockExecAdapter implements ExecAdapter {
   private responses: Map<string, SpawnResult> = new Map();
 
   getCapabilities() {
-    return { runtime: 'node' as const };
+    return node.exec.getCapabilities();
   }
 
   mockCommand(pattern: string, result: Partial<SpawnResult>) {
@@ -122,14 +137,15 @@ class MockExecAdapter implements ExecAdapter {
 // Usage in tests
 const mockExec = new MockExecAdapter();
 mockExec.mockCommand('--version', { stdout: 'git version 2.40.0' });
-mockExec.mockCommand('status --porcelain', { stdout: '' });
 
-const git = createGit({
-  adapters: {
+const ctx = {
+  runtime: {
     exec: mockExec,
     fs: createMockFsAdapter(),
   },
-});
+} satisfies GitContext;
+
+expect(await git.version(ctx)).toBe('2.40.0');
 ```
 
 ## Environment Isolation
@@ -141,24 +157,26 @@ type-git supports environment isolation for scenarios like:
 - Setting up credential helpers
 - Running git with custom environment variables
 
-### TypeGit Options
+These are context settings. Pass them to `createContext()`, or spread them into an existing
+context (`{ ...ctx, home: '/isolated/home' }`).
 
-The `TypeGit` class accepts the same options as `createGit` (except `adapters`):
+### Isolated HOME
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
 // Use isolated HOME for git config
-const git = new TypeGit({
+const ctx = createContext({
   home: '/isolated/home',
 });
 
 // Global config operations will use /isolated/home/.gitconfig
-await git.config.set('user.name', 'Test User');
-await git.config.set('user.email', 'test@example.com');
+await git.globalConfigSet(ctx, 'user.name', 'Test User');
+await git.globalConfigSet(ctx, 'user.email', 'test@example.com');
 
 // Clone using isolated config
-const repo = await git.clone('https://github.com/user/repo.git', './repo');
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo');
 ```
 
 ### Custom Git Binary Path
@@ -166,11 +184,11 @@ const repo = await git.clone('https://github.com/user/repo.git', './repo');
 Use a specific version of git by setting `pathPrefix`:
 
 ```typescript
-const git = new TypeGit({
-  pathPrefix: ['/opt/git-2.45/bin'],  // Prepended to PATH
+const ctx = createContext({
+  pathPrefix: ['/opt/git-2.45/bin'], // Prepended to PATH
 });
 
-const version = await git.version();  // Uses /opt/git-2.45/bin/git
+const version = await git.version(ctx); // Uses /opt/git-2.45/bin/git
 ```
 
 ### Credential Helper Configuration
@@ -178,14 +196,14 @@ const version = await git.version();  // Uses /opt/git-2.45/bin/git
 Configure credential helpers for authentication:
 
 ```typescript
-const git = new TypeGit({
+const ctx = createContext({
   credential: {
-    helper: 'store',  // Use git-credential-store
+    helper: 'store', // Use git-credential-store
   },
 });
 
 // Or with a custom helper path
-const git = new TypeGit({
+const custom = createContext({
   credential: {
     helper: 'my-helper',
     helperPath: '/path/to/git-credential-my-helper',
@@ -196,12 +214,13 @@ const git = new TypeGit({
 ### Combined Example
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
 // Fully isolated git environment
-const git = new TypeGit({
-  home: '/app/git-home',           // Isolated .gitconfig
-  pathPrefix: ['/app/git/bin'],    // Custom git binary
+const ctx = createContext({
+  home: '/app/git-home', // Isolated .gitconfig
+  pathPrefix: ['/app/git/bin'], // Custom git binary
   env: {
     GIT_AUTHOR_NAME: 'CI Bot',
     GIT_AUTHOR_EMAIL: 'ci@example.com',
@@ -212,31 +231,40 @@ const git = new TypeGit({
 });
 
 // All operations use the isolated environment
-await git.config.set('user.name', 'CI Bot');
-const repo = await git.clone('https://github.com/user/repo.git', './repo');
+await git.globalConfigSet(ctx, 'user.name', 'CI Bot');
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo');
 ```
 
-## Using createGit
+## Context Options
 
-For full control (including custom adapters), use `createGit` instead of `TypeGit`:
+`createContext()` and a hand-written context accept the same settings:
 
 ```typescript
-import { createGit, createNodeAdapters } from 'type-git/node';
+import { createContext, node } from 'type-git/node';
 
-const git = createGit({
-  adapters: createNodeAdapters(),
+const ctx = createContext({
   gitBinary: '/custom/path/to/git',
   env: { GIT_AUTHOR_NAME: 'Custom Author' },
 });
+
+// Equivalent plain object
+const plain = {
+  runtime: node,
+  gitBinary: '/custom/path/to/git',
+  env: { GIT_AUTHOR_NAME: 'Custom Author' },
+} satisfies GitContext;
 ```
 
 ### Available Options
 
 | Option | Description |
 |--------|-------------|
-| `adapters` | Runtime adapters (required for `createGit`, auto-configured for `TypeGit`) |
+| `runtime` | Runtime adapters (required in a plain object, filled in by `createContext()`) |
 | `gitBinary` | Git executable name (default: `'git'`) |
 | `env` | Additional environment variables |
+| `inheritEnv` | Which variables of the parent environment Git inherits (default: an allowlist) |
 | `pathPrefix` | Directories to prepend to PATH |
 | `home` | Custom HOME directory (also sets USERPROFILE on Windows) |
 | `credential` | Credential helper configuration |
+| `audit` | Hooks for command tracking and tracing |
+| `localizedMessages` | Keep Git's translated messages (default: `false`, which keeps error categories working) |
