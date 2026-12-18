@@ -13,7 +13,8 @@ export function scalarRepresentatives(parser) {
     return [...boundaries, ...boundaries.map(String), ...boundaries.filter(n => n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER)).map(Number), '', '-0', '08', '0x10', '0b10', '  +010k', '1m', '-2g', '1 ', '1\n', '1.5', Number.MAX_SAFE_INTEGER + 1];
   }
   if (parser === 'object-filter' || parser === 'object-filter-auto') return ['', 'invalid', 'blob:none', 'auto', 'tree:0', 'tree:-1', 'combine:+'];
-  if (parser === 'revision-base' || parser === 'revision-base-separated') return ['HEAD', '', '^', '^HEAD', '^^', '^^HEAD', '~', '~1', '^~', ':', '^:', ':f', '^@', '^!', '@', '..', '...', '^..', '..^', 'HEAD..', 'HEAD^..', '^..HEAD', 'HEAD..~1', 'HEAD...^', '~1..HEAD', '^HEAD..x', ':..HEAD', ':/a..b', 'HEAD..^{tree}', 'a..b'];
+  if (parser === 'revision-exclude-parent' || parser === 'revision-exclude-parent-separated') return ['HEAD', '', '^', '^HEAD', 'HEAD^-', 'HEAD^-1', 'HEAD^-0', '^HEAD^-0', 'HEAD^-1x', 'HEAD^- 1', 'HEAD^-+1', 'HEAD^-1..HEAD', ':f^-0', 'x-1-gabcd^-0..HEAD', 'HEAD^@'];
+  if (parser === 'revision-base' || parser === 'revision-base-separated') return ['HEAD', '', '^', '^HEAD', '^^', '^^HEAD', '~', '~1', '^~', ':', '^:', ':f', '^@', '^!', '@', '..', '...', '^..', '..^', 'HEAD..', 'HEAD^..', '^..HEAD', 'HEAD..~1', 'HEAD...^', '~1..HEAD', '^HEAD..x', ':..HEAD', ':/a..b', 'HEAD..^{tree}', 'a..b', '.x', './', '^./', '.x:f', 'HEAD:a..b', '~1..HEAD:f', '~x-1-gabcd', 'HEAD..~x-1-gabcd'];
   if (parser === 'track-start-point') return ['origin/feat', 'refs/remotes/origin/feat', 'remotes/origin/feat', 'origin/', 'origin', '', 'refs/x', 'remotes/', 'origin/HEAD', 'origin/a..b', 'origin/feat@{0}', 'origin/-x', 'origin/@{-1}', 'a/b/c'];
   if (parser === 'tag-refname') return ['v1', 'a/b', '-x', 'HEAD', '', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@'];
   if (parser === 'initial-branch') return ['main', 'a/b', '-x', 'HEAD', '', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@'];
@@ -22,6 +23,11 @@ export function scalarRepresentatives(parser) {
   if (parser === 'branch-name') return ['topic', 'a/b', '@', 'x/HEAD', '', '-x', 'HEAD', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@{-1}', 'x@{u}'];
   if (parser === 'worktree-default-branch') return ['../topic', 'topic', '../-D', '-D', '../HEAD', '../a.lock', '../a b', 'dir/', '/', '', '/x', 'a\\b', '../@{-1}', '../x.'];
   if (parser === 'ref-format') return ['', '%(refname)', '%(refname:short)', '%(foo)', '%(', '%%(', '%(rest)', '%(color:red)', '%(color:bogus)', '%(align:10)', '%(align)'];
+  if (parser === 'ref-format-without-bare-raw') return ['', '%(raw)', '%(*raw)', '%(raw:)', '%(raw:size)', '%%(raw)', '%(refname)', '%(raw', '%(rawx)'];
+  if (parser === 'cat-file-batch-format') return [true, '', '%(objectname)', '%(objectsize:disk) %(rest)', '%%(bogus)', '%n%x', '%(bogus)', '%(objectname', '%(', '%()', '%(objectname)%('];
+  if (parser === 'cat-file-object-filter') return ['blob:none', 'blob:limit=1k', 'object:type=blob', 'tree:0', 'sparse:oid=HEAD', 'combine:blob:none+tree:0', 'blob:none2'];
+  if (parser === 'cat-file-index-name') return ['HEAD', ':a', ':0:a', ':/a', ':', ':0:', ':3:/a', ':0', ':4:a', ':./a'];
+  if (parser === 'object-name-with-path') return ['HEAD:a', 'HEAD', ':a', ':0:a', 'HEAD@{1:2}', 'HEAD@{0}:a', 'HEAD^{/x:y}', 'HEAD^{tree}', '', 'a:', 'x{y:z}'];
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];
   if (parser === 'submodule-name') return ['n', '', '..', 'a/..', '../a', 'a\\..\\b', 'a..b', '.a', '...'];
   if (parser === 'submodule-add-repository') return ['../up', './up', '/abs', 'host:repo', 'https://h/r.git', 'up', '', '.up', '..\\up'];

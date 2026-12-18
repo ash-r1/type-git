@@ -4,6 +4,7 @@ import {
   commandUsesNativeABI,
   commandUsesNegativeMagnitude,
 } from '../commands/build.js';
+import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
 import { parseGitInteger } from './git-integer.js';
 import { parseGitScalar } from './git-scalars.js';
 import {
@@ -38,12 +39,20 @@ describe('source-defined object-filter unsigned-long bounds', () => {
     const args = [['--filter', 'blob:limit=k'], ['-h']];
     expect(commandUsesNegativeMagnitude('clone', args)).toBe(true);
     expect(commandUsesNegativeMagnitude('pack-objects', [['--max-pack-size', 'g']])).toBe(true);
-    expect(() => commandArguments('clone', args, false, { negativeMagnitudes: false })).toThrow();
-    expect(commandArguments('clone', args, false, { negativeMagnitudes: true })).toEqual([
-      'clone',
-      '--filter=blob:limit=k',
-      '-h',
-    ]);
+    expect(() =>
+      commandArguments('clone', args, false, {
+        longBits: nativeCLongBits(process.platform, process.arch),
+        sizeTBits: nativeSizeTBits(process.arch),
+        negativeMagnitudes: false,
+      }),
+    ).toThrow();
+    expect(
+      commandArguments('clone', args, false, {
+        longBits: nativeCLongBits(process.platform, process.arch),
+        sizeTBits: nativeSizeTBits(process.arch),
+        negativeMagnitudes: true,
+      }),
+    ).toEqual(['clone', '--filter=blob:limit=k', '-h']);
   });
   it('uses the supplied C long width independently of size_t', () => {
     for (const parser of ['object-filter', 'object-filter-auto'] as const) {

@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { type SpawnSyncReturns, spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -90,7 +90,7 @@ describe('get-tar-commit-id sole usage and tar input controls', () => {
       const inputPath = join(inputDir, 'stdin');
       await writeFile(inputPath, input);
       const inputFd = openSync(inputPath, 'r');
-      let expected: ReturnType<typeof spawnSync<string>>;
+      let expected: SpawnSyncReturns<string>;
       try {
         expected = spawnSync('git', ['-C', cwd, 'get-tar-commit-id', ...words], {
           env,

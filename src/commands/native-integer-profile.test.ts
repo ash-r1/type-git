@@ -36,7 +36,7 @@ describe('selected native integer parser family', () => {
     expect(native.signal).toBeNull();
     expect([0, 129], native.stderr).toContain(native.status);
     const git = createContext();
-    const result = command(git, 'column', [[flag, value], ['-h']]);
+    const result = command(git, 'column', [[flag, value], ['-h']] as never);
     if (integerError.test(native.stderr)) {
       await expect(result).rejects.toBeInstanceOf(GitArgumentError);
     } else {
@@ -64,7 +64,7 @@ describe('selected native integer parser family', () => {
       const result = command(
         repo,
         'pack-objects',
-        [['--stdout'], ['--compression', '4294967297']],
+        [['--stdout'], ['--compression', '4294967297']] as never,
         {
           stdin: '',
           stdout: 'bytes',

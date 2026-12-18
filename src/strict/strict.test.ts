@@ -54,6 +54,17 @@ describe('command()', () => {
     expect(bareStored.stdout.trim()).toMatch(/^[0-9a-f]{40,64}$/);
   });
 
+  it('names both accepted targets when given neither', async () => {
+    const fake = { kind: 'worktree', workdir: '/srv/repo' };
+    await expect(command(fake as never, 'status', [])).rejects.toThrow(
+      new GitArgumentError(
+        'Expected a GitContext (an object with a runtime, see createContext()) or a repository ' +
+          'handle created by type-git (openRepo, openBareRepo, openAnyRepo, clone, init or ' +
+          'worktreeAdd)',
+      ),
+    );
+  });
+
   it('leaves repository handles as plain frozen values', async () => {
     const ctx = createContext({ inheritEnv: true, env });
     const repo = await tg.init(ctx, join(root, 'repo'));

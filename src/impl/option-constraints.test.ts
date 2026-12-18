@@ -5,10 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { COMMAND_CONSTRAINTS } from '../constraints/commands.js';
-import { assignments } from '../constraints/explore.js';
+import { type Assignment, assignments } from '../constraints/explore.js';
 import { INPUT_CONSTRAINTS } from '../constraints/inputs.js';
 import { violations } from '../constraints/model.js';
 import type { GitContext } from '../core/context.js';
@@ -38,11 +39,11 @@ describe('option constraints against independent Git executions', () => {
   let root: string;
   let git: GitContext;
   let repo: WorktreeRepo;
-  let environment: NodeJS.ProcessEnv;
+  let environment: Record<string, string>;
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-options-'));
     environment = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_GLOBAL: join(root, 'empty-config'),
@@ -380,10 +381,10 @@ describe('option constraints against independent Git executions', () => {
           }
         }
         if (options.whitespace) {
-          args.push('--whitespace', options.whitespace);
+          args.push('--whitespace', String(options.whitespace));
         }
         if (options.onto) {
-          args.push('--onto', options.onto);
+          args.push('--onto', String(options.onto));
         }
         if (!options.root) {
           args.push('main');
@@ -405,6 +406,7 @@ describe('option constraints against independent Git executions', () => {
         raw(['-C', repo.workdir, 'reset', '-q', '--hard', start]);
         expect(refused, `${JSON.stringify(options)}: ${result.stderr}`).toBe(result.status !== 0);
       }
+      // @ts-expect-error -- the types refuse options next to a rebase action too
       await expect(tg.rebase(repo, { abort: true, quiet: true })).rejects.toBeInstanceOf(
         GitArgumentError,
       );
@@ -647,7 +649,7 @@ describe('option constraints against independent Git executions', () => {
         }
         args.push(target);
         if (options.startPoint) {
-          args.push(options.startPoint);
+          args.push(String(options.startPoint));
         }
         const result = raw(args);
         const rejected = [
@@ -743,7 +745,7 @@ describe('option constraints against independent Git executions', () => {
           args.push(target);
         }
         if (options.startPoint) {
-          args.push(options.startPoint);
+          args.push(String(options.startPoint));
         }
         reset();
         const result = raw(args);
@@ -1259,7 +1261,9 @@ describe('option constraints against independent Git executions', () => {
     expect(
       await outcome(
         (place) => ['worktree', 'add', '--detach', '--track', join(place, 'tracked')],
-        (r, place) => tg.worktreeAdd(r, join(place, 'tracked'), { detach: true, track: true }),
+        (r, place) =>
+          // @ts-expect-error -- the types refuse --track with --detach too
+          tg.worktreeAdd(r, join(place, 'tracked'), { detach: true, track: true }),
       ),
     ).toBe('argument');
     for (const [expire, expected] of [
@@ -1562,7 +1566,7 @@ describe('option constraints against independent Git executions', () => {
       mirror: [undefined, false, true],
       separateGitDir: [undefined, 'separate'],
     })) {
-      const options = {
+      const options: Assignment = {
         ...o,
         ...(o.separateGitDir ? { separateGitDir: join(root, `gitdir-${index}`) } : {}),
       };
@@ -1715,7 +1719,7 @@ describe('option constraints against independent Git executions', () => {
           args.push(`--ignored=${i}`);
         }
         const result = raw(args);
-        const outcome = await tg.status(repo, { untracked: u, ignored: i }).then(
+        const outcome = await tg.status(repo, { untracked: u, ignored: i } as never).then(
           () => 'accepted',
           (error: unknown) => (error instanceof GitArgumentError ? 'refused' : 'failed'),
         );
@@ -1779,6 +1783,7 @@ describe('option constraints against independent Git executions', () => {
     expect(spy).not.toHaveBeenCalled();
     const checked = await tg.openRepo(client, repo.workdir);
     // A rebase action must be the only argument: Git prints usage whatever the state.
+    // @ts-expect-error -- the types refuse options next to a rebase action too
     await expect(tg.rebase(checked, { abort: true, quiet: true })).rejects.toBeInstanceOf(
       GitArgumentError,
     );

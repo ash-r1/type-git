@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { processEnv } from '../../test/support/env.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
 import { StrictCommandRunner } from '../strict/command-runner.js';
@@ -32,14 +33,14 @@ describe('boolean parser observations', () => {
     );
     expect(actual.exitCode).toBe(129);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[0]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0]).toEqual(
       expect.objectContaining({
         argv: ['git', 'pull', '--rebase=preserve', '-h'],
         stdin: undefined,
         env: expect.objectContaining(env),
       }),
     );
-    expect(adapters.exec.spawn.mock.calls[1]![0].stdin).toBe('original stdin');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].stdin).toBe('original stdin');
   });
   it('rejects a removed rebase mode using the original callback probe', async () => {
     const adapters = createNodeAdapters();
@@ -121,7 +122,7 @@ describe('boolean parser observations', () => {
     );
     expect(actual.exitCode).toBe(129);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(3);
-    for (const call of adapters.exec.spawn.mock.calls.slice(0, 2)) {
+    for (const call of vi.mocked(adapters.exec.spawn).mock.calls.slice(0, 2)) {
       expect(call[0]).toEqual(
         expect.objectContaining({
           argv: expect.arrayContaining([
@@ -137,7 +138,7 @@ describe('boolean parser observations', () => {
       );
       expect(call[0].stdin).toBeUndefined();
     }
-    expect(adapters.exec.spawn.mock.calls[2]![0].stdin).toBe('original');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[2]![0].stdin).toBe('original');
   });
   it('keeps binary integer support independent of the config source family', async () => {
     const adapters = createNodeAdapters();
@@ -153,7 +154,9 @@ describe('boolean parser observations', () => {
       ),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-    expect(adapters.exec.spawn.mock.calls[0]![0].argv).toContain('typegitprofile.boolean=0b1');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].argv).toContain(
+      'typegitprofile.boolean=0b1',
+    );
   });
   it('selects the boolean profile for init --shared through the runner', async () => {
     const run = async (binaryIntegers: boolean) => {
@@ -182,13 +185,15 @@ describe('boolean parser observations', () => {
     };
     const supported = await run(true);
     expect((await supported.result).exitCode).toBe(0);
-    const calls = supported.adapters.exec.spawn.mock.calls;
+    const calls = vi.mocked(supported.adapters.exec.spawn).mock.calls;
     expect(calls.some((call) => call[0].argv.includes('typegitprofile.boolean=0b1'))).toBe(true);
     expect(calls.at(-1)![0].argv).toEqual(['git', 'init', '--shared=0b1', 'repo']);
     const unsupported = await run(false);
     await expect(unsupported.result).rejects.toBeInstanceOf(GitArgumentError);
     expect(
-      unsupported.adapters.exec.spawn.mock.calls.some((call) => call[0].argv.includes('init')),
+      vi
+        .mocked(unsupported.adapters.exec.spawn)
+        .mock.calls.some((call) => call[0].argv.includes('init')),
     ).toBe(false);
   });
   it('retains original argv on an unrecognized config response', async () => {
@@ -205,7 +210,7 @@ describe('boolean parser observations', () => {
       { stdin: 'original' },
     );
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[1]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0]).toEqual(
       expect.objectContaining({
         argv: ['git', 'checkout', '--recurse-submodules=m', '-h'],
         stdin: 'original',
@@ -252,11 +257,11 @@ describe('boolean parser observations', () => {
 
 describe('selected native boolean callbacks', () => {
   let cwd: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeAll(async () => {
     cwd = await mkdtemp(join(tmpdir(), 'type-git-bool-native-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: cwd,
       GIT_CONFIG_GLOBAL: join(cwd, 'unused-config'),
       GIT_CONFIG_NOSYSTEM: '1',

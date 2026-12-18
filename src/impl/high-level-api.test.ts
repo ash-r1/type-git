@@ -331,7 +331,7 @@ describe('High-level API', () => {
 
       // Get the first commit hash
       const logs = await tg.log(repo, { maxCount: 1 });
-      const firstCommitHash = logs[0].hash;
+      const firstCommitHash = logs[0]!.hash;
 
       // Create second commit
       await writeFile(filePath, 'second version');

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -14,13 +15,13 @@ import type { GitCommandName } from './types.js';
 describe('native shell frontends', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-shell-'));
     const viewer = join(root, 'man-viewer.cjs');
     await writeFile(viewer, "process.stdout.write('native-doc-viewer\\n'); process.exit(0);\n");
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_GLOBAL: join(root, 'global'),
@@ -43,7 +44,7 @@ describe('native shell frontends', () => {
       ['help.format', 'man'],
       ['man.viewer', 'man'],
       ['man.man.path', process.execPath],
-    ]) {
+    ] as const) {
       const configured = spawnSync('git', ['-C', repo.workdir, 'config', key, value], {
         env,
         encoding: 'utf8',

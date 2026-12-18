@@ -81,7 +81,7 @@ describe('read-tree exclude callbacks in dry-run payloads', () => {
         const words = args.map((arg) =>
           Array.isArray(arg)
             ? arg.length === 1
-              ? arg[0]
+              ? (arg[0] ?? '')
               : `${arg[0]}=${arg[1]}`
             : (arg as { operand: string }).operand,
         );
