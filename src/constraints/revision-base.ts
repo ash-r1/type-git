@@ -99,7 +99,12 @@ function parentMarksShielded(name: string): boolean {
     } else if (depth === 0 && char === ':') {
       return true;
     } else if (depth === 0 && char === '^' && name[i + 1] === '-') {
-      return name.includes('@{', i + 2);
+      // A later "@{" may replace the name before it; the suffixes after that "@{" still count.
+      const mark = name.indexOf('@{', i + 2);
+      if (mark === -1) {
+        return false;
+      }
+      i = mark;
     }
   }
   return true;
@@ -290,8 +295,8 @@ type ShieldStep<S extends string, D extends 0[]> = S extends `${infer C}${infer 
         ? C extends ':'
           ? true
           : S extends `^-${infer After}`
-            ? After extends `${string}@{${string}`
-              ? true
+            ? After extends `${string}@{${infer Tail}`
+              ? ParentMarksShielded<Tail, [0]>
               : false
             : ParentMarksShielded<R, D>
         : ParentMarksShielded<R, D>

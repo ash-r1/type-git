@@ -71,7 +71,13 @@ describe('someFails predicate', () => {
     ]) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
-    for (const word of ['a@{u}^-0..HEAD', 'HEAD^{/2}^-0^{commit}..HEAD']) {
+    for (const word of [
+      'a@{u}^-0..HEAD',
+      'HEAD^{/2}^-0^{commit}..HEAD',
+      'a^-0@{u}^-0..HEAD',
+      '~a^-0@{u}^-0..HEAD',
+      'a^-0@{u}^-0^@',
+    ]) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
   });
