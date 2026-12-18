@@ -84,6 +84,7 @@ pnpm check:fix       # Fix all issues
 
 # Type Check
 pnpm typecheck       # TypeScript --noEmit
+pnpm typecheck:tests # Type-check the test files (tsconfig.tests.json, 2 sequential shards)
 
 # Audit progress
 pnpm commands:progress             # Per-command facets for the priority groups
@@ -121,6 +122,8 @@ const plain = { runtime: node } satisfies git.GitContext;
 ## Testing
 
 - **Vitest**: Main test framework for Node.js (`src/**/*.test.ts`)
+- **Test type check**: test files are type-checked by `pnpm typecheck:tests`, not by `pnpm typecheck`;
+  use `// @ts-expect-error -- <reason>` where a test passes input the types refuse
 - **Bun test**: Smoke tests for Bun runtime (`test/bun/`)
 - **Deno test**: Smoke tests for Deno runtime (`test/deno/`)
 - **Light/strict option sync**: every key of the light option types of the priority commands needs a sample in

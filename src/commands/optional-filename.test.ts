@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -52,11 +53,11 @@ if (!(modern || older)) {
 describe.skipIf(!(modern || older))('native filename state through the public API', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-filename-profile-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_GLOBAL: join(root, 'global'),
@@ -127,6 +128,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
   });
   it('rejects listing with an ordinary retained filename', async () => {
     native(['--list', '--file=message'], 129);
+    // @ts-expect-error -- the types refuse a retained filename with --list too
     await expect(command(repo, 'tag', [['--list'], ['--file', 'message']])).rejects.toBeInstanceOf(
       GitArgumentError,
     );
@@ -136,6 +138,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
     async () => {
       native(['--list', '--file=message', '--file=:(optional)missing'], 129);
       await expect(
+        // @ts-expect-error -- the types refuse a retained filename with --list too
         command(repo, 'tag', [['--list'], ['--file', 'message'], ['--file', ':(optional)missing']]),
       ).rejects.toBeInstanceOf(GitArgumentError);
     },

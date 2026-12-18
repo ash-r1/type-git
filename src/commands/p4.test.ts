@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -47,11 +48,11 @@ describe.skipIf(process.platform === 'win32' || !p4Available)(
   () => {
     let root: string;
     let repo: WorktreeRepo;
-    let env: NodeJS.ProcessEnv;
+    let env: Record<string, string>;
     beforeAll(async () => {
       root = await mkdtemp(join(tmpdir(), 'type-git-p4-'));
       env = {
-        ...process.env,
+        ...processEnv(),
         HOME: root,
         XDG_CONFIG_HOME: root,
         GIT_CONFIG_NOSYSTEM: '1',

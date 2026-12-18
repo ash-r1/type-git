@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
@@ -13,13 +14,13 @@ const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 describe('final scalar constraints', () => {
   let root: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let transportLongBits: 32 | 64;
   let depthAtoiBits: 32 | 64;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-depth-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',

@@ -161,9 +161,12 @@ describe('convenience APIs reject option-like operands', () => {
       ['branch.rename', (r: WorktreeRepo) => tg.branchRename(r, 'main', '--force')],
       [
         'checkout startPoint',
-        (r: WorktreeRepo) => tg.checkout(r, 'x', { startPoint: '--orphan=y' }),
+        (r: WorktreeRepo) => tg.checkout(r, 'x', { createBranch: true, startPoint: '--orphan=y' }),
       ],
-      ['switch startPoint', (r: WorktreeRepo) => tg.switch(r, 'x', { startPoint: '--orphan=y' })],
+      [
+        'switch startPoint',
+        (r: WorktreeRepo) => tg.switch(r, 'x', { create: true, startPoint: '--orphan=y' }),
+      ],
       ['tag.list pattern', (r: WorktreeRepo) => tg.tagList(r, { pattern: '--contains=HEAD' })],
       ['remote.rename', (r: WorktreeRepo) => tg.remoteRename(r, 'origin', '--progress')],
       ['remote.update', (r: WorktreeRepo) => tg.remoteUpdate(r, ['--prune'])],

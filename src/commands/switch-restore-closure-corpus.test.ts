@@ -10,7 +10,7 @@ const corpus = readJsonFixture<
 type Command = 'switch' | 'restore';
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
-function accepts(command: Command, tokens: unknown[], argv: string[]): boolean | string {
+function accepts(command: Command, tokens: unknown[], argv: string[]): true | string {
   try {
     expect(commandArguments(command, tokens, true)).toEqual(argv);
     return true;
@@ -157,7 +157,10 @@ describe('switch and restore completion closure corpus', () => {
       const name = /^fatal: '(.*)' is not a valid branch name$/.exec(row.diagnostic)?.[1];
       const option = row.tokens.find(
         (token): token is string[] =>
-          Array.isArray(token) && token[0] in NAME_RULES && token[1] === name,
+          Array.isArray(token) &&
+          token[0] !== undefined &&
+          token[0] in NAME_RULES &&
+          token[1] === name,
       );
       if (option) {
         explicit += 1;
@@ -168,7 +171,9 @@ describe('switch and restore completion closure corpus', () => {
         // No new-branch option carries the refused name, so it was derived from --track.
         derived += 1;
         expect(
-          row.tokens.some((token) => Array.isArray(token) && token[0] in NAME_RULES),
+          row.tokens.some(
+            (token) => Array.isArray(token) && token[0] !== undefined && token[0] in NAME_RULES,
+          ),
           JSON.stringify(row.argv),
         ).toBe(false);
         expect(accepts('switch', row.tokens, row.argv), JSON.stringify(row.argv)).toContain(

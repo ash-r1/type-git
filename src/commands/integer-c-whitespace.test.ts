@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -17,12 +18,12 @@ const fixture = readJsonFixture<
 
 let root: string;
 let repo: WorktreeRepo;
-let env: NodeJS.ProcessEnv;
+let env: Record<string, string>;
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'type-git-c-whitespace-'));
   env = {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
+      Object.entries(processEnv()).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
     ),
     HOME: root,
     XDG_CONFIG_HOME: root,

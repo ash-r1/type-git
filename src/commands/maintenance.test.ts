@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -24,7 +25,7 @@ const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !supportsPi
 describe('maintenance, storage and ref command grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let branch: string;
   const direct = (args: string[], input = '') =>
     spawnSync('git', ['-C', repo.workdir, ...args], {
@@ -36,7 +37,7 @@ describe('maintenance, storage and ref command grammars', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-maintenance-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       LC_ALL: 'C',
       HOME: root,
       XDG_CONFIG_HOME: root,

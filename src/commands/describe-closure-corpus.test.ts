@@ -46,7 +46,7 @@ function optionWordForNameRev(tokens: readonly Token[]): boolean {
   return (
     contains &&
     tokens.some(
-      (token) => !Array.isArray(token) && token.operand.startsWith('-') && token.operand !== '-',
+      (token) => 'operand' in token && token.operand.startsWith('-') && token.operand !== '-',
     )
   );
 }

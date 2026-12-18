@@ -64,15 +64,15 @@ describe('observed submodule helper init alias', () => {
       { env, signal, stdin: 'original' },
     );
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[0]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0]).toEqual(
       expect.objectContaining({
         argv: ['git', 'submodule--helper', 'update', '-i', '-h'],
         env: expect.objectContaining(env),
         signal,
       }),
     );
-    expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-    expect(adapters.exec.spawn.mock.calls[1]![0].stdin).toBe('original');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].stdin).toBe('original');
   });
   it('rejects a forwarded alias when the selected helper rejects it', async () => {
     const adapters = createNodeAdapters();

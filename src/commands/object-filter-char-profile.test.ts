@@ -82,10 +82,12 @@ describe('selected C char object-filter validation', () => {
           if (native.status === 128) {
             expect(native.stderr).toContain('must escape char in sub-filter-spec');
             await expect(
-              new StrictCommandRunner(runner).runCommand({ type: 'global' }, 'clone', [
-                ['--filter', filter],
-                ['-h'],
-              ]),
+              new StrictCommandRunner(runner).runCommand(
+                { type: 'global' },
+                'clone',
+                [['--filter', filter], ['-h']],
+                undefined,
+              ),
             ).rejects.toBeInstanceOf(GitArgumentError);
           } else {
             expect([0, 129]).toContain(native.status);
@@ -94,6 +96,7 @@ describe('selected C char object-filter validation', () => {
               { type: 'global' },
               'clone',
               [['--filter', filter], ['-h']],
+              undefined,
             );
             expect(actual.exitCode).toBe(native.status);
             expect(actual.stdout).toBe(native.stdout);
