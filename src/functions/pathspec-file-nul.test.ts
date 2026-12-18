@@ -136,17 +136,24 @@ describe('pathspecFileNul refusal', () => {
 
   it('is refused without a nonempty pathspecFromFile', async () => {
     const calls: Array<() => Promise<unknown>> = [
-      () => add(repo, [PLAIN], { pathspecFileNul: true } as never),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => add(repo, [PLAIN], { pathspecFileNul: true }),
       () => add(repo, [], { pathspecFromFile: '', pathspecFileNul: true }),
       () => rm(repo, [], { pathspecFromFile: '', pathspecFileNul: true }),
       () => checkout(repo, [], { pathspecFromFile: '', pathspecFileNul: true }),
       () => stashPush(repo, { pathspecFromFile: '', pathspecFileNul: true }),
-      () => commit(repo, { message: 'x', pathspecFileNul: true } as never),
-      () => reset(repo, undefined, { pathspecFileNul: true } as never),
-      () => restore(repo, [PLAIN], { pathspecFileNul: true } as never),
-      () => rm(repo, [PLAIN], { pathspecFileNul: true } as never),
-      () => stashPush(repo, { pathspecFileNul: true } as never),
-      () => checkout(repo, [PLAIN], { pathspecFileNul: true } as never),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => commit(repo, { message: 'x', pathspecFileNul: true }),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => reset(repo, undefined, { pathspecFileNul: true }),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => restore(repo, [PLAIN], { pathspecFileNul: true }),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => rm(repo, [PLAIN], { pathspecFileNul: true }),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => stashPush(repo, { pathspecFileNul: true }),
+      // @ts-expect-error -- the types refuse pathspecFileNul without pathspecFromFile too
+      () => checkout(repo, [PLAIN], { pathspecFileNul: true }),
     ];
     for (const call of calls) {
       await expect(call()).rejects.toThrow(/pathspecFileNul-pathspecFromFile/);
