@@ -103,22 +103,19 @@ type Token<K, Kind extends OptionSpec['value'], V> = [Kind] extends ['flag']
  * widened. A command whose only exits are sole completion words (no exit flags) never skips a
  * value: the exit word is then the whole argument list.
  */
-type ExitIgnoresValues<C extends GitCommandName> = Spec<C> extends { parserExit: infer P }
-  ? P extends { flags: readonly [] }
-    ? P extends { firstWordExits: unknown } | { firstPassTables: unknown }
-      ? true
-      : false
-    : true
-  : false;
+type ExitIgnoresValues<C extends GitCommandName> =
+  Spec<C> extends { parserExit: infer P }
+    ? P extends { flags: readonly [] }
+      ? P extends { firstWordExits: unknown } | { firstPassTables: unknown }
+        ? true
+        : false
+      : true
+    : false;
 type LocalCommandArgumentsByName = {
   [C in GitCommandName]:
     | {
         [K in keyof Options<C>]: Options<C>[K] extends OptionSpec
-          ? Token<
-              K,
-              Options<C>[K]['value'],
-              Value<Options<C>[K], ExitIgnoresValues<C>>
-            >
+          ? Token<K, Options<C>[K]['value'], Value<Options<C>[K], ExitIgnoresValues<C>>>
           : never;
       }[keyof Options<C>]
     | { readonly operand: string }
