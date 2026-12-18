@@ -29003,6 +29003,14 @@
             "reason": "Whether the format is expanded depends on the refs that match."
           },
           {
+            "id": "commit-atoms",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "While parsing --format and every --sort key, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched, and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
+            "reason": "Whether the commit resolves depends on the repository."
+          },
+          {
             "id": "no-format",
             "kind": "values",
             "disposition": "modeled",
@@ -30115,7 +30123,7 @@
         "src/commands/ls-files-closure-corpus.test.ts",
         "test/types/ls-files-closure-corpus.ts"
       ],
-      "notes": "An ls-files closure over builtin/ls-files.c records every refusal site. 4,473 independent Git 2.55.0 outcomes (scripts/ls-files-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with eight operand shapes, ordered pairs of distinct known words with no operand and with one path, and fixed sequences for final mode, exclude and format states. An unresolvable --with-tree, a missing exclude file or an unknown format placeholder is re-run with HEAD, a readable file or %(path) in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "An ls-files closure over builtin/ls-files.c records every refusal site. 4,916 independent Git 2.55.0 outcomes (scripts/ls-files-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct known words with no operand and with one path, and fixed sequences for final mode, exclude and format states, and rows that the literal checks always keep (an empty --with-tree replaced or negated, an empty path after another path, an empty exclude file before and after -h). An unresolvable --with-tree, a missing exclude file or an unknown format placeholder is re-run with HEAD, a readable file or %(path) in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/ls-files-closure-corpus.json",
@@ -30310,11 +30318,22 @@
             "reason": "It depends on the current directory, the work tree and the environment."
           },
           {
+            "id": "empty-exclude-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-X and --exclude-from read the exclude file while options are parsed; an empty name, which no file has, dies (cannot use  as an exclude file, exit 128) before a later -h (cli.ls-files.exclude-from-nonempty). A -h before it exits with usage first.",
+            "evidence": [
+              "test/fixtures/ls-files-closure-corpus.json",
+              "src/commands/ls-files-closure-corpus.test.ts",
+              "test/types/ls-files-closure-corpus.ts"
+            ]
+          },
+          {
             "id": "exclude-file",
             "kind": "values",
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "-X reads its file while the options are parsed (add_patterns_from_file) and dies when it cannot be read.",
+            "summary": "-X and --exclude-from read their file while the options are parsed (add_patterns_from_file_to_list) and die when a nonempty name cannot be read.",
             "reason": "It depends on the file system."
           },
           {

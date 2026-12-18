@@ -86316,6 +86316,46 @@
       },
       "transitions": [
         {
+          "flag": "--exclude-from",
+          "rules": [
+            "cli.ls-files.exclude-from-nonempty"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "3",
+          "isolatedRuleWitnesses": {
+            "cli.ls-files.exclude-from-nonempty": "{}"
+          }
+        },
+        {
+          "flag": "-X",
+          "rules": [
+            "cli.ls-files.exclude-from-nonempty"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "3",
+          "isolatedRuleWitnesses": {
+            "cli.ls-files.exclude-from-nonempty": "{}"
+          }
+        },
+        {
           "flag": "--git-completion-helper",
           "rules": [
             "cli.ls-files.completion-helper-one-word"

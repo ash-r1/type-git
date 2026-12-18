@@ -10018,6 +10018,18 @@ const sharedOption1150 = {
 const sharedOption1151 = {
   key: 'exclude-from',
   value: 'string',
+  checks: [
+    {
+      id: 'cli.ls-files.exclude-from-nonempty',
+      kind: 'required',
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/ls-files.c:option_parse_exclude_from; dir.c:add_patterns_from_file_to_list',
+      reason:
+        'The callback reads the exclude file while options are parsed and dies (cannot use  as an exclude file, exit 128) for an empty name, which no file has; a later -h does not come first. Whether a nonempty name is readable is left to Git.',
+      required: sharedPredicates25 as typeof sharedPredicates25,
+    },
+  ],
 } as const;
 const sharedOption1152 = {
   key: 'exclude-standard',
