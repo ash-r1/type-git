@@ -93227,6 +93227,46 @@
       },
       "transitions": [
         {
+          "flag": "--exclude-from",
+          "rules": [
+            "cli.ls-files.exclude-from-nonempty"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "3",
+          "isolatedRuleWitnesses": {
+            "cli.ls-files.exclude-from-nonempty": "{}"
+          }
+        },
+        {
+          "flag": "-X",
+          "rules": [
+            "cli.ls-files.exclude-from-nonempty"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "3",
+          "isolatedRuleWitnesses": {
+            "cli.ls-files.exclude-from-nonempty": "{}"
+          }
+        },
+        {
           "flag": "--git-completion-helper",
           "rules": [
             "cli.ls-files.completion-helper-one-word"
@@ -93265,8 +93305,12 @@
           }
         }
       ],
-      "rules": 5,
+      "rules": 7,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "z": [
           "undefined",
           "true"
@@ -93437,7 +93481,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -93449,15 +93495,17 @@
           "true"
         ]
       },
-      "total": "43391094768000000",
-      "accepted": "3356591580195840",
-      "nodes": 680,
+      "total": "121495065350400000",
+      "accepted": "6752663409364992",
+      "nodes": 1564,
       "isolatedRuleWitnesses": {
         "cli.ls-files.format": "{\"format\":\"\",\"operands\":[],\"t\":true}",
-        "cli.ls-files.recursive-mode": "{\"operands\":[],\"recurse-submodules\":true,\"with-tree\":\"\"}",
-        "cli.ls-files.tree-stage": "{\"operands\":[],\"unmerged\":true,\"with-tree\":\"\"}",
+        "cli.ls-files.recursive-mode": "{\"operands\":[],\"recurse-submodules\":true,\"with-tree\":\"value\"}",
+        "cli.ls-files.tree-stage": "{\"operands\":[],\"unmerged\":true,\"with-tree\":\"value\"}",
         "cli.ls-files.ignored-mode": "{\"exclude-standard\":true,\"ignored\":true,\"operands\":[]}",
-        "cli.ls-files.ignored-patterns": "{\"ignored\":true,\"operands\":[],\"others\":true}"
+        "cli.ls-files.ignored-patterns": "{\"ignored\":true,\"operands\":[],\"others\":true}",
+        "cli.ls-files.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "cli.ls-files.empty-tree": "{\"operands\":[],\"with-tree\":\"\"}"
       }
     },
     {
@@ -94693,7 +94741,7 @@
           }
         }
       ],
-      "rules": 6,
+      "rules": 12,
       "domains": {
         "sort-base": [
           "undefined",
@@ -94733,12 +94781,34 @@
           "1",
           "2"
         ],
+        "format-unset": [
+          "undefined",
+          "false",
+          "true"
+        ],
         "format": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"%(refname)\"",
+          "\"%(refname:short)\"",
+          "\"%(foo)\"",
+          "\"%(\"",
+          "\"%%(\"",
+          "\"%(rest)\"",
+          "\"%(color:red)\"",
+          "\"%(color:bogus)\"",
+          "\"%(align:10)\"",
+          "\"%(align)\"",
+          "\"%(raw)\"",
+          "\"%(*raw)\"",
+          "\"%(raw:)\"",
+          "\"%(raw:size)\"",
+          "\"%%(raw)\"",
+          "\"%(raw\"",
+          "\"%(rawx)\""
         ],
         "start-after": [
           "undefined",
@@ -94775,7 +94845,26 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"refname\"]",
+          "[\"1\",\"refname\"]",
+          "[\"-refname\"]",
+          "[\"1\",\"-refname\"]",
+          "[\"v:refname\"]",
+          "[\"1\",\"v:refname\"]",
+          "[\"version:-refname\"]",
+          "[\"1\",\"version:-refname\"]",
+          "[\"1\",\"\"]",
+          "[\"-\"]",
+          "[\"1\",\"-\"]",
+          "[\"foo\"]",
+          "[\"1\",\"foo\"]",
+          "[\"objectname:short=0\"]",
+          "[\"1\",\"objectname:short=0\"]",
+          "[\"color:red\"]",
+          "[\"1\",\"color:red\"]",
+          "[\"rest\"]",
+          "[\"1\",\"rest\"]"
         ],
         "points-at": [
           "undefined",
@@ -94852,16 +94941,22 @@
           "true"
         ]
       },
-      "total": "459165024000000",
-      "accepted": "44019376128000",
-      "nodes": 196,
+      "total": "17576837118720000",
+      "accepted": "184155785625600",
+      "nodes": 370,
       "isolatedRuleWitnesses": {
         "cli.for-each-ref.quote-style": "{\"operands\":[],\"shell\":true,\"tcl\":true}",
         "cli.for-each-ref.count": "{\"count\":-2,\"operands\":[]}",
         "cli.for-each-ref.stdin-patterns": "{\"operands\":[\"value\"],\"stdin\":true}",
         "cli.for-each-ref.start-patterns": "{\"operands\":[\"value\"],\"start-after\":\"\"}",
-        "cli.for-each-ref.default-sort": "{\"operands\":[],\"sort\":[\"\"],\"sort-base\":true,\"start-after\":\"\"}",
-        "cli.for-each-ref.reset-sort": "{\"operands\":[],\"sort\":[\"\",\"\"],\"sort-base\":false,\"start-after\":\"\"}"
+        "cli.for-each-ref.default-sort": "{\"operands\":[],\"sort\":[\"refname\"],\"sort-base\":true,\"start-after\":\"\"}",
+        "cli.for-each-ref.reset-sort": null,
+        "cli.for-each-ref.no-format": "{\"format-unset\":true,\"operands\":[]}",
+        "cli.for-each-ref.format": "{\"format\":\"%(foo)\",\"operands\":[]}",
+        "cli.for-each-ref.raw-shell": "{\"format\":\"%(raw)\",\"operands\":[],\"shell\":true}",
+        "cli.for-each-ref.raw-python": "{\"format\":\"%(raw)\",\"operands\":[],\"python\":true}",
+        "cli.for-each-ref.raw-tcl": "{\"format\":\"%(raw)\",\"operands\":[],\"tcl\":true}",
+        "cli.for-each-ref.sort": "{\"operands\":[],\"sort\":[\"\"]}"
       }
     },
     {
@@ -100655,7 +100750,7 @@
           }
         }
       ],
-      "rules": 6,
+      "rules": 12,
       "domains": {
         "sort-base": [
           "undefined",
@@ -100695,12 +100790,34 @@
           "1",
           "2"
         ],
+        "format-unset": [
+          "undefined",
+          "false",
+          "true"
+        ],
         "format": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"%(refname)\"",
+          "\"%(refname:short)\"",
+          "\"%(foo)\"",
+          "\"%(\"",
+          "\"%%(\"",
+          "\"%(rest)\"",
+          "\"%(color:red)\"",
+          "\"%(color:bogus)\"",
+          "\"%(align:10)\"",
+          "\"%(align)\"",
+          "\"%(raw)\"",
+          "\"%(*raw)\"",
+          "\"%(raw:)\"",
+          "\"%(raw:size)\"",
+          "\"%%(raw)\"",
+          "\"%(raw\"",
+          "\"%(rawx)\""
         ],
         "start-after": [
           "undefined",
@@ -100737,7 +100854,26 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"refname\"]",
+          "[\"1\",\"refname\"]",
+          "[\"-refname\"]",
+          "[\"1\",\"-refname\"]",
+          "[\"v:refname\"]",
+          "[\"1\",\"v:refname\"]",
+          "[\"version:-refname\"]",
+          "[\"1\",\"version:-refname\"]",
+          "[\"1\",\"\"]",
+          "[\"-\"]",
+          "[\"1\",\"-\"]",
+          "[\"foo\"]",
+          "[\"1\",\"foo\"]",
+          "[\"objectname:short=0\"]",
+          "[\"1\",\"objectname:short=0\"]",
+          "[\"color:red\"]",
+          "[\"1\",\"color:red\"]",
+          "[\"rest\"]",
+          "[\"1\",\"rest\"]"
         ],
         "points-at": [
           "undefined",
@@ -100814,16 +100950,22 @@
           "true"
         ]
       },
-      "total": "459165024000000",
-      "accepted": "44019376128000",
-      "nodes": 196,
+      "total": "17576837118720000",
+      "accepted": "184155785625600",
+      "nodes": 370,
       "isolatedRuleWitnesses": {
         "cli.refs-list.quote-style": "{\"operands\":[],\"shell\":true,\"tcl\":true}",
         "cli.refs-list.count": "{\"count\":-2,\"operands\":[]}",
         "cli.refs-list.stdin-patterns": "{\"operands\":[\"value\"],\"stdin\":true}",
         "cli.refs-list.start-patterns": "{\"operands\":[\"value\"],\"start-after\":\"\"}",
-        "cli.refs-list.default-sort": "{\"operands\":[],\"sort\":[\"\"],\"sort-base\":true,\"start-after\":\"\"}",
-        "cli.refs-list.reset-sort": "{\"operands\":[],\"sort\":[\"\",\"\"],\"sort-base\":false,\"start-after\":\"\"}"
+        "cli.refs-list.default-sort": "{\"operands\":[],\"sort\":[\"refname\"],\"sort-base\":true,\"start-after\":\"\"}",
+        "cli.refs-list.reset-sort": null,
+        "cli.refs-list.no-format": "{\"format-unset\":true,\"operands\":[]}",
+        "cli.refs-list.format": "{\"format\":\"%(foo)\",\"operands\":[]}",
+        "cli.refs-list.raw-shell": "{\"format\":\"%(raw)\",\"operands\":[],\"shell\":true}",
+        "cli.refs-list.raw-python": "{\"format\":\"%(raw)\",\"operands\":[],\"python\":true}",
+        "cli.refs-list.raw-tcl": "{\"format\":\"%(raw)\",\"operands\":[],\"tcl\":true}",
+        "cli.refs-list.sort": "{\"operands\":[],\"sort\":[\"\"]}"
       }
     },
     {
@@ -102768,6 +102910,23 @@
     },
     {
       "command": "cat-file",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/cat-file.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+      },
       "modes": [
         {
           "group": "&opt",
@@ -102912,10 +103071,52 @@
           "isolatedRuleWitnesses": {
             "cli.cat-file.batch-command-once": "{\"batch-enabled\":true}"
           }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.cat-file.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.cat-file.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.cat-file.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.cat-file.completion-helper-all-one-word": "{}"
+          }
         }
       ],
-      "rules": 16,
+      "rules": 26,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "e": [
           "undefined",
           "true"
@@ -102952,7 +103153,16 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\"",
-          "true"
+          "true",
+          "\"%(objectname)\"",
+          "\"%(objectsize:disk) %(rest)\"",
+          "\"%%(bogus)\"",
+          "\"%n%x\"",
+          "\"%(bogus)\"",
+          "\"%(objectname\"",
+          "\"%(\"",
+          "\"%()\"",
+          "\"%(objectname)%(\""
         ],
         "batch-check": [
           "undefined",
@@ -102960,7 +103170,16 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\"",
-          "true"
+          "true",
+          "\"%(objectname)\"",
+          "\"%(objectsize:disk) %(rest)\"",
+          "\"%%(bogus)\"",
+          "\"%n%x\"",
+          "\"%(bogus)\"",
+          "\"%(objectname\"",
+          "\"%(\"",
+          "\"%()\"",
+          "\"%(objectname)%(\""
         ],
         "z": [
           "undefined",
@@ -102976,7 +103195,16 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\"",
-          "true"
+          "true",
+          "\"%(objectname)\"",
+          "\"%(objectsize:disk) %(rest)\"",
+          "\"%%(bogus)\"",
+          "\"%n%x\"",
+          "\"%(bogus)\"",
+          "\"%(objectname\"",
+          "\"%(\"",
+          "\"%()\"",
+          "\"%(objectname)%(\""
         ],
         "batch-all-objects": [
           "undefined",
@@ -103014,12 +103242,39 @@
         ],
         "filter": [
           "undefined",
-          "\"\"",
-          "\"value\"",
-          "\"0b\"",
-          "\"1kb\""
+          "[]",
+          "[\"\"]",
+          "[\"\",\"\"]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"0b\"]",
+          "[\"0b\",\"0b\"]",
+          "[\"1kb\"]",
+          "[\"1kb\",\"1kb\"]",
+          "[\"blob:none\"]",
+          "[\"1\",\"blob:none\"]",
+          "[\"blob:limit=1k\"]",
+          "[\"1\",\"blob:limit=1k\"]",
+          "[\"object:type=blob\"]",
+          "[\"1\",\"object:type=blob\"]",
+          "[\"tree:0\"]",
+          "[\"1\",\"tree:0\"]",
+          "[\"sparse:oid=HEAD\"]",
+          "[\"1\",\"sparse:oid=HEAD\"]",
+          "[\"combine:blob:none+tree:0\"]",
+          "[\"1\",\"combine:blob:none+tree:0\"]",
+          "[\"blob:none2\"]",
+          "[\"1\",\"blob:none2\"]"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -103028,11 +103283,53 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\":a\"]",
+          "[\"1\",\":a\"]",
+          "[\":0:a\"]",
+          "[\"1\",\":0:a\"]",
+          "[\":/a\"]",
+          "[\"1\",\":/a\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\":0:\"]",
+          "[\"1\",\":0:\"]",
+          "[\":3:/a\"]",
+          "[\"1\",\":3:/a\"]",
+          "[\":0\"]",
+          "[\"1\",\":0\"]",
+          "[\":4:a\"]",
+          "[\"1\",\":4:a\"]",
+          "[\":./a\"]",
+          "[\"1\",\":./a\"]",
+          "[\"HEAD:a\"]",
+          "[\"1\",\"HEAD:a\"]",
+          "[\"HEAD@{1:2}\"]",
+          "[\"1\",\"HEAD@{1:2}\"]",
+          "[\"HEAD@{0}:a\"]",
+          "[\"1\",\"HEAD@{0}:a\"]",
+          "[\"HEAD^{/x:y}\"]",
+          "[\"1\",\"HEAD^{/x:y}\"]",
+          "[\"HEAD^{tree}\"]",
+          "[\"1\",\"HEAD^{tree}\"]",
+          "[\"1\",\"\"]",
+          "[\"a:\"]",
+          "[\"1\",\"a:\"]",
+          "[\"x{y:z}\"]",
+          "[\"1\",\"x{y:z}\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"commit\"",
+          "\"tree\"",
+          "\"blob\"",
+          "\"tag\""
         ],
         "inRepository": [
           "undefined",
@@ -103040,26 +103337,36 @@
           "true"
         ]
       },
-      "total": "80621568000",
-      "accepted": "1950594048",
-      "nodes": 635,
+      "total": "1422164459520000",
+      "accepted": "2185779168000",
+      "nodes": 1606,
       "isolatedRuleWitnesses": {
-        "cli.cat-file.buffer-batch": "{\"buffer\":true,\"operands\":[\"value\"],\"textconv\":true}",
-        "cli.cat-file.follow-symlinks-batch": "{\"follow-symlinks\":true,\"operands\":[\"value\"],\"textconv\":true}",
-        "cli.cat-file.batch-all-objects-batch": "{\"batch-all-objects\":true,\"operands\":[]}",
-        "cli.cat-file.z-batch": "{\"operands\":[\"value\"],\"textconv\":true,\"z\":true}",
-        "cli.cat-file.Z-batch": "{\"Z\":true,\"operands\":[\"value\"],\"textconv\":true}",
-        "cli.cat-file.filter-batch": "{\"filter\":\"\",\"operands\":[\"value\"],\"textconv\":true}",
-        "cli.cat-file.batch-query": "{\"batch-enabled\":true,\"operands\":[],\"t\":true}",
-        "cli.cat-file.path": "{\"operands\":[\"value\"],\"path\":\"\",\"t\":true}",
-        "cli.cat-file.batch-operands": "{\"batch-enabled\":true,\"operands\":[\"value\"]}",
-        "cli.cat-file.e-operand": "{\"e\":true,\"operands\":[]}",
-        "cli.cat-file.p-operand": "{\"operands\":[],\"p\":true}",
-        "cli.cat-file.t-operand": "{\"operands\":[],\"t\":true}",
-        "cli.cat-file.s-operand": "{\"operands\":[],\"s\":true}",
-        "cli.cat-file.filters-operand": "{\"filters\":true,\"operands\":[]}",
-        "cli.cat-file.textconv-operand": "{\"operands\":[],\"textconv\":true}",
-        "cli.cat-file.type-object": "{\"operands\":[]}"
+        "cli.cat-file.buffer-batch": "{\"buffer\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.follow-symlinks-batch": "{\"follow-symlinks\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.batch-all-objects-batch": "{\"batch-all-objects\":true,\"operand0\":\"\",\"operands\":[]}",
+        "cli.cat-file.z-batch": "{\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true,\"z\":true}",
+        "cli.cat-file.Z-batch": "{\"Z\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.filter-batch": "{\"filter\":[\"blob:none\"],\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.batch-query": "{\"batch-enabled\":true,\"operand0\":\"\",\"operands\":[],\"t\":true}",
+        "cli.cat-file.path": "{\"operand0\":\"\",\"operands\":[\"value\"],\"path\":\"\",\"t\":true}",
+        "cli.cat-file.batch-operands": "{\"batch-enabled\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.cat-file.e-operand": "{\"e\":true,\"operand0\":\"\",\"operands\":[]}",
+        "cli.cat-file.p-operand": "{\"operand0\":\"\",\"operands\":[],\"p\":true}",
+        "cli.cat-file.t-operand": "{\"operand0\":\"\",\"operands\":[],\"t\":true}",
+        "cli.cat-file.s-operand": "{\"operand0\":\"\",\"operands\":[],\"s\":true}",
+        "cli.cat-file.filters-operand": "{\"filters\":true,\"operand0\":\"\",\"operands\":[]}",
+        "cli.cat-file.textconv-operand": "{\"operand0\":\"\",\"operands\":[],\"textconv\":true}",
+        "cli.cat-file.type-object": "{\"operands\":[]}",
+        "cli.cat-file.batch-format": "{\"batch\":\"%(bogus)\",\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.batch-check-format": "{\"batch-check\":\"%(bogus)\",\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.batch-command-format": "{\"batch-command\":\"%(bogus)\",\"operand0\":\"\",\"operands\":[\"value\"],\"t\":true}",
+        "cli.cat-file.filter-kind": "{\"batch-enabled\":true,\"filter\":[\"\"],\"operand0\":\"\",\"operands\":[]}",
+        "cli.cat-file.filter-combine": null,
+        "cli.cat-file.empty-object": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[\"\"],\"t\":true}",
+        "cli.cat-file.type-name": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.cat-file.index-name": "{\"operand0\":\"\",\"operands\":[\":/a\"],\"textconv\":true}",
+        "cli.cat-file.textconv-path": "{\"operand0\":\"\",\"operands\":[\"value\"],\"textconv\":true}",
+        "cli.cat-file.filters-path": "{\"filters\":true,\"operand0\":\"\",\"operands\":[\"value\"]}"
       }
     },
     {
@@ -157847,7 +158154,13 @@
           },
           "--format": {
             "key": "format",
-            "value": "string"
+            "value": "string",
+            "effects": [
+              {
+                "key": "format-unset",
+                "set": false
+              }
+            ]
           },
           "--start-after": {
             "key": "start-after",
@@ -158027,7 +158340,13 @@
           "--no-format": {
             "key": "format",
             "value": "flag",
-            "clear": true
+            "clear": true,
+            "effects": [
+              {
+                "key": "format-unset",
+                "set": true
+              }
+            ]
           },
           "--no-start-after": {
             "key": "start-after",

@@ -36,6 +36,12 @@ export { gitBoolean } from './git-boolean.js';
 import process from 'node:process';
 import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
 import {
+  catFileFilterSupported,
+  catFileIndexNameCanResolve,
+  objectNameHasPath,
+  validCatFileBatchFormat,
+} from './cat-file.js';
+import {
   validCommitAuthor,
   validCommitDate,
   validExpiryDate,
@@ -65,7 +71,7 @@ import { type GitTimestampParser, parseGitTimestamp } from './git-timestamp.js';
 import { validNotesRef } from './notes.js';
 import { validObjectFilter } from './object-filter.js';
 import { isPushRefspecParser, type PushRefspecParser, parsePushRefspecs } from './push-refspecs.js';
-import { validRefFormat, validRefSortKey } from './ref-format.js';
+import { refFormatWithoutBareRaw, validRefFormat, validRefSortKey } from './ref-format.js';
 import { validReflogSelector, validReflogWriteOperands } from './reflog.js';
 import {
   branchNameSyntax,
@@ -219,6 +225,11 @@ export type GitScalarParser =
   | 'config-value-color'
   | 'ref-format'
   | 'ref-sort-key'
+  | 'ref-format-without-bare-raw'
+  | 'cat-file-batch-format'
+  | 'cat-file-object-filter'
+  | 'object-name-with-path'
+  | 'cat-file-index-name'
   | PushRefspecParser
   | ConfigParameterParser;
 /** Decimal-prefix atoi saturation precedes signed-int storage and the final positivity check. */
@@ -400,6 +411,21 @@ export function parseGitScalar(
   }
   if (parser === 'ref-sort-key') {
     return { valid: validRefSortKey(value), value };
+  }
+  if (parser === 'ref-format-without-bare-raw') {
+    return { valid: refFormatWithoutBareRaw(value), value };
+  }
+  if (parser === 'cat-file-batch-format') {
+    return { valid: validCatFileBatchFormat(value), value };
+  }
+  if (parser === 'cat-file-object-filter') {
+    return { valid: catFileFilterSupported(value), value };
+  }
+  if (parser === 'cat-file-index-name') {
+    return { valid: catFileIndexNameCanResolve(value), value };
+  }
+  if (parser === 'object-name-with-path') {
+    return { valid: objectNameHasPath(value), value };
   }
   if (
     parser === 'submodule-add-repository' ||

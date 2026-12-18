@@ -7386,6 +7386,44 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "-X": {
+        "key": "exclude-from",
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.ls-files.exclude-from-nonempty",
+            "kind": "required",
+            "origin": "git",
+            "source": "Git 2.55.0 builtin/ls-files.c:option_parse_exclude_from; dir.c:add_patterns_from_file_to_list",
+            "reason": "The callback reads the exclude file while options are parsed and dies (cannot use  as an exclude file, exit 128) for an empty name, which no file has; a later -h does not come first. Whether a nonempty name is readable is left to Git.",
+            "required": [
+              {
+                "key": "$value",
+                "test": "nonempty"
+              }
+            ]
+          }
+        ]
+      },
+      "--exclude-from": {
+        "key": "exclude-from",
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.ls-files.exclude-from-nonempty",
+            "kind": "required",
+            "origin": "git",
+            "source": "Git 2.55.0 builtin/ls-files.c:option_parse_exclude_from; dir.c:add_patterns_from_file_to_list",
+            "reason": "The callback reads the exclude file while options are parsed and dies (cannot use  as an exclude file, exit 128) for an empty name, which no file has; a later -h does not come first. Whether a nonempty name is readable is left to Git.",
+            "required": [
+              {
+                "key": "$value",
+                "test": "nonempty"
+              }
+            ]
+          }
+        ]
       }
     },
     "parserExit": {
@@ -7404,6 +7442,9 @@
       "origin": "git",
       "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
       "source": "Git 2.55.0 builtin/ls-files.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "ls-remote": {
@@ -7572,6 +7613,27 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--format": {
+        "key": "format",
+        "value": "string",
+        "effects": [
+          {
+            "key": "format-unset",
+            "set": false
+          }
+        ]
+      },
+      "--no-format": {
+        "key": "format",
+        "value": "flag",
+        "clear": true,
+        "effects": [
+          {
+            "key": "format-unset",
+            "set": true
+          }
+        ]
       }
     },
     "optionGroups": [
@@ -9421,6 +9483,27 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--format": {
+        "key": "format",
+        "value": "string",
+        "effects": [
+          {
+            "key": "format-unset",
+            "set": false
+          }
+        ]
+      },
+      "--no-format": {
+        "key": "format",
+        "value": "flag",
+        "clear": true,
+        "effects": [
+          {
+            "key": "format-unset",
+            "set": true
+          }
+        ]
       }
     },
     "parserExit": {
@@ -10181,7 +10264,76 @@
             "set": true
           }
         ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.cat-file.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.cat-file.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--filter": {
+        "parser": "object-filter",
+        "key": "filter",
+        "value": "string",
+        "repeat": true
+      },
+      "--no-filter": {
+        "parser": "object-filter",
+        "key": "filter",
+        "value": "flag",
+        "repeat": true,
+        "clear": true
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
+      "source": "Git 2.55.0 builtin/cat-file.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "repack": {
