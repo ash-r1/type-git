@@ -10,9 +10,14 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
+import type { CloneOpts } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { createGit } from '../impl/git-impl.js';
+import { fetch } from './fetch.js';
+import { clone as cloneRepo } from './git/clone.js';
+import { init } from './git/init.js';
+import { pull } from './pull.js';
+import { raw } from './repository.js';
 
 const [major = 0, minor = 0] = (
   /(\d+)\.(\d+)/.exec(execFileSync('git', ['--version'], { encoding: 'utf8' })) ?? []
@@ -24,23 +29,23 @@ const atLeast = (wantMajor: number, wantMinor: number): boolean =>
 
 describe('transport options', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
   let upstream: WorktreeRepo;
   let url: string;
   let counter = 0;
 
-  async function clone(opts: Parameters<Git['clone']>[2] = {}): Promise<WorktreeRepo> {
+  async function clone(opts: CloneOpts = {}): Promise<WorktreeRepo> {
     counter += 1;
-    return (await git.clone(url, join(tempDir, `clone-${counter}`), opts)) as WorktreeRepo;
+    return (await cloneRepo(git, url, join(tempDir, `clone-${counter}`), opts)) as WorktreeRepo;
   }
 
   async function revParse(repo: WorktreeRepo, rev: string): Promise<string | undefined> {
-    const result = await repo.raw(['rev-parse', '--verify', '--quiet', rev]);
+    const result = await raw(repo, ['rev-parse', '--verify', '--quiet', rev]);
     return result.exitCode === 0 ? result.stdout.trim() : undefined;
   }
 
   async function commit(repo: WorktreeRepo, message: string): Promise<string> {
-    await repo.raw(['commit', '--allow-empty', '-m', message]);
+    await raw(repo, ['commit', '--allow-empty', '-m', message]);
     return (await revParse(repo, 'HEAD'))!;
   }
 
@@ -56,14 +61,12 @@ describe('transport options', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n' +
         '[gc]\n\tauto = 0\n[protocol]\n\tversion = 2\n',
     );
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      env,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    upstream = await git.init(join(tempDir, 'upstream'), { initialBranch: 'main' });
+    git = { runtime: createNodeAdapters(), env };
+    upstream = (await init(git, join(tempDir, 'upstream'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
     await commit(upstream, 'one');
-    await upstream.raw(['tag', 'v1']);
+    await raw(upstream, ['tag', 'v1']);
     url = pathToFileURL(upstream.workdir).href;
   });
 
@@ -76,11 +79,11 @@ describe('transport options', () => {
       const repo = await clone();
       const before = await revParse(repo, 'refs/remotes/origin/main');
       const tip = await commit(upstream, 'fetch-refmap');
-      await repo.fetch({ remote: 'origin', refspec: 'main', refmap: '' });
+      await fetch(repo, { remote: 'origin', refspec: 'main', refmap: '' });
       expect(await revParse(repo, 'refs/remotes/origin/main')).toBe(before);
       expect(await revParse(repo, 'FETCH_HEAD')).toBe(tip);
 
-      await repo.fetch({
+      await fetch(repo, {
         remote: 'origin',
         refspec: 'main',
         refmap: '+refs/heads/*:refs/remotes/mirror/*',
@@ -90,13 +93,15 @@ describe('transport options', () => {
 
     it('refuses refmap without a refspec', async () => {
       const repo = await clone();
-      await expect(repo.fetch({ remote: 'origin', refmap: '' } as never)).rejects.toThrow(/refmap/);
+      await expect(fetch(repo, { remote: 'origin', refmap: '' } as never)).rejects.toThrow(
+        /refmap/,
+      );
     });
 
     it('passes negotiation tips, server options and auto maintenance', async () => {
       const repo = await clone();
       const tip = await commit(upstream, 'fetch-negotiation');
-      await repo.fetch({
+      await fetch(repo, {
         remote: 'origin',
         negotiationTip: ['refs/remotes/origin/*', 'HEAD'],
         serverOption: ['a=1', 'b'],
@@ -108,10 +113,10 @@ describe('transport options', () => {
 
     it('refuses empty negotiation tips and multi-line server options', async () => {
       const repo = await clone();
-      await expect(repo.fetch({ remote: 'origin', negotiationTip: '' })).rejects.toThrow(
+      await expect(fetch(repo, { remote: 'origin', negotiationTip: '' })).rejects.toThrow(
         /negotiationTip/,
       );
-      await expect(repo.fetch({ remote: 'origin', serverOption: 'a\nb' })).rejects.toThrow(
+      await expect(fetch(repo, { remote: 'origin', serverOption: 'a\nb' })).rejects.toThrow(
         /serverOption|line feed/,
       );
     });
@@ -122,7 +127,7 @@ describe('transport options', () => {
       const repo = await clone();
       const before = await revParse(repo, 'refs/remotes/origin/main');
       const tip = await commit(upstream, 'pull-refmap');
-      await repo.pull({
+      await pull(repo, {
         remote: 'origin',
         branch: 'main',
         refmap: '',
@@ -137,9 +142,9 @@ describe('transport options', () => {
 
     it('refuses refmap without a branch and empty negotiation tips', async () => {
       const repo = await clone();
-      await expect(repo.pull({ remote: 'origin', refmap: '' } as never)).rejects.toThrow(/refmap/);
+      await expect(pull(repo, { remote: 'origin', refmap: '' } as never)).rejects.toThrow(/refmap/);
       await expect(
-        repo.pull({ remote: 'origin', branch: 'main', negotiationTip: [''] }),
+        pull(repo, { remote: 'origin', branch: 'main', negotiationTip: [''] }),
       ).rejects.toThrow(/negotiationTip/);
     });
   });
@@ -149,8 +154,8 @@ describe('transport options', () => {
       const tip = await revParse(upstream, 'v1');
       const repo = await clone({ revision: 'refs/tags/v1' });
       expect(await revParse(repo, 'HEAD')).toBe(tip);
-      expect((await repo.raw(['symbolic-ref', '-q', 'HEAD'])).exitCode).not.toBe(0);
-      expect((await repo.raw(['for-each-ref'])).stdout).toBe('');
+      expect((await raw(repo, ['symbolic-ref', '-q', 'HEAD'])).exitCode).not.toBe(0);
+      expect((await raw(repo, ['for-each-ref'])).stdout).toBe('');
     });
 
     it('refuses revision with branch or mirror, and empty values', async () => {
@@ -167,15 +172,15 @@ describe('transport options', () => {
 
     it.skipIf(!atLeast(2, 45))('creates the files ref format', async () => {
       const repo = await clone({ refFormat: 'files' });
-      expect((await repo.raw(['rev-parse', '--show-ref-format'])).stdout.trim()).toBe('files');
+      expect((await raw(repo, ['rev-parse', '--show-ref-format'])).stdout.trim()).toBe('files');
     });
 
     it.skipIf(!atLeast(2, 38))('downloads a bundle before fetching', async () => {
       const bundle = join(tempDir, 'upstream.bundle');
-      await upstream.raw(['bundle', 'create', bundle, '--all']);
+      await raw(upstream, ['bundle', 'create', bundle, '--all']);
       // A plain path: Git copies non-HTTP URIs as files, and a failed download only warns.
       const repo = await clone({ bundleUri: bundle });
-      const refs = (await repo.raw(['for-each-ref', '--format=%(refname)', 'refs/bundles/']))
+      const refs = (await raw(repo, ['for-each-ref', '--format=%(refname)', 'refs/bundles/']))
         .stdout;
       expect(refs).toMatch(/^refs\/bundles\//m);
     });
