@@ -534,7 +534,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (169 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (170 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
   `describe`, `blame`, `grep`, `gc`, `archive`, `apply`, `am`, `format-patch`, `remote` with its 11
@@ -555,7 +555,7 @@ coverage.
   subcommands, `config` with its 7 subcommands (`config list`, `config get`, `config set`, `config
   unset`, `config rename-section`, `config remove-section` and `config edit`), `check-ignore`,
   `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`,
-  `cat-file`, `name-rev`, `diff-tree`, `rev-list`, `rev-parse` with `rev-parse --parseopt` and `rev-parse --sq-quote`, and
+  `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-list`, `rev-parse` with `rev-parse --parseopt` and `rev-parse --sq-quote`, and
   `submodule` with its 11 subcommands (`submodule add`,
   `submodule foreach`, `submodule init`, `submodule deinit`, `submodule update`, `submodule
   set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync` and
@@ -564,7 +564,7 @@ coverage.
   `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`,
   `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import`, `lfs migrate export`,
   `lfs env` and `lfs version`.
-- **Typed but not yet audited:** the other 259 scopes, including plumbing and the rest of Git LFS. Their
+- **Typed but not yet audited:** the other 258 scopes, including plumbing and the rest of Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

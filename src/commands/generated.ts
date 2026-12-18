@@ -79147,6 +79147,42 @@ const commandSpec206 = {
       clear: true,
     },
     '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.shortlog.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word after other options.',
+          source:
+            'Git 2.55.0 builtin/shortlog.c:cmd_shortlog (parse_options_step PARSE_OPT_COMPLETE: exit 0); parse-options.c:parse_options_step',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.shortlog.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word after other options.',
+          source:
+            'Git 2.55.0 builtin/shortlog.c:cmd_shortlog (parse_options_step PARSE_OPT_COMPLETE: exit 0); parse-options.c:parse_options_step',
+        },
+      ],
+    },
     '--end-of-options': sharedOption593 as typeof sharedOption593,
   },
   numericOption: {
@@ -79491,6 +79527,7 @@ const commandSpec206 = {
     source:
       'Git 2.55.0 builtin/shortlog.c:cmd_shortlog parse_options_step/parse_revision_opt loop; parse-options.c; git.c:handle_builtin',
     exceptFirst: ['--help'],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
   },
 } as const satisfies CommandSpec;
 const commandSpec207 = {

@@ -13555,6 +13555,181 @@
         }
       }
     },
+    "builtin/shortlog.c": {
+      "sha256": "ff2972d3b5f9fcc9a9c583eab7e60126a27630b1d494d2dd5b01c44ecd351375",
+      "functions": {
+        "add_wrapped_shortlog_msg": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_shortlog": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 438
+            },
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 440
+            },
+            {
+              "call": "error",
+              "text": "too many arguments given outside repository",
+              "line": 451
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 452
+            },
+            {
+              "call": "error",
+              "text": "unrecognized argument: %s",
+              "line": 456
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 457
+            }
+          ],
+          "references": [
+            "get_from_rev",
+            "parse_group_option",
+            "parse_wrap_args",
+            "read_from_stdin",
+            "shortlog_finish_setup",
+            "shortlog_init",
+            "shortlog_output"
+          ]
+        },
+        "compare_by_counter": {
+          "sites": [],
+          "references": []
+        },
+        "compare_by_list": {
+          "sites": [],
+          "references": []
+        },
+        "get_from_rev": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 274
+            }
+          ],
+          "references": [
+            "shortlog_add_commit"
+          ]
+        },
+        "insert_one_record": {
+          "sites": [],
+          "references": []
+        },
+        "insert_records_from_format": {
+          "sites": [],
+          "references": [
+            "insert_one_record",
+            "shortlog_needs_dedup"
+          ]
+        },
+        "insert_records_from_trailers": {
+          "sites": [],
+          "references": [
+            "insert_one_record",
+            "parse_ident"
+          ]
+        },
+        "parse_group_option": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unknown group type: %s",
+              "line": 349
+            }
+          ],
+          "references": []
+        },
+        "parse_ident": {
+          "sites": [],
+          "references": []
+        },
+        "parse_uint": {
+          "sites": [],
+          "references": []
+        },
+        "parse_wrap_args": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "<wrap_arg_usage>",
+              "line": 318
+            },
+            {
+              "call": "error",
+              "text": "<wrap_arg_usage>",
+              "line": 322
+            }
+          ],
+          "references": [
+            "parse_uint"
+          ]
+        },
+        "read_from_stdin": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "using multiple --group options with stdin is not supported",
+              "line": 129
+            },
+            {
+              "call": "die",
+              "text": "using %s with stdin is not supported [--group=trailer]",
+              "line": 139
+            },
+            {
+              "call": "die",
+              "text": "using %s with stdin is not supported [--group=format]",
+              "line": 141
+            }
+          ],
+          "references": [
+            "insert_one_record",
+            "parse_ident"
+          ]
+        },
+        "shortlog_add_commit": {
+          "sites": [],
+          "references": [
+            "insert_records_from_format",
+            "insert_records_from_trailers"
+          ]
+        },
+        "shortlog_finish_setup": {
+          "sites": [],
+          "references": []
+        },
+        "shortlog_init": {
+          "sites": [],
+          "references": []
+        },
+        "shortlog_needs_dedup": {
+          "sites": [],
+          "references": []
+        },
+        "shortlog_output": {
+          "sites": [],
+          "references": [
+            "add_wrapped_shortlog_msg",
+            "compare_by_counter",
+            "compare_by_list"
+          ]
+        }
+      }
+    },
     "builtin/show-ref.c": {
       "sha256": "a972a01a04d6b3b25cf50b3f99e42d9e8ee5dc166c946f11aff1dce0a8eac702",
       "functions": {

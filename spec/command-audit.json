@@ -36906,7 +36906,7 @@
       "typedCommandAPI": true
     },
     "shortlog": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/revision-query.test.ts",
@@ -36942,10 +36942,257 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "src/commands/shortlog-closure-corpus.test.ts",
+        "test/types/shortlog-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Group accumulation/clearing and stdin-vs-revision behavior depend on resolved input and terminal state. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Compound decimal grammar, LP64 unsigned-long conversion and literal field relations are now modeled against a finite native corpus; other ABI profiles, reflog date/object resolution and other callback/repository semantics remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,254 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, and ordered pairs of distinct words with no operand and with HEAD, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts",
+          "test/types/shortlog-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts",
+          "test/types/shortlog-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts",
+          "test/types/shortlog-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/shortlog-closure-corpus.mjs",
+          "src/commands/shortlog-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/shortlog-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_shortlog",
+        "sources": {
+          "builtin/shortlog.c": [
+            "add_wrapped_shortlog_msg",
+            "cmd_shortlog",
+            "compare_by_counter",
+            "compare_by_list",
+            "get_from_rev",
+            "insert_one_record",
+            "insert_records_from_format",
+            "insert_records_from_trailers",
+            "parse_group_option",
+            "parse_ident",
+            "parse_uint",
+            "parse_wrap_args",
+            "read_from_stdin",
+            "shortlog_add_commit",
+            "shortlog_finish_setup",
+            "shortlog_init",
+            "shortlog_needs_dedup",
+            "shortlog_output"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-step-exits",
+            "kind": "refusal",
+            "sites": [
+              "cmd_shortlog: exit 129",
+              "cmd_shortlog: exit 0"
+            ],
+            "disposition": "modeled",
+            "summary": "parse_options_step exits with 129 for -h, --help-all, a missing or invalid option value (including the -w and --group callbacks, see wrap-values and group-values) and an unknown option that parse_revision_opt also refuses, and with 0 for a completion helper. The typed API accepts a completion helper only as the sole word, although Git also exits on it after other options (a restriction). --stdin, --filter and --single-worktree are refused where they are reached, because parse_revision_opt hands only the pseudo revision arguments to setup_revisions.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "final-usage",
+            "kind": "refusal",
+            "sites": [
+              "cmd_shortlog: too many arguments given outside repository",
+              "cmd_shortlog: unrecognized argument: %s",
+              "cmd_shortlog: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Outside a repository shortlog reads stdin and refuses any operand with usage (cli.shortlog.outside-repository, through the repository context). Inside one, setup_revisions must consume every word left by the option pass; the typed API spells no word that it would leave over.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "group-values",
+            "kind": "refusal",
+            "sites": [
+              "parse_group_option: unknown group type: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--group takes author or committer (any case), trailer:<field>, format:<format> or any text with a %; anything else, the empty value included, is refused (shortlog-group). --no-group clears the groups.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "wrap-values",
+            "kind": "refusal",
+            "sites": [
+              "parse_wrap_args: <wrap_arg_usage>"
+            ],
+            "disposition": "modeled",
+            "summary": "-w takes an optional attached <width>[,<indent1>[,<indent2>]]: decimal numbers after the pinned compound-decimal profile, refused when negative or when a nonzero width is not larger than a nonzero indent (shortlog-wrap).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "stdin-log",
+            "kind": "refusal",
+            "sites": [
+              "read_from_stdin: using multiple --group options with stdin is not supported",
+              "read_from_stdin: using %s with stdin is not supported [--group=trailer]",
+              "read_from_stdin: using %s with stdin is not supported [--group=format]"
+            ],
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "Without revisions shortlog reads a log from stdin unless stdin is a terminal (then it uses HEAD); reading stdin refuses more than one group and the trailer and format groups.",
+            "reason": "Whether stdin is a terminal decides whether stdin is read."
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "get_from_rev: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "prepare_revision_walk fails only for broken objects or refs.",
+            "reason": "It depends on the repository."
+          },
+          {
+            "id": "revision-words",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Words before \"--\" are revisions or, when they fail and name a file, paths; an unresolvable word is refused. The argv-decided parts (empty words, a bare ^, an option after an unresolvable word, a bare ..) are modeled by the shortlog rules and witnessed by the corpus.",
+            "reason": "Object lookup and the worktree decide what a word names."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are pathspecs; an empty one is refused (shortlog.empty-pathspec).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options_step accepts no abbreviated long names here (PARSE_OPT_KEEP_UNKNOWN is not set, unknown words go to parse_revision_opt); the revision and diff option spellings are shared with log, and the corpus compares shortlog's own words, help and completion words and samples of the revision options with Git 2.55.0.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-final",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "setup_revisions finishes with the same final checks as log, for example --combined-all-paths without a combined merge format (revision.combined-paths); shortlog reads no log.diffMerges.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER and decimal callback values of the shared tables, and the -w numbers, follow the pinned LP64 compiler/libc profile.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/commands/compound-decimals.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Whether the revision grep patterns compile is decided by the platform regcomp.",
+            "reason": "It depends on the platform regex library."
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Date texts of the revision options are parsed by approxidate, whose result depends on the clock and timezone.",
+            "reason": "It depends on the clock and timezone."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_shortlog reads the default configuration and the mailmap before parsing options, so an invalid value is refused before any help exit.",
+            "reason": "Configuration and mailmap files are read at runtime."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled.",
+            "reason": "It depends on the environment."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions and paths.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "show-branch": {
       "state": "partial",
