@@ -192,6 +192,36 @@ describe('probeBare validation', () => {
   });
 });
 
+describe('open option errors', () => {
+  it.each([
+    ['openRepo', { ignoreSystemConfig: 'yes' }, 'openRepo: ignoreSystemConfig must be a boolean'],
+    ['openBareRepo', { credential: 'store' }, 'openBareRepo: credential must be an object'],
+    [
+      'openAnyRepo',
+      { credentialHelper: 'a\0b' },
+      'openAnyRepo: credentialHelper must be a string without NUL',
+    ],
+    [
+      'openRepo',
+      { credentialHelper: 'store', credential: { helper: 'cache' } },
+      'openRepo: credentialHelper and credential.helper name different helpers; set only one.',
+    ],
+  ] as const)('%s names itself: %j', async (fn, opts, message) => {
+    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+    const git = { runtime: adapters };
+    const open = {
+      openRepo: tg.openRepo,
+      openBareRepo: tg.openBareRepo,
+      openAnyRepo: tg.openAnyRepo,
+    }[fn];
+
+    await expect(open(git, '/srv/repo.git', opts as never)).rejects.toThrow(
+      new GitArgumentError(message),
+    );
+    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+  });
+});
+
 describe('open of a Git directory that Git refuses from inside', () => {
   it('reports the same error from openBareRepo instead of NotBareRepo', async () => {
     const adapters = fakeAdapters((options) =>
