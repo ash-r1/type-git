@@ -236,13 +236,19 @@ export type LogOpts = CheckedOptions<
     decorateRefs?: string | string[];
     /**
      * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
-     * repeatable). Requires `decorate: true`. Empty patterns are refused.
+     * repeatable). Requires `decorate: true`. Empty patterns are refused. Without `decorateRefs`,
+     * any exclude pattern also turns off Git's default set (Git 2.38+), so every other ref under
+     * `refs/` is decorated, including `refs/notes/`, `refs/bisect/` and refs a host adds (such as
+     * `refs/pull/`). Pass `decorateRefs` as well to keep the set narrow.
      */
     decorateRefsExclude?: string | string[];
     /**
      * Fill `Commit.decorations` with the refs that point at each commit. type-git always asks Git
      * for full ref names (`--decorate=full`) so a branch named like `grafted` cannot be confused
-     * with a decoration marker. The `log.excludeDecoration` config (Git 2.27+) still applies.
+     * with a decoration marker. Git 2.38+ decorates with `HEAD`, `refs/heads/`, `refs/remotes/`,
+     * `refs/tags/` and `refs/stash` by default (`log.initialDecorationSet=all` widens that). The
+     * `log.excludeDecoration` config also turns that default off, and Git ignores it when
+     * `decorateRefs` is given.
      */
     decorate?: boolean;
     /** @deprecated Use raw() for this operation or output format. */

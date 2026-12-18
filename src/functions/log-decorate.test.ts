@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { CommitDecoration, WorktreeRepo } from '../core/repo.js';
@@ -110,6 +111,34 @@ describe('log decorate and source', () => {
         { kind: 'ref', ref: 'refs/heads/grafted' },
       ]),
     );
+  });
+
+  it('widens the decorated set when only exclude patterns are given', async () => {
+    await raw(repo, ['update-ref', 'refs/custom/x', 'HEAD']);
+    try {
+      const custom = { kind: 'ref', ref: 'refs/custom/x' };
+      const plain = await log(repo, { decorate: true, maxCount: 1 });
+      if (gitAtLeast(2, 38)) {
+        // Git's default set leaves refs outside heads, remotes, tags and stash undecorated.
+        expect(plain[0]?.decorations).not.toContainEqual(custom);
+      }
+      const excluded = await log(repo, {
+        decorate: true,
+        decorateRefsExclude: 'refs/tags/*',
+        maxCount: 1,
+      });
+      expect(excluded[0]?.decorations).toContainEqual(custom);
+      const narrowed = await log(repo, {
+        decorate: true,
+        decorateRefs: 'heads/',
+        decorateRefsExclude: 'refs/tags/*',
+        maxCount: 1,
+      });
+      expect(narrowed[0]?.decorations).not.toContainEqual(custom);
+      expect(narrowed[0]?.decorations).toContainEqual({ kind: 'ref', ref: 'refs/heads/main' });
+    } finally {
+      await raw(repo, ['update-ref', '-d', 'refs/custom/x']);
+    }
   });
 
   it('refuses decoration filters without decorate', async () => {
