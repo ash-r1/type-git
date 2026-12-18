@@ -233,10 +233,11 @@ describe('command functions', () => {
   it.each([
     ['null', null],
     ['a string', 'ctx'],
-    ['a spread copy of a handle', 'spread'],
+    ['a spread copy of a handle', () => ({ ...repo })],
     ['an object without exec', { runtime: { fs: {} } }],
+    ['an object without fs', { runtime: { exec: { spawn: () => undefined }, fs: null } }],
   ])('refuses %s as a context', async (_label, value) => {
-    const target = value === 'spread' ? { ...repo } : value;
+    const target = typeof value === 'function' ? value() : value;
     await expect(version(target as never)).rejects.toThrow(
       'Expected a GitContext: an object whose runtime has exec and fs adapters',
     );
