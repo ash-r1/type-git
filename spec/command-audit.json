@@ -32880,6 +32880,14 @@
             "reason": "Whether the format is expanded depends on the refs that match."
           },
           {
+            "id": "commit-atoms",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "While parsing --format and every --sort key, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched, and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
+            "reason": "Whether the commit resolves depends on the repository."
+          },
+          {
             "id": "no-format",
             "kind": "values",
             "disposition": "modeled",
