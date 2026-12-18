@@ -53,6 +53,14 @@ describe('someFails predicate', () => {
     for (const word of ['HEAD:f^-0..HEAD', 'HEAD..HEAD:f^-0', 'HEAD..HEAD^{/^-0}']) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
+    // A side with "@{" reads the branch configuration, whatever its name is; a "{...}" closed
+    // before the "^-" no longer covers it.
+    for (const word of ['.x@{u}..HEAD^{/2|^-0}', '.x@{upstream}..HEAD', '~y@{push}..HEAD:f^-0']) {
+      expect(matches(some, { words: [word] }), word).toBe(false);
+    }
+    for (const word of ['.x@{u}^-0..HEAD', 'HEAD..HEAD^{/x}^-0', 'HEAD..HEAD@{1}^-0']) {
+      expect(matches(some, { words: [word] }), word).toBe(true);
+    }
   });
   it('leaves a range to Git only when a ":" or "{" comes before its first ".."', () => {
     for (const word of [':..HEAD', 'HEAD:a..b', 'HEAD@{1}..~1', ':/fix..~1']) {
@@ -98,8 +106,12 @@ describe('someFails predicate', () => {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
     // The base of a final "^@" or "^!" is looked up first, and a ref can be named "-1".
-    for (const word of ['^-1^!', '^-1^@', '^-foo^@', 'HEAD^-0^@']) {
+    for (const word of ['^-1^!', '^-1^@', '^-foo^@', 'HEAD^{/2|^-0}^@', ':/2|^-0^@']) {
       expect(matches(some, { words: [word] }), word).toBe(false);
+    }
+    // A base with a "^-" suffix never resolves, so Git checks "^-" on the whole word.
+    for (const word of ['HEAD^-0^@', 'HEAD^-1^@', 'HEAD^-1^!', 'HEAD^-^@', 'HEAD^{/x}^-0^@']) {
+      expect(matches(some, { words: [word] }), word).toBe(true);
     }
     for (const word of [
       'HEAD^-',
@@ -112,9 +124,11 @@ describe('someFails predicate', () => {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
     // A word with ":" or "{" can resolve as a range or as the base of "^@" or "^!" first.
-    for (const word of [':/a^-0..HEAD', ':/a^-0^@', 'HEAD@{1}^-^!']) {
+    for (const word of [':/a^-0..HEAD', ':/a^-0^@']) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
+    // "@{1}" closes its braces, so the "^-" after it is a suffix again.
+    expect(matches(some, { words: ['HEAD@{1}^-^!'] })).toBe(true);
     // Git reads only the first "^@" or "^!", so an earlier one leaves the whole word to "^-".
     for (const word of [
       ':/a^@b^-0^@',

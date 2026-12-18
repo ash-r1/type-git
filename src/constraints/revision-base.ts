@@ -80,18 +80,43 @@ function malformedParentTail(word: string): boolean {
 }
 
 /**
+ * Whether every "^-" in the name sits where get_oid never reads it as a suffix: inside a path
+ * (after a ":" outside braces) or inside a "{...}" suffix.
+ */
+function parentMarksShielded(name: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < name.length; i++) {
+    const char = name[i];
+    if (char === '{') {
+      depth++;
+    } else if (depth > 0 && char === '}') {
+      depth--;
+    } else if (depth === 0 && char === ':') {
+      return true;
+    } else if (depth === 0 && char === '^' && name[i + 1] === '-') {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Whether handle_dotdot may resolve the range before Git checks "^-" on the whole word: each side
- * must be a name that can resolve, and get_oid reads "^-" only inside a path (after ":") or a
- * "{...}" suffix.
+ * must be a name that can resolve ("@{upstream}" and the like read the branch configuration,
+ * whatever the name is), and get_oid reads "^-" only inside a path or a "{...}" suffix.
  */
 function rangeMayResolve(word: string): boolean {
   const at = word.indexOf('..');
   const left = word.slice(0, at);
   const right = word.slice(word[at + 2] === '.' ? at + 3 : at + 2);
-  return [left, right].every((side) => {
-    const mark = side.indexOf('^-');
-    return !unresolvableSide(side) && (mark === -1 || /[:{]/.test(side.slice(0, mark)));
-  });
+  return [left, right].every(
+    (side) => (side.includes('@{') || !unresolvableSide(side)) && parentMarksShielded(side),
+  );
+}
+
+/** Whether the base of a final "^@" or "^!" may resolve (add_parents_only drops one "^"). */
+function baseMayResolve(base: string): boolean {
+  return parentMarksShielded(base.startsWith('^') ? base.slice(1) : base);
 }
 
 function malformedExcludeParent(word: string): boolean {
@@ -99,13 +124,17 @@ function malformedExcludeParent(word: string): boolean {
     return false;
   }
   // Git reads only the first "^@" or "^!" (strstr), and only when it ends the word, and looks
-  // up its base first: a ref name such as "-1" (for "^-1^@") can resolve there.
+  // up its base first: a ref name such as "-1" (for "^-1^@") can resolve there. A base with a
+  // "^-" suffix never resolves, so Git goes on to check "^-" on the whole word.
   if (firstMarkEnds(word, '^@')) {
-    return false;
+    return !baseMayResolve(word.slice(0, -2)) && malformedParentTail(word);
   }
   // When the base of "^!" resolves, Git checks that base for "^-" instead of the whole word.
   if (firstMarkEnds(word, '^!')) {
-    return malformedParentTail(word.slice(0, -2)) && malformedParentTail(word);
+    const base = word.slice(0, -2);
+    return baseMayResolve(base)
+      ? malformedParentTail(base) && malformedParentTail(word)
+      : malformedParentTail(word);
   }
   return malformedParentTail(word);
 }
@@ -229,24 +258,40 @@ type MalformedExcludeParent<V extends string> = V extends `${string}..${string}`
     : MarkedExcludeParent<V>
   : MarkedExcludeParent<V>;
 /** Literal form of one side in rangeMayResolve. */
-type SideMayResolve<S extends string> =
-  UnresolvableSide<S> extends true
+type SideMayResolve<S extends string> = S extends `${string}@{${string}`
+  ? ParentMarksShielded<S>
+  : UnresolvableSide<S> extends true
     ? false
-    : S extends `${infer P}^-${string}`
-      ? P extends `${string}${':' | '{'}${string}`
-        ? true
-        : false
-      : true;
+    : ParentMarksShielded<S>;
+/** Literal form of parentMarksShielded; the tuple counts open braces. */
+type ParentMarksShielded<S extends string, D extends 0[] = []> = S extends `${infer C}${infer R}`
+  ? C extends '{'
+    ? ParentMarksShielded<R, [...D, 0]>
+    : C extends '}'
+      ? ParentMarksShielded<R, D extends [0, ...infer E extends 0[]] ? E : D>
+      : D extends []
+        ? C extends ':'
+          ? true
+          : S extends `^-${string}`
+            ? false
+            : ParentMarksShielded<R, D>
+        : ParentMarksShielded<R, D>
+  : true;
+type BaseMayResolve<B extends string> = ParentMarksShielded<B extends `^${infer R}` ? R : B>;
 type MarkedExcludeParent<V extends string> = V extends `${infer A}^@`
   ? A extends `${string}^@${string}`
     ? ExcludeParentTail<V>
-    : false
+    : BaseMayResolve<A> extends true
+      ? false
+      : ExcludeParentTail<V>
   : V extends `${infer B}^!`
     ? B extends `${string}^!${string}`
       ? ExcludeParentTail<V>
-      : ExcludeParentTail<B> extends true
-        ? ExcludeParentTail<V>
-        : false
+      : BaseMayResolve<B> extends true
+        ? ExcludeParentTail<B> extends true
+          ? ExcludeParentTail<V>
+          : false
+        : ExcludeParentTail<V>
     : ExcludeParentTail<V>;
 type ExcludeParentTail<V extends string> = V extends `${string}^-${infer T}`
   ? T extends ''

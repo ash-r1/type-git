@@ -36,8 +36,6 @@ const LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['HEAD..HEAD..HEAD', '--'],
   // "^!" negates a ref named "!", which a repository may have; this one does not.
   ['^!'],
-  // "^@" looks its base up first, and a repository may have a ref named "-0".
-  ['HEAD^-0^@', '--'],
 ];
 /** shortlog reads these options first, so the word is only a path that this repository lacks. */
 const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [

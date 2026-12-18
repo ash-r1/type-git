@@ -134,6 +134,23 @@ command(git, 'log', [{ operand: ':/msg^-0^!' }, ['--']]);
 command(git, 'log', [{ operand: 'HEAD^-2147483647' }, ['--']]);
 // @ts-expect-error A 10-digit number past INT_MAX.
 command(git, 'log', [{ operand: 'HEAD^-4294967297' }, ['--']]);
+// @ts-expect-error A base with a "^-" suffix never resolves, so "^-" is checked on the whole word.
+command(git, 'log', [{ operand: 'HEAD^-0^@' }, ['--']]);
+// @ts-expect-error The same holds for "^-1^@": "HEAD^-1" is not a name get_oid can resolve.
+command(git, 'log', [{ operand: 'HEAD^-1^@' }, ['--']]);
+// @ts-expect-error And for "^!".
+command(git, 'log', [{ operand: 'HEAD^-1^!' }, ['--']]);
+command(git, 'log', [{ operand: '^-1^@' }, ['--']]);
+command(git, 'log', [{ operand: '^-1^!' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD^{/2|^-0}^@' }, ['--']]);
+// @ts-expect-error "@{1}" closes its braces, so the "^-" after it is a suffix again.
+command(git, 'log', [{ operand: 'HEAD@{1}^-^!' }, ['--']]);
+// A side with "@{" reads the branch configuration, whatever its name is.
+command(git, 'log', [{ operand: '.x@{u}..HEAD^{/2|^-0}' }, ['--']]);
+// @ts-expect-error A "^-" after "@{u}" is a suffix that never resolves.
+command(git, 'log', [{ operand: '.x@{u}^-0..HEAD' }, ['--']]);
+// @ts-expect-error A "^-" after a closed "{...}" is a suffix as well.
+command(git, 'log', [{ operand: 'HEAD..HEAD^{/x}^-0' }, ['--']]);
 // @ts-expect-error Without "^!", "^@" or "..", the "^-" check still comes first.
 command(git, 'log', [{ operand: ':/msg^-0' }, ['--']]);
 // @ts-expect-error The same for a numeric count.
