@@ -98,6 +98,18 @@ type Token<K, Kind extends OptionSpec['value'], V> = [Kind] extends ['flag']
     ? readonly [flag: K, value?: V]
     : readonly [flag: K, value: V];
 /** Tuples identify options; objects identify positional operands. Their order is preserved. */
+/**
+ * A parser exit can skip the checks of earlier values, so their allowed-value vocabularies are
+ * widened. A command whose only exits are sole completion words (no exit flags) never skips a
+ * value: the exit word is then the whole argument list.
+ */
+type ExitIgnoresValues<C extends GitCommandName> = Spec<C> extends { parserExit: infer P }
+  ? P extends { flags: readonly [] }
+    ? P extends { firstWordExits: unknown } | { firstPassTables: unknown }
+      ? true
+      : false
+    : true
+  : false;
 type LocalCommandArgumentsByName = {
   [C in GitCommandName]:
     | {
@@ -105,7 +117,7 @@ type LocalCommandArgumentsByName = {
           ? Token<
               K,
               Options<C>[K]['value'],
-              Value<Options<C>[K], Spec<C> extends { parserExit: unknown } ? true : false>
+              Value<Options<C>[K], ExitIgnoresValues<C>>
             >
           : never;
       }[keyof Options<C>]
@@ -127,7 +139,7 @@ type DispatchTarget<C extends GitCommandName> = Extract<
 >;
 /** Only finite allowed-value vocabularies need widening when a native exit ignores values. */
 type IgnoredAllowedArguments<C extends GitCommandName> = C extends GitCommandName
-  ? Spec<C> extends { parserExit: unknown }
+  ? ExitIgnoresValues<C> extends true
     ? never
     : {
         [K in keyof Options<C>]: Options<C>[K] extends OptionSpec & { allowed: readonly unknown[] }
