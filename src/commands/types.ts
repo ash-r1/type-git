@@ -1162,7 +1162,9 @@ type LeadingSeparatorOperandRejected<
       : ForwardedDashWord<V>
     : false
   : false;
-type ForwardedDashWord<V extends string> = V extends `-${infer Rest}`
+/** True when any member of `V` starts with a dash and is not a lone "-". */
+type ForwardedDashWord<V extends string> = true extends DashWordMember<V> ? true : false;
+type DashWordMember<V extends string> = V extends `-${infer Rest}`
   ? Rest extends ''
     ? false
     : true
