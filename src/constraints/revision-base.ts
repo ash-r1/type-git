@@ -80,26 +80,28 @@ function malformedParentTail(word: string): boolean {
 }
 
 /**
- * Whether every "^-" in the name sits where get_oid never reads it as a suffix: inside a path
- * (after a ":" outside braces), inside a "{...}" suffix, inside a final "^{...}" peel (peel_onion
- * takes everything up to the closing "}" of the word, even a "}" in a regex, and matches a type
- * such as "commit}" as a prefix), or before an "@{" (a branch name that "@{upstream}" may replace
- * through the configuration).
+ * Whether every "^-" in the name sits where get_oid may not read it as a suffix: inside a path
+ * (after a ":" outside braces), inside a "{...}" suffix, between a "^{" and a later "}"
+ * (peel_onion reads a "^{...}" up to the last "}" of the name it is given, even a "}" in a regex,
+ * matches a type such as "commit}" as a prefix, and get_oid strips "^0" or "~1" after it first),
+ * or before an "@{" (a branch name that "@{upstream}" may replace through the configuration).
  */
 function parentMarksShielded(name: string): boolean {
   let depth = 0;
+  let peel = false;
   for (let i = 0; i < name.length; i++) {
     const char = name[i];
-    if (depth === 0 && name.startsWith('^{', i) && finalPeel(name.slice(i + 2))) {
-      return true;
-    }
     if (char === '{') {
+      peel ||= depth === 0 && name[i - 1] === '^';
       depth++;
     } else if (depth > 0 && char === '}') {
       depth--;
     } else if (depth === 0 && char === ':') {
       return true;
     } else if (depth === 0 && char === '^' && name[i + 1] === '-') {
+      if (peel && name.includes('}', i + 2)) {
+        return true;
+      }
       // A later "@{" may replace the name before it; the suffixes after that "@{" still count.
       const mark = name.indexOf('@{', i + 2);
       if (mark === -1) {
@@ -110,17 +112,6 @@ function parentMarksShielded(name: string): boolean {
   }
   return true;
 }
-
-/**
- * A "^{" that peel_onion reads up to the end of the word: the word ends with "}", no later "^{"
- * follows, and the peel is a "/<regex>" search or starts with a type it matches as a prefix.
- */
-function finalPeel(rest: string): boolean {
-  return (
-    rest.endsWith('}') && !rest.includes('^{') && PEEL_PREFIXES.some((p) => rest.startsWith(p))
-  );
-}
-const PEEL_PREFIXES = ['/', '}', 'commit}', 'tree}', 'blob}', 'tag}', 'object}'];
 
 /**
  * Whether handle_dotdot may resolve the range before Git checks "^-" on the whole word: each side
@@ -285,36 +276,30 @@ type SideMayResolve<S extends string> = S extends `${string}@{${string}`
   : UnresolvableSide<S> extends true
     ? false
     : ParentMarksShielded<S>;
-/** Literal form of parentMarksShielded; the tuple counts open braces. */
-type ParentMarksShielded<S extends string, D extends 0[] = []> = D extends []
-  ? S extends `^{${infer Rest}`
-    ? FinalPeel<Rest> extends true
-      ? true
-      : ShieldStep<S, D>
-    : ShieldStep<S, D>
-  : ShieldStep<S, D>;
-type ShieldStep<S extends string, D extends 0[]> = S extends `${infer C}${infer R}`
+/** Literal form of parentMarksShielded; the tuple counts open braces, P marks a seen "^{". */
+type ParentMarksShielded<
+  S extends string,
+  D extends 0[] = [],
+  P extends boolean = false,
+> = S extends `${infer C}${infer R}`
   ? C extends '{'
-    ? ParentMarksShielded<R, [...D, 0]>
+    ? ParentMarksShielded<R, [...D, 0], P>
     : C extends '}'
-      ? ParentMarksShielded<R, D extends [0, ...infer E extends 0[]] ? E : D>
+      ? ParentMarksShielded<R, D extends [0, ...infer E extends 0[]] ? E : D, P>
       : D extends []
         ? C extends ':'
           ? true
-          : S extends `^-${infer After}`
-            ? After extends `${string}@{${infer Tail}`
-              ? ParentMarksShielded<Tail, [0]>
-              : false
-            : ParentMarksShielded<R, D>
-        : ParentMarksShielded<R, D>
+          : S extends `^{${infer Rest}`
+            ? ParentMarksShielded<Rest, [0], true>
+            : S extends `^-${infer After}`
+              ? [P, After] extends [true, `${string}}${string}`]
+                ? true
+                : After extends `${string}@{${infer Tail}`
+                  ? ParentMarksShielded<Tail, [0], P>
+                  : false
+              : ParentMarksShielded<R, D, P>
+        : ParentMarksShielded<R, D, P>
   : true;
-type FinalPeel<Rest extends string> = Rest extends `${string}}`
-  ? Rest extends `${string}^{${string}`
-    ? false
-    : Rest extends `${'/' | '}' | 'commit}' | 'tree}' | 'blob}' | 'tag}' | 'object}'}${string}`
-      ? true
-      : false
-  : false;
 type BaseMayResolve<B extends string> = ParentMarksShielded<B extends `^${infer R}` ? R : B>;
 type MarkedExcludeParent<V extends string> = V extends `${infer A}^@`
   ? A extends `${string}^@${string}`

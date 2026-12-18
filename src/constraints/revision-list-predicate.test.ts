@@ -72,17 +72,20 @@ describe('someFails predicate', () => {
       'HEAD^{commit}^-0}..HEAD',
       'HEAD^{commit}^-0}^@',
       'HEAD^{}^-0}..HEAD',
+      // get_oid strips "^0" and "~1" before it peels, and peel_onion decides the type later.
+      'HEAD^{commit}^-0}^0..HEAD',
+      'HEAD^{commit}^-0}~1^@',
+      'HEAD^{foo}^-0}..HEAD',
+      'HEAD^{/2}^-0^{commit}..HEAD',
     ]) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
     for (const word of [
       'a@{u}^-0..HEAD',
-      'HEAD^{/2}^-0^{commit}..HEAD',
       'a^-0@{u}^-0..HEAD',
       '~a^-0@{u}^-0..HEAD',
       'a^-0@{u}^-0^@',
       'HEAD^{commit}^-0..HEAD',
-      'HEAD^{foo}^-0}..HEAD',
     ]) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
