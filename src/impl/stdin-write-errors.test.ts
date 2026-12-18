@@ -59,7 +59,7 @@ describe('stdin write failures', () => {
     }
   });
 
-  it('makes lfs.push with stdin fail when git-lfs exits without reading the list', async () => {
+  it('makes lfsPush with stdin fail when git-lfs exits without reading the list', async () => {
     const adapters = createNodeAdapters();
     const exec = adapters.exec;
     const wrapped: ExecAdapter = Object.create(exec) as ExecAdapter;

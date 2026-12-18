@@ -95,7 +95,7 @@ describe('refspec words (builtin/push.c set_refspecs, builtin/fetch.c fetch_one)
   });
 });
 
-describe('repo.push refspec constraints', () => {
+describe('push refspec constraints', () => {
   const refused = (options: object): boolean => {
     try {
       validateOptions('push', options);
@@ -127,7 +127,7 @@ describe('repo.push refspec constraints', () => {
   });
 });
 
-describe('repo.fetch refspec constraints', () => {
+describe('fetch refspec constraints', () => {
   const refused = (options: object): boolean => {
     try {
       validateOptions('fetch', options);
@@ -149,7 +149,7 @@ describe('repo.fetch refspec constraints', () => {
   });
 });
 
-describe('repo.pull forwarded fetch constraints', () => {
+describe('pull forwarded fetch constraints', () => {
   const refused = (options: object): boolean => {
     try {
       validateOptions('pull', options);
@@ -214,7 +214,7 @@ describe('remote names (remote.c valid_remote_name via builtin/clone.c --origin)
     }
   });
 
-  it('checks git.clone origin and reference combinations', () => {
+  it('checks clone origin and reference combinations', () => {
     const refused = (options: object): boolean => {
       try {
         validateOptions('clone', options);

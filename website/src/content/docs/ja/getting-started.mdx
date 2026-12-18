@@ -20,8 +20,8 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
   </TabItem>
   <TabItem label="Deno">
     ```typescript
-    import { TypeGit } from 'npm:type-git';
-    import { denoAdapter } from 'npm:type-git/deno';
+    import * as git from 'npm:type-git';
+    import { createContext } from 'npm:type-git/deno';
     ```
   </TabItem>
   <TabItem label="Bun">
@@ -33,36 +33,47 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 基本的な使い方
 
-### TypeGitクラスを使用（推奨）
+Gitのコマンドはすべて普通の関数です。第1引数には**コンテキスト**（Gitをどう実行するか）か**リポジトリハンドル**（どのリポジトリで実行するか）を渡します。
 
 ```typescript
-import { TypeGit } from 'type-git';
-import { nodeAdapter } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node'; // または 'type-git/bun'、'type-git/deno'
 
-const git = new TypeGit(nodeAdapter);
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
 
 // リポジトリをクローン
-await git.clone('https://github.com/user/repo.git', './my-repo');
+const cloned = await git.clone(ctx, 'https://github.com/user/repo.git', './my-repo');
 
 // 既存のリポジトリを開く
-const repo = await git.open('./my-repo');
+const repo = await git.openRepo(ctx, './my-repo');
 
 // ステータスを確認
-const status = await repo.status();
-console.log('変更されたファイル:', status.files.filter(f => f.isModified));
+const status = await git.status(repo);
+console.log('変更されたファイル:', status.entries.map((entry) => entry.path));
 ```
 
-### ファクトリ関数を使用
+名前付きインポートも同じように使えます。使わないコマンドはバンドラーが取り除けます。
 
 ```typescript
-import { createGit } from 'type-git';
-import { nodeAdapter } from 'type-git/node';
-
-const git = createGit(nodeAdapter);
+import { openRepo, status } from 'type-git';
 ```
+
+### コンテキストは普通のオブジェクト
+
+`createContext()` は補助関数です。`runtime` を持つオブジェクトであれば、それがコンテキストです。
+
+```typescript
+import type { GitContext } from 'type-git';
+import { node } from 'type-git/node';
+
+const ctx = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies GitContext;
+```
+
+コンテキストを作ってもプロセスは起動しません。type-gitはGitのバージョンを自動では確認しないため、古いGitで分かりやすいエラーを出したい場合は、起動時に一度 `checkVersion(ctx)` を呼んでください。
 
 ## 次のステップ
 
-- [インストールガイド](/type-git/ja/guides/installation/) - 詳細なインストール手順
-- [基本的な使い方](/type-git/ja/guides/basic-usage/) - コアコンセプトを学ぶ
-- [APIリファレンス](/type-git/api/) - 完全なAPIドキュメント
+- [インストールガイド](/type-git/ja/guides/01-installation/) - 詳細なインストール手順
+- [基本的な使い方](/type-git/ja/guides/02-basic-usage/) - コアコンセプトを学ぶ
+- [0.11.0への移行](/type-git/ja/guides/10-migrating-0-11/) - クラスAPIからの移行
+- [APIリファレンス](/type-git/api/readme/) - 完全なAPIドキュメント

@@ -8,7 +8,7 @@ description: 各ランタイムへのtype-gitのインストール方法
 - **Node.js**: 20.0.0以上
 - **Deno**: 1.40以上
 - **Bun**: 1.0以上
-- **Git**: インストール済みでPATHに追加されていること
+- **Git**: 2.30.0以上（`checkVersion(ctx, { legacy: true })` では2.25.0以上）がインストール済みでPATHに追加されていること
 
 ## パッケージのインストール
 
@@ -39,38 +39,44 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## ランタイムセットアップ
 
-type-gitは各ランタイム向けに事前設定されたクラスを提供します：
+各ランタイムのエントリーは `createContext()` を提供します。これはそのランタイムのアダプターを使うコンテキストを作ります。コマンドの関数はメインエントリーから読み込み、どのランタイムでも同じです。
 
 ### Node.js
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
+const ctx = createContext();
 ```
 
 ### Deno
 
 ```typescript
-import { TypeGit } from 'npm:type-git/deno';
+import * as git from 'npm:type-git';
+import { createContext } from 'npm:type-git/deno';
 
-const git = new TypeGit();
+const ctx = createContext();
 ```
 
 ### Bun
 
 ```typescript
-import { TypeGit } from 'type-git/bun';
+import * as git from 'type-git';
+import { createContext } from 'type-git/bun';
 
-const git = new TypeGit();
+const ctx = createContext();
 ```
 
 ## インストールの確認
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
-const version = await git.version();
-console.log('Gitバージョン:', version);
+const ctx = createContext();
+console.log('Gitバージョン:', await git.version(ctx));
+
+// Git 2.30.0未満では kind が 'UnsupportedGitVersion' の GitError を投げる
+await git.checkVersion(ctx);
 ```

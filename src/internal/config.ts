@@ -5,11 +5,17 @@ import type {
   ConfigGetOpts,
   ConfigKey,
   ConfigListOpts,
+  ConfigLocation,
+  ConfigReadLocationOpts,
   ConfigSchema,
 } from '../core/repo.js';
-import { type ExecOpts, type ExecutionContext, GitError } from '../core/types.js';
+import { type ExecOpts, type ExecutionContext, GitArgumentError, GitError } from '../core/types.js';
 import { parseRecords } from '../parsers/index.js';
-import type { CliRunner } from '../runner/cli-runner.js';
+import {
+  type CliRunner,
+  type RunOptions,
+  untranslatedTextDomainDir,
+} from '../runner/cli-runner.js';
 
 const CONFIG_ENUMS = {
   'core.autocrlf': ['true', 'false', 'input'],
@@ -73,15 +79,138 @@ export function configValue<K extends ConfigKey>(
   return normalized as ConfigSchema[K];
 }
 
+const CONFIG_LOCATIONS: readonly ConfigLocation[] = ['local', 'worktree', 'global', 'system'];
+
+/**
+ * The `git config` words that select one configuration file, checked before Git runs. Git refuses
+ * more than one ("only one config file at a time"), an empty `--file` or `--blob` (it cannot open
+ * or resolve them) and any write to a blob ("writing config blobs is not supported").
+ */
+export function configLocationArgs(
+  command: string,
+  context: ExecutionContext,
+  opts: object | undefined,
+  write: boolean,
+): string[] {
+  const { location, file, blob } = (opts ?? {}) as {
+    location?: unknown;
+    file?: unknown;
+    blob?: unknown;
+  };
+  const given = [location, file, blob].filter((value) => value !== undefined).length;
+  if (given === 0) {
+    return context.type === 'global' ? ['--global'] : [];
+  }
+  if (context.type === 'global') {
+    throw new GitArgumentError(`${command}: location, file and blob select a repository's config`);
+  }
+  if (given > 1) {
+    throw new GitArgumentError(`${command}: give only one of location, file and blob`);
+  }
+  if (location !== undefined) {
+    if (!CONFIG_LOCATIONS.includes(location as ConfigLocation)) {
+      throw new GitArgumentError(
+        `${command}: location must be one of ${CONFIG_LOCATIONS.join(', ')}`,
+      );
+    }
+    return [`--${location as ConfigLocation}`];
+  }
+  if (file !== undefined) {
+    if (typeof file !== 'string' || file === '') {
+      throw new GitArgumentError(`${command}: file must be a nonempty path`);
+    }
+    return [`--file=${file}`];
+  }
+  if (write) {
+    throw new GitArgumentError(`${command}: Git cannot write a config blob`);
+  }
+  if (typeof blob !== 'string' || blob === '') {
+    throw new GitArgumentError(`${command}: blob must be a nonempty object name`);
+  }
+  return [`--blob=${blob}`];
+}
+
+/**
+ * Git's own diagnostics on stderr. Config reading reports through error(), warning() and die(),
+ * whose untranslated prefixes (type-git leaves Git's messages untranslated by default) set them
+ * apart from trace output a caller's `env` can add in any of its formats (GIT_TRACE*, and
+ * GIT_TRACE2 normal, perf, brief and event).
+ */
+const DIAGNOSTIC_LINE = /^(?:error|warning|fatal): /;
+
+/** Git's diagnostics on stderr, without trace output. */
+function diagnostics(stderr: string): string[] {
+  return stderr
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => DIAGNOSTIC_LINE.test(line));
+}
+
+function readsOneSource(opts?: object): boolean {
+  const source = opts as { blob?: unknown; file?: unknown } | undefined;
+  return source?.blob !== undefined || source?.file !== undefined;
+}
+
+/**
+ * Run options for a read. A read from `blob` or `file` is told apart from an unreadable source by
+ * Git's diagnostic prefixes, so that read leaves Git's messages untranslated even in a context
+ * with `localizedMessages: true`.
+ */
+function readRunOpts(opts?: ExecOpts): RunOptions | undefined {
+  if (!readsOneSource(opts)) {
+    return opts;
+  }
+  return { ...opts, env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() } };
+}
+
+/**
+ * Exit 1 means "no matching key". With `blob` or `file`, Git also exits 1 when it cannot read the
+ * source ("unable to resolve config blob", "unable to access"), so there exit 1 counts as an unset
+ * key only when stderr holds nothing but trace lines.
+ */
+function isMissingKey(
+  result: { exitCode: number; aborted: boolean; stderr: string },
+  opts?: object,
+) {
+  if (result.exitCode !== 1 || result.aborted) {
+    return false;
+  }
+  return !readsOneSource(opts) || diagnostics(result.stderr).length === 0;
+}
+
+/**
+ * With `blob` or `file`, Git can report a source it could not read and still exit 0: `--default`
+ * after an unreadable file, or the values before a syntax error in a blob. Such output is refused.
+ */
+function checkSourceRead(
+  command: string,
+  args: string[],
+  result: { exitCode: number; stdout: string; stderr: string },
+  opts?: object,
+): void {
+  if (result.exitCode !== 0 || !readsOneSource(opts)) {
+    return;
+  }
+  const [first] = diagnostics(result.stderr);
+  if (first !== undefined) {
+    throw new GitError('ParseError', `${command}: Git could not read the config source: ${first}`, {
+      argv: ['git', ...args],
+      exitCode: result.exitCode,
+      stdout: result.stdout,
+      stderr: result.stderr,
+    });
+  }
+}
+
 /** Read one config value (or all values with `all`), returning undefined or [] when unset. */
 export async function readConfig(
   runner: CliRunner,
   context: ExecutionContext,
   key: string,
-  opts?: ConfigGetOpts & ExecOpts,
+  opts?: ConfigGetOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
   validateOptions('configGet', opts);
-  const args = ['config', ...(context.type === 'global' ? ['--global'] : []), '--null'];
+  const args = ['config', ...configLocationArgs('config.get', context, opts, false), '--null'];
   if (opts?.type) {
     args.push(`--type=${opts.type}`);
   }
@@ -89,12 +218,13 @@ export async function readConfig(
     args.push('--default', opts.default);
   }
   args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key));
-  const result = await runner.run(context, args, opts);
+  const result = await runner.run(context, args, readRunOpts(opts));
   // Exit 1 means no matching key. Cancellation and all other failures must propagate.
-  if (result.exitCode === 1 && !result.aborted) {
+  if (isMissingKey(result, opts)) {
     return opts?.all ? [] : undefined;
   }
   runner.checkResult(context, args, result);
+  checkSourceRead('config.get', args, result, opts);
   const values = parseRecords(result.stdout);
   return opts?.all ? values : values[0];
 }
@@ -102,10 +232,15 @@ export async function readConfig(
 export async function listConfig(
   runner: CliRunner,
   context: ExecutionContext,
-  opts?: ConfigListOpts & ExecOpts,
+  opts?: ConfigListOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigEntry[]> {
   validateOptions('configList', opts);
-  const args = ['config', ...(context.type === 'global' ? ['--global'] : []), '--null', '--list'];
+  const args = [
+    'config',
+    ...configLocationArgs('config.list', context, opts, false),
+    '--null',
+    '--list',
+  ];
   if (opts?.showOrigin) {
     args.push('--show-origin');
   }
@@ -141,22 +276,23 @@ export async function readTypedConfig<K extends ConfigKey>(
   runner: CliRunner,
   context: ExecutionContext,
   key: K,
-  opts?: ExecOpts,
+  opts?: ConfigReadLocationOpts & ExecOpts,
   all = false,
 ): Promise<ConfigSchema[K][]> {
   const pattern = `^${key.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`;
   const args = [
     'config',
-    ...(context.type === 'global' ? ['--global'] : []),
+    ...configLocationArgs('config.get', context, opts, false),
     '--null',
     '--get-regexp',
     pattern,
   ];
-  const result = await runner.run(context, args, opts);
-  if (result.exitCode === 1 && !result.aborted) {
+  const result = await runner.run(context, args, readRunOpts(opts));
+  if (isMissingKey(result, opts)) {
     return [];
   }
   runner.checkResult(context, args, result);
+  checkSourceRead('config.get', args, result, opts);
   const records = parseRecords(result.stdout);
   return (all ? records : records.slice(-1)).map((record) => {
     const separator = record.indexOf('\n');
