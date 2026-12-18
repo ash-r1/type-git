@@ -61,6 +61,19 @@ describe('someFails predicate', () => {
     for (const word of ['.x@{u}^-0..HEAD', 'HEAD..HEAD^{/x}^-0', 'HEAD..HEAD@{1}^-0']) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
+    // "@{upstream}" may replace a name with "^-" through branch.<name>.* ("a^-0@{u}"), and a
+    // final "^{/<regex>}" runs to the closing "}" of the word, even past a "}" in the regex.
+    for (const word of [
+      'a^-0@{u}..HEAD',
+      'a^-0@{u}^@',
+      'HEAD^{/[}]|^-0}..HEAD',
+      'HEAD^{/[}]|^-0}^@',
+    ]) {
+      expect(matches(some, { words: [word] }), word).toBe(false);
+    }
+    for (const word of ['a@{u}^-0..HEAD', 'HEAD^{/2}^-0^{commit}..HEAD']) {
+      expect(matches(some, { words: [word] }), word).toBe(true);
+    }
   });
   it('leaves a range to Git only when a ":" or "{" comes before its first ".."', () => {
     for (const word of [':..HEAD', 'HEAD:a..b', 'HEAD@{1}..~1', ':/fix..~1']) {

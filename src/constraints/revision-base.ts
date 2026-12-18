@@ -81,12 +81,17 @@ function malformedParentTail(word: string): boolean {
 
 /**
  * Whether every "^-" in the name sits where get_oid never reads it as a suffix: inside a path
- * (after a ":" outside braces) or inside a "{...}" suffix.
+ * (after a ":" outside braces), inside a "{...}" suffix, inside a final "^{/<regex>}" search
+ * (peel_onion takes everything up to the closing "}" of the word, even a "}" in the regex), or
+ * before an "@{" (a branch name that "@{upstream}" may replace through the configuration).
  */
 function parentMarksShielded(name: string): boolean {
   let depth = 0;
   for (let i = 0; i < name.length; i++) {
     const char = name[i];
+    if (depth === 0 && name.startsWith('^{/', i) && finalSearch(name.slice(i + 3))) {
+      return true;
+    }
     if (char === '{') {
       depth++;
     } else if (depth > 0 && char === '}') {
@@ -94,10 +99,15 @@ function parentMarksShielded(name: string): boolean {
     } else if (depth === 0 && char === ':') {
       return true;
     } else if (depth === 0 && char === '^' && name[i + 1] === '-') {
-      return false;
+      return name.includes('@{', i + 2);
     }
   }
   return true;
+}
+
+/** A "^{/" whose search runs to the end of the word: it ends with "}" and holds no later "^{". */
+function finalSearch(rest: string): boolean {
+  return rest.endsWith('}') && !rest.includes('^{');
 }
 
 /**
@@ -264,7 +274,14 @@ type SideMayResolve<S extends string> = S extends `${string}@{${string}`
     ? false
     : ParentMarksShielded<S>;
 /** Literal form of parentMarksShielded; the tuple counts open braces. */
-type ParentMarksShielded<S extends string, D extends 0[] = []> = S extends `${infer C}${infer R}`
+type ParentMarksShielded<S extends string, D extends 0[] = []> = D extends []
+  ? S extends `^{/${infer Rest}`
+    ? FinalSearch<Rest> extends true
+      ? true
+      : ShieldStep<S, D>
+    : ShieldStep<S, D>
+  : ShieldStep<S, D>;
+type ShieldStep<S extends string, D extends 0[]> = S extends `${infer C}${infer R}`
   ? C extends '{'
     ? ParentMarksShielded<R, [...D, 0]>
     : C extends '}'
@@ -272,11 +289,18 @@ type ParentMarksShielded<S extends string, D extends 0[] = []> = S extends `${in
       : D extends []
         ? C extends ':'
           ? true
-          : S extends `^-${string}`
-            ? false
+          : S extends `^-${infer After}`
+            ? After extends `${string}@{${string}`
+              ? true
+              : false
             : ParentMarksShielded<R, D>
         : ParentMarksShielded<R, D>
   : true;
+type FinalSearch<Rest extends string> = Rest extends `${string}}`
+  ? Rest extends `${string}^{${string}`
+    ? false
+    : true
+  : false;
 type BaseMayResolve<B extends string> = ParentMarksShielded<B extends `^${infer R}` ? R : B>;
 type MarkedExcludeParent<V extends string> = V extends `${infer A}^@`
   ? A extends `${string}^@${string}`
