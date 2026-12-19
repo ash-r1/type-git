@@ -11,3 +11,12 @@ reviews:
     - "!src/constraints/*.generated.ts"
     - "!src/constraints/integer-type-tables.ts"
     - "!src/constraints/url-byte-types.ts"
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: >-
+        Use a Conventional Commits title (type, optional scope, summary) that names the main
+        change. Exception: the release pull request that changesets/action opens from the
+        changeset-release/main branch always has the fixed title "chore: release package",
+        set in .github/workflows/release.yml, while the version and the changes it releases
+        are listed in its body. Accept that title as is and do not flag it as too generic.

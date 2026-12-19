@@ -81,11 +81,16 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Type check the test files
         run: pnpm typecheck:tests
+      # Bun runs TypeScript without checking it, so the Bun smoke tests are checked here
+      # (Deno checks its smoke tests itself when it runs them).
+      - name: Type check the Bun smoke tests
+        run: pnpm typecheck:bun
 
   test-node:
     name: Test (Node.js ${{ matrix.node-version }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 60 || 30 }}
+    # The Windows runs usually take 30-45 minutes; slower runners have exceeded 60 minutes.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -199,8 +204,19 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [lint, typecheck]
+    # The npm integration jobs (required checks) wait on this job, so a failed lint or type check
+    # of the sources or of the test files blocks the merge. A job skipped because a job it needs
+    # failed counts as passing for a required check, so this job runs anyway and fails instead.
+    needs: [lint, typecheck, typecheck-tests]
+    if: ${{ !cancelled() }}
     steps:
+      - name: Require lint and type checks
+        if: >-
+          needs.lint.result != 'success' || needs.typecheck.result != 'success' ||
+          needs.typecheck-tests.result != 'success'
+        run: |
+          echo "lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }} typecheck-tests=${{ needs.typecheck-tests.result }}"
+          exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -224,11 +240,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [build]
+    # Run (and fail) when build did not pass, so this required check cannot pass as skipped.
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
         node-version: [20, 22]
     steps:
+      - name: Require a successful build
+        if: needs.build.result != 'success'
+        run: |
+          echo "build=${{ needs.build.result }}"
+          exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
