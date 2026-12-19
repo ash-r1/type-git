@@ -37078,7 +37078,7 @@
             "disposition": "delegated",
             "basis": "terminal",
             "summary": "Inside a repository HEAD is added only when stdin is a terminal and nothing is pending; when no revision is pending after that (no revision words, or no commit for HEAD), shortlog reads a log from stdin, which refuses more than one distinct group type (repeating a group type is one type; a final -c sets the committer bit and --no-group clears every group) and the trailer and format groups. Outside a repository nothing is ever pending, so there these refusals are decided by argv (see outside-stdin-groups).",
-            "reason": "Whether stdin is a terminal decides whether stdin is read."
+            "reason": "stdin is read when no revision is pending after the HEAD step, which depends on whether stdin is a terminal and on whether HEAD resolves to a commit; a non-terminal stdin, or an unborn HEAD even from a terminal, leads to reading stdin."
           },
           {
             "id": "outside-stdin-groups",
