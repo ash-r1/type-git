@@ -263,11 +263,37 @@
         "undefined",
         "false",
         "true"
+      ],
+      "revision": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "refFormat": [
+        "undefined",
+        "\"files\"",
+        "\"reftable\""
+      ],
+      "serverOption": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]",
+        "\"a\"",
+        "\"a\\nb\"",
+        "[\"a\",\"a\\nb\"]"
+      ],
+      "bundleUri": [
+        "undefined",
+        "\"\"",
+        "\"value\""
       ]
     },
-    "total": "179354052846894240",
-    "accepted": "5927533481700000",
-    "nodes": 302,
+    "total": "43583034841795300320",
+    "accepted": "202460136244065000",
+    "nodes": 1624,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",
       "clone.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
@@ -277,7 +303,12 @@
       "clone.origin-name": "{\"origin\":\"\"}",
       "clone.depth": "{\"depth\":1.5}",
       "clone.depth-range": "{\"depth\":-1}",
-      "clone.jobs": "{\"jobs\":1.5}"
+      "clone.jobs": "{\"jobs\":1.5}",
+      "clone.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
+      "clone.revision-branch": "{\"branch\":\"\",\"revision\":\"\"}",
+      "clone.revision-mirror": "{\"mirror\":true,\"revision\":\"\"}",
+      "clone.bundleUri-shallow": "{\"bundleUri\":\"\",\"shallowSince\":\"\"}",
+      "clone.refFormat": null
     }
   },
   {
@@ -967,11 +998,35 @@
         "undefined",
         "false",
         "true"
+      ],
+      "serverOption": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]",
+        "\"a\"",
+        "\"a\\nb\"",
+        "[\"a\",\"a\\nb\"]"
+      ],
+      "negotiationTip": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "autoMaintenance": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "5380621585406827200",
-    "accepted": "51108448921601760",
-    "nodes": 312,
+    "total": "871660696835906006400",
+    "accepted": "3626937513126083520",
+    "nodes": 473,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
@@ -985,7 +1040,9 @@
       "fetch.depth-range": "{\"depth\":-1}",
       "fetch.jobs": "{\"jobs\":1.5}",
       "fetch.deepen": "{\"deepen\":1.5}",
-      "fetch.deepen-range": "{\"deepen\":-1}"
+      "fetch.deepen-range": "{\"deepen\":-1}",
+      "fetch.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
+      "fetch.refmap-refspec": "{\"refmap\":\"\"}"
     }
   },
   {
@@ -2142,11 +2199,40 @@
         "undefined",
         "false",
         "true"
+      ],
+      "refmap": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "showForcedUpdates": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "serverOption": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]",
+        "\"a\"",
+        "\"a\\nb\"",
+        "[\"a\",\"a\\nb\"]"
+      ],
+      "negotiationTip": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
       ]
     },
-    "total": "25423436991047258520000",
-    "accepted": "461196135892013760000",
-    "nodes": 346,
+    "total": "12355790377648967640720000",
+    "accepted": "107919895798731219840000",
+    "nodes": 512,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",
       "pull.all-remote": "{\"all\":true,\"remote\":\"value\"}",
@@ -2159,7 +2245,9 @@
       "pull.depth-range": "{\"depth\":-1}",
       "pull.jobs": "{\"jobs\":1.5}",
       "pull.deepen": "{\"deepen\":1.5}",
-      "pull.deepen-range": "{\"deepen\":-1}"
+      "pull.deepen-range": "{\"deepen\":-1}",
+      "pull.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
+      "pull.refmap-branch": "{\"refmap\":\"\"}"
     }
   },
   {
