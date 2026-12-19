@@ -200,6 +200,22 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ]
       ],
@@ -648,6 +664,26 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ],
         {
@@ -1151,6 +1187,26 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ],
         {
@@ -1706,6 +1762,30 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "HEAD",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ],
         {
@@ -2261,6 +2341,26 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "nope"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "nope"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ],
         {
@@ -2754,6 +2854,26 @@
       "argv": [
         "name-rev",
         "--exclude=refs/tags/*",
+        "HEAD^{tree}"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD^{tree}"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
         "HEAD^{tree}"
       ],
       "valid": true,
@@ -3298,6 +3418,30 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ],
         [
@@ -3809,6 +3953,27 @@
           "-h"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "-h",
+        "--exclude="
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -4219,6 +4384,27 @@
         "name-rev",
         "--help-all",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--help-all",
+        "--exclude="
       ],
       "valid": true,
       "exit": "help",
@@ -4655,6 +4841,27 @@
           "--git-completion-helper"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--git-completion-helper",
+        "--exclude="
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -5059,6 +5266,26 @@
         "name-rev",
         "--name-only",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--name-only",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -5476,6 +5703,26 @@
           "--no-name-only"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-name-only",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-name-only"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -5869,6 +6116,26 @@
         "name-rev",
         "--tags",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--tags"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--tags",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -6296,6 +6563,27 @@
           "refs/heads/*"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--refs=refs/heads/*",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--refs",
+          "refs/heads/*"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -6708,6 +6996,27 @@
         "name-rev",
         "--refs=",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--refs",
+          ""
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--refs=",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -7136,6 +7445,26 @@
           "--no-refs"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-refs",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-refs"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -7551,6 +7880,27 @@
           "refs/tags/*"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=refs/tags/*",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          "refs/tags/*"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -7767,6 +8117,452 @@
       "command": "name-rev",
       "tokens": [
         [
+          "--exclude",
+          ""
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--name-only"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--name-only"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-name-only"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-name-only"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--tags"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--tags"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--refs",
+          "refs/heads/*"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--refs=refs/heads/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--refs",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--refs="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-refs"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-refs"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--exclude",
+          "refs/tags/*"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-exclude"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-exclude"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--all"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--stdin"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--stdin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-stdin"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-stdin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--annotate-stdin"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--annotate-stdin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-annotate-stdin"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-annotate-stdin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--undefined"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--undefined"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-undefined"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-undefined"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--always"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--always"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--peel-tag"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--peel-tag"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
           "--no-exclude"
         ],
         [
@@ -7973,6 +8769,26 @@
         "name-rev",
         "--no-exclude",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-exclude"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-exclude",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -8378,6 +9194,26 @@
         "name-rev",
         "--all",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--all",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -8797,6 +9633,26 @@
           "--no-all"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-all",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -9190,6 +10046,26 @@
         "name-rev",
         "--stdin",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--stdin",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -9608,6 +10484,26 @@
           "--no-stdin"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-stdin",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -10001,6 +10897,26 @@
         "name-rev",
         "--annotate-stdin",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--annotate-stdin"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--annotate-stdin",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -10419,6 +11335,26 @@
           "--no-annotate-stdin"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-annotate-stdin",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-annotate-stdin"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -10812,6 +11748,26 @@
         "name-rev",
         "--undefined",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--undefined"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--undefined",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -11229,6 +12185,26 @@
           "--no-undefined"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--no-undefined",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-undefined"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -11634,6 +12610,26 @@
           "--always"
         ],
         [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--always",
+        "--exclude="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--always"
+        ],
+        [
           "--no-exclude"
         ]
       ],
@@ -12027,6 +13023,26 @@
         "name-rev",
         "--peel-tag",
         "--exclude=refs/tags/*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--peel-tag"
+        ],
+        [
+          "--exclude",
+          ""
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--peel-tag",
+        "--exclude="
       ],
       "valid": true,
       "status": 0,
@@ -12472,6 +13488,31 @@
           "-h"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "-h",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -12979,6 +14020,31 @@
           "--help-all"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--help-all",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -13486,6 +14552,31 @@
           "--git-completion-helper"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--git-completion-helper",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -13986,6 +15077,30 @@
           "--name-only"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--name-only",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -14478,6 +15593,30 @@
           "--no-name-only"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-name-only",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-name-only"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -14970,6 +16109,30 @@
           "--tags"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--tags",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--tags"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -15472,6 +16635,31 @@
           "refs/heads/*"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--refs=refs/heads/*",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--refs",
+          "refs/heads/*"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -15970,6 +17158,31 @@
         "name-rev",
         "--refs=",
         "--exclude=refs/tags/*",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--refs",
+          ""
+        ],
+        [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--refs=",
+        "--exclude=",
         "HEAD"
       ],
       "valid": true,
@@ -16488,6 +17701,30 @@
           "--no-refs"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-refs",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-refs"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -16990,6 +18227,31 @@
           "refs/tags/*"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=refs/tags/*",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          "refs/tags/*"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -17242,6 +18504,543 @@
       "argv": [
         "name-rev",
         "--exclude=refs/tags/*",
+        "--peel-tag",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "-h",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--help-all",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--git-completion-helper",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--name-only"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--name-only",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-name-only"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-name-only",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--tags"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--tags",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--refs",
+          "refs/heads/*"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--refs=refs/heads/*",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--refs",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--refs=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-refs"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-refs",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--exclude",
+          "refs/tags/*"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--exclude=refs/tags/*",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-exclude"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-exclude",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--all",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-all",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--stdin",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-stdin",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--annotate-stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--annotate-stdin",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-annotate-stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-annotate-stdin",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--undefined"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--undefined",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--no-undefined"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--no-undefined",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--always"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
+        "--always",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--peel-tag"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude=",
         "--peel-tag",
         "HEAD"
       ],
@@ -17515,6 +19314,30 @@
           "--no-exclude"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-exclude",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-exclude"
+        ],
+        [
           "--all"
         ],
         {
@@ -18015,6 +19838,31 @@
           "--all"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--all",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -18513,6 +20361,30 @@
           "--no-all"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-all",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -19013,6 +20885,31 @@
           "--stdin"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--stdin",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -19511,6 +21408,30 @@
           "--no-stdin"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-stdin",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -20011,6 +21932,31 @@
           "--annotate-stdin"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--annotate-stdin",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--annotate-stdin"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -20509,6 +22455,30 @@
           "--no-annotate-stdin"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-annotate-stdin",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-annotate-stdin"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -20988,6 +22958,30 @@
         "name-rev",
         "--undefined",
         "--exclude=refs/tags/*",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--undefined"
+        ],
+        [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--undefined",
+        "--exclude=",
         "HEAD"
       ],
       "valid": true,
@@ -21495,6 +23489,30 @@
           "--no-undefined"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--no-undefined",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--no-undefined"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -21987,6 +24005,30 @@
           "--always"
         ],
         [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--always",
+        "--exclude=",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--always"
+        ],
+        [
           "--no-exclude"
         ],
         {
@@ -22466,6 +24508,30 @@
         "name-rev",
         "--peel-tag",
         "--exclude=refs/tags/*",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--peel-tag"
+        ],
+        [
+          "--exclude",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--peel-tag",
+        "--exclude=",
         "HEAD"
       ],
       "valid": true,

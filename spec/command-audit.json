@@ -30990,7 +30990,7 @@
         "src/commands/name-rev-closure-corpus.test.ts",
         "test/types/name-rev-closure-corpus.ts"
       ],
-      "notes": "A name-rev closure over builtin/name-rev.c records every refusal site. 1,077 independent Git 2.55.0 outcomes (scripts/name-rev-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with seven operand shapes, ordered pairs of distinct known words with no operand and with HEAD, and fixed sequences for final states of negated words, the deprecated --stdin beside --annotate-stdin, missing --refs and --exclude values, and --no-undefined. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A name-rev closure over builtin/name-rev.c records every refusal site. 1,170 independent Git 2.55.0 outcomes (scripts/name-rev-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with seven operand shapes, ordered pairs of distinct known words with no operand and with HEAD, and fixed sequences for final states of negated words, the deprecated --stdin beside --annotate-stdin, missing --refs and --exclude values, and --no-undefined. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/name-rev-closure-corpus.json",

@@ -6,6 +6,7 @@ export type NativeNameRevClosureCases = readonly [
   Check<Accepted<[["--refs","refs/heads/*"],{"operand":"HEAD"}]> extends true ? true : false>,
   Check<Accepted<[["--refs",""],{"operand":"HEAD"}]> extends true ? true : false>,
   Check<Accepted<[["--exclude","refs/tags/*"],{"operand":"HEAD"}]> extends true ? true : false>,
+  Check<Accepted<[["--exclude",""],{"operand":"HEAD"}]> extends true ? true : false>,
   Check<Accepted<[["--refs","refs/heads/*"],["--exclude","refs/tags/*"],{"operand":"HEAD"}]> extends true ? true : false>,
   Check<Accepted<[]> extends true ? true : false>,
   Check<Accepted<[["-h"]]> extends true ? true : false>,

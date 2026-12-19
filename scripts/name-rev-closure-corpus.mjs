@@ -84,6 +84,7 @@ const WORDS = [
   ['--refs', ''],
   ['--no-refs'],
   ['--exclude', 'refs/tags/*'],
+  ['--exclude', ''],
   ['--no-exclude'],
   ['--all'],
   ['--no-all'],
@@ -214,6 +215,7 @@ try {
       ['--refs=refs/heads/*', 'HEAD'],
       ['--refs=', 'HEAD'],
       ['--exclude=refs/tags/*', 'HEAD'],
+      ['--exclude=', 'HEAD'],
       ['--refs=refs/heads/*', '--exclude=refs/tags/*', 'HEAD'],
     ].map((argv) => ['name-rev', ...argv].join('\0')),
   );
