@@ -109,6 +109,7 @@ function adapters(results: Partial<SpawnResult>[]): RuntimeAdapters {
       createTempFile: vi.fn().mockResolvedValue('/tmp/type-git-lfs-123/temp'),
       tail: vi.fn().mockResolvedValue(undefined),
       deleteFile: vi.fn().mockResolvedValue(undefined),
+      deleteDirectory: vi.fn().mockResolvedValue(undefined),
       exists: vi.fn().mockResolvedValue(true),
       writeFile: vi.fn().mockResolvedValue(undefined),
     },

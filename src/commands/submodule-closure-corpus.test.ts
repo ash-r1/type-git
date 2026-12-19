@@ -62,14 +62,14 @@ describe('submodule completion closure corpus', () => {
     // A row that the repository state already refuses may also break an argv rule that Git
     // checks later (or earlier, in another state). The builder may refuse it only with a rule
     // that an argv-decided row of the corpus witnesses as a Git refusal.
-    const ruleOf = (message: string) => /\[(cli\.[^\]]+)\]/.exec(message)?.[1];
+    const ruleOf = (message: string) => /\[(cli\.[^\]]+)\]/.exec(message)?.[1] ?? '';
     const witnessed = new Set(
       rows
         .filter((row) => !(row.delegated || row.restricted || row.valid))
         .map((row) => accepts(row))
         .flatMap((result) => {
           const rule = typeof result === 'string' ? ruleOf(result) : undefined;
-          return rule === undefined ? [] : [rule];
+          return rule ? [rule] : [];
         }),
     );
     const refused = delegated

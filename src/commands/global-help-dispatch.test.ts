@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -21,14 +22,14 @@ const primaryCommands = (
 describe('global first-word documentation dispatch', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-primary-help-'));
     const viewer = join(root, 'viewer.cjs');
     await writeFile(viewer, "process.stdout.write('native-doc-viewer\\n');process.exit(0);\n");
     env = {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
+        Object.entries(processEnv()).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
       ),
       HOME: root,
       XDG_CONFIG_HOME: root,
@@ -45,7 +46,7 @@ describe('global first-word documentation dispatch', () => {
       ['help.format', 'man'],
       ['man.viewer', 'man'],
       ['man.man.path', process.execPath],
-    ]) {
+    ] as const) {
       const configured = spawnSync('git', ['-C', repo.workdir, 'config', key, value], {
         env,
         encoding: 'utf8',

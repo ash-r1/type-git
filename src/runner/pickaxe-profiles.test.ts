@@ -68,11 +68,11 @@ it('retains original stdin, environment and cancellation after unknown observati
   );
   expect(result.exitCode).toBe(134);
   expect(result.stderr).toBe('native original crash');
-  expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-  expect(adapters.exec.spawn.mock.calls[0]![0]).toEqual(
+  expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+  expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0]).toEqual(
     expect.objectContaining({ signal, env: expect.objectContaining(env) }),
   );
-  expect(adapters.exec.spawn.mock.calls[1]![0].stdin).toBe('original');
+  expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].stdin).toBe('original');
 });
 it('returns an aborted observation without executing the original command', async () => {
   const adapters = createNodeAdapters();
@@ -95,7 +95,7 @@ it('does not mistake a help-looking pattern for a parser exit', async () => {
     [['-S', '-h']],
     true,
   );
-  expect(adapters.exec.spawn.mock.calls.map((call) => call[0].argv)).toEqual([
+  expect(vi.mocked(adapters.exec.spawn).mock.calls.map((call) => call[0].argv)).toEqual([
     ['git', 'diff', '-S', '-h'],
   ]);
 });

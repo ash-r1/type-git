@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { GitScalarParser } from '../constraints/git-scalars.js';
@@ -53,12 +54,12 @@ const samples = [
 
 describe('source-audited numeric callback stages', () => {
   let root: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let cLongBits: 32 | 64;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-numeric-cb-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',

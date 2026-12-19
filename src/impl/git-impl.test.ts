@@ -270,7 +270,7 @@ describe('context functions', () => {
         const gitFileContent = await readFile(gitFile, 'utf-8');
         const gitdirMatch = gitFileContent.match(/gitdir:\s*(.+)/);
         expect(gitdirMatch).not.toBeNull();
-        const gitdirFromFile = normalizePath(await realpath(gitdirMatch![1].trim()));
+        const gitdirFromFile = normalizePath(await realpath((gitdirMatch?.[1] ?? '').trim()));
         const expectedGitDir = normalizePath(await realpath(gitDirPath));
         expect(gitdirFromFile).toBe(expectedGitDir);
 
@@ -720,8 +720,8 @@ describe('openAnyRepo and type guards', () => {
 
       // Should have start and end events for status
       expect(auditEvents.length).toBe(2);
-      expect(auditEvents[0].type).toBe('start');
-      expect(auditEvents[1].type).toBe('end');
+      expect(auditEvents[0]?.type).toBe('start');
+      expect(auditEvents[1]?.type).toBe('end');
 
       // Verify status command was captured
       const statusCmd = auditEvents.find((e) => e.type === 'start' && e.argv.includes('status'));

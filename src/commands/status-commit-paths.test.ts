@@ -16,7 +16,10 @@ const NO_PATHS = 'No paths with --include/--only does not make sense';
 const EMPTY_PATHSPEC_RULE = /\.empty-pathspec\]/;
 const ONLY_PATHS_RULE = /\.only-paths\]/;
 
-type Case = readonly [args: readonly GitCommandArgument[], words: readonly string[]];
+type Case = readonly [
+  args: readonly GitCommandArgument<'status' | 'commit'>[],
+  words: readonly string[],
+];
 
 describe('status and commit path operands', () => {
   let root: string;
@@ -286,6 +289,7 @@ describe('status and commit path operands', () => {
     await expect(tg.commit(repo, { message: 'message', only: true })).rejects.toThrow(
       GitArgumentError,
     );
+    // @ts-expect-error -- the types refuse include without paths too
     await expect(tg.commit(repo, { message: 'message', include: true })).rejects.toThrow(
       GitArgumentError,
     );

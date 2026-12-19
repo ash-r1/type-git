@@ -10,7 +10,7 @@ const corpus = readJsonFixture<typeof import('../../test/fixtures/remote-closure
 );
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
-function accepts(command: string, tokens: unknown[], argv: string[]): boolean | string {
+function accepts(command: string, tokens: unknown[], argv: string[]): true | string {
   try {
     expect(commandArguments(command as GitCommandName, tokens as never, true)).toEqual(argv);
     return true;

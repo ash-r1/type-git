@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { processEnv } from '../../test/support/env.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import {
   commandArguments,
@@ -48,7 +49,7 @@ describe('observed initial parser profiles', () => {
       true,
     );
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-    expect(adapters.exec.spawn.mock.calls[0]![0].argv).toEqual([
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].argv).toEqual([
       'git',
       'cherry-pick',
       '--empty=drop',
@@ -84,15 +85,15 @@ describe('observed initial parser profiles', () => {
     );
     expect(actual.exitCode).toBe(129);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[0]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0]).toEqual(
       expect.objectContaining({
         argv: ['git', 'cherry-pick', '--empty=type-git-invalid', '-h'],
         env: expect.objectContaining(env),
         signal,
       }),
     );
-    expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-    expect(adapters.exec.spawn.mock.calls[1]![0].stdin).toBe('original');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].stdin).toBe('original');
   });
   it('retains native execution for an unrecognized localized response', async () => {
     const adapters = createNodeAdapters();
@@ -130,8 +131,8 @@ describe('observed initial parser profiles', () => {
   it('matches selected Git when an initial callback consumes a numeric API value', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'type-git-hidden-traits-'));
     try {
-      const env = {
-        ...process.env,
+      const env: Record<string, string> = {
+        ...processEnv(),
         HOME: cwd,
         XDG_CONFIG_HOME: cwd,
         GIT_CONFIG_NOSYSTEM: '1',
@@ -225,8 +226,8 @@ describe('observed initial parser profiles', () => {
   it('matches actual selected empty callback behavior before help', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'type-git-firstpass-native-'));
     try {
-      const env = {
-        ...process.env,
+      const env: Record<string, string> = {
+        ...processEnv(),
         HOME: cwd,
         XDG_CONFIG_HOME: cwd,
         GIT_CONFIG_GLOBAL: join(cwd, 'unused-config'),
