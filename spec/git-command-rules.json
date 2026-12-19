@@ -14248,6 +14248,302 @@
       "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
     },
     {
+      "id": "diff-tree.merge-base-count",
+      "kind": "scalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "diff-tree-merge-base-count",
+      "guard": [
+        {
+          "key": "merge-base",
+          "test": "active"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (--merge-base only works with two commits); diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges)",
+      "reason": "--merge-base needs exactly two pending objects that are not part of a range. One word adds at most one such object (A..B adds a range, and --ignore-missing can only drop words), so fewer than two words before \"--\" are refused unless A^@ names the parents. The ref-listing options add objects that depend on the repository and are left to Git."
+    },
+    {
+      "id": "diff-tree.merge-base-separated-count",
+      "kind": "scalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "diff-tree-merge-base-separated-count",
+      "guard": [
+        {
+          "key": "merge-base",
+          "test": "active"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (--merge-base only works with two commits); revision.c:setup_revisions",
+      "reason": "With an explicit \"--\" every word before it is a revision, so more than two words that each add one object are refused. Without \"--\" a word that is not a revision but names a file is a path, and A..B, A...B, A^!, A^- and A^@ add a number of objects that depends on the repository; those are left to Git."
+    },
+    {
+      "id": "diff-tree.merge-base-negative",
+      "kind": "scalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "diff-tree-merge-base-negative",
+      "guard": [
+        {
+          "key": "merge-base",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges); revision.c:handle_revision_arg",
+      "reason": "Before an explicit \"--\" every word is a revision. A word that starts with \"^\" marks its object uninteresting, which --merge-base refuses as a range; a word that does not resolve is refused as a bad revision. With --ignore-missing an unresolvable word is dropped, so that case is left to Git."
+    },
+    {
+      "id": "diff-tree.merge-base-negative-first",
+      "kind": "scalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "diff-tree-merge-base-negative-first",
+      "guard": [
+        {
+          "key": "merge-base",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges); revision.c:handle_revision_arg; revision.c:setup_revisions (verify_filename after the first word that is not a revision)",
+      "reason": "Without \"--\", a word that does not resolve starts the paths when a file of that name exists, so a later word that starts with \"^\" can be a path and is left to Git. The first word is always read as a revision: \"^x\" there is a range (or a bad revision, or a path that leaves too few commits), which --merge-base refuses."
+    },
+    {
+      "id": "diff-tree.merge-base-not",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "merge-base",
+          "test": "active"
+        },
+        {
+          "key": "not",
+          "test": "active"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.55.0 revision.c:handle_revision_pseudo_opt (--not); diff-lib.c:diff_get_merge_base",
+      "reason": "--not marks every later revision uninteresting, which --merge-base refuses as a range. Git accepts a --not that no revision follows (such as --merge-base A B --not); the typed API refuses --not with --merge-base in any order (a restriction)."
+    },
+    {
+      "id": "diff-tree.ignore-missing-trees",
+      "kind": "scalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "diff-tree-ignore-missing-trees",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg (revs->ignore_missing); builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage)",
+      "reason": "With --ignore-missing an empty word adds no object, so when every word before \"--\" is empty diff-tree has no tree and prints its usage (129). --default does not add one, because a skipped word still counts as revision input."
+    },
+    {
+      "id": "diff-tree.combined-paths-default",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-tree.c:cmd_diff_tree (git_diff_basic_config)",
+      "reason": "-m and --diff-merges=on select the default merge format, which only git log and git show can configure (log.diffMerges). diff-tree keeps the separate format, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff-tree.combined-paths-default-m",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-tree.c:cmd_diff_tree (git_diff_basic_config)",
+      "reason": "--diff-merges=m selects the default merge format, which diff-tree keeps as separate, so --combined-all-paths is refused with exit 128."
+    },
+    {
       "id": "diff-tree.end-of-options-path-option-word",
       "kind": "forbid",
       "when": [
@@ -23449,6 +23745,82 @@
       "origin": "git",
       "reason": "Native parser requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/shortlog.c"
+    },
+    {
+      "id": "shortlog.outside-repository-revision-words",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "revision-pass-word",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog (nongit && argc > 1: too many arguments given outside repository); revision.c:handle_revision_pseudo_opt",
+      "reason": "Outside a repository cmd_shortlog runs no setup_revisions, so a word that only setup_revisions reads (--all, --not, --glob, --exclude and the other ref-selection pseudo-options) is left over and refused with usage, exit 129."
+    },
+    {
+      "id": "shortlog.outside-repository-separator",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog (nongit && argc > 1: too many arguments given outside repository); parse_options PARSE_OPT_KEEP_DASHDASH",
+      "reason": "cmd_shortlog keeps \"--\" for setup_revisions, so outside a repository it is left over and refused with usage, exit 129, even with no word after it."
+    },
+    {
+      "id": "shortlog.outside-repository-stdin-groups",
+      "kind": "scalar",
+      "key": "group",
+      "parser": "shortlog-stdin-groups",
+      "guard": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "committer",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:read_from_stdin (outside a repository rev.pending.nr is 0, so the log is always read from stdin)",
+      "reason": "Outside a repository shortlog always reads the log from stdin, where a trailer or format group (--group=trailer:, --group=format: or a value with %) and more than one group are refused (exit 128)."
+    },
+    {
+      "id": "shortlog.outside-repository-stdin-groups-committer",
+      "kind": "scalar",
+      "key": "group",
+      "parser": "shortlog-stdin-groups-with-committer",
+      "guard": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "committer",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:read_from_stdin (outside a repository rev.pending.nr is 0, so the log is always read from stdin)",
+      "reason": "Outside a repository shortlog always reads the log from stdin; a final -c sets the committer group bit, so an author group beside it is more than one group, and a trailer or format group is refused as well (exit 128)."
     },
     {
       "id": "shortlog.empty-revision",
