@@ -14384,6 +14384,10 @@
           "test": "active"
         },
         {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
           "key": "stdin",
           "test": "inactive"
         },
@@ -14394,7 +14398,34 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges); revision.c:handle_revision_arg",
-      "reason": "A word that starts with \"^\" marks its object uninteresting, which --merge-base refuses as a range; a word that does not resolve is refused as a bad revision. With --ignore-missing an unresolvable word is dropped, so that case is left to Git."
+      "reason": "Before an explicit \"--\" every word is a revision. A word that starts with \"^\" marks its object uninteresting, which --merge-base refuses as a range; a word that does not resolve is refused as a bad revision. With --ignore-missing an unresolvable word is dropped, so that case is left to Git."
+    },
+    {
+      "id": "diff-tree.merge-base-negative-first",
+      "kind": "scalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "diff-tree-merge-base-negative-first",
+      "guard": [
+        {
+          "key": "merge-base",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges); revision.c:handle_revision_arg; revision.c:setup_revisions (verify_filename after the first word that is not a revision)",
+      "reason": "Without \"--\", a word that does not resolve starts the paths when a file of that name exists, so a later word that starts with \"^\" can be a path and is left to Git. The first word is always read as a revision: \"^x\" there is a range (or a bad revision, or a path that leaves too few commits), which --merge-base refuses."
     },
     {
       "id": "diff-tree.merge-base-not",
@@ -23714,6 +23745,82 @@
       "origin": "git",
       "reason": "Native parser requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/shortlog.c"
+    },
+    {
+      "id": "shortlog.outside-repository-revision-words",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "revision-pass-word",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog (nongit && argc > 1: too many arguments given outside repository); revision.c:handle_revision_pseudo_opt",
+      "reason": "Outside a repository cmd_shortlog runs no setup_revisions, so a word that only setup_revisions reads (--all, --not, --glob, --exclude and the other ref-selection pseudo-options) is left over and refused with usage, exit 129."
+    },
+    {
+      "id": "shortlog.outside-repository-separator",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog (nongit && argc > 1: too many arguments given outside repository); parse_options PARSE_OPT_KEEP_DASHDASH",
+      "reason": "cmd_shortlog keeps \"--\" for setup_revisions, so outside a repository it is left over and refused with usage, exit 129, even with no word after it."
+    },
+    {
+      "id": "shortlog.outside-repository-stdin-groups",
+      "kind": "scalar",
+      "key": "group",
+      "parser": "shortlog-stdin-groups",
+      "guard": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "committer",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:read_from_stdin (outside a repository rev.pending.nr is 0, so the log is always read from stdin)",
+      "reason": "Outside a repository shortlog always reads the log from stdin, where a trailer or format group (--group=trailer:, --group=format: or a value with %) and more than one group are refused (exit 128)."
+    },
+    {
+      "id": "shortlog.outside-repository-stdin-groups-committer",
+      "kind": "scalar",
+      "key": "group",
+      "parser": "shortlog-stdin-groups-with-committer",
+      "guard": [
+        {
+          "key": "inRepository",
+          "test": "equals",
+          "value": false
+        },
+        {
+          "key": "committer",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:read_from_stdin (outside a repository rev.pending.nr is 0, so the log is always read from stdin)",
+      "reason": "Outside a repository shortlog always reads the log from stdin; a final -c sets the committer group bit, so an author group beside it is more than one group, and a trailer or format group is refused as well (exit 128)."
     },
     {
       "id": "shortlog.empty-revision",

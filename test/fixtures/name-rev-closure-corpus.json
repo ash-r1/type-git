@@ -22876,6 +22876,126 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-annotate-stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--stdin",
+        "--no-annotate-stdin",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--annotate-stdin"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "name-rev",
+        "--annotate-stdin",
+        "--no-stdin",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: Specify either a list, or --all, not both!",
+      "site": "input-sources"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--refs"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--refs"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `refs' requires a value",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--refs"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "HEAD",
+        "--refs"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `refs' requires a value",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        [
+          "--exclude"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "--exclude"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `exclude' requires a value",
+      "site": "parse-options"
+    },
+    {
+      "command": "name-rev",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--exclude"
+        ]
+      ],
+      "argv": [
+        "name-rev",
+        "HEAD",
+        "--exclude"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `exclude' requires a value",
+      "site": "parse-options"
     }
   ]
 }

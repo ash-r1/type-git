@@ -25,4 +25,6 @@ export type NativeShortlogClosureCases = readonly [
   Check<Accepted<[["--help-all"],{"operand":"HEAD"},["--"],{"operand":"a"}]> extends true ? true : false>,
   Check<Accepted<[["--combined-all-paths"],{"operand":"HEAD"},["--"],{"operand":"a"}]> extends false ? true : false>,
   Check<Accepted<[["-c"],["--combined-all-paths"],{"operand":"HEAD"}]> extends false ? true : false>,
+  Check<Accepted<[{"operand":"."},["--all"]]> extends false ? true : false>,
+  Check<Accepted<[{"operand":".."},["--all"]]> extends false ? true : false>,
 ];

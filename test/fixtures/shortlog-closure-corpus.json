@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; one repository with two commits on main; no global or system configuration; empty file-backed stdin that is not a terminal",
+  "profile": "Git 2.55.0; one repository with two commits on main, and a directory outside any repository (rows with inRepository false); no global or system configuration; empty file-backed stdin that is not a terminal",
   "cases": [
     {
       "command": "shortlog",
@@ -50695,6 +50695,3082 @@
       "status": 129,
       "diagnostic": "error: unknown option `(null)'",
       "site": "parse-options"
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        {
+          "operand": "."
+        },
+        [
+          "--all"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        ".",
+        "--all"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--all' must come before non-option arguments",
+      "site": "revision-words"
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        {
+          "operand": ".."
+        },
+        [
+          "--all"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "..",
+        "--all"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--all' must come before non-option arguments",
+      "site": "revision-words"
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--all",
+        "."
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "shortlog",
+      "tokens": [],
+      "argv": [
+        "shortlog"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--committer"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--no-committer"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-s"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-s"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-e"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-e"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "76,6,9"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w76,6,9"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "10,20"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w10,20"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "0,5,5"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w0,5,5"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w-1"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "x"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-wx"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "Committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=Committer"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using --group=trailer with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "format:%an"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=format:%an"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using --group=format with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "%ae"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=%ae"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using --group=format with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=bogus"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: bogus",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          ""
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group="
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: ",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-group"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--no-group"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--format",
+          "%an"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--format=%an"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--max-count",
+          "1"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--max-count=1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--all"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--not"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--not"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--stdin"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--stdin"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--stdin'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--filter",
+          "blob:none"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--filter=blob:none"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--filter=blob:none'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--single-worktree"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--single-worktree"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--single-worktree'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--combined-all-paths"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "outside-revision-final",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-h",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--help-all",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--git-completion-helper'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper-all",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--git-completion-helper-all'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-c",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--committer"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--committer",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-committer"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--no-committer",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-n"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-n",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-s",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-e"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-e",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "76,6,9"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w76,6,9",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "10,20"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w10,20",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "0,5,5"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w0,5,5",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "-1"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w-1",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-wx",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "Committer"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=Committer",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "format:%an"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=format:%an",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "%ae"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=%ae",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "bogus"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=bogus",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: bogus",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: ",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-group"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--no-group",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--format",
+          "%an"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--format=%an",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--max-count",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--max-count=1",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--all",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--not"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--not",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--stdin",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--stdin'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--filter",
+          "blob:none"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--filter=blob:none",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--filter=blob:none'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--single-worktree"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--single-worktree",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--single-worktree'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--combined-all-paths",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--help-all",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--git-completion-helper'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper-all",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--git-completion-helper-all'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-c",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--committer"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--committer",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-committer"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--no-committer",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-n",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-s"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-s",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-e"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-e",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "76,6,9"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w76,6,9",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "10,20"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w10,20",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "0,5,5"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w0,5,5",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "-1"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-w-1",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "x"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-wx",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "Committer"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=Committer",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "format:%an"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=format:%an",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "%ae"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=%ae",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "bogus"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=bogus",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: bogus",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          ""
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: ",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-group"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--no-group",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--format",
+          "%an"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--format=%an",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--max-count",
+          "1"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--max-count=1",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--all",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--not"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--not",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--stdin",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--stdin'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--filter",
+          "blob:none"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--filter=blob:none",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--filter=blob:none'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--single-worktree"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--single-worktree",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--single-worktree'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--combined-all-paths",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-h",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--help-all",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--git-completion-helper'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--git-completion-helper-all",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--git-completion-helper-all'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-c",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--committer"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--committer",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-committer"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--no-committer",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-n",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-s"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-s",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-e"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-e",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "76,6,9"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w76,6,9",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "10,20"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w10,20",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "0,5,5"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w0,5,5",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "-1"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-w-1",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-w",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "-wx",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: -w[<width>[,<indent1>[,<indent2>]]]",
+      "site": "wrap-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "Committer"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=Committer",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "format:%an"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=format:%an",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "%ae"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=%ae",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "bogus"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=bogus",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: bogus",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--group=",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown group type: ",
+      "site": "group-values",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--no-group"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--no-group",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--format",
+          "%an"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--format=%an",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--max-count",
+          "1"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--max-count=1",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--all",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--not"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--not",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--stdin",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--stdin'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--filter",
+          "blob:none"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--filter=blob:none",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--filter=blob:none'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--single-worktree"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--single-worktree",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `--single-worktree'",
+      "site": "parse-options",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "shortlog",
+        "--combined-all-paths",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: too many arguments given outside repository",
+      "site": "outside-repository",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-c",
+        "--group=author"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using multiple --group options with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--no-group"
+        ],
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-c",
+        "--no-group",
+        "--group=author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--no-group"
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--no-group",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "-c"
+        ],
+        [
+          "--no-committer"
+        ],
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "-c",
+        "--no-committer",
+        "--group=author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--group",
+          "Committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--group=Committer"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using multiple --group options with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--group",
+          "Author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--group=Author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "committer"
+        ],
+        [
+          "-c"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=committer",
+        "-c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ],
+        [
+          "--no-group"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x",
+        "--no-group"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "%an"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=%an"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using --group=format with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
     }
   ]
 }

@@ -8,9 +8,9 @@ const corpus = readJsonFixture<typeof import('../../test/fixtures/shortlog-closu
 );
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
-function accepts(tokens: unknown[], argv: string[]): boolean | string {
+function accepts(tokens: unknown[], argv: string[], inRepository = true): boolean | string {
   try {
-    expect(commandArguments('shortlog', tokens, true)).toEqual(argv);
+    expect(commandArguments('shortlog', tokens, inRepository)).toEqual(argv);
     return true;
   } catch (error) {
     if (!(error instanceof GitArgumentError)) {
@@ -24,9 +24,10 @@ describe('shortlog completion closure corpus', () => {
   it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases.filter((candidate) => !('delegated' in candidate))) {
-      const result = accepts(row.tokens, row.argv);
-      // A completion helper with other words is a restriction: Git lists options, the typed API
-      // refuses it.
+      const result = accepts(row.tokens, row.argv, !('inRepository' in row));
+      // A completion helper with other words, and a final setup_revisions check outside a
+      // repository (where Git skips it), are restrictions: Git accepts them, the typed API refuses
+      // them.
       const expected = row.valid && !('restricted' in row);
       if ((result === true) !== expected) {
         mismatches.push(

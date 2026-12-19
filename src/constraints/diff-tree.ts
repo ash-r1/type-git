@@ -41,15 +41,26 @@ export function diffTreeMergeBaseSeparatedCount(value: unknown): boolean {
     : list.length <= 2 || list.some((word) => parents(word) || computed(word));
 }
 
+const negative = (word: string): boolean => word.startsWith('^') && word !== '^';
+
 /**
  * A word that starts with "^" marks its object uninteresting, which diff_get_merge_base refuses
- * as a range; when it does not resolve, setup_revisions refuses it as a bad revision.
+ * as a range; when it does not resolve, setup_revisions refuses it as a bad revision. Before an
+ * explicit "--" every word is a revision, so every word is checked.
  */
 export function diffTreeMergeBaseNegative(value: unknown): boolean {
   const list = words(value);
-  return list === undefined
-    ? value === undefined
-    : !list.some((word) => word.startsWith('^') && word !== '^');
+  return list === undefined ? value === undefined : !list.some(negative);
+}
+
+/**
+ * Without "--", a word that does not resolve to a revision starts the paths when a file of that
+ * name exists, and every later word is then a path (setup_revisions), so only the first word is
+ * known to be a revision: a later "^x" can be a path.
+ */
+export function diffTreeMergeBaseNegativeFirst(value: unknown): boolean {
+  const list = words(value);
+  return list === undefined ? value === undefined : !(list.length > 0 && negative(list[0] ?? ''));
 }
 
 /**

@@ -40,7 +40,7 @@ describe('diff-tree completion closure corpus', () => {
   it('leaves object lookups and object counts to Git and checks the rest of argv', () => {
     const rows = corpus.cases.filter((candidate) => 'delegated' in candidate);
     expect(new Set(rows.map((row) => row.delegated))).toEqual(
-      new Set(['object-resolution', 'object-kinds', 'pending-count']),
+      new Set(['object-resolution', 'object-kinds', 'pending-count', 'path-words']),
     );
     const mismatches: string[] = [];
     for (const row of rows) {

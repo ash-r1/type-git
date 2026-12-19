@@ -121,6 +121,11 @@ try {
   ]) {
     if (git(args).status !== 0) throw new Error(`Cannot seed the repository: ${args.join(' ')}`);
   }
+  // A build with WITH_BREAKING_CHANGES reports the same version but has no --stdin; its outcomes
+  // are not the audited ones, so neither compare nor write them.
+  if (git(['name-rev', '--stdin']).status !== 0) {
+    throw new Error('The oracle requires a Git 2.55.0 build with name-rev --stdin (built without WITH_BREAKING_CHANGES)');
+  }
   const cases = [];
   const unexpected = [];
   const record = (tokens) => {
@@ -179,6 +184,14 @@ try {
     [operand('HEAD'), ['--all']],
     [['--no-undefined'], operand('HEAD^{tree}')],
     [['--no-undefined'], ['--always'], operand('HEAD^{tree}')],
+    // --stdin and --annotate-stdin keep separate final values; either one makes stdin a source.
+    [['--stdin'], ['--no-annotate-stdin'], operand('HEAD')],
+    [['--annotate-stdin'], ['--no-stdin'], operand('HEAD')],
+    // A missing value (the option is the last word) is refused; an empty value is a pattern.
+    [['--refs']],
+    [operand('HEAD'), ['--refs']],
+    [['--exclude']],
+    [operand('HEAD'), ['--exclude']],
   ]) {
     record(tokens);
   }
@@ -195,10 +208,20 @@ try {
   // Literal checks keep two decisive rows per diagnostic family and length; the runtime test
   // replays every case. Delegated rows and unknown spellings are not argument types.
   const runtimeOnly = new Set(['parse-options']);
-  const typeRows = [];
+  // Pattern values (a pattern and an empty one) stay literal checks whatever the family limit.
+  const pinned = new Set(
+    [
+      ['--refs=refs/heads/*', 'HEAD'],
+      ['--refs=', 'HEAD'],
+      ['--exclude=refs/tags/*', 'HEAD'],
+      ['--refs=refs/heads/*', '--exclude=refs/tags/*', 'HEAD'],
+    ].map((argv) => ['name-rev', ...argv].join('\0')),
+  );
+  const typeRows = cases.filter((row) => pinned.has(row.argv.join('\0')));
   const taken = new Map();
   for (const row of cases.filter((candidate) => !candidate.delegated && !runtimeOnly.has(candidate.site))) {
     const family = `${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
+    if (pinned.has(row.argv.join('\0'))) continue;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);

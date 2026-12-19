@@ -50,6 +50,8 @@ export type NativeDiffTreeClosureCases = readonly [
   Check<Accepted<[["--stdin"],{"operand":"HEAD~1"},{"operand":"HEAD"},{"operand":"HEAD"},["--"],{"operand":"a"}]> extends true ? true : false>,
   Check<Accepted<[["-r"],{"operand":"HEAD~1"},{"operand":"HEAD"},{"operand":"HEAD"},["--"],{"operand":"a"}]> extends true ? true : false>,
   Check<Accepted<[["--combined-all-paths"],{"operand":"HEAD~1"},{"operand":"HEAD"},{"operand":"HEAD"},["--"],{"operand":"a"}]> extends false ? true : false>,
+  Check<Accepted<[["-h"],{"operand":"HEAD~1"},{"operand":"HEAD"},{"operand":"a"},{"operand":"^x"}]> extends true ? true : false>,
+  Check<Accepted<[["--combined-all-paths"],{"operand":"HEAD~1"},{"operand":"HEAD"},{"operand":"a"},{"operand":"^x"}]> extends false ? true : false>,
   Check<Accepted<[["--stdin"],["--merge-base"]]> extends false ? true : false>,
   Check<Accepted<[["--merge-base"],["--stdin"]]> extends false ? true : false>,
   Check<Accepted<[["-h"],["--stdin"],{"operand":"HEAD~1"},{"operand":"HEAD"}]> extends true ? true : false>,

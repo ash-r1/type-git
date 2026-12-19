@@ -141,6 +141,10 @@ const OPERANDS = [
   [operand('HEAD'), operand('HEAD~1^!')],
   [operand('HEAD'), operand(':/1..x')],
   [operand('HEAD~1'), operand('HEAD'), operand('HEAD'), ['--'], operand('a')],
+  // Without "--" a later word that starts with "^" is a revision when every word before it is
+  // one, and a path once a word that names no revision but a file (a) starts the paths.
+  [operand('HEAD'), operand('^HEAD~1')],
+  [operand('HEAD~1'), operand('HEAD'), operand('a'), operand('^x')],
 ];
 
 try {
@@ -156,6 +160,8 @@ try {
     if (git(args).status !== 0) throw new Error(`Cannot seed the repository: ${args.join(' ')}`);
   }
   await writeFile(join(directory, 'a'), 'y\n');
+  // An untracked file whose name starts with "^", so that a word after a path can name it.
+  await writeFile(join(directory, '^x'), '');
   if (git(['commit', '-q', '-am', 'two']).status !== 0) throw new Error('Cannot seed the repository');
   const cases = [];
   const unexpected = [];
@@ -171,6 +177,7 @@ try {
     return usage(result) && (result.stdout !== '' || (words.includes('-h') && !words.some((word) => LEFTOVER.includes(word))));
   };
   const listing = (word) => REF_LISTING.some((option) => word === option || word.startsWith(`${option}=`));
+  const negativeWord = (token) => token.operand.startsWith('^') && token.operand !== '^';
   const completion = (word) => word === '--git-completion-helper' || word === '--git-completion-helper-all';
   const record = (tokens) => {
     const argv = ['diff-tree', ...serialize(tokens)];
@@ -192,6 +199,8 @@ try {
       if (argv.includes('--ignore-missing') && argv.includes('nope')) delegated = 'object-resolution';
       else if (argv.includes('--merge-base') && ((revisions.length > 2 && separator < 0) || argv.some(listing))) {
         delegated = 'pending-count';
+      } else if (argv.includes('--merge-base') && separator < 0 && revisions.slice(1).some(negativeWord)) {
+        delegated = 'path-words';
       }
     }
     const site = refused && delegated === undefined ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -206,7 +215,11 @@ try {
       const kept = delegated === 'pending-count'
         ? tokens.filter((token) => (Array.isArray(token) ? !listing(token[0]) : !revisions.slice(2).includes(token)))
         : tokens;
-      const words = ['diff-tree', ...serialize(kept)].map((word) =>
+      // A later "^x" that would be a path after a non-revision is replaced by x.
+      const plain = delegated === 'path-words'
+        ? kept.map((token) => (!Array.isArray(token) && token !== kept.find((first) => !Array.isArray(first)) && negativeWord(token) ? operand(token.operand.slice(1)) : token))
+        : kept;
+      const words = ['diff-tree', ...serialize(plain)].map((word) =>
         word === 'nope' || word === 'HEAD:a' ? 'HEAD' : word.replace(/\^\{tree\}$/, ''),
       );
       const again = git(words);

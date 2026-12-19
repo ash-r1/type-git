@@ -25952,7 +25952,7 @@
         "src/commands/diff-tree-closure-corpus.test.ts",
         "test/types/diff-tree-closure-corpus.ts"
       ],
-      "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,260 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with sixteen revision and path shapes (the root commit, a :/ message search that contains .. and three revisions before \"--\" among them), ordered pairs of distinct words with no operand and with two commits, and fixed sequences for final states. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,324 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with eighteen revision and path shapes (the root commit, a :/ message search that contains .., three revisions before \"--\", and a later \"^\" word that is a revision or a path among them), ordered pairs of distinct words with no operand and with two commits, and fixed sequences for final states. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/diff-tree-closure-corpus.json",
@@ -26044,7 +26044,7 @@
               "cmd_diff_tree: --merge-base only works with two commits"
             ],
             "disposition": "modeled",
-            "summary": "--merge-base needs exactly two pending objects that are not part of a range. Fewer than two words before \"--\" are refused unless A^@ names the parents (diff-tree.merge-base-count; --ignore-missing can only drop words); with an explicit \"--\" more than two words that each add one object are refused (diff-tree.merge-base-separated-count); a word that starts with \"^\" is a range or a bad revision (diff-tree.merge-base-negative); --not with --merge-base is refused in any order (diff-tree.merge-base-not, a restriction: Git accepts a --not that no revision follows). The strict builder checks the revision words at runtime.",
+            "summary": "--merge-base needs exactly two pending objects that are not part of a range. Fewer than two words before \"--\" are refused unless A^@ names the parents (diff-tree.merge-base-count; --ignore-missing can only drop words); with an explicit \"--\" more than two words that each add one object are refused (diff-tree.merge-base-separated-count); a word that starts with \"^\" is a range or a bad revision when it is known to be a revision: every word before an explicit \"--\" (diff-tree.merge-base-negative) and, without \"--\", the first word (diff-tree.merge-base-negative-first), because a later word is a path once an earlier word that names no revision but a file starts the paths; --not with --merge-base is refused in any order (diff-tree.merge-base-not, a restriction: Git accepts a --not that no revision follows). The strict builder checks the revision words at runtime.",
             "evidence": [
               "test/fixtures/diff-tree-closure-corpus.json",
               "src/commands/diff-tree-closure-corpus.test.ts"
@@ -26055,7 +26055,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "Without \"--\" a word that is not a revision but names a file is a path, A..B and A...B add one to three objects or name one commit when a side does not resolve (:/x..y), A^! and A^- add a parent only when there is one, A^@ adds the parents, and --ignore-missing and the ref-listing options drop or add objects; so the count beyond those rules depends on the repository. diff_get_merge_base then refuses ranges, finds no or several merge bases, or, for a tree or blob, passes a NULL commit to the merge-base walk, which crashes Git 2.55.0 (SIGSEGV).",
+            "summary": "Without \"--\" a word that is not a revision but names a file is a path, and every later word with it (so a later word that starts with \"^\" can be a path and is left to Git), A..B and A...B add one to three objects or name one commit when a side does not resolve (:/x..y), A^! and A^- add a parent only when there is one, A^@ adds the parents, and --ignore-missing and the ref-listing options drop or add objects; so the count beyond those rules depends on the repository. diff_get_merge_base then refuses ranges, finds no or several merge bases, or, for a tree or blob, passes a NULL commit to the merge-base walk, which crashes Git 2.55.0 (SIGSEGV).",
             "reason": "The objects that the words and ref listings name decide the count and the merge bases."
           },
           {
@@ -26184,7 +26184,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "cmd_diff_tree reads the basic diff configuration (git_diff_basic_config) before parsing, so an invalid value is refused before any help exit.",
+            "summary": "cmd_diff_tree reads the basic diff configuration (git_diff_basic_config) after show_usage_if_asked and before setup_revisions, so a sole -h or --help-all exits with its usage before the configuration is read, and an invalid value is refused before any other word is parsed (including a later -h).",
             "reason": "Configuration is read at runtime."
           },
           {
@@ -29249,7 +29249,7 @@
               "for_each_ref_core: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "After parsing, a negative final --count (cli.for-each-ref.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.for-each-ref.quote-style; a negated style clears its bit), and a --format with a %( that has no ) (cli.for-each-ref.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
+            "summary": "After parsing, a negative final --count (cli.for-each-ref.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.for-each-ref.quote-style; a negated style clears its bit), and a final --format with an unescaped %( that has no ) (cli.for-each-ref.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts",
@@ -29260,7 +29260,7 @@
             "id": "format-language",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "verify_ref_format (ref-filter.c) runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.for-each-ref.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.for-each-ref.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "verify_ref_format (ref-filter.c) runs in every call on the final --format: every unescaped %( needs a ) (%% is a literal %, so %%( needs none), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.for-each-ref.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.for-each-ref.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts"
@@ -29279,7 +29279,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "While parsing --format and every --sort key, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched, and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
+            "summary": "While checking the final --format and the --sort keys that remain after --no-sort, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched (a replaced --format or a cleared --sort key is never parsed), and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
             "reason": "Whether the commit resolves depends on the repository."
           },
           {
@@ -29311,7 +29311,7 @@
             "id": "sort-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "ref_sorting_options parses every --sort key: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.for-each-ref.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "ref_sorting_options parses the --sort keys that remain after the last --no-sort: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.for-each-ref.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts"
@@ -30990,7 +30990,7 @@
         "src/commands/name-rev-closure-corpus.test.ts",
         "test/types/name-rev-closure-corpus.ts"
       ],
-      "notes": "A name-rev closure over builtin/name-rev.c records every refusal site. 1,071 independent Git 2.55.0 outcomes (scripts/name-rev-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with seven operand shapes, ordered pairs of distinct known words with no operand and with HEAD, and fixed sequences for final states of negated words, the deprecated --stdin and --no-undefined. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A name-rev closure over builtin/name-rev.c records every refusal site. 1,077 independent Git 2.55.0 outcomes (scripts/name-rev-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with seven operand shapes, ordered pairs of distinct known words with no operand and with HEAD, and fixed sequences for final states of negated words, the deprecated --stdin beside --annotate-stdin, missing --refs and --exclude values, and --no-undefined. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/name-rev-closure-corpus.json",
@@ -31060,7 +31060,7 @@
               "cmd_name_rev: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "After parsing, more than one of a final --all, a final --annotate-stdin or --stdin (both set the same flag, so together they count once), and revision operands prints the error and usage with exit 129 (cli.name-rev.input-sources).",
+            "summary": "--stdin and --annotate-stdin keep separate final values (transform_stdin and annotate_stdin); after parsing, either one makes stdin a single input source. More than one of a final --all, stdin and revision operands prints the error and usage with exit 129 (cli.name-rev.input-sources, which puts both stdin keys in one group), so --stdin --no-annotate-stdin HEAD is refused too.",
             "evidence": [
               "test/fixtures/name-rev-closure-corpus.json",
               "src/commands/name-rev-closure-corpus.test.ts",
@@ -32854,7 +32854,7 @@
               "for_each_ref_core: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "After parsing, a negative final --count (cli.refs-list.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.refs-list.quote-style; a negated style clears its bit), and a --format with a %( that has no ) (cli.refs-list.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
+            "summary": "After parsing, a negative final --count (cli.refs-list.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.refs-list.quote-style; a negated style clears its bit), and a final --format with an unescaped %( that has no ) (cli.refs-list.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
             "evidence": [
               "test/fixtures/refs-list-closure-corpus.json",
               "src/commands/refs-list-closure-corpus.test.ts",
@@ -32865,7 +32865,7 @@
             "id": "format-language",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "verify_ref_format (ref-filter.c) runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.refs-list.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.refs-list.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "verify_ref_format (ref-filter.c) runs in every call on the final --format: every unescaped %( needs a ) (%% is a literal %, so %%( needs none), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.refs-list.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.refs-list.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/refs-list-closure-corpus.json",
               "src/commands/refs-list-closure-corpus.test.ts"
@@ -32884,7 +32884,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "While parsing --format and every --sort key, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched, and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
+            "summary": "While checking the final --format and the --sort keys that remain after --no-sort, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched (a replaced --format or a cleared --sort key is never parsed), and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
             "reason": "Whether the commit resolves depends on the repository."
           },
           {
@@ -32916,7 +32916,7 @@
             "id": "sort-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "ref_sorting_options parses every --sort key: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.refs-list.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "ref_sorting_options parses the --sort keys that remain after the last --no-sort: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.refs-list.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/refs-list-closure-corpus.json",
               "src/commands/refs-list-closure-corpus.test.ts"
@@ -36955,7 +36955,7 @@
         "test/types/shortlog-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,254 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, and ordered pairs of distinct words with no operand and with HEAD, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,399 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, ordered pairs of distinct words with no operand and with HEAD, options after a path and before it, and every single word outside a repository with no operand, HEAD and \"--\" plus fixed group sequences there, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/shortlog-closure-corpus.json",
@@ -37034,7 +37034,7 @@
               "cmd_shortlog: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "Outside a repository shortlog reads stdin and refuses any operand with usage (cli.shortlog.outside-repository, through the repository context). Inside one, setup_revisions must consume every word left by the option pass; the typed API spells no word that it would leave over.",
+            "summary": "Outside a repository cmd_shortlog runs no setup_revisions and refuses, with usage and exit 129, every word that only setup_revisions reads: operands (cli.shortlog.outside-repository), \"--\" (shortlog.outside-repository-separator) and the ref-selection pseudo-options --all, --not, --glob, --exclude and the others of handle_revision_pseudo_opt (shortlog.outside-repository-revision-words, through the repository context). Options that parse_revision_opt consumes in the first pass are accepted. Inside one, setup_revisions must consume every word left by the option pass; the typed API spells no word that it would leave over.",
             "evidence": [
               "test/fixtures/shortlog-closure-corpus.json",
               "src/commands/shortlog-closure-corpus.test.ts",
@@ -37077,8 +37077,18 @@
             ],
             "disposition": "delegated",
             "basis": "terminal",
-            "summary": "Without revisions shortlog reads a log from stdin unless stdin is a terminal (then it uses HEAD); reading stdin refuses more than one distinct group type (repeating a group type is one type) and the trailer and format groups.",
+            "summary": "Inside a repository HEAD is added only when stdin is a terminal and nothing is pending; when no revision is pending after that (no revision words, or no commit for HEAD), shortlog reads a log from stdin, which refuses more than one distinct group type (repeating a group type is one type; a final -c sets the committer bit and --no-group clears every group) and the trailer and format groups. Outside a repository nothing is ever pending, so there these refusals are decided by argv (see outside-stdin-groups).",
             "reason": "Whether stdin is a terminal decides whether stdin is read."
+          },
+          {
+            "id": "outside-stdin-groups",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Outside a repository shortlog always reads the log from stdin, so the final groups must name at most one of author and committer and no trailer or format group (shortlog.outside-repository-stdin-groups and shortlog.outside-repository-stdin-groups-committer, which count a final -c; --no-group also clears the committer bit).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts"
+            ]
           },
           {
             "id": "walk-setup",
@@ -37114,7 +37124,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "parse_options_step accepts no abbreviated long names here (PARSE_OPT_KEEP_UNKNOWN is not set, unknown words go to parse_revision_opt); the revision and diff option spellings are shared with log, and the corpus compares shortlog's own words, help and completion words and samples of the revision options with Git 2.55.0.",
+            "summary": "parse_options_step resolves unambiguous abbreviations of shortlog's own long options (PARSE_OPT_KEEP_UNKNOWN_OPT is not set, so --summ is --summary); the typed API spells only full option names (a restriction). Unknown words go to parse_revision_opt; the revision and diff option spellings are shared with log, and the corpus compares shortlog's own words, help and completion words and samples of the revision options with Git 2.55.0.",
             "evidence": [
               "test/fixtures/shortlog-closure-corpus.json",
               "src/commands/shortlog-closure-corpus.test.ts",
@@ -37125,7 +37135,7 @@
             "id": "revision-final",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "setup_revisions finishes with the same final checks as log, for example --combined-all-paths without a combined merge format (revision.combined-paths); shortlog reads no log.diffMerges.",
+            "summary": "setup_revisions finishes with the same final checks as log, for example --combined-all-paths without a combined merge format (revision.combined-paths); shortlog reads no log.diffMerges. Outside a repository setup_revisions does not run, so Git skips these checks there; the typed API still applies them (a restriction).",
             "evidence": [
               "test/fixtures/shortlog-closure-corpus.json",
               "src/commands/shortlog-closure-corpus.test.ts",

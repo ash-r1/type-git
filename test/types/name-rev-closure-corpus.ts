@@ -3,6 +3,10 @@ import type { CheckedCommandArguments, GitCommandArgument } from '../../src/comm
 type Check<T extends true> = T;
 type Accepted<A extends readonly GitCommandArgument<'name-rev'>[]> = [CheckedCommandArguments<'name-rev', A, { integerProfile: 'bounded'; firstPassEmpty: true; booleanSource: 'modern'; filenameProfile: 'optional'; decimalCallbacks: { 'unified-context': 'modern'; 'revision-count': 'modern'; 'strip-count': 'modern'; 'daemon-count': 'modern'; 'daemon-timeout': 'modern'; 'daemon-init-timeout': 'modern' } }>] extends [never] ? false : true;
 export type NativeNameRevClosureCases = readonly [
+  Check<Accepted<[["--refs","refs/heads/*"],{"operand":"HEAD"}]> extends true ? true : false>,
+  Check<Accepted<[["--refs",""],{"operand":"HEAD"}]> extends true ? true : false>,
+  Check<Accepted<[["--exclude","refs/tags/*"],{"operand":"HEAD"}]> extends true ? true : false>,
+  Check<Accepted<[["--refs","refs/heads/*"],["--exclude","refs/tags/*"],{"operand":"HEAD"}]> extends true ? true : false>,
   Check<Accepted<[]> extends true ? true : false>,
   Check<Accepted<[["-h"]]> extends true ? true : false>,
   Check<Accepted<[["--help-all"]]> extends true ? true : false>,

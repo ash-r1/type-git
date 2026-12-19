@@ -58,6 +58,7 @@ import {
   diffTreeIgnoreMissingTrees,
   diffTreeMergeBaseCount,
   diffTreeMergeBaseNegative,
+  diffTreeMergeBaseNegativeFirst,
   diffTreeMergeBaseSeparatedCount,
 } from './diff-tree.js';
 import {
@@ -173,6 +174,8 @@ export type GitScalarParser =
   | 'object-filter-auto'
   | StringCallbackParser
   | 'shortlog-group'
+  | 'shortlog-stdin-groups'
+  | 'shortlog-stdin-groups-with-committer'
   | CompoundDecimalParser
   | 'rev-list-missing'
   | 'abbrev'
@@ -239,6 +242,7 @@ export type GitScalarParser =
   | 'diff-tree-merge-base-count'
   | 'diff-tree-merge-base-separated-count'
   | 'diff-tree-merge-base-negative'
+  | 'diff-tree-merge-base-negative-first'
   | 'diff-tree-ignore-missing-trees'
   | PushRefspecParser
   | ConfigParameterParser;
@@ -440,6 +444,9 @@ export function parseGitScalar(
   if (parser === 'diff-tree-merge-base-negative') {
     return { valid: diffTreeMergeBaseNegative(value), value };
   }
+  if (parser === 'diff-tree-merge-base-negative-first') {
+    return { valid: diffTreeMergeBaseNegativeFirst(value), value };
+  }
   if (parser === 'diff-tree-ignore-missing-trees') {
     return { valid: diffTreeIgnoreMissingTrees(value), value };
   }
@@ -614,6 +621,9 @@ export function parseGitScalar(
   if (isStringCallback(parser)) {
     return parseStringCallback(parser, value);
   }
+  if (parser === 'shortlog-stdin-groups' || parser === 'shortlog-stdin-groups-with-committer') {
+    return { valid: validShortlogStdinGroups(value, parser.endsWith('-with-committer')), value };
+  }
   if (parser === 'shortlog-group') {
     return {
       valid:
@@ -720,4 +730,27 @@ export function validTrackStartPoint(value: unknown): boolean {
   }
   const slash = rest.indexOf('/');
   return slash >= 0 && slash + 1 < rest.length && branchNameSyntax(rest.slice(slash + 1)) !== false;
+}
+
+/**
+ * read_from_stdin (Git 2.55.0 builtin/shortlog.c) dies for a trailer or format group and for
+ * more than one group: the final --group values must name at most one of author and committer
+ * (case-insensitively), counting the committer bit of a final -c.
+ */
+function validShortlogStdinGroups(value: unknown, committer: boolean): boolean {
+  if (!Array.isArray(value)) {
+    return true;
+  }
+  const kinds = new Set<string>(committer ? ['committer'] : []);
+  for (const entry of value) {
+    if (typeof entry !== 'string') {
+      return false;
+    }
+    const lower = asciiLower(entry);
+    if (lower !== 'author' && lower !== 'committer') {
+      return false;
+    }
+    kinds.add(lower);
+  }
+  return kinds.size <= 1;
 }

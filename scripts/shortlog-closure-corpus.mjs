@@ -71,6 +71,7 @@ const serialize = (tokens) =>
 /** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
 const RULES = [
   [/^error: unrecognized argument: /, 'unrecognized'],
+  [/^error: too many arguments given outside repository$/, 'outside-repository'],
   [/^error: unknown group type: /, 'group-values'],
   [/^error: -w\[<width>/, 'wrap-values'],
   [/^fatal: ambiguous argument '': /, 'empty-revision'],
@@ -147,27 +148,38 @@ try {
   }
   await writeFile(join(directory, 'a'), 'y\n');
   if (git(['commit', '-q', '-am', 'two']).status !== 0) throw new Error('Cannot seed the repository');
+  const outside = join(base, 'outside');
+  await mkdir(outside, { recursive: true });
   const cases = [];
   const unexpected = [];
   const isHelp = (result) => result.status === 129 && /^usage: git shortlog /.test(result.stdout);
   const completion = (word) => word === '--git-completion-helper' || word === '--git-completion-helper-all';
-  const record = (tokens) => {
+  const record = (tokens, inRepository = true) => {
     const argv = ['shortlog', ...serialize(tokens)];
-    const result = git(argv);
+    const result = git(argv, inRepository ? directory : outside);
     if (result.status !== 0 && result.status !== 128 && result.status !== 129) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     const help = isHelp(result);
     const refused = result.status >= 128 && !help;
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
-    const delegated = refused ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
-    const site = refused && delegated === undefined ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
+    let delegated = refused ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
+    // Outside a repository shortlog always reads the log from stdin, so its group checks are
+    // decided by argv.
+    const outsideStdin = !inRepository && delegated === 'stdin-log';
+    if (outsideStdin) delegated = undefined;
+    const site = outsideStdin
+      ? 'outside-stdin-groups'
+      : refused && delegated === undefined
+        ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1]
+        : undefined;
     if (refused && site === undefined && delegated === undefined) {
       unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // A delegated row is run again with HEAD for an unresolvable name, or with HEAD added as a
     // revision when Git read the log from stdin, which shows whether Git accepts the rest.
     let resolved;
+    if (delegated && !inRepository) throw new Error(`Delegated outside a repository: ${JSON.stringify(argv)}`);
     if (delegated) {
       const separator = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
       const kept =
@@ -185,7 +197,13 @@ try {
       resolved = !(again.status >= 128 && !isHelp(again));
     }
     // The typed API spells a completion helper only as the sole word (a restriction).
-    const restricted = !refused && !help && argv.some(completion) && argv.length > 2 ? 'completion' : undefined;
+    // Outside a repository setup_revisions does not run, so its final checks (such as
+    // --combined-all-paths without -c or --cc) do not apply; the typed API still applies them.
+    const restricted = !refused && !help && argv.some(completion) && argv.length > 2
+      ? 'completion'
+      : !refused && !help && !inRepository && argv.includes('--combined-all-paths')
+        ? 'outside-revision-final'
+        : undefined;
     cases.push({
       command: 'shortlog',
       tokens,
@@ -198,6 +216,7 @@ try {
       ...(delegated ? { delegated } : {}),
       ...(resolved !== undefined ? { resolved } : {}),
       ...(restricted ? { restricted } : {}),
+      ...(inRepository ? {} : { inRepository: false }),
     });
   };
   for (const tail of OPERANDS) {
@@ -212,11 +231,40 @@ try {
       for (const second of WORDS) if (first !== second && second[0] !== '--') record([first, second, ...tail]);
     }
   }
+  // An option after a word that is not a revision (a path such as . or ..) is refused; before it
+  // the option is accepted.
+  for (const tokens of [
+    [operand('.'), ['--all']],
+    [operand('..'), ['--all']],
+    [['--all'], operand('.')],
+  ]) {
+    record(tokens);
+  }
+  // Outside a repository cmd_shortlog runs no setup_revisions, so every word that only
+  // setup_revisions reads (operands, "--" and the ref-selection pseudo-options) is left over.
+  for (const tail of [[], [operand('HEAD')], [['--']], [['--'], operand('a')]]) {
+    record(tail, false);
+    for (const first of WORDS) if (first[0] !== '--' || tail.length === 0) record([first, ...tail], false);
+  }
+  // Final group states outside a repository: -c sets the committer bit that --no-group clears.
+  for (const tokens of [
+    [['-c'], ['--group', 'author']],
+    [['-c'], ['--no-group'], ['--group', 'author']],
+    [['--group', 'author'], ['--no-group'], ['-c']],
+    [['-c'], ['--no-committer'], ['--group', 'author']],
+    [['--group', 'author'], ['--group', 'Committer']],
+    [['--group', 'author'], ['--group', 'Author']],
+    [['--group', 'committer'], ['-c']],
+    [['--group', 'trailer:x'], ['--no-group']],
+    [['--group', '%an']],
+  ]) {
+    record(tokens, false);
+  }
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository with two commits on main; no global or system configuration; empty file-backed stdin that is not a terminal',
+        'Git 2.55.0; one repository with two commits on main, and a directory outside any repository (rows with inRepository false); no global or system configuration; empty file-backed stdin that is not a terminal',
       cases,
     },
     null,
@@ -226,13 +274,14 @@ try {
   // replays every case. Delegated rows and unknown spellings are not argument types, and the
   // group and wrap value languages and the sole-word completion restriction are checked by the
   // runtime builder only.
-  const runtimeOnly = new Set(['parse-options', 'group-values', 'wrap-values']);
+  const runtimeOnly = new Set(['parse-options', 'group-values', 'wrap-values', 'outside-stdin-groups']);
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter(
     (candidate) =>
       !candidate.delegated &&
       !candidate.restricted &&
+      candidate.inRepository !== false &&
       !runtimeOnly.has(candidate.site),
   )) {
     const family = `${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;

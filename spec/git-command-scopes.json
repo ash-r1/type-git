@@ -13790,7 +13790,13 @@
         "key": "group",
         "value": "flag",
         "repeat": true,
-        "clear": true
+        "clear": true,
+        "effects": [
+          {
+            "key": "committer",
+            "set": false
+          }
+        ]
       },
       "-w": {
         "key": "wrap",
@@ -14037,6 +14043,13 @@
               "parser": "revision-exclude-parent-separated"
             }
           ]
+        }
+      },
+      {
+        "key": "revision-pass-word",
+        "set": true,
+        "when": {
+          "all": []
         }
       }
     ],
