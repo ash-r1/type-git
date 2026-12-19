@@ -45,18 +45,23 @@ describe('transport options', () => {
   }
 
   async function commit(repo: WorktreeRepo, message: string): Promise<string> {
-    await raw(repo, ['commit', '--allow-empty', '-m', message]);
+    const result = await raw(repo, ['commit', '--allow-empty', '-m', message]);
+    if (result.exitCode !== 0) {
+      throw new Error(`commit failed: ${result.stderr}`);
+    }
     return (await revParse(repo, 'HEAD'))!;
   }
 
   beforeAll(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-transport-'));
+    // HOME rather than GIT_CONFIG_GLOBAL: Git before 2.32 ignores GIT_CONFIG_GLOBAL.
     const env = {
-      GIT_CONFIG_GLOBAL: join(tempDir, 'global-config'),
+      HOME: tempDir,
+      XDG_CONFIG_HOME: join(tempDir, 'xdg'),
       GIT_CONFIG_NOSYSTEM: '1',
     };
     await writeFile(
-      env.GIT_CONFIG_GLOBAL,
+      join(tempDir, '.gitconfig'),
       // Server options need protocol v2, which Git before 2.26 does not use by default.
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n' +
         '[gc]\n\tauto = 0\n[protocol]\n\tversion = 2\n',
