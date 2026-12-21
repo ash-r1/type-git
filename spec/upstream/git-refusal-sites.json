@@ -7188,6 +7188,85 @@
         }
       }
     },
+    "builtin/diff-tree.c": {
+      "sha256": "40e81037614a6c9ce85a284ee1ddc452cb2fdb28071d11077920019d6cde75b2",
+      "functions": {
+        "cmd_diff_tree": {
+          "sites": [
+            {
+              "call": "show_usage_if_asked",
+              "text": null,
+              "line": 125
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 134
+            },
+            {
+              "call": "usage",
+              "text": "<diff_tree_usage>",
+              "line": 163
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--stdin, --merge-base]",
+              "line": 167
+            },
+            {
+              "call": "die",
+              "text": "--merge-base only works with two commits",
+              "line": 169
+            },
+            {
+              "call": "usage",
+              "text": "<diff_tree_usage>",
+              "line": 183
+            }
+          ],
+          "references": [
+            "diff_tree_commit_oid",
+            "diff_tree_stdin",
+            "diff_tree_tweak_rev"
+          ]
+        },
+        "diff_tree_commit_oid": {
+          "sites": [],
+          "references": []
+        },
+        "diff_tree_stdin": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Object %s is a %s, not a commit or tree",
+              "line": 84
+            }
+          ],
+          "references": [
+            "stdin_diff_commit",
+            "stdin_diff_trees"
+          ]
+        },
+        "diff_tree_tweak_rev": {
+          "sites": [],
+          "references": []
+        },
+        "stdin_diff_commit": {
+          "sites": [],
+          "references": []
+        },
+        "stdin_diff_trees": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Need exactly two trees, separated by a space",
+              "line": 53
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/diff.c": {
       "sha256": "4d0f109d2c96d17dab5df71e11599d3653f28bb71d6393c2d145ffa2d27d60da",
       "functions": {
@@ -10343,6 +10422,166 @@
         }
       }
     },
+    "builtin/name-rev.c": {
+      "sha256": "82bbeafd8436191b4f9438a970e24f1346910c9a10a93f4f1b39ce93fc0cd654",
+      "functions": {
+        "add_to_tip_table": {
+          "sites": [],
+          "references": []
+        },
+        "adjust_cutoff_timestamp_for_slop": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_name_rev": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Specify either a list, or --all, not both!",
+              "line": 691
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 692
+            }
+          ],
+          "references": [
+            "adjust_cutoff_timestamp_for_slop",
+            "disable_cutoff",
+            "init_name_rev_command",
+            "name_ref",
+            "name_rev_line",
+            "name_tips",
+            "set_commit_cutoff",
+            "show_name"
+          ]
+        },
+        "cmp_by_tag_and_age": {
+          "sites": [],
+          "references": []
+        },
+        "commit_is_before_cutoff": {
+          "sites": [],
+          "references": []
+        },
+        "create_or_update_name": {
+          "sites": [],
+          "references": [
+            "is_better_name",
+            "is_valid_rev_name"
+          ]
+        },
+        "disable_cutoff": {
+          "sites": [],
+          "references": []
+        },
+        "effective_distance": {
+          "sites": [],
+          "references": []
+        },
+        "get_commit_rev_name": {
+          "sites": [],
+          "references": [
+            "is_valid_rev_name"
+          ]
+        },
+        "get_exact_ref_match": {
+          "sites": [],
+          "references": [
+            "nth_tip_table_ent",
+            "tipcmp"
+          ]
+        },
+        "get_format_rev": {
+          "sites": [],
+          "references": []
+        },
+        "get_parent_name": {
+          "sites": [],
+          "references": []
+        },
+        "get_rev_name": {
+          "sites": [],
+          "references": [
+            "get_commit_rev_name",
+            "get_exact_ref_match"
+          ]
+        },
+        "init_name_rev_command": {
+          "sites": [],
+          "references": []
+        },
+        "is_better_name": {
+          "sites": [],
+          "references": [
+            "effective_distance"
+          ]
+        },
+        "is_valid_rev_name": {
+          "sites": [],
+          "references": []
+        },
+        "name_ref": {
+          "sites": [],
+          "references": [
+            "add_to_tip_table",
+            "subpath_matches"
+          ]
+        },
+        "name_rev": {
+          "sites": [],
+          "references": [
+            "commit_is_before_cutoff",
+            "create_or_update_name",
+            "get_commit_rev_name",
+            "get_parent_name"
+          ]
+        },
+        "name_rev_line": {
+          "sites": [],
+          "references": [
+            "get_format_rev",
+            "get_rev_name"
+          ]
+        },
+        "name_tips": {
+          "sites": [],
+          "references": [
+            "cmp_by_tag_and_age",
+            "name_rev"
+          ]
+        },
+        "nth_tip_table_ent": {
+          "sites": [],
+          "references": []
+        },
+        "set_commit_cutoff": {
+          "sites": [],
+          "references": []
+        },
+        "show_name": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cannot describe '%s'",
+              "line": 559
+            }
+          ],
+          "references": [
+            "get_rev_name"
+          ]
+        },
+        "subpath_matches": {
+          "sites": [],
+          "references": []
+        },
+        "tipcmp": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/notes.c": {
       "sha256": "e439356e72d357f01c55569e7edc90f0ec419c5a683fbc8bab9b0f139b51a3d9",
       "functions": {
@@ -12004,6 +12243,15 @@
         }
       }
     },
+    "builtin/refs.c": {
+      "sha256": "f7440bc71243d073ee8ae3f1633dfd044685288ac3ca81713203b22bafb6e0f5",
+      "functions": {
+        "cmd_refs_list": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/remote.c": {
       "sha256": "bf527ad6707af45a4a1192f12c36a60cb8b17a069e67667cb00a688a4f04b2f9",
       "functions": {
@@ -13474,6 +13722,186 @@
           "sites": [],
           "references": [
             "get_ours_cache_pos"
+          ]
+        }
+      }
+    },
+    "builtin/shortlog.c": {
+      "sha256": "8cfa5318dd2d951a85a9e2a191cf859cd4c904213bef75744c8babce5ab483d7",
+      "functions": {
+        "add_wrapped_shortlog_msg": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_shortlog": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 436
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 440
+            },
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 442
+            },
+            {
+              "call": "error",
+              "text": "too many arguments given outside repository",
+              "line": 453
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 454
+            },
+            {
+              "call": "error",
+              "text": "unrecognized argument: %s",
+              "line": 458
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 459
+            }
+          ],
+          "references": [
+            "get_from_rev",
+            "parse_group_option",
+            "parse_wrap_args",
+            "read_from_stdin",
+            "shortlog_finish_setup",
+            "shortlog_init",
+            "shortlog_output"
+          ]
+        },
+        "compare_by_counter": {
+          "sites": [],
+          "references": []
+        },
+        "compare_by_list": {
+          "sites": [],
+          "references": []
+        },
+        "get_from_rev": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 274
+            }
+          ],
+          "references": [
+            "shortlog_add_commit"
+          ]
+        },
+        "insert_one_record": {
+          "sites": [],
+          "references": []
+        },
+        "insert_records_from_format": {
+          "sites": [],
+          "references": [
+            "insert_one_record",
+            "shortlog_needs_dedup"
+          ]
+        },
+        "insert_records_from_trailers": {
+          "sites": [],
+          "references": [
+            "insert_one_record",
+            "parse_ident"
+          ]
+        },
+        "parse_group_option": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unknown group type: %s",
+              "line": 349
+            }
+          ],
+          "references": []
+        },
+        "parse_ident": {
+          "sites": [],
+          "references": []
+        },
+        "parse_uint": {
+          "sites": [],
+          "references": []
+        },
+        "parse_wrap_args": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "<wrap_arg_usage>",
+              "line": 318
+            },
+            {
+              "call": "error",
+              "text": "<wrap_arg_usage>",
+              "line": 322
+            }
+          ],
+          "references": [
+            "parse_uint"
+          ]
+        },
+        "read_from_stdin": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "using multiple --group options with stdin is not supported",
+              "line": 129
+            },
+            {
+              "call": "die",
+              "text": "using %s with stdin is not supported [--group=trailer]",
+              "line": 139
+            },
+            {
+              "call": "die",
+              "text": "using %s with stdin is not supported [--group=format]",
+              "line": 141
+            }
+          ],
+          "references": [
+            "insert_one_record",
+            "parse_ident"
+          ]
+        },
+        "shortlog_add_commit": {
+          "sites": [],
+          "references": [
+            "insert_records_from_format",
+            "insert_records_from_trailers"
+          ]
+        },
+        "shortlog_finish_setup": {
+          "sites": [],
+          "references": []
+        },
+        "shortlog_init": {
+          "sites": [],
+          "references": []
+        },
+        "shortlog_needs_dedup": {
+          "sites": [],
+          "references": []
+        },
+        "shortlog_output": {
+          "sites": [],
+          "references": [
+            "add_wrapped_shortlog_msg",
+            "compare_by_counter",
+            "compare_by_list"
           ]
         }
       }

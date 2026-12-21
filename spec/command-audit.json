@@ -26026,7 +26026,7 @@
       "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final numeric age sentinels and numeric/date alias overwrite order have focused native/API/literal witnesses; arbitrary approxidate interpretation remains native-owned and incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for index diffs\", with or without --cached) and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree and index, including -m and --merge-base (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled."
     },
     "diff-tree": {
-      "state": "partial",
+      "state": "complete",
       "typedCommandAPI": true,
       "models": [],
       "tests": [
@@ -26061,9 +26061,277 @@
         "test/types/revision-date-format.ts",
         "src/commands/diff-plumbing-option-corpus.test.ts",
         "test/types/diff-plumbing-option-corpus.ts",
-        "test/fixtures/diff-plumbing-option-corpus.json"
+        "test/fixtures/diff-plumbing-option-corpus.json",
+        "src/commands/diff-tree-closure-corpus.test.ts",
+        "test/types/diff-tree-closure-corpus.ts"
       ],
-      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth is accepted for tree diffs, which is checked against an independent Git 2.55.0 corpus (scripts/diff-plumbing-option-corpus.mjs) with a literal-type witness. --find-object with --pickaxe-regex or -i aborts natively with BUG() only when the compared trees produce a diff queue (a single root commit exits 0), so it is repository-dependent, delegated to native Git and witnessed for soundness only. --max-depth with wildcard pathspecs remains unmodeled."
+      "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,324 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with eighteen revision and path shapes (the root commit, a :/ message search that contains .., three revisions before \"--\", and a later \"^\" word that is a revision or a path among them), ordered pairs of distinct words with no operand and with two commits, and fixed sequences for final states. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts",
+          "test/types/diff-tree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts",
+          "test/types/diff-tree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts",
+          "test/types/diff-tree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/diff-tree-closure-corpus.mjs",
+          "src/commands/diff-tree-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/diff-tree-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_diff_tree",
+        "sources": {
+          "builtin/diff-tree.c": [
+            "cmd_diff_tree",
+            "diff_tree_commit_oid",
+            "diff_tree_stdin",
+            "diff_tree_tweak_rev",
+            "stdin_diff_commit",
+            "stdin_diff_trees"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "help-exits",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: show_usage_if_asked"
+            ],
+            "disposition": "modeled",
+            "summary": "A sole -h or --help-all prints usage on stdout and exits 0 from Git 2.56 (129 in earlier releases). Any other -h before \"--\" is a word that setup_revisions leaves over, and cmd_diff_tree prints the same usage on stderr with exit 129, so the typed API treats it as a help request; checks of setup_revisions (such as --combined-all-paths without -c) still come first. --help-all after other words is a leftover word and a refusal (cli.diff-tree.full-help-one-word).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "leftover-and-trees",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: <diff_tree_usage>"
+            ],
+            "disposition": "modeled",
+            "summary": "A word that setup_revisions leaves over other than --stdin and --merge-base (a typed API cannot spell an unknown one), and a call without --stdin that gives no tree, print usage with exit 129 (diff-tree.tree-required). Only words before \"--\" and the ref-listing options can add a tree; with --ignore-missing an empty word adds none and --default then adds none either, because the skipped word still counts as revision input (diff-tree.ignore-missing-trees), and whether a listed ref or an unresolvable word adds one is left to Git.",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin-merge-base",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: options '%s' and '%s' cannot be used together [--stdin, --merge-base]"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdin and --merge-base are refused together with exit 128 (revision.tree-stdin-base).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "merge-base-count",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: --merge-base only works with two commits"
+            ],
+            "disposition": "modeled",
+            "summary": "--merge-base needs exactly two pending objects that are not part of a range. Fewer than two words before \"--\" are refused unless A^@ names the parents (diff-tree.merge-base-count; --ignore-missing can only drop words); with an explicit \"--\" more than two words that each add one object are refused (diff-tree.merge-base-separated-count); a word that starts with \"^\" is a range or a bad revision when it is known to be a revision: every word before an explicit \"--\" (diff-tree.merge-base-negative) and, without \"--\", the first word (diff-tree.merge-base-negative-first), because a later word is a path once an earlier word that names no revision but a file starts the paths; --not with --merge-base is refused in any order (diff-tree.merge-base-not, a restriction: Git accepts a --not that no revision follows). The strict builder checks the revision words at runtime.",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "merge-base-objects",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Without \"--\" a word that is not a revision but names a file is a path, and every later word with it (so a later word that starts with \"^\" can be a path and is left to Git), A..B and A...B add one to three objects or name one commit when a side does not resolve (:/x..y), A^! and A^- add a parent only when there is one, A^@ adds the parents, and --ignore-missing and the ref-listing options drop or add objects; so the count beyond those rules depends on the repository. diff_get_merge_base then refuses ranges, finds no or several merge bases, or, for a tree or blob, passes a NULL commit to the merge-base walk, which crashes Git 2.55.0 (SIGSEGV).",
+            "reason": "The objects that the words and ref listings name decide the count and the merge bases."
+          },
+          {
+            "id": "index-read",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Reading the index fails only for a corrupt or unreadable index.",
+            "reason": "It depends on the index file."
+          },
+          {
+            "id": "stdin-lines",
+            "kind": "refusal",
+            "sites": [
+              "diff_tree_stdin: Object %s is a %s, not a commit or tree",
+              "stdin_diff_trees: Need exactly two trees, separated by a space"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --stdin each line that starts with an object name must name a commit (with optional parents) or two trees; other lines are copied. These errors are reported per line and do not change the exit status.",
+            "reason": "They depend on the text read from standard input."
+          },
+          {
+            "id": "revision-words",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Words before \"--\" are revisions or, when they fail and name a file, paths. An unresolvable word is refused (ambiguous argument or bad revision); a single blob prints an error with exit 0, and a blob beside another object is refused (unable to read tree). The argv-decided parts (empty words, a bare ^, an option after an unresolvable word, a bare ..) are modeled by the diff-tree rules and witnessed by the corpus.",
+            "reason": "Object lookup and the worktree decide what a word names."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are pathspecs; an empty one is refused with exit 128 (diff-tree.empty-pathspec).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "setup_revisions and diff_opt_parse accept no abbreviated long names; the typed spellings of the diff and revision option tables are shared with diff and log, and the corpus compares diff-tree's own words, help and completion words and samples of both tables with Git 2.55.0.",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully when they are the last word before \"--\". The typed API accepts only the sole form, so it refuses e.g. -r --git-completion-helper, which Git accepts (a restriction).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "combined-paths",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--combined-all-paths needs a combined merge format at the end of setup_revisions (revision.combined-paths). diff-tree reads no log.diffMerges, so -m and --diff-merges=on or m keep the separate format and are refused with it (diff-tree.combined-paths-default, diff-tree.combined-paths-default-m).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "callback-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Callback argument languages of the shared diff options (color, color-moved, dirstat, rename/break/copy scores, stat widths, ws-error-highlight, diff-filter, output indicators, --max-depth and --find-object) follow the diff.c callbacks and are compared with native git diff-tree.",
+            "evidence": [
+              "src/commands/diff-color-callback-native.test.ts",
+              "src/commands/diff-dirstat-native.test.ts",
+              "src/commands/diff-moved-colors-native.test.ts",
+              "src/commands/diff-rename-scores-native.test.ts",
+              "src/commands/diff-stat-callback-native.test.ts",
+              "src/commands/diff-ws-error-highlight-native.test.ts",
+              "src/commands/diff-filter-grammar-native.test.ts",
+              "src/commands/diff-output-indicators-native.test.ts",
+              "test/fixtures/diff-plumbing-option-corpus.json",
+              "src/commands/diff-plumbing-option-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values of the shared tables follow the pinned LP64 compiler/libc profile, as for diff and log.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Whether -G, -I, --word-diff-regex, --color-words and the revision grep patterns compile is decided by the platform regcomp.",
+            "reason": "It depends on the platform regex library."
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Date texts of the revision options are parsed by approxidate, whose result depends on the clock and timezone.",
+            "reason": "It depends on the clock and timezone."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_diff_tree reads the basic diff configuration (git_diff_basic_config) after show_usage_if_asked and before setup_revisions, so a sole -h or --help-all exits with its usage before the configuration is read, and an invalid value is refused before any other word is parsed (including a later -h).",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled.",
+            "reason": "It depends on the environment."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions and paths.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "diff --no-index": {
       "state": "complete",
@@ -29113,7 +29381,7 @@
               "for_each_ref_core: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "After parsing, a negative final --count (cli.for-each-ref.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.for-each-ref.quote-style; a negated style clears its bit), and a --format with a %( that has no ) (cli.for-each-ref.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
+            "summary": "After parsing, a negative final --count (cli.for-each-ref.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.for-each-ref.quote-style; a negated style clears its bit), and a final --format with an unescaped %( that has no ) (cli.for-each-ref.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts",
@@ -29124,7 +29392,7 @@
             "id": "format-language",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "verify_ref_format (ref-filter.c) runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.for-each-ref.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.for-each-ref.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "verify_ref_format (ref-filter.c) runs in every call on the final --format: every unescaped %( needs a ) (%% is a literal %, so %%( needs none), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.for-each-ref.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.for-each-ref.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts"
@@ -29143,7 +29411,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "While parsing --format and every --sort key, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched, and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
+            "summary": "While checking the final --format and the --sort keys that remain after --no-sort, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched (a replaced --format or a cleared --sort key is never parsed), and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
             "reason": "Whether the commit resolves depends on the repository."
           },
           {
@@ -29175,7 +29443,7 @@
             "id": "sort-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "ref_sorting_options parses every --sort key: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.for-each-ref.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "ref_sorting_options parses the --sort keys that remain after the last --no-sort: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.for-each-ref.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts"
@@ -30833,7 +31101,7 @@
       }
     },
     "name-rev": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -30846,9 +31114,160 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/naming-help.test.ts",
-        "test/types/naming-help.ts"
+        "test/types/naming-help.ts",
+        "src/commands/name-rev-closure-corpus.test.ts",
+        "test/types/name-rev-closure-corpus.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Operands ignored by native Git are deliberately retained; conditional delegated parsers require further audit. Finite ordered-help and sole-completion controls retain argument representation checks and bypass final input-source checks only after an actual parser exit. Naming, revision, repository/configuration and full platform coverage remain partial."
+      "notes": "A name-rev closure over builtin/name-rev.c records every refusal site. 1,170 independent Git 2.55.0 outcomes (scripts/name-rev-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with seven operand shapes, ordered pairs of distinct known words with no operand and with HEAD, and fixed sequences for final states of negated words, the deprecated --stdin beside --annotate-stdin, missing --refs and --exclude values, and --no-undefined. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/name-rev-closure-corpus.json",
+          "src/commands/name-rev-closure-corpus.test.ts",
+          "test/types/name-rev-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/name-rev-closure-corpus.json",
+          "src/commands/name-rev-closure-corpus.test.ts",
+          "test/types/name-rev-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/name-rev-closure-corpus.json",
+          "src/commands/name-rev-closure-corpus.test.ts",
+          "test/types/name-rev-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/name-rev-closure-corpus.json",
+          "src/commands/name-rev-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/name-rev-closure-corpus.mjs",
+          "src/commands/name-rev-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/name-rev-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_name_rev",
+        "sources": {
+          "builtin/name-rev.c": [
+            "add_to_tip_table",
+            "adjust_cutoff_timestamp_for_slop",
+            "cmd_name_rev",
+            "cmp_by_tag_and_age",
+            "commit_is_before_cutoff",
+            "create_or_update_name",
+            "disable_cutoff",
+            "effective_distance",
+            "get_commit_rev_name",
+            "get_exact_ref_match",
+            "get_format_rev",
+            "get_parent_name",
+            "get_rev_name",
+            "init_name_rev_command",
+            "is_better_name",
+            "is_valid_rev_name",
+            "name_ref",
+            "name_rev",
+            "name_rev_line",
+            "name_tips",
+            "nth_tip_table_ent",
+            "set_commit_cutoff",
+            "show_name",
+            "subpath_matches",
+            "tipcmp"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "input-sources",
+            "kind": "refusal",
+            "sites": [
+              "cmd_name_rev: Specify either a list, or --all, not both!",
+              "cmd_name_rev: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdin and --annotate-stdin keep separate final values (transform_stdin and annotate_stdin); after parsing, either one makes stdin a single input source. More than one of a final --all, stdin and revision operands prints the error and usage with exit 129 (cli.name-rev.input-sources, which puts both stdin keys in one group), so --stdin --no-annotate-stdin HEAD is refused too.",
+            "evidence": [
+              "test/fixtures/name-rev-closure-corpus.json",
+              "src/commands/name-rev-closure-corpus.test.ts",
+              "test/types/name-rev-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options refuses unknown options and a missing --refs or --exclude value with usage and exit 129; -h and --help-all exit 0 from Git 2.56 (129 in earlier releases) and the completion helpers exit 0, before any later check (strict option grammar and parserExit).",
+            "evidence": [
+              "test/fixtures/name-rev-closure-corpus.json",
+              "src/commands/name-rev-closure-corpus.test.ts",
+              "test/types/name-rev-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--refs and --exclude collect wildmatch patterns into lists that --no-refs and --no-exclude clear; any pattern, also an empty one, is accepted (an empty --refs selects no ref, which only matters with --no-undefined, see undescribed).",
+            "evidence": [
+              "test/fixtures/name-rev-closure-corpus.json",
+              "src/commands/name-rev-closure-corpus.test.ts",
+              "test/types/name-rev-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "undescribed",
+            "kind": "refusal",
+            "sites": [
+              "show_name: cannot describe '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "With --no-undefined and without --always, show_name dies with 128 for a revision that no ref selected by --tags, --refs and --exclude reaches.",
+            "reason": "Whether a name exists depends on the refs and history of the repository."
+          },
+          {
+            "id": "revisions",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "A revision operand that does not resolve prints a warning (Could not get sha1 for ...) and is skipped with exit 0, as is one that resolves to a missing object or, with the internal --peel-tag, to a non-commit; --annotate-stdin reads text from stdin at runtime.",
+            "reason": "Object lookup and stdin content are runtime state."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_name_rev reads the default configuration before parsing options, so an invalid core setting is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases and builds (--annotate-stdin is recent; a WITH_BREAKING_CHANGES build drops --stdin) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions and patterns.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "write-tree": {
       "state": "partial",
@@ -32522,7 +32941,7 @@
       "typedCommandAPI": true
     },
     "refs list": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -32539,10 +32958,271 @@
         "test/types/ref-subcommand-refs-list-corpus-1.ts",
         "test/types/ref-subcommand-refs-list-corpus-2.ts",
         "test/types/ref-subcommand-refs-list-corpus-3.ts",
-        "test/types/ref-subcommand-refs-list-corpus-4.ts"
+        "test/types/ref-subcommand-refs-list-corpus-4.ts",
+        "src/commands/refs-list-closure-corpus.test.ts",
+        "test/types/refs-list-closure-corpus.ts"
       ],
-      "remaining": "Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. The ordinary pass now models long prefixes, short clusters, reached callbacks, help and consumed end markers. A finite independent native corpus covers the recorded passes. Parent refs dispatcher/marker paths, repository/configuration/ref/storage/keyring state, signature validity, formats, stdin languages, completion and other modes remain open.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A refs list closure over cmd_refs_list (builtin/refs.c) and for_each_ref_core (builtin/for-each-ref.c), the parser that git for-each-ref shares, records every refusal site. 4,702 independent Git 2.55.0 outcomes (scripts/refs-list-closure-corpus.mjs, the for-each-ref vocabulary behind git refs list) witness the mapping. A value that does not resolve is re-run with HEAD in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts",
+          "test/types/refs-list-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts",
+          "test/types/refs-list-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts",
+          "test/types/refs-list-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/refs-list-closure-corpus.mjs",
+          "src/commands/refs-list-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/refs-list-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_refs_list",
+        "sources": {
+          "builtin/for-each-ref.c": [
+            "for_each_ref_core"
+          ],
+          "builtin/refs.c": [
+            "cmd_refs_list"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "final-checks",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: invalid --count argument: `%d'",
+              "for_each_ref_core: more than one quoting style?",
+              "for_each_ref_core: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "After parsing, a negative final --count (cli.refs-list.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.refs-list.quote-style; a negated style clears its bit), and a final --format with an unescaped %( that has no ) (cli.refs-list.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "format-language",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "verify_ref_format (ref-filter.c) runs in every call on the final --format: every unescaped %( needs a ) (%% is a literal %, so %%( needs none), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.refs-list.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.refs-list.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "format-expansion",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "filter_and_format_refs (ref-filter.c) expands the format for each matching ref and dies for an unbalanced %(if)/%(then)/%(else)/%(end) or %(align) stack (such as %(then) without %(if), or %(align:10) without %(end)) and for atoms that cannot be filled; when no ref matches, Git accepts these formats.",
+            "reason": "Whether the format is expanded depends on the refs that match."
+          },
+          {
+            "id": "commit-atoms",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "While checking the final --format and the --sort keys that remain after --no-sort, %(ahead-behind:<commit>) and %(is-base:<commit>) resolve their commit before any ref is matched (a replaced --format or a cleared --sort key is never parsed), and Git dies (failed to find '<commit>', exit 128) when it does not resolve, even when no ref matches.",
+            "reason": "Whether the commit resolves depends on the repository."
+          },
+          {
+            "id": "no-format",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "A final --no-format leaves the format NULL and verify_ref_format dereferences it, so Git 2.55.0 crashes with SIGSEGV (git for-each-ref too). It is refused (cli.refs-list.no-format, through the format-unset state); a later --format restores a format.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "start-after-sort",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: cannot use --start-after with custom sort options"
+            ],
+            "disposition": "modeled",
+            "summary": "--start-after is refused with any --sort key added to the default refname key, and after --no-sort with more than one key (cli.refs-list.default-sort, cli.refs-list.reset-sort).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "sort-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "ref_sorting_options parses the --sort keys that remain after the last --no-sort: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.refs-list.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "stdin-patterns",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: unknown arguments supplied with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdin refuses pattern operands (cli.refs-list.stdin-patterns).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "start-after-patterns",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: cannot use --start-after with patterns"
+            ],
+            "disposition": "modeled",
+            "summary": "--start-after refuses pattern operands (cli.refs-list.start-patterns). Patterns read with --stdin are file content, see stdin-content.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every operand is a pattern matched as a path prefix or wildmatch; any word, the empty one included, is accepted.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-object",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "An empty --points-at, --merged, --no-merged, --contains or --no-contains value never resolves and is refused while parsing (native.object-name-nonempty).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-values",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "--points-at must name an object, and --merged, --no-merged, --contains and --no-contains must name a commit; Git resolves them while parsing options, before the final checks.",
+            "reason": "Object names are resolved in the repository at runtime."
+          },
+          {
+            "id": "stdin-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --stdin the patterns are read from standard input after the operand check; their content (and --start-after with a pattern read from it) is not argv.",
+            "reason": "Standard input is read at runtime."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--count takes an OPT_INTEGER (its lexical and range rules follow the shared integer model), --color takes an optional color word, --format, --start-after and --exclude take any text, and the other options are flags; an attached value to a flag is refused by parse-options.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the refs list table (the for-each-ref table): help exits (-h, --help-all; --help in first position is documentation dispatch), negations (--no-shell, --no-sort, --no-format, --no-color), LASTARG_DEFAULT --merged, --no-merged, --contains and --no-contains (they take the next word, an option word or -- included, unless it is last, and default to HEAD), options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with five operand shapes, every ordered pair of distinct known words (unknown spellings and --git-completion-helper-all are not paired, and -- only precedes operands) with no operand and with one pattern, and fixed sequences of final states. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (git refs list itself is recent, and older releases have no list subcommand) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "for_each_ref_core reads the configuration with git_default_config before parsing options (color.ui and core settings), so an invalid value is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case folding with --ignore-case and Windows command-line encoding of patterns.",
+            "reason": "They depend on the platform."
+          }
+        ]
+      }
     },
     "pack-refs": {
       "state": "partial",
@@ -36444,7 +37124,7 @@
       "typedCommandAPI": true
     },
     "shortlog": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/revision-query.test.ts",
@@ -36480,10 +37160,267 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "src/commands/shortlog-closure-corpus.test.ts",
+        "test/types/shortlog-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Group accumulation/clearing and stdin-vs-revision behavior depend on resolved input and terminal state. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Compound decimal grammar, LP64 unsigned-long conversion and literal field relations are now modeled against a finite native corpus; other ABI profiles, reflog date/object resolution and other callback/repository semantics remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,406 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, ordered pairs of distinct words with no operand and with HEAD, options after a path and before it, and every single word outside a repository with no operand, HEAD and \"--\" plus fixed group sequences there, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts",
+          "test/types/shortlog-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts",
+          "test/types/shortlog-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts",
+          "test/types/shortlog-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/shortlog-closure-corpus.json",
+          "src/commands/shortlog-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/shortlog-closure-corpus.mjs",
+          "src/commands/shortlog-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/shortlog-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_shortlog",
+        "sources": {
+          "builtin/shortlog.c": [
+            "add_wrapped_shortlog_msg",
+            "cmd_shortlog",
+            "compare_by_counter",
+            "compare_by_list",
+            "get_from_rev",
+            "insert_one_record",
+            "insert_records_from_format",
+            "insert_records_from_trailers",
+            "parse_group_option",
+            "parse_ident",
+            "parse_uint",
+            "parse_wrap_args",
+            "read_from_stdin",
+            "shortlog_add_commit",
+            "shortlog_finish_setup",
+            "shortlog_init",
+            "shortlog_needs_dedup",
+            "shortlog_output"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-step-exits",
+            "kind": "refusal",
+            "sites": [
+              "cmd_shortlog: exit 129",
+              "cmd_shortlog: exit 0"
+            ],
+            "disposition": "modeled",
+            "summary": "parse_options_step exits 0 for -h and --help-all from Git 2.56 (129 in earlier releases), with 129 for a missing or invalid option value (including the -w and --group callbacks, see wrap-values and group-values) and an unknown option that parse_revision_opt also refuses, and with 0 for a completion helper. The typed API accepts a completion helper only as the sole word, although Git also exits on it after other options or a revision (a restriction). --stdin, --filter and --single-worktree are refused where they are reached, because parse_revision_opt hands only the pseudo revision arguments to setup_revisions.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "final-usage",
+            "kind": "refusal",
+            "sites": [
+              "cmd_shortlog: too many arguments given outside repository",
+              "cmd_shortlog: unrecognized argument: %s",
+              "cmd_shortlog: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Outside a repository cmd_shortlog runs no setup_revisions and refuses, with usage and exit 129, every word that only setup_revisions reads: operands (cli.shortlog.outside-repository), \"--\" (shortlog.outside-repository-separator) and the ref-selection pseudo-options --all, --not, --glob, --exclude and the others of handle_revision_pseudo_opt (shortlog.outside-repository-revision-words, through the repository context). Options that parse_revision_opt consumes in the first pass are accepted. Inside one, setup_revisions must consume every word left by the option pass; the typed API spells no word that it would leave over.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "group-values",
+            "kind": "refusal",
+            "sites": [
+              "parse_group_option: unknown group type: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--group takes author or committer (any case), trailer:<field>, format:<format> or any text with a %; anything else, the empty value included, is refused (shortlog-group). --no-group clears the groups.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "wrap-values",
+            "kind": "refusal",
+            "sites": [
+              "parse_wrap_args: <wrap_arg_usage>"
+            ],
+            "disposition": "modeled",
+            "summary": "-w takes an optional attached <width>[,<indent1>[,<indent2>]]: decimal numbers after the pinned compound-decimal profile, refused when negative or when a nonzero width is not larger than a nonzero indent (shortlog-wrap).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "stdin-log",
+            "kind": "refusal",
+            "sites": [
+              "read_from_stdin: using multiple --group options with stdin is not supported",
+              "read_from_stdin: using %s with stdin is not supported [--group=trailer]",
+              "read_from_stdin: using %s with stdin is not supported [--group=format]"
+            ],
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "Inside a repository HEAD is added only when stdin is a terminal and nothing is pending; when no revision is pending after that (no revision words, or no commit for HEAD), shortlog reads a log from stdin, which refuses more than one distinct group type (repeating a group type is one type; a final -c sets the committer bit and --no-group clears every group) and the trailer and format groups. Outside a repository nothing is ever pending, so there these refusals are decided by argv (see outside-stdin-groups).",
+            "reason": "stdin is read when no revision is pending after the HEAD step, which depends on whether stdin is a terminal and on whether HEAD resolves to a commit; with no revision words, a non-terminal stdin is read (HEAD is not added), and from a terminal stdin is read only when HEAD does not resolve to a commit; when revision words leave a revision pending, stdin is never read."
+          },
+          {
+            "id": "outside-stdin-groups",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Outside a repository shortlog always reads the log from stdin, so the final groups must name at most one of author and committer and no trailer or format group (shortlog.outside-repository-stdin-groups, which replays the group bits in argument order: --group and -c/--committer set a bit, --no-committer clears the committer bit however it was set, and --no-group clears every group).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "get_from_rev: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "prepare_revision_walk fails only for broken objects or refs.",
+            "reason": "It depends on the repository."
+          },
+          {
+            "id": "revision-words",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Words before \"--\" are revisions or, when they fail and name a file, paths; an unresolvable word is refused. The argv-decided parts (empty words, a bare ^, an option after an unresolvable word, a bare ..) are modeled by the shortlog rules and witnessed by the corpus.",
+            "reason": "Object lookup and the worktree decide what a word names."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are pathspecs; an empty one is refused (shortlog.empty-pathspec).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options_step resolves unambiguous abbreviations of shortlog's own long options (PARSE_OPT_KEEP_UNKNOWN_OPT is not set, so --summ is --summary); the typed API spells only full option names (a restriction). Unknown words go to parse_revision_opt; the revision and diff option spellings are shared with log, and the corpus compares shortlog's own words, help and completion words and samples of the revision options with Git 2.55.0.",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-final",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "setup_revisions finishes with the same final checks as log, for example --combined-all-paths without a combined merge format (revision.combined-paths); shortlog reads no log.diffMerges. Outside a repository setup_revisions does not run, so Git skips these checks there; the typed API still applies them (a restriction).",
+            "evidence": [
+              "test/fixtures/shortlog-closure-corpus.json",
+              "src/commands/shortlog-closure-corpus.test.ts",
+              "test/types/shortlog-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER and decimal callback values of the shared tables, and the -w numbers, follow the pinned LP64 compiler/libc profile.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/commands/compound-decimals.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Whether the revision grep patterns compile is decided by the platform regcomp.",
+            "reason": "It depends on the platform regex library."
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Date texts of the revision options are parsed by approxidate, whose result depends on the clock and timezone.",
+            "reason": "It depends on the clock and timezone."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_shortlog reads the default configuration and the mailmap before parsing options, so an invalid value is refused before any help exit.",
+            "reason": "Configuration and mailmap files are read at runtime."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled.",
+            "reason": "It depends on the environment."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions and paths.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "show-branch": {
       "state": "partial",
