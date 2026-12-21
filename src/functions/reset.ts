@@ -39,7 +39,7 @@ export async function reset(
   target?: string,
   opts?: ResetOpts & ExecOpts,
 ): Promise<void> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('reset', opts);
   const args = ['reset'];

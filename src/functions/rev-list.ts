@@ -19,7 +19,7 @@ export async function revListCount(
   ref?: string,
   opts?: ExecOpts,
 ): Promise<number> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['rev-list', '--count'];
 
   if (ref !== undefined) {

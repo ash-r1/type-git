@@ -20,7 +20,7 @@ export async function cherryPick(
   commits: string | string[],
   opts?: CherryPickOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const control = opts?.abort || opts?.continue || opts?.skip;
   // Check operands before option probes can spawn Git.
   const commitList = control

@@ -41,11 +41,16 @@ const HANDLE_FACTORIES = 'openRepo, openBareRepo, openAnyRepo, clone, init or wo
 const WORKTREE_FACTORIES = 'openRepo, openAnyRepo, clone, init or worktreeAdd';
 
 /**
- * The targets a command accepts, named when it is given something else: a repository handle
- * (most commands), a context or any handle (`raw`, `lsRemote`, `command`), or a context or a
- * worktree handle (`lfsVersion`).
+ * The targets a command accepts, named when it is given something else: any repository handle
+ * (the commands that also run without a worktree, such as `fetch`), a worktree handle (the
+ * commands typed for `WorktreeRepo`, such as `status`), a context or any handle (`raw`,
+ * `lsRemote`, `command`), or a context or a worktree handle (`lfsVersion`).
  */
-export type AcceptedTarget = 'repository' | 'repositoryOrContext' | 'worktreeOrContext';
+export type AcceptedTarget =
+  | 'repository'
+  | 'worktree'
+  | 'repositoryOrContext'
+  | 'worktreeOrContext';
 
 /**
  * The state of a repository that type-git opened. A value that only looks like a repository
@@ -67,11 +72,11 @@ export function repoStateOf(repo: Repo, accepts: AcceptedTarget = 'repository'):
 }
 
 function invalidRepoMessage(value: unknown, accepts: AcceptedTarget): string {
-  if (accepts !== 'repository') {
-    const [kind, factories] =
-      accepts === 'worktreeOrContext'
-        ? ['worktree handle', WORKTREE_FACTORIES]
-        : ['repository handle', HANDLE_FACTORIES];
+  const [kind, factories] =
+    accepts === 'worktree' || accepts === 'worktreeOrContext'
+      ? ['worktree handle', WORKTREE_FACTORIES]
+      : ['repository handle', HANDLE_FACTORIES];
+  if (accepts === 'repositoryOrContext' || accepts === 'worktreeOrContext') {
     return (
       `Expected a GitContext (an object with a runtime, see createContext()) or a ${kind} ` +
       `created by type-git (${factories})`
@@ -79,11 +84,11 @@ function invalidRepoMessage(value: unknown, accepts: AcceptedTarget): string {
   }
   if (typeof value === 'object' && value !== null && 'runtime' in value) {
     return (
-      'Expected a repository handle but got a GitContext; open the repository first, for ' +
+      `Expected a ${kind} but got a GitContext; open the repository first, for ` +
       'example with openRepo(ctx, path)'
     );
   }
-  return `Expected a repository handle created by type-git (${HANDLE_FACTORIES})`;
+  return `Expected a ${kind} created by type-git (${factories})`;
 }
 
 /**

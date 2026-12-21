@@ -26,7 +26,7 @@ function stashEntry(index: number, command: string): string {
  * Wraps: `git stash list`
  */
 export async function stashList(repo: WorktreeRepo, opts?: ExecOpts): Promise<StashEntry[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const result = await runner.runOrThrow(
     context,
     ['stash', 'list', '-z', '--format=%gd%x00%H%x00%gs'],
@@ -63,7 +63,7 @@ export async function stashPush(
   repo: WorktreeRepo,
   opts?: StashPushOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('stashPush', opts);
   const args = ['stash', 'push'];
 
@@ -120,7 +120,7 @@ export async function stashPop(
   repo: WorktreeRepo,
   opts?: StashApplyOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['stash', 'pop'];
 
   if (opts?.reinstateIndex) {
@@ -145,7 +145,7 @@ export async function stashApply(
   repo: WorktreeRepo,
   opts?: StashApplyOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['stash', 'apply'];
 
   if (opts?.reinstateIndex) {
@@ -171,7 +171,7 @@ export async function stashDrop(
   index?: number,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['stash', 'drop'];
 
   if (index !== undefined) {
@@ -189,7 +189,7 @@ export async function stashDrop(
  * Wraps: `git stash clear`
  */
 export async function stashClear(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(context, ['stash', 'clear'], {
     signal: opts?.signal,
   });

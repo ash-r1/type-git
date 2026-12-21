@@ -20,7 +20,7 @@ export async function show(
   object: string,
   opts?: ShowOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('show', opts);
   const args = ['show'];
 

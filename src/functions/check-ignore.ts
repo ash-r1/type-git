@@ -24,7 +24,7 @@ export async function checkIgnore(
   paths: readonly string[],
   opts?: CheckIgnoreOpts & ExecOpts,
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   // Copy before awaiting, so a caller that changes its array cannot change the mapping.
   const inputs = [...checkedPathList('checkIgnore', 'paths', paths)];
   // A cancelled call still goes to the runner, which throws GitError for it.
