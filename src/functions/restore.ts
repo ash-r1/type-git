@@ -32,7 +32,7 @@ export async function restore(
   paths: string | string[],
   opts?: RestoreOpts & ExecOpts,
 ): Promise<void> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validatePathInput('restore', paths, opts);
   validateInput(

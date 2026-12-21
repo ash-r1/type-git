@@ -47,7 +47,7 @@ export async function branchList(
   repo: WorktreeRepo,
   opts?: BranchOpts & ExecOpts,
 ): Promise<BranchInfo[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   // A --format replaces the -v/--abbrev columns, so the format carries what they would show.
   const fields = [
     '%(refname:short)',
@@ -147,7 +147,7 @@ export async function branchList(
  * Wraps: `git branch --show-current`
  */
 export async function branchCurrent(repo: WorktreeRepo, opts?: ExecOpts): Promise<string | null> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['symbolic-ref', '--quiet', '--short', 'HEAD'];
   const result = await runner.run(context, args, opts);
   if (result.exitCode === 1 && !result.aborted) {
@@ -167,7 +167,7 @@ export async function branchCreate(
   name: string,
   opts?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['branch'];
   if (opts?.setUpstreamTo && opts.recurseSubmodules) {
     // The upstream would be set in the superproject only, after creating the branch in
@@ -231,7 +231,7 @@ export async function branchDelete(
   name: string,
   opts?: BranchDeleteOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['branch'];
 
   if (opts?.remote) {
@@ -262,7 +262,7 @@ export async function branchRename(
   newName: string,
   opts?: BranchRenameOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(
     context,
     [

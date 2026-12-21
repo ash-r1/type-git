@@ -15,7 +15,7 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
  * ```
  */
 export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Promise<void> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('pull', opts);
   const args = ['pull'];

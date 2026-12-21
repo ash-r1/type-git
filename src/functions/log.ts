@@ -16,7 +16,7 @@ import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../
  * ```
  */
 export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('log', opts);
   const base = opts?.useMailmap
     ? GIT_LOG_FORMAT.replace('%an', '%aN')
