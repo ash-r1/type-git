@@ -3,6 +3,7 @@ import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { negotiationTipArgs, serverOptionArgs } from '../internal/transport.js';
 
 /**
  * Pull from remote (fetch + merge/rebase)
@@ -204,6 +205,18 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   if (opts?.setUpstream) {
     args.push('--set-upstream');
   }
+
+  // An empty refmap is meaningful (no remote-tracking updates).
+  if (opts?.refmap !== undefined) {
+    args.push(`--refmap=${opts.refmap}`);
+  }
+
+  if (opts?.showForcedUpdates !== undefined) {
+    args.push(opts.showForcedUpdates ? '--show-forced-updates' : '--no-show-forced-updates');
+  }
+
+  args.push(...serverOptionArgs(opts?.serverOption));
+  args.push(...negotiationTipArgs('pull', opts?.negotiationTip));
 
   // Remote and branch (must be last). Git refuses an empty remote, but takes an empty branch as
   // the remote's HEAD (`git pull origin ''`), which differs from the configured upstream.

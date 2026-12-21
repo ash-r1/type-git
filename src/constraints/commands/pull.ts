@@ -113,4 +113,22 @@ export const pullConstraints = [
     reason: 'Git rejects values below 0 for deepen.',
     source: git('builtin/pull.c'),
   },
+  {
+    id: 'pull.server-option-newline',
+    kind: 'scalar',
+    key: 'serverOption',
+    parser: 'push-option-text',
+    origin: 'type-git',
+    reason: 'A line feed would split the protocol v2 server-option line into extra lines.',
+    source: contract,
+  },
+  {
+    id: 'pull.refmap-branch',
+    kind: 'requires',
+    when: present('refmap'),
+    required: [present('branch')],
+    origin: 'git',
+    reason: 'Git refuses --refmap without command-line refspecs.',
+    source: git('builtin/fetch.c'),
+  },
 ] as const satisfies readonly Constraint[];
