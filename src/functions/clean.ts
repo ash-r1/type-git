@@ -15,7 +15,7 @@ import { parseLines } from '../parsers/index.js';
  * ```
  */
 export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('clean', opts);
   validatePathInput('clean', opts?.paths ?? []);
   const args = ['clean'];

@@ -39,7 +39,7 @@ export async function checkout(
   targetOrPaths: string | string[],
   opts?: (CheckoutBranchOpts | CheckoutPathOpts) & ExecOpts,
 ): Promise<void> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   if (!Array.isArray(targetOrPaths)) {
     // An empty startPoint is refused below by checkedRevision, before Git runs.

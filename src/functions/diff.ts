@@ -59,7 +59,7 @@ export async function diff(
   target?: string,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('diff', opts);
   if (opts?.mergeBase && target === undefined && !opts.staged) {
     throw new GitArgumentError(

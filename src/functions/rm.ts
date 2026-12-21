@@ -31,7 +31,7 @@ export async function rm(
   paths: string | string[],
   opts?: RmOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('rm', opts);
   validatePathInput('rm', paths, opts);
   const args = ['rm'];

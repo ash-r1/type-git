@@ -26,7 +26,7 @@ import { parseLines, parseWorktreeList } from '../parsers/index.js';
  * Wraps: `git worktree list --porcelain`
  */
 export async function worktreeList(repo: WorktreeRepo, opts?: ExecOpts): Promise<Worktree[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
   });
@@ -46,7 +46,7 @@ export async function worktreeAdd(
   path: string,
   opts?: WorktreeAddOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('worktreeAdd', opts);
   const args = ['worktree', 'add'];
@@ -114,7 +114,7 @@ export async function worktreeRemove(
   path: string,
   opts?: WorktreeRemoveOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['worktree', 'remove'];
 
   if (opts?.force) {
@@ -137,7 +137,7 @@ export async function worktreePrune(
   repo: WorktreeRepo,
   opts?: WorktreePruneOpts & ExecOpts,
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['worktree', 'prune'];
 
   if (opts?.dryRun) {
@@ -171,7 +171,7 @@ export async function worktreeLock(
   path: string,
   opts?: WorktreeLockOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['worktree', 'lock'];
 
   if (opts?.reason) {
@@ -195,7 +195,7 @@ export async function worktreeUnlock(
   path: string,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(
     context,
     ['worktree', 'unlock', checkedOperand('worktree.unlock', 'path', path)],
@@ -218,7 +218,7 @@ export async function worktreeMove(
   dst: string,
   opts?: WorktreeMoveOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   const args = ['worktree', 'move'];
 
@@ -249,7 +249,7 @@ export async function worktreeRepair(
   paths?: string[],
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['worktree', 'repair'];
 
   if (paths && paths.length > 0) {

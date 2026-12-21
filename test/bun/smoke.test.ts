@@ -511,7 +511,7 @@ describe('High-level API with Bun', () => {
       // List stash
       const stashList = await tg.stashList(repo);
       expect(stashList.length).toBe(1);
-      expect(stashList[0].message).toContain('WIP');
+      expect(stashList[0]?.message).toContain('WIP');
 
       // Pop stash
       await tg.stashPop(repo);
