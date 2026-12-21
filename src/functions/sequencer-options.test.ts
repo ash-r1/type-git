@@ -35,6 +35,14 @@ describe('sequencer options', () => {
   let git: GitContext;
   let counter = 0;
 
+  /** Runs a fixture command and fails loudly, so a broken fixture is not read as a result. */
+  async function setup(repo: WorktreeRepo, argv: string[]): Promise<void> {
+    const result = await raw(repo, argv);
+    if (result.exitCode !== 0) {
+      throw new Error(`git ${argv.join(' ')} failed: ${result.stderr}`);
+    }
+  }
+
   /** A repository whose `main` and `topic` both change `file.txt`, so picks conflict. */
   async function conflicting(): Promise<WorktreeRepo> {
     counter += 1;
@@ -43,15 +51,15 @@ describe('sequencer options', () => {
     })) as WorktreeRepo;
     const file = join(repo.workdir, 'file.txt');
     await writeFile(file, 'base\n');
-    await raw(repo, ['add', 'file.txt']);
-    await raw(repo, ['commit', '-m', 'base']);
-    await raw(repo, ['branch', 'topic']);
+    await setup(repo, ['add', 'file.txt']);
+    await setup(repo, ['commit', '-m', 'base']);
+    await setup(repo, ['branch', 'topic']);
     await writeFile(file, 'main\n');
-    await raw(repo, ['commit', '-am', 'main change']);
-    await raw(repo, ['switch', '-q', 'topic']);
+    await setup(repo, ['commit', '-am', 'main change']);
+    await setup(repo, ['switch', '-q', 'topic']);
     await writeFile(file, 'topic\n');
-    await raw(repo, ['commit', '-am', 'topic change']);
-    await raw(repo, ['commit', '--allow-empty', '-m', 'topic empty follow-up']);
+    await setup(repo, ['commit', '-am', 'topic change']);
+    await setup(repo, ['commit', '--allow-empty', '-m', 'topic empty follow-up']);
     return repo;
   }
 
@@ -61,12 +69,14 @@ describe('sequencer options', () => {
 
   beforeAll(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-sequencer-'));
+    // HOME rather than GIT_CONFIG_GLOBAL: Git before 2.32 ignores GIT_CONFIG_GLOBAL.
     const env = {
-      GIT_CONFIG_GLOBAL: join(tempDir, 'global-config'),
+      HOME: tempDir,
+      XDG_CONFIG_HOME: join(tempDir, 'xdg'),
       GIT_CONFIG_NOSYSTEM: '1',
     };
     await writeFile(
-      env.GIT_CONFIG_GLOBAL,
+      join(tempDir, '.gitconfig'),
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
