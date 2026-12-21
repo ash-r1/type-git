@@ -290,6 +290,10 @@ export const CLONE = {
   ipv4: true,
   ipv6: true,
   remoteSubmodules: true,
+  revision: 'refs/heads/main',
+  refFormat: 'reftable',
+  serverOption: ['a=1'],
+  bundleUri: 'https://example.com/bundles',
 } satisfies Samples<CloneOpts>;
 
 export const FETCH = {
@@ -324,9 +328,12 @@ export const FETCH = {
   updateHeadOk: true,
   refetch: true,
   updateShallow: true,
-  refmap: '+refs/heads/*:refs/remotes/origin/*',
+  refmap: withOptions('+refs/heads/*:refs/remotes/origin/*', { remote: 'origin', refspec: 'main' }),
   showForcedUpdates: false,
   writeCommitGraph: true,
+  serverOption: ['a=1', 'b'],
+  negotiationTip: ['refs/heads/*', 'HEAD'],
+  autoMaintenance: false,
 } satisfies Samples<FetchOpts>;
 
 export const PULL = {
@@ -370,6 +377,10 @@ export const PULL = {
   updateShallow: true,
   onProgress: skip('a progress callback, not a Git option'),
   noStat: true,
+  refmap: withOptions('', { remote: 'origin', branch: 'main' }),
+  showForcedUpdates: true,
+  serverOption: 'a=1',
+  negotiationTip: 'HEAD',
 } satisfies Samples<PullOpts>;
 
 export const PUSH = {

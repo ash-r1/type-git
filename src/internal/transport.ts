@@ -1,7 +1,7 @@
 import { checkedOperand, checkedOperands } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
-import type { ExecOpts, ExecutionContext } from '../core/types.js';
+import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 
 /** Run `git fetch` with the convenience options; remote and refspecs must not look like options. */
@@ -159,8 +159,8 @@ export async function fetch(
     args.push('--update-shallow');
   }
 
-  // Refmap override
-  if (opts?.refmap) {
+  // Refmap override; an empty refmap is meaningful (no remote-tracking updates)
+  if (opts?.refmap !== undefined) {
     args.push(`--refmap=${opts.refmap}`);
   }
 
@@ -179,13 +179,21 @@ export async function fetch(
   }
 
   // Show forced updates
-  if (opts?.showForcedUpdates === false) {
-    args.push('--no-show-forced-updates');
+  if (opts?.showForcedUpdates !== undefined) {
+    args.push(opts.showForcedUpdates ? '--show-forced-updates' : '--no-show-forced-updates');
   }
 
   // Write commit graph
   if (opts?.writeCommitGraph) {
     args.push('--write-commit-graph');
+  }
+
+  args.push(...serverOptionArgs(opts?.serverOption));
+  args.push(...negotiationTipArgs('fetch', opts?.negotiationTip));
+
+  if (opts?.autoMaintenance !== undefined) {
+    // `--auto-gc` is the spelling every supported Git knows; 2.29 added `--auto-maintenance`.
+    args.push(opts.autoMaintenance ? '--auto-gc' : '--no-auto-gc');
   }
 
   // Remote and refspec (must be last)
@@ -198,6 +206,27 @@ export async function fetch(
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress: opts?.onProgress,
+  });
+}
+
+/** `--server-option=<option>` for each server option (protocol v2). */
+export function serverOptionArgs(value: string | string[] | undefined): string[] {
+  const options = value === undefined ? [] : typeof value === 'string' ? [value] : value;
+  return options.map((option) => `--server-option=${option}`);
+}
+
+/** `--negotiation-tip=<revision>` for each tip; an empty tip is refused. */
+export function negotiationTipArgs(
+  command: string,
+  value: string | string[] | undefined,
+): string[] {
+  const tips = value === undefined ? [] : typeof value === 'string' ? [value] : value;
+  return tips.map((tip) => {
+    if (tip === '') {
+      // Git 2.55 skips it and older Git dies with "is not a valid object"; neither is useful.
+      throw new GitArgumentError(`${command}: negotiationTip must not be empty`);
+    }
+    return `--negotiation-tip=${tip}`;
   });
 }
 

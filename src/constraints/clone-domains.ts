@@ -39,4 +39,8 @@ export const CLONE_DOMAINS = {
   alsoFilterSubmodules: [undefined, false, true],
   remoteSubmodules: [undefined, false, true],
   sparse: [undefined, false, true],
+  revision: [undefined, 'main', ''],
+  refFormat: [undefined, 'files', 'reftable', 'bogus'],
+  serverOption: [undefined, 'a=1', ['a\nb']],
+  bundleUri: [undefined, 'file:///nonexistent.bundle', ''],
 } as const satisfies Record<keyof CloneOpts, readonly unknown[]> & Domains;

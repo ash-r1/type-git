@@ -84,6 +84,26 @@ export type CloneOpts = CheckedOptions<
     remoteSubmodules?: boolean;
     /** Initialize sparse-checkout (clone only root files initially) */
     sparse?: boolean;
+    /**
+     * Clone only this revision and detach HEAD at it (`--revision`, Git 2.49+). Git creates no
+     * local branch, remote-tracking refs or tags. Cannot be combined with `branch` or `mirror`.
+     */
+    revision?: string;
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    refFormat?: 'files' | 'reftable';
+    /**
+     * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
+     * server as is; a line feed is refused because it would split the protocol line. Needs
+     * protocol v2 (the default since Git 2.26, or `protocol.version=2`): Git exits with an error
+     * on protocol v0/v1.
+     */
+    serverOption?: string | string[];
+    /**
+     * Download bundles from this URI before fetching from the origin (`--bundle-uri`, Git 2.38+).
+     * A failed download only warns. Cannot be combined with `depth`, `shallowSince` or
+     * `shallowExclude`.
+     */
+    bundleUri?: string;
   },
   'clone'
 >;
