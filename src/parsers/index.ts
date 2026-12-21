@@ -1,3 +1,4 @@
+import type { CommitDecoration } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 
 /**
@@ -698,15 +699,29 @@ export const GIT_LOG_FORMAT =
 
 /** Parse the fixed eleven NUL-delimited fields emitted by `git log -z`. */
 export function parseGitLog(stdout: string): ParsedCommit[] {
+  return parseGitLogWithExtras(stdout, 0).map(({ commit }) => commit);
+}
+
+/**
+ * Parse `git log -z` output whose format is {@link GIT_LOG_FORMAT} followed by `extraCount`
+ * more NUL-separated fields. Returns each commit with its extra fields in order.
+ *
+ * @internal
+ */
+export function parseGitLogWithExtras(
+  stdout: string,
+  extraCount: number,
+): { commit: ParsedCommit; extras: string[] }[] {
   if (!stdout) {
     return [];
   }
   const fields = parseRecords(stdout);
-  if (fields.length % 11 !== 0) {
+  const width = 11 + extraCount;
+  if (fields.length % width !== 0) {
     throw new GitError('ParseError', 'Invalid git log field count');
   }
-  const commits: ParsedCommit[] = [];
-  for (let i = 0; i < fields.length; i += 11) {
+  const commits: { commit: ParsedCommit; extras: string[] }[] = [];
+  for (let i = 0; i < fields.length; i += width) {
     const authorTimestamp = Number(fields[i + 5]);
     const committerTimestamp = Number(fields[i + 8]);
     if (
@@ -719,20 +734,61 @@ export function parseGitLog(stdout: string): ParsedCommit[] {
       throw new GitError('ParseError', 'Invalid git log metadata');
     }
     commits.push({
-      hash: fields[i]!,
-      abbrevHash: fields[i + 1]!,
-      parents: fields[i + 2]?.split(' ').filter(Boolean) ?? [],
-      authorName: fields[i + 3]!,
-      authorEmail: fields[i + 4]!,
-      authorTimestamp,
-      committerName: fields[i + 6]!,
-      committerEmail: fields[i + 7]!,
-      committerTimestamp,
-      subject: fields[i + 9]!,
-      body: fields[i + 10]!,
+      commit: {
+        hash: fields[i]!,
+        abbrevHash: fields[i + 1]!,
+        parents: fields[i + 2]?.split(' ').filter(Boolean) ?? [],
+        authorName: fields[i + 3]!,
+        authorEmail: fields[i + 4]!,
+        authorTimestamp,
+        committerName: fields[i + 6]!,
+        committerEmail: fields[i + 7]!,
+        committerTimestamp,
+        subject: fields[i + 9]!,
+        body: fields[i + 10]!,
+      },
+      extras: fields.slice(i + 11, i + width),
     });
   }
   return commits;
+}
+
+/**
+ * Parse one `%D` value written with `--decorate=full`, such as
+ * `grafted, HEAD -> refs/heads/main, tag: refs/tags/v1, refs/remotes/origin/main`.
+ *
+ * Ref names cannot contain spaces, so `, ` separates entries. Every ref is a full name under
+ * `refs/`, which keeps the bare markers `HEAD`, `grafted` and `replaced` unambiguous.
+ *
+ * @internal
+ */
+export function parseFullDecorations(value: string): CommitDecoration[] {
+  if (value === '') {
+    return [];
+  }
+  const decorations: CommitDecoration[] = [];
+  for (const entry of value.split(', ')) {
+    if (entry === 'HEAD') {
+      decorations.push({ kind: 'head' });
+    } else if (entry.startsWith('HEAD -> ')) {
+      const target = entry.slice('HEAD -> '.length);
+      checkFullRef(target, value);
+      decorations.push({ kind: 'head', target }, { kind: 'ref', ref: target });
+    } else if (entry === 'grafted' || entry === 'replaced') {
+      decorations.push({ kind: entry });
+    } else {
+      const ref = entry.startsWith('tag: ') ? entry.slice('tag: '.length) : entry;
+      checkFullRef(ref, value);
+      decorations.push({ kind: 'ref', ref });
+    }
+  }
+  return decorations;
+}
+
+function checkFullRef(ref: string, value: string): void {
+  if (!ref.startsWith('refs/') || ref.length === 'refs/'.length || ref.includes(' ')) {
+    throw new GitError('ParseError', `Invalid git log decoration: ${JSON.stringify(value)}`);
+  }
 }
 
 // =============================================================================

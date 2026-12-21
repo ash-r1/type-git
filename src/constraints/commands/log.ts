@@ -1,22 +1,49 @@
 import type { Constraint } from '../model.js';
-import { contract } from './helpers.js';
+import { active, contract } from './helpers.js';
 
 export const logConstraints = [
   {
     id: 'log.unsupported',
     kind: 'unsupported',
-    keys: [
-      'source',
-      'decorate',
-      'decorateRefs',
-      'decorateRefsExclude',
-      'stat',
-      'shortstat',
-      'nameOnly',
-      'nameStatus',
-    ],
+    keys: ['stat', 'shortstat', 'nameOnly', 'nameStatus'],
     origin: 'type-git',
-    reason: 'The commit result has no fields for decorations, patches, or file statistics.',
+    reason: 'The commit result has no fields for patches or file statistics.',
+    source: contract,
+  },
+  {
+    id: 'log.decorate',
+    kind: 'value',
+    key: 'decorate',
+    allowed: [true, false],
+    origin: 'type-git',
+    reason: 'type-git always asks Git for full ref names, so decorate is a switch.',
+    source: contract,
+  },
+  {
+    id: 'log.source',
+    kind: 'value',
+    key: 'source',
+    allowed: [true, false],
+    origin: 'type-git',
+    reason: 'source is a switch that adds Commit.source.',
+    source: contract,
+  },
+  {
+    id: 'log.decorateRefs-decorate',
+    kind: 'requires',
+    when: active('decorateRefs'),
+    required: [active('decorate')],
+    origin: 'type-git',
+    reason: 'Decoration filters only change Commit.decorations, which needs decorate: true.',
+    source: contract,
+  },
+  {
+    id: 'log.decorateRefsExclude-decorate',
+    kind: 'requires',
+    when: active('decorateRefsExclude'),
+    required: [active('decorate')],
+    origin: 'type-git',
+    reason: 'Decoration filters only change Commit.decorations, which needs decorate: true.',
     source: contract,
   },
   {
