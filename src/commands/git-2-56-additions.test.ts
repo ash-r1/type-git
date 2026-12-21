@@ -63,6 +63,31 @@ describe('Git 2.56 additions', () => {
     }
   });
 
+  it('follows the final --graph of log and show around --[no-]graph-indent', () => {
+    // Observed with Git 2.56.1: a later --graph satisfies the check, a later --no-graph does not.
+    expect(commandArguments('log', [['--graph-indent'], ['--graph']])).toEqual([
+      'log',
+      '--graph-indent',
+      '--graph',
+    ]);
+    expect(commandArguments('show', [['--do-walk'], ['--graph'], ['--no-graph-indent']])).toEqual([
+      'show',
+      '--do-walk',
+      '--graph',
+      '--no-graph-indent',
+    ]);
+    expect(() =>
+      commandArguments('log', [['--graph'], ['--graph-indent'], ['--no-graph']]),
+    ).toThrow(/revision\.graph-indent/);
+    expect(() =>
+      commandArguments('show', [['--do-walk'], ['--graph'], ['--graph-indent'], ['--no-graph']]),
+    ).toThrow(/revision\.graph-indent/);
+    // show keeps --no-walk unless --do-walk follows, and Git refuses --no-walk with --graph first.
+    expect(() => commandArguments('show', [['--graph'], ['--graph-indent']])).toThrow(
+      /revision\.no-walk-graph/,
+    );
+  });
+
   it('checks the operand count and an empty message of the refs update operations', () => {
     const oid = 'a'.repeat(40);
     const counts = { create: [2, 2], delete: [1, 2], update: [2, 3], rename: [2, 2] } as const;
@@ -114,6 +139,12 @@ describe('Git 2.56 additions', () => {
     expect(() =>
       commandArguments('history drop', [{ operand: 'HEAD' }, { operand: 'HEAD~1' }]),
     ).toThrow(GitArgumentError);
+  });
+
+  it('delegates the words after a history root operation, like the other root dispatchers', () => {
+    // The root checks only the operation name; `history drop` checks the revision count.
+    expect(commandArguments('history', [{ operand: 'drop' }])).toEqual(['history', 'drop']);
+    expect(() => commandArguments('history', [{ operand: 'unknown' }])).toThrow(GitArgumentError);
   });
 
   it('refuses an empty --forked value, which can never resolve', () => {

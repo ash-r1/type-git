@@ -197,22 +197,24 @@ place:
 3. Review the cross-cutting changes once: parse-options.c, revision.c, diff.c and the other
    shared files are not part of any one closure, but their behavior reaches many obligations
    (for example Git 2.56 exits 0 instead of 129 on a directly requested `-h`).
-4. Move the baseline in the repository (`--rebaseline`, then the other importers), update each
-   closure's `git`, and re-audit the scopes the report names. A scope whose functions are all
-   unchanged still needs step 3, but not a new enumeration. The source fingerprints of the
-   callback registries (`spec/git-*-callbacks.json`, `spec/git-compound-decimals.json`) and of
-   native fixtures that pin sources move too, after the functions they cite are compared.
-5. Replay the native corpora against the new release before a closure moves: run each
+4. Replay the native corpora against the new release before any closure moves: run each
    `scripts/*-corpus.mjs` with the new Git first on `PATH` in a scratch worktree and compare the
    fixtures it writes with the checked-in ones. A script that still pins the previous release
-   refuses any other `git --version`; for the replay, run it with a build of the new release
-   whose reported version is the pinned one (for example `make GIT_VERSION=<pinned>`), and keep
-   the checked-in fixture. Such a script moves to `gitBaseline()` when its scopes are
-   re-audited. Differences that only reflect a cross-cutting change already
-   reviewed in step 3 (an exit status of a help request, a usage line, a `BUG()` line number)
-   do not reopen a scope. Any change in acceptance, or in a status that an obligation states,
-   keeps the scope open until it is re-audited. A corpus that a re-audit regenerates reads the
-   release it requires from `baselines.git` (`gitBaseline()` in `scripts/upstream-baseline.mjs`);
-   a fixture that was only replayed keeps the release it was recorded with.
+   refuses any other `git --version`; for the replay, run it with a build of the new release whose
+   reported version is the pinned one (for example `make GIT_VERSION=<pinned>`), and keep the
+   checked-in fixture. Such a script moves to `gitBaseline()` when its scopes are re-audited.
+   Differences that only reflect a cross-cutting change already reviewed in step 3 (an exit status
+   of a help request, a usage line, a `BUG()` line number) do not reopen a scope. Any change in
+   acceptance, or in a status that an obligation states, keeps the scope open until it is
+   re-audited. A corpus that a re-audit regenerates reads the release it requires from
+   `baselines.git` (`gitBaseline()` in `scripts/upstream-baseline.mjs`); a fixture that was only
+   replayed keeps the release it was recorded with.
+5. Move the baseline in the repository (`--rebaseline`, then the other importers). Update the
+   `git` of each closure that steps 2 to 4 leave untouched, and re-audit the scopes the report or
+   the replay names; a re-audited closure moves when its re-audit lands, and the others keep the
+   previous release. A scope whose functions are all unchanged still needs step 3, but not a new
+   enumeration. The source fingerprints of the callback registries (`spec/git-*-callbacks.json`,
+   `spec/git-compound-decimals.json`) and of native fixtures that pin sources move too, after the
+   functions they cite are compared.
 6. A scope whose closure still names the previous release is partial (`closure-baseline`), and
    the README lists it as audited against that release until its re-audit lands.
