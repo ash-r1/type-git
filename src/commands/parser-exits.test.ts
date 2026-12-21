@@ -98,8 +98,11 @@ describe('ordered exits in audited single-pass parsers', () => {
     expect(
       commandArguments('grep', [['--threads', 1], ['--help'], ['--threads', 'invalid']]),
     ).toEqual(['grep', '--threads=1', '--help', '--threads=invalid']);
-    // diff-files does not use this audited single-pass exit.
-    expect((COMMAND_SPECS['diff-files'] as { parserExit?: unknown }).parserExit).toBeUndefined();
+    // diff-files does not use this audited single-pass exit; only a sole completion word exits.
+    expect(
+      (COMMAND_SPECS['diff-files'] as { parserExit?: { flags: readonly string[] } }).parserExit
+        ?.flags,
+    ).toEqual([]);
   });
 
   it('does not probe parser traits used only after an audited help exit', async () => {
