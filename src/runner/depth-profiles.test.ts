@@ -58,7 +58,7 @@ describe('independent initial depth atoi profile', () => {
     );
     expect(adapters.fs.createTempFile).not.toHaveBeenCalled();
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-    expect(adapters.exec.spawn.mock.calls[0]![0].argv).toEqual([
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].argv).toEqual([
       'git',
       'fetch',
       '--all',
@@ -131,7 +131,7 @@ describe('independent initial depth atoi profile', () => {
     );
     expect(actual.exitCode).toBe(0);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[0]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0]).toEqual(
       expect.objectContaining({
         argv: [
           'git',
@@ -144,8 +144,8 @@ describe('independent initial depth atoi profile', () => {
         signal,
       }),
     );
-    expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-    expect(adapters.exec.spawn.mock.calls[1]![0].stdin).toBe('original');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].stdin).toBe('original');
     expect(adapters.fs.deleteFile).toHaveBeenCalledWith('/fixture/depth-profile');
   });
   it('rejects wrapping depth after the observation and still removes the temporary file', async () => {
@@ -202,7 +202,7 @@ describe('independent initial depth atoi profile', () => {
       ),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-    const env = adapters.exec.spawn.mock.calls[0]![0].env as Record<string, string>;
+    const env = vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env as Record<string, string>;
     expect(Object.keys(env).filter((key) => /^GIT_TRACE/.test(key))).toEqual([]);
     expect(onAudit).not.toHaveBeenCalled();
     expect(onTrace).not.toHaveBeenCalled();
@@ -231,8 +231,8 @@ describe('independent initial depth atoi profile', () => {
       true,
     );
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[0]![0].env.GIT_TRACE).toBeUndefined();
-    expect(adapters.exec.spawn.mock.calls[1]![0].env.GIT_TRACE).toBe('1');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env!.GIT_TRACE).toBeUndefined();
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].env!.GIT_TRACE).toBe('1');
     expect(onAudit.mock.calls.map(([event]) => [event.type, event.argv])).toEqual([
       ['start', ['git', 'fetch', '--all', '--depth=2147483648']],
       ['end', ['git', 'fetch', '--all', '--depth=2147483648']],

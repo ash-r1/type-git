@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { processEnv } from '../../test/support/env.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { commandArguments } from '../commands/build.js';
 import { validCompoundDecimal } from '../constraints/compound-decimal.js';
@@ -54,15 +55,15 @@ describe('complete compound long profiles', () => {
     );
     expect(actual.exitCode).toBe(129);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[0]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0]).toEqual(
       expect.objectContaining({
         argv: ['git', 'version', '--build-options'],
         env: expect.objectContaining(env),
         signal,
       }),
     );
-    expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-    expect(adapters.exec.spawn.mock.calls[1]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0]).toEqual(
       expect.objectContaining({
         argv: ['git', 'shortlog', '-w-18446744073709551540', '-h'],
         stdin: 'original',
@@ -139,14 +140,14 @@ describe('complete compound long profiles', () => {
     );
     expect(actual.exitCode).toBe(129);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(3);
-    expect(adapters.exec.spawn.mock.calls[0]![0].argv).toEqual([
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].argv).toEqual([
       'git',
       'shortlog',
       '-w2,-18446744073709551616,0',
       '-h',
     ]);
-    expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-    expect(adapters.exec.spawn.mock.calls[2]![0].stdin).toBe('original');
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[2]![0].stdin).toBe('original');
   });
   it('keeps standard negative overflow invalid rather than selecting a successful hypothetical profile', async () => {
     const adapters = createNodeAdapters();
@@ -179,7 +180,7 @@ describe('complete compound long profiles', () => {
     );
     expect(actual.stderr).toBe('native original failure');
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-    expect(adapters.exec.spawn.mock.calls[1]![0]).toEqual(
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0]).toEqual(
       expect.objectContaining({ argv: ['git', 'shortlog', `-w${value}`, '-h'], stdin: 'original' }),
     );
   });
@@ -216,11 +217,11 @@ describe('complete compound long profiles', () => {
 
 describe('selected native compound callback results', () => {
   let cwd: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeAll(async () => {
     cwd = await mkdtemp(join(tmpdir(), 'type-git-compound-native-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: cwd,
       XDG_CONFIG_HOME: cwd,
       GIT_CONFIG_GLOBAL: join(cwd, 'unused-config'),

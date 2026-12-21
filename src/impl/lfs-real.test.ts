@@ -78,7 +78,7 @@ async function hasContent(path: string, expected: Uint8Array): Promise<boolean> 
 
 // The tests build on each other (upload, then push, then clone), so they run in order and are
 // not meant to be selected one at a time.
-describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
+describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
   // Git LFS prints byte counts rounded (1.75 MB as "1.8 MB"), so the sizes add up to a round total.
   const BIG = payload(1_500_000, 0x1234abcd);
   const SECOND = payload(300_000, 0x0badf00d);

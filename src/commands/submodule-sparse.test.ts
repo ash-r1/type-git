@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import { nativeCLongBits, nativeSizeTBits } from '../constraints/c-abi.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -25,7 +26,7 @@ const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !supportsPi
 describe('submodule frontends, helpers and sparse checkout grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let submoduleInitAlias: boolean;
   const direct = (args: string[], input = '') =>
     spawnSync('git', ['-C', repo.workdir, ...args], {
@@ -37,7 +38,7 @@ describe('submodule frontends, helpers and sparse checkout grammars', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-submodule-sparse-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       LC_ALL: 'C',
       HOME: root,
       XDG_CONFIG_HOME: root,

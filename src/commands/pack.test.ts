@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -22,7 +23,7 @@ const native255 =
   Number(versionMatch[1]) > 2 || (Number(versionMatch[1]) === 2 && Number(versionMatch[2]) >= 55);
 const packHelpResult = spawnSync('git', ['pack-objects', '-h'], {
   encoding: 'utf8',
-  env: { ...process.env, LC_ALL: 'C' },
+  env: { ...processEnv(), LC_ALL: 'C' },
 });
 if (
   packHelpResult.error ||
@@ -36,7 +37,7 @@ const packHelp = (packHelpResult.stdout + packHelpResult.stderr).replaceAll('--[
 describe('pack command constraints', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let pack: Buffer;
   let packPath: string;
   const direct = (args: string[], input: string | Uint8Array = '') =>
@@ -49,7 +50,7 @@ describe('pack command constraints', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-pack-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',

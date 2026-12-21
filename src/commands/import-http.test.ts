@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -30,7 +31,7 @@ const unavailable = (command: string) => {
   const result = spawnSync('git', [command, '-h'], {
     encoding: 'utf8',
     timeout: nativeTimeout,
-    env: { ...process.env, LC_ALL: 'C' },
+    env: { ...processEnv(), LC_ALL: 'C' },
   });
   if (result.error || result.signal || result.status === null) {
     throw new Error(
@@ -52,7 +53,7 @@ const unavailable = (command: string) => {
 describe('import and HTTP entrypoint grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let signingModes: boolean;
   let packedFetch: boolean;
   let imapList: boolean;
@@ -66,7 +67,7 @@ describe('import and HTTP entrypoint grammars', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-import-http-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',
