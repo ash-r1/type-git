@@ -79542,7 +79542,7 @@ const commandSpec206 = {
     {
       id: 'shortlog.outside-repository-stdin-groups',
       kind: 'scalar',
-      key: 'group',
+      key: 'argumentTokens',
       parser: 'shortlog-stdin-groups',
       guard: [
         {
@@ -79550,38 +79550,12 @@ const commandSpec206 = {
           test: 'equals',
           value: false,
         },
-        {
-          key: 'committer',
-          test: 'inactive',
-        },
       ],
       origin: 'git',
       source:
         'Git 2.55.0 builtin/shortlog.c:read_from_stdin (outside a repository rev.pending.nr is 0, so the log is always read from stdin)',
       reason:
-        'Outside a repository shortlog always reads the log from stdin, where a trailer or format group (--group=trailer:, --group=format: or a value with %) and more than one group are refused (exit 128).',
-    },
-    {
-      id: 'shortlog.outside-repository-stdin-groups-committer',
-      kind: 'scalar',
-      key: 'group',
-      parser: 'shortlog-stdin-groups-with-committer',
-      guard: [
-        {
-          key: 'inRepository',
-          test: 'equals',
-          value: false,
-        },
-        {
-          key: 'committer',
-          test: 'active',
-        },
-      ],
-      origin: 'git',
-      source:
-        'Git 2.55.0 builtin/shortlog.c:read_from_stdin (outside a repository rev.pending.nr is 0, so the log is always read from stdin)',
-      reason:
-        'Outside a repository shortlog always reads the log from stdin; a final -c sets the committer group bit, so an author group beside it is more than one group, and a trailer or format group is refused as well (exit 128).',
+        'Outside a repository shortlog always reads the log from stdin, where a trailer or format group and more than one group are refused (exit 128). The group bits are replayed in argument order: --group and -c/--committer set a bit, --no-committer clears the committer bit and --no-group clears every group.',
     },
     {
       id: 'shortlog.empty-revision',

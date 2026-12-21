@@ -36955,7 +36955,7 @@
         "test/types/shortlog-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,399 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, ordered pairs of distinct words with no operand and with HEAD, options after a path and before it, and every single word outside a repository with no operand, HEAD and \"--\" plus fixed group sequences there, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,406 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, ordered pairs of distinct words with no operand and with HEAD, options after a path and before it, and every single word outside a repository with no operand, HEAD and \"--\" plus fixed group sequences there, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/shortlog-closure-corpus.json",
@@ -37084,7 +37084,7 @@
             "id": "outside-stdin-groups",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Outside a repository shortlog always reads the log from stdin, so the final groups must name at most one of author and committer and no trailer or format group (shortlog.outside-repository-stdin-groups and shortlog.outside-repository-stdin-groups-committer, which count a final -c; --no-group also clears the committer bit).",
+            "summary": "Outside a repository shortlog always reads the log from stdin, so the final groups must name at most one of author and committer and no trailer or format group (shortlog.outside-repository-stdin-groups, which replays the group bits in argument order: --group and -c/--committer set a bit, --no-committer clears the committer bit however it was set, and --no-group clears every group).",
             "evidence": [
               "test/fixtures/shortlog-closure-corpus.json",
               "src/commands/shortlog-closure-corpus.test.ts"

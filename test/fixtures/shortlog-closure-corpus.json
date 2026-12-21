@@ -53771,6 +53771,174 @@
       "diagnostic": "fatal: using --group=format with stdin is not supported",
       "site": "outside-stdin-groups",
       "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--group",
+          "committer"
+        ],
+        [
+          "--no-committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--group=committer",
+        "--no-committer"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "committer"
+        ],
+        [
+          "--no-committer"
+        ],
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=committer",
+        "--no-committer",
+        "--group=author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "committer"
+        ],
+        [
+          "--no-committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=committer",
+        "--no-committer"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "author"
+        ],
+        [
+          "--committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=author",
+        "--committer"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using multiple --group options with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--committer"
+        ],
+        [
+          "--no-committer"
+        ],
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--committer",
+        "--no-committer",
+        "--group=author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ],
+        [
+          "--no-committer"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x",
+        "--no-committer"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: using --group=trailer with stdin is not supported",
+      "site": "outside-stdin-groups",
+      "inRepository": false
+    },
+    {
+      "command": "shortlog",
+      "tokens": [
+        [
+          "--group",
+          "trailer:x"
+        ],
+        [
+          "--no-group"
+        ],
+        [
+          "--group",
+          "author"
+        ]
+      ],
+      "argv": [
+        "shortlog",
+        "--group=trailer:x",
+        "--no-group",
+        "--group=author"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "inRepository": false
     }
   ]
 }

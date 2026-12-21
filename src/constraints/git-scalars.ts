@@ -175,7 +175,6 @@ export type GitScalarParser =
   | StringCallbackParser
   | 'shortlog-group'
   | 'shortlog-stdin-groups'
-  | 'shortlog-stdin-groups-with-committer'
   | CompoundDecimalParser
   | 'rev-list-missing'
   | 'abbrev'
@@ -621,8 +620,8 @@ export function parseGitScalar(
   if (isStringCallback(parser)) {
     return parseStringCallback(parser, value);
   }
-  if (parser === 'shortlog-stdin-groups' || parser === 'shortlog-stdin-groups-with-committer') {
-    return { valid: validShortlogStdinGroups(value, parser.endsWith('-with-committer')), value };
+  if (parser === 'shortlog-stdin-groups') {
+    return { valid: validShortlogStdinGroups(value), value };
   }
   if (parser === 'shortlog-group') {
     return {
@@ -734,23 +733,32 @@ export function validTrackStartPoint(value: unknown): boolean {
 
 /**
  * read_from_stdin (Git 2.55.0 builtin/shortlog.c) dies for a trailer or format group and for
- * more than one group: the final --group values must name at most one of author and committer
- * (case-insensitively), counting the committer bit of a final -c.
+ * more than one group. The group bits are replayed from the argument tokens, so a committer
+ * group that --no-committer or --no-group later clears is not counted.
  */
-function validShortlogStdinGroups(value: unknown, committer: boolean): boolean {
-  if (!Array.isArray(value)) {
+function validShortlogStdinGroups(tokens: unknown): boolean {
+  if (!Array.isArray(tokens)) {
     return true;
   }
-  const kinds = new Set<string>(committer ? ['committer'] : []);
-  for (const entry of value) {
-    if (typeof entry !== 'string') {
-      return false;
+  // Replays Git's group bits in argument order: --group and -c/--committer set a bit,
+  // --no-committer clears the committer bit and --no-group clears every group.
+  const groups = new Set<string>();
+  for (const token of tokens) {
+    if (!Array.isArray(token)) {
+      continue;
     }
-    const lower = asciiLower(entry);
-    if (lower !== 'author' && lower !== 'committer') {
-      return false;
+    const [flag, value] = token;
+    if (flag === '--group') {
+      const lower = typeof value === 'string' ? asciiLower(value) : '';
+      // A trailer or format group is refused unless a later --no-group clears it.
+      groups.add(lower === 'author' || lower === 'committer' ? lower : 'other');
+    } else if (flag === '-c' || flag === '--committer') {
+      groups.add('committer');
+    } else if (flag === '--no-committer') {
+      groups.delete('committer');
+    } else if (flag === '--no-group') {
+      groups.clear();
     }
-    kinds.add(lower);
   }
-  return kinds.size <= 1;
+  return groups.size === 0 || (groups.size === 1 && !groups.has('other'));
 }

@@ -149565,7 +149565,7 @@
           }
         }
       ],
-      "rules": 32,
+      "rules": 31,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -150717,14 +150717,7 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]",
-          "[\"author\"]",
-          "[\"Committer\"]",
-          "[\"author\",\"committer\"]",
-          "[\"author\",\"Author\"]",
-          "[\"trailer:x\"]",
-          "[\"format:%an\"]",
-          "[\"%an\"]"
+          "[\"1kb\",\"1kb\"]"
         ],
         "completion-helper": [
           "undefined",
@@ -150926,7 +150919,14 @@
           "[[\"--not\"],{\"operand\":\"value\"}]",
           "[[\"--not\"],[\"--not\"],{\"operand\":\"value\"}]",
           "[{\"operand\":\"value\"},[\"--not\"]]",
-          "[{\"operand\":\"value\"},[\"--\"],{\"operand\":\"--not\"},{\"operand\":\"value\"}]"
+          "[{\"operand\":\"value\"},[\"--\"],{\"operand\":\"--not\"},{\"operand\":\"value\"}]",
+          "[[\"--group\",\"author\"]]",
+          "[[\"--group\",\"Committer\"]]",
+          "[[\"--group\",\"author\"],[\"--group\",\"committer\"]]",
+          "[[\"--group\",\"author\"],[\"--group\",\"committer\"],[\"--no-committer\"]]",
+          "[[\"-c\"],[\"--group\",\"author\"]]",
+          "[[\"--group\",\"trailer:x\"],[\"--no-group\"],[\"--group\",\"author\"]]",
+          "[[\"--group\",\"format:%an\"]]"
         ],
         "hasSeparator": [
           "undefined",
@@ -150944,9 +150944,9 @@
           "[\"value\",\"^\"]"
         ]
       },
-      "total": "169308490995030312062394205094735532227726517631740404299991225020455730544640000000000000000000000000000000000",
-      "accepted": "48335461985577186535273997078064333593766130448378607545095550690406026142642339840000000000000000000000000",
-      "nodes": 1129748,
+      "total": "199186459994153308308699064817335920267913550154988710941166147082889094758400000000000000000000000000000000000",
+      "accepted": "57197334577105218952761930659930624794301665377895432930096264009981961672903884800000000000000000000000000",
+      "nodes": 971415,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -150966,8 +150966,7 @@
         "cli.shortlog.outside-repository": "{\"inRepository\":false,\"operand0\":\"\",\"operands\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "shortlog.outside-repository-revision-words": "{\"inRepository\":false,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"revision-pass-word\":true}",
         "shortlog.outside-repository-separator": "{\"hasSeparator\":true,\"inRepository\":false,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "shortlog.outside-repository-stdin-groups": "{\"group\":[\"\"],\"inRepository\":false,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "shortlog.outside-repository-stdin-groups-committer": "{\"committer\":true,\"group\":[\"\"],\"inRepository\":false,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "shortlog.outside-repository-stdin-groups": "{\"argumentTokens\":[[\"--group\",\"author\"],[\"--group\",\"committer\"]],\"inRepository\":false,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "shortlog.empty-revision": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
         "shortlog.bare-caret-revision": "{\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "shortlog.separated-bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",

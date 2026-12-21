@@ -257,6 +257,14 @@ try {
     [['--group', 'committer'], ['-c']],
     [['--group', 'trailer:x'], ['--no-group']],
     [['--group', '%an']],
+    // --no-committer clears the committer bit however it was set, and --committer sets it.
+    [['--group', 'author'], ['--group', 'committer'], ['--no-committer']],
+    [['--group', 'committer'], ['--no-committer'], ['--group', 'author']],
+    [['--group', 'committer'], ['--no-committer']],
+    [['--group', 'author'], ['--committer']],
+    [['--committer'], ['--no-committer'], ['--group', 'author']],
+    [['--group', 'trailer:x'], ['--no-committer']],
+    [['--group', 'trailer:x'], ['--no-group'], ['--group', 'author']],
   ]) {
     record(tokens, false);
   }
