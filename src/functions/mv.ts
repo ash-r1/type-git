@@ -19,7 +19,7 @@ export async function mv(
   destination: string,
   opts?: MvOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['mv'];
 
   if (opts?.force) {

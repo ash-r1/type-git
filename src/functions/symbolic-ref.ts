@@ -46,7 +46,7 @@ export async function symbolicRef(
   newRef?: string,
   opts?: ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   if (newRef !== undefined) {
     // Set the symbolic ref
     await runner.runOrThrow(

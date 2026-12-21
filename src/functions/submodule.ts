@@ -21,7 +21,7 @@ import { parseLines } from '../parsers/index.js';
  * Wraps: `git submodule status`
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const result = await runner.run(context, ['submodule', 'status'], {
     signal: opts?.signal,
   });
@@ -79,7 +79,7 @@ export async function submoduleInit(
   paths?: string[],
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'init'];
 
   if (paths && paths.length > 0) {
@@ -100,7 +100,7 @@ export async function submoduleUpdate(
   repo: WorktreeRepo,
   opts?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.validateFilterOptions(context, 'submoduleUpdate', opts, {
     signal: opts?.signal,
   });
@@ -172,7 +172,7 @@ export async function submoduleAdd(
   path: string,
   opts?: SubmoduleAddOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'add'];
 
   if (opts?.branch !== undefined) {
@@ -215,7 +215,7 @@ export async function submoduleDeinit(
   path: string,
   opts?: SubmoduleDeinitOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'deinit'];
 
   if (opts?.force) {
@@ -243,7 +243,7 @@ export async function submoduleStatus(
   paths?: string[],
   opts?: SubmoduleStatusOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'status'];
 
   if (opts?.recursive) {
@@ -270,7 +270,7 @@ export async function submoduleSummary(
   repo: WorktreeRepo,
   opts?: SubmoduleSummaryOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'summary'];
 
   if (opts?.limit !== undefined) {
@@ -298,7 +298,7 @@ export async function submoduleForeach(
   command: string,
   opts?: SubmoduleForeachOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'foreach'];
 
   if (opts?.recursive) {
@@ -324,7 +324,7 @@ export async function submoduleSync(
   paths?: string[],
   opts?: SubmoduleSyncOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'sync'];
 
   if (opts?.recursive) {
@@ -346,7 +346,7 @@ export async function submoduleSync(
  * Wraps: `git submodule absorbgitdirs`
  */
 export async function submoduleAbsorbGitDirs(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(context, ['submodule', 'absorbgitdirs'], {
     signal: opts?.signal,
   });
@@ -363,7 +363,7 @@ export async function submoduleSetBranch(
   branch: string,
   opts?: SubmoduleSetBranchOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'set-branch'];
 
   if (opts?.default) {
@@ -390,7 +390,7 @@ export async function submoduleSetUrl(
   url: string,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(context, ['submodule', 'set-url', '--', path, url], {
     signal: opts?.signal,
   });

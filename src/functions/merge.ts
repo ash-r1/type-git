@@ -20,7 +20,7 @@ export async function merge(
   branch: string,
   opts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
-  const state = repoStateOf(repo);
+  const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('merge', opts);
   if (opts?.abort) {

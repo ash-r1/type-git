@@ -55,6 +55,13 @@ import {
 } from './config-parameters.js';
 import { validConfigSectionName, validConfigSetValue, validConfigUrl } from './config-values.js';
 import {
+  diffTreeIgnoreMissingTrees,
+  diffTreeMergeBaseCount,
+  diffTreeMergeBaseNegative,
+  diffTreeMergeBaseNegativeFirst,
+  diffTreeMergeBaseSeparatedCount,
+} from './diff-tree.js';
+import {
   type GitDecimalCallbacks,
   type GitDecimalParser,
   parseGitDecimal,
@@ -167,6 +174,7 @@ export type GitScalarParser =
   | 'object-filter-auto'
   | StringCallbackParser
   | 'shortlog-group'
+  | 'shortlog-stdin-groups'
   | CompoundDecimalParser
   | 'rev-list-missing'
   | 'abbrev'
@@ -230,6 +238,11 @@ export type GitScalarParser =
   | 'cat-file-object-filter'
   | 'object-name-with-path'
   | 'cat-file-index-name'
+  | 'diff-tree-merge-base-count'
+  | 'diff-tree-merge-base-separated-count'
+  | 'diff-tree-merge-base-negative'
+  | 'diff-tree-merge-base-negative-first'
+  | 'diff-tree-ignore-missing-trees'
   | PushRefspecParser
   | ConfigParameterParser;
 /** Decimal-prefix atoi saturation precedes signed-int storage and the final positivity check. */
@@ -421,6 +434,21 @@ export function parseGitScalar(
   if (parser === 'cat-file-object-filter') {
     return { valid: catFileFilterSupported(value), value };
   }
+  if (parser === 'diff-tree-merge-base-count') {
+    return { valid: diffTreeMergeBaseCount(value), value };
+  }
+  if (parser === 'diff-tree-merge-base-separated-count') {
+    return { valid: diffTreeMergeBaseSeparatedCount(value), value };
+  }
+  if (parser === 'diff-tree-merge-base-negative') {
+    return { valid: diffTreeMergeBaseNegative(value), value };
+  }
+  if (parser === 'diff-tree-merge-base-negative-first') {
+    return { valid: diffTreeMergeBaseNegativeFirst(value), value };
+  }
+  if (parser === 'diff-tree-ignore-missing-trees') {
+    return { valid: diffTreeIgnoreMissingTrees(value), value };
+  }
   if (parser === 'cat-file-index-name') {
     return { valid: catFileIndexNameCanResolve(value), value };
   }
@@ -592,6 +620,9 @@ export function parseGitScalar(
   if (isStringCallback(parser)) {
     return parseStringCallback(parser, value);
   }
+  if (parser === 'shortlog-stdin-groups') {
+    return { valid: validShortlogStdinGroups(value), value };
+  }
   if (parser === 'shortlog-group') {
     return {
       valid:
@@ -698,4 +729,36 @@ export function validTrackStartPoint(value: unknown): boolean {
   }
   const slash = rest.indexOf('/');
   return slash >= 0 && slash + 1 < rest.length && branchNameSyntax(rest.slice(slash + 1)) !== false;
+}
+
+/**
+ * read_from_stdin (Git 2.55.0 builtin/shortlog.c) dies for a trailer or format group and for
+ * more than one group. The group bits are replayed from the argument tokens, so a committer
+ * group that --no-committer or --no-group later clears is not counted.
+ */
+function validShortlogStdinGroups(tokens: unknown): boolean {
+  if (!Array.isArray(tokens)) {
+    return true;
+  }
+  // Replays Git's group bits in argument order: --group and -c/--committer set a bit,
+  // --no-committer clears the committer bit and --no-group clears every group.
+  const groups = new Set<string>();
+  for (const token of tokens) {
+    if (!Array.isArray(token)) {
+      continue;
+    }
+    const [flag, value] = token;
+    if (flag === '--group') {
+      const lower = typeof value === 'string' ? asciiLower(value) : '';
+      // A trailer or format group is refused unless a later --no-group clears it.
+      groups.add(lower === 'author' || lower === 'committer' ? lower : 'other');
+    } else if (flag === '-c' || flag === '--committer') {
+      groups.add('committer');
+    } else if (flag === '--no-committer') {
+      groups.delete('committer');
+    } else if (flag === '--no-group') {
+      groups.clear();
+    }
+  }
+  return groups.size === 0 || (groups.size === 1 && !groups.has('other'));
 }
