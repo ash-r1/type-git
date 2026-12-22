@@ -1,0 +1,111 @@
+/**
+ * Real-Git tests for showRef: --heads, --tags, --head, --dereference and patterns.
+ */
+
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError } from '../core/types.js';
+import { init } from './git/init.js';
+import { raw } from './repository.js';
+import { showRef } from './show-ref.js';
+
+describe('showRef', () => {
+  let tempDir: string;
+  let repo: WorktreeRepo;
+  let head: string;
+  let tagObject: string;
+
+  /** Runs a fixture command and fails loudly, so a broken fixture is not read as a result. */
+  async function run(argv: string[]): Promise<string> {
+    const result = await raw(repo, argv);
+    if (result.exitCode !== 0) {
+      throw new Error(`git ${argv.join(' ')} failed: ${result.stderr}`);
+    }
+    return result.stdout.trim();
+  }
+
+  beforeAll(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-show-ref-'));
+    // HOME rather than GIT_CONFIG_GLOBAL: Git before 2.32 ignores GIT_CONFIG_GLOBAL.
+    const env = { HOME: tempDir, XDG_CONFIG_HOME: join(tempDir, 'xdg'), GIT_CONFIG_NOSYSTEM: '1' };
+    await writeFile(
+      join(tempDir, '.gitconfig'),
+      '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
+    );
+    const git: GitContext = { runtime: createNodeAdapters(), env };
+    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    await run(['commit', '--allow-empty', '-m', 'one']);
+    await run(['branch', 'domain']);
+    await run(['tag', '-a', 'v1', '-m', 'annotated']);
+    await run(['tag', 'light']);
+    await run(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    head = await run(['rev-parse', 'HEAD']);
+    tagObject = await run(['rev-parse', 'refs/tags/v1']);
+  });
+
+  afterAll(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('lists every ref without options', async () => {
+    expect((await showRef(repo)).map((entry) => entry.name)).toEqual([
+      'refs/heads/domain',
+      'refs/heads/main',
+      'refs/remotes/origin/main',
+      'refs/tags/light',
+      'refs/tags/v1',
+    ]);
+  });
+
+  it('branches, tags and head select the listed refs', async () => {
+    expect((await showRef(repo, { branches: true })).map((entry) => entry.name)).toEqual([
+      'refs/heads/domain',
+      'refs/heads/main',
+    ]);
+    expect((await showRef(repo, { tags: true })).map((entry) => entry.name)).toEqual([
+      'refs/tags/light',
+      'refs/tags/v1',
+    ]);
+    expect(
+      (await showRef(repo, { branches: true, tags: true, head: true })).map((e) => e.name),
+    ).toEqual(['HEAD', 'refs/heads/domain', 'refs/heads/main', 'refs/tags/light', 'refs/tags/v1']);
+  });
+
+  it('dereference reads the target of annotated tags into peeled', async () => {
+    expect(await showRef(repo, { tags: true, dereference: true })).toEqual([
+      { name: 'refs/tags/light', hash: head },
+      { name: 'refs/tags/v1', hash: tagObject, peeled: head },
+    ]);
+    expect(await showRef(repo, { tags: true })).toEqual([
+      { name: 'refs/tags/light', hash: head },
+      { name: 'refs/tags/v1', hash: tagObject },
+    ]);
+  });
+
+  it('patterns match the end of the name at a slash boundary', async () => {
+    expect((await showRef(repo, { patterns: ['main'] })).map((entry) => entry.name)).toEqual([
+      'refs/heads/main',
+      'refs/remotes/origin/main',
+    ]);
+    expect(
+      (await showRef(repo, { branches: true, patterns: ['main', 'v1'] })).map((e) => e.name),
+    ).toEqual(['refs/heads/main']);
+  });
+
+  it('returns an empty array when nothing matches, including an option-like pattern', async () => {
+    expect(await showRef(repo, { patterns: ['missing'] })).toEqual([]);
+    expect(await showRef(repo, { patterns: ['-x'] })).toEqual([]);
+    expect(await showRef(repo, { patterns: [''] })).toEqual([]);
+  });
+
+  it('refuses a pattern list that is not an array of strings', async () => {
+    await expect(showRef(repo, { patterns: 'main' as never })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+});

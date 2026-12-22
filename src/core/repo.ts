@@ -58,6 +58,37 @@ export type LsTreeEntry = {
 };
 
 /**
+ * Options for `showRef`
+ */
+export type ShowRefOpts = {
+  /** List branches (`refs/heads/`). Combined with `tags`, lists both. (`--heads`) */
+  branches?: boolean;
+  /** List tags (`refs/tags/`). Combined with `branches`, lists both. (`--tags`) */
+  tags?: boolean;
+  /** Also list `HEAD`, whatever the patterns (`--head`) */
+  head?: boolean;
+  /** Also read the object each annotated tag points to into `peeled` (`--dereference`) */
+  dereference?: boolean;
+  /**
+   * Only list refs whose name ends with one of these patterns at a `/` boundary: `main`
+   * matches `refs/heads/main` and `refs/remotes/origin/main`, but not `refs/heads/domain`.
+   */
+  patterns?: string[];
+};
+
+/**
+ * A ref listed by `showRef`
+ */
+export type ShowRefEntry = {
+  /** Full ref name, such as `refs/heads/main` or `HEAD` */
+  name: string;
+  /** Object name the ref points to */
+  hash: string;
+  /** With `dereference`, the object an annotated tag points to */
+  peeled?: string;
+};
+
+/**
  * Options for reading a symbolic ref with `symbolicRef(repo, name)`
  */
 export type SymbolicRefReadOpts = {

@@ -15,4 +15,5 @@ export { isAncestor } from '../functions/merge-base.js';
 export { refExists } from '../functions/ref-exists.js';
 export { revListCount } from '../functions/rev-list.js';
 export { revParse } from '../functions/rev-parse.js';
+export { showRef } from '../functions/show-ref.js';
 export { symbolicRef, symbolicRefDelete } from '../functions/symbolic-ref.js';
