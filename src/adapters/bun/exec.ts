@@ -16,6 +16,34 @@ import type {
 import type { Capabilities } from '../../core/types.js';
 
 /**
+ * The part of Bun's global API this adapter uses. Declared here, like the Deno adapter's `Deno`,
+ * so that the Bun globals (`@types/bun`) stay out of the type check of the other sources.
+ * `test/bun/bun-globals.ts` checks that Bun's own declarations satisfy it.
+ */
+export type BunExecGlobal = {
+  readonly env: Record<string, string | undefined>;
+  spawn(
+    cmd: string[],
+    options: {
+      cwd?: string;
+      env?: Record<string, string | undefined>;
+      stdin?: 'ignore' | Blob;
+      stdout: 'pipe';
+      stderr: 'pipe';
+      windowsHide?: boolean;
+    },
+  ): {
+    readonly stdout: ReadableStream<Uint8Array>;
+    readonly stderr: ReadableStream<Uint8Array>;
+    readonly exited: Promise<number>;
+    readonly exitCode: number | null;
+    readonly signalCode: string | null;
+    kill: (signal?: 'SIGTERM' | 'SIGKILL') => void;
+  };
+};
+declare const Bun: BunExecGlobal;
+
+/**
  * Resolve the environment passed to the child process.
  *
  * When `inheritEnv` is `false`, only the explicitly provided `env` is used so the parent

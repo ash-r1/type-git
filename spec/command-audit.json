@@ -131,7 +131,7 @@
       "notes": "Depth and transport value grammars, repository/configuration conditions, abbreviations, transport-specific callbacks. Object-filter grammar now checked against Git 2.55; other unsigned-long/libc profiles, object resolution and command-specific help timing remain open. Final depth atoi validation and convenience filter grammars are now modeled; transport-specific depth parsing and platform integer conversions still require separate auditing. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Raw and nested decoded high-byte behavior is selected by a readonly Git probe and checked against separate signed/unsigned-char corpora; untested ABI/libc combinations and command-specific behavior remain open. Single-pass help exits are now source-modeled and checked against a finite independent Git corpus; completion exits, abbreviations, other callback grammars and repository/configuration errors remain separate obligations. Initial depth conversion now uses independently observed 32/64 saturation profiles in CLI and convenience checks, with pinned native compiler cases. Other CRT profiles and transport-specific conversion remain separate obligations. Native ordinary option tables, pairwise OPTION_ALIAS abbreviation rules, parsed-flag identity, exact-name precedence, negations, short clusters, unknown-option errors, help timing and consumed end markers are modeled. 9,997 independent native outcomes cover clone/fetch/push with local remotes and dry-run transfer probes. Repository/configuration/transport state, ref/refspec and object resolution, additional callback grammars, platform profiles, completion and other native parser modes remain separate obligations. Finite corpus and representative-state exploration do not establish completeness. Dash-prefixed repository and refspec operands after -- stay literal operands in Git 2.55.0 and are refused by transport or ref lookup, so they are delegated to native Git at runtime together with remote-name resolution, URL syntax and refspec syntax.",
       "remaining": "",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_clone",
         "sources": {
           "builtin/clone.c": [
@@ -643,7 +643,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reset",
         "sources": {
           "builtin/reset.c": [
@@ -974,7 +974,7 @@
       }
     },
     "stash push": {
-      "state": "complete",
+      "state": "partial",
       "models": [
         "stashPush"
       ],
@@ -1328,7 +1328,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_tag",
         "sources": {
           "builtin/tag.c": [
@@ -1771,7 +1771,7 @@
       },
       "notes": "Name syntax, mirror modes and -f tracking refspecs are modeled; existing remotes, collisions, transport and ref-store outcomes are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "add",
         "sources": {
           "builtin/remote.c": [
@@ -1988,7 +1988,7 @@
       }
     },
     "submodule update": {
-      "state": "complete",
+      "state": "partial",
       "models": [
         "submoduleUpdate"
       ],
@@ -3657,7 +3657,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_init_db",
         "sources": {
           "builtin/init-db.c": [
@@ -3974,7 +3974,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_ls_remote",
         "sources": {
           "builtin/ls-remote.c": [
@@ -4181,7 +4181,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_ls_tree",
         "sources": {
           "builtin/ls-tree.c": [
@@ -4433,7 +4433,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_status",
         "sources": {
           "builtin/commit.c": [
@@ -4458,7 +4458,7 @@
               "cmd_status: show_usage_with_options_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "A sole -h prints usage and exits 129 before configuration or parsing.",
+            "summary": "A sole -h prints usage on stdout before configuration or parsing; it exits 0 from Git 2.56 and 129 in earlier releases.",
             "evidence": [
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts",
@@ -4756,7 +4756,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_log",
         "sources": {
           "builtin/log.c": [
@@ -4834,7 +4834,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0.",
+            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0. --graph-indent and --no-graph-indent, added in Git 2.56, are checked separately (graph-indent).",
             "evidence": [
               "test/fixtures/log-show-option-corpus.json",
               "src/commands/log-show-option-corpus.test.ts",
@@ -5061,6 +5061,15 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -5159,7 +5168,7 @@
       "notes": "Remote groups and repository-dependent multiple mode, transport negotiation, callback value grammars and abbreviations. Object-filter grammar now checked against Git 2.55; other unsigned-long/libc profiles, object resolution and command-specific help timing remain open. Final depth atoi validation and convenience filter grammars are now modeled; transport-specific depth parsing and platform integer conversions still require separate auditing. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Raw and nested decoded high-byte behavior is selected by a readonly Git probe and checked against separate signed/unsigned-char corpora; untested ABI/libc combinations and command-specific behavior remain open. Single-pass help exits are now source-modeled and checked against a finite independent Git corpus; completion exits, abbreviations, other callback grammars and repository/configuration errors remain separate obligations. Boolean callback literal and normalized-state grammars now share source-backed profiles and a finite independent Git corpus; dynamic/compiler-budget cases, other integer/libc profiles and command-specific parser phases remain separate obligations. Initial depth conversion now uses independently observed 32/64 saturation profiles in CLI and convenience checks, with pinned native compiler cases. Other CRT profiles and transport-specific conversion remain separate obligations. Native ordinary option tables, pairwise OPTION_ALIAS abbreviation rules, parsed-flag identity, exact-name precedence, negations, short clusters, unknown-option errors, help timing and consumed end markers are modeled. 9,997 independent native outcomes cover clone/fetch/push with local remotes and dry-run transfer probes. Repository/configuration/transport state, ref/refspec and object resolution, additional callback grammars, platform profiles, completion and other native parser modes remain separate obligations. Finite corpus and representative-state exploration do not establish completeness. Dash-prefixed repository and refspec operands after -- stay literal operands in Git 2.55.0 and are refused by transport or ref lookup, so they are delegated to native Git at runtime together with remote-name resolution, URL syntax and refspec syntax.",
       "remaining": "",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_fetch",
         "sources": {
           "builtin/fetch.c": [
@@ -5581,7 +5590,7 @@
       }
     },
     "push": {
-      "state": "complete",
+      "state": "partial",
       "models": [
         "push"
       ],
@@ -5667,7 +5676,8 @@
             "get_upstream_ref",
             "push_multiple",
             "option_parse_recurse_submodules",
-            "set_push_cert_flags"
+            "set_push_cert_flags",
+            "die_if_repo_looks_like_ref"
           ]
         },
         "waived": {
@@ -5981,12 +5991,23 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of remote URLs, refspecs and push options.",
             "reason": "Decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "die_if_repo_looks_like_ref: '%s' is not a valid push target",
+              "die_if_repo_looks_like_ref: exit code"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "add": {
-      "state": "complete",
+      "state": "partial",
       "models": [
         "add"
       ],
@@ -6061,7 +6082,9 @@
             "interactive_add",
             "prune_directory",
             "refresh",
-            "renormalize_tracked_files"
+            "renormalize_tracked_files",
+            "add_resolved_files",
+            "failed_to_add"
           ]
         },
         "obligations": [
@@ -6136,15 +6159,11 @@
             "id": "all-update",
             "kind": "refusal",
             "sites": [
-              "cmd_add: options '%s' and '%s' cannot be used together [-A, -u]"
+              "cmd_add: -u/--update / -A/--all / --resolved"
             ],
-            "disposition": "modeled",
+            "disposition": "open",
             "summary": "-A, --no-all, --ignore-removal and --no-ignore-removal share one last-wins variable; a final explicit all mode with -u is refused (cli.add.all-update). repo.add refuses all with update, and all with ignoreRemoval because the emitted --ignore-removal would reset --all (add.all-update, add.all-ignoreRemoval).",
-            "evidence": [
-              "test/fixtures/add-rule-corpus.json",
-              "src/commands/add-rule-corpus.test.ts",
-              "src/impl/option-constraints.test.ts"
-            ]
+            "reason": "Git 2.56.1 replaced the -A/-u conflict with a three-way conflict that includes --resolved; not yet re-audited."
           },
           {
             "id": "ignore-missing",
@@ -6396,6 +6415,20 @@
             "basis": "platform",
             "summary": "Pathspec case folding (core.ignoreCase) and Windows command-line encoding of operands.",
             "reason": "They depend on the file system and platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "add_resolved_files: cannot lstat: '%s'",
+              "add_resolved_files: the following paths still have conflict markers:\n%s",
+              "edit_patch: could not check apply state",
+              "edit_patch: could not initialize apply state",
+              "failed_to_add: updating file '%s' failed"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -6492,7 +6525,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_checkout",
         "sources": {
           "builtin/checkout.c": [
@@ -6536,7 +6569,8 @@
             "switch_unborn_to_new_branch",
             "try_update_sparse_directory",
             "update_refs_for_switch",
-            "update_some"
+            "update_some",
+            "advise_disambiguating_remotes"
           ]
         },
         "waived": {
@@ -7180,7 +7214,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_commit",
         "sources": {
           "builtin/commit.c": [
@@ -7227,7 +7261,7 @@
               "cmd_commit: show_usage_with_options_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "A sole -h prints usage and exits 129 before configuration or parsing.",
+            "summary": "A sole -h prints usage on stdout before configuration or parsing; it exits 0 from Git 2.56 and 129 in earlier releases.",
             "evidence": [
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts",
@@ -7721,7 +7755,7 @@
       }
     },
     "diff": {
-      "state": "complete",
+      "state": "partial",
       "models": [
         "diff"
       ],
@@ -8111,6 +8145,16 @@
             "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
           },
           {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff: unable to read tree object for commit '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
+          },
+          {
             "id": "combined-paths",
             "kind": "values",
             "disposition": "modeled",
@@ -8170,7 +8214,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_merge",
         "sources": {
           "builtin/merge.c": [
@@ -8223,7 +8267,7 @@
               "cmd_merge: show_usage_with_options_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "A sole -h prints usage and exits 129 before configuration or parsing.",
+            "summary": "A sole -h prints usage on stdout before configuration or parsing; it exits 0 from Git 2.56 and 129 in earlier releases.",
             "evidence": [
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts",
@@ -8674,7 +8718,7 @@
       "notes": "Pull forwards its fetch options and its repository and refspec words to fetch: 383 independent Git 2.55.0 cases cover the forwarded final --depth and --jobs values, every forwarded --deepen word, OPT_INTEGER suffix, hexadecimal and int-range boundaries, the deepen/depth/unshallow combinations, --all with a repository, and fetch's reinterpretation of dash-prefixed forwarded operands. Because pull drops its own -- before forwarding, dash-prefixed pull operands are rejected even after -- (a type-git restriction: Git runs them as fetch options, for example --upload-pack). A valueless --jobs or -j is rejected as well, since fetch consumes the next forwarded word as its value, and the native successes where that word is a numeric repository operand are recorded in the corpus. Pull's own pass is modeled with the native option tables, the pull-rebase and fetch-recurse callbacks and the final cleanup check. In Git 2.25.1 pull has no --deepen, --shallow-since, --shallow-exclude, --server-option or negotiation options, so native Git rejects them as unknown options there. The forwarded --jobs value is checked with the selected integer profile, so the 2.25.1 strtol conversion and the 2.55.0 suffix grammar are both modeled. A Git 2.25.1 native run of this corpus is not yet recorded. An invalid --deepen value followed by a pull help exit is refused at the value although Git prints usage (the deepen-before-help obligation). Remote names, URLs, refspec and refmap syntax, transport depth syntax such as 1x and remote resolution of words such as - are delegated to native fetch at runtime. The merge or rebase phase (strategy, squash, commit, ff, log, signoff and gpg-sign values and combinations) is reached only after a successful non-dry-run fetch with merge candidates and is selected by configuration and fast-forward state, so it is delegated to native git merge and git rebase. Repository/configuration state, abbreviations and completion remain separate obligations. Boolean callback literal and normalized-state grammars share source-backed profiles and a finite independent Git corpus. Finite native outcomes do not establish completeness.",
       "remaining": "",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_pull",
         "sources": {
           "builtin/pull.c": [
@@ -9111,7 +9155,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_switch",
         "sources": {
           "builtin/checkout.c": [
@@ -9142,7 +9186,8 @@
             "suggest_reattach",
             "switch_branches",
             "switch_unborn_to_new_branch",
-            "update_refs_for_switch"
+            "update_refs_for_switch",
+            "advise_disambiguating_remotes"
           ]
         },
         "waived": {
@@ -9581,7 +9626,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_cherry_pick",
         "sources": {
           "builtin/revert.c": [
@@ -9797,6 +9842,15 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less cherry-pick is still refused by the --no-walk/--graph conflict unless a range clears it.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -9856,7 +9910,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_clean",
         "sources": {
           "builtin/clean.c": [
@@ -10137,7 +10191,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_rebase",
         "sources": {
           "builtin/rebase.c": [
@@ -10183,7 +10237,7 @@
               "cmd_rebase: show_usage_with_options_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "A sole -h prints usage and exits 129 before configuration or parsing.",
+            "summary": "A sole -h prints usage on stdout before configuration or parsing; it exits 0 from Git 2.56 and 129 in earlier releases.",
             "evidence": [
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts",
@@ -10637,7 +10691,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_restore",
         "sources": {
           "builtin/checkout.c": [
@@ -11119,7 +11173,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_revert",
         "sources": {
           "builtin/revert.c": [
@@ -11334,6 +11388,15 @@
               "test/fixtures/empty-file-option-corpus.json",
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less revert is still refused by the --no-walk/--graph conflict unless a range clears it.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
             ]
           }
         ]
@@ -12564,7 +12627,7 @@
       "notes": "A lfs ls-files closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs ls-files every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit, including empty, missing and dash-prefixed references and references with a line feed. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "worktree add": {
-      "state": "complete",
+      "state": "partial",
       "models": [
         "worktreeAdd"
       ],
@@ -12632,7 +12695,8 @@
             "remove_junk",
             "remove_junk_on_signal",
             "setup_alternate_ref_dir",
-            "worktree_basename"
+            "advise_disambiguating_remotes",
+            "worktree_basename_dup"
           ]
         },
         "obligations": [
@@ -12876,6 +12940,18 @@
             "basis": "platform",
             "summary": "worktree_basename splits on '\\\\' too on Windows; type-git treats both separators alike, which refuses nothing that POSIX Git accepts because '\\\\' is invalid in a branch name.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "add: '%s' matched multiple (%d) remote tracking branches",
+              "add_worktree: invalid path '%s'",
+              "dwim_branch: '%s' matched multiple (%d) remote tracking branches"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -12926,7 +13002,7 @@
       },
       "notes": "Mode arity and argv-decided ref names are modeled; the remote's advertised HEAD and ref-store outcomes are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "set_head",
         "sources": {
           "builtin/remote.c": [
@@ -13156,7 +13232,7 @@
       },
       "notes": "Option combinations, arity, keys and URLs are modeled; lookups, defaults, stored values and patterns depend on the configuration or the platform. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_get",
         "sources": {
           "builtin/config.c": [
@@ -13452,7 +13528,7 @@
       },
       "notes": "Options and arity are modeled; the listing and stored values are configuration. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_list",
         "sources": {
           "builtin/config.c": [
@@ -13675,7 +13751,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_rm",
         "sources": {
           "builtin/rm.c": [
@@ -13925,7 +14001,7 @@
       "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/rm.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "mv": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
@@ -13956,7 +14032,8 @@
             "internal_prefix_pathspec",
             "pathmap_cmp",
             "remove_empty_src_dirs",
-            "submodule_gitfile_path"
+            "submodule_gitfile_path",
+            "needs_worktree_rename"
           ]
         },
         "waived": {},
@@ -14015,7 +14092,6 @@
             "id": "rename-failed",
             "kind": "refusal",
             "sites": [
-              "cmd_mv: renaming '%s' failed",
               "cmd_mv: cannot checkout %s"
             ],
             "disposition": "delegated",
@@ -14129,6 +14205,16 @@
             "basis": "platform",
             "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
             "reason": "They depend on the platform and the file system."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "cmd_mv: renaming '%s' to '%s' failed"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       },
@@ -14210,7 +14296,7 @@
       },
       "notes": "Without a subcommand cmd_remote lists the configured remotes; any other word is an unknown subcommand. Subcommands are separate scopes. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_remote",
         "sources": {
           "builtin/remote.c": [
@@ -14368,7 +14454,7 @@
       },
       "notes": "Arity and the new-name syntax are modeled; remote lookup and the rewrite of refs and configuration are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "mv",
         "sources": {
           "builtin/remote.c": [
@@ -14584,7 +14670,7 @@
       },
       "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "rm",
         "sources": {
           "builtin/remote.c": [
@@ -14768,7 +14854,7 @@
       },
       "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "rm",
         "sources": {
           "builtin/remote.c": [
@@ -14952,7 +15038,7 @@
       },
       "notes": "Only the missing remote word is decided by argv; the lookup is delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "set_branches",
         "sources": {
           "builtin/remote.c": [
@@ -15111,7 +15197,7 @@
       },
       "notes": "Only arity is decided by argv; the lookup is delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "get_url",
         "sources": {
           "builtin/remote.c": [
@@ -15265,7 +15351,7 @@
       },
       "notes": "Mode and arity are modeled, plus the always-refused empty --delete pattern; lookup, matching and the platform regex syntax are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "set_url",
         "sources": {
           "builtin/remote.c": [
@@ -15469,7 +15555,7 @@
       },
       "notes": "No refusal is decided by argv alone; lookups and transport queries are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "show",
         "sources": {
           "builtin/remote.c": [
@@ -15649,7 +15735,7 @@
       },
       "notes": "Only the missing remote is decided by argv; lookup and transport are delegated. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "prune",
         "sources": {
           "builtin/remote.c": [
@@ -15825,7 +15911,7 @@
       },
       "notes": "update has no refusal site of its own; the forwarded fetch decides the rest, except dash-prefixed operands, which type-git refuses. The closure is checked against 4,393 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "update",
         "sources": {
           "builtin/remote.c": [
@@ -18068,7 +18154,7 @@
       },
       "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_worktree",
         "sources": {
           "builtin/worktree.c": [
@@ -18218,7 +18304,7 @@
       },
       "notes": "Arity and --expire values are modeled; what is pruned is repository state. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "prune",
         "sources": {
           "builtin/worktree.c": [
@@ -18377,7 +18463,7 @@
       },
       "notes": "Arity, format combinations and --expire values are modeled; the listing is repository state. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "list",
         "sources": {
           "builtin/worktree.c": [
@@ -18551,7 +18637,7 @@
       },
       "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "lock_worktree",
         "sources": {
           "builtin/worktree.c": [
@@ -18716,7 +18802,7 @@
       },
       "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "unlock_worktree",
         "sources": {
           "builtin/worktree.c": [
@@ -18880,7 +18966,7 @@
       },
       "notes": "Only arity is decided by argv; lookup, lock state and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "move_worktree",
         "sources": {
           "builtin/worktree.c": [
@@ -19087,7 +19173,7 @@
       },
       "notes": "Only arity is decided by argv; lookup, lock state, cleanliness and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "remove_worktree",
         "sources": {
           "builtin/worktree.c": [
@@ -19284,7 +19370,7 @@
       },
       "notes": "repair has no argv refusal of its own beyond option parsing; repairs are repository state. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "repair",
         "sources": {
           "builtin/worktree.c": [
@@ -19371,7 +19457,7 @@
       }
     },
     "branch": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -19465,7 +19551,14 @@
             "print_ref_list",
             "quote_literal_for_format",
             "reject_rebase_or_bisect_branch",
-            "replace_each_worktree_head_symref"
+            "replace_each_worktree_head_symref",
+            "delete_merged_branches",
+            "die_if_upstream_looks_like_remote",
+            "parse_opt_forked",
+            "branch_pushes_to_upstream",
+            "clear_deleted_upstreams",
+            "protect_stacked_branch_bases",
+            "collect_stacked_branch_base"
           ]
         },
         "waived": {
@@ -19479,7 +19572,7 @@
               "cmd_branch: show_usage_with_options_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "A sole -h prints usage and exits 129 before configuration or parsing.",
+            "summary": "A sole -h prints usage on stdout before configuration or parsing; it exits 0 from Git 2.56 and 129 in earlier releases.",
             "evidence": [
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts",
@@ -19492,13 +19585,9 @@
             "sites": [
               "cmd_branch: usage_with_options"
             ],
-            "disposition": "modeled",
+            "disposition": "open",
             "summary": "Delete, rename, copy, set-upstream-to, unset-upstream, show-current, edit-description and list (explicit, or implied by --contains, --no-contains, --merged, --no-merged and --points-at) are counted after parsing; more than one prints usage, and so does creation with more than two operands. -d/-D, -m/-M and -c/-C are bits of one action each, and a --no-* negation clears only its own bit, so -D survives --no-delete (branch-actions, branch-create-arity).",
-            "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
-              "src/commands/branch-closure-corpus.test.ts",
-              "test/types/command-api.ts"
-            ]
+            "reason": "Git 2.56.1 counts --delete-merged as a further action, makes --forked imply list mode and dies on --dry-run without --delete-merged; the branch-actions group and the creation guards do not model these yet."
           },
           {
             "id": "recurse-actions",
@@ -19846,6 +19935,21 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of branch names and patterns.",
             "reason": "Decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "cmd_branch: --dry-run requires --delete-merged",
+              "delete_branches: cannot delete branch '%s' used by worktree at '%s' for bisect",
+              "delete_merged_branches: '%s' is not a valid branch or pattern",
+              "die_if_upstream_looks_like_remote: --set-upstream-to takes a single <remote>/<branch> argument",
+              "die_if_upstream_looks_like_remote: exit code",
+              "parse_opt_forked: '%s' is not a valid branch or pattern"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -19902,7 +20006,7 @@
       },
       "notes": "Clear refuses any remaining word; a leading -- is consumed. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "clear_stash",
         "sources": {
           "builtin/stash.c": [
@@ -20011,7 +20115,7 @@
       }
     },
     "stash apply": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -20302,7 +20406,7 @@
       },
       "notes": "Drop accepts at most one stash revision and refuses an empty one; resolution and the stash-reference check are left to native Git. repo.stash.drop refuses an index Git would not read as an entry number. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "drop_stash",
         "sources": {
           "builtin/stash.c": [
@@ -20480,7 +20584,7 @@
       }
     },
     "stash pop": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -20746,7 +20850,7 @@
       }
     },
     "stash branch": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -21039,7 +21143,7 @@
       },
       "notes": "Store requires exactly one commit and refuses an empty one, also under --quiet, which hides the message but not the exit status. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "store_stash",
         "sources": {
           "builtin/stash.c": [
@@ -21168,7 +21272,7 @@
       }
     },
     "stash save": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -21459,7 +21563,7 @@
       },
       "notes": "Import requires exactly one revision and refuses an empty one; the exported chain is validated by native Git. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "import_stash",
         "sources": {
           "builtin/stash.c": [
@@ -21653,7 +21757,7 @@
       },
       "notes": "Export requires exactly one of --print and --to-ref and refuses an empty entry. --to-ref must be a valid one-level ref name other than FETCH_HEAD or MERGE_HEAD. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "export_stash",
         "sources": {
           "builtin/stash.c": [
@@ -21839,7 +21943,7 @@
       },
       "notes": "Option combinations, arity, keys and typed values are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_set",
         "sources": {
           "builtin/config.c": [
@@ -22170,7 +22274,7 @@
       },
       "notes": "Option combinations, arity and keys are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_unset",
         "sources": {
           "builtin/config.c": [
@@ -22407,7 +22511,7 @@
       },
       "notes": "Arity and new section names are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_rename_section",
         "sources": {
           "builtin/config.c": [
@@ -22632,7 +22736,7 @@
       },
       "notes": "Arity and write sources are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_remove_section",
         "sources": {
           "builtin/config.c": [
@@ -22815,7 +22919,7 @@
       }
     },
     "config edit": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -23114,7 +23218,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "list",
         "sources": {
           "builtin/notes.c": [
@@ -23303,7 +23407,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "add",
         "sources": {
           "builtin/notes.c": [
@@ -23620,7 +23724,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "append_edit",
         "sources": {
           "builtin/notes.c": [
@@ -23922,7 +24026,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "append_edit",
         "sources": {
           "builtin/notes.c": [
@@ -24224,7 +24328,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "show",
         "sources": {
           "builtin/notes.c": [
@@ -24423,7 +24527,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "copy",
         "sources": {
           "builtin/notes.c": [
@@ -24648,7 +24752,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "merge",
         "sources": {
           "builtin/notes.c": [
@@ -24874,7 +24978,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "remove_cmd",
         "sources": {
           "builtin/notes.c": [
@@ -25067,7 +25171,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "prune",
         "sources": {
           "builtin/notes.c": [
@@ -25244,7 +25348,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "get_ref",
         "sources": {
           "builtin/notes.c": [
@@ -25400,7 +25504,7 @@
       },
       "notes": "The child performs no option parsing: every word after create is joined with single spaces into the message (Git 2.55.0 builtin/stash.c:create_stash), so dash-prefixed words, --help, -- and --end-of-options are message text, while option and separator tokens and NUL are rejected. 190 independent Git 2.55.0 runs (scripts/stash-create-corpus.mjs; 95 word sequences in clean and modified worktrees), each recorded as a direct and a root-dispatched wrapper case (380 cases), cover help, completion, terminator, typo, cluster, unknown-option, empty and repeated-empty, space, non-ASCII (é) and TAB/LF/CR/U+0001 words on Linux; all exit 0, a clean tree creates nothing and a modified tree stores \"On <branch>: <joined words>\" or the WIP message for an empty join (checked by the generator), and the wrapper accepts and serializes every case unchanged. The corpus is finite and does not prove completeness over all message words. Git 2.25.1 instead runs an empty parent parse_options pass over the whole argv first, which before a -- or --end-of-options exits 129 for -h-prefixed words, --help, --help-all and single-dash -no- typo words; these legacy exits are covered by runtime witnesses that leave the exit to the selected Git and were rechecked against a Git 2.25.1 build. Whether a commit is created depends on tracked index/worktree changes and remains delegated to native Git: a clean tree exits 0 with no output, while a tracked file that is only stat-dirty (rewritten with unchanged content) exits 1 with no output in 2.55.0, 2.25.1 and 2.43.0, because the quick tracked-change check sees the stat change and the refreshed index then has nothing to stash; a runtime witness compares that exit with native Git. An unborn HEAD and core.trustctime/core.checkStat, which change what counts as stat-dirty, are likewise delegated without a witness. The closure over create_stash and do_create_stash delegates repository-state, filesystem and platform behavior to native Git.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "create_stash",
         "sources": {
           "builtin/stash.c": [
@@ -25595,7 +25699,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_show",
         "sources": {
           "builtin/log.c": [
@@ -25700,7 +25804,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0.",
+            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0. --graph-indent and --no-graph-indent, added in Git 2.56, are checked separately (graph-indent).",
             "evidence": [
               "test/fixtures/log-show-option-corpus.json",
               "src/commands/log-show-option-corpus.test.ts",
@@ -25927,6 +26031,15 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less show is still refused by the --no-walk/--graph conflict unless a range clears it.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -26108,7 +26221,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_diff_tree",
         "sources": {
           "builtin/diff-tree.c": [
@@ -26128,7 +26241,7 @@
               "cmd_diff_tree: show_usage_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "A sole -h or --help-all prints usage on stdout with exit 129. Any other -h before \"--\" is a word that setup_revisions leaves over, and cmd_diff_tree prints the same usage on stderr with exit 129, so the typed API treats it as a help request; checks of setup_revisions (such as --combined-all-paths without -c) still come first. --help-all after other words is a leftover word and a refusal (cli.diff-tree.full-help-one-word).",
+            "summary": "A sole -h or --help-all prints usage on stdout and exits 0 from Git 2.56 (129 in earlier releases). Any other -h before \"--\" is a word that setup_revisions leaves over, and cmd_diff_tree prints the same usage on stderr with exit 129, so the typed API treats it as a help request; checks of setup_revisions (such as --combined-all-paths without -c) still come first. --help-all after other words is a leftover word and a refusal (cli.diff-tree.full-help-one-word).",
             "evidence": [
               "test/fixtures/diff-tree-closure-corpus.json",
               "src/commands/diff-tree-closure-corpus.test.ts",
@@ -26426,7 +26539,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "diff_no_index",
         "sources": {
           "diff-no-index.c": [
@@ -26682,7 +26795,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reflog_list",
         "sources": {
           "builtin/reflog.c": [
@@ -26846,7 +26959,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reflog_exists",
         "sources": {
           "builtin/reflog.c": [
@@ -27024,7 +27137,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reflog_write",
         "sources": {
           "builtin/reflog.c": [
@@ -27240,7 +27353,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reflog_delete",
         "sources": {
           "builtin/reflog.c": [
@@ -27403,7 +27516,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reflog_drop",
         "sources": {
           "builtin/reflog.c": [
@@ -27570,7 +27683,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_reflog_expire",
         "sources": {
           "builtin/reflog.c": [
@@ -27825,7 +27938,7 @@
       },
       "notes": "Show partitions retained words into revision options and stash revisions, accepts at most one revision and refuses an empty one. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "show_stash",
         "sources": {
           "builtin/stash.c": [
@@ -28001,6 +28114,15 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -28053,7 +28175,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_merge_base",
         "sources": {
           "builtin/merge-base.c": [
@@ -28249,7 +28371,7 @@
       "remaining": "Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations."
     },
     "apply": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/patch.test.ts",
@@ -28764,6 +28886,16 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "parse_binary_hunk: %s"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -28817,7 +28949,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_am",
         "sources": {
           "builtin/am.c": [
@@ -29155,7 +29287,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_show_ref",
         "sources": {
           "builtin/show-ref.c": [
@@ -29407,7 +29539,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_for_each_ref",
         "sources": {
           "builtin/for-each-ref.c": [
@@ -29702,7 +29834,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_check_ignore",
         "sources": {
           "builtin/check-ignore.c": [
@@ -30000,7 +30132,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_describe",
         "sources": {
           "builtin/describe.c": [
@@ -30016,10 +30148,6 @@
             "find_commit_name",
             "finish_depth_computation",
             "get_name",
-            "lazy_queue_clear",
-            "lazy_queue_empty",
-            "lazy_queue_get",
-            "lazy_queue_put",
             "option_parse_exact_match",
             "process_commit",
             "process_object",
@@ -30601,7 +30729,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_ls_files",
         "sources": {
           "builtin/ls-files.c": [
@@ -30951,7 +31079,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_symbolic_ref",
         "sources": {
           "builtin/symbolic-ref.c": [
@@ -31196,7 +31324,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_name_rev",
         "sources": {
           "builtin/name-rev.c": [
@@ -31247,7 +31375,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "parse_options refuses unknown options and a missing --refs or --exclude value with usage and exit 129; -h and the completion helpers exit with 129 or 0 before any later check (strict option grammar and parserExit).",
+            "summary": "parse_options refuses unknown options and a missing --refs or --exclude value with usage and exit 129; -h and --help-all exit 0 from Git 2.56 (129 in earlier releases) and the completion helpers exit 0, before any later check (strict option grammar and parserExit).",
             "evidence": [
               "test/fixtures/name-rev-closure-corpus.json",
               "src/commands/name-rev-closure-corpus.test.ts",
@@ -31352,7 +31480,7 @@
       "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit."
     },
     "gc": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -31409,31 +31537,23 @@
         "entry": "cmd_gc",
         "sources": {
           "builtin/gc.c": [
-            "add_repack_all_option",
-            "add_repack_incremental_option",
             "clean_pack_garbage",
             "cmd_gc",
-            "estimate_repack_memory",
-            "find_base_packs",
             "gc_config",
             "gc_config_is_timestamp_never",
             "gc_config_release",
             "gc_foreground_tasks",
-            "keep_one_pack",
             "lock_repo_for_gc",
             "maintenance_run_opts_release",
             "maintenance_task_pack_refs",
             "maintenance_task_reflog_expire",
             "maintenance_task_rerere_gc",
             "maintenance_task_worktree_prune",
-            "need_to_gc",
             "process_log_file",
             "process_log_file_at_exit",
             "report_last_gc_error",
             "report_pack_garbage",
-            "too_many_loose_objects",
-            "too_many_packs",
-            "total_ram"
+            "maintenance_task_odb"
           ]
         },
         "obligations": [
@@ -31510,7 +31630,6 @@
             "kind": "refusal",
             "sites": [
               "cmd_gc: <NULL>",
-              "cmd_gc: <FAILED_RUN>",
               "cmd_gc: <FAILED_RUN> [worktree]",
               "cmd_gc: <FAILED_RUN> [rerere]",
               "gc_foreground_tasks: <FAILED_RUN> [pack-refs]",
@@ -31645,7 +31764,7 @@
       }
     },
     "maintenance run": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -31933,7 +32052,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "maintenance_register",
         "sources": {
           "builtin/gc.c": [
@@ -32103,7 +32222,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "maintenance_unregister",
         "sources": {
           "builtin/gc.c": [
@@ -32284,7 +32403,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "maintenance_start",
         "sources": {
           "builtin/gc.c": [
@@ -32495,7 +32614,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "maintenance_stop",
         "sources": {
           "builtin/gc.c": [
@@ -32612,7 +32731,7 @@
       }
     },
     "maintenance is-needed": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -32957,6 +33076,46 @@
       "remaining": "Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. The ordinary pass now models long prefixes, short clusters, reached callbacks, help and consumed end markers. A finite independent native corpus covers the recorded passes. Parent refs dispatcher/marker paths, repository/configuration/ref/storage/keyring state, signature validity, formats, stdin languages, completion and other modes remain open.",
       "typedCommandAPI": true
     },
+    "refs create": {
+      "state": "partial",
+      "models": [],
+      "tests": [
+        "src/commands/build.test.ts",
+        "test/types/argv-strings.ts"
+      ],
+      "remaining": "Added in Git 2.56. Only the generated option table and the ordinary parse-options pass are modeled; repository, ref and reflog state, operand grammar, refusal sites and independent witnesses remain open. This entry is not a completeness claim.",
+      "typedCommandAPI": true
+    },
+    "refs delete": {
+      "state": "partial",
+      "models": [],
+      "tests": [
+        "src/commands/build.test.ts",
+        "test/types/argv-strings.ts"
+      ],
+      "remaining": "Added in Git 2.56. Only the generated option table and the ordinary parse-options pass are modeled; repository, ref and reflog state, operand grammar, refusal sites and independent witnesses remain open. This entry is not a completeness claim.",
+      "typedCommandAPI": true
+    },
+    "refs update": {
+      "state": "partial",
+      "models": [],
+      "tests": [
+        "src/commands/build.test.ts",
+        "test/types/argv-strings.ts"
+      ],
+      "remaining": "Added in Git 2.56. Only the generated option table and the ordinary parse-options pass are modeled; repository, ref and reflog state, operand grammar, refusal sites and independent witnesses remain open. This entry is not a completeness claim.",
+      "typedCommandAPI": true
+    },
+    "refs rename": {
+      "state": "partial",
+      "models": [],
+      "tests": [
+        "src/commands/build.test.ts",
+        "test/types/argv-strings.ts"
+      ],
+      "remaining": "Added in Git 2.56. Only the generated option table and the ordinary parse-options pass are modeled; repository, ref and reflog state, operand grammar, refusal sites and independent witnesses remain open. This entry is not a completeness claim.",
+      "typedCommandAPI": true
+    },
     "refs list": {
       "state": "complete",
       "models": [],
@@ -33010,7 +33169,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_refs_list",
         "sources": {
           "builtin/for-each-ref.c": [
@@ -33525,7 +33684,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_cat_file",
         "sources": {
           "builtin/cat-file.c": [
@@ -33535,9 +33694,7 @@
             "batch_objects",
             "batch_objects_command",
             "batch_one_object",
-            "batch_one_object_bitmapped",
             "batch_one_object_oi",
-            "batch_one_object_packed",
             "batch_option_callback",
             "batch_unordered_object",
             "batch_write",
@@ -34461,7 +34618,7 @@
       "typedCommandAPI": true
     },
     "rev-list": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/history-walk.test.ts",
@@ -34557,7 +34714,8 @@
             "show_object_fast",
             "try_bitmap_count",
             "try_bitmap_disk_usage",
-            "try_bitmap_traversal"
+            "try_bitmap_traversal",
+            "should_collect_missing"
           ]
         },
         "obligations": [
@@ -34568,7 +34726,7 @@
               "cmd_rev_list: show_usage_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 129 (show_usage_if_asked). -h, or --help after the first word, beside other words is left over after setup_revisions, and the rev-list loop prints usage at its position; the typed API passes it through as a help request, so the checks that follow the loop do not apply to it (the rules guarded by rev-list-help), while the raw pre-scan and setup_revisions refusals still do. --help-all beside other words is refused (cli.rev-list.full-help-one-word).",
+            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 0 from Git 2.56, 129 in earlier releases (show_usage_if_asked). -h, or --help after the first word, beside other words is left over after setup_revisions, and the rev-list loop prints usage at its position; the typed API passes it through as a help request, so the checks that follow the loop do not apply to it (the rules guarded by rev-list-help), while the raw pre-scan and setup_revisions refusals still do. --help-all beside other words is refused (cli.rev-list.full-help-one-word).",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -34906,6 +35064,27 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: --missing-only / --count",
+              "cmd_rev_list: --missing-only / --disk-usage",
+              "cmd_rev_list: --missing-only requires --missing=print or --missing=print-info"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -34992,6 +35171,16 @@
         "src/commands/argv-string-boundary.test.ts"
       ],
       "remaining": "Repository/ref state, delegated revision/filter/format grammars, numeric lexical forms, abbreviations and independent witnesses for every rule.",
+      "typedCommandAPI": true
+    },
+    "history drop": {
+      "state": "partial",
+      "models": [],
+      "tests": [
+        "src/commands/build.test.ts",
+        "test/types/argv-strings.ts"
+      ],
+      "remaining": "Added in Git 2.56. Only the generated option table and the ordinary parse-options pass are modeled; repository, ref state, replay outcomes, operand grammar, refusal sites and independent witnesses remain open. This entry is not a completeness claim.",
       "typedCommandAPI": true
     },
     "history reword": {
@@ -35317,7 +35506,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_blame",
         "sources": {
           "builtin/blame.c": [
@@ -35350,7 +35539,10 @@
             "sanity_check_on_fail",
             "setup_default_color_by_age",
             "update_auto_abbrev",
-            "write_filename_info"
+            "write_filename_info",
+            "print_marks",
+            "count_marks",
+            "maybe_putc"
           ]
         },
         "waived": {
@@ -35365,7 +35557,7 @@
               "cmd_blame: exit 0"
             ],
             "disposition": "modeled",
-            "summary": "The parse_options_step/parse_revision_opt loop exits 129 on help, an error (unknown option, missing or unexpected value) or a subcommand result, and 0 for the completion helpers; revision options are handled in the loop as they are reached.",
+            "summary": "The parse_options_step/parse_revision_opt loop exits on help (0 from Git 2.56, 129 in earlier releases), 129 on an error (unknown option, missing or unexpected value) or a subcommand result, and 0 for the completion helpers; revision options are handled in the loop as they are reached.",
             "evidence": [
               "test/fixtures/blame-closure-corpus.json",
               "src/commands/blame-closure-corpus.test.ts",
@@ -35736,6 +35928,15 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -35844,7 +36045,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_grep",
         "sources": {
           "builtin/grep.c": [
@@ -36300,7 +36501,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_format_patch",
         "sources": {
           "builtin/log.c": [
@@ -36696,6 +36897,15 @@
               "src/commands/empty-file-option-corpus.test.ts",
               "test/types/empty-file-option-corpus.ts"
             ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -36746,7 +36956,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_archive",
         "sources": {
           "builtin/archive.c": [
@@ -37242,7 +37452,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_shortlog",
         "sources": {
           "builtin/shortlog.c": [
@@ -37275,7 +37485,7 @@
               "cmd_shortlog: exit 0"
             ],
             "disposition": "modeled",
-            "summary": "parse_options_step exits with 129 for -h, --help-all, a missing or invalid option value (including the -w and --group callbacks, see wrap-values and group-values) and an unknown option that parse_revision_opt also refuses, and with 0 for a completion helper. The typed API accepts a completion helper only as the sole word, although Git also exits on it after other options or a revision (a restriction). --stdin, --filter and --single-worktree are refused where they are reached, because parse_revision_opt hands only the pseudo revision arguments to setup_revisions.",
+            "summary": "parse_options_step exits 0 for -h and --help-all from Git 2.56 (129 in earlier releases), with 129 for a missing or invalid option value (including the -w and --group callbacks, see wrap-values and group-values) and an unknown option that parse_revision_opt also refuses, and with 0 for a completion helper. The typed API accepts a completion helper only as the sole word, although Git also exits on it after other options or a revision (a restriction). --stdin, --filter and --single-worktree are refused where they are reached, because parse_revision_opt hands only the pseudo revision arguments to setup_revisions.",
             "evidence": [
               "test/fixtures/shortlog-closure-corpus.json",
               "src/commands/shortlog-closure-corpus.test.ts",
@@ -37561,7 +37771,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_rev_parse",
         "sources": {
           "builtin/rev-parse.c": [
@@ -37598,7 +37808,7 @@
               "cmd_rev_parse: <builtin_rev_parse_usage>"
             ],
             "disposition": "modeled",
-            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 129 (show_usage_if_asked); -h as the first of several words prints usage on stderr and exits 129. The typed API has no -h spelling for rev-parse, and --help-all beside other words is passed through as a flag, as Git does.",
+            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 0 from Git 2.56, 129 in earlier releases (show_usage_if_asked); -h as the first of several words prints usage on stderr and exits 129. The typed API has no -h spelling for rev-parse, and --help-all beside other words is passed through as a flag, as Git does.",
             "evidence": [
               "test/fixtures/rev-parse-closure-corpus.json",
               "src/commands/rev-parse-closure-corpus.test.ts",
@@ -37862,7 +38072,7 @@
       },
       "notes": "A closure over cmd_parseopt in builtin/rev-parse.c records every refusal site. 724 independent Git 2.55.0 outcomes (scripts/rev-parse-parseopt-closure-corpus.mjs, shared with --sq-quote) witness the mapping: every single word of a fixed vocabulary with twenty-four tails, and ordered pairs of distinct known words other than those the generator leaves unpaired (--git-completion-helper-all and the words the typed arguments cannot spell) with the separator alone and with the separator and one argument, plus explicit rows for an unknown word spelled as an operand before and after a help word, each reading a fixed option specification on stdin. --git-completion-helper-all is exercised alone with every tail, not in pairs. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_parseopt",
         "sources": {
           "builtin/rev-parse.c": [
@@ -37982,7 +38192,7 @@
             "kind": "operands",
             "disposition": "delegated",
             "basis": "file-content",
-            "summary": "Every word after the first -- (another -- included) is parsed against the option specification read from stdin, with PARSE_OPT_SHELL_EVAL: an unknown option or a missing or unexpected value (-- -x) prints the diagnostic and usage on stderr, prints no shell code on stdout and exits 129; a help word (-- -h) is a separate path that prints the usage as shell code (cat <<\\EOF ...) on stdout and also exits 129; its completion helper exits 0. The typed arguments pass these words through as operands; an option token after the separator is still checked against parseopt_opts, so a word the specification defines is spelled as an operand.",
+            "summary": "Every word after the first -- (another -- included) is parsed against the option specification read from stdin, with PARSE_OPT_SHELL_EVAL: an unknown option or a missing or unexpected value (-- -x) prints the diagnostic and usage on stderr, prints no shell code on stdout and exits 129; a help word (-- -h) is a separate path that prints the usage as shell code (cat <<\\EOF ...) on stdout; from Git 2.56 the shell code ends with exit 0 and Git exits 0, earlier releases exit 129; its completion helper exits 0. The typed arguments pass these words through as operands; an option token after the separator is still checked against parseopt_opts, so a word the specification defines is spelled as an operand.",
             "reason": "The option specification is read from stdin at runtime."
           },
           {
@@ -38046,7 +38256,7 @@
         "combination-rules": "cmd_sq_quote reads no option, so no word constrains another."
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_sq_quote",
         "sources": {
           "builtin/rev-parse.c": [
@@ -38411,7 +38621,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -38760,7 +38970,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -38935,7 +39145,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -39134,7 +39344,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -39332,7 +39542,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -39515,7 +39725,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -39706,7 +39916,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -39920,7 +40130,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -40107,7 +40317,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -40297,7 +40507,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -40480,7 +40690,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_list",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -40623,7 +40833,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_init",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -40781,7 +40991,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_set",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -40995,7 +41205,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_add",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -41195,7 +41405,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_reapply",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -41354,7 +41564,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_clean",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -41522,7 +41732,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_disable",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -41668,7 +41878,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "sparse_checkout_check_rules",
         "sources": {
           "builtin/sparse-checkout.c": [
@@ -41821,7 +42031,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -41974,7 +42184,7 @@
       "remaining": "Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names."
     },
     "bisect start": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42051,7 +42261,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -42228,12 +42440,24 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect reset": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42394,7 +42618,7 @@
       }
     },
     "bisect terms": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42558,7 +42782,7 @@
       }
     },
     "bisect next": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42634,7 +42858,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -42777,6 +43003,19 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "cmd_bisect__next: no terms defined",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -42823,7 +43062,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__log",
         "sources": {
           "builtin/bisect.c": [
@@ -42915,7 +43154,7 @@
       }
     },
     "bisect replay": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42994,7 +43233,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -43162,12 +43403,25 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
+              "process_replay_line: no terms defined"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect skip": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43244,7 +43498,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -43387,12 +43643,25 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "cmd_bisect__skip: no terms defined",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect visualize": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43469,7 +43738,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -43595,12 +43866,25 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "cmd_bisect__visualize: no terms defined",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect view": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43677,7 +43961,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -43803,12 +44089,25 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "cmd_bisect__visualize: no terms defined",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect run": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43889,7 +44188,9 @@
             "verify_good",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -44038,12 +44339,27 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_run: could not duplicate stdout",
+              "bisect_run: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "cmd_bisect__run: no terms defined",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect good": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44115,7 +44431,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -44255,12 +44573,24 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect bad": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44332,7 +44662,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -44485,12 +44817,24 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect old": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44562,7 +44906,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -44702,12 +45048,24 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect new": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44779,7 +45137,9 @@
             "set_terms",
             "write_in_file",
             "write_terms",
-            "write_to_file"
+            "write_to_file",
+            "parse_reset_when_found",
+            "reset_when_found_mode_name"
           ]
         },
         "obligations": [
@@ -44932,6 +45292,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "git-2.56.1-sites",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "bisect_successful: could not find commit for '%s'",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "open",
+            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
+            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -45684,7 +46056,7 @@
       "remaining": "Mailbox/message input, folder/flag selection, credentials/authentication, curl/TLS and server/configuration-dependent behavior remain pending. Current tests distinguish parser rejection from missing configuration and send no mail; list/folder support is probed on the selected executable."
     },
     "config": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -46159,7 +46531,7 @@
       }
     },
     "stash": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -46566,7 +46938,7 @@
       },
       "notes": "List passes retained words to git log between fixed arguments and exits 0 without running log when refs/stash does not exist. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "list_stash",
         "sources": {
           "builtin/stash.c": [

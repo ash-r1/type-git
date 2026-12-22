@@ -1,20 +1,20 @@
 {
-  "version": "2.55.0",
+  "version": "2.56.1",
   "scope": "Case-sensitive callback string languages. First-separator pairs and finite choices with arbitrary suffix prefixes. OS NUL and command parser timing are checked separately. Source fingerprints also cover reached message-file nonempty checks; filesystem access remains native.",
   "sources": {
-    "builtin/fast-export.c": "538ecd9d6f583081dad7954b2441015cbd0e9e1cec344ff0dc104387929974cf",
-    "builtin/fast-import.c": "638077395df97ab9ba1cc6e7cd61f715ebb2a2760a1081ce5e6e52402b6c14fe",
-    "gpg-interface.c": "a4e80fd3a259a219129afac05bdf304b42fcfa55f07b15f781d226227d455c0f",
+    "builtin/fast-export.c": "7640dd9c016f39c3b9a079e35233ddf213a43dc9175640919c2e6bbd1ce8eb5a",
+    "builtin/fast-import.c": "2e76a5186ca65c343eac7d8455c55d443a309ec79bf2156be2cff2d4755a1c50",
+    "gpg-interface.c": "db6d2d90b8f319662d5d6529633a6c0d6de29f006bae5dca3eadba904d3cead8",
     "column.c": "7f180656b3d4a4ea41cb179379d4ff2b772ef8001fbb7e2b464218a94c65cae7",
-    "builtin/merge.c": "3ab6a184e4ff7fd28bfcceb28df63f08460fc92d2598686fcc56e86290ba870d",
-    "strbuf.c": "fc6f170a22ce422ae4bad3e2211c35a8cd9d81f6f4ef210e039519c52b7ac388",
+    "builtin/merge.c": "b6f5b6637b298fab40c0db8c88f736f4855f781428ad35666fcfc6dc0ef03991",
+    "strbuf.c": "4d97f3f6e5080229172c1f7cf7595df634002f57d524aa9d7f9639eb9a8461a2",
     "date.c": "ee1f260f43aab1c6c79b7688d408eafc511fd1086764cc320771dd8f2972858e",
-    "diff.c": "91ee06889cd5c86375382d2bf18987db866a1210e9b7322cdfb850a1d59f042b",
+    "diff.c": "769cea2ad762799cec6dbc9ff3b82aab444b8dc263b3bf3f2f063448ef2cd27f",
     "diff.h": "6a8b692aa594ba6e2b60729cf212f70e763a74b4e70439ee298a023232501097",
     "string-list.c": "9976ef5acd9f31b9ad174dde39b651bd4112ee73fd233bb2b505b5bf45abad05",
-    "builtin/commit.c": "3404e51612fd63c284275c9d9a98b16dd4eeea80d650339643ae60b18207a121",
-    "trailer.c": "d2cd030cdd59a1685cc623976c0cf84f15583e291646e9c81c467c1eff0a995d",
-    "builtin/rebase.c": "cdf7863a13d8acc59ee3d51b599e16650e28453a73dd41a818b0a48bc392ff45"
+    "builtin/commit.c": "e566f2092ed52b6a1afa87ed62cd5bed7d18dd9723a990fcca9265ad46a18025",
+    "trailer.c": "c5cc0ea492f92e34d1e16d18037d7618470df4e1ee7f72f1562142e0344d9b1a",
+    "builtin/rebase.c": "72b4d35130db2172a14729b6d6ae2b8d260b661f3351319b25ffd2a5a6e21ce4"
   },
   "profiles": {
     "anonymize-map": {
