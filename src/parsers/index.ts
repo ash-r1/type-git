@@ -970,9 +970,12 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
  * packed-refs, shallow and the other files locked through it):
  * `Unable to create '<path>.lock': File exists.`, also after a prefix such as
  * `cannot lock ref '<ref>': `; through config.c: `could not lock config file <file>: File exists`;
- * and through the reftable backend: `cannot lock references`. Git for Windows reports a lock
- * file that is still being deleted with the same `File exists`. Lines a remote sends
- * (`remote: error: ...`) do not count: that lock is in the remote repository.
+ * through sequencer.c: `could not lock '<file>': File exists`; and through the reftable
+ * backend: `cannot lock references`. Git for Windows reports a lock file that is still being
+ * deleted with the same `File exists`. config.c's section rename and removal print
+ * `could not lock config file <file>` without the reason, which a permission failure prints
+ * too, so that line stays unclassified. Lines a remote sends (`remote: error: ...`) do not
+ * count: that lock is in the remote repository.
  */
 function hasLockConflict(stderr: string): boolean {
   for (const raw of stderr.split('\n')) {
@@ -983,7 +986,11 @@ function hasLockConflict(stderr: string): boolean {
     if (line.includes("Unable to create '") && line.endsWith(".lock': File exists.")) {
       return true;
     }
-    if (line.startsWith('error: could not lock config file ') && line.endsWith(': File exists')) {
+    if (
+      (line.startsWith('error: could not lock config file ') ||
+        line.startsWith("error: could not lock '")) &&
+      line.endsWith(': File exists')
+    ) {
       return true;
     }
     if (line.endsWith(': cannot lock references')) {

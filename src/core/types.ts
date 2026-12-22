@@ -309,7 +309,8 @@ export type GitErrorCategory =
   | 'lfs'
   /**
    * A lock file Git needs already exists (`Unable to create '<path>.lock': File exists.`,
-   * `could not lock config file <file>: File exists`, the reftable `cannot lock references`).
+   * `could not lock config file <file>: File exists`, `could not lock '<file>': File exists`,
+   * the reftable `cannot lock references`).
    * Another Git process may hold it, or an aborted or crashed one may have left it; see
    * "Lock files left by an abort" in docs/adapters.md. Not retryable: see {@link GitError.isRetryable}.
    */

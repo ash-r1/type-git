@@ -273,11 +273,20 @@ remove the file manually to continue.
 
 The prefix can be `error:` as well as `fatal:`, depending on the command. A left-over
 `config.lock` is reported as `error: could not lock config file <file>: File exists`, which
-names the configuration file; the lock is that path with `.lock` appended. The reftable
-backend says only `cannot lock references` (the lock is `reftable/tables.list.lock`). Some
-commands fail without any message, such as `git stash` before Git 2.56 and `git pack-refs` on
-a reftable repository; their category stays `unknown`. A lock taken in the remote repository
-(`remote: error: ...`) is not classified as `lock`.
+names the configuration file; the lock is that path with `.lock` appended. `cherry-pick`,
+`revert` and `rebase` report their own files as `error: could not lock '<file>': File exists`
+(for example `.git/MERGE_MSG`). The reftable backend says only `cannot lock references` (the
+lock is `reftable/tables.list.lock`).
+
+Some failures keep the category `unknown`, because their message does not show that a lock
+file exists: renaming or removing a config section (`git branch -m`, `git remote rename`)
+prints `error: could not lock config file <file>` without a reason, the same as when the file
+cannot be written; `git stash` before Git 2.56 and `git pack-refs` on a reftable repository
+fail without any message. A lock taken in a remote repository is not classified as `lock` when
+Git relays its message as `remote: error: ...`; a push to a local path can print the other
+repository's lock message without that prefix, and that one is classified as `lock`. Other
+kinds of contention, such as `gc is already running`, are not lock files and keep their
+category.
 
 To recover, make sure no Git process is still running in the repository (including the
 descendants of the aborted one, such as an editor started by `git commit`), then delete the
