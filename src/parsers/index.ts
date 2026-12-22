@@ -964,6 +964,35 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
   return false;
 }
 
+/**
+ * Whether one of Git's own `fatal:` / `error:` lines says that a lock file it needs already
+ * exists. Git 2.56.1 words these through lockfile.c's `unable_to_lock_message` (index, refs,
+ * packed-refs, shallow and the other files locked through it):
+ * `Unable to create '<path>.lock': File exists.`, also after a prefix such as
+ * `cannot lock ref '<ref>': `; through config.c: `could not lock config file <file>: File exists`;
+ * and through the reftable backend: `cannot lock references`. Git for Windows reports a lock
+ * file that is still being deleted with the same `File exists`. Lines a remote sends
+ * (`remote: error: ...`) do not count: that lock is in the remote repository.
+ */
+function hasLockConflict(stderr: string): boolean {
+  for (const raw of stderr.split('\n')) {
+    const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+    if (!(line.startsWith('fatal: ') || line.startsWith('error: '))) {
+      continue;
+    }
+    if (line.includes("Unable to create '") && line.endsWith(".lock': File exists.")) {
+      return true;
+    }
+    if (line.startsWith('error: could not lock config file ') && line.endsWith(': File exists')) {
+      return true;
+    }
+    if (line.endsWith(': cannot lock references')) {
+      return true;
+    }
+  }
+  return false;
+}
+
 const ERROR_PATTERNS: Array<{
   pattern: { test(stderr: string): boolean };
   category: GitErrorCategory;
@@ -1068,6 +1097,9 @@ const ERROR_PATTERNS: Array<{
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
+
+  // Lock conflicts in this repository: a lock file already exists.
+  { pattern: { test: hasLockConflict }, category: 'lock' },
 
   // Permission errors
   { pattern: /error:\s*cannot lock ref/i, category: 'permission' },

@@ -255,8 +255,11 @@ directory). type-git does not remove them and does not report them with the `Abo
 lock file of the same name may belong to another Git process that is still running in the
 repository, and removing that one would let two processes write the same file.
 
-The next command that needs the same lock fails with `NonZeroExit` and Git's own message. For
-most locks the message names the lock file:
+The next command that needs the same lock fails with `NonZeroExit`, category `lock` and Git's
+own message. `isRetryable()` is `false` for it: the lock may belong to a Git process that is
+about to release it, but a left-over one stays until someone removes it, and Git already waits
+a little for some locks (such as `core.filesRefLockTimeout` for refs). For most locks the
+message names the lock file:
 
 ```text
 fatal: Unable to create '/path/to/repo/.git/index.lock': File exists.
@@ -270,7 +273,11 @@ remove the file manually to continue.
 
 The prefix can be `error:` as well as `fatal:`, depending on the command. A left-over
 `config.lock` is reported as `error: could not lock config file <file>: File exists`, which
-names the configuration file; the lock is that path with `.lock` appended.
+names the configuration file; the lock is that path with `.lock` appended. The reftable
+backend says only `cannot lock references` (the lock is `reftable/tables.list.lock`). Some
+commands fail without any message, such as `git stash` before Git 2.56 and `git pack-refs` on
+a reftable repository; their category stays `unknown`. A lock taken in the remote repository
+(`remote: error: ...`) is not classified as `lock`.
 
 To recover, make sure no Git process is still running in the repository (including the
 descendants of the aborted one, such as an editor started by `git commit`), then delete the

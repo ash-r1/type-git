@@ -202,7 +202,8 @@ try {
 | `network` | 接続の問題、タイムアウト |
 | `conflict` | マージ・リベースのコンフリクト |
 | `lfs` | LFS固有のエラー（ストレージ容量、転送失敗） |
-| `permission` | ディレクトリへのアクセスやファイルロックのエラー |
+| `lock` | Git が必要とするロックファイル（`index.lock`、ref のロック、`config.lock`）が既にある。再試行の対象外。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照 |
+| `permission` | ディレクトリへのアクセスのエラーや、それ以外の理由でロックを取れないエラー |
 | `corruption` | リポジトリの破損 |
 | `unknown` | 分類できないエラー |
 
