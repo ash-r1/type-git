@@ -1253,7 +1253,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
@@ -20363,7 +20363,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
@@ -20867,7 +20867,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
@@ -21117,7 +21117,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
@@ -21546,7 +21546,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
@@ -46818,7 +46818,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
