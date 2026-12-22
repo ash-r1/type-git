@@ -13,6 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -57,7 +60,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^usage: git config /, 'usage'],
   [/^error: wrong number of arguments, should be /, 'argc'],
@@ -351,7 +354,7 @@ try {
   await mkdir(seed);
   await mkdir(area);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], area).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], area).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   // The value grammars restate the recorded libc: strtoimax reads the C23 0b prefix, and bool,
   // bool-or-int and int use 32-bit and 64-bit bounds. Stop when this Git build parses otherwise.
   for (const [type, value, valid] of [
@@ -579,7 +582,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed area: repo on main with a committed b.cfg and local a.k, multi-valued m.k, s.k, color.c and an http URL section, global and system files each setting a.k, a file f.cfg; single words and ordered pairs of distinct words per subcommand and for the legacy actions crossed with operand shapes, keys, key and value patterns, section names, typed values and defaults, colors and URLs; parse-options words from the pinned option tables before two help words, and completion helpers; GIT_EDITOR=true; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed area: repo on main with a committed b.cfg and local a.k, multi-valued m.k, s.k, color.c and an http URL section, global and system files each setting a.k, a file f.cfg; single words and ordered pairs of distinct words per subcommand and for the legacy actions crossed with operand shapes, keys, key and value patterns, section names, typed values and defaults, colors and URLs; parse-options words from the pinned option tables before two help words, and completion helpers; GIT_EDITOR=true; empty file-backed stdin`,
       cases,
     },
     null,

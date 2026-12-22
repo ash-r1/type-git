@@ -31,6 +31,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-line-range-'));
@@ -89,7 +92,7 @@ const NAMES = [':f:a', ':f', '::a', ':', '^:f:a', '^:', ':\\::a', ':f\\:a', ':f\
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(directory);
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await writeFile(join(directory, 'a'), 'a\nb\nc\nf() {\n  d\n}\n');
   for (const args of [['init', '-qb', 'main'], ['add', 'a'], ['commit', '-qm', 'one']]) {
     if (git(args).status !== 0) throw new Error(`Cannot seed oracle: ${args.join(' ')}`);
@@ -227,7 +230,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        "Git 2.55.0; one commit whose file a is 'a, b, c, f() {, d, }'; git log and git show with --format=%h. lineRanges: -L <value>, values crossing numeric, relative, /regex/ and ^ anchors with file suffixes, plus :funcname forms; values ending with a backslash are excluded (undefined native behavior). counts: single count options and ordered pairs, each without and with '-- missing'. ages: diff --cached with date and age filters, alone, with HEAD and with -h, under TZ=UTC and TZ=JST-9. completion: git diff completion words in nine positions, and git diff --no-index completion words alone, before two paths and after another option. dash: git diff with a bare - in nine positions. Empty file-backed stdin",
+        `Git ${baseline}; one commit whose file a is 'a, b, c, f() {, d, }'; git log and git show with --format=%h. lineRanges: -L <value>, values crossing numeric, relative, /regex/ and ^ anchors with file suffixes, plus :funcname forms; values ending with a backslash are excluded (undefined native behavior). counts: single count options and ordered pairs, each without and with '-- missing'. ages: diff --cached with date and age filters, alone, with HEAD and with -h, under TZ=UTC and TZ=JST-9. completion: git diff completion words in nine positions, and git diff --no-index completion words alone, before two paths and after another option. dash: git diff with a bare - in nine positions. Empty file-backed stdin`,
       lineRanges: cases,
       counts,
       ages,

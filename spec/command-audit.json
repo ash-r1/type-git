@@ -1996,7 +1996,7 @@
       }
     },
     "submodule update": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "submoduleUpdate"
       ],
@@ -2019,7 +2019,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule update is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper update` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule update is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper update` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -2048,7 +2048,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "main",
         "sources": {
           "git-submodule.sh": [
@@ -2263,7 +2263,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The frontend forwards only the options it knows to `git submodule--helper update`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper update`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option. From Git 2.56 the helper accepts -i as --init, so a forwarded -i works; an older helper refuses it (cli.submodule-update.short-init-forwarding), and the strict runner probes the installed helper to choose between the two.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -5598,7 +5598,7 @@
       }
     },
     "push": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "push"
       ],
@@ -5667,10 +5667,10 @@
           "test/types/generated-command-constraints.ts"
         ]
       },
-      "notes": "Native ordinary option tables, pairwise OPTION_ALIAS abbreviation rules, parsed-flag identity, exact-name precedence, negations, short clusters, unknown-option errors, help timing and consumed end markers are modeled. 9,997 independent native outcomes cover clone/fetch/push with local remotes and dry-run transfer probes. Repository/configuration/transport state, ref/refspec and object resolution, additional callback grammars, platform profiles, completion and other native parser modes remain separate obligations. Finite corpus and representative-state exploration do not establish completeness. A dash-prefixed repository word after -- stays a literal operand in Git 2.55.0 and is delegated to native Git at runtime together with remote-name resolution, URL syntax and refspec syntax. Dash-prefixed refspec operands (any operand after the repository word other than a lone -) are refused unless a help exit comes first, because a remote group forwards them to child pushes without -- (forwarded-dash-operands).",
+      "notes": "Native ordinary option tables, pairwise OPTION_ALIAS abbreviation rules, parsed-flag identity, exact-name precedence, negations, short clusters, unknown-option errors, help timing and consumed end markers are modeled. 9,997 independent native outcomes cover clone/fetch/push with local remotes and dry-run transfer probes. Repository/configuration/transport state, ref/refspec and object resolution, additional callback grammars, platform profiles, completion and other native parser modes remain separate obligations. Finite corpus and representative-state exploration do not establish completeness. A dash-prefixed repository word after -- stays a literal operand in Git 2.56.1 and is delegated to native Git at runtime together with remote-name resolution, URL syntax and refspec syntax. Dash-prefixed refspec operands (any operand after the repository word other than a lone -) are refused unless a help exit comes first, because a remote group forwards them to child pushes without -- (forwarded-dash-operands).",
       "remaining": "",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_push",
         "sources": {
           "builtin/push.c": [
@@ -5790,14 +5790,16 @@
             "id": "remote-resolution",
             "kind": "refusal",
             "sites": [
-              "cmd_push: bad repository '%s'",
               "cmd_push: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n\nTo push to multiple remotes at once, configure a remote group using\n\n    git config remotes.<groupname> \"<remote1> <remote2>\"\n\nand then push using the group name\n\n    git push <groupname>\n",
-              "cmd_push: no such remote or remote group: %s"
+              "cmd_push: bad repository '%s'",
+              "cmd_push: no such remote or remote group: %s",
+              "die_if_repo_looks_like_ref: '%s' is not a valid push target",
+              "die_if_repo_looks_like_ref: exit code"
             ],
             "disposition": "delegated",
-            "summary": "The repository word (or --repo) must name a remote, a remote group, a URL or a path, and without one a push destination must be configured.",
+            "summary": "The repository word (or --repo) must name a remote, a remote group, a URL or a path, and without one a push destination must be configured. From Git 2.56, while the pushRepoLooksLikeRef advice is enabled, a repository word that is not a configured remote or group, contains a slash with text after it, is not an existing path, and whose part before the slash names a configured remote is refused as not a valid push target (exit 128).",
             "basis": "configuration",
-            "reason": "Remotes, remote groups and remote.pushDefault are configuration read at runtime."
+            "reason": "Remotes, remote groups, remote.pushDefault and advice settings are configuration read at runtime, and whether the word names an existing path is file-system state."
           },
           {
             "id": "atomic-group",
@@ -5876,7 +5878,7 @@
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Acceptance agrees with Git for mode pairs and mode-modifier pairs over nineteen operand shapes and modifier pairs, all as dry runs; the only differences allowed are the listed state diagnostics (remote groups, ref matching, unknown repositories). The typed error lists every violated rule.",
+            "summary": "Acceptance agrees with Git for mode pairs and mode-modifier pairs over twenty operand shapes and modifier pairs, all as dry runs; the only differences allowed are the listed state diagnostics (remote groups, ref matching, unknown repositories, <remote>/<ref> repository words). The typed error lists every violated rule.",
             "evidence": [
               "test/fixtures/push-closure-corpus.json",
               "src/commands/push-closure-corpus.test.ts"
@@ -5999,17 +6001,6 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of remote URLs, refspecs and push options.",
             "reason": "Decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "die_if_repo_looks_like_ref: '%s' is not a valid push target",
-              "die_if_repo_looks_like_ref: exit code"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -7769,7 +7760,7 @@
       }
     },
     "diff": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "diff"
       ],
@@ -7827,17 +7818,17 @@
       "typedCommandAPI": true,
       "evidence": {
         "option-grammar": [
-          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.55.0): every typed diff option spelling from the upstream diff.c/revision.c extraction with sampled valid and invalid values in clean and modified worktrees; state-dependent values are soundness-only",
+          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.56.1): every typed diff option spelling from the upstream diff.c/revision.c extraction with sampled valid and invalid values in clean and modified worktrees; state-dependent values are soundness-only",
           "src/commands/diff-option-corpus.test.ts",
           "test/fixtures/diff-parser-corpus.json (long-name prefix soundness)"
         ],
         "operand-grammar": [
-          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.55.0): operands after \"--\" checked exactly; revision/blob/path words before it witnessed for soundness and delegated",
+          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.56.1): operands after \"--\" checked exactly; revision/blob/path words before it witnessed for soundness and delegated",
           "test/fixtures/diff-parser-corpus.json (raw-word scans, first \"--\", --follow arity)",
           "src/commands/diff-option-corpus.test.ts"
         ],
         "combination-rules": [
-          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.55.0): ordered pairs over output-format, pickaxe, walk-shape, merge-diff, count and follow families (pairs containing a delegated value are soundness-only), plus --max-depth, --no-walk/--graph and --find-object/pickaxe witnesses",
+          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.56.1): ordered pairs over output-format, pickaxe, walk-shape, merge-diff, count and follow families (pairs containing a delegated value are soundness-only), plus --max-depth, --no-walk/--graph and --find-object/pickaxe witnesses",
           "src/commands/diff-option-corpus.test.ts",
           "test/types/diff-option-corpus.ts"
         ],
@@ -7846,9 +7837,9 @@
           "src/commands/diff-parser.test.ts"
         ],
         "independent-git-tests": [
-          "test/fixtures/diff-parser-corpus.json (scripts/diff-parser-corpus.mjs, Git 2.55.0): residual dispatch, raw-word scans, no-index parser and long-name prefix soundness",
+          "test/fixtures/diff-parser-corpus.json (scripts/diff-parser-corpus.mjs, Git 2.56.1): residual dispatch, raw-word scans, no-index parser and long-name prefix soundness",
           "src/commands/diff-residual-native.test.ts: selected and legacy Git 2.25.1 differences",
-          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.55.0): option grammar, rule combinations and operand forms"
+          "test/fixtures/diff-option-corpus.json (scripts/diff-option-corpus.mjs, Git 2.56.1): option grammar, rule combinations and operand forms"
         ],
         "compiler-tests": [
           "test/types/diff-parser-corpus.ts: literal-type witnesses for selected native corpus cases",
@@ -7856,7 +7847,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_diff",
         "sources": {
           "builtin/diff.c": [
@@ -7913,6 +7904,7 @@
               "builtin_diff_combined: no merge given, only parents.",
               "cmd_diff: invalid object '%s' given.",
               "cmd_diff: more than two blobs given: '%s'",
+              "cmd_diff: unable to read tree object for commit '%s'",
               "cmd_diff: unhandled object '%s' given.",
               "symdiff_prepare: %s...%s: no merge base"
             ],
@@ -7971,7 +7963,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "diff_opt_parse and setup_revisions accept no abbreviated long names; every typed spelling, sampled value, negation and the residual word dispatch are compared with Git 2.55.0, and a word left after setup_revisions is refused as Git refuses it.",
+            "summary": "diff_opt_parse and setup_revisions accept no abbreviated long names; every typed spelling, sampled value, negation and the residual word dispatch are compared with Git 2.56.1, and a word left after setup_revisions is refused as Git refuses it.",
             "evidence": [
               "test/fixtures/diff-option-corpus.json",
               "src/commands/diff-option-corpus.test.ts",
@@ -8014,7 +8006,7 @@
             "id": "dash-operand",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Git 2.55.0 refuses a bare \"-\" before \"--\" unless implicit no-index mode applies: outside a repository, or inside one when exactly two words remain and one of them names a path outside the worktree (git diff ../outside - reads standard input). The typed API refuses it before \"--\" (diff.dash-word), so standard input needs the diff --no-index scope (a restriction for the implicit mode, which depends on repository discovery and the paths).",
+            "summary": "Git 2.56.1 refuses a bare \"-\" before \"--\" unless implicit no-index mode applies: outside a repository, or inside one when exactly two words remain and one of them names a path outside the worktree (git diff ../outside - reads standard input). The typed API refuses it before \"--\" (diff.dash-word), so standard input needs the diff --no-index scope (a restriction for the implicit mode, which depends on repository discovery and the paths).",
             "evidence": [
               "test/fixtures/diff-log-show-closure-corpus.json",
               "src/commands/diff-log-show-closure-corpus.test.ts"
@@ -8159,16 +8151,6 @@
             "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
           },
           {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "cmd_diff: unable to read tree object for commit '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
-          },
-          {
             "id": "combined-paths",
             "kind": "values",
             "disposition": "modeled",
@@ -8192,7 +8174,7 @@
           }
         ]
       },
-      "notes": "Every typed option spelling, sampled value grammars, ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count and follow families, and operand forms are run against Git 2.55.0 (scripts/diff-option-corpus.mjs, each in a clean and a modified worktree); residual dispatch and raw-word scans are checked in scripts/diff-parser-corpus.mjs. scripts/diff-log-show-closure-corpus.mjs adds --cached with --since/--until, the bare \"-\" operand and the completion helper words. Restrictions: --end-of-options and non-sole completion words are refused, and --cached --since/--until texts are refused in every timezone. Repository, object, filesystem, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed. The finite corpora do not establish completeness."
+      "notes": "Every typed option spelling, sampled value grammars, ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count and follow families, and operand forms are run against Git 2.56.1 (scripts/diff-option-corpus.mjs, each in a clean and a modified worktree); residual dispatch and raw-word scans are checked in scripts/diff-parser-corpus.mjs. scripts/diff-log-show-closure-corpus.mjs adds --cached with --since/--until, the bare \"-\" operand and the completion helper words. Restrictions: --end-of-options and non-sole completion words are refused, and --cached --since/--until texts are refused in every timezone. Repository, object, filesystem, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed. From Git 2.56, --[no-]graph-indent requires --graph (revision.graph-indent), and the option corpus checks both spellings. The finite corpora do not establish completeness."
     },
     "merge": {
       "state": "complete",
@@ -10166,7 +10148,7 @@
           "test/types/path-commands-closure-corpus.ts"
         ]
       },
-      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/clean.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/clean.c records every refusal site; 10,446 independent Git 2.56.1 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "rebase": {
       "state": "complete",
@@ -12641,7 +12623,7 @@
       "notes": "A lfs ls-files closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs ls-files every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit, including empty, missing and dash-prefixed references and references with a line feed. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "worktree add": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "worktreeAdd"
       ],
@@ -12686,9 +12668,9 @@
           "test/types/worktree-restrictions.ts"
         ]
       },
-      "notes": "Mode combinations, branch names given with -b/-B or derived from the path, and dash-prefixed commit-ish operands are modeled; ref resolution, existing branches and worktrees, and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Mode combinations, branch names given with -b/-B or derived from the path, and dash-prefixed commit-ish operands are modeled; ref resolution, existing branches and worktrees, and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "add",
         "sources": {
           "builtin/worktree.c": [
@@ -12823,18 +12805,31 @@
             "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
           },
           {
+            "id": "ambiguous-remote",
+            "kind": "refusal",
+            "sites": [
+              "add: '%s' matched multiple (%d) remote tracking branches",
+              "dwim_branch: '%s' matched multiple (%d) remote tracking branches"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "From Git 2.56, a commit-ish that does not resolve, or a branch name guessed from the path, that matches remote-tracking branches of several remotes is refused instead of being ignored.",
+            "reason": "Which remote-tracking branches exist, and checkout.defaultRemote, are read at runtime."
+          },
+          {
             "id": "candidate-path",
             "kind": "refusal",
             "sites": [
+              "add_worktree: invalid path '%s'",
               "check_candidate_path: '%s' already exists",
-              "check_candidate_path: unusable worktree destination '%s'",
-              "check_candidate_path: '%s' is a missing but locked worktree;\nuse '%s -f -f' to override, or 'unlock' and 'prune' or 'remove' to clear",
               "check_candidate_path: '%s' is a missing but already registered worktree;\nuse '%s -f' to override, or 'prune' or 'remove' to clear",
+              "check_candidate_path: '%s' is a missing but locked worktree;\nuse '%s -f -f' to override, or 'unlock' and 'prune' or 'remove' to clear",
+              "check_candidate_path: unusable worktree destination '%s'",
               "delete_git_dir: failed to delete '%s'"
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "The destination must not be an existing non-empty path, and a missing but registered worktree there is refused unless add is forced (twice when it is locked).",
+            "summary": "The destination must not be an existing non-empty path, and a missing but registered worktree there is refused unless add is forced (twice when it is locked). From Git 2.56 a path whose last component is empty (such as the file-system root) is refused as an invalid path once the earlier checks pass.",
             "reason": "Whether the path exists and which worktrees are registered is known only at runtime."
           },
           {
@@ -12858,7 +12853,7 @@
             "id": "branch-name",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "A -b or -B name is created by a `git branch [--force] <name> <commit-ish>` child, or validated by validate_new_branchname with --orphan; check_branch_ref refuses an empty name, a leading '-', HEAD and an invalid refs/heads/<name>, and names with @{-N}, @{upstream} or @{push} are left to Git (cli.worktree add.empty-b, b-name, empty-B, B-name; repo.worktree.add checkedNewBranchName). The child gets no `--`, so a leading '-' would be read as a git branch option. With a commit-ish that does not resolve but names a unique remote-tracking branch, Git silently uses the commit-ish as the new name instead; type-git still refuses an invalid -b/-B name there (type-git restriction cli.worktree add.b-name-with-commit-ish, B-name-with-commit-ish).",
+            "summary": "A -b or -B name is created by a `git branch [--force] <name> <commit-ish>` child, or validated by validate_new_branchname with --orphan; check_branch_ref refuses an empty name, a leading '-', HEAD and an invalid refs/heads/<name>, and names with @{-N}, @{upstream} or @{push} are left to Git (cli.worktree add.empty-b, b-name, empty-B, B-name; repo.worktree.add checkedNewBranchName). The child gets no `--`, so a leading '-' would be read as a git branch option. With a commit-ish, Git 2.56 refuses an invalid -b/-B name either way: the child refuses it when the commit-ish resolves, and otherwise the commit-ish is an invalid reference (Git 2.55 replaced the name with a guessed remote-tracking branch instead) (cli.worktree add.b-name-with-commit-ish, B-name-with-commit-ish).",
             "evidence": [
               "test/fixtures/worktree-closure-corpus.json",
               "src/commands/worktree-closure-corpus.test.ts",
@@ -12954,18 +12949,6 @@
             "basis": "platform",
             "summary": "worktree_basename splits on '\\\\' too on Windows; type-git treats both separators alike, which refuses nothing that POSIX Git accepts because '\\\\' is invalid in a branch name.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "add: '%s' matched multiple (%d) remote tracking branches",
-              "add_worktree: invalid path '%s'",
-              "dwim_branch: '%s' matched multiple (%d) remote tracking branches"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -13244,7 +13227,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Option combinations, arity, keys and URLs are modeled; lookups, defaults, stored values and patterns depend on the configuration or the platform. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Option combinations, arity, keys and URLs are modeled; lookups, defaults, stored values and patterns depend on the configuration or the platform. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_config_get",
@@ -13540,7 +13523,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Options and arity are modeled; the listing and stored values are configuration. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Options and arity are modeled; the listing and stored values are configuration. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_config_list",
@@ -14012,10 +13995,10 @@
           "test/types/path-commands-closure-corpus.ts"
         ]
       },
-      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/rm.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/rm.c records every refusal site; 10,446 independent Git 2.56.1 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "mv": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
@@ -14035,7 +14018,7 @@
       ],
       "typedCommandAPI": true,
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_mv",
         "sources": {
           "builtin/mv.c": [
@@ -14099,14 +14082,15 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Bad sources, moves into themselves, conflicts and sources not under version control are refused unless -k skips them. An existing destination is refused unless -k skips the move or -f replaces a destination file. An empty source is always refused unless -k skips it: at the top level lstat of the empty path fails, and below it the source becomes the current directory with a trailing slash, which matches no index entry and is refused as an empty source directory or an existing destination. An empty destination names the current directory.",
-            "reason": "They depend on the index, the work tree and the current directory."
+            "summary": "Bad sources, moves into themselves, conflicts and sources not under version control are refused unless -k skips them. An existing destination is refused unless -k skips the move or -f replaces a destination file. An empty source is always refused unless -k skips it: at the top level lstat of the empty path fails, and below it the source becomes the current directory with a trailing slash, which matches no index entry and is refused as an empty source directory or an existing destination. An empty destination names the current directory. From Git 2.56 a destination below a symbolic link, or one that is renamed in the work tree while its parent directory is missing or not a directory, is refused before any move.",
+            "reason": "They depend on the index, the work tree, the file system and the current directory."
           },
           {
             "id": "rename-failed",
             "kind": "refusal",
             "sites": [
-              "cmd_mv: cannot checkout %s"
+              "cmd_mv: cannot checkout %s",
+              "cmd_mv: renaming '%s' to '%s' failed"
             ],
             "disposition": "delegated",
             "basis": "filesystem",
@@ -14219,16 +14203,6 @@
             "basis": "platform",
             "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
             "reason": "They depend on the platform and the file system."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "cmd_mv: renaming '%s' to '%s' failed"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       },
@@ -14263,7 +14237,7 @@
           "test/types/path-commands-closure-corpus.ts"
         ]
       },
-      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/mv.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/mv.c records every refusal site; 10,446 independent Git 2.56.1 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "remote": {
       "state": "complete",
@@ -18166,7 +18140,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_worktree",
@@ -18316,7 +18290,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and --expire values are modeled; what is pruned is repository state. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Arity and --expire values are modeled; what is pruned is repository state. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "prune",
@@ -18475,7 +18449,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "Arity, format combinations and --expire values are modeled; the listing is repository state. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Arity, format combinations and --expire values are modeled; the listing is repository state. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "list",
@@ -18649,7 +18623,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "lock_worktree",
@@ -18814,7 +18788,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "unlock_worktree",
@@ -18978,7 +18952,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; lookup, lock state and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Only arity is decided by argv; lookup, lock state and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "move_worktree",
@@ -19185,7 +19159,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; lookup, lock state, cleanliness and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "Only arity is decided by argv; lookup, lock state, cleanliness and file-system outcomes are delegated. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "remove_worktree",
@@ -19382,7 +19356,7 @@
           "test/types/worktree-closure-corpus.ts"
         ]
       },
-      "notes": "repair has no argv refusal of its own beyond option parsing; repairs are repository state. The closure is checked against 7,658 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "notes": "repair has no argv refusal of its own beyond option parsing; repairs are repository state. The closure is checked against 7,658 independent Git 2.56.1 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
       "closure": {
         "git": "2.56.1",
         "entry": "repair",
@@ -22123,7 +22097,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Option combinations, arity, keys and typed values are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Option combinations, arity, keys and typed values are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_config_set",
@@ -22454,7 +22428,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Option combinations, arity and keys are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Option combinations, arity and keys are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_config_unset",
@@ -22691,7 +22665,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and new section names are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Arity and new section names are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_config_rename_section",
@@ -22916,7 +22890,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and write sources are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Arity and write sources are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.56.1",
         "entry": "cmd_config_remove_section",
@@ -23101,7 +23075,7 @@
       }
     },
     "config edit": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -23140,9 +23114,9 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and edit sources are modeled; the editor and files are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Arity and edit sources are modeled; the editor and files are delegated. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config_edit",
         "sources": {
           "builtin/config.c": [
@@ -23328,7 +23302,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "environment",
-            "summary": "The editor comes from GIT_EDITOR, core.editor, VISUAL or EDITOR. show_editor ignores the result of launch_editor, so a failing editor prints \"there was a problem with the editor\" and the command still exits 0.",
+            "summary": "The editor comes from GIT_EDITOR, core.editor, VISUAL or EDITOR. A failing editor prints \"there was a problem with the editor\"; from Git 2.56 show_editor returns its failure and the command exits 255 (it exited 0 before).",
             "reason": "The editor is chosen from the environment and configuration at runtime."
           },
           {
@@ -26831,7 +26805,7 @@
       "remaining": "",
       "evidence": {
         "independent-git-tests": [
-          "test/fixtures/diff-parser-corpus.json (scripts/diff-parser-corpus.mjs, Git 2.55.0): residual dispatch, raw-word scans, no-index parser and long-name prefix soundness",
+          "test/fixtures/diff-parser-corpus.json (scripts/diff-parser-corpus.mjs, Git 2.56.1): residual dispatch, raw-word scans, no-index parser and long-name prefix soundness",
           "src/commands/diff-residual-native.test.ts: selected and legacy Git 2.25.1 differences",
           "test/fixtures/diff-no-index-option-corpus.json (scripts/diff-no-index-option-corpus.mjs, Git 2.55.0): option grammar, rule combinations and operand forms"
         ],
@@ -29068,7 +29042,7 @@
       "remaining": "Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations."
     },
     "apply": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/patch.test.ts",
@@ -29093,7 +29067,7 @@
         "src/constraints/apply-directory.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "An apply closure over builtin/apply.c and apply.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/apply-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Patch content/index/repository conditions, path normalization, numeric lexical spellings, abbreviations and binary I/O. Git 2.55 negated whitespace/directory callbacks abort the process; these two spellings are deliberately omitted (documented wrapper exception). Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open.",
+      "notes": "An apply closure over builtin/apply.c and apply.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/apply-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Patch content/index/repository conditions, path normalization, numeric lexical spellings, abbreviations and binary I/O. Git 2.55 negated whitespace/directory callbacks abort the process; these two spellings are deliberately omitted (documented wrapper exception). Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/apply-closure-corpus.json",
@@ -29126,7 +29100,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_apply",
         "sources": {
           "builtin/apply.c": [
@@ -29415,6 +29389,7 @@
               "gitdiff_verify_name: git apply: bad git-diff - inconsistent old filename at %s:%d",
               "gitdiff_verify_name: git apply: bad git-diff - inconsistent old filename on line %d",
               "parse_binary: unrecognized binary patch at %s:%d",
+              "parse_binary_hunk: %s",
               "parse_binary_hunk: corrupt binary patch at %s:%d: %.*s",
               "parse_chunk: patch with only garbage at %s:%d",
               "parse_fragment: deleted file still has contents",
@@ -29434,7 +29409,7 @@
             ],
             "disposition": "delegated",
             "basis": "file-content",
-            "summary": "The patch text decides parsing errors, binary hunks, paths outside the work area (check_unsafe_path) and whitespace errors under --whitespace=error.",
+            "summary": "The patch text decides parsing errors, binary hunks (from Git 2.56 a binary hunk whose stated size reaches the patch size limit is refused as too large), paths outside the work area (check_unsafe_path) and whitespace errors under --whitespace=error.",
             "reason": "Patches are read at runtime."
           },
           {
@@ -29583,16 +29558,6 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "parse_binary_hunk: %s"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -32177,7 +32142,7 @@
       "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit."
     },
     "gc": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -32196,7 +32161,7 @@
         "test/types/gc-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A gc closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/gc-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Ordered internal help and sole completion have finite native controls; reached callbacks and representation checks remain active. Packing, collection, repository/configuration and full platform coverage remain partial.",
+      "notes": "A gc closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/gc-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Ordered internal help and sole completion have finite native controls; reached callbacks and representation checks remain active. Packing, collection, repository/configuration and full platform coverage remain partial.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/gc-closure-corpus.json",
@@ -32230,7 +32195,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_gc",
         "sources": {
           "builtin/gc.c": [
@@ -32461,7 +32426,7 @@
       }
     },
     "maintenance run": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -32474,7 +32439,7 @@
         "test/types/maintenance-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A maintenance run closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
+      "notes": "A maintenance run closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/maintenance-closure-corpus.json",
@@ -32504,7 +32469,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "maintenance_run",
         "sources": {
           "builtin/gc.c": [
@@ -32545,7 +32510,7 @@
               "task_option_parse: task '%s' cannot be selected multiple times"
             ],
             "disposition": "modeled",
-            "summary": "Each --task value must name a task case-insensitively (allowed values with caseInsensitive and preserveCase); the empty value and unknown names are refused at their position. A spelling repeated exactly is refused (cli.maintenance-run.task-duplicate); different case spellings of one task are accepted, as Git 2.55.0 compares the selected spellings case-sensitively. --no-task is refused where it is reached (PARSE_OPT_NONEG).",
+            "summary": "Each --task value must name a task case-insensitively (allowed values with caseInsensitive and preserveCase); the empty value and unknown names are refused at their position. A spelling repeated exactly is refused (cli.maintenance-run.task-duplicate); different case spellings of one task are accepted, as Git 2.56.1 compares the selected spellings case-sensitively. --no-task is refused where it is reached (PARSE_OPT_NONEG).",
             "evidence": [
               "test/fixtures/maintenance-closure-corpus.json",
               "src/commands/maintenance-closure-corpus.test.ts",
@@ -32683,7 +32648,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "maintenance.<task>.enabled, maintenance.strategy and the auto thresholds decide which tasks run or are needed.",
+            "summary": "maintenance.<task>.enabled, maintenance.strategy and the auto thresholds decide which tasks run or are needed. From Git 2.56, under --auto the pre-auto-gc hook runs once before the first task that needs maintenance, and a failing hook skips every task.",
             "reason": "Configuration and repository counts are read at runtime."
           },
           {
@@ -32719,7 +32684,7 @@
         "test/types/maintenance-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A maintenance register closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
+      "notes": "A maintenance register closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/maintenance-closure-corpus.json",
@@ -32889,7 +32854,7 @@
         "test/types/maintenance-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A maintenance unregister closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
+      "notes": "A maintenance unregister closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/maintenance-closure-corpus.json",
@@ -33070,7 +33035,7 @@
         "test/types/maintenance-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A maintenance start closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
+      "notes": "A maintenance start closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/maintenance-closure-corpus.json",
@@ -33281,7 +33246,7 @@
         "test/types/maintenance-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A maintenance stop closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
+      "notes": "A maintenance stop closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/maintenance-closure-corpus.json",
@@ -33428,7 +33393,7 @@
       }
     },
     "maintenance is-needed": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -33441,7 +33406,7 @@
         "test/types/maintenance-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A maintenance is-needed closure over builtin/gc.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
+      "notes": "A maintenance is-needed closure over builtin/gc.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/maintenance-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/maintenance-closure-corpus.json",
@@ -33471,7 +33436,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "maintenance_is_needed",
         "sources": {
           "builtin/gc.c": [
@@ -33509,7 +33474,7 @@
               "task_option_parse: task '%s' cannot be selected multiple times"
             ],
             "disposition": "modeled",
-            "summary": "Each --task value must name a task case-insensitively (allowed values with caseInsensitive and preserveCase); the empty value and unknown names are refused at their position. A spelling repeated exactly is refused (cli.maintenance-is-needed.task-duplicate); different case spellings of one task are accepted, as Git 2.55.0 compares the selected spellings case-sensitively. --no-task is refused where it is reached (PARSE_OPT_NONEG).",
+            "summary": "Each --task value must name a task case-insensitively (allowed values with caseInsensitive and preserveCase); the empty value and unknown names are refused at their position. A spelling repeated exactly is refused (cli.maintenance-is-needed.task-duplicate); different case spellings of one task are accepted, as Git 2.56.1 compares the selected spellings case-sensitively. --no-task is refused where it is reached (PARSE_OPT_NONEG).",
             "evidence": [
               "test/fixtures/maintenance-closure-corpus.json",
               "src/commands/maintenance-closure-corpus.test.ts",
@@ -39292,7 +39257,7 @@
         "test/types/submodule-add-repository.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule add is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper add` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule add is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper add` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -39642,7 +39607,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule foreach is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper foreach` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule foreach is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper foreach` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -39817,7 +39782,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule init is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper init` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule init is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper init` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -40016,7 +39981,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule deinit is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper deinit` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule deinit is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper deinit` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -40214,7 +40179,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule set-branch is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-branch` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule set-branch is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-branch` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -40397,7 +40362,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule set-url is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-url` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule set-url is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-url` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -40588,7 +40553,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule summary is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper summary` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule summary is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper summary` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -40802,7 +40767,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule status is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule status is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -40989,7 +40954,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule sync is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper sync` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule sync is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper sync` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -41179,7 +41144,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which forwards its words unchanged to `git submodule--helper absorbgitdirs`, whose parse-options pass reads them. The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which forwards its words unchanged to `git submodule--helper absorbgitdirs`, whose parse-options pass reads them. The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -42837,7 +42802,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,127 independent Git 2.56.1 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -47134,7 +47099,7 @@
       "remaining": "Mailbox/message input, folder/flag selection, credentials/authentication, curl/TLS and server/configuration-dependent behavior remain pending. Current tests distinguish parser rejection from missing configuration and send no mail; list/folder support is probed on the selected executable."
     },
     "config": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -47176,9 +47141,9 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "The legacy action modes, their option restrictions, operand counts, keys, typed values, URLs and new section names are modeled; configuration contents, stored values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "The legacy action modes, their option restrictions, operand counts, keys, typed values, URLs and new section names are modeled; configuration contents, stored values and patterns are delegated. The closure is checked against 31,521 independent Git 2.56.1 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_config",
         "sources": {
           "builtin/config.c": [
@@ -47434,7 +47399,7 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "--edit without a location needs a repository, and creating a missing global file can fail.",
+            "summary": "--edit without a location needs a repository, and creating a missing global file can fail. A failing editor prints \"there was a problem with the editor\"; from Git 2.56 the command then exits 255 (it exited 0 before).",
             "reason": "Repository discovery and file creation happen at runtime."
           },
           {

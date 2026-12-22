@@ -34,7 +34,7 @@ const rows = corpus.cases as Row[];
 const describeRow = (row: Row, message: string | null): string =>
   `${JSON.stringify(row.argv)}: native=${row.valid}${row.valid ? '' : ` (${row.diagnostic})`}, wrapper=${message ?? 'accepted'}`;
 
-describe('native diff/diff-files/diff-index/diff-tree merge-format and completion words (Git 2.55.0)', () => {
+describe('native diff/diff-files/diff-index/diff-tree merge-format and completion words (baseline Git)', () => {
   it('records every command form', () => {
     const counts: Record<string, number> = {};
     for (const row of rows) {
