@@ -243,14 +243,9 @@ try {
     const first = new Map(unexpected.map((line) => [line.split(': ')[0].replace(/"[^"]*"\]$/, ''), line]));
     throw new Error(`Unexpected diagnostics:\n${[...first.values()].slice(0, 60).join('\n')}`);
   }
-  const fixture = `${JSON.stringify(
-    {
-      profile: `Git ${baseline}; LC_ALL=C; fresh copy of a four-commit repository on main, idle, bisecting (bad main, good main~3), bisecting with terms fixed/broken, or with a non-cone sparse checkout and a note on HEAD; single words and ordered pairs of distinct root words crossed with operand shapes, every subcommand before a help word, read-only subcommands alone, parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin`,
-      cases,
-    },
-    null,
-    2,
-  )}\n`;
+  // One case per line keeps the fixture short enough for line-based review tools.
+  const profile = `Git ${baseline}; LC_ALL=C; fresh copy of a four-commit repository on main, idle, bisecting (bad main, good main~3), bisecting with terms fixed/broken, or with a non-cone sparse checkout and a note on HEAD; single words and ordered pairs of distinct root words crossed with operand shapes, every subcommand before a help word, read-only subcommands alone, parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin`;
+  const fixture = `{\n "profile": ${JSON.stringify(profile)},\n "cases": [\n${cases.map((row) => `  ${JSON.stringify(row)}`).join(',\n')}\n ]\n}\n`;
   // Literal checks keep two decisive rows per command, diagnostic family and length; the runtime
   // test replays every case.
   const typeRows = [];
