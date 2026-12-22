@@ -10,11 +10,10 @@ import {
 } from './model.js';
 
 /** A reduced ordered multi-valued decision diagram over explicitly bounded domains. */
-export type DecisionNode = { key: string; edges: readonly number[] };
 export type Exploration = {
   keys: readonly string[];
-  /** IDs 0 and 1 are false and true; other IDs index nodes[id - 2]. */
-  nodes: readonly DecisionNode[];
+  /** Number of internal nodes. IDs 0 and 1 are false and true; other IDs are internal nodes. */
+  size: number;
   root: number;
   total: bigint;
   accepted: bigint;
@@ -23,15 +22,40 @@ export type Exploration = {
   counterexamples: Readonly<Record<string, Assignment | undefined>>;
 };
 
+/** A growable list of 32-bit integers; large diagrams hold millions of nodes and edges. */
+class IntList {
+  data = new Int32Array(1024);
+  length = 0;
+  push(value: number): void {
+    if (this.length === this.data.length) {
+      const grown = new Int32Array(this.data.length * 2);
+      grown.set(this.data);
+      this.data = grown;
+    }
+    this.data[this.length++] = value;
+  }
+}
+
+/** Largest node ID plus one; IDs are stored as signed 32-bit integers. */
+const ID_LIMIT = 2 ** 31 - 1;
+
+/** Mix one 32-bit value into a hash. */
+function mix(hash: number, value: number): number {
+  return Math.imul(hash ^ value, 0x9e3779b1) ^ (hash >>> 15);
+}
+
 /**
  * Exact within the supplied finite domains. Variables and branches have stable order;
  * no sampling, Git invocation, or heuristic cutoff is involved. Reduction shares equal
  * residual functions. Worst-case space remains exponential for arbitrary constraints.
  * This proves properties of a model, not that its rules cover every upstream behavior.
+ * Nodes, the unique table and the intersection memo live in typed arrays, so that diagrams
+ * with millions of nodes fit in a default Node.js heap.
  */
 export function solve(rules: readonly Constraint[], domains: Domains): Exploration {
   const keys = Object.keys(domains).sort();
   const levels = new Map(keys.map((key, i) => [key, i]));
+  const widths = keys.map((key) => domains[key]!.length);
   for (const key of keys) {
     if (domains[key]?.length === 0) {
       throw new Error(`Empty domain: ${key}`);
@@ -49,38 +73,133 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       }
     }
   }
-  const nodes: DecisionNode[] = [];
-  const unique = new Map<string, number>();
-  const cache = new Map<string, number>();
+  /** Level of node `id` (id >= 2). */
+  const nodeLevels = new IntList();
+  /** Offset of node `id`'s first edge in `edgePool`; a node has `widths[level]` edges. */
+  const nodeStarts = new IntList();
+  const edgePool = new IntList();
+  const levelOf = (id: number): number => nodeLevels.data[id - 2]!;
+  const edgeOf = (id: number, i: number): number => edgePool.data[nodeStarts.data[id - 2]! + i]!;
+
+  // Unique table: open addressing over node IDs (0 marks an empty slot).
+  let uniqueSlots = new Int32Array(1024);
+  /** Hash of a node by its level and edges. */
+  function nodeHash(level: number, edges: ArrayLike<number>, offset: number): number {
+    let hash = mix(0x811c9dc5, level);
+    for (let i = 0; i < widths[level]!; i++) {
+      hash = mix(hash, edges[offset + i]!);
+    }
+    return hash >>> 0;
+  }
+  function insertUnique(slots: Int32Array, id: number, hash: number): void {
+    const mask = slots.length - 1;
+    let slot = hash & mask;
+    while (slots[slot] !== 0) {
+      slot = (slot + 1) & mask;
+    }
+    slots[slot] = id;
+  }
+  /** Intern a reduced node, merging identical residual branches. */
+  function node(level: number, edges: readonly number[]): number {
+    if (edges.every((edge) => edge === edges[0])) {
+      return edges[0]!;
+    }
+    const hash = nodeHash(level, edges, 0);
+    const mask = uniqueSlots.length - 1;
+    let slot = hash & mask;
+    for (let id = uniqueSlots[slot]!; id !== 0; id = uniqueSlots[slot]!) {
+      if (levelOf(id) === level) {
+        const start = nodeStarts.data[id - 2]!;
+        let same = true;
+        for (let i = 0; i < edges.length && same; i++) {
+          same = edgePool.data[start + i] === edges[i];
+        }
+        if (same) {
+          return id;
+        }
+      }
+      slot = (slot + 1) & mask;
+    }
+    const id = nodeLevels.length + 2;
+    if (id >= ID_LIMIT) {
+      throw new Error(`Decision diagram exceeds ${ID_LIMIT} nodes`);
+    }
+    nodeLevels.push(level);
+    nodeStarts.push(edgePool.length);
+    for (const edge of edges) {
+      edgePool.push(edge);
+    }
+    if ((nodeLevels.length + 1) * 2 > uniqueSlots.length) {
+      const grown = new Int32Array(uniqueSlots.length * 2);
+      for (let other = 2; other < id; other++) {
+        insertUnique(
+          grown,
+          other,
+          nodeHash(levelOf(other), edgePool.data, nodeStarts.data[other - 2]!),
+        );
+      }
+      uniqueSlots = grown;
+    }
+    insertUnique(uniqueSlots, id, hash);
+    return id;
+  }
   const negated = new Map<number, number>([
     [0, 1],
     [1, 0],
   ]);
-  /** Intern a reduced node, merging identical residual branches. */
-  function node(key: string, edges: number[]): number {
-    if (edges.every((edge) => edge === edges[0])) {
-      return edges[0]!;
-    }
-    const signature = `${levels.get(key)}:${edges.join(',')}`;
-    const old = unique.get(signature);
-    if (old !== undefined) {
-      return old;
-    }
-    const id = nodes.push({ key, edges }) + 1;
-    unique.set(signature, id);
-    return id;
-  }
   /** Complement a diagram and memoize both directions. */
   function not(id: number): number {
     const old = negated.get(id);
     if (old !== undefined) {
       return old;
     }
-    const n = nodes[id - 2]!;
-    const result = node(n.key, n.edges.map(not));
+    const level = levelOf(id);
+    const edges: number[] = [];
+    for (let i = 0; i < widths[level]!; i++) {
+      edges.push(not(edgeOf(id, i)));
+    }
+    const result = node(level, edges);
     negated.set(id, result);
     negated.set(result, id);
     return result;
+  }
+  // Intersection memo: open addressing over (a, b) pairs with a < b (a = 0 marks an empty slot).
+  let memoLeft = new Int32Array(1024);
+  let memoRight = new Int32Array(1024);
+  let memoResult = new Int32Array(1024);
+  let memoCount = 0;
+  const pairHash = (a: number, b: number): number => mix(mix(0x811c9dc5, a), b) >>> 0;
+  function memoSlot(left: Int32Array, right: Int32Array, a: number, b: number): number {
+    const mask = left.length - 1;
+    let slot = pairHash(a, b) & mask;
+    while (left[slot] !== 0 && (left[slot] !== a || right[slot] !== b)) {
+      slot = (slot + 1) & mask;
+    }
+    return slot;
+  }
+  function remember(a: number, b: number, result: number): void {
+    if ((memoCount + 1) * 4 > memoLeft.length * 3) {
+      const size = memoLeft.length * 2;
+      const left = new Int32Array(size);
+      const right = new Int32Array(size);
+      const results = new Int32Array(size);
+      for (let i = 0; i < memoLeft.length; i++) {
+        if (memoLeft[i] !== 0) {
+          const slot = memoSlot(left, right, memoLeft[i]!, memoRight[i]!);
+          left[slot] = memoLeft[i]!;
+          right[slot] = memoRight[i]!;
+          results[slot] = memoResult[i]!;
+        }
+      }
+      memoLeft = left;
+      memoRight = right;
+      memoResult = results;
+    }
+    const slot = memoSlot(memoLeft, memoRight, a, b);
+    memoLeft[slot] = a;
+    memoRight[slot] = b;
+    memoResult[slot] = result;
+    memoCount++;
   }
   /** Intersect diagrams by their ordered variable levels. */
   function and(a: number, b: number): number {
@@ -96,22 +215,21 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     if (a > b) {
       return and(b, a);
     }
-    const signature = `${a}&${b}`;
-    const old = cache.get(signature);
-    if (old !== undefined) {
-      return old;
+    const slot = memoSlot(memoLeft, memoRight, a, b);
+    if (memoLeft[slot] === a) {
+      return memoResult[slot]!;
     }
-    const left = nodes[a - 2]!;
-    const right = nodes[b - 2]!;
-    const level = Math.min(levels.get(left.key)!, levels.get(right.key)!);
-    const key = keys[level]!;
-    const result = node(
-      key,
-      domains[key]!.map((_, i) =>
-        and(left.key === key ? left.edges[i]! : a, right.key === key ? right.edges[i]! : b),
-      ),
-    );
-    cache.set(signature, result);
+    const leftLevel = levelOf(a);
+    const rightLevel = levelOf(b);
+    const level = Math.min(leftLevel, rightLevel);
+    const edges: number[] = [];
+    for (let i = 0; i < widths[level]!; i++) {
+      edges.push(
+        and(leftLevel === level ? edgeOf(a, i) : a, rightLevel === level ? edgeOf(b, i) : b),
+      );
+    }
+    const result = node(level, edges);
+    remember(a, b, result);
     return result;
   }
   const or = (a: number, b: number) => not(and(not(a), not(b)));
@@ -126,7 +244,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       return key === undefined
         ? Number(matches(p, state))
         : node(
-            key,
+            levels.get(key)!,
             domains[key]!.map((value) => branch(index + 1, { ...state, [key]: value })),
           );
     }
@@ -142,7 +260,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       case 'arity': {
         const unconditional = { ...rule, when: undefined };
         const cardinality = node(
-          rule.key,
+          levels.get(rule.key)!,
           domains[rule.key]!.map((value) =>
             Number(violations([unconditional], { [rule.key]: value }).length === 0),
           ),
@@ -182,7 +300,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       case 'eachInteger':
       case 'integer':
         return node(
-          rule.key,
+          levels.get(rule.key)!,
           domains[rule.key]!.map((value) =>
             Number(violations([rule], { [rule.key]: value }).length === 0),
           ),
@@ -209,11 +327,13 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     if (id < 2) {
       return id === 0 ? 0n : products[level]!;
     }
-    const n = nodes[id - 2]!;
-    const ownLevel = levels.get(n.key)!;
+    const ownLevel = levelOf(id);
     let own = counts.get(id);
     if (own === undefined) {
-      own = n.edges.reduce((sum, edge) => sum + count(edge, ownLevel + 1), 0n);
+      own = 0n;
+      for (let i = 0; i < widths[ownLevel]!; i++) {
+        own += count(edgeOf(id, i), ownLevel + 1);
+      }
       counts.set(id, own);
     }
     return (products[level]! / products[ownLevel]!) * own;
@@ -224,14 +344,13 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       return undefined;
     }
     const result: Record<string, unknown> = {};
-    for (const key of keys) {
+    for (const [level, key] of keys.entries()) {
       let index = 0;
-      if (id > 1) {
-        const n = nodes[id - 2]!;
-        if (n.key === key) {
-          index = n.edges.findIndex((edge) => edge !== 0);
-          id = n.edges[index]!;
+      if (id > 1 && levelOf(id) === level) {
+        while (edgeOf(id, index) === 0) {
+          index++;
         }
+        id = edgeOf(id, index);
       }
       const value = domains[key]![index];
       if (value !== undefined) {
@@ -248,7 +367,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
   );
   return {
     keys,
-    nodes,
+    size: nodeLevels.length,
     root,
     total: products[0]!,
     accepted: count(root, 0),
