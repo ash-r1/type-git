@@ -102,7 +102,7 @@ describe('worktree and init options', () => {
     );
   });
 
-  it('records the lock reason', async () => {
+  it.skipIf(!atLeast(2, 33))('records the lock reason', async () => {
     const repo = await twoCommits();
     const where = path('locked');
     await worktreeAdd(repo, where, { detach: true, lock: true, lockReason: 'on a USB drive' });

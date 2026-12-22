@@ -2590,7 +2590,7 @@ export type WorktreeAddOpts = CheckedOptions<
      * `branch` and refuses an existing name. Cannot be combined with `branch` or `detach`.
      */
     forceBranch?: string;
-    /** Lock reason recorded with `lock` (`--reason`). Git requires `lock: true`. */
+    /** Lock reason recorded with `lock` (`--reason`, Git 2.33+). Git requires `lock: true`. */
     lockReason?: string;
     /**
      * Base the branch named after the path on a same-named remote-tracking branch
