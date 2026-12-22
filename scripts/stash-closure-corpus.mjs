@@ -12,6 +12,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-stash-closure-'));
@@ -52,7 +54,7 @@ const serialize = (tokens) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
 /**
- * Argument refusals these cases may reach in Git 2.55.0, each decided by argv alone. The
+ * Argument refusals these cases may reach in the pinned Git baseline, each decided by argv alone. The
  * empty-reference refusals name the expansion of an empty operand, so they are matched
  * before the repository-state patterns below, which match the same message for real names.
  */
@@ -111,7 +113,7 @@ const PATHS = [[], [['--'], operand('tracked')], [operand('tracked')], [['--'], 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(seed);
-  if (git(['--version'], seed).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], seed).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   const seedSteps = [
     ['init', '-qb', 'main'],
     ['add', 'tracked', 'paths', '.gitignore'],
@@ -204,7 +206,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed repository on main with two stash entries, a modified tracked file (restored for apply, pop and branch), an untracked and an ignored file, a pathspec file, an exported chain at refs/exported and a stash commit tagged stashed for every case; apply/drop/pop/show/export operand shapes with their options and export output modes, branch/store/import/clear arities, and push/save/assumed-push word pairs crossed with path shapes; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed repository on main with two stash entries, a modified tracked file (restored for apply, pop and branch), an untracked and an ignored file, a pathspec file, an exported chain at refs/exported and a stash commit tagged stashed for every case; apply/drop/pop/show/export operand shapes with their options and export output modes, branch/store/import/clear arities, and push/save/assumed-push word pairs crossed with path shapes; empty file-backed stdin`,
       cases,
     },
     null,

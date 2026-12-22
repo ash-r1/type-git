@@ -974,7 +974,7 @@
       }
     },
     "stash push": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "stashPush"
       ],
@@ -1031,9 +1031,9 @@
           "test/types/stash-parser-corpus.ts"
         ]
       },
-      "notes": "Push applies the final checks of push_stash (pathspec file, patch-only context options, negative context) and do_push_stash (patch or staged with untracked files), and refuses an empty pathspec. repo.stash.push refuses an empty path before Git runs. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
+      "notes": "Push applies the final checks of push_stash (pathspec file, patch-only context options, negative context) and do_push_stash (patch or staged with untracked files), and refuses an empty pathspec. repo.stash.push refuses an empty path before Git runs. The closure is checked against 4,361 independent Git 2.56.1 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "push_stash_unassumed",
         "sources": {
           "builtin/stash.c": [
@@ -1247,6 +1247,14 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "exit-status",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
       }
@@ -20257,7 +20265,7 @@
       }
     },
     "stash apply": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -20307,9 +20315,9 @@
           "test/types/stash-parser-corpus.ts"
         ]
       },
-      "notes": "Apply accepts at most one stash revision and refuses an empty one; resolution, stash-likeness and the apply itself are left to native Git. repo.stash.apply refuses an index Git would not read as an entry number. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
+      "notes": "Apply accepts at most one stash revision and refuses an empty one; resolution, stash-likeness and the apply itself are left to native Git. repo.stash.apply refuses an index Git would not read as an entry number. The closure is checked against 4,361 independent Git 2.56.1 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "apply_stash",
         "sources": {
           "builtin/stash.c": [
@@ -20491,6 +20499,14 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "exit-status",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
       }
@@ -20726,7 +20742,7 @@
       }
     },
     "stash pop": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -20776,9 +20792,9 @@
           "test/types/stash-parser-corpus.ts"
         ]
       },
-      "notes": "Pop accepts at most one stash revision and refuses an empty one; resolution, the stash-reference check and the apply are left to native Git. repo.stash.pop refuses an index Git would not read as an entry number. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
+      "notes": "Pop accepts at most one stash revision and refuses an empty one; resolution, the stash-reference check and the apply are left to native Git. repo.stash.pop refuses an index Git would not read as an entry number. The closure is checked against 4,361 independent Git 2.56.1 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "pop_stash",
         "sources": {
           "builtin/stash.c": [
@@ -20987,12 +21003,20 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "exit-status",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
       }
     },
     "stash branch": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -21041,9 +21065,9 @@
           "test/types/stash-parser-corpus.ts"
         ]
       },
-      "notes": "Branch requires a branch name and at most one stash revision, and refuses empty operands. The branch name must pass check_branch_ref, as checkout -b requires; names rewritten from @{-N} or upstream marks are left to Git. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
+      "notes": "Branch requires a branch name and at most one stash revision, and refuses empty operands. The branch name must pass check_branch_ref, as checkout -b requires; names rewritten from @{-N} or upstream marks are left to Git. The closure is checked against 4,361 independent Git 2.56.1 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "branch_stash",
         "sources": {
           "builtin/stash.c": [
@@ -21229,6 +21253,14 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "exit-status",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
       }
@@ -21414,7 +21446,7 @@
       }
     },
     "stash save": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -21465,9 +21497,9 @@
           "test/types/stash-parser-corpus.ts"
         ]
       },
-      "notes": "Save applies the context checks of save_stash and the untracked combinations of do_push_stash; remaining words form the message. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
+      "notes": "Save applies the context checks of save_stash and the untracked combinations of do_push_stash; remaining words form the message. The closure is checked against 4,361 independent Git 2.56.1 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "save_stash",
         "sources": {
           "builtin/stash.c": [
@@ -21650,6 +21682,14 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "exit-status",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
       }
@@ -34760,7 +34800,7 @@
       "typedCommandAPI": true
     },
     "rev-list": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/history-walk.test.ts",
@@ -34802,7 +34842,7 @@
         "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,929 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 6,815 independent Git 2.56.1 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/rev-list-closure-corpus.json",
@@ -34832,7 +34872,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_rev_list",
         "sources": {
           "builtin/rev-list.c": [
@@ -34907,7 +34947,7 @@
             "id": "raw-scan",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The pre-scan reads -z, --exclude-promisor-objects and --missing=<action> in every argv position, including paths after \"--\" and the detached values of -I, -O, -S, -G and --default (the only string options of rev-list emitted as a separate word). The typed API refuses those words as paths when they name a recognized action (cli.rev-list.raw-path-*) and refuses every detached value spelled -z, --exclude-promisor-objects or starting with --missing= (cli.rev-list.detached-nul, -promisor, -missing), so a path or a value cannot switch an option on; Git would accept some of them, for example an unknown --missing= value (a restriction). Joined values such as --grep=-z are not seen by the scan and are accepted.",
+            "summary": "The pre-scan reads -z, --exclude-promisor-objects, --missing=<action> and (from Git 2.56) --missing-only in every argv position, including paths after \"--\" and the detached values of -I, -O, -S, -G and --default (the only string options of rev-list emitted as a separate word). The typed API refuses those words as paths when they name a recognized action (cli.rev-list.raw-path-*) and refuses every detached value spelled -z, --exclude-promisor-objects or --missing-only or starting with --missing= (cli.rev-list.detached-nul, -promisor, -missing-only, -missing), so a path or a value cannot switch an option on; Git would accept some of them, for example an unknown --missing= value (a restriction). Joined values such as --grep=-z are not seen by the scan and are accepted.",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -35038,7 +35078,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "setup_revisions and the rev-list loop accept no abbreviated long names; every rev-list word, sampled values, ordered pairs over the rev-list, output, object, marking and ref-selection words, and the revision conflicts they reach (such as --graph with --reverse) are compared with Git 2.55.0.",
+            "summary": "setup_revisions and the rev-list loop accept no abbreviated long names; every rev-list word, sampled values, ordered pairs over the rev-list, output, object, marking and ref-selection words, and the revision conflicts they reach (such as --graph with --reverse) are compared with Git 2.56.1.",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -35208,16 +35248,20 @@
             ]
           },
           {
-            "id": "git-2.56.1-sites",
+            "id": "missing-only",
             "kind": "refusal",
             "sites": [
               "cmd_rev_list: --missing-only / --count",
               "cmd_rev_list: --missing-only / --disk-usage",
               "cmd_rev_list: --missing-only requires --missing=print or --missing=print-info"
             ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
+            "disposition": "modeled",
+            "summary": "From Git 2.56, --missing-only (an exact word the rev-list loop accepts after setup_revisions) needs the last recognized --missing action to be print or print-info; the raw pre-scan refuses it otherwise, before setup_revisions, so even a -h beside other words comes too late (cli.rev-list.missing-only-action). After the loop it refuses --count and --disk-usage (with or without =human), unless a help word or --test-bitmap exits first (cli.rev-list.missing-only-count).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
           },
           {
             "id": "graph-indent",
@@ -42326,7 +42370,7 @@
       "remaining": "Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names."
     },
     "bisect start": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42340,7 +42384,7 @@
         "src/constraints/bisect-term.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect start closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect start closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -42368,7 +42412,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__start",
         "sources": {
           "builtin/bisect.c": [
@@ -42435,7 +42479,7 @@
               "bisect_start: unrecognized option: '%s'"
             ],
             "disposition": "modeled",
-            "summary": "Before the first operand, bisect start accepts only --no-checkout, --first-parent and the term options; any other word starting with -- is refused. A missing term value cannot be spelled through the typed API. type-git restriction: option words after an operand are still read as options, while Git reads them as pathspecs when an earlier word is not a commit; the corpus records Git accepting two such calls.",
+            "summary": "Before the first operand, bisect start accepts only --no-checkout, --first-parent, --reset-when-found[=<where>] and the term options; any other word starting with -- is refused. A missing term value cannot be spelled through the typed API. type-git restriction: option words after an operand are still read as options, while Git reads them as pathspecs when an earlier word is not a commit; the corpus records Git accepting four such calls (two term options, an invalid --reset-when-found value, and --reset-when-found with --no-checkout).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -42490,6 +42534,21 @@
             ]
           },
           {
+            "id": "reset-when-found",
+            "kind": "refusal",
+            "sites": [
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "--reset-when-found takes original (the default without a value) or found, attached with = only; any other value is refused where the word stands (the option is optional-string with allowed values), and the option is refused with --no-checkout once all words are read (cli.bisect-start.reset-when-found-no-checkout). A bare repository implies --no-checkout (bare-no-checkout). After an operand that is not a commit Git reads these words as pathspecs, while type-git still checks them (the options restriction).",
+            "evidence": [
+              "test/fixtures/bisect-closure-corpus.json",
+              "src/commands/bisect-closure-corpus.test.ts",
+              "test/types/bisect-closure-corpus.ts"
+            ]
+          },
+          {
             "id": "bare-no-checkout",
             "kind": "state",
             "disposition": "delegated",
@@ -42522,6 +42581,7 @@
               "bisect_start: invalid ref: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -42531,7 +42591,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -42582,24 +42642,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect reset": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42612,7 +42660,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect reset closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect reset closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -42640,7 +42688,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__reset",
         "sources": {
           "builtin/bisect.c": [
@@ -42760,7 +42808,7 @@
       }
     },
     "bisect terms": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42773,7 +42821,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect terms closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect terms closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -42801,7 +42849,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__terms",
         "sources": {
           "builtin/bisect.c": [
@@ -42924,7 +42972,7 @@
       }
     },
     "bisect next": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -42937,7 +42985,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect next closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect next closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -42965,7 +43013,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__next",
         "sources": {
           "builtin/bisect.c": [
@@ -43092,9 +43140,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -43102,13 +43152,15 @@
               "check_term_format: '%s' is not a valid term",
               "check_term_format: can't change the meaning of the term '%s'",
               "check_term_format: can't use the builtin command '%s' as a term",
+              "cmd_bisect__next: no terms defined",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -43145,19 +43197,6 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "cmd_bisect__next: no terms defined",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -43176,7 +43215,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect log closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect log closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -43296,7 +43335,7 @@
       }
     },
     "bisect replay": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43309,7 +43348,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect replay closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect replay closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -43337,7 +43376,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__replay",
         "sources": {
           "builtin/bisect.c": [
@@ -43461,9 +43500,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -43473,12 +43514,14 @@
               "check_term_format: can't use the builtin command '%s' as a term",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "process_replay_line: '%s'?? what are you talking about?",
+              "process_replay_line: no terms defined",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -43545,25 +43588,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
-              "process_replay_line: no terms defined"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect skip": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43576,7 +43606,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect skip closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect skip closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -43604,7 +43634,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__skip",
         "sources": {
           "builtin/bisect.c": [
@@ -43732,9 +43762,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -43742,13 +43774,15 @@
               "check_term_format: '%s' is not a valid term",
               "check_term_format: can't change the meaning of the term '%s'",
               "check_term_format: can't use the builtin command '%s' as a term",
+              "cmd_bisect__skip: no terms defined",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -43785,25 +43819,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "cmd_bisect__skip: no terms defined",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect visualize": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -43816,7 +43837,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect visualize closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect visualize closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -43844,7 +43865,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__visualize",
         "sources": {
           "builtin/bisect.c": [
@@ -43955,9 +43976,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -43965,13 +43988,15 @@
               "check_term_format: '%s' is not a valid term",
               "check_term_format: can't change the meaning of the term '%s'",
               "check_term_format: can't use the builtin command '%s' as a term",
+              "cmd_bisect__visualize: no terms defined",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -44008,25 +44033,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "cmd_bisect__visualize: no terms defined",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect view": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44039,7 +44051,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect view closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect view closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -44067,7 +44079,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__visualize",
         "sources": {
           "builtin/bisect.c": [
@@ -44178,9 +44190,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -44188,13 +44202,15 @@
               "check_term_format: '%s' is not a valid term",
               "check_term_format: can't change the meaning of the term '%s'",
               "check_term_format: can't use the builtin command '%s' as a term",
+              "cmd_bisect__visualize: no terms defined",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -44231,25 +44247,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "cmd_bisect__visualize: no terms defined",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect run": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44262,7 +44265,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect run closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect run closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -44290,7 +44293,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_bisect__run",
         "sources": {
           "builtin/bisect.c": [
@@ -44340,10 +44343,11 @@
             "id": "arity",
             "kind": "refusal",
             "sites": [
-              "cmd_bisect__run: '%s' failed: no command provided. [git bisect run]"
+              "cmd_bisect__run: '%s' failed: no command provided. [git bisect run]",
+              "bisect_run: bisect run failed: no command provided."
             ],
             "disposition": "modeled",
-            "summary": "bisect run needs a command (cli.bisect-run.operands); bisect_run's own check is then unreachable.",
+            "summary": "bisect run needs a command (cli.bisect-run.operands). From Git 2.56, bisect_run first consumes a leading --reset-when-found or --reset-when-found=<where>, and its own no-command check then refuses a run with no other word (cli.bisect-run.reset-when-found-bare-command, cli.bisect-run.reset-when-found-command); without a bisection the state check fails first.",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44354,7 +44358,21 @@
             "id": "hand-parsed",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "bisect run reads its words by hand after cmd_bisect dispatches it: there is no parse-options table, so -h, --help and option-looking words are ordinary operands.",
+            "summary": "bisect run reads its words by hand after cmd_bisect dispatches it: there is no parse-options table, so -h, --help and option-looking words are ordinary operands, except that a first word that is exactly --reset-when-found or starts with --reset-when-found= is consumed as the found-commit mode (reset-when-found).",
+            "evidence": [
+              "test/fixtures/bisect-closure-corpus.json",
+              "src/commands/bisect-closure-corpus.test.ts",
+              "test/types/bisect-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reset-when-found",
+            "kind": "refusal",
+            "sites": [
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "Only the first word is checked: exactly --reset-when-found, or --reset-when-found=<where> with original or found (cli.bisect-run.reset-when-found-value), is consumed before the command, and a run with no other word has no command (cli.bisect-run.reset-when-found-bare-command, cli.bisect-run.reset-when-found-command). Any other word, a later --reset-when-found included, is part of the command. The bisection is checked first, so without one the run fails from state either way; refusing with BISECT_HEAD present (a --no-checkout bisection) is delegated (bisection-state).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44373,7 +44391,7 @@
             "id": "no-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "bisect run has no option that takes a value.",
+            "summary": "The only value is the <where> of a leading --reset-when-found=<where>, which must be original or found (reset-when-found); bisect run has no other option.",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44387,17 +44405,19 @@
               "bisect_run: bisect run cannot continue any more",
               "bisect_run: bisect run failed: 'git bisect %s' exited with error code %d",
               "bisect_run: bisect run failed: exit code %d from %s is < 0 or >= 128",
-              "bisect_run: bisect run failed: no command provided.",
               "bisect_run: bogus exit code %d for '%s' revision",
+              "bisect_run: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_run: unable to verify %s on '%s' revision",
               "bisect_start: '' is not a valid term",
               "bisect_start: bad HEAD - I need a HEAD",
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_terms: invalid argument %s for 'git bisect terms'.\nSupported options are: --term-good|--term-old and --term-bad|--term-new.",
               "bisect_terms: no terms defined",
               "bisect_write: Bad bisect_write argument: %s",
@@ -44405,13 +44425,14 @@
               "check_term_format: '%s' is not a valid term",
               "check_term_format: can't change the meaning of the term '%s'",
               "check_term_format: can't use the builtin command '%s' as a term",
+              "cmd_bisect__run: no terms defined",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -44475,33 +44496,29 @@
             "reason": "Bisection files are repository state."
           },
           {
+            "id": "stdout-duplicate",
+            "kind": "refusal",
+            "sites": [
+              "bisect_run: could not duplicate stdout"
+            ],
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "bisect run duplicates standard output to capture each run; the system can refuse.",
+            "reason": "It depends on the operating system."
+          },
+          {
             "id": "argv-encoding",
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_run: could not duplicate stdout",
-              "bisect_run: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "cmd_bisect__run: no terms defined",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect good": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44514,7 +44531,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect good closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect good closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -44542,7 +44559,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "bisect_state",
         "sources": {
           "builtin/bisect.c": [
@@ -44664,9 +44681,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_write: Bad bisect_write argument: %s",
               "check_and_set_terms: Invalid command: you're currently in a %s/%s bisect",
               "check_term_format: '%s' is not a valid term",
@@ -44674,11 +44693,12 @@
               "check_term_format: can't use the builtin command '%s' as a term",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -44715,24 +44735,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect bad": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44745,7 +44753,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect bad closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect bad closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -44773,7 +44781,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "bisect_state",
         "sources": {
           "builtin/bisect.c": [
@@ -44909,8 +44917,10 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_write: Bad bisect_write argument: %s",
               "check_and_set_terms: Invalid command: you're currently in a %s/%s bisect",
               "check_term_format: '%s' is not a valid term",
@@ -44918,11 +44928,12 @@
               "check_term_format: can't use the builtin command '%s' as a term",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -44959,24 +44970,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect old": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -44989,7 +44988,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect old closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect old closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -45017,7 +45016,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "bisect_state",
         "sources": {
           "builtin/bisect.c": [
@@ -45139,9 +45138,11 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: 'git bisect %s' can take only one argument.",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_write: Bad bisect_write argument: %s",
               "check_and_set_terms: Invalid command: you're currently in a %s/%s bisect",
               "check_term_format: '%s' is not a valid term",
@@ -45149,11 +45150,12 @@
               "check_term_format: can't use the builtin command '%s' as a term",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -45190,24 +45192,12 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
     },
     "bisect new": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/bisect.test.ts",
@@ -45220,7 +45210,7 @@
         "test/types/bisect-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A bisect new closure over builtin/bisect.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
+      "notes": "A bisect new closure over builtin/bisect.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/bisect-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/bisect-closure-corpus.json",
@@ -45248,7 +45238,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "bisect_state",
         "sources": {
           "builtin/bisect.c": [
@@ -45384,8 +45374,10 @@
               "bisect_start: bad HEAD - strange symbolic ref",
               "bisect_start: checking out '%s' failed. Try 'git bisect start <valid-branch>'.",
               "bisect_start: invalid ref: '%s'",
+              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_start: unrecognized option: '%s'",
               "bisect_state: Please call `--bisect-state` with at least one argument",
+              "bisect_successful: could not find commit for '%s'",
               "bisect_write: Bad bisect_write argument: %s",
               "check_and_set_terms: Invalid command: you're currently in a %s/%s bisect",
               "check_term_format: '%s' is not a valid term",
@@ -45393,11 +45385,12 @@
               "check_term_format: can't use the builtin command '%s' as a term",
               "decide_next: <_(need_bad_and_good_revision_warning)>",
               "decide_next: <_(need_bisect_start_warning)>",
+              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'",
               "write_terms: please use two different terms"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log.",
+            "summary": "The bisection state decides these refusals: no bisection running (need_bisect_start_warning, autostart without a terminal), missing good or bad revisions, a term that belongs to another bisection (check_and_set_terms), terms read from BISECT_TERMS or a replayed log, the start of a nested bisection with no arguments, an unusable HEAD or original branch, and bisect_write called with a state from the log. Git 2.56.1 adds BISECT_RESET_WHEN_FOUND, which bisect start and bisect run write and the found step reads (an invalid stored value is refused), the commit named by the bad ref when the culprit is found, and BISECT_TERMS that hold no terms.",
             "reason": "The bisection files under .git are repository state read at runtime."
           },
           {
@@ -45434,18 +45427,6 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
-          },
-          {
-            "id": "git-2.56.1-sites",
-            "kind": "refusal",
-            "sites": [
-              "bisect_start: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
-              "bisect_successful: could not find commit for '%s'",
-              "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
-            ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
           }
         ]
       }
@@ -46673,7 +46654,7 @@
       }
     },
     "stash": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -46729,9 +46710,9 @@
           "test/types/stash-parser-corpus.ts"
         ]
       },
-      "notes": "Root dispatch sends a first word that names a subcommand to it; any other argv is parsed as an assumed push that always stops option parsing at the first non-option word (--patch only suppresses the \"subcommand wasn't specified\" refusal for that word), with the push final checks and empty-pathspec refusal applied. The closure is checked against 4,361 independent Git 2.55.0 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
+      "notes": "Root dispatch sends a first word that names a subcommand to it; any other argv is parsed as an assumed push that always stops option parsing at the first non-option word (--patch only suppresses the \"subcommand wasn't specified\" refusal for that word), with the push final checks and empty-pathspec refusal applied. The closure is checked against 4,361 independent Git 2.56.1 outcomes in test/fixtures/stash-closure-corpus.json (scripts/stash-closure-corpus.mjs) together with the earlier stash parser, show, transfer and conditional corpora; those finite corpora witness the modeled obligations and are not the completeness argument, which rests on the closure over builtin/stash.c.",
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_stash",
         "sources": {
           "builtin/stash.c": [
@@ -46973,6 +46954,14 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "exit-status",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
+            "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
           }
         ]
       }

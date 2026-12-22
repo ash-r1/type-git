@@ -21035,6 +21035,60 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c"
     },
     {
+      "id": "cli.rev-list.missing-only-action",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "missing-only",
+          "test": "active"
+        },
+        {
+          "key": "missing",
+          "test": "notEquals",
+          "value": "print"
+        },
+        {
+          "key": "missing",
+          "test": "notEquals",
+          "value": "print-info"
+        }
+      ],
+      "origin": "git",
+      "reason": "The raw pre-scan refuses --missing-only unless the last recognized --missing action is print or print-info (--missing-only requires --missing=print or --missing=print-info), before setup_revisions and so before a -h beside other words prints usage.",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)"
+    },
+    {
+      "id": "cli.rev-list.missing-only-count",
+      "kind": "conflicts",
+      "guard": [
+        {
+          "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
+        }
+      ],
+      "when": {
+        "key": "missing-only",
+        "test": "active"
+      },
+      "others": [
+        {
+          "key": "count",
+          "test": "active"
+        },
+        {
+          "key": "disk-usage",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "--missing-only cannot be used with --count or --disk-usage (die_for_incompatible_opt2 after the rev-list loop).",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list"
+    },
+    {
       "id": "cli.rev-list.nul-output",
       "kind": "conflicts",
       "guard": [
@@ -26325,6 +26379,23 @@
   ],
   "bisect start": [
     {
+      "id": "cli.bisect-start.reset-when-found-no-checkout",
+      "kind": "conflicts",
+      "when": {
+        "key": "reset-when-found",
+        "test": "active"
+      },
+      "others": [
+        {
+          "key": "no-checkout",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_start refuses --reset-when-found with --no-checkout once its option loop ends (options '--reset-when-found' and '--no-checkout' cannot be used together). A bare repository implies --no-checkout, which the repository decides.",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_start"
+    },
+    {
       "id": "cli.bisect-start.distinct-terms",
       "kind": "forbid",
       "when": [
@@ -26862,6 +26933,68 @@
   "bisect visualize": [],
   "bisect view": [],
   "bisect run": [
+    {
+      "id": "cli.bisect-run.reset-when-found-command",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "--reset-when-found="
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run consumes a first word --reset-when-found=<where> before the command, so a run with no other word has no command (bisect run failed: no command provided).",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run"
+    },
+    {
+      "id": "cli.bisect-run.reset-when-found-bare-command",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "--reset-when-found"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run consumes a first word --reset-when-found before the command, so a run with no other word has no command (bisect run failed: no command provided).",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run"
+    },
+    {
+      "id": "cli.bisect-run.reset-when-found-value",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "--reset-when-found="
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "--reset-when-found=original"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "--reset-when-found=found"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run accepts only original or found after a first --reset-when-found= (invalid value for '--reset-when-found').",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run/parse_reset_when_found"
+    },
     {
       "id": "cli.bisect-run.operands",
       "kind": "arity",
