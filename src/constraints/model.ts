@@ -40,6 +40,8 @@ export type Predicate =
         | 'repeated'
         /** An array holds a word that starts with '-', other than a lone '-'. */
         | 'includesOptionWord'
+        /** An argument list (such as $remaining) holds a ["--"] separator token. */
+        | 'includesSeparator'
         /**
          * An array holds, after its first element, a value that is not a SHA-256 object ID
          * (64 lowercase hexadecimal digits).
@@ -239,6 +241,11 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
+    case 'includesSeparator':
+      return (
+        Array.isArray(value) &&
+        value.some((item) => Array.isArray(item) && item.length === 1 && item[0] === '--')
       );
     case 'failsBeforeOptionWord': {
       if (!Array.isArray(value)) {

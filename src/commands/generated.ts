@@ -87767,7 +87767,23 @@ const commandSpec257 = {
           origin: 'git',
           source: 'Git 2.56.1 builtin/bisect.c:bisect_start/parse_reset_when_found',
           reason:
-            'bisect_start reads its words in order and parses a --reset-when-found value only while no non-commit word has stopped the option loop: before any operand the value must be original or found. After an operand, Git reads the word as an option only when every earlier word names a commit, which the repository decides, so the value is left to Git.',
+            'bisect_start parses a --reset-when-found value only while it reads option words: before any operand the value must be original or found. After an operand Git reads the word as an option only when every earlier operand names a commit, which the repository decides, so without a later "--" the value is left to Git.',
+        },
+        {
+          id: 'cli.bisect-start.reset-when-found-value-before-separator',
+          kind: 'value',
+          key: '$value',
+          allowed: ['original', 'found', true],
+          guard: [
+            {
+              key: '$remaining',
+              test: 'includesSeparator',
+            },
+          ],
+          origin: 'git',
+          source: 'Git 2.56.1 builtin/bisect.c:bisect_start/parse_reset_when_found',
+          reason:
+            'With a "--" anywhere, bisect_start reads every word before it as an option or a commit and dies on any other word, so a --reset-when-found value that follows an operand is still parsed (or an earlier operand is refused): outside original and found the call fails whatever the repository holds.',
         },
       ],
     },

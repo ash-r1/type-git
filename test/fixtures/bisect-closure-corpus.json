@@ -218106,6 +218106,126 @@
       "delegated": false,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        [
+          "--reset-when-found",
+          "found"
+        ],
+        {
+          "operand": "main~1"
+        },
+        [
+          "--reset-when-found",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "--reset-when-found=found",
+        "main~1",
+        "--reset-when-found=bogus"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "error: invalid value for '--reset-when-found': 'bogus'",
+      "site": "reset-when-found-value"
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        {
+          "operand": "main~1"
+        },
+        [
+          "--reset-when-found",
+          "bogus"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "main~1",
+        "--reset-when-found=bogus",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: invalid value for '--reset-when-found': 'bogus'",
+      "site": "reset-when-found-value"
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        {
+          "operand": "main~1"
+        },
+        [
+          "--reset-when-found",
+          ""
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "main~1",
+        "--reset-when-found=",
+        "--"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: invalid value for '--reset-when-found': ''",
+      "site": "reset-when-found-value"
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        {
+          "operand": "main~1"
+        },
+        [
+          "--reset-when-found",
+          "found"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "main~1",
+        "--reset-when-found=found",
+        "--",
+        "file"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }

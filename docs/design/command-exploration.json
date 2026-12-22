@@ -175008,7 +175008,8 @@
         {
           "flag": "--reset-when-found",
           "rules": [
-            "cli.bisect-start.reset-when-found-value"
+            "cli.bisect-start.reset-when-found-value",
+            "cli.bisect-start.reset-when-found-value-before-separator"
           ],
           "domains": {
             "$value": [
@@ -175025,12 +175026,19 @@
               "undefined",
               "[]",
               "[\"value\"]"
+            ],
+            "$remaining": [
+              "undefined",
+              "[]",
+              "[{\"operand\":\"value\"}]",
+              "[[\"--\"],{\"operand\":\"value\"}]"
             ]
           },
-          "total": "24",
-          "accepted": "20",
+          "total": "96",
+          "accepted": "72",
           "isolatedRuleWitnesses": {
-            "cli.bisect-start.reset-when-found-value": "{\"$value\":\"\",\"operandsBeforeSeparator\":[]}"
+            "cli.bisect-start.reset-when-found-value": "{\"$value\":\"\",\"operandsBeforeSeparator\":[]}",
+            "cli.bisect-start.reset-when-found-value-before-separator": "{\"$remaining\":[[\"--\"],{\"operand\":\"value\"}],\"$value\":\"\"}"
           }
         }
       ],
