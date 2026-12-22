@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import { scalarRepresentatives } from './scalar-domains.mjs';
 
 /** Deterministic structural representatives, with explicit boundaries for model predicates.
