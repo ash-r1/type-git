@@ -566,6 +566,62 @@ describe('detectErrorCategory', () => {
     ).toBe('permission');
   });
 
+  describe('lock conflicts', () => {
+    const STALE_243 = [
+      '',
+      'Another git process seems to be running in this repository, e.g.',
+      "an editor opened by 'git commit'. Please make sure all processes",
+      'are terminated then try again. If it still fails, a git process',
+      'may have crashed in this repository earlier:',
+      'remove the file manually to continue.',
+    ].join('\n');
+    const STALE_256 =
+      '\nAnother git process seems to be running in this repository, or the lock file may be stale';
+
+    it.each([
+      // Git 2.56.1 lockfile.c, through die(), error() and the ref backends.
+      `fatal: Unable to create '/repo/.git/index.lock': File exists.\n${STALE_256}\n`,
+      `error: Unable to create '/repo/.git/index.lock': File exists.\n${STALE_256}\nerror: could not write index\n`,
+      `fatal: cannot lock ref 'HEAD': Unable to create '/repo/.git/HEAD.lock': File exists.\n${STALE_256}\n`,
+      `fatal: update_ref failed for ref 'refs/heads/b': cannot lock ref 'refs/heads/b': Unable to create '/repo/.git/refs/heads/b.lock': File exists.\n${STALE_256}\n`,
+      `error: could not delete reference refs/heads/b: Unable to create '/repo/.git/packed-refs.lock': File exists.\n${STALE_256}\n`,
+      `fatal: Unable to create '/repo/.git/shallow.lock': File exists.\n\nLock was held by process 42, which is no longer running; the lock file appears to be stale\n`,
+      // Git before 2.56 words the second paragraph differently.
+      `fatal: Unable to create '/repo/.git/index.lock': File exists.\n${STALE_243}\n`,
+      // Git for Windows: drive-letter paths and CRLF line ends.
+      "fatal: Unable to create 'C:/Users/me/repo/.git/index.lock': File exists.\r\n\r\nAnother git process seems to be running in this repository\r\n",
+      "fatal: cannot lock ref 'refs/heads/main': Unable to create 'C:/work/repo/.git/refs/heads/main.lock': File exists.\r\n",
+      // config.c, which names the config file rather than its lock.
+      'error: could not lock config file .git/config: File exists\n',
+      'error: could not lock config file C:/Users/me/.gitconfig: File exists\r\n',
+      // The reftable backend.
+      'fatal: cannot lock references\n',
+      "fatal: update_ref failed for ref 'refs/heads/x': cannot lock references\n",
+      'error: cannot lock references\n',
+    ])('classifies %j as a lock conflict', (stderr) => {
+      expect(detectErrorCategory(stderr)).toBe('lock');
+    });
+
+    it.each([
+      // Other lock-file failures stay where they were.
+      ["fatal: Unable to create '/repo/.git/index.lock': Permission denied", 'permission'],
+      ["error: cannot lock ref 'refs/heads/main': is at 1111 but expected 2222", 'permission'],
+      ['error: could not lock config file /etc/gitconfig: Permission denied', 'unknown'],
+      // A lock in the remote repository is not this repository's lock.
+      [
+        "remote: error: cannot lock ref 'refs/heads/main': Unable to create '/srv/r.git/refs/heads/main.lock': File exists.",
+        'permission',
+      ],
+      ["remote: fatal: Unable to create '/srv/r.git/index.lock': File exists.", 'unknown'],
+      // Not a lock file, or not Git's own line.
+      ["fatal: Unable to create '/repo/out.txt': File exists.", 'unknown'],
+      ["hint: Unable to create '/repo/.git/index.lock': File exists.", 'unknown'],
+      ['CONFLICT (content): Merge conflict in index.lock', 'conflict'],
+    ])('leaves %j as %s', (stderr, category) => {
+      expect(detectErrorCategory(stderr)).toBe(category);
+    });
+  });
+
   it('should detect corruption errors', () => {
     expect(detectErrorCategory('fatal: bad object abc123')).toBe('corruption');
     expect(detectErrorCategory('fatal: loose object abc123 is corrupt')).toBe('corruption');

@@ -204,7 +204,8 @@ try {
 | `network` | Connection issues, timeouts |
 | `conflict` | Merge/rebase conflicts |
 | `lfs` | LFS-specific errors (storage capacity, transfer failure) |
-| `permission` | Directory access or file lock errors |
+| `lock` | A lock file Git needs already exists (`index.lock`, a ref lock, `config.lock`); not retryable, see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort) |
+| `permission` | Directory access errors, or a lock Git cannot take for another reason |
 | `corruption` | Repository corruption |
 | `unknown` | Unclassified errors |
 
