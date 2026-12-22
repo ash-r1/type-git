@@ -245,17 +245,18 @@ command's output. Empty input is never written, so it is never reported.
 
 ### Lock files left by an abort
 
-An aborted Git can leave its lock files in the repository's Git directory when it could not
-remove them: always on Windows, and elsewhere when `killSignal` is `SIGKILL`. (A descendant
+An aborted Git can leave its lock files behind when the abort comes while it holds them and it
+cannot remove them: on Windows, and elsewhere when `killSignal` is `SIGKILL`. (A descendant
 that keeps running after the abort holds its own locks until it exits.) Which files depend on
-the command, for example
-`index.lock`, `HEAD.lock`, `config.lock`, `packed-refs.lock`, `shallow.lock` or
-`refs/heads/<branch>.lock`. type-git does not remove them and does not report them with the
-`Aborted` error: a lock file of the same name may belong to another Git process that is still
-running in the repository, and removing that one would let two processes write the same file.
+the command, for example `index.lock`, `HEAD.lock`, `config.lock`, `packed-refs.lock`,
+`shallow.lock` or `refs/heads/<branch>.lock`, in the repository's Git directory (for a linked
+worktree, `index.lock` and `HEAD.lock` are under `worktrees/<name>/` of the common Git
+directory). type-git does not remove them and does not report them with the `Aborted` error: a
+lock file of the same name may belong to another Git process that is still running in the
+repository, and removing that one would let two processes write the same file.
 
-The next command that needs the same lock fails with `NonZeroExit` and Git's own message,
-which names the file:
+The next command that needs the same lock fails with `NonZeroExit` and Git's own message. For
+most locks the message names the lock file:
 
 ```text
 fatal: Unable to create '/path/to/repo/.git/index.lock': File exists.
@@ -267,9 +268,16 @@ may have crashed in this repository earlier:
 remove the file manually to continue.
 ```
 
+The prefix can be `error:` as well as `fatal:`, depending on the command. A left-over
+`config.lock` is reported as `error: could not lock config file <file>: File exists`, which
+names the configuration file; the lock is that path with `.lock` appended.
+
 To recover, make sure no Git process is still running in the repository (including the
 descendants of the aborted one, such as an editor started by `git commit`), then delete the
-lock file named in `stderr` and run the command again.
+lock file and run the command again. A lock file holds only the new content Git had not yet
+committed, so deleting it does not lose the file it locks. The aborted operation itself may
+have stopped half way (a commit object written but the branch not moved, or a checkout that
+updated part of the worktree), so check the state with `git status` before going on.
 
 ## Without `spawnBytes`
 
