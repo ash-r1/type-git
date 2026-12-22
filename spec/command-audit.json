@@ -6015,7 +6015,7 @@
       }
     },
     "add": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "add"
       ],
@@ -6040,7 +6040,7 @@
         "test/types/command-api.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. Final add rules are modeled with 1,048 independent Git 2.55.0 cases covering the shared -A/--no-all/--ignore-removal/-u last-wins mode, interactive and edit precedence, empty and negated pathspec-file pointer states, the executable-bit value and context checks, and every typed cli.add rule is reached by a native refusal. Git 2.25.1 filename-pointer differences for these rules are covered by explicit legacy-profile cases. The convenience API rejects --ignore-missing without dry-run, invalid --chmod values and the all/ignoreRemoval pair whose emitted order resets --all, and these combinations are checked against the executing Git. Interactive selection, edit-patch application, configuration, index/worktree state, pathspec file contents and filesystem resolution are delegated to native Git at runtime. Pathspec magic validity depends on the inherited GIT_*_PATHSPECS environment and is delegated to native Git. Empty-string pathspec operands are rejected in the typed and convenience APIs wherever Git 2.55.0 reaches parse_pathspec (final and interactive add; the native convenience-API test was also run against Git 2.25.1); after a final edit mode they go to revision parsing and stay delegated. Completeness rests on the closure below (docs/design/audit-completion.md), not on the corpus size.",
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. Final add rules are modeled with 1,238 independent Git 2.56.1 cases covering the shared -A/--no-all/--ignore-removal/-u last-wins mode, the three-way update/all/--resolved conflict, interactive and edit precedence, empty and negated pathspec-file pointer states, the executable-bit value and context checks, and every typed cli.add rule is reached by a native refusal. Git 2.25.1 filename-pointer differences for these rules are covered by explicit legacy-profile cases. The convenience API rejects --ignore-missing without dry-run, invalid --chmod values and the all/ignoreRemoval pair whose emitted order resets --all, and these combinations are checked against the executing Git. Interactive selection, edit-patch application, --resolved conflict-marker checks, configuration, index/worktree state, pathspec file contents and filesystem resolution are delegated to native Git at runtime. Pathspec magic validity depends on the inherited GIT_*_PATHSPECS environment and is delegated to native Git. Empty-string pathspec operands are rejected in the typed and convenience APIs wherever Git reaches parse_pathspec (final and interactive add; the native convenience-API test was also run against Git 2.25.1); after a final edit mode they go to revision parsing and stay delegated. Completeness rests on the closure below (docs/design/audit-completion.md), not on the corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/worktree-parser-corpus.json",
@@ -6076,7 +6076,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_add",
         "sources": {
           "builtin/add.c": [
@@ -6169,9 +6169,14 @@
             "sites": [
               "cmd_add: -u/--update / -A/--all / --resolved"
             ],
-            "disposition": "open",
-            "summary": "-A, --no-all, --ignore-removal and --no-ignore-removal share one last-wins variable; a final explicit all mode with -u is refused (cli.add.all-update). repo.add refuses all with update, and all with ignoreRemoval because the emitted --ignore-removal would reset --all (add.all-update, add.all-ignoreRemoval).",
-            "reason": "Git 2.56.1 replaced the -A/-u conflict with a three-way conflict that includes --resolved; not yet re-audited."
+            "disposition": "modeled",
+            "summary": "-A, --no-all, --ignore-removal and --no-ignore-removal share one last-wins variable. After the interactive and edit modes return, die_for_incompatible_opt3 refuses any two of -u/--update, a final explicit all mode and --resolved (cli.add.all-update); --no-update and --no-resolved clear their own mode first. repo.add refuses all with update, and all with ignoreRemoval because the emitted --ignore-removal would reset --all (add.all-update, add.all-ignoreRemoval).",
+            "evidence": [
+              "test/fixtures/add-rule-corpus.json",
+              "src/commands/add-rule-corpus.test.ts",
+              "test/types/add-rule-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
           },
           {
             "id": "ignore-missing",
@@ -6259,7 +6264,8 @@
             "kind": "refusal",
             "sites": [
               "add_files: adding files failed",
-              "chmod_pathspec: cannot chmod %cx '%s'"
+              "chmod_pathspec: cannot chmod %cx '%s'",
+              "failed_to_add: updating file '%s' failed"
             ],
             "disposition": "delegated",
             "basis": "filesystem",
@@ -6283,11 +6289,13 @@
             "sites": [
               "edit_patch: could not stat '%s'",
               "edit_patch: empty patch. aborted",
-              "edit_patch: could not apply '%s'"
+              "edit_patch: could not apply '%s'",
+              "edit_patch: could not initialize apply state",
+              "edit_patch: could not check apply state"
             ],
             "disposition": "delegated",
             "basis": "file-content",
-            "summary": "Edit mode refuses an edited patch that cannot be opened or stat-ed, is empty, or does not apply.",
+            "summary": "Edit mode refuses an edited patch that cannot be opened or stat-ed, is empty, or does not apply. From Git 2.56 the patch is applied in process (apply_all_patches with --recount --cached semantics) instead of a git apply child; setting up the apply state can also fail.",
             "reason": "The patch is the file the user edits at runtime."
           },
           {
@@ -6425,18 +6433,16 @@
             "reason": "They depend on the file system and platform."
           },
           {
-            "id": "git-2.56.1-sites",
+            "id": "resolved-files",
             "kind": "refusal",
             "sites": [
               "add_resolved_files: cannot lstat: '%s'",
-              "add_resolved_files: the following paths still have conflict markers:\n%s",
-              "edit_patch: could not check apply state",
-              "edit_patch: could not initialize apply state",
-              "failed_to_add: updating file '%s' failed"
+              "add_resolved_files: the following paths still have conflict markers:\n%s"
             ],
-            "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--resolved stages only unmerged index entries whose work-tree file no longer has conflict markers. A regular file that still has markers is refused; a path whose file was deleted (lstat fails with ENOENT) is resolved by removing it from the index, and any other lstat failure is refused.",
+            "reason": "Whether a path is unmerged and what its file contains are runtime repository state and file content."
           }
         ]
       }
@@ -19503,7 +19509,7 @@
         "src/commands/branch-format-corpus.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars are checked against Git 2.55.0; checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
+      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1; checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/reference-parser-corpus.json",
@@ -19512,7 +19518,17 @@
           "test/types/reference-parser-branch-corpus-1.ts"
         ],
         "operand-grammar": [
-          "test/fixtures/branch-closure-corpus.json",
+          "test/fixtures/branch-closure-corpus/part-01.json",
+          "test/fixtures/branch-closure-corpus/part-02.json",
+          "test/fixtures/branch-closure-corpus/part-03.json",
+          "test/fixtures/branch-closure-corpus/part-04.json",
+          "test/fixtures/branch-closure-corpus/part-05.json",
+          "test/fixtures/branch-closure-corpus/part-06.json",
+          "test/fixtures/branch-closure-corpus/part-07.json",
+          "test/fixtures/branch-closure-corpus/part-08.json",
+          "test/fixtures/branch-closure-corpus/part-09.json",
+          "test/fixtures/branch-closure-corpus/part-10.json",
+          "test/fixtures/branch-closure-corpus/part-11.json",
           "src/commands/branch-closure-corpus.test.ts",
           "test/fixtures/branch-name-corpus.json",
           "src/commands/branch-name-corpus.test.ts",
@@ -19520,7 +19536,17 @@
           "src/commands/branch-format-corpus.test.ts"
         ],
         "combination-rules": [
-          "test/fixtures/branch-closure-corpus.json",
+          "test/fixtures/branch-closure-corpus/part-01.json",
+          "test/fixtures/branch-closure-corpus/part-02.json",
+          "test/fixtures/branch-closure-corpus/part-03.json",
+          "test/fixtures/branch-closure-corpus/part-04.json",
+          "test/fixtures/branch-closure-corpus/part-05.json",
+          "test/fixtures/branch-closure-corpus/part-06.json",
+          "test/fixtures/branch-closure-corpus/part-07.json",
+          "test/fixtures/branch-closure-corpus/part-08.json",
+          "test/fixtures/branch-closure-corpus/part-09.json",
+          "test/fixtures/branch-closure-corpus/part-10.json",
+          "test/fixtures/branch-closure-corpus/part-11.json",
           "src/commands/branch-closure-corpus.test.ts",
           "test/types/command-api.ts"
         ],
@@ -19541,7 +19567,7 @@
         ]
       },
       "closure": {
-        "git": "2.55.0",
+        "git": "2.56.1",
         "entry": "cmd_branch",
         "sources": {
           "builtin/branch.c": [
@@ -19593,9 +19619,23 @@
             "sites": [
               "cmd_branch: usage_with_options"
             ],
-            "disposition": "open",
-            "summary": "Delete, rename, copy, set-upstream-to, unset-upstream, show-current, edit-description and list (explicit, or implied by --contains, --no-contains, --merged, --no-merged and --points-at) are counted after parsing; more than one prints usage, and so does creation with more than two operands. -d/-D, -m/-M and -c/-C are bits of one action each, and a --no-* negation clears only its own bit, so -D survives --no-delete (branch-actions, branch-create-arity).",
-            "reason": "Git 2.56.1 counts --delete-merged as a further action, makes --forked imply list mode and dies on --dry-run without --delete-merged; the branch-actions group and the creation guards do not model these yet."
+            "disposition": "modeled",
+            "summary": "Delete, rename, copy, set-upstream-to, unset-upstream, show-current, edit-description, --delete-merged and list (explicit, or implied by --contains, --no-contains, --merged, --no-merged, --points-at and --forked) are counted after parsing; more than one prints usage, and so does creation with more than two operands. -d/-D, -m/-M and -c/-C are bits of one action each, and a --no-* negation clears only its own bit, so -D survives --no-delete (branch-actions, branch-create-arity). --delete-merged takes any number of name patterns.",
+            "evidence": [
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
+              "src/commands/branch-closure-corpus.test.ts",
+              "test/types/command-api.ts"
+            ]
           },
           {
             "id": "recurse-actions",
@@ -19606,7 +19646,17 @@
             "disposition": "modeled",
             "summary": "Explicit --recurse-submodules is refused with any non-create action (branch-recurse-*). The corpus runs these cases with submodule.propagateBranches=true, which Git checks first.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19630,7 +19680,17 @@
             "disposition": "modeled",
             "summary": "A final --column that explicitly enables columns (always, or a layout or density word such as row, column, plain, dense or nodense, or an empty value) is refused with any --verbose left after --no-verbose (cli.branch.column-verbose). --column=auto enables columns only on a terminal or with GIT_PAGER_IN_USE, so it is left to native Git; column.ui never triggers the conflict, because Git checks for columns enabled on the command line.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts",
               "test/types/command-api.ts"
             ]
@@ -19649,7 +19709,17 @@
             "disposition": "modeled",
             "summary": "Deletion needs at least one name, rename and copy one or two, edit-description and the upstream actions at most one (branch-*-arity).",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19663,7 +19733,17 @@
             "disposition": "modeled",
             "summary": "Creation refuses a final -a or -r scope and the removed --set-upstream mode (branch-create-scope, branch-create-track).",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19676,7 +19756,17 @@
             "disposition": "modeled",
             "summary": "Deletion refuses the combined -a scope; -r alone selects remote-tracking branches (branch-delete-all-*).",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19712,11 +19802,13 @@
               "copy_or_rename_branch: no branch named '%s'",
               "delete_branches: remote-tracking branch '%s' not found",
               "delete_branches: branch '%s' not found.\nDid you forget --remote?",
-              "delete_branches: branch '%s' not found"
+              "delete_branches: branch '%s' not found",
+              "die_if_upstream_looks_like_remote: --set-upstream-to takes a single <remote>/<branch> argument",
+              "die_if_upstream_looks_like_remote: exit code"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Named branches, their upstreams and @{-N} shorthands must exist.",
+            "summary": "Named branches, their upstreams and @{-N} shorthands must exist. When --set-upstream-to names a configured remote that has a remote-tracking branch of the same name instead of an existing branch, Git suggests <remote>/<branch> and exits 128.",
             "reason": "Which branches and upstreams exist is known only at runtime."
           },
           {
@@ -19737,7 +19829,8 @@
             "sites": [
               "delete_branches: cannot delete branch '%s' used by worktree at '%s'",
               "reject_rebase_or_bisect_branch: branch %s is being rebased at %s",
-              "reject_rebase_or_bisect_branch: branch %s is being bisected at %s"
+              "reject_rebase_or_bisect_branch: branch %s is being bisected at %s",
+              "delete_branches: cannot delete branch '%s' used by worktree at '%s' for bisect"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
@@ -19832,7 +19925,17 @@
             "disposition": "modeled",
             "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples and bare --merged/--contains placements (8,879 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19868,7 +19971,17 @@
             "evidence": [
               "test/fixtures/reference-parser-corpus.json",
               "src/commands/reference-parser.test.ts",
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19945,19 +20058,48 @@
             "reason": "Decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
           },
           {
-            "id": "git-2.56.1-sites",
+            "id": "dry-run-delete-merged",
             "kind": "refusal",
             "sites": [
-              "cmd_branch: --dry-run requires --delete-merged",
-              "delete_branches: cannot delete branch '%s' used by worktree at '%s' for bisect",
-              "delete_merged_branches: '%s' is not a valid branch or pattern",
-              "die_if_upstream_looks_like_remote: --set-upstream-to takes a single <remote>/<branch> argument",
-              "die_if_upstream_looks_like_remote: exit code",
+              "cmd_branch: --dry-run requires --delete-merged"
+            ],
+            "disposition": "modeled",
+            "summary": "After the action count, a final --dry-run without --delete-merged dies (branch-dry-run-delete-merged); --no-dry-run clears it.",
+            "evidence": [
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
+              "src/commands/branch-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "forked-patterns",
+            "kind": "refusal",
+            "sites": [
               "parse_opt_forked: '%s' is not a valid branch or pattern"
             ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Each --forked value, while parsing, must contain glob characters or resolve unambiguously to a branch or remote-tracking ref. An empty value can never do so and is refused by the wrapper (native.forked-nonempty). The option repeats.",
+            "reason": "Whether a nonempty name resolves, and to which ref, depends on the refs in the repository."
+          },
+          {
+            "id": "delete-merged-patterns",
+            "kind": "refusal",
+            "sites": [
+              "delete_merged_branches: '%s' is not a valid branch or pattern"
+            ],
             "disposition": "open",
-            "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
-            "reason": "Not yet audited against Git 2.56.1."
+            "summary": "Each --delete-merged value is checked after parsing, before any branch is examined: it must contain glob characters or resolve unambiguously to a branch or remote-tracking ref (exit 128). The option repeats, and a help word later in argv exits before this check.",
+            "reason": "An empty value is refused whatever the refs are, so it is decided by argv alone, but the grammar has no after-parse check for one empty element of a repeated value yet (a parse-time check would refuse `--delete-merged= -h`, which Git answers with help). Whether a nonempty value resolves is repository state."
           }
         ]
       }
