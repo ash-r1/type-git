@@ -160,8 +160,10 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   `exitCode` and `stderr`, and the failed step 1's `context.argv`. Only `ENOENT` and
   `ENOTDIR` start failures are converted, and only when `<path>` is missing, has a file along
   it, or Git's own `-C` also refuses it, so a permission error (`EACCES`) stays
-  `SpawnFailed`, and so does a missing Git binary when `<path>` exists. A missing `<path>` is
-  reported as above without checking that Git can start. A relative `<path>` that does not exist runs without `cwd`, so
+  `SpawnFailed`, and so does a missing Git binary when `<path>` is a usable directory. A
+  missing `<path>`, or (on Linux and macOS) one that is a file or has a file along it, is
+  reported as above without checking that Git can start, since the working directory fails
+  first. A relative `<path>` that does not exist runs without `cwd`, so
   both steps run and fail, and opening throws the `NonZeroExit` error above with `firstProbe`
   (step 1 says `cannot change to '<path>'`).
 - Typed `command()` calls (`type-git/strict`) may start **internal probes** before the real command when the
