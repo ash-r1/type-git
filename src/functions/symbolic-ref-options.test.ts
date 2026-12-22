@@ -68,12 +68,18 @@ describe('symbolic-ref options', () => {
     expect(await symbolicRef(repo, 'HEAD')).toBe('refs/heads/main');
   });
 
+  it('recurse true follows the chain on every Git version', async () => {
+    const repo = await repository();
+    await run(repo, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/main']);
+    await run(repo, ['symbolic-ref', 'HEAD', 'refs/heads/alias']);
+    expect(await symbolicRef(repo, 'HEAD', undefined, { recurse: true })).toBe('refs/heads/main');
+  });
+
   it.runIf(atLeast(2, 39))('recurse false stops after one level', async () => {
     const repo = await repository();
     await run(repo, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/main']);
     await run(repo, ['symbolic-ref', 'HEAD', 'refs/heads/alias']);
     expect(await symbolicRef(repo, 'HEAD')).toBe('refs/heads/main');
-    expect(await symbolicRef(repo, 'HEAD', undefined, { recurse: true })).toBe('refs/heads/main');
     expect(await symbolicRef(repo, 'HEAD', undefined, { recurse: false })).toBe('refs/heads/alias');
     expect(await symbolicRef(repo, 'HEAD', undefined, { recurse: false, short: true })).toBe(
       'alias',

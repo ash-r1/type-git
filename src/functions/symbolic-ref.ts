@@ -73,8 +73,9 @@ export async function symbolicRef(
   if (opts?.short) {
     args.push('--short');
   }
-  if (opts?.recurse !== undefined) {
-    args.push(opts.recurse ? '--recurse' : '--no-recurse');
+  // Recursing is the default on every version; only Git 2.39+ knows --[no-]recurse.
+  if (opts?.recurse === false) {
+    args.push('--no-recurse');
   }
   args.push(checkedOperand('symbolicRef', 'name', name));
   const result = await runner.run(context, args, {

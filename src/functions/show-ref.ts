@@ -12,7 +12,8 @@ const PEELED_SUFFIX = '^{}';
  * Wraps: `git show-ref [--heads] [--tags] [--head] [--dereference] [--] [<pattern>...]`
  *
  * Returns the refs in Git's order (`HEAD` first, then by name), or an empty array when no ref
- * matches (Git exits with 1). Any other failure throws `GitError`.
+ * matches (Git exits with 1). A symbolic ref whose target is missing is left out. Any other
+ * failure throws `GitError`, including a listed ref that points at a missing object.
  *
  * @example
  * ```typescript

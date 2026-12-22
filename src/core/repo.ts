@@ -65,13 +65,14 @@ export type ShowRefOpts = {
   branches?: boolean;
   /** List tags (`refs/tags/`). Combined with `branches`, lists both. (`--tags`) */
   tags?: boolean;
-  /** Also list `HEAD`, whatever the patterns (`--head`) */
+  /** Also list `HEAD`, whatever the patterns, unless it is unborn (`--head`) */
   head?: boolean;
   /** Also read the object each annotated tag points to into `peeled` (`--dereference`) */
   dereference?: boolean;
   /**
    * Only list refs whose name ends with one of these patterns at a `/` boundary: `main`
    * matches `refs/heads/main` and `refs/remotes/origin/main`, but not `refs/heads/domain`.
+   * `HEAD` also matches `refs/remotes/origin/HEAD`.
    */
   patterns?: string[];
 };
@@ -82,7 +83,7 @@ export type ShowRefOpts = {
 export type ShowRefEntry = {
   /** Full ref name, such as `refs/heads/main` or `HEAD` */
   name: string;
-  /** Object name the ref points to */
+  /** Object name the ref points to; for a symbolic ref, the object its target points to */
   hash: string;
   /** With `dereference`, the object an annotated tag points to */
   peeled?: string;
@@ -95,8 +96,8 @@ export type SymbolicRefReadOpts = {
   /** Shorten the result to the shortest unambiguous name, such as `main` (`--short`) */
   short?: boolean;
   /**
-   * Follow a chain of symbolic refs to the last one (the default, `--recurse`), or stop after
-   * one level with `false` (`--no-recurse`, Git 2.39+).
+   * Follow a chain of symbolic refs to the last one (the default), or stop after one level with
+   * `false` (`--no-recurse`, Git 2.39+).
    */
   recurse?: boolean;
 };

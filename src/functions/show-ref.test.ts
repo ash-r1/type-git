@@ -9,13 +9,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { init } from './git/init.js';
 import { raw } from './repository.js';
 import { showRef } from './show-ref.js';
 
 describe('showRef', () => {
   let tempDir: string;
+  let git: GitContext;
   let repo: WorktreeRepo;
   let head: string;
   let tagObject: string;
@@ -37,7 +38,7 @@ describe('showRef', () => {
       join(tempDir, '.gitconfig'),
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
-    const git: GitContext = { runtime: createNodeAdapters(), env };
+    git = { runtime: createNodeAdapters(), env };
     repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await run(['commit', '--allow-empty', '-m', 'one']);
     await run(['branch', 'domain']);
@@ -107,5 +108,36 @@ describe('showRef', () => {
     await expect(showRef(repo, { patterns: 'main' as never })).rejects.toBeInstanceOf(
       GitArgumentError,
     );
+  });
+
+  it('returns an empty array in a repository with no refs, even with head', async () => {
+    const empty = (await init(git, join(tempDir, 'empty'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    expect(await showRef(empty)).toEqual([]);
+    expect(await showRef(empty, { head: true })).toEqual([]);
+  });
+
+  it('leaves out a symbolic ref whose target is missing', async () => {
+    await run(['symbolic-ref', 'refs/heads/dangling', 'refs/heads/missing']);
+    try {
+      expect(await showRef(repo, { patterns: ['dangling'] })).toEqual([]);
+      expect((await showRef(repo, { branches: true })).map((entry) => entry.name)).toEqual([
+        'refs/heads/domain',
+        'refs/heads/main',
+      ]);
+    } finally {
+      await run(['symbolic-ref', '--delete', 'refs/heads/dangling']);
+    }
+  });
+
+  it('throws when a listed ref points at a missing object', async () => {
+    const broken = (await init(git, join(tempDir, 'broken'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    const commit = await raw(broken, ['commit', '--allow-empty', '-m', 'one']);
+    expect(commit.exitCode).toBe(0);
+    await writeFile(join(broken.workdir, '.git/refs/heads/bad'), `${'1'.repeat(40)}\n`);
+    await expect(showRef(broken, { branches: true })).rejects.toBeInstanceOf(GitError);
   });
 });
