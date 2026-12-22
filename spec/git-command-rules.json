@@ -10765,6 +10765,27 @@
       ]
     },
     {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "active"
+        }
+      ]
+    },
+    {
       "id": "log.follow-without-path",
       "kind": "forbid",
       "when": [
@@ -11312,6 +11333,27 @@
       "others": [
         {
           "key": "full-diff",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
           "test": "active"
         }
       ]
@@ -15079,6 +15121,27 @@
       "others": [
         {
           "key": "full-diff",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
           "test": "active"
         }
       ]
@@ -24206,6 +24269,27 @@
       ]
     },
     {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "active"
+        }
+      ]
+    },
+    {
       "id": "cli.whatchanged.deprecated-opt-in",
       "kind": "required",
       "required": [
@@ -29630,6 +29714,27 @@
       "others": [
         {
           "key": "full-diff",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
           "test": "active"
         }
       ]

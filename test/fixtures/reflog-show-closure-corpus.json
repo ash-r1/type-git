@@ -1,5 +1,5 @@
 {
- "profile": "Git 2.56.1, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries); clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction",
+ "profile": "Git 2.56.1, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries), an annotated tag on base; clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction",
  "cases": [
   {
    "command": "reflog show",
@@ -806,6 +806,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -823,6 +824,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -3268,6 +3270,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -3285,6 +3288,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -8925,8 +8929,7 @@
    ],
    "valid": false,
    "status": 128,
-   "diagnostic": "fatal: --merge requires one of the pseudorefs MERGE_HEAD, CHERRY_PICK_HEAD, REVERT_HEAD or REBASE_HEAD",
-   "delegated": "repository"
+   "diagnostic": "fatal: --merge requires one of the pseudorefs MERGE_HEAD, CHERRY_PICK_HEAD, REVERT_HEAD or REBASE_HEAD"
   },
   {
    "command": "reflog",
@@ -8942,8 +8945,7 @@
    ],
    "valid": false,
    "status": 128,
-   "diagnostic": "fatal: --merge requires one of the pseudorefs MERGE_HEAD, CHERRY_PICK_HEAD, REVERT_HEAD or REBASE_HEAD",
-   "delegated": "repository"
+   "diagnostic": "fatal: --merge requires one of the pseudorefs MERGE_HEAD, CHERRY_PICK_HEAD, REVERT_HEAD or REBASE_HEAD"
   },
   {
    "command": "reflog show",
@@ -14725,6 +14727,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -14742,6 +14745,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -68863,8 +68867,7 @@
    ],
    "valid": false,
    "status": 128,
-   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
-   "delegated": "repository"
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options"
   },
   {
    "command": "reflog",
@@ -68886,8 +68889,7 @@
    ],
    "valid": false,
    "status": 128,
-   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
-   "delegated": "repository"
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options"
   },
   {
    "command": "reflog show",
@@ -122382,8 +122384,7 @@
    ],
    "valid": false,
    "status": 128,
-   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
-   "delegated": "repository"
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options"
   },
   {
    "command": "reflog",
@@ -122405,8 +122406,7 @@
    ],
    "valid": false,
    "status": 128,
-   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
-   "delegated": "repository"
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options"
   },
   {
    "command": "reflog show",
@@ -128207,6 +128207,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -128224,6 +128225,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -128242,6 +128244,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -128259,6 +128262,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -128277,6 +128281,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -128294,6 +128299,7 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
    "delegated": "commit-graph"
   },
   {
@@ -130539,6 +130545,340 @@
    "valid": false,
    "status": 128,
    "diagnostic": "fatal: cannot walk reflogs for HEAD",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog show",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "show",
+    "-L",
+    "1,1:a",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "-L",
+    "1,1:a",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog show",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    [
+     "--parents"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "show",
+    "-L",
+    "1,1:a",
+    "--parents",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    [
+     "--parents"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "-L",
+    "1,1:a",
+    "--parents",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog show",
+   "group": "operands",
+   "tokens": [
+    [
+     "--parents"
+    ],
+    [
+     "-L",
+     "1,1:a"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "show",
+    "--parents",
+    "-L",
+    "1,1:a",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog",
+   "group": "operands",
+   "tokens": [
+    [
+     "--parents"
+    ],
+    [
+     "-L",
+     "1,1:a"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "--parents",
+    "-L",
+    "1,1:a",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog show",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    [
+     "--children"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "show",
+    "-L",
+    "1,1:a",
+    "--children",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    [
+     "--children"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "-L",
+    "1,1:a",
+    "--children",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog show",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    [
+     "--no-patch"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "show",
+    "-L",
+    "1,1:a",
+    "--no-patch",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    [
+     "--no-patch"
+    ],
+    {
+     "operand": "annotated"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "-L",
+    "1,1:a",
+    "--no-patch",
+    "annotated"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "validWithCommitGraph": true,
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog show",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    {
+     "operand": "annotated"
+    },
+    [
+     "--"
+    ],
+    {
+     "operand": "a"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "show",
+    "-L",
+    "1,1:a",
+    "annotated",
+    "--",
+    "a"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
+   "delegated": "repository"
+  },
+  {
+   "command": "reflog",
+   "group": "operands",
+   "tokens": [
+    [
+     "-L",
+     "1,1:a"
+    ],
+    {
+     "operand": "annotated"
+    },
+    [
+     "--"
+    ],
+    {
+     "operand": "a"
+    }
+   ],
+   "argv": [
+    "reflog",
+    "-L",
+    "1,1:a",
+    "annotated",
+    "--",
+    "a"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: cannot combine --walk-reflogs with history-limiting options",
    "delegated": "repository"
   },
   {

@@ -82,6 +82,9 @@ try {
   // A merge commit, so the HEAD reflog walks commits with one and with two parents.
   await writeFile(join(plain, 'b'), 'two\nside\n');
   for (const args of [['checkout', '-q', 'side'], ['commit', '-qam', 'side'], ['checkout', '-q', 'main'], ['merge', '-q', '--no-edit', 'side']]) if (git(plain, args).status !== 0) throw new Error(`Cannot seed oracle: ${args}`);
+  // An annotated tag: the reflog walk keeps commits out of the pending list, so only a tag
+  // object can give -L a commit to dig from (when a commit-graph keeps the walk unlimited).
+  if (git(plain, ['tag', '-a', '-m', 'annotated', 'annotated', 'base']).status !== 0) throw new Error('Cannot tag oracle');
   cpSync(plain, graphed, { recursive: true });
   if (git(graphed, ['commit-graph', 'write', '--reachable']).status !== 0) throw new Error('Cannot write the commit-graph');
 
@@ -97,7 +100,8 @@ try {
       const diagnostic = (result.stderr || result.stdout).split('\n')[0];
       const own = extra(command);
       const delegated = own.delegated ?? (other !== valid ? 'commit-graph' : undefined);
-      groups[group].push({ command, group, tokens, argv, valid, ...(valid ? {} : { status: result.signal ?? result.status, diagnostic }), ...(delegated ? { delegated } : {}) });
+      // The commit-graph outcome is kept whenever it differs, so soundness covers both runs.
+      groups[group].push({ command, group, tokens, argv, valid, ...(valid ? {} : { status: result.signal ?? result.status, diagnostic }), ...(other !== valid ? { validWithCommitGraph: other } : {}), ...(delegated ? { delegated } : {}) });
     }
   };
 
@@ -198,7 +202,7 @@ try {
   // - line-range: malformed -L arguments. Git always rejects a value without a non-empty file part
   //   after the range, but the builder keeps -L values opaque, so these rows are witnessed for
   //   soundness only until the <range>:<file> shape is modeled.
-  const repositoryDependent = new Set(['--all', '--branches', '--tags', '--remotes', '--glob', '--exclude', '--bisect', '--reflog', '--indexed-objects', '--alternate-refs', '--stdin', '--default', '--merge', '--ancestry-path', '--single-worktree', '--exclude-promisor-objects', '--notes', '--show-notes', '--no-kept-objects']);
+  const repositoryDependent = new Set(['--all', '--branches', '--tags', '--remotes', '--glob', '--exclude', '--bisect', '--reflog', '--indexed-objects', '--alternate-refs', '--stdin', '--default', '--ancestry-path', '--single-worktree', '--exclude-promisor-objects', '--notes', '--show-notes', '--no-kept-objects']);
   const regexOptions = new Set(['--author', '--committer', '--grep', '-G', '-I', '--ignore-matching-lines', '--word-diff-regex', '--color-words']);
   /** Classify one token as native-owned, or undefined when the grammar decides it. */
   const delegation = token => {
@@ -222,7 +226,10 @@ try {
     // reflog walk refuses; with one, line-log digs only from a pending commit, and the reflog
     // walk keeps commits out of the pending list, so only a revision naming another object (an
     // annotated tag) can supply one. The repository decides either way.
-    if (tokens.some(token => Array.isArray(token) && token[0] === '-L')) return 'repository';
+    // Parent rewriting (--parents) makes -L limit the walk whatever the repository holds, so
+    // those rows stay grammar-decided.
+    const parents = tokens.some(token => Array.isArray(token) && token[0] === '--parents');
+    if (!parents && tokens.some(token => Array.isArray(token) && token[0] === '-L')) return 'repository';
     for (const token of tokens) {
       const reason = delegation(token);
       if (reason) return reason;
@@ -300,12 +307,17 @@ try {
     [['--end-of-options'], operand('-a')], [['--end-of-options'], operand('--oneline')],
     [['--end-of-options'], operand('HEAD'), ['--'], operand('a')], [operand('HEAD^-'), ['--oneline']],
   ]) record('operands', tokens, () => ({ delegated: 'repository' }));
+  // -L digs from an annotated tag only with a commit-graph; --parents limits the walk anyway.
+  for (const tokens of [
+    [['-L', '1,1:a'], operand('annotated')], [['-L', '1,1:a'], ['--parents'], operand('annotated')], [['--parents'], ['-L', '1,1:a'], operand('annotated')],
+    [['-L', '1,1:a'], ['--children'], operand('annotated')], [['-L', '1,1:a'], ['--no-patch'], operand('annotated')], [['-L', '1,1:a'], operand('annotated'), ['--'], operand('a')],
+  ]) record('operands', tokens, () => ({ delegated: 'repository' }));
   // After "--" every word is a path, including a subcommand name.
   for (const tokens of [[['--'], operand('a')], [['--'], operand('show')], [['--'], operand('list')], [['--'], operand('-a')], [['--'], operand('--')], [['-n', 1], ['--'], operand('expire')]]) {
     record('operands', tokens, extra(tokens));
   }
 
-  const profile = `Git ${version}, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries); clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction`;
+  const profile = `Git ${version}, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries), an annotated tag on base; clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction`;
   const fixture = JSON.stringify({ profile, cases: [...groups.options, ...groups.combinations, ...groups.operands] }, null, 1) + '\n';
   // Literal-type witnesses: a few grammar-decided rows per rule family, kept small for the
   // contract type-check heap; every row is still compared with the runtime builder.

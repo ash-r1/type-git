@@ -14,6 +14,7 @@ type Row = {
   tokens: readonly unknown[];
   argv: string[];
   valid: boolean;
+  validWithCommitGraph?: boolean;
   diagnostic?: string;
   delegated?: string;
 };
@@ -52,11 +53,14 @@ describe.each([
   });
 
   it('never rejects a native-owned row that Git accepted', () => {
+    // A row Git accepted only in the copy with a commit-graph counts as accepted.
     // Repository, commit-graph, regex, configuration, content, filesystem, line-range and
     // undefined-behavior outcomes stay with Git: a native refusal there is not a static rule,
     // but a native acceptance must not be refused.
     const unsound = own
-      .filter((row) => row.delegated !== undefined && row.valid)
+      .filter(
+        (row) => row.delegated !== undefined && (row.valid || row.validWithCommitGraph === true),
+      )
       .map((row) => [row, rejection(row)] as const)
       .filter(([, message]) => message !== null)
       .map(([row, message]) => describeRow(row, message));

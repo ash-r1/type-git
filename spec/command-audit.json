@@ -28038,7 +28038,6 @@
           "builtin/log.c": [
             "auto_decoration_style",
             "clear_decorations_callback",
-            "cmd_log_init",
             "cmd_log_init_defaults",
             "cmd_log_init_finish",
             "cmd_log_reflog",
@@ -28111,7 +28110,7 @@
             "id": "reflog-walk",
             "kind": "state",
             "disposition": "modeled",
-            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and the history-limiting options that set revs->limited (revision.limited-reflog); --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order) limit the walk only without a commit-graph; the corpus runs each row with and without one and delegates rows whose outcomes differ.",
+            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and every option that sets revs->limited (revision.limited-reflog), --merge included, since prepare_show_merge always limits the walk; with -L, --parents limits the walk too (revision.line-parents-reflog). --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order, and -L without parent rewriting) limit the walk only without a commit-graph; the corpus runs each row with and without one, records both outcomes when they differ and delegates those rows.",
             "evidence": [
               "test/fixtures/reflog-show-closure-corpus.json",
               "src/commands/reflog-show-closure-corpus.test.ts",
@@ -28185,7 +28184,7 @@
             "id": "line-range-content",
             "kind": "state",
             "disposition": "delegated",
-            "summary": "Under the reflog walk, -L is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). line-log.c and the commit-graph decide this; the corpus delegates every -L row.",
+            "summary": "Under the reflog walk, -L without parent rewriting is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). The corpus witnesses -L with an annotated tag, accepted only with a commit-graph. line-log.c and the commit-graph decide this; -L with --parents is refused statically (reflog-walk).",
             "basis": "repository-state",
             "reason": "They depend on the file content and commit-graph of the repository."
           },
@@ -28244,7 +28243,7 @@
             "id": "revision-words",
             "kind": "state",
             "disposition": "delegated",
-            "summary": "Words before \"--\" name reflogs or revisions that must resolve: the reflog walk refuses a revision without a reflog, a negative or range revision whose bottom has none (cannot walk reflogs for %s), and a word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
+            "summary": "Words before \"--\" name reflogs or revisions that must resolve. A revision whose ref has no reflog walks nothing and succeeds; a negative or range revision whose excluded side is a commit is refused (cannot walk reflogs for %s), while one whose excluded side is another object, such as an annotated tag or a tree, is not. A word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
             "basis": "object-resolution",
             "reason": "Word meaning depends on the repository."
           },
@@ -47874,7 +47873,6 @@
           "builtin/log.c": [
             "auto_decoration_style",
             "clear_decorations_callback",
-            "cmd_log_init",
             "cmd_log_init_defaults",
             "cmd_log_init_finish",
             "cmd_log_reflog",
@@ -47947,7 +47945,7 @@
             "id": "reflog-walk",
             "kind": "state",
             "disposition": "modeled",
-            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and the history-limiting options that set revs->limited (revision.limited-reflog); --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order) limit the walk only without a commit-graph; the corpus runs each row with and without one and delegates rows whose outcomes differ.",
+            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and every option that sets revs->limited (revision.limited-reflog), --merge included, since prepare_show_merge always limits the walk; with -L, --parents limits the walk too (revision.line-parents-reflog). --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order, and -L without parent rewriting) limit the walk only without a commit-graph; the corpus runs each row with and without one, records both outcomes when they differ and delegates those rows.",
             "evidence": [
               "test/fixtures/reflog-show-closure-corpus.json",
               "src/commands/reflog-show-closure-corpus.test.ts",
@@ -48034,7 +48032,7 @@
             "id": "line-range-content",
             "kind": "state",
             "disposition": "delegated",
-            "summary": "Under the reflog walk, -L is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). line-log.c and the commit-graph decide this; the corpus delegates every -L row.",
+            "summary": "Under the reflog walk, -L without parent rewriting is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). The corpus witnesses -L with an annotated tag, accepted only with a commit-graph. line-log.c and the commit-graph decide this; -L with --parents is refused statically (reflog-walk).",
             "basis": "repository-state",
             "reason": "They depend on the file content and commit-graph of the repository."
           },
@@ -48093,7 +48091,7 @@
             "id": "revision-words",
             "kind": "state",
             "disposition": "delegated",
-            "summary": "Words before \"--\" name reflogs or revisions that must resolve: the reflog walk refuses a revision without a reflog, a negative or range revision whose bottom has none (cannot walk reflogs for %s), and a word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
+            "summary": "Words before \"--\" name reflogs or revisions that must resolve. A revision whose ref has no reflog walks nothing and succeeds; a negative or range revision whose excluded side is a commit is refused (cannot walk reflogs for %s), while one whose excluded side is another object, such as an annotated tag or a tree, is not. A word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
             "basis": "object-resolution",
             "reason": "Word meaning depends on the repository."
           },
