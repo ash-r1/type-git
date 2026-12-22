@@ -42337,7 +42337,7 @@
               "bisect_start: unrecognized option: '%s'"
             ],
             "disposition": "modeled",
-            "summary": "Before the first operand, bisect start accepts only --no-checkout, --first-parent and the term options; any other word starting with -- is refused. A missing term value cannot be spelled through the typed API. type-git restriction: option words after an operand are still read as options, while Git reads them as pathspecs when an earlier word is not a commit; the corpus records Git accepting two such calls.",
+            "summary": "Before the first operand, bisect start accepts only --no-checkout, --first-parent, --reset-when-found[=<where>] and the term options; any other word starting with -- is refused. A missing term value cannot be spelled through the typed API. type-git restriction: option words after an operand are still read as options, while Git reads them as pathspecs when an earlier word is not a commit; the corpus records Git accepting four such calls (two term options, an invalid --reset-when-found value, and --reset-when-found with --no-checkout).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -42399,7 +42399,7 @@
               "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
             ],
             "disposition": "modeled",
-            "summary": "--reset-when-found takes original (the default without a value) or found, attached with = only; any other value is refused where the word stands (the option is optional-string with allowed values), and the option is refused with --no-checkout once all words are read (cli.bisect-start.reset-when-found-no-checkout). A bare repository implies --no-checkout (bare-no-checkout).",
+            "summary": "--reset-when-found takes original (the default without a value) or found, attached with = only; any other value is refused where the word stands (the option is optional-string with allowed values), and the option is refused with --no-checkout once all words are read (cli.bisect-start.reset-when-found-no-checkout). A bare repository implies --no-checkout (bare-no-checkout). After an operand that is not a commit Git reads these words as pathspecs, while type-git still checks them (the options restriction).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44201,10 +44201,11 @@
             "id": "arity",
             "kind": "refusal",
             "sites": [
-              "cmd_bisect__run: '%s' failed: no command provided. [git bisect run]"
+              "cmd_bisect__run: '%s' failed: no command provided. [git bisect run]",
+              "bisect_run: bisect run failed: no command provided."
             ],
             "disposition": "modeled",
-            "summary": "bisect run needs a command (cli.bisect-run.operands); bisect_run's own check is then unreachable.",
+            "summary": "bisect run needs a command (cli.bisect-run.operands). From Git 2.56, bisect_run first consumes a leading --reset-when-found or --reset-when-found=<where>, and its own no-command check then refuses a run with no other word (cli.bisect-run.reset-when-found-bare-command, cli.bisect-run.reset-when-found-command); without a bisection the state check fails first.",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44215,7 +44216,7 @@
             "id": "hand-parsed",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "bisect run reads its words by hand after cmd_bisect dispatches it: there is no parse-options table, so -h, --help and option-looking words are ordinary operands.",
+            "summary": "bisect run reads its words by hand after cmd_bisect dispatches it: there is no parse-options table, so -h, --help and option-looking words are ordinary operands, except that a first word that is exactly --reset-when-found or starts with --reset-when-found= is consumed as the found-commit mode (reset-when-found).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44248,7 +44249,7 @@
             "id": "no-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "bisect run has no option that takes a value.",
+            "summary": "The only value is the <where> of a leading --reset-when-found=<where>, which must be original or found (reset-when-found); bisect run has no other option.",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -44262,7 +44263,6 @@
               "bisect_run: bisect run cannot continue any more",
               "bisect_run: bisect run failed: 'git bisect %s' exited with error code %d",
               "bisect_run: bisect run failed: exit code %d from %s is < 0 or >= 128",
-              "bisect_run: bisect run failed: no command provided.",
               "bisect_run: bogus exit code %d for '%s' revision",
               "bisect_run: options '%s' and '%s' cannot be used together [--reset-when-found, --no-checkout]",
               "bisect_run: unable to verify %s on '%s' revision",

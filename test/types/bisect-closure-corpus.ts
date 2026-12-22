@@ -111,6 +111,7 @@ export type NativeBisectClosureCases = readonly [
   Check<Accepted<"bisect run", [{"operand":"--reset-when-found=bogus"},{"operand":"true"}]> extends false ? true : false>,
   Check<Accepted<"bisect run", [{"operand":"--reset-when-found="},{"operand":"true"}]> extends false ? true : false>,
   Check<Accepted<"bisect run", [{"operand":"--reset-when-found=found"}]> extends false ? true : false>,
+  Check<Accepted<"bisect run", [{"operand":"--reset-when-found=bogus"}]> extends false ? true : false>,
   Check<Accepted<"bisect good", []> extends true ? true : false>,
   Check<Accepted<"bisect good", [{"operand":"main~1"}]> extends true ? true : false>,
   Check<Accepted<"bisect good", [{"operand":""}]> extends false ? true : false>,

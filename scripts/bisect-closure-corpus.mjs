@@ -146,6 +146,7 @@ const SUBCOMMANDS = {
       [operand('--reset-when-found=bogus'), operand('true')],
       [operand('--reset-when-found='), operand('true')],
       [operand('--reset-when-found=found')],
+      [operand('--reset-when-found=bogus')],
       [operand('--reset-when-foundx')],
       [operand('true'), operand('--reset-when-found')],
     ],
@@ -214,7 +215,7 @@ try {
   // type-git restriction: an option word after an operand is still read as an option, while Git
   // reads it as a pathspec once a word is not a commit. These rows record Git's acceptance.
   for (const [state, template] of [['idle', idle]]) {
-    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']]]) {
+    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']], [operand('nonrev'), ['--reset-when-found', 'bogus']], [operand('nonrev'), ['--reset-when-found'], ['--no-checkout']]]) {
       record(state, template, 'start', tail, 'option-after-non-revision');
     }
   }
