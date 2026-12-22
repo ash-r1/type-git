@@ -6158,6 +6158,226 @@
       "site": "parse-options"
     },
     {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `list'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `add'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "copy"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "copy"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `copy'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "append"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "append"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `append'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "edit"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "edit"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `edit'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "show"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "show"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `show'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "merge"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "merge"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `merge'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "remove"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "remove"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `remove'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "prune"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "prune"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `prune'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "get-ref"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "get-ref"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `get-ref'",
+      "site": "unknown-subcommand"
+    },
+    {
       "state": "bisecting",
       "command": "notes",
       "tokens": [],
@@ -12314,6 +12534,226 @@
       "site": "parse-options"
     },
     {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `list'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `add'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "copy"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "copy"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `copy'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "append"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "append"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `append'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "edit"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "edit"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `edit'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "show"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "show"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `show'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "merge"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "merge"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `merge'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "remove"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "remove"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `remove'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "prune"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "prune"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `prune'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "get-ref"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "get-ref"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `get-ref'",
+      "site": "unknown-subcommand"
+    },
+    {
       "state": "custom-terms",
       "command": "notes",
       "tokens": [],
@@ -18470,6 +18910,226 @@
       "site": "parse-options"
     },
     {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `list'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `add'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "copy"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "copy"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `copy'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "append"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "append"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `append'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "edit"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "edit"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `edit'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "show"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "show"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `show'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "merge"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "merge"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `merge'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "remove"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "remove"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `remove'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "prune"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "prune"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `prune'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "get-ref"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "get-ref"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `get-ref'",
+      "site": "unknown-subcommand"
+    },
+    {
       "state": "sparse-notes",
       "command": "notes",
       "tokens": [],
@@ -24624,6 +25284,226 @@
       "status": 129,
       "diagnostic": "error: unknown option `bogus'",
       "site": "parse-options"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `list'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `add'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "copy"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "copy"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `copy'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "append"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "append"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `append'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "edit"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "edit"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `edit'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "show"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "show"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `show'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "merge"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "merge"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `merge'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "remove"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "remove"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `remove'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "prune"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "prune"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `prune'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "get-ref"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "get-ref"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `get-ref'",
+      "site": "unknown-subcommand"
     },
     {
       "state": "idle",
@@ -36874,6 +37754,116 @@
       "command": "notes",
       "tokens": [
         [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `list'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "good"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "good"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `good'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `a..b'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "bogus"
+        }
+      ],
+      "argv": [
+        "notes",
+        "--",
+        "bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: unknown subcommand: `bogus'",
+      "site": "unknown-subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "notes",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "parser": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "notes",
+      "tokens": [
+        [
           "-h"
         ]
       ],
@@ -37557,6 +38547,138 @@
       "site": "parse-options"
     },
     {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "stop"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "stop"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "register"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "register"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "unregister"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "unregister"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "is-needed"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "is-needed"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
       "state": "bisecting",
       "command": "maintenance",
       "tokens": [],
@@ -38030,6 +39152,138 @@
       "site": "parse-options"
     },
     {
+      "state": "bisecting",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "stop"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "stop"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "register"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "register"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "unregister"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "unregister"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "is-needed"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "is-needed"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
       "state": "custom-terms",
       "command": "maintenance",
       "tokens": [],
@@ -38503,6 +39757,138 @@
       "site": "parse-options"
     },
     {
+      "state": "custom-terms",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "stop"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "stop"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "register"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "register"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "unregister"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "unregister"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "is-needed"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "is-needed"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
       "state": "sparse-notes",
       "command": "maintenance",
       "tokens": [],
@@ -38974,6 +40360,138 @@
       "status": 129,
       "diagnostic": "error: unknown option `bogus'",
       "site": "parse-options"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "stop"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "stop"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "register"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "register"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "unregister"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "unregister"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "is-needed"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "is-needed"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
     },
     {
       "state": "idle",
@@ -48295,6 +49813,117 @@
       "command": "maintenance",
       "tokens": [
         [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "good"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "good"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "bogus"
+        }
+      ],
+      "argv": [
+        "maintenance",
+        "--",
+        "bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "maintenance",
+        "--"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "maintenance",
+      "tokens": [
+        [
           "-h"
         ]
       ],
@@ -49072,6 +50701,182 @@
       "site": "parse-options"
     },
     {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "init"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "init"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "set"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "set"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reapply"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "reapply"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "clean"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "clean"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "disable"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "disable"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "check-rules"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "check-rules"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
       "state": "bisecting",
       "command": "sparse-checkout",
       "tokens": [],
@@ -49639,6 +51444,182 @@
       "site": "parse-options"
     },
     {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "init"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "init"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "set"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "set"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reapply"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "reapply"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "clean"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "clean"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "disable"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "disable"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "bisecting",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "check-rules"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "check-rules"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
       "state": "custom-terms",
       "command": "sparse-checkout",
       "tokens": [],
@@ -50204,6 +52185,182 @@
       "status": 129,
       "diagnostic": "error: unknown option `bogus'",
       "site": "parse-options"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "init"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "init"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "set"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "set"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reapply"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "reapply"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "clean"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "clean"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "disable"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "disable"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "custom-terms",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "check-rules"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "check-rules"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
     },
     {
       "state": "sparse-notes",
@@ -50771,6 +52928,182 @@
       "status": 129,
       "diagnostic": "error: unknown option `bogus'",
       "site": "parse-options"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "init"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "init"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "set"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "set"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "add"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "add"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reapply"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "reapply"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "clean"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "clean"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "disable"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "disable"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "check-rules"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "check-rules"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
     },
     {
       "state": "idle",
@@ -61793,6 +64126,117 @@
       "command": "sparse-checkout",
       "tokens": [
         [
+          "--"
+        ],
+        {
+          "operand": "list"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "list"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "good"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "good"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "bogus"
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--",
+        "bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "sparse-checkout",
+        "--"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "error: need a subcommand",
+      "site": "subcommand"
+    },
+    {
+      "state": "idle",
+      "command": "sparse-checkout",
+      "tokens": [
+        [
           "-h"
         ]
       ],
@@ -62503,6 +64947,386 @@
       "site": "parse-options"
     },
     {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'a..b'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'x.lock'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: ''",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reset"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "reset"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'reset'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "terms"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "terms"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'terms'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'start'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "next"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "next"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'next'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "log"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "log"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'log'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "replay"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "replay"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'replay'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "skip"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "skip"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'skip'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "visualize"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "visualize"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'visualize'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "view"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "view"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'view'",
+      "site": "term-format"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'run'",
+      "site": "term-format"
+    },
+    {
       "state": "bisecting",
       "command": "bisect",
       "tokens": [],
@@ -63003,6 +65827,386 @@
       "site": "parse-options"
     },
     {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reset"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "reset"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "terms"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "terms"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'terms'",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'start'",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "next"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "next"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "log"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "log"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "replay"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "replay"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "skip"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "skip"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'skip'",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "visualize"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "visualize"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "view"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "view"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "bisecting",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a bad/good bisect",
+      "site": "term-format"
+    },
+    {
       "state": "custom-terms",
       "command": "bisect",
       "tokens": [],
@@ -63501,6 +66705,386 @@
       "status": 129,
       "diagnostic": "error: unknown option `bogus'",
       "site": "parse-options"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reset"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "reset"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "terms"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "terms"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'terms'",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'start'",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "next"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "next"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "log"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "log"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "replay"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "replay"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "skip"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "skip"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'skip'",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "visualize"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "visualize"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "view"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "view"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
+    },
+    {
+      "state": "custom-terms",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: Invalid command: you're currently in a broken/fixed bisect",
+      "site": "term-format"
     },
     {
       "state": "sparse-notes",
@@ -64001,6 +67585,386 @@
       "status": 129,
       "diagnostic": "error: unknown option `bogus'",
       "site": "parse-options"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'a..b'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'x.lock'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "x.lock"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "x.lock"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: ''",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--bogus",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reset"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "reset"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'reset'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "terms"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "terms"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'terms'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "start"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "start"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'start'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "next"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "next"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'next'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "log"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "log"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'log'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "replay"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "replay"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'replay'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "skip"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "skip"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'skip'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "visualize"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "visualize"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'visualize'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "view"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "view"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'view'",
+      "site": "term-format"
+    },
+    {
+      "state": "sparse-notes",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "run"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "run"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'run'",
+      "site": "term-format"
     },
     {
       "state": "idle",
@@ -74612,6 +78576,113 @@
       "status": 129,
       "diagnostic": "error: unknown option `visualize=x'",
       "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "reset"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "reset"
+      ],
+      "valid": false,
+      "delegated": true,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'reset'"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "good"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "good"
+      ],
+      "valid": false,
+      "delegated": true,
+      "parser": true,
+      "status": 1,
+      "diagnostic": "You need to start by \"git bisect start\""
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a..b"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "a..b"
+      ],
+      "valid": false,
+      "delegated": true,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'a..b'"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "bogus"
+        }
+      ],
+      "argv": [
+        "bisect",
+        "--",
+        "bogus"
+      ],
+      "valid": false,
+      "delegated": true,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "fatal: unknown command: 'bogus'"
+    },
+    {
+      "state": "idle",
+      "command": "bisect",
+      "tokens": [
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "bisect",
+        "--"
+      ],
+      "valid": false,
+      "delegated": false,
+      "parser": true,
+      "status": 129,
+      "diagnostic": "fatal: need a command",
+      "site": "bisect-command"
     },
     {
       "state": "idle",

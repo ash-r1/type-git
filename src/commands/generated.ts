@@ -87089,6 +87089,166 @@ const commandSpec256 = {
         'A first word help is not a term: cmd_bisect prints usage and exits 129 before the terms are read.',
       source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect',
     },
+    {
+      id: 'cli.bisect.term-format',
+      kind: 'scalar',
+      key: 'operand0',
+      parser: 'bisect-term',
+      origin: 'git',
+      reason:
+        'A first word that is not a subcommand must be a term of the bisection, and bisect start accepts only terms that check_term_format allows (refs/bisect/<term> must be a valid refname), so any other word is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-start',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'start',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-skip',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'skip',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-next',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'next',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-reset',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'reset',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-visualize',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'visualize',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-view',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'view',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-replay',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'replay',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-log',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'log',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-run',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'run',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
+    {
+      id: 'cli.bisect.separated-terms',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: 'terms',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.',
+      source: 'Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format',
+    },
   ],
   source: 'builtin/bisect.c',
   separator: true,

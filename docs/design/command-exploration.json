@@ -159168,7 +159168,7 @@
         "view": "bisect view",
         "run": "bisect run"
       },
-      "rules": 2,
+      "rules": 13,
       "domains": {
         "help": [
           "undefined",
@@ -159185,7 +159185,26 @@
           "\"\"",
           "undefined",
           "\"value\"",
-          "\"help\""
+          "\"help\"",
+          "\"fixed\"",
+          "\"a/b\"",
+          "\"a..b\"",
+          "\"x.lock\"",
+          "\".x\"",
+          "\"a b\"",
+          "\"x/\"",
+          "\"a@{b\"",
+          "\"-x\"",
+          "\"start\"",
+          "\"skip\"",
+          "\"next\"",
+          "\"reset\"",
+          "\"visualize\"",
+          "\"view\"",
+          "\"replay\"",
+          "\"log\"",
+          "\"run\"",
+          "\"terms\""
         ],
         "inRepository": [
           "undefined",
@@ -159193,12 +159212,23 @@
           "true"
         ]
       },
-      "total": "120",
-      "accepted": "72",
-      "nodes": 7,
+      "total": "690",
+      "accepted": "120",
+      "nodes": 73,
       "isolatedRuleWitnesses": {
-        "cli.bisect.operands": "{\"operand0\":\"\",\"operands\":[]}",
-        "cli.bisect.help-word": "{\"operand0\":\"help\",\"operands\":[\"value\"]}"
+        "cli.bisect.operands": "{\"operands\":[]}",
+        "cli.bisect.help-word": "{\"operand0\":\"help\",\"operands\":[\"value\"]}",
+        "cli.bisect.term-format": "{\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-start": "{\"operand0\":\"start\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-skip": "{\"operand0\":\"skip\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-next": "{\"operand0\":\"next\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-reset": "{\"operand0\":\"reset\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-visualize": "{\"operand0\":\"visualize\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-view": "{\"operand0\":\"view\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-replay": "{\"operand0\":\"replay\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-log": "{\"operand0\":\"log\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-run": "{\"operand0\":\"run\",\"operands\":[\"value\"]}",
+        "cli.bisect.separated-terms": "{\"operand0\":\"terms\",\"operands\":[\"value\"]}"
       }
     },
     {

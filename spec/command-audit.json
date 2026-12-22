@@ -23231,7 +23231,7 @@
               "cmd_notes: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "A word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", then usage); option parsing stops at it, so a later help word is never read (cli.notes.operands). Without a word the notes are listed.",
+            "summary": "A word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", then usage); option parsing stops at it, so a later help word is never read (cli.notes.operands). Without a word the notes are listed. After a consumed -- every word is an unknown subcommand (not dispatched; cli.notes.operands); notes -- alone lists the notes.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -23242,7 +23242,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the root table (--ref and help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "summary": "Ordinary parse-options behavior of the root table (--ref and help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -23278,7 +23278,7 @@
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "--ref takes any string, attached with = or as the next word, an empty one included, and the last --ref or --no-ref wins; it is accepted only before a subcommand (dispatchOptions), whose scope carries it as a leading option. The value names a notes ref that expand_notes_ref completes and the subcommand reads (notes-ref).",
+            "summary": "--ref takes any string, an empty one included, and the last --ref or --no-ref wins; Git takes the value attached with = or as the next word, and the typed API always attaches it. It is accepted only before a subcommand in Git; a --ref given to a subcommand scope is serialized before the subcommand (dispatchOptions). The value names a notes ref that expand_notes_ref completes and the subcommand reads (notes-ref).",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -40837,7 +40837,7 @@
             "id": "subcommand",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.sparse-checkout.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.sparse-checkout.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch).",
+            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.sparse-checkout.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.sparse-checkout.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch). A -- consumed before the subcommand leaves none, and a word after it is an unknown subcommand (not dispatched).",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -40848,7 +40848,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -42523,7 +42523,7 @@
               "cmd_bisect: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "Without a word cmd_bisect refuses the call (need a command, cli.bisect.operands), and a first word help prints usage and fails (cli.bisect-help-word). Option parsing stops at the first non-option word, so a later help word is never read.",
+            "summary": "Without a word cmd_bisect refuses the call (need a command, cli.bisect.operands), and a first word help prints usage and fails (cli.bisect.help-word). Option parsing stops at the first non-option word, so a later help word is never read.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -42539,7 +42539,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Any other first word that is not a subcommand must be a term of the running bisection: bad, good, new or old, or the custom terms in BISECT_TERMS (unknown command otherwise; no terms defined when BISECT_TERMS is malformed). The typed API accepts every such word, because custom terms are repository state.",
+            "summary": "Any other first word that is not a subcommand must be a term of the running bisection: bad, good, new or old, or the custom terms in BISECT_TERMS (unknown command otherwise; no terms defined when BISECT_TERMS is malformed). Words that can never be terms are refused from argv: a word that check_term_format rejects (cli.bisect.term-format) and, after --, a subcommand name (cli.bisect.separated-*). Every other word is accepted, because custom terms are repository state.",
             "reason": "The terms of the running bisection are read from BISECT_TERMS at runtime."
           },
           {
@@ -42557,7 +42557,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -45883,7 +45883,7 @@
             "id": "subcommand",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.maintenance.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.maintenance.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch).",
+            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.maintenance.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.maintenance.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch). A -- consumed before the subcommand leaves none, and a word after it is an unknown subcommand (not dispatched).",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -45894,7 +45894,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",

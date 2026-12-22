@@ -83,6 +83,12 @@ const DELEGATED = [
   /^fatal: failed to resolve '.*' as a valid ref\.$/,
   /^fatal: (?:Failed to resolve|bad notes ref|ref ')/,
 ];
+const parent = (command) => PARENTS[command];
+/** Builtin bisect command names that check_term_format refuses as terms. */
+const BUILTIN_TERMS = ['help', 'start', 'skip', 'next', 'reset', 'visualize', 'view', 'replay', 'log', 'run', 'terms'];
+/** Whether bisect start could have recorded this word as a term (an independent restatement). */
+const termCandidate = (word) =>
+  !BUILTIN_TERMS.includes(word) && git(['check-ref-format', `refs/bisect/${word}`], base).status === 0;
 /**
  * Each parent: its table function, the subcommands, the root vocabulary, the operand shapes and the
  * subcommands that are safe to run without arguments (read-only listings).
@@ -117,7 +123,7 @@ const PARENTS = {
     fn: 'cmd_bisect',
     subcommands: ['reset', 'terms', 'start', 'next', 'log', 'replay', 'skip', 'visualize', 'view', 'run'],
     words: [['--bogus']],
-    operands: [[], [operand('help')], [operand('bogus')], [operand('-')], [operand('good')], [operand('bad')], [operand('old')], [operand('new')], [operand('fixed')], [operand('broken')], [operand('star')], [operand('log')], [operand('terms')]],
+    operands: [[], [operand('help')], [operand('bogus')], [operand('-')], [operand('good')], [operand('bad')], [operand('old')], [operand('new')], [operand('fixed')], [operand('broken')], [operand('star')], [operand('log')], [operand('terms')], [operand('a..b')], [operand('x.lock')], [operand('')], [operand('-x')]],
     safe: ['log', 'terms'],
     // bisect subcommands read their words by hand, so a help word is an operand there.
     handParsed: true,
@@ -174,8 +180,17 @@ try {
     let site;
     let delegated = false;
     if (!valid) {
-      delegated = DELEGATED.some((pattern) => pattern.test(diagnostic));
-      site = delegated ? undefined : RULES.find(([pattern]) => pattern.test(diagnostic))?.[1];
+      // The first bisect word that is not dispatched is a term; one that bisect start could never
+      // have recorded fails whatever the bisection, even where the state check reports first.
+      const first = tokens.find((token) => !Array.isArray(token))?.operand;
+      const term = command === 'bisect' && !parser && first !== undefined && (tokens[0]?.[0] === '--' || !parent(command).subcommands.includes(first)) ? first : undefined;
+      if (term !== undefined && !termCandidate(term) && term !== 'help' && !term.startsWith('-')) {
+        // check_term_format refuses this word as a term at bisect start, so no bisection has it.
+        site = 'term-format';
+      } else {
+        delegated = DELEGATED.some((pattern) => pattern.test(diagnostic));
+        site = delegated ? undefined : RULES.find(([pattern]) => pattern.test(diagnostic))?.[1];
+      }
       if (!delegated && site === undefined) unexpected.push(`${state} ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     cases.push({ state, command, tokens, argv, valid, delegated, ...(parser ? { parser: true } : {}), status: result.status, diagnostic, ...(site ? { site } : {}) });
@@ -197,6 +212,8 @@ try {
         for (const first of parent.words) record(state, command, [first, operand(sub), ['-h']]);
       }
       for (const sub of parent.safe) record(state, command, [operand(sub)]);
+      // After -- nothing is dispatched; a word is a term for bisect and an unknown subcommand otherwise.
+      for (const sub of parent.subcommands) record(state, command, [['--'], operand(sub)]);
     }
     // Parse-options words from the pinned option table: every long prefix, its negations and value
     // suffixes, single-dash spellings and short clusters, each followed by two help words.
@@ -215,6 +232,9 @@ try {
       if (option.long) sequences.push([operand(`-${option.long}`), ['-h'], ['-h']]);
     }
     // A first-word --help of the root command belongs to git.c documentation dispatch.
+    // A -- or --end-of-options is consumed before any subcommand or term is selected.
+    for (const word of [parent.subcommands[0], 'good', 'a..b', 'bogus']) sequences.push([['--'], operand(word)]);
+    sequences.push([['--']]);
     sequences.push([['-h']], [operand('x'), ['-h']], [['-h'], operand('-unknown')], [['--'], ['-h']], [operand('--end-of-options'), ['-h']], [operand('-'), ['-h']]);
     for (const word of ['--git-completion-helper', '--git-completion-helper-all']) sequences.push([[word]], [[word], operand(parent.subcommands[0])]);
     for (const tokens of sequences) record('idle', command, tokens, true);
