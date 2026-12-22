@@ -6433,7 +6433,7 @@
             ],
             "disposition": "delegated",
             "basis": "file-content",
-            "summary": "--resolved stages only unmerged index entries whose work-tree file no longer has conflict markers; a path that cannot be lstat-ed or still has markers is refused.",
+            "summary": "--resolved stages only unmerged index entries whose work-tree file no longer has conflict markers. A regular file that still has markers is refused; a path whose file was deleted (lstat fails with ENOENT) is resolved by removing it from the index, and any other lstat failure is refused.",
             "reason": "Whether a path is unmerged and what its file contains are runtime repository state and file content."
           }
         ]
@@ -19463,7 +19463,7 @@
       }
     },
     "branch": {
-      "state": "complete",
+      "state": "partial",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -20076,13 +20076,22 @@
             "id": "forked-patterns",
             "kind": "refusal",
             "sites": [
-              "parse_opt_forked: '%s' is not a valid branch or pattern",
-              "delete_merged_branches: '%s' is not a valid branch or pattern"
+              "parse_opt_forked: '%s' is not a valid branch or pattern"
             ],
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "Each --forked value (while parsing) and each --delete-merged value (after parsing, before any branch is examined) must contain glob characters or resolve unambiguously to a branch or remote-tracking ref. An empty --forked value can never do so and is refused by the wrapper (native.forked-nonempty); an empty --delete-merged value is checked only after parsing (a later help word exits first), and the grammar has no after-parse check for one empty element of a repeated value yet, so Git refuses it at runtime (exit 128). Both options repeat.",
+            "summary": "Each --forked value, while parsing, must contain glob characters or resolve unambiguously to a branch or remote-tracking ref. An empty value can never do so and is refused by the wrapper (native.forked-nonempty). The option repeats.",
             "reason": "Whether a nonempty name resolves, and to which ref, depends on the refs in the repository."
+          },
+          {
+            "id": "delete-merged-patterns",
+            "kind": "refusal",
+            "sites": [
+              "delete_merged_branches: '%s' is not a valid branch or pattern"
+            ],
+            "disposition": "open",
+            "summary": "Each --delete-merged value is checked after parsing, before any branch is examined: it must contain glob characters or resolve unambiguously to a branch or remote-tracking ref (exit 128). The option repeats, and a help word later in argv exits before this check.",
+            "reason": "An empty value is refused whatever the refs are, so it is decided by argv alone, but the grammar has no after-parse check for one empty element of a repeated value yet (a parse-time check would refuse `--delete-merged= -h`, which Git answers with help). Whether a nonempty value resolves is repository state."
           }
         ]
       }

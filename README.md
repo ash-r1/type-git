@@ -538,7 +538,7 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (139 of 433 scopes):** `status`, `add`, `branch`, `diff --no-index`, `log`, `show`,
+- **Audited (138 of 433 scopes):** `status`, `add`, `diff --no-index`, `log`, `show`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`,
   `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`,
   `archive`, `am`, `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`,
@@ -573,7 +573,10 @@ coverage.
   `bisect skip`, `bisect next`, `bisect reset`, `bisect terms`, `bisect replay`, `bisect run`,
   `bisect view` and `bisect visualize`. Their checks still apply, but new options and refusals of
   Git 2.56 may not be modeled yet.
-- **Typed but not yet audited:** the other 294 scopes, including the 31 above, plumbing and the
+- **Partially audited:** `branch`. Its Git 2.56.1 audit is complete except for an empty
+  `--delete-merged` value, which Git refuses after parsing and the strict grammar does not refuse
+  yet.
+- **Typed but not yet audited:** the other 295 scopes, including `branch` and the 31 above, plumbing and the
   rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 

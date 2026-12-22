@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 139.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 138.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `bisect view` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
 | `bisect visualize` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
 | `blame` | documented | complete | yes |  | None; the audit closure is complete. |
-| `branch` | documented | complete | yes |  | None; the audit closure is complete. |
+| `branch` | documented | partial | yes |  | Completion gaps: open:delete-merged-patterns. |
 | `bugreport` | documented | partial | yes |  | Repository/configuration state, delegated scalar/filter/format grammars, numeric lexical forms, abbreviations, binary/stdin protocols and independent witnesses for every rule. Upstream diagnose with --no-suffix requires separate audit; no extra wrapper prohibition is invented. Ordered internal help, ignored callback/unknown tails and sole-word completion now have finite native/API and compiler controls. Public tuple shapes and argv NUL boundaries remain enforced. Diagnostic archive/report creation, suffix and path behavior, configuration, abbreviations and broader platform/version semantics remain partial. |
 | `bundle` | documented | partial | yes |  | Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending. |
 | `bundle create` | reviewed-scope | partial | yes |  | Repository/ref state, delegated revision/filter/format grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Revision options after the output path are currently literal operands; typed nested revision tokens remain pending. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Shared stopped-parser help/completion controls are added separately; full bundle execution, prerequisites, repository state, abbreviations and broader source/platform coverage remain partial. |
