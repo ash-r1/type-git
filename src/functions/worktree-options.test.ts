@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { raw } from './repository.js';
@@ -79,6 +79,13 @@ describe('worktree and init options', () => {
     expect(await run(wt, ['symbolic-ref', '--short', 'HEAD'])).toBe('topic');
   });
 
+  it('forceBranch is refused for a branch checked out elsewhere, even with force', async () => {
+    const repo = await twoCommits();
+    await expect(
+      worktreeAdd(repo, path('main'), { forceBranch: 'main', commitish: 'main~1', force: true }),
+    ).rejects.toThrow(GitError);
+  });
+
   it('refuses forceBranch with branch or detach, and lockReason without lock', async () => {
     const repo = await twoCommits();
     await expect(
@@ -135,14 +142,18 @@ describe('worktree and init options', () => {
     const repo = await twoCommits();
     const where = path('rel');
     const wt = await worktreeAdd(repo, where, { detach: true, relativePaths: true });
+    // false overrides worktree.useRelativePaths=true.
+    await run(repo, ['config', 'worktree.useRelativePaths', 'true']);
+    const absWhere = path('abs');
+    await worktreeAdd(repo, absWhere, { detach: true, relativePaths: false });
+    const absGitFile = (await readFile(join(absWhere, '.git'), 'utf8')).replace(/^gitdir: /, '');
+    expect(isAbsolute(absGitFile.trim())).toBe(true);
     const gitFile = async (): Promise<string> =>
       (await readFile(join(where, '.git'), 'utf8')).replace(/^gitdir: /, '').trim();
     expect(isAbsolute(await gitFile())).toBe(false);
 
     counter += 1;
     const moved = join(tempDir, `moved-${counter}`);
-    // The option overrides worktree.useRelativePaths.
-    await run(repo, ['config', 'worktree.useRelativePaths', 'true']);
     await worktreeMove(repo, where, moved, { relativePaths: false });
     const movedGitFile = (await readFile(join(moved, '.git'), 'utf8'))
       .replace(/^gitdir: /, '')

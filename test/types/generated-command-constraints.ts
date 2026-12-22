@@ -407,7 +407,7 @@ export const witness201: LfsMigrateExportOpts = {};
 export const witness202: LfsMigrateExportOpts = {"include":"value","unit":""};
 import type { WorktreeAddOpts } from '../../src/core/repo.js';
 export const witness203: WorktreeAddOpts = {};
-// @ts-expect-error worktreeAdd.branch-detach
+// @ts-expect-error worktreeAdd.branch-forceBranch-detach
 export const witness204: WorktreeAddOpts = {"detach":true,"forceBranch":""};
 // @ts-expect-error worktreeAdd.lockReason-lock
 export const witness205: WorktreeAddOpts = {"lockReason":""};

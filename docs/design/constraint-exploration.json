@@ -4158,7 +4158,7 @@
     "accepted": "83160",
     "nodes": 183,
     "isolatedRuleWitnesses": {
-      "worktreeAdd.branch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
+      "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
       "worktreeAdd.lockReason-lock": "{\"lockReason\":\"\"}",
       "worktreeAdd.detach-track": "{\"detach\":true,\"track\":true}",
       "worktreeAdd.orphan-detach": "{\"detach\":true,\"orphan\":true}",

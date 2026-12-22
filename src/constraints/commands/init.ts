@@ -39,6 +39,6 @@ export const initConstraints = [
     allowed: ['files', 'reftable'],
     origin: 'git',
     reason: 'Git knows only the files and reftable ref storage formats.',
-    source: 'https://github.com/git/git/blob/v2.55.0/refs.c',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/init-db.c',
   },
 ] as const satisfies readonly Constraint[];

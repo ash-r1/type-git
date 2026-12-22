@@ -3,7 +3,7 @@ import { active, equal, git, present } from './helpers.js';
 
 export const worktreeAddConstraints = [
   {
-    id: 'worktreeAdd.branch-detach',
+    id: 'worktreeAdd.branch-forceBranch-detach',
     kind: 'exclusive',
     keys: ['branch', 'forceBranch', 'detach'],
     origin: 'git',

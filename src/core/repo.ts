@@ -2585,16 +2585,18 @@ export type WorktreeAddOpts = CheckedOptions<
     /** Create worktree with orphan branch */
     orphan?: boolean;
     /**
-     * Branch to create, or reset to the commit-ish if it already exists (`-B`). Like `branch`,
-     * but Git refuses only when the existing branch is checked out in another worktree (unless
-     * `force`). Cannot be combined with `branch` or `detach`.
+     * Branch to create, or reset to the commit-ish if it already exists (`-B`). Git refuses a
+     * branch that is checked out in any worktree, even with `force`; with `orphan` it acts like
+     * `branch` and refuses an existing name. Cannot be combined with `branch` or `detach`.
      */
     forceBranch?: string;
     /** Lock reason recorded with `lock` (`--reason`). Git requires `lock: true`. */
     lockReason?: string;
     /**
-     * Base a new branch on a same-named remote-tracking branch when no commit-ish is given
-     * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`).
+     * Base the branch named after the path on a same-named remote-tracking branch
+     * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
+     * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
+     * ignores it otherwise.
      */
     guessRemote?: boolean;
     /**
