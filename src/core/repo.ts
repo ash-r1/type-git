@@ -1907,6 +1907,14 @@ export type SubmoduleSyncOpts = {
 };
 
 /**
+ * Options for submodule absorbgitdirs
+ */
+export type SubmoduleAbsorbGitDirsOpts = {
+  /** Limit to the submodules at these paths (all submodules when omitted) */
+  paths?: string[];
+};
+
+/**
  * Options for submodule set-branch
  */
 export type SubmoduleSetBranchOpts = {

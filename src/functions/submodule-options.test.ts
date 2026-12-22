@@ -5,7 +5,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,7 +16,13 @@ import { GitArgumentError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { raw } from './repository.js';
-import { submoduleAdd, submoduleStatus, submoduleSummary, submoduleUpdate } from './submodule.js';
+import {
+  submoduleAbsorbGitDirs,
+  submoduleAdd,
+  submoduleStatus,
+  submoduleSummary,
+  submoduleUpdate,
+} from './submodule.js';
 
 const [major = 0, minor = 0]: number[] = (
   /(\d+)\.(\d+)/.exec(execFileSync('git', ['--version'], { encoding: 'utf8' })) ?? []
@@ -251,5 +257,21 @@ describe('submodule options', () => {
     expect(await submoduleStatus(repo, undefined, { cached: true, recursive: true })).toContain(
       `${recorded} sub`,
     );
+  });
+
+  it('absorbGitDirs paths absorbs only the named submodules', async () => {
+    const repo = (await init(git, path('absorb'), { initialBranch: 'main' })) as WorktreeRepo;
+    for (const name of ['one', 'two']) {
+      await run(repo, ['clone', '-q', `file://${upstream.workdir}`, name]);
+      await run(repo, ['submodule', 'add', `file://${upstream.workdir}`, name]);
+    }
+    const isDirectory = async (name: string) =>
+      (await stat(join(repo.workdir, name, '.git'))).isDirectory();
+    expect(await isDirectory('one')).toBe(true);
+    expect(await isDirectory('two')).toBe(true);
+
+    await submoduleAbsorbGitDirs(repo, { paths: ['one'] });
+    expect(await isDirectory('one')).toBe(false);
+    expect(await isDirectory('two')).toBe(true);
   });
 });

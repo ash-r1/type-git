@@ -1,5 +1,6 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import type {
+  SubmoduleAbsorbGitDirsOpts,
   SubmoduleAddOpts,
   SubmoduleDeinitOpts,
   SubmoduleForeachOpts,
@@ -398,9 +399,16 @@ export async function submoduleSync(
  *
  * Wraps: `git submodule absorbgitdirs`
  */
-export async function submoduleAbsorbGitDirs(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
+export async function submoduleAbsorbGitDirs(
+  repo: WorktreeRepo,
+  opts?: SubmoduleAbsorbGitDirsOpts & ExecOpts,
+): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  await runner.runOrThrow(context, ['submodule', 'absorbgitdirs'], {
+  const args = ['submodule', 'absorbgitdirs'];
+  if (opts?.paths && opts.paths.length > 0) {
+    args.push('--', ...opts.paths);
+  }
+  await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
 }
