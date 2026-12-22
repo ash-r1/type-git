@@ -8,23 +8,17 @@ on:
     branches: [main]
     paths:
       - 'scripts/**'
-      - 'src/**'
       - 'spec/**'
       - 'test/fixtures/**'
       - 'test/types/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
       - '.github/workflows/corpus-check.yml'
   pull_request:
     branches: [main]
     paths:
       - 'scripts/**'
-      - 'src/**'
       - 'spec/**'
       - 'test/fixtures/**'
       - 'test/types/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
       - '.github/workflows/corpus-check.yml'
   workflow_dispatch:
 
@@ -75,7 +69,7 @@ jobs:
         id: cache
         uses: actions/cache@v4
         with:
-          path: ${{ runner.home }}/pinned-git
+          path: ~/pinned-git
           key: pinned-git-${{ runner.os }}-${{ needs.plan.outputs.git-key }}-v1
 
       - name: Build Git from source
@@ -85,18 +79,28 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libssl-dev libcurl4-gnutls-dev libexpat1-dev libpcre2-dev gettext zlib1g-dev
+          # A release key is <version>[+unsigned-char]; the suffix builds with -funsigned-char.
           for release in $RELEASES; do
+            version="${release%%+*}"
+            cflags="-g -O2"
+            if [ "$release" != "$version" ]; then cflags="$cflags -funsigned-char"; fi
             cd "$RUNNER_TEMP"
-            curl -fsS --retry 3 "https://www.kernel.org/pub/software/scm/git/git-$release.tar.gz" -o git.tar.gz
-            tar -xzf git.tar.gz
-            make -C "git-$release" prefix="$HOME/pinned-git/$release" NO_TCLTK=YesPlease USE_LIBPCRE2=YesPlease all -j"$(nproc)"
-            make -C "git-$release" prefix="$HOME/pinned-git/$release" NO_TCLTK=YesPlease USE_LIBPCRE2=YesPlease install
-            "$HOME/pinned-git/$release/bin/git" --version | grep -qx "git version $release"
+            if [ ! -d "git-$version" ]; then
+              curl -fsS --retry 3 "https://www.kernel.org/pub/software/scm/git/git-$version.tar.gz" -o git.tar.gz
+              tar -xzf git.tar.gz
+            fi
+            make -C "git-$version" clean >/dev/null
+            flags=(prefix="$HOME/pinned-git/$release" NO_TCLTK=YesPlease USE_LIBPCRE2=YesPlease CFLAGS="$cflags")
+            make -C "git-$version" "${flags[@]}" all -j"$(nproc)"
+            make -C "git-$version" "${flags[@]}" install
+            "$HOME/pinned-git/$release/bin/git" --version | grep -qx "git version $version"
           done
 
   check:
     name: Corpus check (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: [plan, build-git]
+    # Keep the image that built the cached Git: x86_64 (signed char) and glibc 2.39, whose C23
+    # strtol accepts the 0b prefixes that the numeric corpora record.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -104,19 +108,16 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
+      # The checks import only Node builtins and scripts/*.mjs, so no dependencies are installed.
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Restore the pinned Git builds
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.home }}/pinned-git
+          path: ~/pinned-git
           key: pinned-git-${{ runner.os }}-${{ needs.plan.outputs.git-key }}-v1
           fail-on-cache-miss: true
 

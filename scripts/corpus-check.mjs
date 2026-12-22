@@ -6,6 +6,8 @@
 //     Print the scripts, the release each needs and the releases to provide, as JSON.
 //   node scripts/corpus-check.mjs --git=2.55.0:/opt/git-2.55.0/bin --lfs=3.8.0:/opt/lfs [--shard=1/4]
 //     Run the checks of one shard (round robin over the sorted scripts) with the given binaries.
+//     Pass one --git for each release the plan lists; '2.55.0+unsigned-char' is Git 2.55.0
+//     built with -funsigned-char (the default x86_64 profile has a signed char).
 //
 // The release of a script comes from the version check it makes before running ('git version X',
 // 'git-lfs/X'), or is the baseline of record when it calls gitBaseline(); the scripts listed in
@@ -28,10 +30,20 @@ const EXCLUDED = {
 /** Scripts that pick the release in code rather than in a literal version check. */
 const OVERRIDES = {
   // The check mode compares with the fixture recorded by Git 2.56.0; --observe uses 2.55.0.
-  'stash-show-corpus.mjs': () => '2.56.0',
+  'stash-show-corpus.mjs': [{ git: '2.56.0', args: ['--check'] }],
   // TYPE_GIT_PULL_ORACLE_VERSION defaults to 2.55.0, the release of the committed fixture.
-  'pull-forwarding-corpus.mjs': () => '2.55.0',
+  'pull-forwarding-corpus.mjs': [{ git: '2.55.0', args: ['--check'] }],
+  // One fixture per C char profile: the default is unsigned char, --signed-char the other one.
+  'object-filter-corpus.mjs': [
+    { git: '2.55.0+unsigned-char', args: ['--check'] },
+    { git: '2.55.0', args: ['--signed-char', '--check'] },
+  ],
 };
+
+/** Variables that make a script stop before it compares, or pick another release. */
+const STRIPPED_ENV = ['DUMP', 'ORACLE_SINGLES', 'TYPE_GIT_PULL_ORACLE_VERSION'];
+/** A script that runs longer than this is stopped and counted as failed. */
+const TIMEOUT_MS = 30 * 60 * 1000;
 
 const single = (values, name, kind) => {
   const unique = [...new Set(values)];
@@ -50,22 +62,32 @@ async function corpusPlan() {
       skipped.push({ script: name, reason: EXCLUDED[name] });
       continue;
     }
-    if (!text.includes("'--check'")) {
+    if (!text.includes("process.argv.includes('--check')")) {
       skipped.push({ script: name, reason: 'has no --check mode' });
       continue;
     }
-    const literal = [...text.matchAll(/git version (\d+\.\d+\.\d+)/g)].map((m) => m[1]);
-    const git = OVERRIDES[name]
-      ? OVERRIDES[name]()
-      : text.includes('gitBaseline()')
-        ? single([...literal, await gitBaseline()], name, 'Git')
-        : single(literal, name, 'Git');
-    if (!git) throw new Error(`Cannot read the Git release that ${name} checks; add it to OVERRIDES`);
     const lfs = single([...text.matchAll(/git-lfs\/(\d+\.\d+\.\d+)/g)].map((m) => m[1]), name, 'git-lfs');
-    checks.push(lfs ? { script: name, git, lfs } : { script: name, git });
+    const extra = lfs ? { lfs } : {};
+    if (OVERRIDES[name]) {
+      for (const variant of OVERRIDES[name]) checks.push({ script: name, ...variant, ...extra });
+      continue;
+    }
+    const literal = [...text.matchAll(/git version (\d+\.\d+\.\d+)/g)].map((m) => m[1]);
+    const git = text.includes('gitBaseline()')
+      ? single([...literal, await gitBaseline()], name, 'Git')
+      : single(literal, name, 'Git');
+    if (!git) throw new Error(`Cannot read the Git release that ${name} checks; add it to OVERRIDES`);
+    checks.push({ script: name, git, args: ['--check'], ...extra });
   }
   const releases = (key) => [...new Set(checks.map((c) => c[key]).filter(Boolean))].sort();
   return { checks, skipped, git: releases('git'), lfs: releases('lfs') };
+}
+
+const KNOWN = ['--plan', '--git=', '--lfs=', '--shard='];
+for (const arg of process.argv.slice(2)) {
+  if (!KNOWN.some((known) => (known.endsWith('=') ? arg.startsWith(known) : arg === known))) {
+    throw new Error(`Unknown argument ${arg}`);
+  }
 }
 
 const option = (name) =>
@@ -81,12 +103,23 @@ const binaries = (name) =>
     }),
   );
 
+/** Files under test/ and spec/ that differ from HEAD, so a run that wrote a fixture is caught. */
+const changedFiles = () => {
+  const result = spawnSync('git', ['status', '--porcelain', '--', 'test', 'spec'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) throw new Error(`git status failed: ${result.stderr}`);
+  return result.stdout;
+};
+
 const plan = await corpusPlan();
 if (process.argv.includes('--plan')) {
   console.log(JSON.stringify(plan, null, 2));
   process.exit(0);
 }
 
+if (option('shard').length > 1) throw new Error('Give --shard once');
 const shardArg = option('shard')[0] ?? '1/1';
 const shard = /^(\d+)\/(\d+)$/.exec(shardArg);
 if (!shard || +shard[1] < 1 || +shard[1] > +shard[2]) throw new Error(`Bad --shard ${shardArg}`);
@@ -95,30 +128,47 @@ const gits = binaries('git');
 const lfses = binaries('lfs');
 const selected = plan.checks.filter((_, i) => i % count === index - 1);
 
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => !STRIPPED_ENV.includes(name)),
+);
 const failures = [];
-for (const { script, git, lfs } of selected) {
+for (const { script, git, lfs, args } of selected) {
+  const label = `${script} ${args.join(' ')} (Git ${git}${lfs ? `, git-lfs ${lfs}` : ''})`;
   const dirs = [gits.get(git), lfs && lfses.get(lfs)];
   if (!dirs[0] || (lfs && !dirs[1])) {
-    failures.push(script);
-    console.log(`FAIL ${script}: needs Git ${git}${lfs ? ` and git-lfs ${lfs}` : ''}, not given`);
+    failures.push(label);
+    console.log(`FAIL ${label}: binaries not given`);
     continue;
   }
   const PATH = [...dirs.filter(Boolean), process.env.PATH].join(delimiter);
+  const before = changedFiles();
   const started = Date.now();
-  const result = spawnSync(process.execPath, [join('scripts', script), '--check'], {
+  const result = spawnSync(process.execPath, [join('scripts', script), ...args], {
     cwd: repoRoot,
-    env: { ...process.env, PATH },
+    env: { ...env, PATH },
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
+    timeout: TIMEOUT_MS,
   });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
-  if (result.status === 0) {
-    console.log(`ok   ${script} (Git ${git}${lfs ? `, git-lfs ${lfs}` : ''}) ${seconds}s`);
-  } else {
-    failures.push(script);
-    console.log(`FAIL ${script} (Git ${git}) exit ${result.status ?? result.signal} ${seconds}s`);
-    const output = `${result.stdout}${result.stderr}`.trimEnd().split('\n');
-    console.log(output.slice(-40).join('\n'));
+  const after = changedFiles();
+  if (result.status === 0 && !result.error && after === before) {
+    console.log(`ok   ${label} ${seconds}s`);
+    continue;
+  }
+  failures.push(label);
+  const why = result.error
+    ? result.error.message
+    : result.status === 0
+      ? 'exit 0 but it changed files under test/ or spec/'
+      : `exit ${result.status ?? result.signal}`;
+  console.log(`FAIL ${label}: ${why} after ${seconds}s`);
+  if (after !== before) console.log(after);
+  for (const [stream, text] of [['stdout', result.stdout], ['stderr', result.stderr]]) {
+    const lines = (text ?? '').trimEnd().split('\n').filter(Boolean);
+    if (!lines.length) continue;
+    const shown = lines.length > 80 ? [...lines.slice(0, 20), '...', ...lines.slice(-60)] : lines;
+    console.log(`--- ${stream}\n${shown.join('\n')}`);
   }
 }
 console.log(`${selected.length - failures.length}/${selected.length} checks passed in shard ${index}/${count}`);
