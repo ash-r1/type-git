@@ -34,6 +34,9 @@ This library wraps Git CLI with a focus on:
 - **Node.js 20+**, Deno 2+, or Bun
 - **Git 2.30.0+** (recommended)
   - Git 2.25.0+ works for the core commands; `checkVersion(ctx, { legacy: true })` accepts it
+- **TypeScript 5.9+** to type-check code that uses type-git. With TypeScript 5.8 and earlier the
+  `type-git/strict` declarations fail with TS2589 (type instantiation is excessively deep);
+  5.0 and 5.4 to 5.8 were checked. The packaged declarations were checked with TypeScript 5.9, 6.0 and 7.1.
 
 ### Git Version Compatibility
 
