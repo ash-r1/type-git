@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 139.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 140.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `commit-graph` | documented | partial | yes |  | Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending. |
 | `commit-graph verify` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
 | `commit-graph write` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. |
-| `commit-tree` | documented | partial | yes |  | Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations. |
+| `commit-tree` | documented | complete | yes |  | None; the audit closure is complete. |
 | `config` | documented | partial | yes |  | Completion gaps: closure-baseline. |
 | `config edit` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
 | `config get` | reviewed-scope | complete | yes | configGet | None; the audit closure is complete. |

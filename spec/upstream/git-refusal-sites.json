@@ -5830,6 +5830,81 @@
         }
       }
     },
+    "builtin/commit-tree.c": {
+      "sha256": "6ba4689d99c2075aaac7a55bf322a8bc8c786b5eb43b8e4024dc4f397dbd3644",
+      "functions": {
+        "cmd_commit_tree": {
+          "sites": [
+            {
+              "call": "show_usage_with_options_if_asked",
+              "text": null,
+              "line": 131
+            },
+            {
+              "call": "die",
+              "text": "must give exactly one tree",
+              "line": 137
+            },
+            {
+              "call": "die",
+              "text": "not a valid object name %s",
+              "line": 140
+            },
+            {
+              "call": "die_errno",
+              "text": "git commit-tree: failed to read",
+              "line": 144
+            }
+          ],
+          "references": [
+            "parse_file_arg_callback",
+            "parse_message_arg_callback",
+            "parse_parent_arg_callback"
+          ]
+        },
+        "new_parent": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "duplicate parent %s ignored",
+              "line": 33
+            }
+          ],
+          "references": []
+        },
+        "parse_file_arg_callback": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "git commit-tree: failed to read '%s'",
+              "line": 88
+            },
+            {
+              "call": "die_errno",
+              "text": "git commit-tree: failed to close '%s'",
+              "line": 90
+            }
+          ],
+          "references": []
+        },
+        "parse_message_arg_callback": {
+          "sites": [],
+          "references": []
+        },
+        "parse_parent_arg_callback": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "not a valid object name %s",
+              "line": 50
+            }
+          ],
+          "references": [
+            "new_parent"
+          ]
+        }
+      }
+    },
     "builtin/commit.c": {
       "sha256": "e566f2092ed52b6a1afa87ed62cd5bed7d18dd9723a990fcca9265ad46a18025",
       "functions": {

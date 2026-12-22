@@ -28509,7 +28509,9 @@
       }
     },
     "commit-tree": {
+      "state": "complete",
       "models": [],
+      "typedCommandAPI": true,
       "tests": [
         "src/commands/sequencer.test.ts",
         "test/types/command-api.ts",
@@ -28521,11 +28523,182 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/commit-tree-help.test.ts",
         "src/commands/commit-tree-help-native.test.ts",
-        "test/types/commit-tree-help.ts"
+        "test/types/commit-tree-help.ts",
+        "src/commands/commit-tree-closure-corpus.test.ts",
+        "test/types/commit-tree-closure-corpus.ts"
       ],
-      "state": "partial",
-      "typedCommandAPI": true,
-      "remaining": "Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations."
+      "notes": "A commit-tree closure over builtin/commit-tree.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/commit-tree-closure-corpus.mjs) witness the mapping: every word of a fixed vocabulary alone and with seven operand shapes, every ordered pair of distinct words with no operand and with the tree of HEAD, and fixed sequences for missing values, callback order, repeated parents and accumulated messages. Rows that Git refuses for an object name, a message file or signing record the outcome of the same argv with valid values. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/commit-tree-closure-corpus.json",
+          "src/commands/commit-tree-closure-corpus.test.ts",
+          "test/types/commit-tree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/commit-tree-closure-corpus.json",
+          "src/commands/commit-tree-closure-corpus.test.ts",
+          "test/types/commit-tree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/commit-tree-closure-corpus.json",
+          "src/commands/commit-tree-closure-corpus.test.ts",
+          "test/types/commit-tree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/commit-tree-closure-corpus.json",
+          "src/commands/commit-tree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/commit-tree-closure-corpus.mjs",
+          "src/commands/commit-tree-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/commit-tree-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_commit_tree",
+        "sources": {
+          "builtin/commit-tree.c": [
+            "cmd_commit_tree",
+            "new_parent",
+            "parse_file_arg_callback",
+            "parse_message_arg_callback",
+            "parse_parent_arg_callback"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "help-shortcut",
+            "kind": "refusal",
+            "sites": [
+              "cmd_commit_tree: show_usage_with_options_if_asked"
+            ],
+            "disposition": "modeled",
+            "summary": "A sole -h or --help-all prints the usage with exit 0 before options are parsed; elsewhere they are internal help that exits at its parser position (parserExit).",
+            "evidence": [
+              "test/fixtures/commit-tree-closure-corpus.json",
+              "src/commands/commit-tree-closure-corpus.test.ts",
+              "test/types/commit-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options (flags 0) refuses unknown options, negations of the NONEG -p, -m and -F, and a missing -p, -m or -F value with usage and exit 129; -S and --gpg-sign take an optional attached key id and --no-gpg-sign clears it; a sole completion helper exits 0 (strict option grammar and parserExit).",
+            "evidence": [
+              "test/fixtures/commit-tree-closure-corpus.json",
+              "src/commands/commit-tree-closure-corpus.test.ts",
+              "test/types/commit-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "tree-count",
+            "kind": "refusal",
+            "sites": [
+              "cmd_commit_tree: must give exactly one tree"
+            ],
+            "disposition": "modeled",
+            "summary": "After parsing, exactly one operand (the tree) must remain, also after --; otherwise Git dies with 128 (commit-tree.tree).",
+            "evidence": [
+              "test/fixtures/commit-tree-closure-corpus.json",
+              "src/commands/commit-tree-closure-corpus.test.ts",
+              "test/types/commit-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The only operand is the tree; any word is accepted by argv, also one starting with - after --, and whether it names a tree is tree-name.",
+            "evidence": [
+              "test/fixtures/commit-tree-closure-corpus.json",
+              "src/commands/commit-tree-closure-corpus.test.ts",
+              "test/types/commit-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "tree-name",
+            "kind": "refusal",
+            "sites": [
+              "cmd_commit_tree: not a valid object name %s"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The operand must name a tree (a tree-ish such as a commit is refused as not a valid tree object); an unresolved or empty name dies with 128.",
+            "reason": "Object lookup is runtime state."
+          },
+          {
+            "id": "parents",
+            "kind": "refusal",
+            "sites": [
+              "parse_parent_arg_callback: not a valid object name %s",
+              "new_parent: duplicate parent %s ignored"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Each -p resolves a commit at its position, so an unresolved or empty name, or an object that is not a commit, dies with 128 before a later -h exits; a parent given twice is reported and ignored with exit 0.",
+            "reason": "Object lookup is runtime state."
+          },
+          {
+            "id": "messages",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-m takes any text, the empty one included, and -F a file name or - for stdin; messages accumulate in order, separated by newlines. Without -m or -F the message is read from stdin.",
+            "evidence": [
+              "test/fixtures/commit-tree-closure-corpus.json",
+              "src/commands/commit-tree-closure-corpus.test.ts",
+              "test/types/commit-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "message-files",
+            "kind": "refusal",
+            "sites": [
+              "parse_file_arg_callback: git commit-tree: failed to read '%s'",
+              "parse_file_arg_callback: git commit-tree: failed to close '%s'",
+              "cmd_commit_tree: git commit-tree: failed to read"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "-F opens its file at its position (xopen dies with 128 for a file that cannot be opened, also the empty name, before a later -h exits); a failed read or close dies too, as does a failed read of stdin.",
+            "reason": "Files and stdin are read at runtime."
+          },
+          {
+            "id": "signing",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "-S and --gpg-sign run the configured signing program after every check; when it fails, commit_tree reports it and Git exits 1.",
+            "reason": "The signing program and its keys are runtime state."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_commit_tree reads the default configuration before the help shortcut and option parsing, so an invalid core setting is refused first.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of messages, file names and object names.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "apply": {
       "state": "partial",
