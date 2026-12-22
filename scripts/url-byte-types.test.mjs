@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 
 describe('percent-decoded byte table character identity', () => {
   it('retains every nonzero byte after formatting and TypeScript parsing', () => {
