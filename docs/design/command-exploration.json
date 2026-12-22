@@ -63263,7 +63263,7 @@
           }
         }
       ],
-      "rules": 31,
+      "rules": 33,
       "domains": {
         "dash-word": [
           "undefined",
@@ -64462,8 +64462,8 @@
         ]
       },
       "total": "2386522337808858888357370406081991567362749733499225329087813796904304640000000000000000000000000000000000",
-      "accepted": "1197166959256340319312516066821019354472502913762880351952697577910525472276480000000000000000000000000",
-      "nodes": 572348,
+      "accepted": "1126745373417732065235309239360959392444708624718005037131950661562847503319040000000000000000000000000",
+      "nodes": 578155,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -64495,11 +64495,23 @@
         "diff.max-depth-zero-without-trees": "{\"max-depth\":0,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.object-pickaxe-regex": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
         "diff.object-pickaxe-ignore-case": "{\"find-object\":\"\",\"operands\":[],\"regexp-ignore-case\":true}",
-        "diff.dash-word": "{\"dash-word\":\"-\",\"operands\":[],\"operandsBeforeSeparator\":[\"-\"]}"
+        "diff.dash-word": "{\"dash-word\":\"-\",\"operands\":[],\"operandsBeforeSeparator\":[\"-\"]}",
+        "diff.combined-paths-default": "{\"combined-all-paths\":true,\"diff-merges\":\"on\",\"operands\":[]}",
+        "diff.combined-paths-default-m": "{\"combined-all-paths\":true,\"diff-merges\":\"m\",\"operands\":[]}"
       }
     },
     {
       "command": "diff-files",
+      "parserExit": {
+        "flags": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "setup_revisions hands each unrecognized word to diff_opt_parse, whose ONE_SHOT parse_options run sees the words that remain before the first \"--\"; a completion word exits there when it is the last of them. The typed API accepts it as the sole word and refuses it after other words (a restriction: Git also exits when earlier words precede it).",
+        "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+      },
       "transitions": [
         {
           "flag": "-I",
@@ -64825,9 +64837,47 @@
           "isolatedRuleWitnesses": {
             "cli.diff-files.full-help-one-word": "{}"
           }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.diff-files.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.diff-files.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.diff-files.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.diff-files.completion-helper-all-one-word": "{}"
+          }
         }
       ],
-      "rules": 43,
+      "rules": 45,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -65996,6 +66046,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -66220,9 +66278,9 @@
           "[\"value\",\"--\"]"
         ]
       },
-      "total": "511345432551977290429062656383379419639768557837297036446311484308263618478080000000000000000000000000000000000",
-      "accepted": "1280126129674126622110330958879782374584377080717868362401503919583983805923328000000000000000000000000000",
-      "nodes": 4778470,
+      "total": "2045381730207909161716250625533517678559074231349188145785245937233054473912320000000000000000000000000000000000",
+      "accepted": "4819298370537888459709481256959180704317654892114327952570367697257350798770176000000000000000000000000000",
+      "nodes": 4787986,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -66265,12 +66323,24 @@
         "diff-files.option-after-operand": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeLastOption\":[\"^@\"],\"pathsAfterSeparator\":[]}",
         "diff-files.default-revision": "{\"default\":\"\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
         "diff-files.merge": "{\"merge\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-files.combined-paths-default": "{\"combined-all-paths\":true,\"diff-merges\":\"on\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-files.combined-paths-default-m": "{\"combined-all-paths\":true,\"diff-merges\":\"m\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-files.end-of-options-path-option-word": "{\"end-of-options\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"~1\",\"-x\"],\"pathsAfterSeparator\":[]}",
         "diff-files.end-of-options-exclude-parent-option-word": "{\"end-of-options\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD^-0\",\"-x\"],\"pathsAfterSeparator\":[]}"
       }
     },
     {
       "command": "diff-index",
+      "parserExit": {
+        "flags": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "setup_revisions hands each unrecognized word to diff_opt_parse, whose ONE_SHOT parse_options run sees the words that remain before the first \"--\"; a completion word exits there when it is the last of them. The typed API accepts it as the sole word and refuses it after other words (a restriction: Git also exits when earlier words precede it).",
+        "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+      },
       "transitions": [
         {
           "flag": "-I",
@@ -66595,9 +66665,47 @@
           "isolatedRuleWitnesses": {
             "cli.diff-index.full-help-one-word": "{}"
           }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.diff-index.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.diff-index.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.diff-index.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.diff-index.completion-helper-all-one-word": "{}"
+          }
         }
       ],
-      "rules": 45,
+      "rules": 47,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -67765,6 +67873,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -68034,9 +68150,9 @@
           "[\"value\",\"--\"]"
         ]
       },
-      "total": "26480960958491112344476849791390056465357293340038078501859140190509451339366400000000000000000000000000000000000",
-      "accepted": "28530996451714490645215908609471613654024789350043861482972277913613388240178380800000000000000000000000000",
-      "nodes": 4104933,
+      "total": "105923843833964449377907399165560225861429173360152314007436560762037805357465600000000000000000000000000000000000",
+      "accepted": "107410810171160435370224597118010780815152148141341596171189752145368049845377433600000000000000000000000000",
+      "nodes": 4110092,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -68079,6 +68195,8 @@
         "diff-index.single-tree": "{\"hasSeparator\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"1\",\"HEAD\"],\"pathsAfterSeparator\":[]}",
         "diff-index.option-after-operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeLastOption\":[\"value\",\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-index.merge": "{\"merge\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-index.combined-paths-default": "{\"combined-all-paths\":true,\"diff-merges\":\"on\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-index.combined-paths-default-m": "{\"combined-all-paths\":true,\"diff-merges\":\"m\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-index.end-of-options-path-option-word": "{\"end-of-options\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"~1\",\"-x\"],\"pathsAfterSeparator\":[]}",
         "diff-index.end-of-options-exclude-parent-option-word": "{\"end-of-options\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD^-0\",\"-x\"],\"pathsAfterSeparator\":[]}",
         "diff-index.caret-word-without-tree": "{\"operand0\":\"\",\"operand1\":\"^^\",\"operands\":[],\"pathsAfterSeparator\":[]}",

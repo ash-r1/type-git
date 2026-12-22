@@ -7769,7 +7769,10 @@
         "src/commands/diff-residual-native.test.ts",
         "src/commands/diff-option-corpus.test.ts",
         "test/types/diff-option-corpus.ts",
-        "test/fixtures/diff-option-corpus.json"
+        "test/fixtures/diff-option-corpus.json",
+        "test/fixtures/diff-plumbing-merge-format-corpus.json",
+        "src/commands/diff-plumbing-merge-format-corpus.test.ts",
+        "test/types/diff-plumbing-merge-format-corpus.ts"
       ],
       "remaining": "",
       "typedCommandAPI": true,
@@ -8115,6 +8118,17 @@
             "disposition": "open",
             "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
             "reason": "Not yet audited against Git 2.56.1."
+          },
+          {
+            "id": "combined-paths",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--combined-all-paths needs a combined merge format at the end of setup_revisions (revision.combined-paths). git diff reads no log.diffMerges (only git log and git show do), so -m and --diff-merges=on or m keep the separate format and are refused with it, also before a residual -h (diff.combined-paths-default, diff.combined-paths-default-m); every merge-format word resets --combined-all-paths, so it is accepted before a later -m.",
+            "evidence": [
+              "test/fixtures/diff-plumbing-merge-format-corpus.json",
+              "src/commands/diff-plumbing-merge-format-corpus.test.ts",
+              "test/types/diff-plumbing-merge-format-corpus.ts"
+            ]
           }
         ]
       },
@@ -25978,9 +25992,12 @@
         "test/types/revision-date-format.ts",
         "src/commands/diff-plumbing-option-corpus.test.ts",
         "test/types/diff-plumbing-option-corpus.ts",
-        "test/fixtures/diff-plumbing-option-corpus.json"
+        "test/fixtures/diff-plumbing-option-corpus.json",
+        "src/commands/diff-plumbing-merge-format-corpus.test.ts",
+        "test/types/diff-plumbing-merge-format-corpus.ts",
+        "test/fixtures/diff-plumbing-merge-format-corpus.json"
       ],
-      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final count upper bound, manual stage second-pass override and numeric timestamp sentinels have focused witnesses; source/repository/object resolution, arbitrary approxidate and other profiles remain incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for worktree diffs\") and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled."
+      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final count upper bound, manual stage second-pass override and numeric timestamp sentinels have focused witnesses; source/repository/object resolution, arbitrary approxidate and other profiles remain incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for worktree diffs\") and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled. Merge-format words are checked against a second independent Git 2.55.0 corpus (scripts/diff-plumbing-merge-format-corpus.mjs): --combined-all-paths needs a combined format (-c, --cc, --diff-merges=c/combined/cc/dense-combined) at the end of setup_revisions, every merge-format word resets it, and -m or --diff-merges=on/m keep the separate format because diff-files reads no log.diffMerges. These checks run before a residual -h prints usage. A sole --git-completion-helper or --git-completion-helper-all exits successfully; the typed API refuses it after other words or before \"--\" and paths, which Git also accepts (a restriction)."
     },
     "diff-index": {
       "state": "partial",
@@ -26021,9 +26038,12 @@
         "test/types/revision-date-format.ts",
         "src/commands/diff-plumbing-option-corpus.test.ts",
         "test/types/diff-plumbing-option-corpus.ts",
-        "test/fixtures/diff-plumbing-option-corpus.json"
+        "test/fixtures/diff-plumbing-option-corpus.json",
+        "src/commands/diff-plumbing-merge-format-corpus.test.ts",
+        "test/types/diff-plumbing-merge-format-corpus.ts",
+        "test/fixtures/diff-plumbing-merge-format-corpus.json"
       ],
-      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final numeric age sentinels and numeric/date alias overwrite order have focused native/API/literal witnesses; arbitrary approxidate interpretation remains native-owned and incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for index diffs\", with or without --cached) and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree and index, including -m and --merge-base (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled."
+      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final numeric age sentinels and numeric/date alias overwrite order have focused native/API/literal witnesses; arbitrary approxidate interpretation remains native-owned and incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for index diffs\", with or without --cached) and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree and index, including -m and --merge-base (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled. Merge-format words are checked against a second independent Git 2.55.0 corpus (scripts/diff-plumbing-merge-format-corpus.mjs): --combined-all-paths needs a combined format (-c, --cc, --diff-merges=c/combined/cc/dense-combined) at the end of setup_revisions, every merge-format word resets it, and --diff-merges=on/m keep the separate format because diff-index reads no log.diffMerges; -m is diff-index's own match-missing flag and leaves the format alone. These checks run before a residual -h prints usage. A sole --git-completion-helper or --git-completion-helper-all exits successfully; the typed API refuses it after other words or before \"--\" and paths, which Git also accepts (a restriction)."
     },
     "diff-tree": {
       "state": "complete",
@@ -26063,7 +26083,10 @@
         "test/types/diff-plumbing-option-corpus.ts",
         "test/fixtures/diff-plumbing-option-corpus.json",
         "src/commands/diff-tree-closure-corpus.test.ts",
-        "test/types/diff-tree-closure-corpus.ts"
+        "test/types/diff-tree-closure-corpus.ts",
+        "src/commands/diff-plumbing-merge-format-corpus.test.ts",
+        "test/types/diff-plumbing-merge-format-corpus.ts",
+        "test/fixtures/diff-plumbing-merge-format-corpus.json"
       ],
       "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,324 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with eighteen revision and path shapes (the root commit, a :/ message search that contains .., three revisions before \"--\", and a later \"^\" word that is a revision or a path among them), ordered pairs of distinct words with no operand and with two commits, and fixed sequences for final states. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
@@ -26232,18 +26255,23 @@
             "evidence": [
               "test/fixtures/diff-tree-closure-corpus.json",
               "src/commands/diff-tree-closure-corpus.test.ts",
-              "test/types/diff-tree-closure-corpus.ts"
+              "test/types/diff-tree-closure-corpus.ts",
+              "test/fixtures/diff-plumbing-merge-format-corpus.json",
+              "src/commands/diff-plumbing-merge-format-corpus.test.ts"
             ]
           },
           {
             "id": "combined-paths",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "--combined-all-paths needs a combined merge format at the end of setup_revisions (revision.combined-paths). diff-tree reads no log.diffMerges, so -m and --diff-merges=on or m keep the separate format and are refused with it (diff-tree.combined-paths-default, diff-tree.combined-paths-default-m).",
+            "summary": "--combined-all-paths needs a combined merge format at the end of setup_revisions (revision.combined-paths). diff-tree reads no log.diffMerges, so -m and --diff-merges=on or m keep the separate format and are refused with it (diff-tree.combined-paths-default, diff-tree.combined-paths-default-m). setup_revisions dies before a residual -h reaches usage, so these rules apply with -h too.",
             "evidence": [
               "test/fixtures/diff-tree-closure-corpus.json",
               "src/commands/diff-tree-closure-corpus.test.ts",
-              "test/types/diff-tree-closure-corpus.ts"
+              "test/types/diff-tree-closure-corpus.ts",
+              "test/fixtures/diff-plumbing-merge-format-corpus.json",
+              "src/commands/diff-plumbing-merge-format-corpus.test.ts",
+              "test/types/diff-plumbing-merge-format-corpus.ts"
             ]
           },
           {

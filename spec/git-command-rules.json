@@ -12608,6 +12608,44 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (a word starting with '-' goes to handle_revision_opt and is retained when unknown); builtin/diff.c:builtin_diff_files/builtin_diff_index/builtin_diff_tree/builtin_diff_b_f/builtin_diff_blobs/builtin_diff_combined",
       "reason": "Before \"--\" a bare - is an unknown option word that setup_revisions retains, and every diff mode refuses a retained word it does not know (diff-files reports an invalid option, the other modes print usage). After \"--\" it is a path. A -h that precedes it prints usage too; the typed API refuses the word in either order."
+    },
+    {
+      "id": "diff.combined-paths-default",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff.c:cmd_diff (git_diff_ui_config)",
+      "reason": "-m and --diff-merges=on select the default merge format, which only git log and git show can configure (log.diffMerges). git diff keeps the separate format, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff.combined-paths-default-m",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff.c:cmd_diff (git_diff_ui_config)",
+      "reason": "--diff-merges=m selects the default merge format, which git diff keeps as separate, so --combined-all-paths is refused with exit 128."
     }
   ],
   "diff-files": [
@@ -13096,6 +13134,44 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:prepare_show_merge",
       "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-files never gets no revision (129 or 128)."
+    },
+    {
+      "id": "diff-files.combined-paths-default",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-files.c:cmd_diff_files (git_diff_basic_config)",
+      "reason": "-m and --diff-merges=on select the default merge format, which only git log and git show can configure (log.diffMerges). diff-files keeps the separate format, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff-files.combined-paths-default-m",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-files.c:cmd_diff_files (git_diff_basic_config)",
+      "reason": "--diff-merges=m selects the default merge format, which diff-files keeps as separate (it reads no log.diffMerges), so --combined-all-paths is refused with exit 128."
     },
     {
       "id": "diff-files.end-of-options-path-option-word",
@@ -13641,6 +13717,44 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:prepare_show_merge",
       "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-index never gets exactly one tree-ish (129 or 128)."
+    },
+    {
+      "id": "diff-index.combined-paths-default",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-index.c:cmd_diff_index (git_diff_basic_config)",
+      "reason": "--diff-merges=on selects the default merge format, which only git log and git show can configure (log.diffMerges). diff-index keeps the separate format, so --combined-all-paths is refused with exit 128 (-m is diff-index's own match-missing flag and leaves the format alone)."
+    },
+    {
+      "id": "diff-index.combined-paths-default-m",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-index.c:cmd_diff_index (git_diff_basic_config)",
+      "reason": "--diff-merges=m selects the default merge format, which diff-index keeps as separate (it reads no log.diffMerges), so --combined-all-paths is refused with exit 128."
     },
     {
       "id": "diff-index.end-of-options-path-option-word",
@@ -14510,6 +14624,7 @@
     {
       "id": "diff-tree.combined-paths-default",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "combined-all-paths",
@@ -14528,6 +14643,7 @@
     {
       "id": "diff-tree.combined-paths-default-m",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "combined-all-paths",
