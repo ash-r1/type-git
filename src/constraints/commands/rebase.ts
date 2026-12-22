@@ -9,6 +9,7 @@ export const rebaseConstraints = [
       [active('abort')],
       [active('continue')],
       [active('skip')],
+      [active('quit')],
       [
         { key: 'upstream', test: 'nonempty' },
         { key: 'onto', test: 'nonempty' },
@@ -39,6 +40,7 @@ export const rebaseConstraints = [
         active('root'),
         present('rescheduleFailedExec'),
         present('reapplyCherryPicks'),
+        { key: 'trailer', test: 'nonempty' },
       ],
     ],
     origin: 'git',
@@ -59,6 +61,7 @@ export const rebaseConstraints = [
         equal('autosquash', true),
         { key: 'empty', test: 'nonempty' },
         equal('rescheduleFailedExec', true),
+        { key: 'trailer', test: 'nonempty' },
       ],
     ],
     origin: 'git',
