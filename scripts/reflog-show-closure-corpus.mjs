@@ -318,7 +318,9 @@ try {
   }
 
   const profile = `Git ${version}, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries), an annotated tag on base; clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction`;
-  const fixture = JSON.stringify({ profile, cases: [...groups.options, ...groups.combinations, ...groups.operands] }, null, 1) + '\n';
+  // One case per line keeps the fixture short enough for line-based review tools.
+  const cases = [...groups.options, ...groups.combinations, ...groups.operands];
+  const fixture = `{\n "profile": ${JSON.stringify(profile)},\n "cases": [\n${cases.map(row => `  ${JSON.stringify(row)}`).join(',\n')}\n ]\n}\n`;
   // Literal-type witnesses: a few grammar-decided rows per rule family, kept small for the
   // contract type-check heap; every row is still compared with the runtime builder.
   const witnessTokens = [
