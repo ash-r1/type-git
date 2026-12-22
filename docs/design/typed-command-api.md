@@ -1233,8 +1233,10 @@ The growing native-oracle contract suite outgrew a single compiler program: on
 2026-11-02 one `tsc` run over all roots of `tsconfig.contracts.json` exhausted a
 12 GiB heap after 19 minutes. `pnpm test:types` (`scripts/test-types.mjs`) now
 checks the same roots as six programs run one after another, each under an
-8 GiB heap. Shard 1 carries `src/**/*`; the `test/types/*.ts` files are spread
-over all six by a deterministic size-based packing. Every contract file is an ES
+8 GiB heap (with TypeScript 7, whose `tsc` is a native executable, an
+8 GiB `GOMEMLIMIT` soft limit instead). Shard 1 carries `src/**/*`; the
+`test/types/*.ts` files are spread over all six by a deterministic size-based
+packing. Every contract file is an ES
 module that imports no other contract file and declares no globals, so its
 diagnostics, including unused `@ts-expect-error` directives, do not depend on
 which other contract files share its program. The script refuses to run if

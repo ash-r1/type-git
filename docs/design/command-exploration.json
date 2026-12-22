@@ -1126,12 +1126,12 @@
         ]
       },
       "total": "145794078420480",
-      "accepted": "6965008114176",
-      "nodes": 1178,
+      "accepted": "6928889651712",
+      "nodes": 1290,
       "isolatedRuleWitnesses": {
         "cli.add.pathspec-file-nul": "{\"operands\":[],\"pathspec-file-nul\":true}",
         "cli.add.pathspec-file-operands": "{\"operands\":[\"value\"],\"pathspec-from-file\":\"\"}",
-        "cli.add.all-update": "{\"all\":true,\"operands\":[],\"update\":true}",
+        "cli.add.all-update": "{\"operands\":[],\"resolved\":true,\"update\":true}",
         "cli.add.ignore-missing": "{\"ignore-missing\":true,\"operands\":[]}",
         "cli.add.chmod": "{\"chmod\":\"\",\"operands\":[]}",
         "cli.add.interactive": "{\"interactive\":true,\"operands\":[],\"pathspec-from-file\":\"\"}",
@@ -9864,7 +9864,7 @@
           }
         }
       ],
-      "rules": 12,
+      "rules": 14,
       "domains": {
         "verbose": [
           "undefined",
@@ -10167,12 +10167,14 @@
         ]
       },
       "total": "571135284883800000000000000",
-      "accepted": "114515833390659993600000",
-      "nodes": 2611,
+      "accepted": "82184538560134348800000",
+      "nodes": 3519,
       "isolatedRuleWitnesses": {
+        "cli.clone.empty-reference": "{\"operands\":[\"value\"],\"reference\":[\"\"]}",
+        "cli.clone.empty-separate-git-dir": "{\"operands\":[\"value\"],\"separate-git-dir\":\"\"}",
         "cli.clone.operands": "{\"operands\":[]}",
-        "cli.clone.bare-directory": "{\"bare\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"\"}",
-        "cli.clone.mirror-directory": "{\"mirror\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"\"}",
+        "cli.clone.bare-directory": "{\"bare\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"value\"}",
+        "cli.clone.mirror-directory": "{\"mirror\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"value\"}",
         "cli.clone.bundle-shallow": "{\"bundle-uri\":\"\",\"operands\":[\"value\"],\"shallow-since\":\"\"}",
         "cli.clone.filter-submodules": "{\"also-filter-submodules\":true,\"operands\":[\"value\"]}",
         "cli.clone.revision-options": "{\"mirror\":true,\"operands\":[\"value\"],\"revision\":\"\"}",
@@ -10181,7 +10183,7 @@
         "cli.clone.origin-name": "{\"operands\":[\"value\"],\"origin\":\"\"}",
         "cli.clone.config-parameters": "{\"config\":[\"\"],\"operands\":[\"value\"]}",
         "cli.clone.config-remote-name": "{\"config\":[\"clone.defaultRemoteName=a b\"],\"operands\":[\"value\"]}",
-        "cli.clone.recursive-references": "{\"operands\":[\"value\"],\"recurse-submodules\":[\"\"],\"reference\":[\"\"],\"reference-if-able\":[\"\"]}"
+        "cli.clone.recursive-references": "{\"operands\":[\"value\"],\"recurse-submodules\":[\"\"],\"reference\":[\"value\"],\"reference-if-able\":[\"\"]}"
       }
     },
     {
@@ -14218,7 +14220,7 @@
           }
         }
       ],
-      "rules": 62,
+      "rules": 67,
       "domains": {
         "verbose": [
           "undefined",
@@ -14396,10 +14398,15 @@
         ],
         "forked": [
           "undefined",
-          "\"\"",
-          "\"value\"",
-          "\"0b\"",
-          "\"1kb\""
+          "[]",
+          "[\"\"]",
+          "[\"\",\"\"]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"0b\"]",
+          "[\"0b\",\"0b\"]",
+          "[\"1kb\"]",
+          "[\"1kb\",\"1kb\"]"
         ],
         "column": [
           "undefined",
@@ -14530,9 +14537,9 @@
           "true"
         ]
       },
-      "total": "175953624658854174720000000",
-      "accepted": "38472926134703284224000",
-      "nodes": 10715,
+      "total": "351907249317708349440000000",
+      "accepted": "10259099901493835857920",
+      "nodes": 15931,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
         "branch-delete-arity": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
@@ -14558,6 +14565,8 @@
         "branch-recurse-merged": "{\"merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"points-at\":\"\",\"recurse-submodules\":true}",
+        "branch-recurse-forked": "{\"forked\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
+        "branch-recurse-delete-merged": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-show-current": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"show-current\":true}",
         "branch-recurse-edit-description": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"\"}",
@@ -14565,6 +14574,7 @@
         "branch-recurse-name": "{\"operand1\":\"\",\"operands\":[],\"recurse-submodules\":true}",
         "branch-delete-all-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-delete-all-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
+        "branch-dry-run-delete-merged": "{\"dry-run\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"without\":\"\"}",
         "branch-create-arity": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
         "branch-create-scope": "{\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"remotes\"}",
         "branch-create-track": "{\"operand1\":\"\",\"operands\":[\"value\"],\"track\":\"override\"}",
@@ -14594,6 +14604,8 @@
         "cli.branch.sort-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
         "cli.branch.format-points-at": "{\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"points-at\":\"\"}",
         "cli.branch.sort-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"points-at\":\"\",\"sort\":[\"\"]}",
+        "cli.branch.format-forked": "{\"forked\":[\"\"],\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-forked": "{\"forked\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
         "cli.branch.format-implicit": "{\"format\":\"%(foo)\",\"operand1\":\"\",\"operands\":[]}",
         "cli.branch.sort-implicit": "{\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}"
       }
@@ -31036,6 +31048,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "option-after-unresolvable-revision",
@@ -50392,6 +50405,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "option-after-unresolvable-revision",
@@ -72523,7 +72537,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -76185,7 +76200,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -83850,6 +83866,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "revision-argument",
@@ -88996,6 +89013,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "revision-argument",
@@ -107778,7 +107796,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107791,16 +107810,18 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107810,7 +107831,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107823,17 +107845,19 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "3",
           "isolatedRuleWitnesses": {
             "revision.pickaxe-nonempty-S": "{}",
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107843,7 +107867,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107856,17 +107881,19 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "3",
           "isolatedRuleWitnesses": {
             "revision.pickaxe-nonempty-G": "{}",
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107875,7 +107902,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107888,16 +107916,18 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107957,7 +107987,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107970,16 +108001,18 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -108177,7 +108210,7 @@
           }
         }
       ],
-      "rules": 62,
+      "rules": 64,
       "domains": {
         "missing": [
           "undefined",
@@ -108185,7 +108218,9 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"print\"",
+          "\"print-info\""
         ],
         "empty-operand": [
           "undefined",
@@ -109365,6 +109400,10 @@
           "undefined",
           "true"
         ],
+        "missing-only": [
+          "undefined",
+          "true"
+        ],
         "object-names": [
           "undefined",
           "true",
@@ -109471,9 +109510,9 @@
           "[\"value\",\"--missing-only\"]"
         ]
       },
-      "total": "8013852394013136549137629873387670726786073861018773378044112983527383472537600000000000000000000000000000000000",
-      "accepted": "1569629293090374990364611454550175333532818063238043787030062462891676653473234944000000000000000000000000000",
-      "nodes": 3820028,
+      "total": "21370273050701697464367012995700455271429530296050062341450967956073022593433600000000000000000000000000000000000",
+      "accepted": "2466239968021569595329970964376979015685224155635228680143374050542734546873352192000000000000000000000000000",
+      "nodes": 4483461,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -109492,6 +109531,8 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.missing-promisor": "{\"exclude-promisor-objects\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.missing-only-action": "{\"missing-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.missing-only-count": "{\"disk-usage\":\"human\",\"missing\":\"print\",\"missing-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.nul-output": "{\"operands\":[],\"pathsAfterSeparator\":[],\"rev-list-nul\":true,\"verbose-header\":true}",
         "cli.rev-list.notes": "{\"notes-enabled\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.default-notes": "{\"operands\":[],\"pathsAfterSeparator\":[],\"show-notes-by-default\":true}",
@@ -110977,7 +111018,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -114620,7 +114662,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -119473,7 +119516,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -126823,7 +126867,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -138565,6 +138610,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "option-after-unresolvable-revision",
@@ -158977,7 +159023,7 @@
     },
     {
       "command": "bisect start",
-      "rules": 31,
+      "rules": 32,
       "domains": {
         "term-good": [
           "undefined",
@@ -159053,6 +159099,12 @@
           "undefined",
           "true"
         ],
+        "reset-when-found": [
+          "undefined",
+          "\"original\"",
+          "\"found\"",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -159085,10 +159137,11 @@
           "[\"value\",\"\"]"
         ]
       },
-      "total": "3956064",
-      "accepted": "253344",
-      "nodes": 895,
+      "total": "15824256",
+      "accepted": "633360",
+      "nodes": 1213,
       "isolatedRuleWitnesses": {
+        "cli.bisect-start.reset-when-found-no-checkout": "{\"no-checkout\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"reset-when-found\":\"original\",\"term-bad\":\"bad\",\"term-good\":\"good\"}",
         "cli.bisect-start.distinct-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"value\",\"term-good\":\"value\"}",
         "cli.bisect-start.nonempty-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-good\":\"good\"}",
         "cli.bisect-start.term-good-help": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"help\"}",
@@ -159384,7 +159437,7 @@
     },
     {
       "command": "bisect run",
-      "rules": 1,
+      "rules": 4,
       "domains": {
         "operands": [
           "[]",
@@ -159394,8 +159447,14 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"--reset-when-found=\"",
+          "\"--reset-when-found=value\"",
+          "\"--reset-when-found\"",
+          "\"--reset-when-found=original\"",
+          "\"--reset-when-found=found\""
         ],
         "inRepository": [
           "undefined",
@@ -159403,11 +159462,14 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "24",
-      "nodes": 2,
+      "total": "120",
+      "accepted": "63",
+      "nodes": 26,
       "isolatedRuleWitnesses": {
-        "cli.bisect-run.operands": "{\"operands\":[]}"
+        "cli.bisect-run.reset-when-found-command": "{\"operand0\":\"--reset-when-found=original\",\"operands\":[\"value\"]}",
+        "cli.bisect-run.reset-when-found-bare-command": "{\"operand0\":\"--reset-when-found\",\"operands\":[\"value\"]}",
+        "cli.bisect-run.reset-when-found-value": "{\"operand0\":\"--reset-when-found=\",\"operands\":[\"value\",\"value\"]}",
+        "cli.bisect-run.operands": "{\"operand0\":\"\",\"operands\":[]}"
       }
     },
     {
@@ -161376,7 +161438,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -167315,7 +167378,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -170516,7 +170580,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",

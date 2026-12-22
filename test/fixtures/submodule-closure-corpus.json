@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; a superproject with one commit and a submodule \"sub\" added from a sibling repository \"up\" (two commits on main), each case in a fresh copy; protocol.file.allow=always; no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1; a superproject with one commit and a submodule \"sub\" added from a sibling repository \"up\" (two commits on main), each case in a fresh copy; protocol.file.allow=always; no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "submodule",
@@ -5367,7 +5367,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -5502,7 +5502,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -5646,7 +5646,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -5790,7 +5790,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -5958,7 +5958,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6065,7 +6065,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6168,7 +6168,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6274,7 +6274,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6378,7 +6378,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6420,7 +6420,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6441,7 +6441,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6463,7 +6463,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6484,7 +6484,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6505,7 +6505,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]",
       "restricted": "unknown-word"
     },
@@ -6710,7 +6710,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6833,7 +6833,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -6959,7 +6959,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -7083,7 +7083,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -7133,7 +7133,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -7158,7 +7158,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -7184,7 +7184,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -7209,7 +7209,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]"
     },
     {
@@ -7234,7 +7234,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git submodule absorbgitdirs [<options>] [<path>...]",
       "restricted": "unknown-word"
     },
@@ -61975,10 +61975,9 @@
         "update",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -62701,10 +62700,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -63574,9 +63572,9 @@
         "nope"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 1,
+      "diagnostic": "error: pathspec 'nope' did not match any file(s) known to git",
+      "delegated": "pathspec"
     },
     {
       "command": "submodule update",
@@ -64469,9 +64467,9 @@
         ""
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths",
+      "site": "empty-pathspec"
     },
     {
       "command": "submodule update",
@@ -65392,9 +65390,9 @@
         "-x"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 1,
+      "diagnostic": "error: pathspec '-x' did not match any file(s) known to git",
+      "delegated": "pathspec"
     },
     {
       "command": "submodule update",
@@ -66384,10 +66382,9 @@
         "-q",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -67214,10 +67211,9 @@
         "--quiet",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -68044,10 +68040,9 @@
         "-v",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -68874,10 +68869,9 @@
         "--verbose",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -69704,10 +69698,9 @@
         "--progress",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70454,10 +70447,9 @@
         "-i",
         "-q"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70475,10 +70467,9 @@
         "-i",
         "--quiet"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70496,10 +70487,9 @@
         "-i",
         "-v"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70517,10 +70507,9 @@
         "-i",
         "--verbose"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70538,10 +70527,9 @@
         "-i",
         "--progress"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70579,10 +70567,9 @@
         "-i",
         "--require-init"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70600,10 +70587,9 @@
         "-i",
         "--remote"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70621,10 +70607,9 @@
         "-i",
         "-N"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70642,10 +70627,9 @@
         "-i",
         "--no-fetch"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70663,10 +70647,9 @@
         "-i",
         "-f"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70684,10 +70667,9 @@
         "-i",
         "--force"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70705,10 +70687,9 @@
         "-i",
         "-r"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70726,10 +70707,9 @@
         "-i",
         "--rebase"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70747,10 +70727,9 @@
         "-i",
         "-m"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70768,10 +70747,9 @@
         "-i",
         "--merge"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70789,10 +70767,9 @@
         "-i",
         "--checkout"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70810,10 +70787,9 @@
         "-i",
         "--recursive"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70832,10 +70808,9 @@
         "-i",
         "--reference=../up"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70854,10 +70829,9 @@
         "-i",
         "--reference="
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70876,10 +70850,9 @@
         "-i",
         "--ref-format=files"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70899,9 +70872,9 @@
         "--ref-format="
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -70921,9 +70894,9 @@
         "--ref-format=bogus"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -70941,10 +70914,9 @@
         "-i",
         "--dissociate"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70962,10 +70934,9 @@
         "-i",
         "--recommend-shallow"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -70983,10 +70954,9 @@
         "-i",
         "--no-recommend-shallow"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -71005,10 +70975,9 @@
         "-i",
         "--depth=1"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -71029,8 +70998,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -71050,10 +71019,9 @@
         "-j",
         "2"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -71096,9 +71064,9 @@
         "--jobs=-1"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: data too large to fit into virtual memory space",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -71118,9 +71086,9 @@
         "--jobs=0"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 134,
+      "diagnostic": "BUG: run-command.c:1574: you must provide a non-zero number of processes!",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -71141,8 +71109,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `jobs' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -71160,10 +71128,9 @@
         "-i",
         "--single-branch"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -71181,10 +71148,9 @@
         "-i",
         "--no-single-branch"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -71203,10 +71169,9 @@
         "-i",
         "--filter=blob:none"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -71226,9 +71191,9 @@
         "--filter="
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -71248,9 +71213,9 @@
         "--filter=bogus"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -71410,10 +71375,9 @@
         "--init",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -72239,10 +72203,9 @@
         "--require-init",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -73068,10 +73031,9 @@
         "--remote",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -73898,10 +73860,9 @@
         "-N",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -74728,10 +74689,9 @@
         "--no-fetch",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -75558,10 +75518,9 @@
         "-f",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -76388,10 +76347,9 @@
         "--force",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -77218,10 +77176,9 @@
         "-r",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -78048,10 +78005,9 @@
         "--rebase",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -78878,10 +78834,9 @@
         "-m",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -79708,10 +79663,9 @@
         "--merge",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -80538,10 +80492,9 @@
         "--checkout",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -81368,10 +81321,9 @@
         "--recursive",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -82204,10 +82156,9 @@
         "--reference=../up",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -83073,10 +83024,9 @@
         "--reference=",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -83942,10 +83892,9 @@
         "--ref-format=files",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -84817,9 +84766,9 @@
         "-i"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -85712,9 +85661,9 @@
         "-i"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -86595,10 +86544,9 @@
         "--dissociate",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -87425,10 +87373,9 @@
         "--recommend-shallow",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -88255,10 +88202,9 @@
         "--no-recommend-shallow",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -89091,10 +89037,9 @@
         "--depth=1",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -89967,8 +89912,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -90863,10 +90808,9 @@
         "2",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -92707,9 +92651,9 @@
         "-i"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: data too large to fit into virtual memory space",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -93602,9 +93546,9 @@
         "-i"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 134,
+      "diagnostic": "BUG: run-command.c:1574: you must provide a non-zero number of processes!",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -94498,8 +94442,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `jobs' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -95382,10 +95326,9 @@
         "--single-branch",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -96212,10 +96155,9 @@
         "--no-single-branch",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -97053,10 +96995,9 @@
         "--filter=blob:none",
         "-i"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -97948,9 +97889,9 @@
         "-i"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -98845,9 +98786,9 @@
         "-i"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -101451,10 +101392,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -102441,10 +102381,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -103431,10 +103370,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -104421,10 +104359,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -105411,10 +105348,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106305,10 +106241,9 @@
         "-q",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106330,10 +106265,9 @@
         "--quiet",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106355,10 +106289,9 @@
         "-v",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106380,10 +106313,9 @@
         "--verbose",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106405,10 +106337,9 @@
         "--progress",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106454,10 +106385,9 @@
         "--require-init",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106479,10 +106409,9 @@
         "--remote",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106504,10 +106433,9 @@
         "-N",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106529,10 +106457,9 @@
         "--no-fetch",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106554,10 +106481,9 @@
         "-f",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106579,10 +106505,9 @@
         "--force",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106604,10 +106529,9 @@
         "-r",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106629,10 +106553,9 @@
         "--rebase",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106654,10 +106577,9 @@
         "-m",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106679,10 +106601,9 @@
         "--merge",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106704,10 +106625,9 @@
         "--checkout",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106729,10 +106649,9 @@
         "--recursive",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106755,10 +106674,9 @@
         "--reference=../up",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106781,10 +106699,9 @@
         "--reference=",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106807,10 +106724,9 @@
         "--ref-format=files",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106834,9 +106750,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -106860,9 +106776,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -106884,10 +106800,9 @@
         "--dissociate",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106909,10 +106824,9 @@
         "--recommend-shallow",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106934,10 +106848,9 @@
         "--no-recommend-shallow",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106960,10 +106873,9 @@
         "--depth=1",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -106988,8 +106900,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -107013,10 +106925,9 @@
         "2",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -107067,9 +106978,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: data too large to fit into virtual memory space",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -107093,9 +107004,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 134,
+      "diagnostic": "BUG: run-command.c:1574: you must provide a non-zero number of processes!",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -107120,8 +107031,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `jobs' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -107143,10 +107054,9 @@
         "--single-branch",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -107168,10 +107078,9 @@
         "--no-single-branch",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -107194,10 +107103,9 @@
         "--filter=blob:none",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -107221,9 +107129,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -107247,9 +107155,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -107441,10 +107349,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -108430,10 +108337,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -109419,10 +109325,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -110409,10 +110314,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -111399,10 +111303,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -112389,10 +112292,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -113379,10 +113281,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -114369,10 +114270,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -115359,10 +115259,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -116349,10 +116248,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -117339,10 +117237,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -118329,10 +118226,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -119319,10 +119215,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -120315,10 +120210,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -121344,10 +121238,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -122373,10 +122266,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -123408,9 +123300,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -124463,9 +124355,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -125506,10 +125398,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -126496,10 +126387,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -127486,10 +127376,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -128482,10 +128371,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -129518,8 +129406,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -130574,10 +130462,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -132738,9 +132625,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: data too large to fit into virtual memory space",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -133793,9 +133680,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 134,
+      "diagnostic": "BUG: run-command.c:1574: you must provide a non-zero number of processes!",
+      "site": "update-jobs"
     },
     {
       "command": "submodule update",
@@ -134849,8 +134736,8 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "diagnostic": "error: option `jobs' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -135893,10 +135780,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -136883,10 +136769,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -137884,10 +137769,9 @@
         "-i",
         "sub"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule update",
@@ -138939,9 +138823,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec ''",
+      "site": "option-values"
     },
     {
       "command": "submodule update",
@@ -139996,9 +139880,9 @@
         "sub"
       ],
       "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown switch `i'",
-      "site": "helper-options"
+      "status": 128,
+      "diagnostic": "fatal: invalid filter-spec 'bogus'",
+      "site": "option-values"
     },
     {
       "command": "submodule update",

@@ -14,6 +14,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -68,7 +71,7 @@ const serialize = (subcommand, tokens) => [
           : [token[0], token[1]],
   ),
 ];
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^fatal: --no-schedule is not allowed$/, 'no-schedule'],
   [/^fatal: unrecognized --schedule argument '/, 'schedule-value'],
@@ -118,7 +121,7 @@ const SUBCOMMANDS = {
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
@@ -143,12 +146,15 @@ try {
     if (![0, 1, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    // Internal help prints the usage to stdout and exits 129; the call itself is accepted.
-    const help = result.status === 129 && result.stdout.startsWith('usage: ');
+    // Internal help prints the usage to stdout and exits 0 from Git 2.56 (129 in earlier releases);
+    // the call itself is accepted.
+    const help = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage: ');
     // is-needed reports with exit status 1 that no maintenance is needed.
     const failed = result.status !== 0 && !help && !(subcommand === 'is-needed' && result.status === 1 && result.stderr === '');
     const completion =
-      result.status === 0 && tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
+      result.status === 0 &&
+      !help &&
+      tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
     const lines = result.stderr.split('\n');
     const diagnostic = failed ? (lines.find((line) => /^(fatal|error|usage):/.test(line)) ?? lines.find((line) => line !== '') ?? '') : '';
     const site = failed ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -157,9 +163,8 @@ try {
       unexpected.push(`${diagnostic} <- ${JSON.stringify(argv)}`);
     }
     // The temporary root differs per run, so the stored diagnostic names it by a fixed string.
-    // The reason a config file cannot be renamed into place comes from the file system (an empty
-    // --config-file gives "Not a directory" on one and "Directory not empty" on another), so it is
-    // stored as a fixed string as well.
+    // The reason for an unwritable config file comes from the file system and differs between
+    // hosts ("Not a directory" locally, "Directory not empty" on the CI runner).
     const stored = diagnostic
       .split(base)
       .join('<oracle>')
@@ -192,7 +197,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository with one commit; GIT_TEST_MAINT_SCHEDULER mocks every scheduler with true; repository and global configuration restored before every run; empty file-backed stdin',
+        `Git ${baseline}; isolated repository with one commit; GIT_TEST_MAINT_SCHEDULER mocks every scheduler with true; repository and global configuration restored before every run; empty file-backed stdin`,
       cases,
     },
     null,

@@ -890,6 +890,13 @@ export type MergeOpts = CheckedOptions<
     // Existing options
     /** Merge message */
     message?: string;
+    /**
+     * Read the merge message from this file (`--file`). Git resolves a relative path from
+     * `repo.workdir`, the directory the repository was opened at, which can be a subdirectory
+     * of the working tree. With `message` too, Git puts the file's text on the line after it,
+     * so both end up in the subject unless the file starts with a blank line.
+     */
+    file?: string;
     /** Fast-forward behavior */
     ff?: 'only' | 'no' | boolean;
     /** Squash merge */
@@ -1191,6 +1198,19 @@ export type StashApplyOpts = {
 };
 
 /**
+ * Conflict-marker labels for `stash.apply` (`--label-ours`, `--label-theirs`, `--label-base`,
+ * Git 2.55+). A label with a line break is refused because it would split the conflict marker.
+ */
+export type StashApplyLabelOpts = {
+  /** Label of the working-tree side (Git's default is `Updated upstream`) */
+  labelOurs?: string;
+  /** Label of the stashed side (Git's default is `Stashed changes`) */
+  labelTheirs?: string;
+  /** Label of the base in diff3/zdiff3 conflict style (Git's default is `Stash base`) */
+  labelBase?: string;
+};
+
+/**
  * Options for git switch
  */
 export type SwitchOpts = CheckedOptions<
@@ -1330,6 +1350,11 @@ export type CherryPickOpts = CheckedOptions<
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
+    /**
+     * Forget the in-progress sequence but keep `HEAD` and the index where they are (`--quit`).
+     * A no-op when nothing is in progress.
+     */
+    quit?: boolean;
     /** @deprecated Use raw() for this operation or output format. */
     noVerify?: boolean;
 
@@ -1352,6 +1377,12 @@ export type CherryPickOpts = CheckedOptions<
     allowEmptyMessage?: boolean;
     /** How to handle originally empty commits */
     empty?: 'drop' | 'keep' | 'stop';
+    /**
+     * Keep commits that become empty (`--keep-redundant-commits`, Git's deprecated spelling of
+     * `--empty=keep`, which also implies `allowEmpty`). Prefer `empty: 'keep'`. Refused with a
+     * control mode (`abort`, `continue`, `skip`, `quit`), as current Git does; older Git ignored it.
+     */
+    keepRedundantCommits?: boolean;
   },
   'cherryPick'
 >;
@@ -1425,6 +1456,11 @@ export type RebaseOpts = CheckedOptions<
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
+    /**
+     * End the rebase but keep `HEAD` where it is (`--quit`), unlike `abort`. Git fails when no
+     * rebase is in progress.
+     */
+    quit?: boolean;
     /** Bypass pre-rebase hook */
     noVerify?: boolean;
 
@@ -1477,6 +1513,13 @@ export type RebaseOpts = CheckedOptions<
     rescheduleFailedExec?: boolean;
     /** Reapply cherry-picks */
     reapplyCherryPicks?: boolean;
+    /**
+     * Add these trailers to every rebased commit (`--trailer=<token>[:<value>]`, repeatable,
+     * Git 2.54+). Git then rewrites every commit, as with `forceRebase`. Needs the merge backend,
+     * so it cannot be combined with `apply` or `whitespace`. Empty or multi-line trailers are
+     * refused.
+     */
+    trailer?: string | string[];
   },
   'rebase'
 >;
@@ -1543,6 +1586,11 @@ export type RevertOpts = CheckedOptions<
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
+    /**
+     * Forget the in-progress sequence but keep `HEAD` and the index where they are (`--quit`).
+     * A no-op when nothing is in progress.
+     */
+    quit?: boolean;
     /** @deprecated Use raw() for this operation or output format. */
     noVerify?: boolean;
 
@@ -2536,6 +2584,26 @@ export type WorktreeAddOpts = CheckedOptions<
     lock?: boolean;
     /** Create worktree with orphan branch */
     orphan?: boolean;
+    /**
+     * Branch to create, or reset to the commit-ish if it already exists (`-B`). Git refuses a
+     * branch that is checked out in any worktree, even with `force`; with `orphan` it acts like
+     * `branch` and refuses an existing name. Cannot be combined with `branch` or `detach`.
+     */
+    forceBranch?: string;
+    /** Lock reason recorded with `lock` (`--reason`, Git 2.33+). Git requires `lock: true`. */
+    lockReason?: string;
+    /**
+     * Base the branch named after the path on a same-named remote-tracking branch
+     * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
+     * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
+     * ignores it otherwise.
+     */
+    guessRemote?: boolean;
+    /**
+     * Link the worktree with relative paths (`--relative-paths`, Git 2.48+), or with absolute
+     * paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+     */
+    relativePaths?: boolean;
   },
   'worktreeAdd'
 >;
@@ -2568,13 +2636,23 @@ export type WorktreePruneOpts = {
 export type WorktreeMoveOpts = {
   /** Force move even if destination exists */
   force?: boolean;
+  /**
+   * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
+   * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+   */
+  relativePaths?: boolean;
 };
 
 /**
  * Options for worktree repair
  */
-// biome-ignore lint/complexity/noBannedTypes: Reserved for future options
-export type WorktreeRepairOpts = {};
+export type WorktreeRepairOpts = {
+  /**
+   * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
+   * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+   */
+  relativePaths?: boolean;
+};
 
 /**
  * Options for locking a worktree

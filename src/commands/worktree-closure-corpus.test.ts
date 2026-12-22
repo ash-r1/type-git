@@ -34,20 +34,13 @@ const MASKED_RULES: ReadonlySet<string> = new Set([
 ]);
 
 describe('worktree completion closure corpus', () => {
-  it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
+  it('matches every argv-decided Git outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
       if (row.delegated) {
         continue;
       }
       const result = accepts(row.command, row.tokens, row.argv);
-      if ('restricted' in row && row.restricted) {
-        // Git accepts these only because a guessed remote-tracking branch replaces the -b/-B name.
-        expect(result, JSON.stringify(row.argv)).toMatch(
-          /\[cli\.worktree add\.[bB]-name-with-commit-ish\]/,
-        );
-        continue;
-      }
       // A raw word that Git reads as an option is refused on purpose: typed options are tuples.
       const literal =
         row.valid &&
@@ -63,9 +56,7 @@ describe('worktree completion closure corpus', () => {
   });
 
   it('accepts every argv that Git accepted, including delegated state checks', () => {
-    for (const row of corpus.cases.filter(
-      (candidate) => candidate.valid && !candidate.parser && !('restricted' in candidate),
-    )) {
+    for (const row of corpus.cases.filter((candidate) => candidate.valid && !candidate.parser)) {
       expect(accepts(row.command, row.tokens, row.argv), JSON.stringify(row.argv)).toBe(true);
     }
   });

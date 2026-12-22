@@ -21,7 +21,7 @@ export async function revert(
   opts?: RevertOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  const control = opts?.abort || opts?.continue || opts?.skip;
+  const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
   // Check operands before option probes can spawn Git.
   const commitList = control
     ? []
@@ -33,8 +33,8 @@ export async function revert(
   );
   // Refused before validateMainlineOptions, which may run Git to probe integer widths.
   // Git accepts --strategy with every control option; --continue and --skip resume the
-  // sequencer with it, so only --abort leaves the value unused.
-  if (opts?.strategy !== undefined && !opts.abort) {
+  // sequencer with it, so only --abort and --quit leave the value unused.
+  if (opts?.strategy !== undefined && !opts.abort && !opts.quit) {
     checkedOptionValue('revert', 'strategy', opts.strategy);
   }
   await runner.validateMainlineOptions(context, 'revert', opts, {
@@ -49,6 +49,9 @@ export async function revert(
   }
   if (opts?.skip) {
     args.push('--skip');
+  }
+  if (opts?.quit) {
+    args.push('--quit');
   }
 
   if (opts?.edit) {

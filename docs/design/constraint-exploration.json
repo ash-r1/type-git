@@ -392,15 +392,21 @@
         "undefined",
         "\"sha1\"",
         "\"sha256\""
+      ],
+      "refFormat": [
+        "undefined",
+        "\"files\"",
+        "\"reftable\""
       ]
     },
-    "total": "306180",
-    "accepted": "87318",
+    "total": "918540",
+    "accepted": "261954",
     "nodes": 28,
     "isolatedRuleWitnesses": {
       "init.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
       "init.shared": "{\"shared\":1.5}",
-      "init.initialBranch": "{\"initialBranch\":\"\"}"
+      "init.initialBranch": "{\"initialBranch\":\"\"}",
+      "init.refFormat": null
     }
   },
   {
@@ -1812,6 +1818,11 @@
         "\"\"",
         "\"value\""
       ],
+      "file": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
       "ff": [
         "undefined",
         "\"only\"",
@@ -1949,9 +1960,9 @@
         "\"value\""
       ]
     },
-    "total": "28242953648100",
-    "accepted": "7252512143904",
-    "nodes": 500,
+    "total": "84728860944300",
+    "accepted": "21757535252064",
+    "nodes": 541,
     "isolatedRuleWitnesses": {
       "merge.abort-continue-quit": "{\"continue\":true,\"quit\":true}",
       "merge.abort-options": "{\"abort\":true,\"verifySignatures\":true}",
@@ -2626,6 +2637,11 @@
         "false",
         "true"
       ],
+      "quit": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "noVerify": [
         "undefined",
         "false",
@@ -2684,17 +2700,23 @@
         "\"drop\"",
         "\"keep\"",
         "\"stop\""
+      ],
+      "keepRedundantCommits": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "12627038160",
-    "accepted": "416638080",
-    "nodes": 382,
+    "total": "113643343440",
+    "accepted": "2498895360",
+    "nodes": 549,
     "isolatedRuleWitnesses": {
-      "cherryPick.abort-continue-skip": "{\"continue\":true,\"skip\":true}",
+      "cherryPick.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "cherryPick.unsupported": "{\"noVerify\":false}",
       "cherryPick.mainline": null,
       "cherryPick.mainline-range": "{\"mainline\":-1}",
       "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
+      "cherryPick.quit-options": "{\"quit\":true,\"strategyOption\":\"value\"}",
       "cherryPick.continue-options": "{\"continue\":true,\"strategyOption\":\"value\"}",
       "cherryPick.skip-options": "{\"skip\":true,\"strategyOption\":\"value\"}",
       "cherryPick.ff-signoff": "{\"ff\":true,\"signoff\":true}",
@@ -2794,6 +2816,11 @@
         "true"
       ],
       "skip": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "quit": [
         "undefined",
         "false",
         "true"
@@ -2929,11 +2956,19 @@
         "undefined",
         "false",
         "true"
+      ],
+      "trailer": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
       ]
     },
-    "total": "10294556604732450",
-    "accepted": "302580586389888",
-    "nodes": 1233,
+    "total": "185302018885184100",
+    "accepted": "3623032589566464",
+    "nodes": 1377,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",
       "rebase.backend": "{\"apply\":true,\"updateRefs\":true}",
@@ -3083,6 +3118,11 @@
         "false",
         "true"
       ],
+      "quit": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "noVerify": [
         "undefined",
         "false",
@@ -3132,15 +3172,16 @@
         "true"
       ]
     },
-    "total": "116917020",
-    "accepted": "5365440",
-    "nodes": 153,
+    "total": "350751060",
+    "accepted": "10808640",
+    "nodes": 218,
     "isolatedRuleWitnesses": {
-      "revert.abort-continue-skip": "{\"continue\":true,\"skip\":true}",
+      "revert.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "revert.unsupported": "{\"noVerify\":false}",
       "revert.mainline": null,
       "revert.mainline-range": "{\"mainline\":-1}",
       "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
+      "revert.quit-options": "{\"quit\":true,\"strategyOption\":\"value\"}",
       "revert.continue-options": "{\"continue\":true,\"strategyOption\":\"value\"}",
       "revert.skip-options": "{\"skip\":true,\"strategyOption\":\"value\"}"
     }
@@ -4091,13 +4132,34 @@
         "undefined",
         "false",
         "true"
+      ],
+      "forceBranch": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "lockReason": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "guessRemote": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "relativePaths": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "6561",
-    "accepted": "3456",
-    "nodes": 78,
+    "total": "531441",
+    "accepted": "83160",
+    "nodes": 183,
     "isolatedRuleWitnesses": {
-      "worktreeAdd.branch-detach": "{\"branch\":\"\",\"detach\":true}",
+      "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
+      "worktreeAdd.lockReason-lock": "{\"lockReason\":\"\"}",
       "worktreeAdd.detach-track": "{\"detach\":true,\"track\":true}",
       "worktreeAdd.orphan-detach": "{\"detach\":true,\"orphan\":true}",
       "worktreeAdd.orphan-track": "{\"orphan\":true,\"track\":true}",

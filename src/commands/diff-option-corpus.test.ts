@@ -4,10 +4,6 @@ import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { commandSpecs } from './catalogue.js';
 
-// The fixture was recorded with Git 2.55.0, before these revision options existed; their
-// grammar and the --graph requirement are checked in git-2-56-additions.test.ts.
-const ADDED_AFTER_CORPUS = new Set(['--graph-indent', '--no-graph-indent']);
-
 const corpus =
   readJsonFixture<typeof import('../../test/fixtures/diff-option-corpus.json')>(
     'diff-option-corpus.json',
@@ -40,7 +36,7 @@ const rows = corpus.cases as Row[];
 const describeRow = (row: Row, message: string | null): string =>
   `${JSON.stringify(row.argv)}: native=${row.valid}${row.valid ? '' : ` (${row.diagnostic})`}, wrapper=${message ?? 'accepted'}`;
 
-describe('native diff option grammar, rule combinations and operand forms (Git 2.55.0)', () => {
+describe('native diff option grammar, rule combinations and operand forms (baseline Git)', () => {
   it('accepts exactly the grammar-decided rows Git accepts and serializes them unchanged', () => {
     const mismatches = rows
       .filter((row) => row.delegated === undefined)
@@ -83,7 +79,7 @@ describe('native diff option grammar, rule combinations and operand forms (Git 2
       rows.filter((row) => row.group === 'options').map((row) => (row.tokens[0] as [string])[0]),
     );
     const missing = Object.keys(spec.options).filter(
-      (name) => !(residual.has(name) || sampled.has(name) || ADDED_AFTER_CORPUS.has(name)),
+      (name) => !(residual.has(name) || sampled.has(name)),
     );
     expect(missing).toEqual([]);
   });

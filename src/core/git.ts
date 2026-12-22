@@ -17,7 +17,7 @@ export type CloneOpts = CheckedOptions<
     mirror?: boolean;
     noCheckout?: boolean;
     recurseSubmodules?: boolean;
-    /** Store .git directory at specified path instead of inside the repository */
+    /** Store .git directory at this path instead of inside the repository (not empty) */
     separateGitDir?: string;
     /**
      * Whether to clean up the target directory if the operation is aborted.
@@ -47,7 +47,7 @@ export type CloneOpts = CheckedOptions<
     jobs?: number;
     /** Directory with templates for the new repository */
     template?: string;
-    /** Reference repository for object sharing */
+    /** Reference repository for object sharing (must not be empty) */
     reference?: string;
     /** Reference repository if available (no error if not) */
     referenceIfAble?: string;
@@ -140,6 +140,8 @@ export type InitOpts = CheckedOptions<
     quiet?: boolean;
     /** Specify the hash algorithm to use (sha1 or sha256) */
     objectFormat?: 'sha1' | 'sha256';
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    refFormat?: 'files' | 'reftable';
   },
   'init'
 >;

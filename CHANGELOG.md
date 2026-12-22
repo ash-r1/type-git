@@ -1,5 +1,57 @@
 # type-git
 
+## 0.11.4
+
+### Patch Changes
+
+- [#513](https://github.com/ash-r1/type-git/pull/513) [`76fe201`](https://github.com/ash-r1/type-git/commit/76fe2014a5dcea25cef7667b8f9957dd923a27b2) Thanks [@ash-r1](https://github.com/ash-r1)! - Re-audit `stash` and its subcommands, `rev-list` and the bisect subcommands against Git 2.56.1.
+  `rev-list --missing-only` is typed: it requires `--missing=print` or `--missing=print-info`, it
+  cannot be combined with `--count` or `--disk-usage`, and a detached option value spelled
+  `--missing-only` (which Git's raw pre-scan reads as the option) is refused. `bisect start` types
+  `--reset-when-found[=original|found]` and refuses it with `--no-checkout`; `bisect run` refuses a
+  leading `--reset-when-found=<where>` with another value, and a leading `--reset-when-found` with no
+  command after it. The stash changes of Git 2.56 only change exit statuses (a failed named
+  subcommand exits 128 and 1 means only an apply conflict, while the implicit push without a
+  subcommand word still exits 1 on failure; `-h` exits 0), so its argv rules are unchanged.
+
+- [#518](https://github.com/ash-r1/type-git/pull/518) [`fae79ad`](https://github.com/ash-r1/type-git/commit/fae79ad459ed91c07a6122bdc6d572fcccc50dfa) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining worktree and init options. `worktreeAdd` takes `forceBranch` (`-B`, create or reset the branch; refused with `branch` or `detach`), `lockReason` (`--reason`, Git 2.33+, requires `lock: true`), `guessRemote` (`--[no-]guess-remote`) and `relativePaths` (`--[no-]relative-paths`, Git 2.48+); `worktreeMove` and `worktreeRepair` take `relativePaths`; and `init` takes `refFormat` (`--ref-format`, `files` or `reftable`, Git 2.45+).
+
+## 0.11.3
+
+### Patch Changes
+
+- [#508](https://github.com/ash-r1/type-git/pull/508) [`3020145`](https://github.com/ash-r1/type-git/commit/302014579c60a5f2b27822e4ede5f1f44605e3bd) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining sequencer and merge options. `cherryPick`, `revert` and `rebase` take `quit: true` (`--quit`), which is refused together with another control mode or an option Git rejects with it; `cherryPick` takes `keepRedundantCommits`; `rebase` takes `trailer` (one or more `--trailer`, Git 2.54+, merge backend only; empty or multi-line trailers are refused); `merge` takes `file` (`--file`, message from a file); and `stashApply` takes `labelOurs`, `labelTheirs` and `labelBase` for the conflict markers (Git 2.55+), refusing labels with a line break.
+
+- [#516](https://github.com/ash-r1/type-git/pull/516) [`7d87208`](https://github.com/ash-r1/type-git/commit/7d87208da9dfd395cd70701c818be1031bff5cf9) Thanks [@ash-r1](https://github.com/ash-r1)! - Build type-git with TypeScript 7. The published JavaScript is unchanged, and the declaration files
+  differ only in quote style (some string literal types are printed with single quotes), so consumers
+  on earlier TypeScript versions keep the same types.
+
+- [#514](https://github.com/ash-r1/type-git/pull/514) [`fb41e9a`](https://github.com/ash-r1/type-git/commit/fb41e9a24bb7f8c32fae0ae0b723ebe68d3b871d) Thanks [@ash-r1](https://github.com/ash-r1)! - Report an absolute path that is a file as `NonZeroExit` (`Not a git repository: <path> (cannot change to '<path>': ...)`) on Windows too, where opening used to throw `SpawnFailed`. When the working directory fails to start but the path exists, `openRepo`, `openBareRepo` and `openAnyRepo` now let Git's own `-C` decide. Document why aborts keep `SIGTERM` and never escalate to `SIGKILL` (Git removes its lock files on `SIGTERM` only).
+
+## 0.11.2
+
+### Patch Changes
+
+- [#509](https://github.com/ash-r1/type-git/pull/509) [`7d36ce4`](https://github.com/ash-r1/type-git/commit/7d36ce44086fe9318c3e4972ddcd9ac8809000dc) Thanks [@ash-r1](https://github.com/ash-r1)! - Refuse empty file names that Git can never use. The shared diff option `--output` opens its file while options are parsed, so `command()` now refuses an empty `--output` in every command that reaches it (diff, the plumbing diffs, log, show, format-patch, rev-list, shortlog, range-diff, blame, cherry-pick, revert, difftool and others), following each command's `-h` ordering. `clone` refuses an empty `--reference` (unless a later `--no-reference` clears it) and an empty `--separate-git-dir`, and `git.clone()` refuses an empty `reference` or `separateGitDir`.
+
+- [#499](https://github.com/ash-r1/type-git/pull/499) [`4e90f3f`](https://github.com/ash-r1/type-git/commit/4e90f3f958d3692548d6f8843ad051daa714cc42) Thanks [@ash-r1](https://github.com/ash-r1)! - Move the audit baseline from Git 2.55.0 to Git 2.56.1. The strict option grammar now follows the
+  Git 2.56.1 option tables: `add --resolved`, `branch --delete-merged`, `--dry-run` and `--forked`,
+  `repack --drop-filtered` and `--dry-run`, `replay --linearize`, `imap-send --draft`, the short
+  `-i` of `submodule--helper update` and the new `refs create`, `refs delete`, `refs update`,
+  `refs rename` and `history drop` subcommands are typed (`history drop` also through the
+  `history` root; the `refs` operations check their operand count and refuse an empty final
+  `--message`), the revision options `--graph-indent` and `--no-graph-indent` are typed and
+  require `--graph` as in Git, and abbreviated long options that Git 2.56 finds ambiguous (for
+  example `branch --del`) are refused. A `rev-list` path after `--` spelled `--missing-only`, which
+  the Git 2.56 raw pre-scan reads as the option, is refused like the other pre-scan words.
+
+  Scopes whose audited Git code did not change, or changed only by refactoring, keep their audit;
+  33 scopes that Git 2.56 changed (`add`, `diff`, `branch`, `push`, `mv`, `apply`, `config`,
+  `config edit`, `worktree add`, `stash` and five of its subcommands, `submodule update`, `gc`,
+  `maintenance run`, `maintenance is-needed`, `rev-list` and the bisect subcommands) are listed as
+  being re-audited. Until then the new `branch` modes and `add --resolved` follow only the option
+  table (an empty `--forked` value is refused): their mode and conflict rules are not modeled yet.
+
 ## 0.11.1
 
 ### Patch Changes

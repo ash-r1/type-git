@@ -118,7 +118,8 @@
       "kind": "exclusive",
       "keys": [
         "all",
-        "update"
+        "update",
+        "resolved"
       ],
       "guard": [
         {
@@ -135,8 +136,8 @@
         }
       ],
       "origin": "git",
-      "reason": "Explicit all and update modes cannot be combined.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/add.c"
+      "reason": "Explicit all, update and resolved modes are pairwise incompatible.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/add.c"
     },
     {
       "id": "cli.add.ignore-missing",
@@ -1173,9 +1174,9 @@
     {
       "id": "cli.worktree add.b-name-with-commit-ish",
       "kind": "scalar",
-      "origin": "type-git",
-      "reason": "With a commit-ish, the -b name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -b name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "origin": "git",
+      "reason": "With a commit-ish, Git refuses a -b name that fails check_branch_ref either way: when the commit-ish resolves, the `git branch <name> <commit-ish>` child refuses it (a leading '-' reaching the child as an option), and from Git 2.56, when it does not resolve, Git refuses the commit-ish as an invalid reference instead of replacing the -b name with a guessed remote-tracking branch as Git 2.55 did.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/worktree.c",
       "key": "b",
       "parser": "branch-name",
       "guard": [
@@ -1193,9 +1194,9 @@
     {
       "id": "cli.worktree add.B-name-with-commit-ish",
       "kind": "scalar",
-      "origin": "type-git",
-      "reason": "With a commit-ish, the -B name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -B name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "origin": "git",
+      "reason": "With a commit-ish, Git refuses a -B name that fails check_branch_ref either way: when the commit-ish resolves, the `git branch --force <name> <commit-ish>` child refuses it (a leading '-' reaching the child as an option), and from Git 2.56, when it does not resolve, Git refuses the commit-ish as an invalid reference instead of replacing the -B name with a guessed remote-tracking branch as Git 2.55 did.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/worktree.c",
       "key": "B",
       "parser": "branch-name",
       "guard": [
@@ -1382,6 +1383,29 @@
     }
   ],
   "clone": [
+    {
+      "id": "cli.clone.empty-reference",
+      "kind": "eachScalar",
+      "key": "reference",
+      "parser": "clone-reference-path",
+      "origin": "git",
+      "reason": "clone resolves every --reference left after a --no-reference when it sets up the alternates, and the empty name never resolves (path '' does not exist). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.55.0 builtin/clone.c:setup_reference/add_one_reference; abspath.c:strbuf_realpath"
+    },
+    {
+      "id": "cli.clone.empty-separate-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "separate-git-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --separate-git-dir that no later --no-separate-git-dir clears is not a valid path (The empty string is not a valid path). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.55.0 builtin/clone.c:cmd_clone; abspath.c:strbuf_realpath"
+    },
     {
       "id": "cli.clone.operands",
       "kind": "arity",
@@ -2579,8 +2603,8 @@
       "id": "branch-actions",
       "kind": "exclusiveGroups",
       "origin": "git",
-      "reason": "Only one branch action group may be selected; force variants can coexist with their ordinary action.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "reason": "Only one branch action group may be selected (--forked implies listing and --delete-merged is an action of its own); force variants can coexist with their ordinary action.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "groups": [
         [
           {
@@ -2644,6 +2668,10 @@
           {
             "key": "points-at",
             "test": "present"
+          },
+          {
+            "key": "forked",
+            "test": "nonempty"
           }
         ],
         [
@@ -2668,6 +2696,12 @@
           {
             "key": "unset-upstream",
             "test": "active"
+          }
+        ],
+        [
+          {
+            "key": "delete-merged",
+            "test": "nonempty"
           }
         ]
       ]
@@ -3035,6 +3069,40 @@
       ]
     },
     {
+      "id": "branch-recurse-forked",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Explicit submodule recursion is only valid when creating a branch.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": [
+        {
+          "key": "recurse-submodules",
+          "test": "active"
+        },
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "branch-recurse-delete-merged",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Explicit submodule recursion is only valid when creating a branch.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": [
+        {
+          "key": "recurse-submodules",
+          "test": "active"
+        },
+        {
+          "key": "delete-merged",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "branch-recurse-show-current",
       "kind": "forbid",
       "origin": "git",
@@ -3152,11 +3220,28 @@
       ]
     },
     {
+      "id": "branch-dry-run-delete-merged",
+      "kind": "requires",
+      "origin": "git",
+      "reason": "--dry-run only previews --delete-merged; without it cmd_branch dies after the action count.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": {
+        "key": "dry-run",
+        "test": "active"
+      },
+      "required": [
+        {
+          "key": "delete-merged",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "branch-create-arity",
       "kind": "arity",
       "origin": "git",
       "reason": "Creating a branch accepts a name and an optional start point.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "key": "operands",
       "min": 0,
       "max": 2,
@@ -3218,6 +3303,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3232,6 +3321,10 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ]
     },
@@ -3240,7 +3333,7 @@
       "kind": "forbid",
       "origin": "git",
       "reason": "Creation cannot use a listing scope or the removed set-upstream mode.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "guard": [
         {
           "key": "delete",
@@ -3299,6 +3392,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3312,6 +3409,10 @@
         },
         {
           "key": "unset-upstream",
+          "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
           "test": "inactive"
         }
       ],
@@ -3331,7 +3432,7 @@
       "kind": "forbid",
       "origin": "git",
       "reason": "Creation cannot use a listing scope or the removed set-upstream mode.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "guard": [
         {
           "key": "delete",
@@ -3390,6 +3491,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3403,6 +3508,10 @@
         },
         {
           "key": "unset-upstream",
+          "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
           "test": "inactive"
         }
       ],
@@ -3481,6 +3590,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3495,11 +3608,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "A new branch name must pass check_branch_ref: no leading '-', not HEAD, and check_refname_format on refs/heads/<name> (names that @{-N} or an @{upstream}/@{push} mark can rewrite are left to native Git).",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch -> branch.c:create_branch/validate_new_branchname -> refs.c:check_branch_ref/check_refname_format"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch -> branch.c:create_branch/validate_new_branchname -> refs.c:check_branch_ref/check_refname_format"
     },
     {
       "id": "branch-move-new-name",
@@ -3900,6 +4017,36 @@
       "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     },
     {
+      "id": "cli.branch.format-forked",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+    },
+    {
+      "id": "cli.branch.sort-forked",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "guard": [
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+    },
+    {
       "id": "cli.branch.format-implicit",
       "kind": "scalar",
       "key": "format",
@@ -3948,11 +4095,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     },
     {
       "id": "cli.branch.sort-implicit",
@@ -4003,11 +4154,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     }
   ],
   "checkout": [
@@ -20880,6 +21035,60 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c"
     },
     {
+      "id": "cli.rev-list.missing-only-action",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "missing-only",
+          "test": "active"
+        },
+        {
+          "key": "missing",
+          "test": "notEquals",
+          "value": "print"
+        },
+        {
+          "key": "missing",
+          "test": "notEquals",
+          "value": "print-info"
+        }
+      ],
+      "origin": "git",
+      "reason": "The raw pre-scan refuses --missing-only unless the last recognized --missing action is print or print-info (--missing-only requires --missing=print or --missing=print-info), before setup_revisions and so before a -h beside other words prints usage.",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)"
+    },
+    {
+      "id": "cli.rev-list.missing-only-count",
+      "kind": "conflicts",
+      "guard": [
+        {
+          "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
+        }
+      ],
+      "when": {
+        "key": "missing-only",
+        "test": "active"
+      },
+      "others": [
+        {
+          "key": "count",
+          "test": "active"
+        },
+        {
+          "key": "disk-usage",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "--missing-only cannot be used with --count or --disk-usage (die_for_incompatible_opt2 after the rev-list loop).",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list"
+    },
+    {
       "id": "cli.rev-list.nul-output",
       "kind": "conflicts",
       "guard": [
@@ -25831,8 +26040,8 @@
         }
       ],
       "origin": "git",
-      "source": "https://github.com/git/git/blob/v2.55.0/git-submodule.sh",
-      "reason": "The shell forwards its last init spelling unchanged; the helper rejects -i. A later --init replaces it."
+      "source": "https://github.com/git/git/blob/v2.56.1/git-submodule.sh",
+      "reason": "The shell forwards its last init spelling unchanged; a helper from before Git 2.56 rejects -i (the rule applies unless the helper is known to accept -i; the strict runner probes the installed helper). A later --init replaces it."
     },
     {
       "id": "cli.submodule-update.empty-path",
@@ -26169,6 +26378,23 @@
     }
   ],
   "bisect start": [
+    {
+      "id": "cli.bisect-start.reset-when-found-no-checkout",
+      "kind": "conflicts",
+      "when": {
+        "key": "reset-when-found",
+        "test": "active"
+      },
+      "others": [
+        {
+          "key": "no-checkout",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_start refuses --reset-when-found with --no-checkout once its option loop ends (options '--reset-when-found' and '--no-checkout' cannot be used together). A bare repository implies --no-checkout, which the repository decides.",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_start"
+    },
     {
       "id": "cli.bisect-start.distinct-terms",
       "kind": "forbid",
@@ -26707,6 +26933,68 @@
   "bisect visualize": [],
   "bisect view": [],
   "bisect run": [
+    {
+      "id": "cli.bisect-run.reset-when-found-command",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "--reset-when-found="
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run consumes a first word --reset-when-found=<where> before the command, so a run with no other word has no command (bisect run failed: no command provided).",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run"
+    },
+    {
+      "id": "cli.bisect-run.reset-when-found-bare-command",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "--reset-when-found"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run consumes a first word --reset-when-found before the command, so a run with no other word has no command (bisect run failed: no command provided).",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run"
+    },
+    {
+      "id": "cli.bisect-run.reset-when-found-value",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "--reset-when-found="
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "--reset-when-found=original"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "--reset-when-found=found"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run accepts only original or found after a first --reset-when-found= (invalid value for '--reset-when-found').",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run/parse_reset_when_found"
+    },
     {
       "id": "cli.bisect-run.operands",
       "kind": "arity",
