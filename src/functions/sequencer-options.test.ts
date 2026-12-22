@@ -6,7 +6,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,6 +16,7 @@ import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { cherryPick } from './cherry-pick.js';
 import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
 import { merge } from './merge.js';
 import { rebase } from './rebase.js';
 import { raw } from './repository.js';
@@ -188,6 +189,16 @@ describe('sequencer options', () => {
     await expect(merge(repo, 'main', { abort: true, file: 'x' } as never)).rejects.toThrow(
       GitArgumentError,
     );
+  });
+
+  it('merge file resolves a relative path from the directory the repository was opened at', async () => {
+    const repo = await conflicting();
+    await setup(repo, ['switch', '-q', '-c', 'side', 'main~1']);
+    await mkdir(join(repo.workdir, 'sub'));
+    await writeFile(join(repo.workdir, 'sub', 'msg.txt'), 'Merge from sub\n');
+    const sub = (await openRepo(git, join(repo.workdir, 'sub'))) as WorktreeRepo;
+    await merge(sub, 'main', { ff: 'no', file: 'msg.txt' });
+    expect((await raw(repo, ['log', '-1', '--format=%s'])).stdout.trim()).toBe('Merge from sub');
   });
 
   it.skipIf(!atLeast(2, 55))('stash apply writes the given conflict labels', async () => {

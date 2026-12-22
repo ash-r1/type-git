@@ -891,9 +891,10 @@ export type MergeOpts = CheckedOptions<
     /** Merge message */
     message?: string;
     /**
-     * Read the merge message from this file (`--file`). Git resolves a relative path from the
-     * working tree root. With `message` too, Git puts the file's text on the line after it, so
-     * both end up in the subject unless the file starts with a blank line.
+     * Read the merge message from this file (`--file`). Git resolves a relative path from
+     * `repo.workdir`, the directory the repository was opened at, which can be a subdirectory
+     * of the working tree. With `message` too, Git puts the file's text on the line after it,
+     * so both end up in the subject unless the file starts with a blank line.
      */
     file?: string;
     /** Fast-forward behavior */
