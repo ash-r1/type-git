@@ -218014,30 +218014,6 @@
           "operand": "nonrev"
         },
         [
-          "--reset-when-found",
-          "bogus"
-        ]
-      ],
-      "argv": [
-        "bisect",
-        "start",
-        "nonrev",
-        "--reset-when-found=bogus"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restriction": "option-after-non-revision"
-    },
-    {
-      "state": "idle",
-      "command": "bisect start",
-      "tokens": [
-        {
-          "operand": "nonrev"
-        },
-        [
           "--reset-when-found"
         ],
         [
@@ -218056,6 +218032,80 @@
       "status": 0,
       "diagnostic": "",
       "restriction": "option-after-non-revision"
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        {
+          "operand": "nonrev"
+        },
+        [
+          "--reset-when-found",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "nonrev",
+        "--reset-when-found=bogus"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        {
+          "operand": "main~1"
+        },
+        [
+          "--reset-when-found",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "main~1",
+        "--reset-when-found=bogus"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "error: invalid value for '--reset-when-found': 'bogus'",
+      "site": "reset-when-found-value"
+    },
+    {
+      "state": "idle",
+      "command": "bisect start",
+      "tokens": [
+        {
+          "operand": "main~1"
+        },
+        {
+          "operand": "nonrev"
+        },
+        [
+          "--reset-when-found",
+          ""
+        ]
+      ],
+      "argv": [
+        "bisect",
+        "start",
+        "main~1",
+        "nonrev",
+        "--reset-when-found="
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }

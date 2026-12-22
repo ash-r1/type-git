@@ -195,7 +195,14 @@ try {
     // A failure without a diagnostic is a bisection result (for example only skipped commits
     // left), or, without a bisection, visualize and run finding no terms: both are state.
     const silent = failed && result.stderr === '';
-    const delegated = failed && site === undefined && (silent || lines.some((line) => DELEGATED.some((pattern) => pattern.test(line))));
+    // bisect start reads a --reset-when-found value after an operand only when every earlier
+    // word names a commit, so that refusal is the repository's.
+    const valueAfterOperand =
+      subcommand === 'start' &&
+      site === 'reset-when-found-value' &&
+      tokens.findIndex((token) => !Array.isArray(token)) >= 0 &&
+      tokens.findIndex((token) => !Array.isArray(token)) < tokens.findIndex((token) => Array.isArray(token) && token[0] === '--reset-when-found' && token.length === 2);
+    const delegated = valueAfterOperand || (failed && site === undefined && (silent || lines.some((line) => DELEGATED.some((pattern) => pattern.test(line)))));
     if (failed && !delegated && site === undefined) {
       unexpected.push(`${diagnostic} <- ${state} ${JSON.stringify(argv)}`);
     }
@@ -215,8 +222,15 @@ try {
   // type-git restriction: an option word after an operand is still read as an option, while Git
   // reads it as a pathspec once a word is not a commit. These rows record Git's acceptance.
   for (const [state, template] of [['idle', idle]]) {
-    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']], [operand('nonrev'), ['--reset-when-found', 'bogus']], [operand('nonrev'), ['--reset-when-found'], ['--no-checkout']]]) {
+    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']], [operand('nonrev'), ['--reset-when-found'], ['--no-checkout']]]) {
       record(state, template, 'start', tail, 'option-after-non-revision');
+    }
+  }
+  // A --reset-when-found value after an operand is parsed only when every earlier word names a
+  // commit; the typed API leaves it to Git. These rows witness both repository outcomes.
+  for (const [state, template] of [['idle', idle]]) {
+    for (const tail of [[operand('nonrev'), ['--reset-when-found', 'bogus']], [operand('main~1'), ['--reset-when-found', 'bogus']], [operand('main~1'), operand('nonrev'), ['--reset-when-found', '']]]) {
+      record(state, template, 'start', tail);
     }
   }
   if (unexpected.length > 0) {

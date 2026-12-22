@@ -175004,6 +175004,36 @@
     },
     {
       "command": "bisect start",
+      "transitions": [
+        {
+          "flag": "--reset-when-found",
+          "rules": [
+            "cli.bisect-start.reset-when-found-value"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "true",
+              "\"original\"",
+              "\"found\""
+            ],
+            "operandsBeforeSeparator": [
+              "undefined",
+              "[]",
+              "[\"value\"]"
+            ]
+          },
+          "total": "24",
+          "accepted": "20",
+          "isolatedRuleWitnesses": {
+            "cli.bisect-start.reset-when-found-value": "{\"$value\":\"\",\"operandsBeforeSeparator\":[]}"
+          }
+        }
+      ],
       "rules": 32,
       "domains": {
         "term-good": [
@@ -175082,8 +175112,10 @@
         ],
         "reset-when-found": [
           "undefined",
-          "\"original\"",
-          "\"found\"",
+          "\"\"",
+          "\"value\"",
+          "\"0b\"",
+          "\"1kb\"",
           "true"
         ],
         "operands": [
@@ -175118,11 +175150,11 @@
           "[\"value\",\"\"]"
         ]
       },
-      "total": "15824256",
-      "accepted": "633360",
+      "total": "23736384",
+      "accepted": "886704",
       "nodes": 1213,
       "isolatedRuleWitnesses": {
-        "cli.bisect-start.reset-when-found-no-checkout": "{\"no-checkout\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"reset-when-found\":\"original\",\"term-bad\":\"bad\",\"term-good\":\"good\"}",
+        "cli.bisect-start.reset-when-found-no-checkout": "{\"no-checkout\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"reset-when-found\":\"\",\"term-bad\":\"bad\",\"term-good\":\"good\"}",
         "cli.bisect-start.distinct-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"value\",\"term-good\":\"value\"}",
         "cli.bisect-start.nonempty-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-good\":\"good\"}",
         "cli.bisect-start.term-good-help": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"help\"}",

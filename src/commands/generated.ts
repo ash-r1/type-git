@@ -87751,7 +87751,25 @@ const commandSpec257 = {
     '--reset-when-found': {
       key: 'reset-when-found',
       value: 'optional-string',
-      allowed: ['original', 'found'],
+      checks: [
+        {
+          id: 'cli.bisect-start.reset-when-found-value',
+          kind: 'value',
+          key: '$value',
+          allowed: ['original', 'found', true],
+          guard: [
+            {
+              key: 'operandsBeforeSeparator',
+              test: 'lengthEquals',
+              value: 0,
+            },
+          ],
+          origin: 'git',
+          source: 'Git 2.56.1 builtin/bisect.c:bisect_start/parse_reset_when_found',
+          reason:
+            'bisect_start reads its words in order and parses a --reset-when-found value only while no non-commit word has stopped the option loop: before any operand the value must be original or found. After an operand, Git reads the word as an option only when every earlier word names a commit, which the repository decides, so the value is left to Git.',
+        },
+      ],
     },
     '--term-good': sharedOption1426 as typeof sharedOption1426,
     '--term-old': sharedOption1426 as typeof sharedOption1426,
