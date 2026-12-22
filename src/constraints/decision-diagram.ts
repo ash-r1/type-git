@@ -24,9 +24,9 @@ export type Exploration = {
 
 /** A growable list of 32-bit integers; large diagrams hold millions of nodes and edges. */
 class IntList {
-  data = new Int32Array(1024);
-  length = 0;
-  push(value: number): void {
+  public data = new Int32Array(1024);
+  public length = 0;
+  public push(value: number): void {
     if (this.length === this.data.length) {
       const grown = new Int32Array(this.data.length * 2);
       grown.set(this.data);
@@ -36,7 +36,7 @@ class IntList {
   }
 }
 
-/** Largest node ID plus one; IDs are stored as signed 32-bit integers. */
+/** Node IDs must fit in a signed 32-bit integer; in practice memory runs out first. */
 const ID_LIMIT = 2 ** 31 - 1;
 
 /** Mix one 32-bit value into a hash. */
@@ -55,12 +55,12 @@ function mix(hash: number, value: number): number {
 export function solve(rules: readonly Constraint[], domains: Domains): Exploration {
   const keys = Object.keys(domains).sort();
   const levels = new Map(keys.map((key, i) => [key, i]));
-  const widths = keys.map((key) => domains[key]!.length);
   for (const key of keys) {
     if (domains[key]?.length === 0) {
       throw new Error(`Empty domain: ${key}`);
     }
   }
+  const widths = keys.map((key) => domains[key]!.length);
   const ids = new Set<string>();
   for (const rule of rules) {
     if (ids.has(rule.id)) {
@@ -105,24 +105,13 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       return edges[0]!;
     }
     const hash = nodeHash(level, edges, 0);
-    const mask = uniqueSlots.length - 1;
-    let slot = hash & mask;
-    for (let id = uniqueSlots[slot]!; id !== 0; id = uniqueSlots[slot]!) {
-      if (levelOf(id) === level) {
-        const start = nodeStarts.data[id - 2]!;
-        let same = true;
-        for (let i = 0; i < edges.length && same; i++) {
-          same = edgePool.data[start + i] === edges[i];
-        }
-        if (same) {
-          return id;
-        }
-      }
-      slot = (slot + 1) & mask;
+    const found = findUnique(level, edges, hash);
+    if (found !== 0) {
+      return found;
     }
     const id = nodeLevels.length + 2;
     if (id >= ID_LIMIT) {
-      throw new Error(`Decision diagram exceeds ${ID_LIMIT} nodes`);
+      throw new Error(`Decision diagram node IDs exceed ${ID_LIMIT}`);
     }
     nodeLevels.push(level);
     nodeStarts.push(edgePool.length);
@@ -130,18 +119,43 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       edgePool.push(edge);
     }
     if ((nodeLevels.length + 1) * 2 > uniqueSlots.length) {
-      const grown = new Int32Array(uniqueSlots.length * 2);
-      for (let other = 2; other < id; other++) {
-        insertUnique(
-          grown,
-          other,
-          nodeHash(levelOf(other), edgePool.data, nodeStarts.data[other - 2]!),
-        );
-      }
-      uniqueSlots = grown;
+      growUnique(id);
     }
     insertUnique(uniqueSlots, id, hash);
     return id;
+  }
+  /** The interned node with this level and these edges, or 0 when there is none. */
+  function findUnique(level: number, edges: readonly number[], hash: number): number {
+    const mask = uniqueSlots.length - 1;
+    let slot = hash & mask;
+    for (let id = uniqueSlots[slot]!; id !== 0; id = uniqueSlots[slot]!) {
+      if (levelOf(id) === level && sameEdges(id, edges)) {
+        return id;
+      }
+      slot = (slot + 1) & mask;
+    }
+    return 0;
+  }
+  function sameEdges(id: number, edges: readonly number[]): boolean {
+    const start = nodeStarts.data[id - 2]!;
+    for (let i = 0; i < edges.length; i++) {
+      if (edgePool.data[start + i] !== edges[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+  /** Double the unique table and re-insert the nodes below `end`. */
+  function growUnique(end: number): void {
+    const grown = new Int32Array(uniqueSlots.length * 2);
+    for (let other = 2; other < end; other++) {
+      insertUnique(
+        grown,
+        other,
+        nodeHash(levelOf(other), edgePool.data, nodeStarts.data[other - 2]!),
+      );
+    }
+    uniqueSlots = grown;
   }
   const negated = new Map<number, number>([
     [0, 1],
