@@ -538,7 +538,7 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (143 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
+- **Audited (163 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
   `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `merge`, `rebase`,
   `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`, `archive`, `am`,
   `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote prune`,
@@ -552,28 +552,28 @@ coverage.
   `maintenance start`, `maintenance stop`, `maintenance register`, `maintenance unregister`,
   `sparse-checkout` and the subcommands `sparse-checkout add`, `sparse-checkout check-rules`,
   `sparse-checkout clean`, `sparse-checkout disable`, `sparse-checkout init`, `sparse-checkout
-  list`, `sparse-checkout reapply`, `sparse-checkout set`, `bisect` with `bisect log`, the stash
-  subcommands `stash list`, `stash show`, `stash drop`, `stash clear`, `stash store`, `stash
-  create`, `stash import`, `stash export`, the config subcommands `config list`, `config get`,
-  `config set`, `config unset`, `config rename-section`, `config remove-section`, `check-ignore`,
-  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`,
-  `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-parse` with `rev-parse --parseopt` and
-  `rev-parse --sq-quote`, `submodule` and the subcommands `submodule add`, `submodule foreach`,
-  `submodule init`, `submodule deinit`, `submodule set-branch`, `submodule set-url`, `submodule
-  summary`, `submodule status`, `submodule sync`, `submodule absorbgitdirs`, and, checked against
-  git-lfs 3.8.0, `lfs track`, `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs install`, `lfs
-  install hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs
-  checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate
-  import`, `lfs migrate export`, `lfs env` and `lfs version`.
-- **Being re-audited for Git 2.56.1:** 33 scopes were audited against Git 2.55.0, and Git 2.56
+  list`, `sparse-checkout reapply`, `sparse-checkout set`, `bisect` and the subcommands `bisect
+  start`, `bisect good`, `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`,
+  `bisect reset`, `bisect terms`, `bisect log`, `bisect replay`, `bisect run`, `bisect view`,
+  `bisect visualize`, `stash` and the subcommands `stash push`, `stash save`, `stash apply`, `stash
+  pop`, `stash branch`, `stash list`, `stash show`, `stash drop`, `stash clear`, `stash store`,
+  `stash create`, `stash import`, `stash export`, `rev-list`, the config subcommands `config list`,
+  `config get`, `config set`, `config unset`, `config rename-section`, `config remove-section`,
+  `check-ignore`, `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`,
+  `refs list`, `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-parse` with `rev-parse
+  --parseopt` and `rev-parse --sq-quote`, `submodule` and the subcommands `submodule add`,
+  `submodule foreach`, `submodule init`, `submodule deinit`, `submodule set-branch`, `submodule
+  set-url`, `submodule summary`, `submodule status`, `submodule sync`, `submodule absorbgitdirs`,
+  and, checked against git-lfs 3.8.0, `lfs track`, `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs
+  install`, `lfs install hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`,
+  `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate
+  info`, `lfs migrate import`, `lfs migrate export`, `lfs env` and `lfs version`.
+- **Being re-audited for Git 2.56.1:** 13 scopes were audited against Git 2.55.0, and Git 2.56
   changed code that their audits cover: `add`, `diff`, `branch`, `push`, `mv`, `apply`, `config`,
-  `config edit`, `worktree add`, `stash` with `stash push`, `stash save`, `stash apply`,
-  `stash pop` and `stash branch`, `submodule update`, `gc`, `maintenance run`,
-  `maintenance is-needed`, `rev-list`, and the bisect subcommands `bisect start`, `bisect good`,
-  `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`, `bisect reset`,
-  `bisect terms`, `bisect replay`, `bisect run`, `bisect view` and `bisect visualize`. Their
-  checks still apply, but new options and refusals of Git 2.56 may not be modeled yet.
-- **Typed but not yet audited:** the other 290 scopes, including the 33 above, plumbing and the
+  `config edit`, `worktree add`, `submodule update`, `gc`, `maintenance run` and
+  `maintenance is-needed`. Their checks still apply, but new options and refusals of Git 2.56 may
+  not be modeled yet.
+- **Typed but not yet audited:** the other 270 scopes, including the 13 above, plumbing and the
   rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 

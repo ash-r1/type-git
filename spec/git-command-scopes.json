@@ -12308,6 +12308,10 @@
         "key": "exclude-promisor-objects",
         "value": "flag"
       },
+      "--missing-only": {
+        "key": "missing-only",
+        "value": "flag"
+      },
       "--object-names": {
         "key": "object-names",
         "value": "flag"
@@ -12542,6 +12546,20 @@
           "origin": "type-git",
           "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
           "reason": "The raw pre-scan reads a detached --missing=<action> value as the option; type-git refuses every such value instead of letting it change missing-object handling."
+        },
+        {
+          "id": "cli.rev-list.detached-missing-only",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--missing-only"
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached --missing-only value as the option; type-git refuses the value instead of letting it filter the output."
         }
       ]
     },
@@ -16682,6 +16700,14 @@
       "--first-parent": {
         "key": "first-parent",
         "value": "flag"
+      },
+      "--reset-when-found": {
+        "key": "reset-when-found",
+        "value": "optional-string",
+        "allowed": [
+          "original",
+          "found"
+        ]
       },
       "--term-good": {
         "key": "term-good",

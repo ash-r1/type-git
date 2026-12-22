@@ -21,7 +21,7 @@ function accepts(command: string, tokens: unknown[], argv: string[]): boolean | 
 }
 
 describe('bisect subcommand completion closure corpus', () => {
-  it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
+  it('matches every argv-decided Git 2.56.1 outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
       if (row.delegated || 'restriction' in row) {
