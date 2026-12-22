@@ -1,0 +1,84 @@
+/**
+ * Commands that read or update refs and objects only, run on a bare repository: Git needs no work
+ * tree for them, so they accept a BareRepo handle. A diff needs a range or the index there.
+ */
+
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
+import type { BareRepo } from '../core/repo.js';
+import { GitArgumentError } from '../core/types.js';
+
+const env = {
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.test',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.test',
+};
+
+describe('bare repository reads and ref updates', () => {
+  let base: string;
+  let git: GitContext;
+  let bare: BareRepo;
+
+  beforeAll(async () => {
+    base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-bare-reads-')));
+    git = { runtime: createNodeAdapters(), env };
+    const work = await tg.init(git, join(base, 'work'), { initialBranch: 'main' });
+    await writeFile(join(base, 'work', 'a'), 'a\n');
+    await tg.add(work, ['a']);
+    await tg.commit(work, { message: 'first' });
+    await writeFile(join(base, 'work', 'a'), 'a\nb\n');
+    await tg.add(work, ['a']);
+    await tg.commit(work, { message: 'second' });
+    bare = await tg.clone(git, join(base, 'work'), join(base, 'bare.git'), { bare: true });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('reads history, objects and refs', async () => {
+    const commits = await tg.log(bare);
+    expect(commits.map((commit) => commit.subject)).toEqual(['second', 'first']);
+    expect(await tg.show(bare, 'HEAD:a')).toBe('a\nb\n');
+    expect(await tg.revListCount(bare, 'HEAD')).toBe(2);
+    expect(await tg.branchCurrent(bare)).toBe('main');
+    expect((await tg.branchList(bare)).map((branch) => branch.name)).toEqual(['main']);
+    expect(await tg.symbolicRef(bare, 'HEAD')).toBe('refs/heads/main');
+  });
+
+  it('creates, renames and deletes branches and tags', async () => {
+    await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
+    await tg.branchRename(bare, 'topic', 'renamed');
+    expect((await tg.branchList(bare)).map((branch) => branch.name).sort()).toEqual([
+      'main',
+      'renamed',
+    ]);
+    await tg.branchDelete(bare, 'renamed', { force: true });
+    await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
+    expect(await tg.tagList(bare)).toContain('v1');
+    expect((await tg.tagShow(bare, 'v1')).message?.trim()).toBe('release');
+    await tg.tagDelete(bare, 'v1');
+    expect(await tg.tagList(bare)).not.toContain('v1');
+  });
+
+  it('diffs a range or the index, never the missing work tree', async () => {
+    const range = await tg.diff(bare, 'HEAD~1..HEAD', { nameOnly: true });
+    expect(range).toEqual(['a']);
+    expect(await tg.hasDiff(bare, 'HEAD~1..HEAD')).toBe(true);
+    expect(await tg.hasDiff(bare, 'HEAD..HEAD')).toBe(false);
+    // A bare repository has no index file, so the index is empty against HEAD.
+    expect(await tg.diff(bare, undefined, { staged: true, nameOnly: true })).toEqual(['a']);
+    const unchecked: string = 'HEAD~1';
+    await expect(tg.diff(bare, unchecked)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.hasDiff(bare, unchecked)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.diff(bare, unchecked, { mergeBase: true } as never)).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+});

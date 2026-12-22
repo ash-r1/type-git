@@ -1,11 +1,15 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
+  BareDiffRange,
+  BareRepo,
+  BareStagedTarget,
   DiffEntry,
   DiffOpts,
   DiffOptsWithoutTarget,
   DiffResult,
   HasDiffOpts,
+  Repo,
   WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError, type NonEmptyOperand } from '../core/types.js';
@@ -24,6 +28,42 @@ import { checkedPathList, exitCodeAnswer } from './shared.js';
  * const staged = await git.diff(repo, undefined, { staged: true });
  * ```
  */
+/** Options of a bare-repository `diff()` whose target is a range: `staged` and `mergeBase` refuse it. */
+type BareRangeDiffOpts = DiffOpts & { staged?: false; mergeBase?: false };
+/** Options of a bare-repository `diff()` that compares the index: `staged` is required. */
+type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M> & {
+  staged: true;
+};
+export function diff<T extends string>(
+  repo: BareRepo,
+  target: BareDiffRange<T>,
+  opts: BareRangeDiffOpts & { nameOnly: true } & ExecOpts,
+): Promise<string[]>;
+export function diff<T extends string>(
+  repo: BareRepo,
+  target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & { nameOnly?: false } & ExecOpts,
+): Promise<DiffResult>;
+export function diff<T extends string>(
+  repo: BareRepo,
+  target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & ExecOpts,
+): Promise<DiffResult | string[]>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & { nameOnly: true } & ExecOpts,
+): Promise<string[]>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & { nameOnly?: false } & ExecOpts,
+): Promise<DiffResult>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & ExecOpts,
+): Promise<DiffResult | string[]>;
 export function diff<T extends string>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T>,
@@ -55,12 +95,13 @@ export function diff<T extends string, const M extends boolean | undefined = boo
   opts?: DiffOptsWithoutTarget<M> & ExecOpts,
 ): Promise<DiffResult | string[]>;
 export async function diff(
-  repo: WorktreeRepo,
+  repo: Repo,
   target?: string,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   validateOptions('diff', opts);
+  checkedBareDiff('diff', context.type === 'bare', target, opts);
   if (opts?.mergeBase && target === undefined && !opts.staged) {
     throw new GitArgumentError(
       'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
@@ -244,15 +285,26 @@ export async function diff(
  * ```
  */
 export function hasDiff<T extends string>(
+  repo: BareRepo,
+  target: BareDiffRange<T>,
+  opts?: HasDiffOpts & { staged?: false } & ExecOpts,
+): Promise<boolean>;
+export function hasDiff<T extends string>(
+  repo: BareRepo,
+  target: BareStagedTarget<T> | undefined,
+  opts: HasDiffOpts & { staged: true } & ExecOpts,
+): Promise<boolean>;
+export function hasDiff<T extends string>(
   repo: WorktreeRepo,
   target?: NonEmptyOperand<T>,
   opts?: HasDiffOpts & ExecOpts,
 ): Promise<boolean>;
 export async function hasDiff(
-  repo: WorktreeRepo,
+  repo: Repo,
   target?: string,
   opts?: HasDiffOpts & ExecOpts,
 ): Promise<boolean> {
+  checkedBareDiff('hasDiff', repoStateOf(repo).context.type === 'bare', target, opts);
   const paths = opts?.paths === undefined ? [] : checkedPathList('hasDiff', 'paths', opts.paths);
   // `--no-renames`: with `-w`, a pure rename compares equal contents and would answer "no
   // difference"; a yes/no answer needs no rename detection anyway.
@@ -269,4 +321,29 @@ export async function hasDiff(
   // Always end the revisions with `--`, so a target that names a file is not read as a path.
   args.push('--', ...paths);
   return await exitCodeAnswer(repo, args, false, opts);
+}
+
+/**
+ * A bare repository has no work tree, so without `staged` Git needs a range of two revisions
+ * (`git diff <rev>` alone dies with "this operation must be run in a work tree"). With `staged`,
+ * Git compares the index (empty unless something wrote one) with a revision. `mergeBase` without
+ * `staged` compares with the work tree, and Git refuses it with a range.
+ */
+function checkedBareDiff(
+  method: string,
+  bare: boolean,
+  target: string | undefined,
+  opts: { staged?: boolean; mergeBase?: boolean } | undefined,
+): void {
+  if (!bare || opts?.staged) {
+    return;
+  }
+  if (opts?.mergeBase) {
+    throw new GitArgumentError(`${method}: mergeBase needs staged in a bare repository`);
+  }
+  if (typeof target !== 'string' || !target.includes('..')) {
+    throw new GitArgumentError(
+      `${method}: a bare repository has no work tree; pass a range (A..B) or staged`,
+    );
+  }
 }

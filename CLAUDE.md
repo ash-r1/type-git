@@ -118,8 +118,8 @@ const plain = { runtime: node } satisfies git.GitContext;
 ## Key Types
 
 - **GitContext**: `{ runtime, ...CliRunnerOptions }`; first argument of context-level functions (`openRepo`, `clone`, `init`, `lsRemote`, `version`, `raw`)
-- **WorktreeRepo**: Handle accepted by worktree functions (`status`, `log`, `branchCreate`, `commit`, `lfsPull`, ...)
-- **BareRepo**: Handle accepted by the functions that also work without a worktree (`fetch`, `push`, `lsRemote`, `raw`, ...)
+- **WorktreeRepo**: Handle accepted by worktree functions (`status`, `add`, `commit`, `lfsPull`, ...)
+- **BareRepo**: Handle accepted by the functions that also work without a worktree (`fetch`, `push`, `lsRemote`, `raw`, `log`, `show`, branch and tag functions, `diff` with a range or `staged`, ...)
 - **ExecAdapter**: Process spawning interface
 - **FsAdapter**: File system operations interface
 - **GitError**: Extended Error with `kind`, `category`, `argv`, `exitCode`, `stdout`, `stderr`

@@ -4,7 +4,7 @@ import type { CheckedOptions, ExclusiveQuery } from './option-rules.js';
  */
 
 import type { LsRemoteRef } from '../parsers/index.js';
-import type { GitProgress } from './types.js';
+import type { GitProgress, NonEmptyOperand } from './types.js';
 
 /**
  * Options for repository-scoped git ls-remote
@@ -860,6 +860,27 @@ export type DiffOptsWithoutTarget<M extends boolean | undefined = boolean | unde
   DiffOpts & {
     mergeBase?: M;
   } & ([M] extends [true] ? { staged: true } : unknown);
+
+/**
+ * The target of `diff()` or `hasDiff()` on a bare repository without `staged`: a range of two
+ * revisions (`A..B`, `A...B`, or an open end such as `A..`), because there is no work tree to
+ * compare one revision with. A `string` that is not a literal is checked at run time.
+ */
+export type BareDiffRange<T extends string> = string extends T
+  ? T
+  : T extends `${string}..${string}`
+    ? NonEmptyOperand<T>
+    : never;
+
+/**
+ * The target of a `staged` `diff()` or `hasDiff()` on a bare repository: one revision, because
+ * Git refuses a range with `--cached`.
+ */
+export type BareStagedTarget<T extends string> = string extends T
+  ? T
+  : T extends `${string}..${string}`
+    ? never
+    : NonEmptyOperand<T>;
 
 /**
  * Diff file entry

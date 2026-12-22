@@ -137,7 +137,9 @@ also carries the context it was opened with.
 
 Functions for worktree commands (`status`, `add`, `commit`, `switch`, ...) accept only
 `WorktreeRepo`; functions that work in a bare repository (`fetch`, `push`, `configGet`,
-`remoteList`, ...) accept either kind. Git LFS commands live in `type-git/lfs`, plumbing
+`remoteList`, `log`, `show`, the branch and tag functions, ...) accept either kind. On a bare
+repository, `diff()` and `hasDiff()` compare a range (`'A..B'`) or, with `staged`, the index,
+because there is no work tree to compare with. Git LFS commands live in `type-git/lfs`, plumbing
 helpers such as `revParse` and `lsTree` in `type-git/plumbing`, and `checkout` in
 `type-git/legacy`.
 
