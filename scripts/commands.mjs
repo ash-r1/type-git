@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import { sharedOptions } from './shared-options.mjs';
 import { renderCommandDataModule } from './command-data.mjs';
 import { scalarRepresentatives } from './scalar-domains.mjs';
