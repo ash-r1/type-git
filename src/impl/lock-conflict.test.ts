@@ -1,8 +1,8 @@
 /**
- * The `lock` error category, against real Git.
+ * `GitError.isLockConflict()`, against real Git.
  *
  * Each test leaves a lock file in place the way an aborted or crashed Git process can, runs a
- * command that needs it, and checks the category and `isRetryable()` of the resulting
+ * command that needs it, and checks `isLockConflict()` and `isRetryable()` of the resulting
  * `GitError`. The messages come from Git's lockfile.c, config.c and the reftable backend.
  */
 
@@ -46,13 +46,13 @@ async function failure(promise: Promise<unknown>): Promise<GitError> {
 
 function expectLock(error: GitError, lockFile: string): void {
   expect(error.kind).toBe('NonZeroExit');
-  expect(error.category, error.context.stderr).toBe('lock');
+  expect(error.isLockConflict(), error.context.stderr).toBe(true);
   expect(error.isRetryable()).toBe(false);
   expect(error.needsAuthentication()).toBe(false);
   expect(error.context.stderr).toContain(lockFile);
 }
 
-describe('lock error category', () => {
+describe('GitError.isLockConflict()', () => {
   let git: GitContext;
   let tempDir: string;
   let repo: WorktreeRepo;
@@ -62,16 +62,11 @@ describe('lock error category', () => {
   });
 
   async function setUp(refFormat?: 'reftable'): Promise<void> {
-    const workdir = join(tempDir, 'work');
-    if (refFormat === undefined) {
-      repo = (await tg.init(git, workdir)) as WorktreeRepo;
-    } else {
-      // InitOpts has no refFormat yet.
-      await tg.raw(git, ['init', '-q', `--ref-format=${refFormat}`, workdir], {
-        throwOnNonZero: true,
-      });
-      repo = (await tg.openRepo(git, workdir)) as WorktreeRepo;
-    }
+    repo = (await tg.init(
+      git,
+      join(tempDir, 'work'),
+      refFormat === undefined ? {} : { refFormat },
+    )) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a.txt'), 'a\n');
     await tg.add(repo, 'a.txt');
     await tg.commit(repo, { message: 'first' });
@@ -148,7 +143,7 @@ describe('lock error category', () => {
     const error = await failure(
       tg.raw(repo, ['update-ref', 'refs/heads/other', 'HEAD'], { throwOnNonZero: true }),
     );
-    expect(error.category, error.context.stderr).toBe('lock');
+    expect(error.isLockConflict(), error.context.stderr).toBe(true);
     expect(error.context.stderr).toContain('cannot lock references');
   });
 
@@ -162,6 +157,6 @@ describe('lock error category', () => {
         { throwOnNonZero: true },
       ),
     );
-    expect(error.category).not.toBe('lock');
+    expect(error.isLockConflict(), error.context.stderr).toBe(false);
   });
 });

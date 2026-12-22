@@ -96,7 +96,7 @@
    - `GitOpenOptions` インターフェース定義
    - `home`, `ignoreSystemConfig`, `credentialHelper`, `env`, `pathPrefix`
 28. [x] エラーカテゴリ分類の確定
-   - `GitErrorCategory` 型定義（auth/network/conflict/lfs/lock/permission/corruption/unknown）
+   - `GitErrorCategory` 型定義（auth/network/conflict/lfs/permission/corruption/unknown）
    - stderr パターンマッチング規約
 29. [x] パフォーマンス観点の確定
    - キャッシュ戦略の方針

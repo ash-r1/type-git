@@ -255,8 +255,9 @@ directory). type-git does not remove them and does not report them with the `Abo
 lock file of the same name may belong to another Git process that is still running in the
 repository, and removing that one would let two processes write the same file.
 
-The next command that needs the same lock fails with `NonZeroExit`, category `lock` and Git's
-own message. `isRetryable()` is `false` for it: the lock may belong to a Git process that is
+The next command that needs the same lock fails with `NonZeroExit` and Git's own message, and
+`isLockConflict()` on the `GitError` returns `true` (its `category` is whatever it was before,
+usually `unknown`). `isRetryable()` is `false` for it: the lock may belong to a Git process that is
 about to release it, but a left-over one stays until someone removes it, and Git already waits
 a little for some locks (such as `core.filesRefLockTimeout` for refs). For most locks the
 message names the lock file:
@@ -278,15 +279,14 @@ names the configuration file; the lock is that path with `.lock` appended. `cher
 (for example `.git/MERGE_MSG`). The reftable backend says only `cannot lock references` (the
 lock is `reftable/tables.list.lock`).
 
-Some failures keep the category `unknown`, because their message does not show that a lock
-file exists: renaming or removing a config section (`git branch -m`, `git remote rename`)
+For some failures `isLockConflict()` is `false`, because their message does not show that a
+lock file exists: renaming or removing a config section (`git branch -m`, `git remote rename`)
 prints `error: could not lock config file <file>` without a reason, the same as when the file
 cannot be written; `git stash` before Git 2.56 and `git pack-refs` on a reftable repository
-fail without any message. A lock taken in a remote repository is not classified as `lock` when
-Git relays its message as `remote: error: ...`; a push to a local path can print the other
-repository's lock message without that prefix, and that one is classified as `lock`. Other
-kinds of contention, such as `gc is already running`, are not lock files and keep their
-category.
+fail without any message. A lock taken in a remote repository does not count when Git relays its
+message as `remote: error: ...`; a push to a local path can print the other repository's lock
+message without that prefix, and that one counts. Other kinds of contention, such as
+`gc is already running`, are not lock files and do not count.
 
 To recover, make sure no Git process is still running in the repository (including the
 descendants of the aborted one, such as an editor started by `git commit`), then delete the
