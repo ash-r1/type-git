@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validUpdateIndexCacheinfo } from './update-index.js';
+import { portableIndexPath, validUpdateIndexCacheinfo } from './update-index.js';
 
 const oid = '78981922613b2afb6025042ff6bd878ac1994e85';
 
@@ -34,5 +34,30 @@ describe('update-index --cacheinfo', () => {
     expect(validUpdateIndexCacheinfo([`-1,${oid},a`], 32)).toBe(true);
     expect(validUpdateIndexCacheinfo([`-1,${oid},a`], 64)).toBe(false);
     expect(validUpdateIndexCacheinfo([`40000000000,${oid},a`], 32)).toBe(false);
+  });
+
+  it('checks the path with the setting-independent part of verify_path', () => {
+    for (const path of ['a', 'sub/b', '.gitmodules', 'a.git', '...', 'git~1/x', '.git ']) {
+      expect(portableIndexPath(path, 0o100644n), path).toBe(true);
+    }
+    for (const path of [
+      '',
+      '/a',
+      'a/',
+      'a//b',
+      '.',
+      'a/./b',
+      'a/../b',
+      '.git',
+      '.GIT/x',
+      'a/.Git',
+    ]) {
+      expect(portableIndexPath(path, 0o100644n), path).toBe(false);
+    }
+    expect(portableIndexPath('.gitmodules', 0o120000n)).toBe(false);
+    expect(portableIndexPath('a/.GitModules', 0o120000n)).toBe(false);
+    expect(validUpdateIndexCacheinfo([`100644,${oid},.git/x`])).toBe(false);
+    expect(validUpdateIndexCacheinfo([`100644,${oid},`])).toBe(false);
+    expect(validUpdateIndexCacheinfo(['100644', { operand: oid }, { operand: 'a/' }])).toBe(false);
   });
 });

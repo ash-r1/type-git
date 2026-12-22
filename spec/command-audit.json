@@ -34449,7 +34449,7 @@
             "id": "debug-unpack",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "--debug-unpack prints each merge entry instead of writing the index; with --prefix Git 2.55.0 through 2.56.1 crash with SIGSEGV and leave index.lock behind, so the pair is refused (cli.read-tree.prefix-debug-unpack).",
+            "summary": "--debug-unpack prints each merge entry instead of writing the index. With a nonempty --prefix, Git 2.55.0 through 2.56.1 crash with SIGSEGV once a tree with entries is unpacked and leave index.lock behind; whether the tree has entries is runtime state, so the pair is refused for every tree (cli.read-tree.prefix-debug-unpack). An empty prefix does not crash.",
             "evidence": [
               "test/fixtures/read-tree-closure-corpus.json",
               "src/commands/read-tree-closure-corpus.test.ts",
@@ -46518,7 +46518,7 @@
               "cacheinfo_callback: git update-index: --cacheinfo cannot add %s"
             ],
             "disposition": "modeled",
-            "summary": "--cacheinfo takes one <mode>,<object>,<path> word (an octal mode that fits an unsigned int, read by strtoul with leading white space and a sign, then the full hex object ID and a comma) or three words; the three-word form needs two more words (exit 129 otherwise), a mode for strtoul_ui and an object word whose leading characters are a hex object ID, or it dies with 128 (cli.update-index.cacheinfo). The same message for an entry that the index refuses is left to Git (paths).",
+            "summary": "--cacheinfo takes one <mode>,<object>,<path> word (an octal mode that fits an unsigned int, read by strtoul with leading white space and a sign, then the full hex object ID and a comma) or three words; the three-word form needs two more words (exit 129 otherwise), a mode for strtoul_ui and an object word whose leading characters are a hex object ID, or it dies with 128. In both forms add_cacheinfo checks the path with verify_path: an empty component (a leading, doubled or trailing /), a ., .. or .git component in any case, and for a symbolic link a .gitmodules component, die with 128 whatever the settings (cli.update-index.cacheinfo). The three-word path is written as an operand, so a path that starts with - needs no separator in Git but cannot be written here; the same message for an entry that the index refuses is left to Git (paths).",
             "evidence": [
               "test/fixtures/update-index-closure-corpus.json",
               "src/commands/update-index-closure-corpus.test.ts",
@@ -46609,8 +46609,8 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "add_cacheinfo checks the --cacheinfo path with verify_path, whose result depends on core.protectNTFS and core.protectHFS; an invalid path dies with 128.",
-            "reason": "The protection settings are configuration."
+            "summary": "verify_path also refuses the NTFS and HFS spellings of .git (such as git~1, \".git \", \".git.\" and backslash-separated names) under core.protectNTFS, which is on by default, and core.protectHFS, and names longer than the configured maximum; Git dies with 128.",
+            "reason": "Those checks follow the protection settings."
           },
           {
             "id": "hash-algorithm",

@@ -248,6 +248,12 @@ try {
     // An empty prefix is still a supplied prefix.
     [['-m'], ['--prefix', ''], operand('HEAD')],
     [['--prefix', ''], ['--reset'], operand('HEAD')],
+    // --debug-unpack crashes Git with a nonempty prefix only.
+    [['--prefix', ''], ['--debug-unpack'], operand('HEAD')],
+    [['--prefix', ''], ['--debug-unpack'], operand('HEAD'), operand('HEAD')],
+    [['--prefix', 'p'], ['--debug-unpack'], operand('HEAD')],
+    [['--prefix', './'], ['--debug-unpack'], operand('HEAD')],
+    [['--debug-unpack'], ['--prefix', 'p/'], ['-h']],
     [['--prefix', 'p/'], ['--prefix', '/q'], operand('HEAD')],
     [['--reset'], ['-u'], ['-i'], operand('HEAD')],
     [['-m'], ['-u'], operand('HEAD'), operand('HEAD'), operand('HEAD')],

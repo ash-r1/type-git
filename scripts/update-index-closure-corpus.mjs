@@ -204,7 +204,13 @@ try {
   /** The outcome of the same argv once every path, the --cacheinfo one included, names a tracked file. */
   const resolve = async (tokens) => {
     const replaced = tokens.map((token) =>
-      Array.isArray(token) ? token.map((word) => word.replace(/,\.git\/x$/, ',a')) : token.operand === OID ? token : operand('a'),
+      Array.isArray(token)
+        ? token[0] === '--cacheinfo'
+          ? [token[0], token[1].replace(new RegExp(`^(\\d+,${OID},).*$`), '$1a')]
+          : token
+        : token.operand === OID
+          ? token
+          : operand('a'),
     );
     const result = git(['update-index', ...serialize(replaced)]);
     await reset();
@@ -222,8 +228,22 @@ try {
     }
     const refused = result.status !== 0;
     const diagnostic = refused ? firstDiagnostic(result) : (result.stderr.split('\n').find((line) => /^(warning:|Ignoring path)/.test(line)) ?? '');
-    const delegated = refused ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
-    const site = refused && delegated === undefined ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
+    // An invalid --cacheinfo path is decided by argv unless turning off core.protectNTFS and
+    // core.protectHFS lets the same argv through.
+    const protectedOnly =
+      /^error: Invalid path /.test(diagnostic) &&
+      git(['-c', 'core.protectNTFS=false', '-c', 'core.protectHFS=false', ...argv]).status === 0;
+    if (/^error: Invalid path /.test(diagnostic)) await reset();
+    const delegated = refused
+      ? /^error: Invalid path /.test(diagnostic)
+        ? protectedOnly
+          ? 'cacheinfo-path'
+          : undefined
+        : DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1]
+      : undefined;
+    const site = refused && delegated === undefined
+      ? /^error: Invalid path /.test(diagnostic) ? 'cacheinfo' : RULES.find(([pattern]) => pattern.test(diagnostic))?.[1]
+      : undefined;
     if (refused && site === undefined && delegated === undefined) {
       unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}${result.stdout.slice(0, 200)}`);
     }
@@ -265,6 +285,16 @@ try {
     [['--cacheinfo', `100644,${OID}x,a`]],
     [['--cacheinfo', `100644,${OID},`]],
     [['--cacheinfo', `100644,,a`]],
+    // add_cacheinfo checks the path with verify_path: empty, '.', '..' and '.git' components are
+    // refused whatever the settings, '.gitmodules' too for a symbolic link; the NTFS and HFS
+    // names depend on core.protectNTFS and core.protectHFS.
+    ...['/a', 'a/', 'a//b', '.', './a', 'a/../b', '.GIT/x', 'sub/.Git', '.gitmodules', 'a.git', '...', 'git~1/x', '.git ', '.git./x', 'a\\.git\\x'].map((path) => [
+      ['--add'],
+      ['--cacheinfo', `100644,${OID},${path}`],
+    ]),
+    ...['.gitmodules', 'sub/.GitModules', '.gitmodules/x', 'x.gitmodules'].map((path) => [['--add'], ['--cacheinfo', `120000,${OID},${path}`]]),
+    [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('a/')],
+    [['--add'], ['--cacheinfo', '120000'], operand(OID), operand('.gitmodules')],
     [['--cacheinfo', `100644,${OID},a`], operand('x'), operand('y')],
     // The three-word form: strtoul_ui takes the whole mode word without '-', and get_oid_hex reads
     // the leading digits of the object word only.

@@ -154,5 +154,10 @@ describe('four ordinary parser help exits', () => {
       strictCommand(repo, 'hash-object', [['-t', '--help-all'], ['--stdin']] as never),
     ).rejects.toThrow(/cli\.hash-object\.type-stdin/);
     expect(native(['hash-object', '-t', '--help-all', '--stdin']).status).toBe(128);
+    await compare(
+      'hash-object',
+      [['--path', '--help-all'], ['--stdin']],
+      ['--path=--help-all', '--stdin'],
+    );
   });
 });

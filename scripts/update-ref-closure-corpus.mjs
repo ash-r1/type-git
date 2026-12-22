@@ -211,6 +211,13 @@ try {
     [['--batch-updates'], ['-z']],
     [['-d'], operand(REF), operand('HEAD'), operand('HEAD')],
     [['-d'], operand(''), ['--'], operand(REF)],
+    // refname_is_safe accepts names that check_refname_format refuses, and the reverse.
+    [operand('refs/heads/a..b'), operand(NULL_OID)],
+    [operand('refs//x'), operand(NULL_OID)],
+    [operand('refs/heads/a.lock'), operand(NULL_OID)],
+    [['-d'], operand('refs/heads/a..b')],
+    [['-d'], operand('refs//x')],
+    [['-d'], operand('refs/heads/a/../b')],
   ]) {
     await record(tokens);
   }

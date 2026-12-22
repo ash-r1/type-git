@@ -19215,7 +19215,7 @@
       "when": [
         {
           "key": "prefix",
-          "test": "present"
+          "test": "nonempty"
         },
         {
           "key": "debug-unpack",
@@ -19223,7 +19223,7 @@
         }
       ],
       "origin": "git",
-      "reason": "With --prefix, --debug-unpack makes Git (2.55.0 through 2.56.1) crash with SIGSEGV once the tree is unpacked, leaving index.lock behind; a native crash is never acceptance.",
+      "reason": "With a nonempty --prefix, --debug-unpack makes Git (2.55.0 through 2.56.1) crash with SIGSEGV once a tree with entries is unpacked, leaving index.lock behind; a native crash is never acceptance. The refusal does not depend on the tree, which is runtime state. An empty prefix does not crash.",
       "source": "Git 2.56.1 builtin/read-tree.c:cmd_read_tree/debug_merge"
     },
     {
