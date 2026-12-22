@@ -3,7 +3,7 @@
  * --fork-point.
  */
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -152,5 +152,59 @@ describe('merge-base modes', () => {
     const repo = await repository();
     await expect(mergeBase(repo, ['main', 'missing'])).rejects.toBeInstanceOf(GitError);
     await expect(mergeBaseIndependent(repo, ['missing'])).rejects.toBeInstanceOf(GitError);
+  });
+
+  it('octopus and all combine, and unrelated histories stay empty with all', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'b']);
+    await commitOn(repo, 'main', 'a');
+    await commitOn(repo, 'b', 'b');
+    expect(await mergeBaseOctopus(repo, ['main', 'b'], { all: true })).toEqual([root]);
+    await run(repo, ['checkout', '-q', '--orphan', 'other']);
+    await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
+    expect(await mergeBase(repo, ['main', 'other'], { all: true })).toEqual([]);
+    expect(await mergeBaseOctopus(repo, ['main', 'other'], { all: true })).toEqual([]);
+  });
+
+  it('handles duplicate commits', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'b']);
+    const a = await commitOn(repo, 'main', 'a');
+    const b = await commitOn(repo, 'b', 'b');
+    expect(await mergeBase(repo, ['main', 'main'])).toEqual([a]);
+    expect(await mergeBase(repo, ['main', 'b', 'b'])).toEqual([root]);
+    expect(await mergeBaseIndependent(repo, ['b', 'main', 'b'])).toEqual([b, a]);
+  });
+
+  it('mergeBaseForkPoint throws for a non-commit commit and an ambiguous ref', async () => {
+    const repo = await repository();
+    const tree = await run(repo, ['rev-parse', 'HEAD^{tree}']);
+    await expect(mergeBaseForkPoint(repo, 'main', tree)).rejects.toBeInstanceOf(GitError);
+    await run(repo, ['tag', 'main']);
+    await expect(mergeBaseForkPoint(repo, 'main')).rejects.toBeInstanceOf(GitError);
+  });
+
+  it('a commit Git cannot read throws instead of reading as unrelated history', async () => {
+    const repo = await repository();
+    await commitOn(repo, 'main', 'middle');
+    await run(repo, ['branch', 'b']);
+    await commitOn(repo, 'main', 'a');
+    await commitOn(repo, 'b', 'b');
+    const middle = await run(repo, ['rev-parse', 'main~1']);
+    await unlink(join(repo.workdir, '.git', 'objects', middle.slice(0, 2), middle.slice(2)));
+    await expect(mergeBase(repo, ['main', 'b'])).rejects.toBeInstanceOf(GitError);
+    await expect(mergeBase(repo, ['main', 'b'], { all: true })).rejects.toBeInstanceOf(GitError);
+    await expect(mergeBaseOctopus(repo, ['main', 'b'])).rejects.toBeInstanceOf(GitError);
+  });
+
+  it('throws for an already aborted signal', async () => {
+    const repo = await repository();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      mergeBase(repo, ['main', 'main'], { signal: controller.signal }),
+    ).rejects.toBeInstanceOf(GitError);
   });
 });
