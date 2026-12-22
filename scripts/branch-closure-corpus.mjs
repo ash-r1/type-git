@@ -6,7 +6,7 @@
 // shapes; they witness the closure's mappings and are not a completeness argument.
 import { spawnSync } from 'node:child_process';
 import { closeSync, cpSync, openSync, rmSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
@@ -162,19 +162,28 @@ try {
   if (unclassified.size) {
     throw new Error(`Unclassified outcomes:\n${[...unclassified].map(([d, argv]) => `${JSON.stringify(argv)}: ${d}`).join('\n')}`);
   }
-  const fixture = `${JSON.stringify(
-    {
-      profile:
-        `Git ${baseline}; fresh copy of a seed repository on main with branches topic (merged) and feature (tracking main) for every case; GIT_EDITOR=true; submodule.propagateBranches=true for cases with --recurse-submodules; action pairs and action-modifier pairs crossed with five operand shapes, modifier pairs with no operand or one, action-negation-action triples; empty file-backed stdin`,
-      cases,
-    },
-    null,
-    2,
-  )}\n`;
-  const target = new URL('test/fixtures/branch-closure-corpus.json', root);
+  const profile = `Git ${baseline}; fresh copy of a seed repository on main with branches topic (merged) and feature (tracking main) for every case; GIT_EDITOR=true; submodule.propagateBranches=true for cases with --recurse-submodules; action pairs and action-modifier pairs crossed with five operand shapes, modifier pairs with no operand or one, action-negation-action triples; empty file-backed stdin`;
+  // The fixture is split into parts of PART_SIZE cases, in generation order, so that no single file
+  // is too large to read or review; the test reads every part.
+  const PART_SIZE = 1000;
+  const parts = new Map();
+  for (let start = 0; start < cases.length; start += PART_SIZE) {
+    const name = `part-${String(start / PART_SIZE + 1).padStart(2, '0')}.json`;
+    parts.set(name, `${JSON.stringify({ profile, cases: cases.slice(start, start + PART_SIZE) }, null, 2)}\n`);
+  }
+  const partsDirectory = new URL('test/fixtures/branch-closure-corpus/', root);
+  const existing = (await readdir(partsDirectory).catch(() => [])).filter((name) => name.endsWith('.json'));
   if (process.argv.includes('--check')) {
-    if ((await readFile(target, 'utf8').catch(() => '')) !== fixture) throw new Error('branch-closure-corpus.json is stale');
-  } else await writeFile(target, fixture);
+    const stale = existing.filter((name) => !parts.has(name));
+    for (const [name, text] of parts) {
+      if ((await readFile(new URL(name, partsDirectory), 'utf8').catch(() => '')) !== text) stale.push(name);
+    }
+    if (stale.length) throw new Error(`branch-closure-corpus is stale: ${stale.join(', ')}`);
+  } else {
+    await mkdir(partsDirectory, { recursive: true });
+    for (const name of existing) if (!parts.has(name)) await rm(new URL(name, partsDirectory));
+    for (const [name, text] of parts) await writeFile(new URL(name, partsDirectory), text);
+  }
   console.log(`Generated/checked ${cases.length} independent branch closure outcomes.`);
 } finally {
   await rm(base, { recursive: true, force: true });

@@ -19510,7 +19510,17 @@
           "test/types/reference-parser-branch-corpus-1.ts"
         ],
         "operand-grammar": [
-          "test/fixtures/branch-closure-corpus.json",
+          "test/fixtures/branch-closure-corpus/part-01.json",
+          "test/fixtures/branch-closure-corpus/part-02.json",
+          "test/fixtures/branch-closure-corpus/part-03.json",
+          "test/fixtures/branch-closure-corpus/part-04.json",
+          "test/fixtures/branch-closure-corpus/part-05.json",
+          "test/fixtures/branch-closure-corpus/part-06.json",
+          "test/fixtures/branch-closure-corpus/part-07.json",
+          "test/fixtures/branch-closure-corpus/part-08.json",
+          "test/fixtures/branch-closure-corpus/part-09.json",
+          "test/fixtures/branch-closure-corpus/part-10.json",
+          "test/fixtures/branch-closure-corpus/part-11.json",
           "src/commands/branch-closure-corpus.test.ts",
           "test/fixtures/branch-name-corpus.json",
           "src/commands/branch-name-corpus.test.ts",
@@ -19518,7 +19528,17 @@
           "src/commands/branch-format-corpus.test.ts"
         ],
         "combination-rules": [
-          "test/fixtures/branch-closure-corpus.json",
+          "test/fixtures/branch-closure-corpus/part-01.json",
+          "test/fixtures/branch-closure-corpus/part-02.json",
+          "test/fixtures/branch-closure-corpus/part-03.json",
+          "test/fixtures/branch-closure-corpus/part-04.json",
+          "test/fixtures/branch-closure-corpus/part-05.json",
+          "test/fixtures/branch-closure-corpus/part-06.json",
+          "test/fixtures/branch-closure-corpus/part-07.json",
+          "test/fixtures/branch-closure-corpus/part-08.json",
+          "test/fixtures/branch-closure-corpus/part-09.json",
+          "test/fixtures/branch-closure-corpus/part-10.json",
+          "test/fixtures/branch-closure-corpus/part-11.json",
           "src/commands/branch-closure-corpus.test.ts",
           "test/types/command-api.ts"
         ],
@@ -19594,7 +19614,17 @@
             "disposition": "modeled",
             "summary": "Delete, rename, copy, set-upstream-to, unset-upstream, show-current, edit-description, --delete-merged and list (explicit, or implied by --contains, --no-contains, --merged, --no-merged, --points-at and --forked) are counted after parsing; more than one prints usage, and so does creation with more than two operands. -d/-D, -m/-M and -c/-C are bits of one action each, and a --no-* negation clears only its own bit, so -D survives --no-delete (branch-actions, branch-create-arity). --delete-merged takes any number of name patterns.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts",
               "test/types/command-api.ts"
             ]
@@ -19608,7 +19638,17 @@
             "disposition": "modeled",
             "summary": "Explicit --recurse-submodules is refused with any non-create action (branch-recurse-*). The corpus runs these cases with submodule.propagateBranches=true, which Git checks first.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19632,7 +19672,17 @@
             "disposition": "modeled",
             "summary": "A final --column that explicitly enables columns (always, or a layout or density word such as row, column, plain, dense or nodense, or an empty value) is refused with any --verbose left after --no-verbose (cli.branch.column-verbose). --column=auto enables columns only on a terminal or with GIT_PAGER_IN_USE, so it is left to native Git; column.ui never triggers the conflict, because Git checks for columns enabled on the command line.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts",
               "test/types/command-api.ts"
             ]
@@ -19651,7 +19701,17 @@
             "disposition": "modeled",
             "summary": "Deletion needs at least one name, rename and copy one or two, edit-description and the upstream actions at most one (branch-*-arity).",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19665,7 +19725,17 @@
             "disposition": "modeled",
             "summary": "Creation refuses a final -a or -r scope and the removed --set-upstream mode (branch-create-scope, branch-create-track).",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19678,7 +19748,17 @@
             "disposition": "modeled",
             "summary": "Deletion refuses the combined -a scope; -r alone selects remote-tracking branches (branch-delete-all-*).",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19837,7 +19917,17 @@
             "disposition": "modeled",
             "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples and bare --merged/--contains placements (8,879 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19873,7 +19963,17 @@
             "evidence": [
               "test/fixtures/reference-parser-corpus.json",
               "src/commands/reference-parser.test.ts",
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19958,7 +20058,17 @@
             "disposition": "modeled",
             "summary": "After the action count, a final --dry-run without --delete-merged dies (branch-dry-run-delete-merged); --no-dry-run clears it.",
             "evidence": [
-              "test/fixtures/branch-closure-corpus.json",
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
