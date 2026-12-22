@@ -41,6 +41,7 @@ import {
   SHOW,
   type Skip,
   STASH_APPLY,
+  STASH_APPLY_WITH_LABELS,
   STASH_PUSH,
   STATUS,
   SWITCH,
@@ -183,7 +184,7 @@ const CASES: Case[] = [
   {
     method: 'stash.apply',
     command: 'stash apply',
-    samples: STASH_APPLY,
+    samples: STASH_APPLY_WITH_LABELS,
     call: ({ repo }, o) => tg.stashApply(repo, o),
   },
   {

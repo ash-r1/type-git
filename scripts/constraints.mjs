@@ -1,4 +1,4 @@
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import { optionDomains, literal, compilerRules } from './constraint-domains.mjs';
 import { writeCommandConstraintModules } from './constraint-command-modules.mjs';
 import { mkdtemp, readFile, writeFile, rm, mkdir } from 'node:fs/promises';

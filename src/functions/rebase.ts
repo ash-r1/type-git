@@ -54,6 +54,9 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
   if (opts?.skip) {
     args.push('--skip');
   }
+  if (opts?.quit) {
+    args.push('--quit');
+  }
 
   if (opts?.onto !== undefined) {
     args.push('--onto', checkedOptionValue('rebase', 'onto', opts.onto));
@@ -192,6 +195,21 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--reapply-cherry-picks');
   } else if (opts?.reapplyCherryPicks === false) {
     args.push('--no-reapply-cherry-picks');
+  }
+
+  const trailers =
+    opts?.trailer === undefined
+      ? []
+      : typeof opts.trailer === 'string'
+        ? [opts.trailer]
+        : opts.trailer;
+  for (const trailer of trailers) {
+    // Git refuses an empty trailer only after it has started; a line break would add a second
+    // trailer line that the caller did not name as one.
+    if (trailer === '' || /[\r\n]/.test(trailer)) {
+      throw new GitArgumentError('rebase: trailer must be nonempty and on one line');
+    }
+    args.push(`--trailer=${trailer}`);
   }
 
   if (opts?.upstream !== undefined) {

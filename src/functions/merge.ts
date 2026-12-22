@@ -51,6 +51,10 @@ export async function merge(
     args.push('-m', opts.message);
   }
 
+  if (opts?.file !== undefined) {
+    args.push('--file', checkedOptionValue('merge', 'file', opts.file));
+  }
+
   if (opts?.ff === 'only') {
     args.push('--ff-only');
   } else if (opts?.ff === 'no' || opts?.ff === false) {

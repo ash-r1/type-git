@@ -24,6 +24,7 @@ import type {
   ResetOpts,
   RestoreOpts,
   ShowOpts,
+  StashApplyLabelOpts,
   StashApplyOpts,
   StashPushOpts,
   StatusOpts,
@@ -437,6 +438,7 @@ export const MERGE = {
   overwriteIgnore: false,
   signoff: true,
   intoName: 'main',
+  file: 'MERGE_MSG.txt',
 } satisfies Samples<MergeOpts>;
 
 export const REBASE = {
@@ -472,6 +474,8 @@ export const REBASE = {
   root: true,
   rescheduleFailedExec: true,
   reapplyCherryPicks: true,
+  quit: true,
+  trailer: ['Reviewed-by: A U Thor <a@example.com>', 'Ack'],
 } satisfies Samples<RebaseOpts>;
 
 export const RESET = {
@@ -500,4 +504,11 @@ export const STASH_APPLY = {
   index: 1,
   reinstateIndex: true,
 } satisfies Samples<StashApplyOpts>;
+
+export const STASH_APPLY_WITH_LABELS = {
+  ...STASH_APPLY,
+  labelOurs: 'ours',
+  labelTheirs: 'theirs',
+  labelBase: 'base',
+} satisfies Samples<StashApplyOpts & StashApplyLabelOpts>;
 
