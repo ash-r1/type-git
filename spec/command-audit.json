@@ -19445,7 +19445,7 @@
       }
     },
     "branch": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -19483,7 +19483,7 @@
         "src/commands/branch-format-corpus.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1; checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
+      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as is the after-parse refusal of an empty --delete-merged pattern, which a help word anywhere in argv still precedes; checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/reference-parser-corpus.json",
@@ -19897,7 +19897,7 @@
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples and bare --merged/--contains placements (8,879 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
+            "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples, bare --merged/--contains placements and empty --delete-merged patterns (10,965 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
             "evidence": [
               "test/fixtures/branch-closure-corpus/part-01.json",
               "test/fixtures/branch-closure-corpus/part-02.json",
@@ -20071,9 +20071,10 @@
             "sites": [
               "delete_merged_branches: '%s' is not a valid branch or pattern"
             ],
-            "disposition": "open",
-            "summary": "Each --delete-merged value is checked after parsing, before any branch is examined: it must contain glob characters or resolve unambiguously to a branch or remote-tracking ref (exit 128). The option repeats, and a help word later in argv exits before this check.",
-            "reason": "An empty value is refused whatever the refs are, so it is decided by argv alone, but the grammar has no after-parse check for one empty element of a repeated value yet (a parse-time check would refuse `--delete-merged= -h`, which Git answers with help). Whether a nonempty value resolves is repository state."
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Each --delete-merged value is checked after parsing, before any branch is examined: it must contain glob characters or resolve unambiguously to a branch or remote-tracking ref (exit 128). An empty value can never do so and is refused by the wrapper after parsing (branch-delete-merged-empty), so a help word anywhere in argv still exits first. The option repeats.",
+            "reason": "Whether a nonempty name resolves, and to which ref, depends on the refs in the repository."
           }
         ]
       }

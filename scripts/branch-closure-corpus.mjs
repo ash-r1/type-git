@@ -66,6 +66,8 @@ const REFUSALS = [
   /^fatal: cannot use -a with -d$/,
   /^fatal: --dry-run requires --delete-merged$/,
   /^error: (?:option|switch) `[^']*' (?:takes no value|requires a value)$/,
+  // An empty --delete-merged pattern is refused after parsing, whatever the repository holds.
+  /^fatal: '' is not a valid branch or pattern$/,
 ];
 /** Name-syntax refusals the closure leaves open (branch-name-syntax); no case should reach them. */
 const NAME_SYNTAX = [/^fatal: '.*' is not a valid branch name$/, /^fatal: invalid branch name: '.*'$/];
@@ -157,6 +159,12 @@ try {
   const NEGATIONS = [[['--no-delete']], [['--no-move']], [['--no-copy']], [['--no-list']]];
   const positive = ACTIONS.filter((a) => a.length && !a[0][0].startsWith('--no-'));
   for (const a of positive) for (const n of NEGATIONS) for (const b of positive) sequences.push([...a, ...n, ...b]);
+  // An empty --delete-merged pattern, alone, beside a valid one, after other parse-time refusals,
+  // and before a help word (which exits first). Appended last so that earlier cases keep their parts.
+  const EMPTY = ['--delete-merged', ''];
+  for (const other of [[], [['--delete-merged', 'main']], [['--dry-run']], [['-d']], [['--forked', 'main']], [['-v'], ['--column']], [['--merged', 'HEAD']], [['-h']], [['--no-dry-run']]]) {
+    for (const o of OPERANDS.slice(0, 2)) sequences.push([EMPTY, ...other, ...o], [...other, EMPTY, ...o]);
+  }
   const unique = new Map(sequences.map((tokens) => [JSON.stringify(tokens), tokens]));
   for (const tokens of unique.values()) record(tokens);
   if (unclassified.size) {

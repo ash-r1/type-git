@@ -14220,7 +14220,7 @@
           }
         }
       ],
-      "rules": 67,
+      "rules": 68,
       "domains": {
         "verbose": [
           "undefined",
@@ -14538,8 +14538,8 @@
         ]
       },
       "total": "351907249317708349440000000",
-      "accepted": "10259099901493835857920",
-      "nodes": 15931,
+      "accepted": "10259045245732157521920",
+      "nodes": 15995,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
         "branch-delete-arity": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
@@ -14566,7 +14566,7 @@
         "branch-recurse-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"points-at\":\"\",\"recurse-submodules\":true}",
         "branch-recurse-forked": "{\"forked\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
-        "branch-recurse-delete-merged": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
+        "branch-recurse-delete-merged": "{\"delete-merged\":[\"value\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-show-current": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"show-current\":true}",
         "branch-recurse-edit-description": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"\"}",
@@ -14575,6 +14575,7 @@
         "branch-delete-all-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-delete-all-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-dry-run-delete-merged": "{\"dry-run\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"without\":\"\"}",
+        "branch-delete-merged-empty": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
         "branch-create-arity": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
         "branch-create-scope": "{\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"remotes\"}",
         "branch-create-track": "{\"operand1\":\"\",\"operands\":[\"value\"],\"track\":\"override\"}",

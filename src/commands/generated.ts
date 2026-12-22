@@ -27629,6 +27629,22 @@ const commandSpec33 = {
       ],
     },
     {
+      id: 'branch-delete-merged-empty',
+      kind: 'forbid',
+      origin: 'git',
+      reason:
+        'Git checks each --delete-merged pattern after parsing and refuses an empty one, which can be neither a glob nor a branch name; a help word anywhere in argv exits first.',
+      source: 'https://github.com/git/git/blob/v2.56.1/builtin/branch.c',
+      when: [
+        {
+          key: 'delete-merged',
+          test: 'countWithoutSuffix',
+          suffix: '',
+          atLeast: 1,
+        },
+      ],
+    },
+    {
       id: 'branch-create-arity',
       kind: 'arity',
       origin: 'git',

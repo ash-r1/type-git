@@ -538,9 +538,9 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (169 of 433 scopes):** `status`, `add`, `diff`, `diff --no-index`, `log`, `show`,
-  `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`,
-  `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `describe`,
+- **Audited (170 of 433 scopes):** `status`, `add`, `branch`, `diff`, `diff --no-index`, `log`,
+  `show`, `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`,
+  `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `describe`,
   `blame`, `grep`, `archive`, `am`, `apply`, `format-patch`, `remote` with its 11 subcommands
   `remote add`, `remote get-url`, `remote prune`, `remote remove`, `remote rename`, `remote rm`,
   `remote set-branches`, `remote set-head`, `remote set-url`, `remote show`, `remote update`,
@@ -569,11 +569,8 @@ coverage.
   hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs
   checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate
   import`, `lfs migrate export`, `lfs env` and `lfs version`.
-- **Partially audited:** `branch`. Its Git 2.56.1 audit is complete except for an empty
-  `--delete-merged` value, which Git refuses after parsing and the strict grammar does not refuse
-  yet.
-- **Typed but not yet audited:** the other 264 scopes, including `branch`, plumbing and the rest
-  of Git LFS. Their strict types follow Git's option tables, but combinations and value
+- **Typed but not yet audited:** the other 263 scopes, including plumbing and the rest of Git
+  LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 
 The [coverage ledger](docs/design/command-coverage.md) records the state and remaining work of
