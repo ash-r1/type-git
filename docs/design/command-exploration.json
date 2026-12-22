@@ -14538,8 +14538,8 @@
         ]
       },
       "total": "351907249317708349440000000",
-      "accepted": "5129509423422463672320",
-      "nodes": 13271,
+      "accepted": "10259099901493835857920",
+      "nodes": 15931,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
         "branch-delete-arity": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
@@ -14565,8 +14565,8 @@
         "branch-recurse-merged": "{\"merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"points-at\":\"\",\"recurse-submodules\":true}",
-        "branch-recurse-forked": "{\"forked\":[],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
-        "branch-recurse-delete-merged": "{\"delete-merged\":[],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
+        "branch-recurse-forked": "{\"forked\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
+        "branch-recurse-delete-merged": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-show-current": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"show-current\":true}",
         "branch-recurse-edit-description": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"\"}",
@@ -14604,8 +14604,8 @@
         "cli.branch.sort-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
         "cli.branch.format-points-at": "{\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"points-at\":\"\"}",
         "cli.branch.sort-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"points-at\":\"\",\"sort\":[\"\"]}",
-        "cli.branch.format-forked": "{\"forked\":[],\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
-        "cli.branch.sort-forked": "{\"forked\":[],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
+        "cli.branch.format-forked": "{\"forked\":[\"\"],\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-forked": "{\"forked\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
         "cli.branch.format-implicit": "{\"format\":\"%(foo)\",\"operand1\":\"\",\"operands\":[]}",
         "cli.branch.sort-implicit": "{\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}"
       }

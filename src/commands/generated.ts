@@ -377,7 +377,7 @@ const sharedPredicates35 = [
 const sharedPredicates36 = [
   {
     key: 'forked',
-    test: 'present',
+    test: 'nonempty',
   },
 ] as const;
 const sharedPredicates37 = [
@@ -27062,7 +27062,7 @@ const commandSpec33 = {
           },
           {
             key: 'forked',
-            test: 'present',
+            test: 'nonempty',
           },
         ],
         [
@@ -27092,7 +27092,7 @@ const commandSpec33 = {
         [
           {
             key: 'delete-merged',
-            test: 'present',
+            test: 'nonempty',
           },
         ],
       ],
@@ -27472,7 +27472,7 @@ const commandSpec33 = {
         },
         {
           key: 'forked',
-          test: 'present',
+          test: 'nonempty',
         },
       ],
     },
@@ -27489,7 +27489,7 @@ const commandSpec33 = {
         },
         {
           key: 'delete-merged',
-          test: 'present',
+          test: 'nonempty',
         },
       ],
     },
@@ -27624,7 +27624,7 @@ const commandSpec33 = {
       required: [
         {
           key: 'delete-merged',
-          test: 'present',
+          test: 'nonempty',
         },
       ],
     },

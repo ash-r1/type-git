@@ -2671,7 +2671,7 @@
           },
           {
             "key": "forked",
-            "test": "present"
+            "test": "nonempty"
           }
         ],
         [
@@ -2701,7 +2701,7 @@
         [
           {
             "key": "delete-merged",
-            "test": "present"
+            "test": "nonempty"
           }
         ]
       ]
@@ -3081,7 +3081,7 @@
         },
         {
           "key": "forked",
-          "test": "present"
+          "test": "nonempty"
         }
       ]
     },
@@ -3098,7 +3098,7 @@
         },
         {
           "key": "delete-merged",
-          "test": "present"
+          "test": "nonempty"
         }
       ]
     },
@@ -3232,7 +3232,7 @@
       "required": [
         {
           "key": "delete-merged",
-          "test": "present"
+          "test": "nonempty"
         }
       ]
     },
@@ -4024,7 +4024,7 @@
       "guard": [
         {
           "key": "forked",
-          "test": "present"
+          "test": "nonempty"
         }
       ],
       "origin": "git",
@@ -4039,7 +4039,7 @@
       "guard": [
         {
           "key": "forked",
-          "test": "present"
+          "test": "nonempty"
         }
       ],
       "origin": "git",
