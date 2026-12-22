@@ -16,6 +16,7 @@ export const mergeConstraints = [
     when: active('abort'),
     others: [
       active('message'),
+      active('file'),
       present('ff'),
       active('squash'),
       active('noCommit'),
@@ -48,6 +49,7 @@ export const mergeConstraints = [
     when: active('continue'),
     others: [
       active('message'),
+      active('file'),
       present('ff'),
       active('squash'),
       active('noCommit'),
@@ -80,6 +82,7 @@ export const mergeConstraints = [
     when: active('quit'),
     others: [
       active('message'),
+      active('file'),
       present('ff'),
       active('squash'),
       active('noCommit'),

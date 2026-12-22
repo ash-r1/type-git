@@ -6,7 +6,7 @@ export const revertConstraints = [
   {
     id: 'revert.abort-continue-skip',
     kind: 'exclusive',
-    keys: ['abort', 'continue', 'skip'],
+    keys: ['abort', 'continue', 'skip', 'quit'],
     origin: 'git',
     reason: 'Git rejects these simultaneous modes or operands.',
     source: git('builtin/revert.c'),
@@ -43,6 +43,22 @@ export const revertConstraints = [
     id: 'revert.abort-options',
     kind: 'conflicts',
     when: active('abort'),
+    others: [
+      active('noCommit'),
+      active('signoff'),
+      active('mainline'),
+      { key: 'strategyOption', test: 'nonempty' },
+      present('rerereAutoupdate'),
+    ],
+    origin: 'git',
+    reason:
+      'The sequencer rejects this option with a control operation; --strategy is applied after the check, so Git accepts it.',
+    source: git('builtin/revert.c'),
+  },
+  {
+    id: 'revert.quit-options',
+    kind: 'conflicts',
+    when: active('quit'),
     others: [
       active('noCommit'),
       active('signoff'),

@@ -1,5 +1,11 @@
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
-import type { StashApplyOpts, StashEntry, StashPushOpts, WorktreeRepo } from '../core/repo.js';
+import type {
+  StashApplyLabelOpts,
+  StashApplyOpts,
+  StashEntry,
+  StashPushOpts,
+  WorktreeRepo,
+} from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
@@ -143,13 +149,29 @@ export async function stashPop(
  */
 export async function stashApply(
   repo: WorktreeRepo,
-  opts?: StashApplyOpts & ExecOpts,
+  opts?: StashApplyOpts & StashApplyLabelOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['stash', 'apply'];
 
   if (opts?.reinstateIndex) {
     args.push('--index');
+  }
+
+  for (const [key, flag] of [
+    ['labelOurs', '--label-ours'],
+    ['labelTheirs', '--label-theirs'],
+    ['labelBase', '--label-base'],
+  ] as const) {
+    const label = opts?.[key];
+    if (label === undefined) {
+      continue;
+    }
+    if (/[\r\n]/.test(label)) {
+      // Git does not check this; a line break would split the conflict marker line.
+      throw new GitArgumentError(`stash.apply: ${key} must not contain a line break`);
+    }
+    args.push(`${flag}=${label}`);
   }
 
   if (opts?.index !== undefined) {
