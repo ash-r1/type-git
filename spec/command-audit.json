@@ -34299,8 +34299,9 @@
       "typedCommandAPI": true
     },
     "read-tree": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
+      "typedCommandAPI": true,
       "tests": [
         "src/commands/index-merge.test.ts",
         "test/types/index-merge-command-api.ts",
@@ -34313,10 +34314,222 @@
         "src/commands/read-tree-profile.test.ts",
         "src/commands/read-tree-help.test.ts",
         "src/runner/read-tree-profile.test.ts",
-        "test/types/read-tree-exclude-profile.ts"
+        "test/types/read-tree-exclude-profile.ts",
+        "src/commands/read-tree-closure-corpus.test.ts",
+        "test/types/read-tree-closure-corpus.ts"
       ],
-      "remaining": "Repository and index state, object/path validity, merge-strategy and recursion callbacks, numeric lexical forms, binary and stdin protocols, abbreviations and witnesses for every rule. Finite help and no-help dry-run controls observe selected exclude callback timing/value/repetition and the legacy final update prerequisite as a joint source family. Actual index/worktree updates, other repository states and full platform grammar remain unverified.",
-      "typedCommandAPI": true
+      "notes": "A read-tree closure over builtin/read-tree.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/read-tree-closure-corpus.mjs) witness the argv mapping: every word of a fixed vocabulary alone and with thirteen operand shapes (one to nine trees, missing objects, a blob, a subtree and a dash-prefixed name after --), every ordered pair of distinct mode words with no tree and with one tree, and fixed sequences for the order of the checks. The audit added the git-bool grammar of the --recurse-submodules value and refuses --prefix with --debug-unpack, which crashes Git 2.55.0 through 2.56.1 (cli.read-tree.prefix-debug-unpack). Earlier Git versions that defer the exclude check (the legacy readTreeExclude profile) keep their own tests. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/read-tree-closure-corpus.json",
+          "src/commands/read-tree-closure-corpus.test.ts",
+          "test/types/read-tree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/read-tree-closure-corpus.json",
+          "src/commands/read-tree-closure-corpus.test.ts",
+          "test/types/read-tree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/read-tree-closure-corpus.json",
+          "src/commands/read-tree-closure-corpus.test.ts",
+          "test/types/read-tree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/read-tree-closure-corpus.json",
+          "src/commands/read-tree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/read-tree-closure-corpus.mjs",
+          "src/commands/read-tree-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/read-tree-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_read_tree",
+        "sources": {
+          "builtin/read-tree.c": [
+            "cmd_read_tree",
+            "debug_merge",
+            "debug_stage",
+            "exclude_per_directory_cb",
+            "git_read_tree_config",
+            "index_output_cb",
+            "list_tree"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options (flags 0) refuses unknown options, negations of --prefix, --index-output and --exclude-per-directory (NONEG), negations of the short-only -m, -u and -i, and a missing value, with exit 129; -h and --help-all exit 0 at their position and a sole completion helper exits 0. --no-sparse-checkout has the positive form --sparse-checkout; --super-prefix is hidden.",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "recurse-submodules",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--recurse-submodules takes an optional Git boolean (submodule.c:option_parse_recurse_submodules_worktree_updater, submodule-config.c:parse_update_recurse); any other value dies with 128 while the options are parsed.",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "exclude-per-directory",
+            "kind": "refusal",
+            "sites": [
+              "exclude_per_directory_cb: --exclude-per-directory is meaningless unless -u",
+              "exclude_per_directory_cb: --exclude-per-directory argument must be .gitignore"
+            ],
+            "disposition": "modeled",
+            "summary": "The callback runs while the options are parsed: -u must come earlier, then the value must be .gitignore; both die with 128 before a later -h (cli.read-tree.exclude-order and the allowed value).",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_read_tree: Which one? -m, --reset, or --prefix?",
+              "cmd_read_tree: Invalid prefix, prefix cannot start with '/'"
+            ],
+            "disposition": "modeled",
+            "summary": "After parsing, -m, --reset and a supplied --prefix (an empty one included) are exclusive, and then a prefix that starts with / is refused, both with 128 (cli.read-tree.mode, cli.read-tree.prefix).",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "trees",
+            "kind": "refusal",
+            "sites": [
+              "list_tree: I cannot read more than %d trees",
+              "cmd_read_tree: passing trees as arguments contradicts --empty",
+              "cmd_read_tree: you must specify at least one tree to merge"
+            ],
+            "disposition": "modeled",
+            "summary": "Each tree is resolved in order and a ninth one dies; trees with --empty die after they are read; a merge, reset or prefix needs at least one tree, checked after the -u and -i checks (cli.read-tree.tree-limit, empty-operands, m-trees, reset-trees, prefix-trees). Without trees and --empty, Git empties the index with a deprecation warning.",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "update",
+            "kind": "refusal",
+            "sites": [
+              "cmd_read_tree: -u and -i at the same time makes no sense",
+              "cmd_read_tree: %s is meaningless without -m, --reset, or --prefix"
+            ],
+            "disposition": "modeled",
+            "summary": "-u and -i are exclusive and each needs -m, --reset or --prefix; both checks follow tree resolution (cli.read-tree.index-worktree, u-merge, i-merge).",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "debug-unpack",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "--debug-unpack prints each merge entry instead of writing the index; with --prefix Git 2.55.0 through 2.56.1 crash with SIGSEGV and leave index.lock behind, so the pair is refused (cli.read-tree.prefix-debug-unpack).",
+            "evidence": [
+              "test/fixtures/read-tree-closure-corpus.json",
+              "src/commands/read-tree-closure-corpus.test.ts",
+              "test/types/read-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-names",
+            "kind": "refusal",
+            "sites": [
+              "cmd_read_tree: Not a valid object name %s",
+              "cmd_read_tree: failed to unpack tree object %s"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "A tree-ish that does not resolve, or that does not peel to a tree, dies with 128 before the -u, -i and merge checks.",
+            "reason": "Object lookup is runtime state."
+          },
+          {
+            "id": "index-state",
+            "kind": "refusal",
+            "sites": [
+              "cmd_read_tree: You need to resolve your current index first"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A merge or prefix read needs an index without unmerged entries; unpack_trees then refuses entries that would be overwritten, are not up to date, or (with --prefix) overlap existing paths, with 128.",
+            "reason": "The index and the work tree are runtime state."
+          },
+          {
+            "id": "index-write",
+            "kind": "refusal",
+            "sites": [
+              "cmd_read_tree: unable to write new index file"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The index lock (or the --index-output file) is taken before the trees are read and written at the end.",
+            "reason": "Locks and file writes depend on the file system."
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A merge without -i needs a work tree (setup_work_tree), and --no-sparse-checkout expands a sparse index; both depend on the repository.",
+            "reason": "The repository layout is runtime state."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "git_read_tree_config reads submodule.recurse and the default configuration before the options are parsed.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "legacy-exclude",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Earlier Git versions check the exclude file name and -u after parsing (the legacy readTreeExclude profile, tested separately)."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of tree names, prefixes and file names.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "merge-file": {
       "state": "partial",

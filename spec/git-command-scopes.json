@@ -10294,6 +10294,11 @@
         ],
         "nativeReadTreeExclude": true
       },
+      "--recurse-submodules": {
+        "key": "recurse-submodules",
+        "value": "optional-string",
+        "parser": "git-bool"
+      },
       "--help-all": {
         "key": "help",
         "value": "flag"

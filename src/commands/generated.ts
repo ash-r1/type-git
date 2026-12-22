@@ -66242,10 +66242,7 @@ const commandSpec148 = {
       key: 'debug-unpack',
       value: 'flag',
     },
-    '--recurse-submodules': {
-      key: 'recurse-submodules',
-      value: 'optional-string',
-    },
+    '--recurse-submodules': sharedOption275 as typeof sharedOption275,
     '--quiet': sharedOption50 as typeof sharedOption50,
     '-q': sharedOption50 as typeof sharedOption50,
     '--no-super-prefix': sharedOption1267 as typeof sharedOption1267,
@@ -66361,6 +66358,24 @@ const commandSpec148 = {
       origin: 'git',
       reason: 'A prefix cannot start with a directory separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
+    },
+    {
+      id: 'cli.read-tree.prefix-debug-unpack',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'prefix',
+          test: 'present',
+        },
+        {
+          key: 'debug-unpack',
+          test: 'active',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'With --prefix, --debug-unpack makes Git (2.55.0 through 2.56.1) crash with SIGSEGV once the tree is unpacked, leaving index.lock behind; a native crash is never acceptance.',
+      source: 'Git 2.56.1 builtin/read-tree.c:cmd_read_tree/debug_merge',
     },
     {
       id: 'cli.read-tree.empty-operands',

@@ -11676,6 +11676,115 @@
         }
       }
     },
+    "builtin/read-tree.c": {
+      "sha256": "7059e10d73c15a7de0bb75534d6a14af047a772d9c6e6302369fdbf094b97578",
+      "functions": {
+        "cmd_read_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Which one? -m, --reset, or --prefix?",
+              "line": 179
+            },
+            {
+              "call": "die",
+              "text": "Invalid prefix, prefix cannot start with '/'",
+              "line": 183
+            },
+            {
+              "call": "die",
+              "text": "You need to resolve your current index first",
+              "line": 204
+            },
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 213
+            },
+            {
+              "call": "die",
+              "text": "failed to unpack tree object %s",
+              "line": 215
+            },
+            {
+              "call": "die",
+              "text": "passing trees as arguments contradicts --empty",
+              "line": 221
+            },
+            {
+              "call": "die",
+              "text": "-u and -i at the same time makes no sense",
+              "line": 224
+            },
+            {
+              "call": "die",
+              "text": "%s is meaningless without -m, --reset, or --prefix",
+              "line": 226
+            },
+            {
+              "call": "die",
+              "text": "you must specify at least one tree to merge",
+              "line": 240
+            },
+            {
+              "call": "die",
+              "text": "unable to write new index file",
+              "line": 293
+            }
+          ],
+          "references": [
+            "debug_merge",
+            "exclude_per_directory_cb",
+            "git_read_tree_config",
+            "index_output_cb",
+            "list_tree"
+          ]
+        },
+        "debug_merge": {
+          "sites": [],
+          "references": [
+            "debug_stage"
+          ]
+        },
+        "debug_stage": {
+          "sites": [],
+          "references": []
+        },
+        "exclude_per_directory_cb": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--exclude-per-directory is meaningless unless -u",
+              "line": 67
+            },
+            {
+              "call": "die",
+              "text": "--exclude-per-directory argument must be .gitignore",
+              "line": 69
+            }
+          ],
+          "references": []
+        },
+        "git_read_tree_config": {
+          "sites": [],
+          "references": []
+        },
+        "index_output_cb": {
+          "sites": [],
+          "references": []
+        },
+        "list_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "I cannot read more than %d trees",
+              "line": 34
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/rebase.c": {
       "sha256": "72b4d35130db2172a14729b6d6ae2b8d260b661f3351319b25ffd2a5a6e21ce4",
       "functions": {
