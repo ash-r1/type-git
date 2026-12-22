@@ -10,8 +10,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
 const root = new URL('../', import.meta.url);
+const baseline = await gitBaseline();
 const base = await mkdtemp(join(tmpdir(), 'type-git-branch-closure-'));
 const seed = join(base, 'seed');
 const directory = join(base, 'repo');
@@ -47,7 +49,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^usage: git branch /,
   /^fatal: --recurse-submodules can only be used to create branches$/,
@@ -62,6 +64,7 @@ const REFUSALS = [
   /^fatal: the -a, and -r, options to 'git branch' do not take a branch name\.$/,
   /^fatal: the '--set-upstream' option is no longer supported\. Please use '--track' or '--set-upstream-to' instead$/,
   /^fatal: cannot use -a with -d$/,
+  /^fatal: --dry-run requires --delete-merged$/,
   /^error: (?:option|switch) `[^']*' (?:takes no value|requires a value)$/,
 ];
 /** Name-syntax refusals the closure leaves open (branch-name-syntax); no case should reach them. */
@@ -90,6 +93,7 @@ const ACTIONS = [
   [['-c']], [['--copy']], [['-C']], [['--no-copy']], [['-l']], [['--no-list']], [['--show-current']],
   [['--no-show-current']], [['--edit-description']], [['--no-edit-description']], [['-u', 'main']],
   [['-u', '']], [['--no-set-upstream-to']], [['--unset-upstream']], [['--no-unset-upstream']],
+  [['--delete-merged', 'main']], [['--delete-merged', 'refs/heads/*']],
 ];
 const MODIFIERS = [
   [], [['-a']], [['-r']], [['-f']], [['--recurse-submodules']], [['--set-upstream']], [['-t']],
@@ -98,12 +102,13 @@ const MODIFIERS = [
   [['--no-merged', 'HEAD']], [['--no-contains', 'HEAD']],
   [['--track', 'direct']], [['--track', 'inherit']], [['--no-track']], [['--no-recurse-submodules']],
   [['--create-reflog']], [['-q']], [['--format', '%(refname)']], [['--sort', 'refname']],
+  [['--forked', 'main']], [['--forked', 'refs/heads/*']], [['--dry-run']], [['--no-dry-run']],
 ];
 const OPERANDS = [[], [operand('new')], [operand('topic')], [operand('topic'), operand('new')], [operand('a'), operand('b'), operand('c')]];
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(seed);
-  if (git(['--version'], seed).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], seed).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const args of [
     ['init', '-qb', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'one'],
@@ -160,7 +165,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed repository on main with branches topic (merged) and feature (tracking main) for every case; GIT_EDITOR=true; submodule.propagateBranches=true for cases with --recurse-submodules; action pairs and action-modifier pairs crossed with five operand shapes, modifier pairs with no operand or one, action-negation-action triples; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed repository on main with branches topic (merged) and feature (tracking main) for every case; GIT_EDITOR=true; submodule.propagateBranches=true for cases with --recurse-submodules; action pairs and action-modifier pairs crossed with five operand shapes, modifier pairs with no operand or one, action-negation-action triples; empty file-backed stdin`,
       cases,
     },
     null,

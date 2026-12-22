@@ -534,19 +534,19 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (137 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
-  `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `merge`, `rebase`,
-  `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`, `archive`, `am`,
-  `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote prune`,
-  `remote remove`, `remote rename`, `remote rm`, `remote set-branches`, `remote set-head`, `remote
-  set-url`, `remote show`, `remote update`, `worktree` and the subcommands `worktree list`,
-  `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`,
-  `worktree unlock`, the reflog subcommands `reflog list`, `reflog exists`, `reflog write`, `reflog
-  delete`, `reflog drop`, `reflog expire`, the notes subcommands `notes add`, `notes append`, `notes
-  copy`, `notes edit`, `notes get-ref`, `notes list`, `notes merge`, `notes prune`, `notes remove`,
-  `notes show`, the maintenance subcommands `maintenance start`, `maintenance stop`, `maintenance
-  register`, `maintenance unregister`, the sparse-checkout subcommands `sparse-checkout add`,
-  `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout disable`,
+- **Audited (139 of 433 scopes):** `status`, `add`, `branch`, `diff --no-index`, `log`, `show`,
+  `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`,
+  `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`,
+  `archive`, `am`, `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`,
+  `remote prune`, `remote remove`, `remote rename`, `remote rm`, `remote set-branches`, `remote
+  set-head`, `remote set-url`, `remote show`, `remote update`, `worktree` and the subcommands
+  `worktree list`, `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree
+  repair`, `worktree unlock`, the reflog subcommands `reflog list`, `reflog exists`, `reflog write`,
+  `reflog delete`, `reflog drop`, `reflog expire`, the notes subcommands `notes add`, `notes
+  append`, `notes copy`, `notes edit`, `notes get-ref`, `notes list`, `notes merge`, `notes prune`,
+  `notes remove`, `notes show`, the maintenance subcommands `maintenance start`, `maintenance stop`,
+  `maintenance register`, `maintenance unregister`, the sparse-checkout subcommands `sparse-checkout
+  add`, `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout disable`,
   `sparse-checkout init`, `sparse-checkout list`, `sparse-checkout reapply`, `sparse-checkout set`,
   `bisect log`, the stash subcommands `stash list`, `stash show`, `stash drop`, `stash clear`,
   `stash store`, `stash create`, `stash import`, `stash export`, the config subcommands `config
@@ -561,15 +561,15 @@ coverage.
   fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs
   unlock`, `lfs migrate info`, `lfs migrate import`, `lfs migrate export`, `lfs env` and `lfs
   version`.
-- **Being re-audited for Git 2.56.1:** 33 scopes were audited against Git 2.55.0, and Git 2.56
-  changed code that their audits cover: `add`, `diff`, `branch`, `push`, `mv`, `apply`, `config`,
-  `config edit`, `worktree add`, `stash` with `stash push`, `stash save`, `stash apply`,
-  `stash pop` and `stash branch`, `submodule update`, `gc`, `maintenance run`,
-  `maintenance is-needed`, `rev-list`, and the bisect subcommands `bisect start`, `bisect good`,
-  `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`, `bisect reset`,
-  `bisect terms`, `bisect replay`, `bisect run`, `bisect view` and `bisect visualize`. Their
-  checks still apply, but new options and refusals of Git 2.56 may not be modeled yet.
-- **Typed but not yet audited:** the other 296 scopes, including the 33 above, plumbing and the
+- **Being re-audited for Git 2.56.1:** 31 scopes were audited against Git 2.55.0, and Git 2.56
+  changed code that their audits cover: `diff`, `push`, `mv`, `apply`, `config`, `config edit`,
+  `worktree add`, `stash` with `stash push`, `stash save`, `stash apply`, `stash pop` and `stash
+  branch`, `submodule update`, `gc`, `maintenance run`, `maintenance is-needed`, `rev-list`, and the
+  bisect subcommands `bisect start`, `bisect good`, `bisect bad`, `bisect old`, `bisect new`,
+  `bisect skip`, `bisect next`, `bisect reset`, `bisect terms`, `bisect replay`, `bisect run`,
+  `bisect view` and `bisect visualize`. Their checks still apply, but new options and refusals of
+  Git 2.56 may not be modeled yet.
+- **Typed but not yet audited:** the other 294 scopes, including the 31 above, plumbing and the
   rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 

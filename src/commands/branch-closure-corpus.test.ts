@@ -23,7 +23,7 @@ function accepts(row: Row): boolean {
 }
 
 describe('branch completion closure corpus', () => {
-  it('matches every independent Git 2.55.0 outcome and preserves serialized argv', () => {
+  it('matches every independent baseline Git outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
       const accepted = accepts(row);
