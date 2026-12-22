@@ -408,30 +408,32 @@ export const witness202: LfsMigrateExportOpts = {"include":"value","unit":""};
 import type { WorktreeAddOpts } from '../../src/core/repo.js';
 export const witness203: WorktreeAddOpts = {};
 // @ts-expect-error worktreeAdd.branch-detach
-export const witness204: WorktreeAddOpts = {"branch":"","detach":true};
+export const witness204: WorktreeAddOpts = {"detach":true,"forceBranch":""};
+// @ts-expect-error worktreeAdd.lockReason-lock
+export const witness205: WorktreeAddOpts = {"lockReason":""};
 // @ts-expect-error worktreeAdd.detach-track
-export const witness205: WorktreeAddOpts = {"detach":true,"track":true};
+export const witness206: WorktreeAddOpts = {"detach":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-detach
-export const witness206: WorktreeAddOpts = {"detach":true,"orphan":true};
+export const witness207: WorktreeAddOpts = {"detach":true,"orphan":true};
 // @ts-expect-error worktreeAdd.orphan-track
-export const witness207: WorktreeAddOpts = {"orphan":true,"track":true};
+export const witness208: WorktreeAddOpts = {"orphan":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-commitish
-export const witness208: WorktreeAddOpts = {"commitish":"","orphan":true};
+export const witness209: WorktreeAddOpts = {"commitish":"","orphan":true};
 // @ts-expect-error worktreeAdd.orphan-no-checkout
-export const witness209: WorktreeAddOpts = {"checkout":false,"orphan":true};
+export const witness210: WorktreeAddOpts = {"checkout":false,"orphan":true};
 import type { RemoteAddOpts } from '../../src/core/repo.js';
-export const witness210: RemoteAddOpts = {};
+export const witness211: RemoteAddOpts = {};
 // @ts-expect-error remoteAdd.push-mirror-track
-export const witness211: RemoteAddOpts = {"mirror":"push","track":""};
+export const witness212: RemoteAddOpts = {"mirror":"push","track":""};
 import type { RemoteSetHeadOpts } from '../../src/core/repo.js';
-export const witness212: RemoteSetHeadOpts = {};
+export const witness213: RemoteSetHeadOpts = {};
 // @ts-expect-error remoteSetHead.auto-delete
-export const witness213: RemoteSetHeadOpts = {"auto":true,"delete":true};
+export const witness214: RemoteSetHeadOpts = {"auto":true,"delete":true};
 import type { ConfigGetOpts } from '../../src/core/repo.js';
-export const witness214: ConfigGetOpts = {};
+export const witness215: ConfigGetOpts = {};
 // @ts-expect-error configGet.all-default
-export const witness215: ConfigGetOpts = {"all":true,"default":""};
+export const witness216: ConfigGetOpts = {"all":true,"default":""};
 import type { ConfigListOpts } from '../../src/core/repo.js';
-export const witness216: ConfigListOpts = {};
+export const witness217: ConfigListOpts = {};
 // @ts-expect-error configList.unsupported
-export const witness217: ConfigListOpts = {"nameOnly":false};
+export const witness218: ConfigListOpts = {"nameOnly":false};

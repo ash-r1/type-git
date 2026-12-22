@@ -2584,6 +2584,24 @@ export type WorktreeAddOpts = CheckedOptions<
     lock?: boolean;
     /** Create worktree with orphan branch */
     orphan?: boolean;
+    /**
+     * Branch to create, or reset to the commit-ish if it already exists (`-B`). Like `branch`,
+     * but Git refuses only when the existing branch is checked out in another worktree (unless
+     * `force`). Cannot be combined with `branch` or `detach`.
+     */
+    forceBranch?: string;
+    /** Lock reason recorded with `lock` (`--reason`). Git requires `lock: true`. */
+    lockReason?: string;
+    /**
+     * Base a new branch on a same-named remote-tracking branch when no commit-ish is given
+     * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`).
+     */
+    guessRemote?: boolean;
+    /**
+     * Link the worktree with relative paths (`--relative-paths`, Git 2.48+), or with absolute
+     * paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+     */
+    relativePaths?: boolean;
   },
   'worktreeAdd'
 >;
@@ -2616,13 +2634,23 @@ export type WorktreePruneOpts = {
 export type WorktreeMoveOpts = {
   /** Force move even if destination exists */
   force?: boolean;
+  /**
+   * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
+   * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+   */
+  relativePaths?: boolean;
 };
 
 /**
  * Options for worktree repair
  */
-// biome-ignore lint/complexity/noBannedTypes: Reserved for future options
-export type WorktreeRepairOpts = {};
+export type WorktreeRepairOpts = {
+  /**
+   * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
+   * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+   */
+  relativePaths?: boolean;
+};
 
 /**
  * Options for locking a worktree

@@ -14,6 +14,7 @@ import type {
   WorktreeMoveOpts,
   WorktreePruneOpts,
   WorktreeRemoveOpts,
+  WorktreeRepairOpts,
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -78,11 +79,23 @@ export async function worktreeAdd(
     args.push('--orphan');
   }
 
+  if (opts?.lockReason !== undefined) {
+    args.push('--reason', opts.lockReason);
+  }
+
+  if (opts?.guessRemote !== undefined) {
+    args.push(opts.guessRemote ? '--guess-remote' : '--no-guess-remote');
+  }
+
+  args.push(...relativePathsArgs(opts?.relativePaths));
+
   // -b must come before path. Git hands it to a `git branch` child without `--` (or checks it
   // directly with --orphan), so it must be a valid new branch name; --orphan -b names the
   // orphan branch.
   if (opts?.branch !== undefined) {
     args.push('-b', checkedNewBranchName('worktree.add', 'branch', opts.branch));
+  } else if (opts?.forceBranch !== undefined) {
+    args.push('-B', checkedNewBranchName('worktree.add', 'forceBranch', opts.forceBranch));
   } else if (!opts?.detach && opts?.commitish === undefined) {
     // Without -b, --detach or a commit-ish Git names the branch after the path.
     checkedWorktreeDefaultBranch('worktree.add', path);
@@ -226,6 +239,8 @@ export async function worktreeMove(
     args.push('--force');
   }
 
+  args.push(...relativePathsArgs(opts?.relativePaths));
+
   args.push(
     checkedOperand('worktree.move', 'src', src),
     checkedOperand('worktree.move', 'dst', dst),
@@ -247,10 +262,10 @@ export async function worktreeMove(
 export async function worktreeRepair(
   repo: WorktreeRepo,
   paths?: string[],
-  opts?: ExecOpts,
+  opts?: WorktreeRepairOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  const args = ['worktree', 'repair'];
+  const args = ['worktree', 'repair', ...relativePathsArgs(opts?.relativePaths)];
 
   if (paths && paths.length > 0) {
     args.push(...checkedOperands('worktree.repair', 'paths', paths));
@@ -259,4 +274,12 @@ export async function worktreeRepair(
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
+}
+
+/** `--[no-]relative-paths` for worktree add, move and repair. */
+function relativePathsArgs(relativePaths: boolean | undefined): string[] {
+  if (relativePaths === undefined) {
+    return [];
+  }
+  return [relativePaths ? '--relative-paths' : '--no-relative-paths'];
 }

@@ -93,6 +93,10 @@ export async function init(
     args.push('--object-format', opts.objectFormat);
   }
 
+  if (opts?.refFormat !== undefined) {
+    args.push('--ref-format', opts.refFormat);
+  }
+
   // Separate git dir
   if (separateGitDir !== undefined) {
     args.push('--separate-git-dir', separateGitDir);

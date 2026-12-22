@@ -140,6 +140,8 @@ export type InitOpts = CheckedOptions<
     quiet?: boolean;
     /** Specify the hash algorithm to use (sha1 or sha256) */
     objectFormat?: 'sha1' | 'sha256';
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    refFormat?: 'files' | 'reftable';
   },
   'init'
 >;

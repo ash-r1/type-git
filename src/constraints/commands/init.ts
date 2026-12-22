@@ -32,4 +32,13 @@ export const initConstraints = [
       'repository files, and ignores the name when it reinitializes; such a name is refused.',
     source: contract,
   },
+  {
+    id: 'init.refFormat',
+    kind: 'value',
+    key: 'refFormat',
+    allowed: ['files', 'reftable'],
+    origin: 'git',
+    reason: 'Git knows only the files and reftable ref storage formats.',
+    source: 'https://github.com/git/git/blob/v2.55.0/refs.c',
+  },
 ] as const satisfies readonly Constraint[];
