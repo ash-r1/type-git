@@ -183,8 +183,12 @@ try {
       // The first bisect word that is not dispatched is a term; one that bisect start could never
       // have recorded fails whatever the bisection, even where the state check reports first.
       const first = tokens.find((token) => !Array.isArray(token))?.operand;
-      const term = command === 'bisect' && !parser && first !== undefined && (tokens[0]?.[0] === '--' || !parent(command).subcommands.includes(first)) ? first : undefined;
-      if (term !== undefined && !termCandidate(term) && term !== 'help' && !term.startsWith('-')) {
+      const term = command === 'bisect' && first !== undefined && (tokens[0]?.[0] === '--' || !parent(command).subcommands.includes(first)) ? first : undefined;
+      // An earlier parse-options error or usage exit ends the call before any term is read.
+      const parseSite = RULES.find(([pattern]) => pattern.test(diagnostic))?.[1];
+      if (parseSite === 'parse-options' || parseSite === 'usage') {
+        site = parseSite;
+      } else if (term !== undefined && !termCandidate(term) && term !== 'help' && !term.startsWith('-')) {
         // check_term_format refuses this word as a term at bisect start, so no bisection has it.
         site = 'term-format';
       } else {
