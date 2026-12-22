@@ -15,6 +15,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -58,7 +60,7 @@ const serialize = (subcommand, tokens) => [
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : [`${token[0]}=${token[1]}`],
   ),
 ];
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the pinned Git baseline, labeled by refusal site. */
 const RULES = [
   [/^error: '.*' is not a valid term$/, 'term-format'],
   // Revisions given to start are recorded under refs/bisect/<term>-<oid> before the terms are checked.
@@ -74,6 +76,10 @@ const RULES = [
   [/^error: no logfile given$/, 'replay-arity'],
   [/^error: cannot read file '' for replaying$/, 'replay-empty'],
   [/^error: 'git bisect run' failed: no command provided\.$/, 'run-arity'],
+  // Git 2.56: a leading --reset-when-found[=<where>] of run is consumed before the command.
+  [/^error: bisect run failed: no command provided\.$/, 'run-arity'],
+  [/^error: invalid value for '--reset-when-found': '.*'$/, 'reset-when-found-value'],
+  [/^error: options '--reset-when-found' and '--no-checkout' cannot be used together$/, 'reset-when-found-no-checkout'],
   [/^error: 'git bisect (bad|new)' can take only one argument\.$/, 'bad-arity'],
   [/^error: Bad rev input: $/, 'rev-empty'],
   [/^fatal: '' does not appear to be a valid revision$/, 'start-empty-revision'],
@@ -90,6 +96,8 @@ const DELEGATED = [
   /^fatal: '.*' does not appear to be a valid revision$/,
   /^fatal: (ambiguous argument|bad revision|empty string is not a valid pathspec)/,
   /^error: bisect run failed/,
+  // The command is run: a word like --reset-when-foundx is a command that is not found.
+  /^error: bogus exit code 127 for '.+' revision$/,
   /^error: Invalid command: you're currently in a .* bisect$/,
 ];
 const REVS = [[], [operand('main~1')], [operand('')], [operand('nonrev')], [operand('main~1'), operand('main~2')]];
@@ -107,6 +115,11 @@ const START_WORDS = [
   ['--term-good', 'a..b'],
   ['--term-bad', 'x.lock'],
   ['--term-good', ''],
+  ['--reset-when-found'],
+  ['--reset-when-found', 'original'],
+  ['--reset-when-found', 'found'],
+  ['--reset-when-found', 'bogus'],
+  ['--reset-when-found', ''],
 ];
 const SUBCOMMANDS = {
   start: {
@@ -121,7 +134,23 @@ const SUBCOMMANDS = {
   skip: { words: [], operands: [...REVS, [operand('main~2..main')]] },
   visualize: { words: [], operands: [[], [operand('--oneline')]] },
   view: { words: [], operands: [[], [operand('--oneline')]] },
-  run: { words: [], operands: [[], [operand('true')]] },
+  run: {
+    words: [],
+    operands: [
+      [],
+      [operand('true')],
+      [operand('--reset-when-found')],
+      [operand('--reset-when-found'), operand('true')],
+      [operand('--reset-when-found=found'), operand('true')],
+      [operand('--reset-when-found=original'), operand('true')],
+      [operand('--reset-when-found=bogus'), operand('true')],
+      [operand('--reset-when-found='), operand('true')],
+      [operand('--reset-when-found=found')],
+      [operand('--reset-when-found=bogus')],
+      [operand('--reset-when-foundx')],
+      [operand('true'), operand('--reset-when-found')],
+    ],
+  },
   good: { words: [], operands: REVS },
   old: { words: [], operands: REVS },
   bad: { words: [], operands: REVS },
@@ -133,7 +162,7 @@ try {
   const bisecting = join(base, 'bisecting');
   await mkdir(idle);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main'], idle).status !== 0) throw new Error('Cannot initialize oracle');
   for (const content of ['one', 'two', 'three', 'four']) {
     await writeFile(join(idle, 'file'), `${content}\n`);
@@ -186,7 +215,7 @@ try {
   // type-git restriction: an option word after an operand is still read as an option, while Git
   // reads it as a pathspec once a word is not a commit. These rows record Git's acceptance.
   for (const [state, template] of [['idle', idle]]) {
-    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']]]) {
+    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']], [operand('nonrev'), ['--reset-when-found', 'bogus']], [operand('nonrev'), ['--reset-when-found'], ['--no-checkout']]]) {
       record(state, template, 'start', tail, 'option-after-non-revision');
     }
   }
@@ -197,7 +226,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a four-commit repository for every run, either idle or bisecting (bad main, good main~3) with bad/good or new/old terms; empty non-terminal stdin; no DISPLAY',
+        `Git ${baseline}; fresh copy of a four-commit repository for every run, either idle or bisecting (bad main, good main~3) with bad/good or new/old terms; empty non-terminal stdin; no DISPLAY`,
       cases,
     },
     null,
@@ -207,7 +236,10 @@ try {
   // runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction)) {
+  // A --reset-when-found value outside original and found is not a GitCommandArgument at all, so
+  // those rows are runtime-only.
+  const untypedValue = (row) => row.tokens.some((token) => Array.isArray(token) && token[0] === '--reset-when-found' && token.length === 2 && !['original', 'found'].includes(token[1]));
+  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction && !untypedValue(candidate))) {
     const family = `${row.command}:${row.valid}:${row.site ?? ''}:${row.tokens.length}`;
     if ((taken.get(family) ?? 0) < 2 && !typeRows.some((other) => JSON.stringify(other.argv) === JSON.stringify(row.argv))) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
