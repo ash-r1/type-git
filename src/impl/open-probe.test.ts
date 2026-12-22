@@ -388,21 +388,82 @@ describe('open with an absolute path that is not a directory', () => {
     }
   });
 
-  // Windows reports a file used as the working directory as ENOENT, like a missing program.
-  it.skipIf(process.platform === 'win32')('reports a file as not a directory', async () => {
+  it('reports a file as not a directory', async () => {
     const git = { runtime: createNodeAdapters() };
     const file = join(base, 'file.txt');
     await writeFile(file, 'not a repository\n');
 
-    await expect(tg.openRepo(git, file)).rejects.toMatchObject({
-      kind: 'NonZeroExit',
-      message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
-    });
-    // Git's -C also says `Not a directory` when a file sits partway along the path.
-    const below = join(file, 'sub');
-    await expect(tg.openRepo(git, below)).rejects.toMatchObject({
-      kind: 'NonZeroExit',
-      message: `Not a git repository: ${below} (cannot change to '${below}': Not a directory)`,
+    // Windows reports a file used as the working directory as ENOENT, like a missing program;
+    // Git's own `-C` then names the reason, which Git for Windows words its own way.
+    const reason = process.platform === 'win32' ? expect.any(String) : 'Not a directory';
+    const error = await tg.openRepo(git, file).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).toMatchObject({ kind: 'NonZeroExit', context: { workdir: file } });
+    const prefix = `Not a git repository: ${file} (cannot change to '${file}': `;
+    expect((error as GitError).message.startsWith(prefix)).toBe(true);
+    expect((error as GitError).message.slice(prefix.length, -1)).toEqual(reason);
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'reports a file partway along the path as not a directory',
+    async () => {
+      const git = { runtime: createNodeAdapters() };
+      const file = join(base, 'file.txt');
+      await writeFile(file, 'not a repository\n');
+
+      // Git's -C also says `Not a directory` when a file sits partway along the path.
+      const below = join(file, 'sub');
+      await expect(tg.openRepo(git, below)).rejects.toMatchObject({
+        kind: 'NonZeroExit',
+        message: `Not a git repository: ${below} (cannot change to '${below}': Not a directory)`,
+      });
+    },
+  );
+
+  /** Node adapters whose spawn fails as `spawn git ENOENT` when started in `cwd`. */
+  function failingIn(cwd: string, fs?: Partial<RuntimeAdapters['fs']>): RuntimeAdapters {
+    const node = createNodeAdapters();
+    return {
+      fs: { ...node.fs, ...fs } as RuntimeAdapters['fs'],
+      exec: {
+        getCapabilities: () => node.exec.getCapabilities(),
+        spawn: (options: SpawnOptions, handlers) =>
+          options.cwd === cwd
+            ? Promise.reject(new Error('spawn git ENOENT'))
+            : node.exec.spawn(options, handlers),
+      },
+    };
+  }
+
+  it('asks Git when a file reads as a directory, as on Windows', async () => {
+    const file = join(base, 'file.txt');
+    await writeFile(file, 'not a repository\n');
+    // Windows resolves `<file>/.` to the file itself, so it exists.
+    const exists = vi.fn(async (path: string) => path === file || path === `${file}/.`);
+    const git = { runtime: failingIn(file, { exists }) };
+
+    for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo]) {
+      await expect(open(git, file)).rejects.toMatchObject({
+        kind: 'NonZeroExit',
+        message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
+        context: {
+          argv: expect.arrayContaining(['-C', file, 'rev-parse', '--is-bare-repository']),
+          workdir: file,
+          exitCode: 128,
+          stderr: expect.stringContaining('cannot change to'),
+        },
+      });
+    }
+    expect(exists).toHaveBeenCalledWith(`${file}/.`);
+  });
+
+  it('keeps SpawnFailed when Git can change to the directory it could not start in', async () => {
+    // For example a relative program path that Windows resolves against the working directory.
+    const git = { runtime: failingIn(base) };
+
+    await expect(tg.openRepo(git, base)).rejects.toMatchObject({
+      kind: 'SpawnFailed',
+      message: 'spawn git ENOENT',
     });
   });
 

@@ -148,6 +148,8 @@ async function unopenablePath(
   error: unknown,
   path: string,
   fs: FsAdapter,
+  runner: CliRunner,
+  probeArgv: string[],
 ): Promise<GitError | undefined> {
   if (!(error instanceof GitError) || error.kind !== 'SpawnFailed' || !isRootedPath(path)) {
     return undefined;
@@ -162,30 +164,68 @@ async function unopenablePath(
   }
   let reason: string | undefined;
   try {
-    // `<path>/.` is reachable only for a directory, so a usable directory means Git itself
-    // could not start. A file along the path is ENOTDIR although `path` does not exist.
-    if (await fs.exists(`${path}/.`)) {
-      return undefined;
+    // `<path>/.` is reachable only for a directory. A file along the path is ENOTDIR although
+    // `path` does not exist.
+    if (!(await fs.exists(`${path}/.`))) {
+      reason = notADirectory
+        ? 'Not a directory'
+        : (await fs.exists(path))
+          ? undefined
+          : 'No such file or directory';
     }
-    reason = notADirectory
-      ? 'Not a directory'
-      : (await fs.exists(path))
-        ? undefined
-        : 'No such file or directory';
   } catch {
     return undefined;
   }
-  if (reason === undefined) {
+  if (reason !== undefined) {
+    return new GitError(
+      'NonZeroExit',
+      `Not a git repository: ${path} (cannot change to '${path}': ${reason})`,
+      {
+        ...(error.context.argv ? { argv: error.context.argv } : {}),
+        workdir: path,
+      },
+    );
+  }
+  // `path` exists. Either Git itself could not start, or `path` is a file that the checks above
+  // cannot tell from a directory: Windows reports a file used as the working directory as
+  // ENOENT, and resolves `<path>/.` to `path` itself.
+  return await changeDirectoryRefusal(error, path, runner, probeArgv);
+}
+
+/** Git's own `-C` refusal line, without its `fatal: ` prefix. */
+const CANNOT_CHANGE_DIRECTORY_PATTERN = /^fatal: (cannot change to [^\r\n]*)/m;
+
+/**
+ * Ask Git, started without a working directory, to change to `path` itself. Git refuses a path
+ * it cannot use as a directory (`cannot change to '<path>': ...`), which becomes the same
+ * `Not a git repository` error as above. Returns `undefined` when Git cannot start either, or
+ * when it can change to `path`, so that the spawn failure propagates unchanged.
+ */
+async function changeDirectoryRefusal(
+  error: GitError,
+  path: string,
+  runner: CliRunner,
+  probeArgv: string[],
+): Promise<GitError | undefined> {
+  let result: RawResult;
+  try {
+    // Untranslated, so that the refusal can be recognized.
+    result = await runner.run({ type: 'global' }, ['-C', path, ...probeArgv], {
+      env: { LC_ALL: 'C', LANGUAGE: 'C' },
+    });
+  } catch {
     return undefined;
   }
-  return new GitError(
-    'NonZeroExit',
-    `Not a git repository: ${path} (cannot change to '${path}': ${reason})`,
-    {
-      ...(error.context.argv ? { argv: error.context.argv } : {}),
-      workdir: path,
-    },
-  );
+  const refusal = result.stderr.match(CANNOT_CHANGE_DIRECTORY_PATTERN)?.[1];
+  if (result.exitCode === 0 || refusal === undefined) {
+    return undefined;
+  }
+  return new GitError('NonZeroExit', `Not a git repository: ${path} (${refusal})`, {
+    ...(error.context.argv ? { argv: error.context.argv } : {}),
+    workdir: path,
+    exitCode: result.exitCode,
+    stderr: result.stderr,
+  });
 }
 
 /**
@@ -484,7 +524,7 @@ async function openRepository(
   try {
     result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
   } catch (error) {
-    throw (await unopenablePath(error, path, ctx.runtime.fs)) ?? error;
+    throw (await unopenablePath(error, path, ctx.runtime.fs, repoRunner, worktreeArgv)) ?? error;
   }
 
   if (result.exitCode !== 0) {
