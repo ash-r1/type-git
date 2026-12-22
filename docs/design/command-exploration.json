@@ -160395,7 +160395,40 @@
     },
     {
       "command": "update-index",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "parse_options_step's internal help exits 0 at its position, after the paths before it were processed and before later callbacks; a sole -h or --help-all is answered by show_usage_with_options_if_asked. Completion shortcuts require a sole parser word. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.56.1 builtin/update-index.c:cmd_update_index (PARSE_OPT_HELP exits 0); parse-options.c:parse_options_step/show_usage_with_options_if_asked; git.c:handle_builtin"
+      },
       "transitions": [
+        {
+          "flag": "--cacheinfo",
+          "rules": [
+            "cli.update-index.cacheinfo"
+          ],
+          "domains": {
+            "$tail": [
+              "undefined"
+            ]
+          },
+          "total": "1",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.update-index.cacheinfo": null
+          }
+        },
         {
           "flag": "--stdin",
           "rules": [
@@ -160430,6 +160463,44 @@
           "accepted": "2",
           "isolatedRuleWitnesses": {
             "cli.update-index.index-info-last": "{\"$remaining\":[\"value\"]}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.update-index.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.update-index.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.update-index.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.update-index.completion-helper-all-one-word": "{}"
           }
         }
       ],
@@ -160601,6 +160672,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -160618,8 +160697,8 @@
           "true"
         ]
       },
-      "total": "10155995666841600",
-      "accepted": "8886496208486400",
+      "total": "40623982667366400",
+      "accepted": "35545984833945600",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "cli.update-index.index-version": "{\"index-version\":1,\"operands\":[]}"

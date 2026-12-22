@@ -80,6 +80,7 @@ import { validObjectFilter } from './object-filter.js';
 import { isPushRefspecParser, type PushRefspecParser, parsePushRefspecs } from './push-refspecs.js';
 import { refFormatWithoutBareRaw, validRefFormat, validRefSortKey } from './ref-format.js';
 import { validReflogSelector, validReflogWriteOperands } from './reflog.js';
+import { validUpdateIndexCacheinfo } from './update-index.js';
 import {
   branchNameSyntax,
   validNewBranchName,
@@ -224,6 +225,7 @@ export type GitScalarParser =
   | 'notes-ref'
   | 'reflog-selector'
   | 'reflog-write-operands'
+  | 'update-index-cacheinfo'
   | 'config-key'
   | 'config-url'
   | 'config-section-name'
@@ -598,6 +600,9 @@ export function parseGitScalar(
   }
   if (parser === 'reflog-write-operands') {
     return { valid: validReflogWriteOperands(value), value };
+  }
+  if (parser === 'update-index-cacheinfo') {
+    return { valid: validUpdateIndexCacheinfo(value, cLongBits), value };
   }
   if (parser === 'blame-line-range') {
     return { valid: validBlameLineRange(value), value };

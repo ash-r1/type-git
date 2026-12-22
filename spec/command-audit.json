@@ -46375,7 +46375,7 @@
       "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
     },
     "update-index": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -46388,9 +46388,318 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/update-index-closure-corpus.test.ts",
+        "test/types/update-index-closure-corpus.ts",
+        "src/constraints/update-index.test.ts"
       ],
-      "remaining": "Streaming inputs, object/ref/index state, cacheinfo legacy value grammar, revision delegation, callback processing phases, numeric lexical forms and abbreviations remain pending. Index options may have effects before subsequent operands; terminal stdin and remainder-consuming callbacks are modeled explicitly. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations."
+      "notes": "An update-index closure over builtin/update-index.c records every refusal site. cmd_update_index runs its own parse_options_step loop: each path is processed as it is reached, so an option applies to the paths after it, and a path that Git cannot use is refused at runtime, after earlier paths were processed. Independent Git 2.56.1 outcomes (scripts/update-index-closure-corpus.mjs) witness the argv mapping: every word of a fixed vocabulary alone and with eight path shapes, every ordered pair of distinct words from a smaller set with no path and with one path, and fixed sequences for --cacheinfo forms and the order of the checks. The audit added the --cacheinfo grammar (cli.update-index.cacheinfo: the one-word <mode>,<object>,<path> form and the three-word form), --help-all, the completion helpers, and help exits at their position. An invalid path for an ordinary path argument is skipped with \"Ignoring path\" and exit 0, so it is not a refusal. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/update-index-closure-corpus.json",
+          "src/commands/update-index-closure-corpus.test.ts",
+          "test/types/update-index-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/update-index-closure-corpus.json",
+          "src/commands/update-index-closure-corpus.test.ts",
+          "test/types/update-index-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/update-index-closure-corpus.json",
+          "src/commands/update-index-closure-corpus.test.ts",
+          "test/types/update-index-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/update-index-closure-corpus.json",
+          "src/commands/update-index-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/update-index-closure-corpus.mjs",
+          "src/commands/update-index-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/update-index-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_update_index",
+        "sources": {
+          "builtin/update-index.c": [
+            "add_cacheinfo",
+            "add_one_path",
+            "avoid_racy",
+            "cacheinfo_callback",
+            "chmod_callback",
+            "chmod_path",
+            "cmd_update_index",
+            "create_file",
+            "do_reupdate",
+            "do_unresolve",
+            "get_mtime_path",
+            "mark_ce_flags",
+            "parse_new_style_cacheinfo",
+            "process_directory",
+            "process_lstat_error",
+            "process_path",
+            "read_index_info",
+            "read_one_ent",
+            "really_refresh_callback",
+            "refresh",
+            "refresh_callback",
+            "remove_one_path",
+            "remove_test_directory",
+            "report",
+            "resolve_undo_clear_callback",
+            "reupdate_callback",
+            "stdin_cacheinfo_callback",
+            "stdin_callback",
+            "test_if_untracked_cache_is_supported",
+            "unresolve_callback",
+            "unresolve_one",
+            "update_one",
+            "xmkdir",
+            "xrmdir",
+            "xstat_mtime_dir",
+            "xunlink"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options_step (PARSE_OPT_STOP_AT_NON_OPTION) refuses an unknown option, a negation of a NONEG option (--no-refresh, --no-stdin, --no-cacheinfo and the callbacks) and a missing value with exit 129; -h and --help-all exit 0 at their position and a sole completion helper exits 0. Paths and options interleave, and -- ends the options.",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-loop",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_index: show_usage_with_options_if_asked",
+              "cmd_update_index: exit 0",
+              "cmd_update_index: exit 129",
+              "cmd_update_index: unknown option '%s'",
+              "cmd_update_index: unknown switch '%c'",
+              "cmd_update_index: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "The loop in cmd_update_index answers a sole -h or --help-all first, exits 0 for help and completion, exits 129 for parse errors, and prints its own \"unknown option\" or \"unknown switch\" with the usage (strict option grammar and parserExit).",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "chmod",
+            "kind": "refusal",
+            "sites": [
+              "chmod_callback: option 'chmod' expects \"+x\" or \"-x\""
+            ],
+            "disposition": "modeled",
+            "summary": "--chmod takes +x or -x; any other value is refused with exit 129 when it is parsed.",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "cacheinfo",
+            "kind": "refusal",
+            "sites": [
+              "cacheinfo_callback: option 'cacheinfo' expects <mode>,<sha1>,<path>",
+              "cacheinfo_callback: git update-index: --cacheinfo cannot add %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--cacheinfo takes one <mode>,<object>,<path> word (an octal mode that fits an unsigned int, read by strtoul with leading white space and a sign, then the full hex object ID and a comma) or three words; the three-word form needs two more words (exit 129 otherwise), a mode for strtoul_ui and an object word whose leading characters are a hex object ID, or it dies with 128 (cli.update-index.cacheinfo). The same message for an entry that the index refuses is left to Git (paths).",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin-last",
+            "kind": "refusal",
+            "sites": [
+              "stdin_callback: option '%s' must be the last argument",
+              "stdin_cacheinfo_callback: option '%s' must be the last argument"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdin and --index-info must be the last argument; otherwise exit 129 at their position (cli.update-index.stdin-last, index-info-last).",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index-version",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_index: index-version %d not in range: %d..%d"
+            ],
+            "disposition": "modeled",
+            "summary": "After every path, a positive --index-version must be 2, 3 or 4 (exit 128); 0 leaves the version unchanged and --show-index-version prints it (cli.update-index.index-version).",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The values of --chmod, --cacheinfo and --index-version (a signed 32-bit integer) are checked as above; the flags take no value.",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "rest-callbacks",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "--unresolve, --again and -g consume every later word as a path, so later option-like words are written as operands; paths are any words after the options they follow.",
+            "evidence": [
+              "test/fixtures/update-index-closure-corpus.json",
+              "src/commands/update-index-closure-corpus.test.ts",
+              "test/types/update-index-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "paths",
+            "kind": "refusal",
+            "sites": [
+              "remove_one_path: %s: does not exist and --remove not passed",
+              "remove_one_path: %s: cannot remove from the index",
+              "process_lstat_error: lstat(\"%s\"): %s",
+              "add_one_path: %s: cannot add to the index - missing --add option?",
+              "process_directory: %s: is a directory - add individual files instead",
+              "process_directory: %s: is a directory - add files inside instead",
+              "process_path: '%s' is beyond a symbolic link",
+              "process_path: %s: cannot remove from the index",
+              "add_cacheinfo: %s: cannot add to the index - missing --add option?",
+              "chmod_path: git update-index: cannot chmod %cx '%s'",
+              "update_one: Unable to mark file %s",
+              "update_one: git update-index: unable to remove %s",
+              "update_one: Unable to process path %s",
+              "read_one_ent: %s: not in %s branch.",
+              "read_one_ent: %s: not a blob in %s branch."
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A path that does not exist without --remove, a directory, a path beyond a symbolic link, an entry the index refuses without --add or --replace, a mark or chmod on a path that is not in the index, and --unresolve or --again on paths missing from HEAD or MERGE_HEAD die with 128 or set exit 1, after earlier paths were processed.",
+            "reason": "The index and the work tree are runtime state."
+          },
+          {
+            "id": "cacheinfo-path",
+            "kind": "refusal",
+            "sites": [
+              "add_cacheinfo: Invalid path '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "add_cacheinfo checks the --cacheinfo path with verify_path, whose result depends on core.protectNTFS and core.protectHFS; an invalid path dies with 128.",
+            "reason": "The protection settings are configuration."
+          },
+          {
+            "id": "hash-algorithm",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The one-word --cacheinfo form needs the object ID length of the repository hash (40 or 64 hex digits); with the other length Git falls back to the three-word form.",
+            "reason": "The hash algorithm belongs to the repository."
+          },
+          {
+            "id": "stdin-input",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_index: line is badly quoted",
+              "read_index_info: git update-index: bad quoting of path name",
+              "read_index_info: git update-index: unable to remove %s",
+              "read_index_info: git update-index: unable to update %s",
+              "read_index_info: malformed index info %s"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--stdin reads paths (C-quoted unless -z) and --index-info reads index entries; malformed lines die with 128.",
+            "reason": "Stdin is read at runtime."
+          },
+          {
+            "id": "untracked-cache-test",
+            "kind": "refusal",
+            "sites": [
+              "xmkdir: failed to create directory %s",
+              "xstat_mtime_dir: failed to stat %s",
+              "xunlink: failed to delete file %s",
+              "xrmdir: failed to delete directory %s",
+              "test_if_untracked_cache_is_supported: Could not make temporary directory",
+              "test_if_untracked_cache_is_supported: failed to delete directory %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "--test-untracked-cache creates, stats and deletes files and directories to test the file system.",
+            "reason": "It tests the file system."
+          },
+          {
+            "id": "fsmonitor",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_index: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "--fsmonitor dies when the repository or its file system is incompatible with the file system monitor.",
+            "reason": "Compatibility depends on the file system and the repository."
+          },
+          {
+            "id": "index-file",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_index: cache corrupted",
+              "cmd_update_index: exit 128",
+              "cmd_update_index: Unable to write new index file"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The index lock is taken before the options are parsed; a corrupt index dies, a needed write without the lock exits 128 (quietly with -q), and a failed write dies.",
+            "reason": "Locks and file writes depend on the file system."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The default configuration (core.splitIndex, core.untrackedCache, core.fsmonitor and others) is read before the options are parsed; conflicting settings only warn.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of paths and --cacheinfo values.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "fast-export": {
       "state": "partial",

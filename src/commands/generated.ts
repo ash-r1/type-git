@@ -88285,6 +88285,19 @@ const commandSpec279 = {
       key: 'cacheinfo',
       value: 'string',
       separateValue: true,
+      checks: [
+        {
+          id: 'cli.update-index.cacheinfo',
+          kind: 'scalar',
+          key: '$tail',
+          parser: 'update-index-cacheinfo',
+          origin: 'git',
+          reason:
+            'The callback takes one <mode>,<object>,<path> word, or else three words (<mode> <object> <path>) written as the value and two operands; an invalid form is refused while the options are parsed.',
+          source:
+            'Git 2.56.1 builtin/update-index.c:cacheinfo_callback/parse_new_style_cacheinfo; git-compat-util.h:strtoul_ui; hex.c:get_oid_hex',
+        },
+      ],
     },
     '--chmod': {
       key: 'chmod',
@@ -88484,6 +88497,43 @@ const commandSpec279 = {
     },
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.update-index.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.update-index.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -88505,6 +88555,16 @@ const commandSpec279 = {
   ],
   source: 'builtin/update-index.c',
   separator: true,
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: ['--help'],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      "parse_options_step's internal help exits 0 at its position, after the paths before it were processed and before later callbacks; a sole -h or --help-all is answered by show_usage_with_options_if_asked. Completion shortcuts require a sole parser word. First --help is handled by the Git documentation dispatcher.",
+    source:
+      'Git 2.56.1 builtin/update-index.c:cmd_update_index (PARSE_OPT_HELP exits 0); parse-options.c:parse_options_step/show_usage_with_options_if_asked; git.c:handle_builtin',
+  },
 } as const satisfies CommandSpec;
 const commandSpec280 = {
   argv: ['fast-export'],

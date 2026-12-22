@@ -16351,6 +16351,477 @@
         }
       }
     },
+    "builtin/update-index.c": {
+      "sha256": "8fef4c8b01129acf8ac421ce9ade987b0c97d40b1e483d65a55cf99889dfabe5",
+      "functions": {
+        "add_cacheinfo": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Invalid path '%s'",
+              "line": 424
+            },
+            {
+              "call": "error",
+              "text": "%s: cannot add to the index - missing --add option?",
+              "line": 439
+            }
+          ],
+          "references": [
+            "report"
+          ]
+        },
+        "add_one_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: cannot add to the index - missing --add option?",
+              "line": 308
+            }
+          ],
+          "references": []
+        },
+        "avoid_racy": {
+          "sites": [],
+          "references": []
+        },
+        "cacheinfo_callback": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git update-index: --cacheinfo cannot add %s",
+              "line": 827
+            },
+            {
+              "call": "error",
+              "text": "option 'cacheinfo' expects <mode>,<sha1>,<path>",
+              "line": 833
+            },
+            {
+              "call": "die",
+              "text": "git update-index: --cacheinfo cannot add %s",
+              "line": 837
+            }
+          ],
+          "references": [
+            "add_cacheinfo",
+            "parse_new_style_cacheinfo"
+          ]
+        },
+        "chmod_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option 'chmod' expects \"+x\" or \"-x\"",
+              "line": 776
+            }
+          ],
+          "references": []
+        },
+        "chmod_path": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git update-index: cannot chmod %cx '%s'",
+              "line": 460
+            }
+          ],
+          "references": [
+            "report"
+          ]
+        },
+        "cmd_update_index": {
+          "sites": [
+            {
+              "call": "show_usage_with_options_if_asked",
+              "text": null,
+              "line": 1097
+            },
+            {
+              "call": "die",
+              "text": "cache corrupted",
+              "line": 1112
+            },
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 1136
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1139
+            },
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 1141
+            },
+            {
+              "call": "error",
+              "text": "unknown option '%s'",
+              "line": 1175
+            },
+            {
+              "call": "error",
+              "text": "unknown switch '%c'",
+              "line": 1177
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1178
+            },
+            {
+              "call": "die",
+              "text": "index-version %d not in range: %d..%d",
+              "line": 1189
+            },
+            {
+              "call": "die",
+              "text": "line is badly quoted",
+              "line": 1211
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 1289
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 1312
+            },
+            {
+              "call": "die",
+              "text": "Unable to write new index file",
+              "line": 1316
+            }
+          ],
+          "references": [
+            "cacheinfo_callback",
+            "chmod_callback",
+            "chmod_path",
+            "really_refresh_callback",
+            "refresh_callback",
+            "report",
+            "resolve_undo_clear_callback",
+            "reupdate_callback",
+            "stdin_cacheinfo_callback",
+            "stdin_callback",
+            "test_if_untracked_cache_is_supported",
+            "unresolve_callback",
+            "update_one"
+          ]
+        },
+        "create_file": {
+          "sites": [],
+          "references": [
+            "get_mtime_path"
+          ]
+        },
+        "do_reupdate": {
+          "sites": [],
+          "references": [
+            "read_one_ent",
+            "update_one"
+          ]
+        },
+        "do_unresolve": {
+          "sites": [],
+          "references": [
+            "unresolve_one"
+          ]
+        },
+        "get_mtime_path": {
+          "sites": [],
+          "references": []
+        },
+        "mark_ce_flags": {
+          "sites": [],
+          "references": []
+        },
+        "parse_new_style_cacheinfo": {
+          "sites": [],
+          "references": []
+        },
+        "process_directory": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: is a directory - add individual files instead",
+              "line": 370
+            },
+            {
+              "call": "error",
+              "text": "%s: is a directory - add files inside instead",
+              "line": 378
+            }
+          ],
+          "references": [
+            "add_one_path",
+            "remove_one_path"
+          ]
+        },
+        "process_lstat_error": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "lstat(\"%s\"): %s",
+              "line": 280
+            }
+          ],
+          "references": [
+            "remove_one_path"
+          ]
+        },
+        "process_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "'%s' is beyond a symbolic link",
+              "line": 388
+            },
+            {
+              "call": "error",
+              "text": "%s: cannot remove from the index",
+              "line": 400
+            }
+          ],
+          "references": [
+            "add_one_path",
+            "process_directory",
+            "process_lstat_error"
+          ]
+        },
+        "read_index_info": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git update-index: bad quoting of path name",
+              "line": 568
+            },
+            {
+              "call": "die",
+              "text": "git update-index: unable to remove %s",
+              "line": 581
+            },
+            {
+              "call": "die",
+              "text": "git update-index: unable to update %s",
+              "line": 591
+            },
+            {
+              "call": "die",
+              "text": "malformed index info %s",
+              "line": 597
+            }
+          ],
+          "references": [
+            "add_cacheinfo"
+          ]
+        },
+        "read_one_ent": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: not in %s branch.",
+              "line": 618
+            },
+            {
+              "call": "error",
+              "text": "%s: not a blob in %s branch.",
+              "line": 623
+            }
+          ],
+          "references": []
+        },
+        "really_refresh_callback": {
+          "sites": [],
+          "references": [
+            "refresh"
+          ]
+        },
+        "refresh": {
+          "sites": [],
+          "references": []
+        },
+        "refresh_callback": {
+          "sites": [],
+          "references": [
+            "refresh"
+          ]
+        },
+        "remove_one_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: does not exist and --remove not passed",
+              "line": 263
+            },
+            {
+              "call": "error",
+              "text": "%s: cannot remove from the index",
+              "line": 265
+            }
+          ],
+          "references": []
+        },
+        "remove_test_directory": {
+          "sites": [],
+          "references": []
+        },
+        "report": {
+          "sites": [],
+          "references": []
+        },
+        "resolve_undo_clear_callback": {
+          "sites": [],
+          "references": []
+        },
+        "reupdate_callback": {
+          "sites": [],
+          "references": [
+            "do_reupdate"
+          ]
+        },
+        "stdin_cacheinfo_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option '%s' must be the last argument",
+              "line": 852
+            }
+          ],
+          "references": [
+            "read_index_info"
+          ]
+        },
+        "stdin_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option '%s' must be the last argument",
+              "line": 868
+            }
+          ],
+          "references": []
+        },
+        "test_if_untracked_cache_is_supported": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "Could not make temporary directory",
+              "line": 149
+            },
+            {
+              "call": "die_errno",
+              "text": "failed to delete directory %s",
+              "line": 233
+            }
+          ],
+          "references": [
+            "avoid_racy",
+            "create_file",
+            "remove_test_directory",
+            "xmkdir",
+            "xrmdir",
+            "xstat_mtime_dir",
+            "xunlink"
+          ]
+        },
+        "unresolve_callback": {
+          "sites": [],
+          "references": [
+            "do_unresolve"
+          ]
+        },
+        "unresolve_one": {
+          "sites": [],
+          "references": []
+        },
+        "update_one": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Unable to mark file %s",
+              "line": 482
+            },
+            {
+              "call": "die",
+              "text": "Unable to mark file %s",
+              "line": 487
+            },
+            {
+              "call": "die",
+              "text": "Unable to mark file %s",
+              "line": 492
+            },
+            {
+              "call": "die",
+              "text": "git update-index: unable to remove %s",
+              "line": 498
+            },
+            {
+              "call": "die",
+              "text": "Unable to process path %s",
+              "line": 503
+            }
+          ],
+          "references": [
+            "mark_ce_flags",
+            "process_path",
+            "report"
+          ]
+        },
+        "xmkdir": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to create directory %s",
+              "line": 98
+            }
+          ],
+          "references": [
+            "get_mtime_path"
+          ]
+        },
+        "xrmdir": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to delete directory %s",
+              "line": 127
+            }
+          ],
+          "references": [
+            "get_mtime_path"
+          ]
+        },
+        "xstat_mtime_dir": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to stat %s",
+              "line": 104
+            }
+          ],
+          "references": []
+        },
+        "xunlink": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to delete file %s",
+              "line": 120
+            }
+          ],
+          "references": [
+            "get_mtime_path"
+          ]
+        }
+      }
+    },
     "builtin/update-ref.c": {
       "sha256": "c1f6ab8b75fe3a072e3138e67d8b1285d285b001a40316a32ffe1c1875374a91",
       "functions": {

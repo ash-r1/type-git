@@ -957,6 +957,8 @@ function buildArguments(
       const inputState = { ...state };
       inputState.$value = value;
       inputState.$remaining = args.slice(index + 1);
+      // The value followed by the later words, for callbacks that read argv past their value.
+      inputState.$tail = [value, ...args.slice(index + 1)];
       const errors = violations(option.checks, inputState, abi);
       if (errors.length > 0) {
         throw new GitArgumentError(
