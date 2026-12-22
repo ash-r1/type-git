@@ -17,11 +17,15 @@ describe('update-index --cacheinfo', () => {
 
   it('falls back to three words for a mode, an object ID prefix and a path', () => {
     expect(validUpdateIndexCacheinfo(['100644', { operand: oid }, { operand: 'a' }])).toBe(true);
-    expect(validUpdateIndexCacheinfo(['100644', { operand: `${oid}x` }, { operand: 'a' }])).toBe(true);
+    expect(validUpdateIndexCacheinfo(['100644', { operand: `${oid}x` }, { operand: 'a' }])).toBe(
+      true,
+    );
     expect(validUpdateIndexCacheinfo(['100644', { operand: oid }])).toBe(false);
     expect(validUpdateIndexCacheinfo(['100644', { operand: 'x' }, { operand: 'a' }])).toBe(false);
     for (const mode of ['-0', '100644 ', '0x1', '40000000000']) {
-      expect(validUpdateIndexCacheinfo([mode, { operand: oid }, { operand: 'a' }]), mode).toBe(false);
+      expect(validUpdateIndexCacheinfo([mode, { operand: oid }, { operand: 'a' }]), mode).toBe(
+        false,
+      );
     }
   });
 

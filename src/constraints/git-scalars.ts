@@ -80,7 +80,6 @@ import { validObjectFilter } from './object-filter.js';
 import { isPushRefspecParser, type PushRefspecParser, parsePushRefspecs } from './push-refspecs.js';
 import { refFormatWithoutBareRaw, validRefFormat, validRefSortKey } from './ref-format.js';
 import { validReflogSelector, validReflogWriteOperands } from './reflog.js';
-import { validUpdateIndexCacheinfo } from './update-index.js';
 import {
   branchNameSyntax,
   validNewBranchName,
@@ -102,6 +101,7 @@ import {
   validSubmoduleAddUnforcedPathName,
   validSubmoduleName,
 } from './submodule.js';
+import { validUpdateIndexCacheinfo } from './update-index.js';
 
 /** Unicode integer tables belong to the selected Python interpreter. */
 export const PYTHON_INTEGER_DEFERRED = Symbol('python-integer-deferred');

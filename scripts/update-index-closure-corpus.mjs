@@ -302,7 +302,8 @@ try {
   // Literal checks keep two rows per diagnostic family and length; the runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options')) {
+  // The --cacheinfo grammar is checked by the runtime builder only; the compiler accepts any value.
+  for (const row of cases.filter((candidate) => !candidate.delegated && !['parse-options', 'cacheinfo'].includes(candidate.site))) {
     const family = `${row.diagnostic}:${row.tokens.length}:${row.valid}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);

@@ -37,7 +37,9 @@ describe('update-ref completion closure corpus', () => {
   it('leaves object names and ref updates to Git and checks the rest of argv', () => {
     const rows = corpus.cases.filter((candidate) => 'delegated' in candidate);
     expect(rows.length).toBeGreaterThan(0);
-    expect(new Set(rows.map((row) => row.delegated))).toEqual(new Set(['object-names', 'ref-updates']));
+    expect(new Set(rows.map((row) => row.delegated))).toEqual(
+      new Set(['object-names', 'ref-updates']),
+    );
     const mismatches = rows
       .filter((row) => (accepts(row.tokens, row.argv) === true) !== row.resolved)
       .map((row) => JSON.stringify(row.argv));

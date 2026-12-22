@@ -1,11 +1,15 @@
 import { oidHexPrefix } from './reflog.js';
 
+const UINT_MAX = 0xffffffffn;
+const STRTOUL_OCTAL = /^[ \t\n\v\f\r]*([+-]?)([0-7]+)/;
+const NEW_STYLE_OBJECT = /^,(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64}),/;
+
 /** C strtoul: leading isspace, an optional sign, then digits; null when no digit is read. */
 function strtoul(
   word: string,
   longBits: 32 | 64,
 ): { value: bigint; rest: string; overflow: boolean } | null {
-  const match = /^[ \t\n\v\f\r]*([+-]?)([0-7]+)/.exec(word);
+  const match = STRTOUL_OCTAL.exec(word);
   if (!match) {
     return null;
   }
@@ -13,11 +17,13 @@ function strtoul(
   const magnitude = BigInt(`0o${match[2]}`);
   const overflow = magnitude > max;
   // A negated result wraps modulo ULONG_MAX + 1, as strtoul does.
-  const value = overflow ? max : match[1] === '-' && magnitude !== 0n ? max + 1n - magnitude : magnitude;
+  const value = overflow
+    ? max
+    : match[1] === '-' && magnitude !== 0n
+      ? max + 1n - magnitude
+      : magnitude;
   return { value, rest: word.slice(match[0].length), overflow };
 }
-
-const UINT_MAX = 0xffffffffn;
 
 /**
  * builtin/update-index.c:parse_new_style_cacheinfo: an octal mode that fits an unsigned int, a
@@ -27,10 +33,7 @@ const UINT_MAX = 0xffffffffn;
 function newStyle(word: string, longBits: 32 | 64): boolean {
   const mode = strtoul(word, longBits);
   return (
-    mode !== null &&
-    !mode.overflow &&
-    mode.value <= UINT_MAX &&
-    /^,(?:[0-9A-Fa-f]{40}|[0-9A-Fa-f]{64}),/.test(mode.rest)
+    mode !== null && !mode.overflow && mode.value <= UINT_MAX && NEW_STYLE_OBJECT.test(mode.rest)
   );
 }
 

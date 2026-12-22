@@ -220,7 +220,12 @@ try {
   // Literal checks keep two rows per diagnostic family and length; the runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options')) {
+  // refname_is_safe (a delete, or an update to the null object ID) is checked by the runtime
+  // builder only; the compiler accepts those names.
+  const runtimeOnly = (row) =>
+    row.site === 'refnames' &&
+    row.tokens.some((token) => (Array.isArray(token) ? token[0] === '-d' : /^0+$/.test(token.operand)));
+  for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options' && !runtimeOnly(candidate))) {
     const family = `${row.diagnostic}:${row.tokens.length}:${row.valid}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
