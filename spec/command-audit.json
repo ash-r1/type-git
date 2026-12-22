@@ -37395,7 +37395,7 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "Creating the output directory, the patch and cover-letter files, and reading --signature-file and --description-file happen at run time.",
+            "summary": "Creating the output directory, the patch and cover-letter files, and reading --signature-file and --description-file happen at run time. An empty --output-directory (-o '') fails to create '' at the top of a work tree but names the current directory when Git runs from a subdirectory (prefix_filename), so it is not refused (checked with Git 2.56.1).",
             "reason": "They depend on the file system."
           },
           {
