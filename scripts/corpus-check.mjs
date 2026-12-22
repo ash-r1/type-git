@@ -131,6 +131,15 @@ const selected = plan.checks.filter((_, i) => i % count === index - 1);
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !STRIPPED_ENV.includes(name)),
 );
+// Changes are detected, printed and restored on the files under test/ and spec/, so those must
+// match HEAD before the first check: local work there is neither read as a result nor discarded.
+if (changedFiles() !== '') {
+  throw new Error('test/ and spec/ have local changes; commit or stash them before the checks');
+}
+/** Put test/ and spec/ back to HEAD; they matched it before the run. */
+function restoreFiles() {
+  restoreFiles();
+}
 /**
  * After a failed comparison, run the script once more without --check and print what it would
  * change, so a stale fixture can be read from the log; the files are restored afterwards.
@@ -165,7 +174,6 @@ for (const { script, git, lfs, args } of selected) {
     continue;
   }
   const PATH = [...dirs.filter(Boolean), process.env.PATH].join(delimiter);
-  const before = changedFiles();
   const started = Date.now();
   const result = spawnSync(process.execPath, [join('scripts', script), ...args], {
     cwd: repoRoot,
@@ -176,7 +184,7 @@ for (const { script, git, lfs, args } of selected) {
   });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   const after = changedFiles();
-  if (result.status === 0 && !result.error && after === before) {
+  if (result.status === 0 && !result.error && after === '') {
     console.log(`ok   ${label} ${seconds}s`);
     continue;
   }
@@ -187,14 +195,17 @@ for (const { script, git, lfs, args } of selected) {
       ? 'exit 0 but it changed files under test/ or spec/'
       : `exit ${result.status ?? result.signal}`;
   console.log(`FAIL ${label}: ${why} after ${seconds}s`);
-  if (after !== before) console.log(after);
+  if (after !== '') {
+    console.log(after);
+    restoreFiles();
+  }
   for (const [stream, text] of [['stdout', result.stdout], ['stderr', result.stderr]]) {
     const lines = (text ?? '').trimEnd().split('\n').filter(Boolean);
     if (!lines.length) continue;
     const shown = lines.length > 80 ? [...lines.slice(0, 20), '...', ...lines.slice(-60)] : lines;
     console.log(`--- ${stream}\n${shown.join('\n')}`);
   }
-  if (result.status === 1 && after === before && args.at(-1) === '--check') showRegenerated(script, args, env, PATH);
+  if (result.status === 1 && after === '' && args.at(-1) === '--check') showRegenerated(script, args, env, PATH);
 }
 console.log(`${selected.length - failures.length}/${selected.length} checks passed in shard ${index}/${count}`);
 if (failures.length) process.exit(1);
