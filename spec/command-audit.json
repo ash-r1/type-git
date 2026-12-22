@@ -85,7 +85,11 @@
         "src/commands/clone-closure-corpus.test.ts",
         "src/constraints/push-refspecs.test.ts",
         "src/constraints/config-parameters.test.ts",
-        "test/types/constraint-model.ts"
+        "test/types/constraint-model.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -546,6 +550,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of URLs and paths.",
             "reason": "Decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "empty-paths",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "An empty --reference left after the last --no-reference never resolves (path '' does not exist) and an empty --separate-git-dir that no later --no-separate-git-dir clears is not a valid path; both are refused after option parsing, so a -h comes first (cli.clone.empty-reference, cli.clone.empty-separate-git-dir; git.clone refuses an empty reference or separateGitDir). An empty --reference-if-able only warns. Whether other paths resolve is the reference-repositories and destination obligations.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts",
+              "src/functions/transport-options.test.ts"
+            ]
           }
         ]
       }
@@ -4704,7 +4720,11 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/log-show-option-corpus.test.ts",
-        "test/types/log-show-option-corpus.ts"
+        "test/types/log-show-option-corpus.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "remaining": "",
       "typedCommandAPI": true,
@@ -5030,6 +5050,17 @@
             "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
             "basis": "environment",
             "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           },
           {
             "id": "graph-indent",
@@ -7772,7 +7803,11 @@
         "test/fixtures/diff-option-corpus.json",
         "test/fixtures/diff-plumbing-merge-format-corpus.json",
         "src/commands/diff-plumbing-merge-format-corpus.test.ts",
-        "test/types/diff-plumbing-merge-format-corpus.ts"
+        "test/types/diff-plumbing-merge-format-corpus.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "remaining": "",
       "typedCommandAPI": true,
@@ -8128,6 +8163,17 @@
               "test/fixtures/diff-plumbing-merge-format-corpus.json",
               "src/commands/diff-plumbing-merge-format-corpus.test.ts",
               "test/types/diff-plumbing-merge-format-corpus.ts"
+            ]
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a residual -h does not come first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
             ]
           }
         ]
@@ -9572,7 +9618,11 @@
         "test/types/revision-date-format.ts",
         "src/commands/sequencer-closure-corpus.test.ts",
         "test/types/sequencer-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -9781,6 +9831,17 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of revisions.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           },
           {
             "id": "graph-indent",
@@ -11104,7 +11165,11 @@
         "test/types/revision-date-format.ts",
         "src/commands/sequencer-closure-corpus.test.ts",
         "test/types/sequencer-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -11313,6 +11378,17 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of revisions.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           },
           {
             "id": "graph-indent",
@@ -25588,7 +25664,11 @@
         "src/commands/log-show-option-corpus.test.ts",
         "test/types/log-show-option-corpus.ts",
         "src/impl/option-constraints.test.ts",
-        "test/types/generated-command-constraints.ts"
+        "test/types/generated-command-constraints.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "remaining": "",
       "evidence": {
@@ -25942,6 +26022,17 @@
             "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
           },
           {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
             "id": "graph-indent",
             "kind": "parser",
             "disposition": "modeled",
@@ -25995,9 +26086,13 @@
         "test/fixtures/diff-plumbing-option-corpus.json",
         "src/commands/diff-plumbing-merge-format-corpus.test.ts",
         "test/types/diff-plumbing-merge-format-corpus.ts",
-        "test/fixtures/diff-plumbing-merge-format-corpus.json"
+        "test/fixtures/diff-plumbing-merge-format-corpus.json",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final count upper bound, manual stage second-pass override and numeric timestamp sentinels have focused witnesses; source/repository/object resolution, arbitrary approxidate and other profiles remain incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for worktree diffs\") and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled. Merge-format words are checked against a second independent Git 2.55.0 corpus (scripts/diff-plumbing-merge-format-corpus.mjs): --combined-all-paths needs a combined format (-c, --cc, --diff-merges=c/combined/cc/dense-combined) at the end of setup_revisions, every merge-format word resets it, and -m or --diff-merges=on/m keep the separate format because diff-files reads no log.diffMerges. These checks run before a residual -h prints usage. A sole --git-completion-helper or --git-completion-helper-all exits successfully; the typed API refuses it after other words or before \"--\" and paths, which Git also accepts (a restriction)."
+      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final count upper bound, manual stage second-pass override and numeric timestamp sentinels have focused witnesses; source/repository/object resolution, arbitrary approxidate and other profiles remain incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for worktree diffs\") and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled. Merge-format words are checked against a second independent Git 2.55.0 corpus (scripts/diff-plumbing-merge-format-corpus.mjs): --combined-all-paths needs a combined format (-c, --cc, --diff-merges=c/combined/cc/dense-combined) at the end of setup_revisions, every merge-format word resets it, and -m or --diff-merges=on/m keep the separate format because diff-files reads no log.diffMerges. These checks run before a residual -h prints usage. A sole --git-completion-helper or --git-completion-helper-all exits successfully; the typed API refuses it after other words or before \"--\" and paths, which Git also accepts (a restriction). --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a residual -h does not come first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
     },
     "diff-index": {
       "state": "partial",
@@ -26041,9 +26136,13 @@
         "test/fixtures/diff-plumbing-option-corpus.json",
         "src/commands/diff-plumbing-merge-format-corpus.test.ts",
         "test/types/diff-plumbing-merge-format-corpus.ts",
-        "test/fixtures/diff-plumbing-merge-format-corpus.json"
+        "test/fixtures/diff-plumbing-merge-format-corpus.json",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final numeric age sentinels and numeric/date alias overwrite order have focused native/API/literal witnesses; arbitrary approxidate interpretation remains native-owned and incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for index diffs\", with or without --cached) and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree and index, including -m and --merge-base (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled. Merge-format words are checked against a second independent Git 2.55.0 corpus (scripts/diff-plumbing-merge-format-corpus.mjs): --combined-all-paths needs a combined format (-c, --cc, --diff-merges=c/combined/cc/dense-combined) at the end of setup_revisions, every merge-format word resets it, and --diff-merges=on/m keep the separate format because diff-index reads no log.diffMerges; -m is diff-index's own match-missing flag and leaves the format alone. These checks run before a residual -h prints usage. A sole --git-completion-helper or --git-completion-helper-all exits successfully; the typed API refuses it after other words or before \"--\" and paths, which Git also accepts (a restriction)."
+      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final numeric age sentinels and numeric/date alias overwrite order have focused native/API/literal witnesses; arbitrary approxidate interpretation remains native-owned and incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for index diffs\", with or without --cached) and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree and index, including -m and --merge-base (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled. Merge-format words are checked against a second independent Git 2.55.0 corpus (scripts/diff-plumbing-merge-format-corpus.mjs): --combined-all-paths needs a combined format (-c, --cc, --diff-merges=c/combined/cc/dense-combined) at the end of setup_revisions, every merge-format word resets it, and --diff-merges=on/m keep the separate format because diff-index reads no log.diffMerges; -m is diff-index's own match-missing flag and leaves the format alone. These checks run before a residual -h prints usage. A sole --git-completion-helper or --git-completion-helper-all exits successfully; the typed API refuses it after other words or before \"--\" and paths, which Git also accepts (a restriction). --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a residual -h does not come first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
     },
     "diff-tree": {
       "state": "complete",
@@ -26086,7 +26185,11 @@
         "test/types/diff-tree-closure-corpus.ts",
         "src/commands/diff-plumbing-merge-format-corpus.test.ts",
         "test/types/diff-plumbing-merge-format-corpus.ts",
-        "test/fixtures/diff-plumbing-merge-format-corpus.json"
+        "test/fixtures/diff-plumbing-merge-format-corpus.json",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,324 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with eighteen revision and path shapes (the root commit, a :/ message search that contains .., three revisions before \"--\", and a later \"^\" word that is a revision or a path among them), ordered pairs of distinct words with no operand and with two commits, and fixed sequences for final states. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
@@ -26357,6 +26460,17 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of revisions and paths.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a residual -h does not come first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           }
         ]
       }
@@ -26387,7 +26501,11 @@
         "src/commands/diff-residual-native.test.ts",
         "src/commands/diff-no-index-option-corpus.test.ts",
         "test/types/diff-no-index-option-corpus.ts",
-        "test/fixtures/diff-no-index-option-corpus.json"
+        "test/fixtures/diff-no-index-option-corpus.json",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "remaining": "",
       "evidence": {
@@ -26616,6 +26734,17 @@
             "summary": "Configured diff.* and color.* defaults change which outputs are produced; refusals of invalid configuration values belong to Git.",
             "basis": "configuration",
             "reason": "Configuration is read from user and system files at run time."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           }
         ]
       },
@@ -27723,9 +27852,13 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete."
+      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
     },
     "stash show": {
       "state": "complete",
@@ -27764,7 +27897,11 @@
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
-        "src/commands/stash-closure-corpus.test.ts"
+        "src/commands/stash-closure-corpus.test.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "evidence": {
         "option-grammar": [
@@ -27966,6 +28103,17 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           },
           {
             "id": "graph-indent",
@@ -34505,7 +34653,11 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/rev-list-closure-corpus.test.ts",
-        "test/types/rev-list-closure-corpus.ts"
+        "test/types/rev-list-closure-corpus.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,929 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -34903,6 +35055,17 @@
             "exclusion": "other-git-versions"
           },
           {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a residual -h does not come first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
             "id": "git-2.56.1-sites",
             "kind": "refusal",
             "sites": [
@@ -35110,9 +35273,13 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/revision-initial-pass.test.ts",
-        "test/types/revision-initial-pass.ts"
+        "test/types/revision-initial-pass.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete.",
+      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "last-modified": {
@@ -35149,9 +35316,13 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/revision-initial-pass.test.ts",
-        "test/types/revision-initial-pass.ts"
+        "test/types/revision-initial-pass.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Its single positive commit requirement depends on revision resolution, not raw operand count. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete.",
+      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Its single positive commit requirement depends on revision resolution, not raw operand count. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. Git 2.55.0 aborts natively (double free) after writing to a named --output; the corpus runs only the refused and help rows. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "diff-pairs": {
@@ -35174,9 +35345,13 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open.",
+      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "range-diff": {
@@ -35199,9 +35374,13 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. One symmetric range, two ranges or three commits are resolved before optional paths; no raw maximum operand count is imposed without a separator. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open.",
+      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. One symmetric range, two ranges or three commits are resolved before optional paths; no raw maximum operand count is imposed without a separator. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "replay": {
@@ -35238,9 +35417,13 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/revision-initial-pass.test.ts",
-        "test/types/revision-initial-pass.ts"
+        "test/types/revision-initial-pass.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Initial reverse traversal depends on mode before revision parsing; subsequent native warning overrides need phase-aware modeling. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete.",
+      "remaining": "Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Initial reverse traversal depends on mode before revision parsing; subsequent native warning overrides need phase-aware modeling. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "blame": {
@@ -35281,7 +35464,11 @@
         "src/commands/blame-line-range.test.ts",
         "test/types/blame-line-range.ts",
         "src/commands/blame-closure-corpus.test.ts",
-        "test/types/blame-closure-corpus.ts"
+        "test/types/blame-closure-corpus.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A blame closure over builtin/blame.c records every refusal site; setup_scoreboard (blame.c), line-range.c and setup_revisions are addressed through obligations. Independent Git 2.55.0 outcomes (scripts/blame-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository/configuration/ref resolution, delegated value languages, callback side effects, abbreviations, combined short options, numeric lexical edge cases and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Arbitrary strftime, auto terminal/pager semantics and broader parser/repository profiles remain incomplete. Streaming date callback/help/operand/separator ordering is modeled for the finite selected native corpus; other interleaved callback interactions and repository/configuration behavior remain open. Deferred numeric -L boundaries are modeled for the finite selected corpus; arbitrary line-range grammar, regex/function lookup, clipping, ABI/configuration and repository interactions remain separate obligations.",
@@ -35732,6 +35919,17 @@
             "reason": "It depends on the platform and the file system."
           },
           {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
             "id": "graph-indent",
             "kind": "parser",
             "disposition": "modeled",
@@ -35779,9 +35977,13 @@
         "src/commands/blame-date-order.test.ts",
         "test/types/blame-date-order.ts",
         "src/commands/blame-line-range.test.ts",
-        "test/types/blame-line-range.ts"
+        "test/types/blame-line-range.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Repository/configuration/ref resolution, delegated value languages, callback side effects, abbreviations, combined short options, numeric lexical edge cases and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Arbitrary strftime, auto terminal/pager semantics and broader parser/repository profiles remain incomplete. Streaming date callback/help/operand/separator ordering is modeled for the finite selected native corpus; other interleaved callback interactions and repository/configuration behavior remain open. Deferred numeric -L boundaries are modeled for the finite selected corpus; arbitrary line-range grammar, regex/function lookup, clipping, ABI/configuration and repository interactions remain separate obligations.",
+      "remaining": "Repository/configuration/ref resolution, delegated value languages, callback side effects, abbreviations, combined short options, numeric lexical edge cases and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Arbitrary strftime, auto terminal/pager semantics and broader parser/repository profiles remain incomplete. Streaming date callback/help/operand/separator ordering is modeled for the finite selected native corpus; other interleaved callback interactions and repository/configuration behavior remain open. Deferred numeric -L boundaries are modeled for the finite selected corpus; arbitrary line-range grammar, regex/function lookup, clipping, ABI/configuration and repository interactions remain separate obligations. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "grep": {
@@ -36251,7 +36453,11 @@
         "src/commands/format-patch-closure-corpus.test.ts",
         "test/types/format-patch-closure-corpus.ts",
         "src/constraints/ident-line.test.ts",
-        "test/types/ident-line.ts"
+        "test/types/ident-line.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A format-patch closure over builtin/log.c from cmd_format_patch records every refusal site. Independent Git 2.55.0 outcomes (scripts/format-patch-closure-corpus.mjs, scripts/format-patch-parser-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: The native format-patch option pass, local help timing and retained revision/diff argv are modeled with 187 independent native cases. Subject/cover rules cannot be changed by the later dictionary; rejection is modeled without promising precedence between diagnostics. Repository/configuration/ref resolution, identity/object-name callback grammars, callback side effects, output files, completion/global help and independent witnesses for every rule remain open. Creation-factor/range-diff checks depend on the resolved nonempty series. Other ABI profiles and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
@@ -36682,6 +36888,17 @@
             "reason": "It depends on the repository."
           },
           {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
             "id": "graph-indent",
             "kind": "parser",
             "disposition": "modeled",
@@ -37101,9 +37318,13 @@
         "src/commands/blame-date-order.test.ts",
         "test/types/blame-date-order.ts",
         "src/commands/blame-line-range.test.ts",
-        "test/types/blame-line-range.ts"
+        "test/types/blame-line-range.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Arbitrary strftime, auto terminal/pager semantics and broader parser/repository profiles remain incomplete. Streaming date callback/help/operand/separator ordering is modeled for the finite selected native corpus; other interleaved callback interactions and repository/configuration behavior remain open. Deferred numeric -L boundaries are modeled for the finite selected corpus; arbitrary line-range grammar, regex/function lookup, clipping, ABI/configuration and repository interactions remain separate obligations.",
+      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Arbitrary strftime, auto terminal/pager semantics and broader parser/repository profiles remain incomplete. Streaming date callback/help/operand/separator ordering is modeled for the finite selected native corpus; other interleaved callback interactions and repository/configuration behavior remain open. Deferred numeric -L boundaries are modeled for the finite selected corpus; arbitrary line-range grammar, regex/function lookup, clipping, ABI/configuration and repository interactions remain separate obligations. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "whatchanged": {
@@ -37146,9 +37367,13 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
+      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)",
       "typedCommandAPI": true
     },
     "shortlog": {
@@ -37190,7 +37415,11 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/shortlog-closure-corpus.test.ts",
-        "test/types/shortlog-closure-corpus.ts"
+        "test/types/shortlog-closure-corpus.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A shortlog closure over builtin/shortlog.c records every refusal site. 2,406 independent Git 2.55.0 outcomes (scripts/shortlog-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (shortlog's own options with sampled -w and --group values, help and completion words, and samples of the revision options) with eight revision and path shapes, ordered pairs of distinct words with no operand and with HEAD, options after a path and before it, and every single word outside a repository with no operand, HEAD and \"--\" plus fixed group sequences there, run with stdin that is not a terminal. An unresolvable name and a log read from stdin are re-run with HEAD so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -37446,6 +37675,17 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of revisions and paths.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h before it exits with usage first, a later one does not. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
           }
         ]
       }
@@ -45261,9 +45501,13 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Revision traversal and path filtering, object selection and refspec grammar, marks file contents and I/O, signature/tag rewrite effects, commit message encoding and reencoding, anonymization substitutions and collisions, repository state, parser abbreviations and independent witnesses for every rule remain pending. Numeric boolean literal grammar is checked at runtime; selected Git versions have different option support. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Anonymization-map and signature-mode callback string languages now share declarative runtime/compiler profiles with a finite native oracle. Compiler-budget and symbolic values defer to runtime; stream commands, key resolution, other callbacks and environment conditions remain open. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete."
+      "remaining": "Revision traversal and path filtering, object selection and refspec grammar, marks file contents and I/O, signature/tag rewrite effects, commit message encoding and reencoding, anonymization substitutions and collisions, repository state, parser abbreviations and independent witnesses for every rule remain pending. Numeric boolean literal grammar is checked at runtime; selected Git versions have different option support. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Anonymization-map and signature-mode callback string languages now share declarative runtime/compiler profiles with a finite native oracle. Compiler-budget and symbolic values defer to runtime; stream commands, key resolution, other callbacks and environment conditions remain open. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
     },
     "pack-objects": {
       "state": "partial",
@@ -45558,9 +45802,13 @@
         "test/types/pickaxe-empty-profiles.ts",
         "test/fixtures/pickaxe-empty-probe-native.json",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Delegated diff phase/callback validation, configured GUI/tool/extcmd selection, shell wildcard spellings, path/repository effects, viewer execution and independent rule witnesses remain pending. Tool-help early return is modeled separately from normal validation. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Empty pickaxe callbacks use a finite native-observed old/modern runtime profile; unpinned compiler inputs retain native old-family acceptance. Native crashes are not argument rejection. Broader callback interactions, other commands and arbitrary executable profiles remain audit obligations."
+      "remaining": "Delegated diff phase/callback validation, configured GUI/tool/extcmd selection, shell wildcard spellings, path/repository effects, viewer execution and independent rule witnesses remain pending. Tool-help early return is modeled separately from normal validation. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Empty pickaxe callbacks use a finite native-observed old/modern runtime profile; unpinned compiler inputs retain native old-family acceptance. Native crashes are not argument rejection. Broader callback interactions, other commands and arbitrary executable profiles remain audit obligations. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
     },
     "mergetool": {
       "state": "partial",
@@ -46623,9 +46871,13 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "scripts/empty-file-option-corpus.mjs",
+        "test/fixtures/empty-file-option-corpus.json",
+        "src/commands/empty-file-option-corpus.test.ts",
+        "test/types/empty-file-option-corpus.ts"
       ],
-      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete."
+      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
     },
     "stash list": {
       "state": "complete",

@@ -1383,6 +1383,29 @@
   ],
   "clone": [
     {
+      "id": "cli.clone.empty-reference",
+      "kind": "eachScalar",
+      "key": "reference",
+      "parser": "clone-reference-path",
+      "origin": "git",
+      "reason": "clone resolves every --reference left after a --no-reference when it sets up the alternates, and the empty name never resolves (path '' does not exist). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.55.0 builtin/clone.c:setup_reference/add_one_reference; abspath.c:strbuf_realpath"
+    },
+    {
+      "id": "cli.clone.empty-separate-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "separate-git-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --separate-git-dir that no later --no-separate-git-dir clears is not a valid path (The empty string is not a valid path). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.55.0 builtin/clone.c:cmd_clone; abspath.c:strbuf_realpath"
+    },
+    {
       "id": "cli.clone.operands",
       "kind": "arity",
       "key": "operands",

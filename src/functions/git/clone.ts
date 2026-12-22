@@ -1,7 +1,7 @@
 import { cloneConfigArgs } from '../../core/clone-config.js';
 import type { GitContext } from '../../core/context.js';
 import type { CloneOpts } from '../../core/git.js';
-import { checkedOperand } from '../../core/operands.js';
+import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
@@ -22,6 +22,13 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   for (const key of ['revision', 'bundleUri'] as const) {
     if (opts[key] === '') {
       throw new GitArgumentError(`clone: ${key} must not be empty`);
+    }
+  }
+  // Git can never resolve an empty reference or separate git directory path.
+  for (const key of ['reference', 'separateGitDir'] as const) {
+    const value = opts[key];
+    if (value !== undefined) {
+      checkedOptionValue('clone', key, value);
     }
   }
 
