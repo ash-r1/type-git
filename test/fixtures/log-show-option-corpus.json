@@ -1,5 +1,5 @@
 {
- "profile": "Git 2.55.0, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge); clean worktree; empty stdin; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction",
+ "profile": "Git 2.56.1, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge); clean worktree; empty stdin; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction",
  "cases": [
   {
    "command": "log",
@@ -6856,6 +6856,38 @@
    "group": "options",
    "tokens": [
     [
+     "--graph-indent"
+    ]
+   ],
+   "argv": [
+    "log",
+    "--graph-indent"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: the option '--[no-]graph-indent' requires '--graph'"
+  },
+  {
+   "command": "show",
+   "group": "options",
+   "tokens": [
+    [
+     "--graph-indent"
+    ]
+   ],
+   "argv": [
+    "show",
+    "--graph-indent"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: the option '--[no-]graph-indent' requires '--graph'"
+  },
+  {
+   "command": "log",
+   "group": "options",
+   "tokens": [
+    [
      "--graph-lane-limit",
      0
     ]
@@ -9484,6 +9516,38 @@
    "group": "options",
    "tokens": [
     [
+     "--no-graph-indent"
+    ]
+   ],
+   "argv": [
+    "log",
+    "--no-graph-indent"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: the option '--[no-]graph-indent' requires '--graph'"
+  },
+  {
+   "command": "show",
+   "group": "options",
+   "tokens": [
+    [
+     "--no-graph-indent"
+    ]
+   ],
+   "argv": [
+    "show",
+    "--no-graph-indent"
+   ],
+   "valid": false,
+   "status": 128,
+   "diagnostic": "fatal: the option '--[no-]graph-indent' requires '--graph'"
+  },
+  {
+   "command": "log",
+   "group": "options",
+   "tokens": [
+    [
      "--no-i-still-use-this"
     ]
    ],
@@ -9521,7 +9585,7 @@
    ],
    "valid": false,
    "status": "SIGABRT",
-   "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+   "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
   },
   {
    "command": "show",
@@ -9537,7 +9601,7 @@
    ],
    "valid": false,
    "status": "SIGABRT",
-   "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+   "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
   },
   {
    "command": "log",

@@ -20916,10 +20916,10 @@ const commandSpec22 = {
     {
       id: 'cli.worktree add.b-name-with-commit-ish',
       kind: 'scalar',
-      origin: 'type-git',
+      origin: 'git',
       reason:
-        "With a commit-ish, the -b name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -b name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/worktree.c',
+        "With a commit-ish, Git refuses a -b name that fails check_branch_ref either way: when the commit-ish resolves, the `git branch <name> <commit-ish>` child refuses it (a leading '-' reaching the child as an option), and from Git 2.56, when it does not resolve, Git refuses the commit-ish as an invalid reference instead of replacing the -b name with a guessed remote-tracking branch as Git 2.55 did.",
+      source: 'https://github.com/git/git/blob/v2.56.1/builtin/worktree.c',
       key: 'b',
       parser: 'branch-name',
       guard: [
@@ -20937,10 +20937,10 @@ const commandSpec22 = {
     {
       id: 'cli.worktree add.B-name-with-commit-ish',
       kind: 'scalar',
-      origin: 'type-git',
+      origin: 'git',
       reason:
-        "With a commit-ish, the -B name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -B name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/worktree.c',
+        "With a commit-ish, Git refuses a -B name that fails check_branch_ref either way: when the commit-ish resolves, the `git branch --force <name> <commit-ish>` child refuses it (a leading '-' reaching the child as an option), and from Git 2.56, when it does not resolve, Git refuses the commit-ish as an invalid reference instead of replacing the -B name with a guessed remote-tracking branch as Git 2.55 did.",
+      source: 'https://github.com/git/git/blob/v2.56.1/builtin/worktree.c',
       key: 'B',
       parser: 'branch-name',
       guard: [
@@ -86208,9 +86208,9 @@ const commandSpec238 = {
         },
       ],
       origin: 'git',
-      source: 'https://github.com/git/git/blob/v2.55.0/git-submodule.sh',
+      source: 'https://github.com/git/git/blob/v2.56.1/git-submodule.sh',
       reason:
-        'The shell forwards its last init spelling unchanged; the helper rejects -i. A later --init replaces it.',
+        'The shell forwards its last init spelling unchanged; a helper from before Git 2.56 rejects -i (the rule applies unless the helper is known to accept -i; the strict runner probes the installed helper). A later --init replaces it.',
     },
     {
       id: 'cli.submodule-update.empty-path',

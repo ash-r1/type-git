@@ -11,6 +11,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-push-closure-'));
@@ -47,7 +50,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^fatal: options '.*' and '.*' cannot be used together$/,
   /^fatal: options '.*', '.*', and '.*' cannot be used together$/,
@@ -72,6 +75,7 @@ const STATE = [
   /^fatal: '.*' does not appear to be a git repository$/,
   /^error: dst refspec .* matches more than one$/,
   /^error: The destination you provided is not a full refname .*$/,
+  /^fatal: '.*' is not a valid push target$/,
 ];
 // --dry-run precedes every case, so only argument checks and ref matching run.
 const MODES = [
@@ -93,11 +97,13 @@ const OPERANDS = [
   [operand('../origin.git'), operand('main')], [operand('origin'), operand('tag'), operand('')],
   [operand('origin'), operand('tag'), operand('v*')], [operand('origin'), operand('bad name')],
   [operand('origin'), operand('+.topic')],
+  // From Git 2.56 a repository word of the form <remote>/<ref> naming a configured remote is refused.
+  [operand('origin/main')],
 ];
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(directory);
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const [args, cwd] of [
     [['init', '-q', '-b', 'main', '--bare', 'origin.git'], base],
     [['init', '-q', '-b', 'main', '--bare', 'second.git'], base],
@@ -142,7 +148,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository on main with tags v1 and tag, remotes origin (main and v1 pushed, upstream of main) and second as local bare repositories that advertise push options, and the remote group both = origin second; every case starts with --dry-run; mode pairs and mode-modifier pairs crossed with nineteen operand shapes, modifier pairs with up to two operands; empty file-backed stdin',
+        `Git ${baseline}; one repository on main with tags v1 and tag, remotes origin (main and v1 pushed, upstream of main) and second as local bare repositories that advertise push options, and the remote group both = origin second; every case starts with --dry-run; mode pairs and mode-modifier pairs crossed with twenty operand shapes, modifier pairs with up to two operands; empty file-backed stdin`,
       cases,
     },
     null,

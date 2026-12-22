@@ -1,5 +1,5 @@
 {
- "profile": "Git 2.55.0, LC_ALL=C; two-commit repository with tag base and branch side, run clean and with staged and unstaged edits (valid only when both succeed); empty stdin; option spellings from spec/upstream diff.c add_diff_options and revision.c extraction",
+ "profile": "Git 2.56.1, LC_ALL=C; two-commit repository with tag base and branch side, run clean and with staged and unstaged edits (valid only when both succeed); empty stdin; option spellings from spec/upstream diff.c add_diff_options and revision.c extraction",
  "cases": [
   {
    "command": "diff",
@@ -3292,6 +3292,23 @@
    "group": "options",
    "tokens": [
     [
+     "--graph-indent"
+    ]
+   ],
+   "argv": [
+    "diff",
+    "--graph-indent"
+   ],
+   "valid": false,
+   "status": 128,
+   "state": "clean",
+   "diagnostic": "fatal: the option '--[no-]graph-indent' requires '--graph'"
+  },
+  {
+   "command": "diff",
+   "group": "options",
+   "tokens": [
+    [
      "--graph-lane-limit",
      0
     ]
@@ -4547,6 +4564,23 @@
    "group": "options",
    "tokens": [
     [
+     "--no-graph-indent"
+    ]
+   ],
+   "argv": [
+    "diff",
+    "--no-graph-indent"
+   ],
+   "valid": false,
+   "status": 128,
+   "state": "clean",
+   "diagnostic": "fatal: the option '--[no-]graph-indent' requires '--graph'"
+  },
+  {
+   "command": "diff",
+   "group": "options",
+   "tokens": [
+    [
      "--no-ignore-matching-lines"
     ]
    ],
@@ -4557,7 +4591,7 @@
    "valid": false,
    "status": "SIGABRT",
    "state": "clean",
-   "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+   "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
   },
   {
    "command": "diff",

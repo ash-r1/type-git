@@ -10,12 +10,18 @@ const corpus = readJsonFixture<typeof import('../../test/fixtures/submodule-clos
 
 type Row = (typeof corpus.cases)[number] & { delegated?: string; restricted?: string };
 
+/**
+ * The helper of the baseline Git accepts -i (Git 2.56 added it; the strict runner probes the
+ * installed helper for it).
+ */
+const BASELINE_ABI = { longBits: 64, sizeTBits: 64, submoduleInitAlias: true } as const;
+
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(row: Row): boolean | string {
   try {
-    expect(commandArguments(row.command as GitCommandName, row.tokens as never, true)).toEqual(
-      row.argv,
-    );
+    expect(
+      commandArguments(row.command as GitCommandName, row.tokens as never, true, BASELINE_ABI),
+    ).toEqual(row.argv);
     return true;
   } catch (error) {
     if (!(error instanceof GitArgumentError)) {
@@ -28,7 +34,7 @@ function accepts(row: Row): boolean | string {
 const rows = corpus.cases as Row[];
 
 describe('submodule completion closure corpus', () => {
-  it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
+  it('matches every argv-decided Git outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of rows.filter((candidate) => !(candidate.delegated || candidate.restricted))) {
       const result = accepts(row);
