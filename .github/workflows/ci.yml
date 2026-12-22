@@ -201,6 +201,37 @@ jobs:
       - name: Run smoke tests
         run: deno test --allow-run --allow-read --allow-write --allow-env --allow-net --config deno.json test/deno/
 
+  # Windows behavior the Linux smoke tests cannot show: how Bun and Deno report a file used as
+  # the working directory, and whether an aborted Git leaves its lock files behind.
+  test-runtimes-windows:
+    name: Test (${{ matrix.runtime }} on Windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [Bun, Deno]
+    steps:
+      - name: Configure Git line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.runtime == 'Bun'
+        with:
+          bun-version: latest
+      - uses: denoland/setup-deno@v2
+        if: matrix.runtime == 'Deno'
+        with:
+          deno-version: v2.x
+      - name: Install dependencies
+        run: ${{ matrix.runtime == 'Bun' && 'bun install' || 'deno install' }}
+      - name: Run platform tests (Bun)
+        if: matrix.runtime == 'Bun'
+        run: bun test --timeout 30000 test/bun/runtime-platform.test.ts
+      - name: Run platform tests (Deno)
+        if: matrix.runtime == 'Deno'
+        run: deno test --allow-run --allow-read --allow-write --allow-env --config deno.json test/deno/runtime-platform.test.ts
+
   build:
     name: Build
     runs-on: ubuntu-latest
