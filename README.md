@@ -538,12 +538,12 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (163 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
-  `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `merge`, `rebase`,
-  `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`, `archive`, `am`,
-  `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote prune`,
-  `remote remove`, `remote rename`, `remote rm`, `remote set-branches`, `remote set-head`, `remote
-  set-url`, `remote show`, `remote update`, `worktree` and the subcommands `worktree list`,
+- **Audited (164 of 433 scopes):** `status`, `add`, `diff --no-index`, `log`, `show`, `commit`,
+  `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `merge`,
+  `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`, `archive`,
+  `am`, `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote
+  prune`, `remote remove`, `remote rename`, `remote rm`, `remote set-branches`, `remote set-head`,
+  `remote set-url`, `remote show`, `remote update`, `worktree` and the subcommands `worktree list`,
   `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`,
   `worktree unlock`, `reflog` and the subcommands `reflog show`, `reflog list`, `reflog exists`,
   `reflog write`, `reflog delete`, `reflog drop`, `reflog expire`, `notes` and the subcommands
@@ -568,13 +568,15 @@ coverage.
   install`, `lfs install hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`,
   `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate
   info`, `lfs migrate import`, `lfs migrate export`, `lfs env` and `lfs version`.
-- **Being re-audited for Git 2.56.1:** 13 scopes were audited against Git 2.55.0, and Git 2.56
-  changed code that their audits cover: `add`, `diff`, `branch`, `push`, `mv`, `apply`, `config`,
-  `config edit`, `worktree add`, `submodule update`, `gc`, `maintenance run` and
-  `maintenance is-needed`. Their checks still apply, but new options and refusals of Git 2.56 may
-  not be modeled yet.
-- **Typed but not yet audited:** the other 270 scopes, including the 13 above, plumbing and the
-  rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
+- **Partially audited:** `branch`. Its Git 2.56.1 audit is complete except for an empty
+  `--delete-merged` value, which Git refuses after parsing and the strict grammar does not refuse
+  yet.
+- **Being re-audited for Git 2.56.1:** 11 scopes were audited against Git 2.55.0, and Git 2.56
+  changed code that their audits cover: `diff`, `push`, `mv`, `apply`, `config`, `config edit`,
+  `worktree add`, `submodule update`, `gc`, `maintenance run` and `maintenance is-needed`. Their
+  checks still apply, but new options and refusals of Git 2.56 may not be modeled yet.
+- **Typed but not yet audited:** the other 269 scopes, including `branch` and the 11 above, plumbing
+  and the rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 
 The [coverage ledger](docs/design/command-coverage.md) records the state and remaining work of

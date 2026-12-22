@@ -118,7 +118,8 @@
       "kind": "exclusive",
       "keys": [
         "all",
-        "update"
+        "update",
+        "resolved"
       ],
       "guard": [
         {
@@ -135,8 +136,8 @@
         }
       ],
       "origin": "git",
-      "reason": "Explicit all and update modes cannot be combined.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/add.c"
+      "reason": "Explicit all, update and resolved modes are pairwise incompatible.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/add.c"
     },
     {
       "id": "cli.add.ignore-missing",
@@ -2602,8 +2603,8 @@
       "id": "branch-actions",
       "kind": "exclusiveGroups",
       "origin": "git",
-      "reason": "Only one branch action group may be selected; force variants can coexist with their ordinary action.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "reason": "Only one branch action group may be selected (--forked implies listing and --delete-merged is an action of its own); force variants can coexist with their ordinary action.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "groups": [
         [
           {
@@ -2667,6 +2668,10 @@
           {
             "key": "points-at",
             "test": "present"
+          },
+          {
+            "key": "forked",
+            "test": "nonempty"
           }
         ],
         [
@@ -2691,6 +2696,12 @@
           {
             "key": "unset-upstream",
             "test": "active"
+          }
+        ],
+        [
+          {
+            "key": "delete-merged",
+            "test": "nonempty"
           }
         ]
       ]
@@ -3058,6 +3069,40 @@
       ]
     },
     {
+      "id": "branch-recurse-forked",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Explicit submodule recursion is only valid when creating a branch.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": [
+        {
+          "key": "recurse-submodules",
+          "test": "active"
+        },
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "branch-recurse-delete-merged",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Explicit submodule recursion is only valid when creating a branch.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": [
+        {
+          "key": "recurse-submodules",
+          "test": "active"
+        },
+        {
+          "key": "delete-merged",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "branch-recurse-show-current",
       "kind": "forbid",
       "origin": "git",
@@ -3175,11 +3220,28 @@
       ]
     },
     {
+      "id": "branch-dry-run-delete-merged",
+      "kind": "requires",
+      "origin": "git",
+      "reason": "--dry-run only previews --delete-merged; without it cmd_branch dies after the action count.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": {
+        "key": "dry-run",
+        "test": "active"
+      },
+      "required": [
+        {
+          "key": "delete-merged",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "branch-create-arity",
       "kind": "arity",
       "origin": "git",
       "reason": "Creating a branch accepts a name and an optional start point.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "key": "operands",
       "min": 0,
       "max": 2,
@@ -3241,6 +3303,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3255,6 +3321,10 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ]
     },
@@ -3263,7 +3333,7 @@
       "kind": "forbid",
       "origin": "git",
       "reason": "Creation cannot use a listing scope or the removed set-upstream mode.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "guard": [
         {
           "key": "delete",
@@ -3322,6 +3392,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3335,6 +3409,10 @@
         },
         {
           "key": "unset-upstream",
+          "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
           "test": "inactive"
         }
       ],
@@ -3354,7 +3432,7 @@
       "kind": "forbid",
       "origin": "git",
       "reason": "Creation cannot use a listing scope or the removed set-upstream mode.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "guard": [
         {
           "key": "delete",
@@ -3413,6 +3491,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3426,6 +3508,10 @@
         },
         {
           "key": "unset-upstream",
+          "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
           "test": "inactive"
         }
       ],
@@ -3504,6 +3590,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3518,11 +3608,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "A new branch name must pass check_branch_ref: no leading '-', not HEAD, and check_refname_format on refs/heads/<name> (names that @{-N} or an @{upstream}/@{push} mark can rewrite are left to native Git).",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch -> branch.c:create_branch/validate_new_branchname -> refs.c:check_branch_ref/check_refname_format"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch -> branch.c:create_branch/validate_new_branchname -> refs.c:check_branch_ref/check_refname_format"
     },
     {
       "id": "branch-move-new-name",
@@ -3923,6 +4017,36 @@
       "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     },
     {
+      "id": "cli.branch.format-forked",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+    },
+    {
+      "id": "cli.branch.sort-forked",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "guard": [
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+    },
+    {
       "id": "cli.branch.format-implicit",
       "kind": "scalar",
       "key": "format",
@@ -3971,11 +4095,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     },
     {
       "id": "cli.branch.sort-implicit",
@@ -4026,11 +4154,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     }
   ],
   "checkout": [
