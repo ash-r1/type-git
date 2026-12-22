@@ -54,21 +54,6 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Type check
-        run: pnpm typecheck
-
-  typecheck-tests:
-    name: Test Type Check
-    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -78,12 +63,21 @@ jobs:
           node-version: '20'
           cache: 'pnpm'
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm typecheck
+      # The test files and the Bun smoke tests are checked in this job too: the type checks run
+      # one process at a time and finish well before the Windows test jobs, so a separate job
+      # would not shorten CI. Each check runs even if an earlier one failed, so one run reports
+      # every type error.
       - name: Type check the test files
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck:tests
       # Bun runs TypeScript without checking it, so the Bun smoke tests are checked here
       # (Deno checks its smoke tests itself when it runs them).
       - name: Type check the Bun smoke tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck:bun
 
   test-node:
@@ -207,15 +201,14 @@ jobs:
     # The npm integration jobs (required checks) wait on this job, so a failed lint or type check
     # of the sources or of the test files blocks the merge. A job skipped because a job it needs
     # failed counts as passing for a required check, so this job runs anyway and fails instead.
-    needs: [lint, typecheck, typecheck-tests]
+    needs: [lint, typecheck]
     if: ${{ !cancelled() }}
     steps:
       - name: Require lint and type checks
         if: >-
-          needs.lint.result != 'success' || needs.typecheck.result != 'success' ||
-          needs.typecheck-tests.result != 'success'
+          needs.lint.result != 'success' || needs.typecheck.result != 'success'
         run: |
-          echo "lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }} typecheck-tests=${{ needs.typecheck-tests.result }}"
+          echo "lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }}"
           exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

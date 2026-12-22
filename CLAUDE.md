@@ -89,7 +89,7 @@ pnpm check:fix       # Fix all issues
 
 # Type Check
 pnpm typecheck       # TypeScript --noEmit
-pnpm typecheck:tests # Type-check the test files (tsconfig.tests.json, 2 sequential shards)
+pnpm typecheck:tests # Type-check the test files (tsconfig.tests.json)
 
 # Audit progress
 pnpm commands:progress             # Per-command facets for the priority groups

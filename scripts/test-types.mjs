@@ -22,12 +22,12 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// Measured with TypeScript 5.9 on the 301 contract files of 2026-11-02: four
-// shards peaked at 4.5-5.1 GB each, so the suite runs as six shards on a 16 GB
-// CI runner (one process at a time). With TypeScript 7.1 on the 381 contract
-// files of 2026-12-22, the six shards peaked at 2.6-3.6 GB and took 27-41 s each
-// on 4 vCPUs with the default parallel checkers.
-const SHARD_COUNT = 6;
+// Measured with TypeScript 7.1 on the 381 contract files of 2026-12-22 (4 vCPUs, default parallel
+// checkers, one process at a time): six shards took 207 s in all and peaked at 2.8-4.0 GB, three
+// took 151 s and peaked at 4.7-6.6 GB, two took 125 s and peaked at 7.6 GB, and one program took
+// 163 s at 10.1 GB. Three shards keep each process well under the 8 GiB GOMEMLIMIT below with
+// room for the corpus to grow, on a 16 GB CI runner.
+const SHARD_COUNT = 3;
 const contractsConfig = join(root, 'tsconfig.contracts.json');
 const contractsDir = join(root, 'test/types');
 const cacheDir = join(root, 'node_modules/.cache');
