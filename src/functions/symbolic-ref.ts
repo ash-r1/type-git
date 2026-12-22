@@ -1,5 +1,5 @@
-import { checkedOperand } from '../core/operands.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import type { SymbolicRefReadOpts, SymbolicRefSetOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -13,59 +13,70 @@ import { repoStateOf } from '../internal/repo-state.js';
  * ref whose target does not exist returns that target. Other failures, such as an invalid ref
  * name or a symbolic ref loop (Git exits with 128), still throw `GitError`.
  *
+ * With `newRef`, sets `name` to point at `newRef` instead (`git symbolic-ref <name> <ref>`).
+ *
  * @example
  * ```typescript
  * // Read what HEAD points to ('refs/heads/main'), or undefined when HEAD is detached
  * const branch = await plumbing.symbolicRef(repo, 'HEAD');
+ * // The short name ('main')
+ * const short = await plumbing.symbolicRef(repo, 'HEAD', undefined, { short: true });
  * ```
  */
 export function symbolicRef(
   repo: WorktreeRepo,
   name: string,
   newRef?: undefined,
-  opts?: ExecOpts,
+  opts?: SymbolicRefReadOpts & ExecOpts,
 ): Promise<string | undefined>;
 
 export function symbolicRef(
   repo: WorktreeRepo,
   name: string,
   newRef: string,
-  opts?: ExecOpts,
+  opts?: SymbolicRefSetOpts & ExecOpts,
 ): Promise<undefined>;
 
 export function symbolicRef(
   repo: WorktreeRepo,
   name: string,
   newRef?: string,
-  opts?: ExecOpts,
+  opts?: SymbolicRefReadOpts & SymbolicRefSetOpts & ExecOpts,
 ): Promise<string | undefined>;
 
 export async function symbolicRef(
   repo: WorktreeRepo,
   name: string,
   newRef?: string,
-  opts?: ExecOpts,
+  opts?: SymbolicRefReadOpts & SymbolicRefSetOpts & ExecOpts,
 ): Promise<string | undefined> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   if (newRef !== undefined) {
     // Set the symbolic ref
-    await runner.runOrThrow(
-      context,
-      [
-        'symbolic-ref',
-        checkedOperand('symbolicRef', 'name', name),
-        checkedOperand('symbolicRef', 'ref', newRef),
-      ],
-      {
-        signal: opts?.signal,
-      },
+    const args = ['symbolic-ref'];
+    if (opts?.reason !== undefined) {
+      args.push('-m', checkedOptionValue('symbolicRef', 'reason', opts.reason));
+    }
+    args.push(
+      checkedOperand('symbolicRef', 'name', name),
+      checkedOperand('symbolicRef', 'ref', newRef),
     );
+    await runner.runOrThrow(context, args, {
+      signal: opts?.signal,
+    });
     return undefined;
   }
 
   // Read the symbolic ref. With --quiet, Git exits with 1 (and prints nothing) when `name` is
   // not a symbolic ref or does not exist; other failures exit with 128.
-  const args = ['symbolic-ref', '--quiet', checkedOperand('symbolicRef', 'name', name)];
+  const args = ['symbolic-ref', '--quiet'];
+  if (opts?.short) {
+    args.push('--short');
+  }
+  if (opts?.recurse !== undefined) {
+    args.push(opts.recurse ? '--recurse' : '--no-recurse');
+  }
+  args.push(checkedOperand('symbolicRef', 'name', name));
   const result = await runner.run(context, args, {
     signal: opts?.signal,
   });
@@ -75,4 +86,30 @@ export async function symbolicRef(
   runner.checkResult(context, args, result);
 
   return result.stdout.trim();
+}
+
+/**
+ * Delete a symbolic ref
+ *
+ * Wraps: `git symbolic-ref --delete <name>`
+ *
+ * Deletes `name` itself, not the ref it points to. Git refuses (`GitError`) when `name` is not a
+ * symbolic ref and when it is `HEAD`.
+ *
+ * @example
+ * ```typescript
+ * await plumbing.symbolicRefDelete(repo, 'refs/remotes/origin/HEAD');
+ * ```
+ */
+export async function symbolicRefDelete(
+  repo: WorktreeRepo,
+  name: string,
+  opts?: ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo, 'worktree');
+  await runner.runOrThrow(
+    context,
+    ['symbolic-ref', '--delete', checkedOperand('symbolicRefDelete', 'name', name)],
+    { signal: opts?.signal },
+  );
 }

@@ -58,6 +58,27 @@ export type LsTreeEntry = {
 };
 
 /**
+ * Options for reading a symbolic ref with `symbolicRef(repo, name)`
+ */
+export type SymbolicRefReadOpts = {
+  /** Shorten the result to the shortest unambiguous name, such as `main` (`--short`) */
+  short?: boolean;
+  /**
+   * Follow a chain of symbolic refs to the last one (the default, `--recurse`), or stop after
+   * one level with `false` (`--no-recurse`, Git 2.39+).
+   */
+  recurse?: boolean;
+};
+
+/**
+ * Options for setting a symbolic ref with `symbolicRef(repo, name, newRef)`
+ */
+export type SymbolicRefSetOpts = {
+  /** Reflog message for the update (`-m`). Git refuses an empty message. */
+  reason?: string;
+};
+
+/**
  * Options for git ls-tree
  */
 export type LsTreeOpts = CheckedOptions<
