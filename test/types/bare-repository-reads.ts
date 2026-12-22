@@ -15,7 +15,12 @@ import {
   tagList,
   tagShow,
 } from '../../src/index.js';
-import { revListCount, symbolicRef } from '../../src/plumbing/index.js';
+import {
+  isAncestor,
+  refExists,
+  revListCount,
+  symbolicRef,
+} from '../../src/plumbing/index.js';
 declare const bare: BareRepo;
 declare const worktree: WorktreeRepo;
 declare const dynamic: string;
@@ -34,6 +39,8 @@ void tagCreate(bare, 'v1', { message: 'm' });
 void tagShow(bare, 'v1');
 void tagDelete(bare, 'v1');
 void symbolicRef(bare, 'HEAD');
+void refExists(bare, 'refs/heads/main');
+void isAncestor(bare, 'HEAD~1', 'HEAD');
 // @ts-expect-error status needs a work tree.
 void status(bare);
 
@@ -54,6 +61,15 @@ void diff(bare, 'HEAD~1..HEAD', { mergeBase: true });
 // @ts-expect-error Git refuses a range with staged.
 void diff(bare, 'HEAD~1..HEAD', { staged: true, mergeBase: true });
 void hasDiff(bare, 'HEAD~1..HEAD');
+void diff(bare, 'HEAD^!');
+void hasDiff(bare, 'HEAD^-2');
+void diff(bare, 'HEAD', { staged: true });
+// @ts-expect-error A lone .. is read as a path.
+void diff(bare, '..');
+// @ts-expect-error Git refuses a two-commit form with staged.
+void diff(bare, 'HEAD^!', { staged: true });
+// @ts-expect-error Git refuses a two-commit form with staged.
+void hasDiff(bare, 'A...B', { staged: true });
 void hasDiff(bare, undefined, { staged: true });
 // @ts-expect-error One revision would be compared with the missing work tree.
 void hasDiff(bare, 'HEAD~1');

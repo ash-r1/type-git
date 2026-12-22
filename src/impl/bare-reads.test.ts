@@ -52,6 +52,13 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.symbolicRef(bare, 'HEAD')).toBe('refs/heads/main');
   });
 
+  it('answers ref and ancestry questions', async () => {
+    expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
+    expect(await tg.refExists(bare, 'refs/heads/missing')).toBe(false);
+    expect(await tg.isAncestor(bare, 'HEAD~1', 'HEAD')).toBe(true);
+    expect(await tg.isAncestor(bare, 'HEAD', 'HEAD~1')).toBe(false);
+  });
+
   it('creates, renames and deletes branches and tags', async () => {
     await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
     await tg.branchRename(bare, 'topic', 'renamed');
@@ -64,6 +71,10 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.tagList(bare)).toContain('v1');
     expect((await tg.tagShow(bare, 'v1')).message?.trim()).toBe('release');
     await tg.tagDelete(bare, 'v1');
+    // A relative message file is read from the repository directory.
+    await writeFile(join(base, 'bare.git', 'message'), 'from the repository directory\n');
+    await tg.tagCreate(bare, 'v2', { file: 'message' });
+    expect((await tg.tagShow(bare, 'v2')).message?.trim()).toBe('from the repository directory');
     expect(await tg.tagList(bare)).not.toContain('v1');
   });
 
@@ -80,5 +91,20 @@ describe('bare repository reads and ref updates', () => {
     await expect(tg.diff(bare, unchecked, { mergeBase: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
+    // Two-commit forms in a string that is not a literal pass the run-time check.
+    const dynamicRange: string = 'HEAD^!';
+    expect(await tg.diff(bare, dynamicRange, { nameOnly: true })).toEqual(['a']);
+    expect(await tg.hasDiff(bare, 'HEAD^-')).toBe(true);
+    expect(await tg.hasDiff(bare, 'HEAD~1...HEAD')).toBe(true);
+    expect(await tg.hasDiff(bare, 'HEAD', { staged: true })).toBe(true);
+    const lone: string = '..';
+    await expect(tg.hasDiff(bare, lone)).rejects.toThrow('pass two commits');
+    await expect(tg.hasDiff(bare, unchecked, { mergeBase: true } as never)).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    // An empty target or path keeps its own refusal.
+    const empty: string = '';
+    await expect(tg.diff(bare, empty as never)).rejects.toThrow(/target/);
+    await expect(tg.hasDiff(bare, 'HEAD~1..HEAD', { paths: [''] })).rejects.toThrow(/paths/);
   });
 });

@@ -861,24 +861,36 @@ export type DiffOptsWithoutTarget<M extends boolean | undefined = boolean | unde
     mergeBase?: M;
   } & ([M] extends [true] ? { staged: true } : unknown);
 
+/** The two-commit revision forms: `A..B`, `A...B` (an end may be omitted), `R^!` and `R^-<n>`. */
+type TwoRevisionTarget =
+  | `${string}..${string}`
+  | `${string}^!`
+  | `${string}^-`
+  | `${string}^-${number}`;
+
 /**
- * The target of `diff()` or `hasDiff()` on a bare repository without `staged`: a range of two
- * revisions (`A..B`, `A...B`, or an open end such as `A..`), because there is no work tree to
- * compare one revision with. A `string` that is not a literal is checked at run time.
+ * The target of `diff()` or `hasDiff()` on a bare repository without `staged`: two commits
+ * (`A..B`, `A...B`, an open end such as `A..`, `R^!` or `R^-<n>`), because there is no work tree
+ * to compare one revision with. A lone `..` is refused (Git reads it as a path). A `string` that
+ * is not a literal is checked at run time.
  */
 export type BareDiffRange<T extends string> = string extends T
   ? T
-  : T extends `${string}..${string}`
-    ? NonEmptyOperand<T>
-    : never;
+  : T extends '..'
+    ? never
+    : T extends TwoRevisionTarget
+      ? T
+      : never;
 
 /**
  * The target of a `staged` `diff()` or `hasDiff()` on a bare repository: one revision, because
- * Git refuses a range with `--cached`.
+ * Git refuses a two-commit form with `--cached`. A bare repository has no index file unless
+ * something wrote one, so the index is usually empty and every file of the revision shows as
+ * deleted.
  */
 export type BareStagedTarget<T extends string> = string extends T
   ? T
-  : T extends `${string}..${string}`
+  : T extends TwoRevisionTarget
     ? never
     : NonEmptyOperand<T>;
 
@@ -1331,7 +1343,10 @@ export type TagCreateOpts = CheckedOptions<
     sign?: boolean;
 
     // New options
-    /** Read tag message from file */
+    /**
+     * Read tag message from file. Git resolves a relative path from the work tree of a
+     * `WorktreeRepo` and from the repository directory of a `BareRepo`.
+     */
     file?: string;
     /** Add trailers to the tag message */
     trailer?: string | string[];
