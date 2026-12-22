@@ -228,6 +228,20 @@
       "forbidden": "",
       "source": "Git 2.55.0 builtin/grep.c:file_callback; '-' reads stdin and any other name is opened with fopen while options are parsed, which can never open the empty name (\"cannot open ''\"). Whether another file is readable is decided at runtime."
     },
+    "diff-output-file": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "Git 2.55.0 diff.c:diff_opt_output; --output opens its file for writing with xfopen while options are parsed, and the empty name can never be opened (\"could not open '' for writing\", exit 128; in a subdirectory the prefix itself, a directory, is opened). Whether another name can be written is decided at runtime."
+    },
+    "clone-reference-path": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "Git 2.55.0 builtin/clone.c:setup_reference/add_one_reference; compute_alternate_path resolves each --reference with strbuf_realpath, which never resolves the empty name (\"path '' does not exist\", exit 128). Whether another path is a repository is decided at runtime."
+    },
     "archive-add-file": {
       "kind": "text",
       "blank": "",
