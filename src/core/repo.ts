@@ -347,7 +347,11 @@ export type FetchOpts = CheckedOptions<
     refetch?: boolean;
     /** Update shallow boundary if new refs need it */
     updateShallow?: boolean;
-    /** Override the default refspec */
+    /**
+     * Use this refspec to map the command-line refspecs to remote-tracking refs (`--refmap`),
+     * instead of the remote's configured fetch refspecs. An empty string (`--refmap=`) stops
+     * remote-tracking refs from being updated. Git requires `refspec`.
+     */
     refmap?: string;
     /** Use IPv4 addresses only */
     ipv4?: boolean;
@@ -359,6 +363,24 @@ export type FetchOpts = CheckedOptions<
     showForcedUpdates?: boolean;
     /** Write commit graph after fetching */
     writeCommitGraph?: boolean;
+    /**
+     * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
+     * server as is; a line feed is refused because it would split the protocol line. Needs
+     * protocol v2 (the default since Git 2.26, or `protocol.version=2`): Git exits with an error
+     * on protocol v0/v1.
+     */
+    serverOption?: string | string[];
+    /**
+     * Only report commits reachable from these refs or globs as common during negotiation
+     * (`--negotiation-tip=<revision>`, repeatable). Empty values are refused.
+     */
+    negotiationTip?: string | string[];
+    /**
+     * Run `git maintenance --auto` (older Git: `git gc --auto`) after fetching or not
+     * (`--[no-]auto-gc`, which Git 2.29+ also spells `--[no-]auto-maintenance`). Unset keeps
+     * Git's default.
+     */
+    autoMaintenance?: boolean;
   },
   'fetch'
 >;
@@ -1026,6 +1048,26 @@ export type PullOpts = CheckedOptions<
     ipv6?: boolean;
     /** Set upstream tracking for the current branch */
     setUpstream?: boolean;
+    /**
+     * Use this refspec to map the fetched branch to a remote-tracking ref (`--refmap`). An empty
+     * string (`--refmap=`) stops remote-tracking refs from being updated. Git requires `branch`.
+     */
+    refmap?: string;
+    /** Check for forced updates (`--[no-]show-forced-updates`); unset keeps Git's default */
+    showForcedUpdates?: boolean;
+    /**
+     * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
+     * server as is; a line feed is refused because it would split the protocol line. Needs
+     * protocol v2 (the default since Git 2.26, or `protocol.version=2`): Git exits with an error
+     * on protocol v0/v1. `pull` accepts it from Git 2.27.
+     */
+    serverOption?: string | string[];
+    /**
+     * Only report commits reachable from these refs or globs as common during negotiation
+     * (`--negotiation-tip=<revision>`, repeatable, Git 2.27+ for `pull`). Empty values are
+     * refused.
+     */
+    negotiationTip?: string | string[];
   },
   'pull'
 >;
