@@ -6156,7 +6156,11 @@
       "color-flag"
     ],
     "initial": {
-      "walk-reflogs": true
+      "walk-reflogs": true,
+      "empty-operand": "",
+      "bare-caret-operand": "^",
+      "dotdot-operand": "..",
+      "separator-operand": "--"
     },
     "options": {
       "--decorate": {
@@ -6173,6 +6177,300 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
+      },
+      "--no-compact-summary": {
+        "key": "stat-with-summary",
+        "value": "flag",
+        "set": false
+      },
+      "--no-no-patch": {
+        "key": "no-output",
+        "value": "flag",
+        "set": false,
+        "effects": [
+          {
+            "key": "name-only",
+            "set": false
+          },
+          {
+            "key": "name-status",
+            "set": false
+          },
+          {
+            "key": "check",
+            "set": false
+          },
+          {
+            "key": "stat",
+            "set": false
+          },
+          {
+            "key": "numstat",
+            "set": false
+          },
+          {
+            "key": "shortstat",
+            "set": false
+          },
+          {
+            "key": "dirstat",
+            "set": false
+          },
+          {
+            "key": "dirstat-by-file",
+            "set": false
+          },
+          {
+            "key": "cumulative",
+            "set": false
+          },
+          {
+            "key": "compact-summary",
+            "set": false
+          },
+          {
+            "key": "patch-with-stat",
+            "set": false
+          },
+          {
+            "key": "stat-width",
+            "set": false
+          },
+          {
+            "key": "stat-name-width",
+            "set": false
+          },
+          {
+            "key": "stat-graph-width",
+            "set": false
+          },
+          {
+            "key": "stat-count",
+            "set": false
+          }
+        ]
+      },
+      "--no-patch": {
+        "key": "no-output",
+        "value": "flag",
+        "set": true,
+        "effects": [
+          {
+            "key": "name-only",
+            "set": false
+          },
+          {
+            "key": "name-status",
+            "set": false
+          },
+          {
+            "key": "check",
+            "set": false
+          },
+          {
+            "key": "stat",
+            "set": false
+          },
+          {
+            "key": "numstat",
+            "set": false
+          },
+          {
+            "key": "shortstat",
+            "set": false
+          },
+          {
+            "key": "dirstat",
+            "set": false
+          },
+          {
+            "key": "dirstat-by-file",
+            "set": false
+          },
+          {
+            "key": "cumulative",
+            "set": false
+          },
+          {
+            "key": "compact-summary",
+            "set": false
+          },
+          {
+            "key": "patch-with-stat",
+            "set": false
+          },
+          {
+            "key": "stat-width",
+            "set": false
+          },
+          {
+            "key": "stat-name-width",
+            "set": false
+          },
+          {
+            "key": "stat-graph-width",
+            "set": false
+          },
+          {
+            "key": "stat-count",
+            "set": false
+          }
+        ]
+      },
+      "--no-quiet": {
+        "key": "quiet",
+        "value": "flag",
+        "repeat": true,
+        "set": false,
+        "effects": [
+          {
+            "key": "no-output",
+            "set": false
+          }
+        ]
+      },
+      "--quiet": {
+        "key": "quiet",
+        "value": "flag",
+        "repeat": true,
+        "effects": [
+          {
+            "key": "no-output",
+            "set": true
+          }
+        ]
+      },
+      "-L": {
+        "key": "L",
+        "value": "string",
+        "repeat": true
+      },
+      "-q": {
+        "key": "quiet",
+        "value": "flag",
+        "repeat": true,
+        "effects": [
+          {
+            "key": "no-output",
+            "set": true
+          }
+        ]
+      },
+      "-s": {
+        "key": "no-output",
+        "value": "flag",
+        "set": true,
+        "effects": [
+          {
+            "key": "name-only",
+            "set": false
+          },
+          {
+            "key": "name-status",
+            "set": false
+          },
+          {
+            "key": "check",
+            "set": false
+          },
+          {
+            "key": "stat",
+            "set": false
+          },
+          {
+            "key": "numstat",
+            "set": false
+          },
+          {
+            "key": "shortstat",
+            "set": false
+          },
+          {
+            "key": "dirstat",
+            "set": false
+          },
+          {
+            "key": "dirstat-by-file",
+            "set": false
+          },
+          {
+            "key": "cumulative",
+            "set": false
+          },
+          {
+            "key": "compact-summary",
+            "set": false
+          },
+          {
+            "key": "patch-with-stat",
+            "set": false
+          },
+          {
+            "key": "stat-width",
+            "set": false
+          },
+          {
+            "key": "stat-name-width",
+            "set": false
+          },
+          {
+            "key": "stat-graph-width",
+            "set": false
+          },
+          {
+            "key": "stat-count",
+            "set": false
+          }
+        ]
       }
     },
     "parserExit": {
@@ -6217,6 +6515,13 @@
       "remainingSingleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
+      ],
+      "remainingOverrides": [
+        "--no-compact-summary",
+        "--no-no-patch",
+        "--no-patch",
+        "-s",
+        "--ignore-missing"
       ]
     },
     "numericOption": {
@@ -6235,7 +6540,69 @@
           "set": false
         }
       ]
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-exclude-parent-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "stash show": {
     "source": "Git 2.55.0 builtin/stash.c:show_stash/get_stash_info",
@@ -18912,7 +19279,11 @@
       "color-flag"
     ],
     "initial": {
-      "walk-reflogs": true
+      "walk-reflogs": true,
+      "empty-operand": "",
+      "bare-caret-operand": "^",
+      "dotdot-operand": "..",
+      "separator-operand": "--"
     },
     "dispatch": {
       "list": "reflog list",
@@ -18938,6 +19309,300 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
+      },
+      "--no-compact-summary": {
+        "key": "stat-with-summary",
+        "value": "flag",
+        "set": false
+      },
+      "--no-no-patch": {
+        "key": "no-output",
+        "value": "flag",
+        "set": false,
+        "effects": [
+          {
+            "key": "name-only",
+            "set": false
+          },
+          {
+            "key": "name-status",
+            "set": false
+          },
+          {
+            "key": "check",
+            "set": false
+          },
+          {
+            "key": "stat",
+            "set": false
+          },
+          {
+            "key": "numstat",
+            "set": false
+          },
+          {
+            "key": "shortstat",
+            "set": false
+          },
+          {
+            "key": "dirstat",
+            "set": false
+          },
+          {
+            "key": "dirstat-by-file",
+            "set": false
+          },
+          {
+            "key": "cumulative",
+            "set": false
+          },
+          {
+            "key": "compact-summary",
+            "set": false
+          },
+          {
+            "key": "patch-with-stat",
+            "set": false
+          },
+          {
+            "key": "stat-width",
+            "set": false
+          },
+          {
+            "key": "stat-name-width",
+            "set": false
+          },
+          {
+            "key": "stat-graph-width",
+            "set": false
+          },
+          {
+            "key": "stat-count",
+            "set": false
+          }
+        ]
+      },
+      "--no-patch": {
+        "key": "no-output",
+        "value": "flag",
+        "set": true,
+        "effects": [
+          {
+            "key": "name-only",
+            "set": false
+          },
+          {
+            "key": "name-status",
+            "set": false
+          },
+          {
+            "key": "check",
+            "set": false
+          },
+          {
+            "key": "stat",
+            "set": false
+          },
+          {
+            "key": "numstat",
+            "set": false
+          },
+          {
+            "key": "shortstat",
+            "set": false
+          },
+          {
+            "key": "dirstat",
+            "set": false
+          },
+          {
+            "key": "dirstat-by-file",
+            "set": false
+          },
+          {
+            "key": "cumulative",
+            "set": false
+          },
+          {
+            "key": "compact-summary",
+            "set": false
+          },
+          {
+            "key": "patch-with-stat",
+            "set": false
+          },
+          {
+            "key": "stat-width",
+            "set": false
+          },
+          {
+            "key": "stat-name-width",
+            "set": false
+          },
+          {
+            "key": "stat-graph-width",
+            "set": false
+          },
+          {
+            "key": "stat-count",
+            "set": false
+          }
+        ]
+      },
+      "--no-quiet": {
+        "key": "quiet",
+        "value": "flag",
+        "repeat": true,
+        "set": false,
+        "effects": [
+          {
+            "key": "no-output",
+            "set": false
+          }
+        ]
+      },
+      "--quiet": {
+        "key": "quiet",
+        "value": "flag",
+        "repeat": true,
+        "effects": [
+          {
+            "key": "no-output",
+            "set": true
+          }
+        ]
+      },
+      "-L": {
+        "key": "L",
+        "value": "string",
+        "repeat": true
+      },
+      "-q": {
+        "key": "quiet",
+        "value": "flag",
+        "repeat": true,
+        "effects": [
+          {
+            "key": "no-output",
+            "set": true
+          }
+        ]
+      },
+      "-s": {
+        "key": "no-output",
+        "value": "flag",
+        "set": true,
+        "effects": [
+          {
+            "key": "name-only",
+            "set": false
+          },
+          {
+            "key": "name-status",
+            "set": false
+          },
+          {
+            "key": "check",
+            "set": false
+          },
+          {
+            "key": "stat",
+            "set": false
+          },
+          {
+            "key": "numstat",
+            "set": false
+          },
+          {
+            "key": "shortstat",
+            "set": false
+          },
+          {
+            "key": "dirstat",
+            "set": false
+          },
+          {
+            "key": "dirstat-by-file",
+            "set": false
+          },
+          {
+            "key": "cumulative",
+            "set": false
+          },
+          {
+            "key": "compact-summary",
+            "set": false
+          },
+          {
+            "key": "patch-with-stat",
+            "set": false
+          },
+          {
+            "key": "stat-width",
+            "set": false
+          },
+          {
+            "key": "stat-name-width",
+            "set": false
+          },
+          {
+            "key": "stat-graph-width",
+            "set": false
+          },
+          {
+            "key": "stat-count",
+            "set": false
+          }
+        ]
       }
     },
     "parserExit": {
@@ -18985,6 +19650,13 @@
       "remainingSingleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
+      ],
+      "remainingOverrides": [
+        "--no-compact-summary",
+        "--no-no-patch",
+        "--no-patch",
+        "-s",
+        "--ignore-missing"
       ]
     },
     "numericOption": {
@@ -19003,7 +19675,69 @@
           "set": false
         }
       ]
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-exclude-parent-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "stash": {
     "source": "builtin/stash.c",

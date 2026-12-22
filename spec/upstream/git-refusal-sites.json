@@ -9046,6 +9046,17 @@
             "set_default_decoration_filter"
           ]
         },
+        "cmd_log_reflog": {
+          "sites": [],
+          "references": [
+            "cmd_log_init_defaults",
+            "cmd_log_init_finish",
+            "cmd_log_walk",
+            "git_log_config",
+            "log_config_init",
+            "log_config_release"
+          ]
+        },
         "cmd_log_walk": {
           "sites": [],
           "references": [
@@ -12196,6 +12207,18 @@
     "builtin/reflog.c": {
       "sha256": "b0e1505af262429aab7e71cf704fb68cd6bca8bff37bc1e0126332319670776d",
       "functions": {
+        "cmd_reflog": {
+          "sites": [],
+          "references": [
+            "cmd_reflog_delete",
+            "cmd_reflog_drop",
+            "cmd_reflog_exists",
+            "cmd_reflog_expire",
+            "cmd_reflog_list",
+            "cmd_reflog_show",
+            "cmd_reflog_write"
+          ]
+        },
         "cmd_reflog_delete": {
           "sites": [
             {
@@ -12263,6 +12286,10 @@
           "references": [
             "show_reflog"
           ]
+        },
+        "cmd_reflog_show": {
+          "sites": [],
+          "references": []
         },
         "cmd_reflog_write": {
           "sites": [

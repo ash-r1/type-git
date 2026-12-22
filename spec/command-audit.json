@@ -27958,7 +27958,7 @@
       }
     },
     "reflog show": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -27995,9 +27995,386 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "src/commands/reflog-show-closure-corpus.test.ts",
+        "test/types/reflog-show-closure-corpus.ts",
+        "src/commands/log-show-option-corpus.test.ts"
       ],
-      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
+      "remaining": "",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): every typed option spelling of the log option tables with sampled valid and invalid values, each run with and without a commit-graph; state-dependent values are soundness-only",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): operands after \"--\" and the argv-decided revision words (empty, bare ^, option after .., --end-of-options before --) checked exactly; reflog and revision words witnessed for soundness and delegated",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): ordered pairs over the families of scripts/log-show-option-corpus.mjs under the reflog walk",
+          "src/commands/reflog-show-closure-corpus.test.ts",
+          "test/types/reflog-show-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/reflog-show-closure-corpus.test.ts: every accepted row serializes to the argv Git ran"
+        ],
+        "independent-git-tests": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1)",
+          "test/fixtures/wrapper-parser-corpus.json: wrapper help exits"
+        ],
+        "compiler-tests": [
+          "test/types/reflog-show-closure-corpus.ts",
+          "test/types/wrapper-parser-corpus.ts"
+        ]
+      },
+      "notes": "The reflog show closure follows git log's: cmd_log_reflog is git log with the reflog walk, the oneline format and HEAD as the default revision. scripts/reflog-show-closure-corpus.mjs runs every typed option spelling, sampled values, ordered pairs over the log families and operand forms against Git 2.56.1 in a repository whose HEAD reflog includes a merge, once without and once with a commit-graph. Reflog, revision, object, file-content, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_reflog_show",
+        "sources": {
+          "builtin/reflog.c": [
+            "cmd_reflog_show"
+          ],
+          "builtin/log.c": [
+            "auto_decoration_style",
+            "clear_decorations_callback",
+            "cmd_log_init",
+            "cmd_log_init_defaults",
+            "cmd_log_init_finish",
+            "cmd_log_reflog",
+            "cmd_log_walk",
+            "cmd_log_walk_no_free",
+            "decorate_callback",
+            "git_log_config",
+            "log_config_init",
+            "log_config_release",
+            "log_line_range_callback",
+            "parse_decoration_style",
+            "session_is_interactive",
+            "set_default_decoration_filter"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "unrecognized-argument",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: unrecognized argument: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "A dash word left after setup_revisions (an unknown option, an abbreviated long name, or an option such as --exclude-promisor-objects that log does not allow) is refused; the typed API has no spelling for such words. cmd_log_reflog reaches the same cmd_log_init_finish check as git log.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "src/commands/log-show-option-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "line-range-pathspec",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: -L<range>:<file> cannot be used with pathspec"
+            ],
+            "disposition": "delegated",
+            "summary": "-L with a path after \"--\" is modeled and checked in test/fixtures/log-show-option-corpus.json; a word before \"--\" that Git reads as a path is left to Git.",
+            "basis": "object-resolution",
+            "reason": "Whether a word before \"--\" is a revision or a path depends on the repository."
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_walk_no_free: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "summary": "prepare_revision_walk fails on missing or unreadable objects.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "decorate",
+            "kind": "refusal",
+            "sites": [
+              "decorate_callback: invalid --decorate option: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--decorate accepts short, full and auto (case-sensitively) and every Git boolean spelling (yes/no/true/false/on/off in any case, integers and the empty value) through git_parse_maybe_bool, and nothing else.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reflog-walk",
+            "kind": "state",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and the history-limiting options that set revs->limited (revision.limited-reflog); --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order) limit the walk only without a commit-graph; the corpus runs each row with and without one and delegates rows whose outcomes differ.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "topo-order-commit-graph",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "reason": "Whether --topo-order, --date-order, --author-date-order and similar options limit the walk, and so conflict with the reflog walk, depends on whether a commit-graph supplies generation numbers (revision.c:setup_revisions, generation_numbers_enabled).",
+            "summary": "Options that only set topo_order conflict with the reflog walk only without a commit-graph; the typed API accepts them and leaves the outcome to Git."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog runs git log's cmd_log_init_finish and setup_revisions with the reflog walk already selected, so the log option grammar and its rules apply (the reflog-show.* and reflog.* rules mirror log.*; the revision.* group rules see walk-reflogs as active). Every typed spelling, sampled value and ordered pairs over the log families, including --graph-indent, are compared with Git 2.56.1 in scripts/reflog-show-closure-corpus.mjs.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "help-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Before cmd_log_init_finish, cmd_reflog_show runs an empty-table parse_options pass with KEEP_DASHDASH and KEEP_UNKNOWN_OPT; -h exits there, and the first-pass help exits, split values and short clusters of the log pass follow. The wrapper outcomes were recorded with Git 2.55.0; Git 2.56 only changed the exit status and stream of a requested -h (parse-options.c now exits 0 on stdout and keeps 129 for errors), not which words exit.",
+            "evidence": [
+              "test/fixtures/wrapper-parser-corpus.json",
+              "src/commands/wrapper-parser.test.ts",
+              "test/types/wrapper-parser-corpus.ts",
+              "src/commands/phased-parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit in the first parse pass.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "line-range-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-L <range>:<file> follows line-range.c skip_range_arg and line-log.c parse_lines: a \":\" and a nonempty file name must follow the range, absolute line numbers must be positive, a relative length must be nonzero, a /regex/ scan ending in a backslash is refused, and an LP64-saturated start makes a relative end absolute (cli.log.line-range-syntax). The saturated case follows the pinned build, whose signed overflow at begin + 1 wraps. Ranges past the end of the file, regex and :funcname matches and the file itself are left to Git. The same rule (reflog-show.line-range-syntax, reflog.line-range-syntax) applies under the reflog walk.",
+            "evidence": [
+              "src/constraints/log-line-range.test.ts",
+              "test/fixtures/diff-log-show-closure-corpus.json",
+              "test/types/diff-log-show-closure.ts"
+            ]
+          },
+          {
+            "id": "line-range-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Under the reflog walk, -L is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). line-log.c and the commit-graph decide this; the corpus delegates every -L row.",
+            "basis": "repository-state",
+            "reason": "They depend on the file content and commit-graph of the repository."
+          },
+          {
+            "id": "oldest-count",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With --max-count-oldest in effect, a negative final count crashes the oldest-first reflog walk (SIGSEGV in Git 2.56.1, recorded in test/fixtures/reflog-show-closure-corpus.json), so the typed API refuses it unless the final count is positive or zero (reflog-show.oldest-negative-count, reflog.oldest-negative-count). Git exits normally when the walk yields no entry; the typed API refuses those too (a restriction).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "count-shorthand",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-<n> count shorthand follows setup_revisions.",
+            "evidence": [
+              "src/commands/revision-count-shorthand.test.ts",
+              "test/types/revision-count-shorthand.ts"
+            ]
+          },
+          {
+            "id": "date-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--date modes, --since/--until/--before/--after spellings and timestamp grammars are compared with native Git; arbitrary strftime payloads are passed through.",
+            "evidence": [
+              "src/commands/revision-date-format.test.ts",
+              "src/commands/revision-age.test.ts",
+              "src/constraints/git-timestamp.test.ts"
+            ]
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "approxidate and strftime results depend on the clock, timezone and C library.",
+            "basis": "environment",
+            "reason": "They read the current time, TZ and locale."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are paths and are checked exactly, including --follow pathspec arity, -L with a pathspec and an empty path; a subcommand name after \"--\" is a path.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-words",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Words before \"--\" name reflogs or revisions that must resolve: the reflog walk refuses a revision without a reflog, a negative or range revision whose bottom has none (cannot walk reflogs for %s), and a word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
+            "basis": "object-resolution",
+            "reason": "Word meaning depends on the repository."
+          },
+          {
+            "id": "output-files",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "The -O order file and --output path must be readable or writable.",
+            "basis": "filesystem",
+            "reason": "They are opened at run time."
+          },
+          {
+            "id": "rotate-skip",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "--rotate-to and --skip-to name paths that must occur in the diff.",
+            "basis": "file-content",
+            "reason": "The queued paths depend on the compared content."
+          },
+          {
+            "id": "empty-output-indicator",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "An empty --output-indicator-* argument reads undefined memory.",
+            "basis": "platform",
+            "reason": "The outcome depends on the memory layout of the build."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values (counts, widths, depths, scores) follow the pinned LP64 compiler/libc profile, including saturation, narrowing and validation order.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "callback-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Callback argument languages (color, color-moved and its whitespace modes, dirstat, rename/break/copy scores, stat widths, ws-error-highlight, diff-filter, empty pickaxe values, output indicators) follow the diff.c callbacks; each is compared with native Git.",
+            "evidence": [
+              "src/commands/diff-color-callback-native.test.ts",
+              "src/commands/diff-dirstat-native.test.ts",
+              "src/commands/diff-moved-colors-native.test.ts",
+              "src/commands/diff-rename-scores-native.test.ts",
+              "src/commands/diff-stat-callback-native.test.ts",
+              "src/commands/diff-ws-error-highlight-native.test.ts",
+              "src/commands/diff-filter-grammar-native.test.ts",
+              "src/commands/pickaxe-empty-native.test.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Whether -G, -I, --word-diff-regex, --color-words and (for log/show) --author, --committer and --grep patterns compile is decided by the platform regcomp; a native acceptance is never refused.",
+            "basis": "platform",
+            "reason": "POSIX regcomp acceptance differs between C libraries."
+          },
+          {
+            "id": "numeric-profile",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Numbers are modeled for the pinned LP64 profile; ILP32 or LLP64 builds saturate and narrow differently.",
+            "basis": "platform",
+            "reason": "C long width is a property of the Git build, not of argv."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Configured defaults (diff.*, color.*, log.*, pretty.<name> aliases, the configured diff-merges mode) change which arguments are accepted; refusals of invalid configuration values belong to Git.",
+            "basis": "configuration",
+            "reason": "Configuration is read from the repository and user files at run time."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
+            "basis": "environment",
+            "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); under the reflog walk --graph itself is refused (revision.graph-walk-order), so every --graph-indent is refused.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/git-2-56-additions.test.ts"
+            ]
+          }
+        ]
+      }
     },
     "stash show": {
       "state": "complete",
@@ -47415,7 +47792,7 @@
       }
     },
     "reflog": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -47454,9 +47831,408 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "src/commands/reflog-show-closure-corpus.test.ts",
+        "test/types/reflog-show-closure-corpus.ts",
+        "src/commands/log-show-option-corpus.test.ts"
       ],
-      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
+      "remaining": "",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): every typed option spelling of the log option tables with sampled valid and invalid values, each run with and without a commit-graph; state-dependent values are soundness-only",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): operands after \"--\" and the argv-decided revision words (empty, bare ^, option after .., --end-of-options before --) checked exactly; reflog and revision words witnessed for soundness and delegated",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): ordered pairs over the families of scripts/log-show-option-corpus.mjs under the reflog walk",
+          "src/commands/reflog-show-closure-corpus.test.ts",
+          "test/types/reflog-show-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/reflog-show-closure-corpus.test.ts: every accepted row serializes to the argv Git ran"
+        ],
+        "independent-git-tests": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1)",
+          "test/fixtures/wrapper-parser-corpus.json: wrapper help exits"
+        ],
+        "compiler-tests": [
+          "test/types/reflog-show-closure-corpus.ts",
+          "test/types/wrapper-parser-corpus.ts"
+        ]
+      },
+      "notes": "The reflog closure follows git log's: cmd_log_reflog is git log with the reflog walk, the oneline format and HEAD as the default revision. scripts/reflog-show-closure-corpus.mjs runs every typed option spelling, sampled values, ordered pairs over the log families and operand forms against Git 2.56.1 in a repository whose HEAD reflog includes a merge, once without and once with a commit-graph. Reflog, revision, object, file-content, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_reflog",
+        "sources": {
+          "builtin/reflog.c": [
+            "cmd_reflog"
+          ],
+          "builtin/log.c": [
+            "auto_decoration_style",
+            "clear_decorations_callback",
+            "cmd_log_init",
+            "cmd_log_init_defaults",
+            "cmd_log_init_finish",
+            "cmd_log_reflog",
+            "cmd_log_walk",
+            "cmd_log_walk_no_free",
+            "decorate_callback",
+            "git_log_config",
+            "log_config_init",
+            "log_config_release",
+            "log_line_range_callback",
+            "parse_decoration_style",
+            "session_is_interactive",
+            "set_default_decoration_filter"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "unrecognized-argument",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: unrecognized argument: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "A dash word left after setup_revisions (an unknown option, an abbreviated long name, or an option such as --exclude-promisor-objects that log does not allow) is refused; the typed API has no spelling for such words. cmd_log_reflog reaches the same cmd_log_init_finish check as git log.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "src/commands/log-show-option-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "line-range-pathspec",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: -L<range>:<file> cannot be used with pathspec"
+            ],
+            "disposition": "delegated",
+            "summary": "-L with a path after \"--\" is modeled and checked in test/fixtures/log-show-option-corpus.json; a word before \"--\" that Git reads as a path is left to Git.",
+            "basis": "object-resolution",
+            "reason": "Whether a word before \"--\" is a revision or a path depends on the repository."
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_walk_no_free: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "summary": "prepare_revision_walk fails on missing or unreadable objects.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "decorate",
+            "kind": "refusal",
+            "sites": [
+              "decorate_callback: invalid --decorate option: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--decorate accepts short, full and auto (case-sensitively) and every Git boolean spelling (yes/no/true/false/on/off in any case, integers and the empty value) through git_parse_maybe_bool, and nothing else.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reflog-walk",
+            "kind": "state",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and the history-limiting options that set revs->limited (revision.limited-reflog); --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order) limit the walk only without a commit-graph; the corpus runs each row with and without one and delegates rows whose outcomes differ.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "topo-order-commit-graph",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "reason": "Whether --topo-order, --date-order, --author-date-order and similar options limit the walk, and so conflict with the reflog walk, depends on whether a commit-graph supplies generation numbers (revision.c:setup_revisions, generation_numbers_enabled).",
+            "summary": "Options that only set topo_order conflict with the reflog walk only without a commit-graph; the typed API accepts them and leaves the outcome to Git."
+          },
+          {
+            "id": "subcommand-dispatch",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_reflog dispatches only when its first word is show, list, exists, write, delete, drop or expire (PARSE_OPT_SUBCOMMAND_OPTIONAL); any other first word, an option or \"--\" included, sends the whole argv to cmd_log_reflog, where a later subcommand name is a revision word and a name after \"--\" is a path. The typed API dispatches by the first operand in the same way.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/wrapper-parser.test.ts",
+              "test/fixtures/wrapper-parser-corpus.json"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog runs git log's cmd_log_init_finish and setup_revisions with the reflog walk already selected, so the log option grammar and its rules apply (the reflog-show.* and reflog.* rules mirror log.*; the revision.* group rules see walk-reflogs as active). Every typed spelling, sampled value and ordered pairs over the log families, including --graph-indent, are compared with Git 2.56.1 in scripts/reflog-show-closure-corpus.mjs.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "help-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Before cmd_log_init_finish, cmd_reflog runs an empty-table parse_options pass with KEEP_DASHDASH and KEEP_UNKNOWN_OPT that stops at the first unknown word and leaves the rest to cmd_log_reflog; -h exits there, and the first-pass help exits, split values and short clusters of the log pass follow. The wrapper outcomes were recorded with Git 2.55.0; Git 2.56 only changed the exit status and stream of a requested -h (parse-options.c now exits 0 on stdout and keeps 129 for errors), not which words exit.",
+            "evidence": [
+              "test/fixtures/wrapper-parser-corpus.json",
+              "src/commands/wrapper-parser.test.ts",
+              "test/types/wrapper-parser-corpus.ts",
+              "src/commands/phased-parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit in the first parse pass.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "line-range-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-L <range>:<file> follows line-range.c skip_range_arg and line-log.c parse_lines: a \":\" and a nonempty file name must follow the range, absolute line numbers must be positive, a relative length must be nonzero, a /regex/ scan ending in a backslash is refused, and an LP64-saturated start makes a relative end absolute (cli.log.line-range-syntax). The saturated case follows the pinned build, whose signed overflow at begin + 1 wraps. Ranges past the end of the file, regex and :funcname matches and the file itself are left to Git. The same rule (reflog-show.line-range-syntax, reflog.line-range-syntax) applies under the reflog walk.",
+            "evidence": [
+              "src/constraints/log-line-range.test.ts",
+              "test/fixtures/diff-log-show-closure-corpus.json",
+              "test/types/diff-log-show-closure.ts"
+            ]
+          },
+          {
+            "id": "line-range-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Under the reflog walk, -L is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). line-log.c and the commit-graph decide this; the corpus delegates every -L row.",
+            "basis": "repository-state",
+            "reason": "They depend on the file content and commit-graph of the repository."
+          },
+          {
+            "id": "oldest-count",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With --max-count-oldest in effect, a negative final count crashes the oldest-first reflog walk (SIGSEGV in Git 2.56.1, recorded in test/fixtures/reflog-show-closure-corpus.json), so the typed API refuses it unless the final count is positive or zero (reflog-show.oldest-negative-count, reflog.oldest-negative-count). Git exits normally when the walk yields no entry; the typed API refuses those too (a restriction).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "count-shorthand",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-<n> count shorthand follows setup_revisions.",
+            "evidence": [
+              "src/commands/revision-count-shorthand.test.ts",
+              "test/types/revision-count-shorthand.ts"
+            ]
+          },
+          {
+            "id": "date-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--date modes, --since/--until/--before/--after spellings and timestamp grammars are compared with native Git; arbitrary strftime payloads are passed through.",
+            "evidence": [
+              "src/commands/revision-date-format.test.ts",
+              "src/commands/revision-age.test.ts",
+              "src/constraints/git-timestamp.test.ts"
+            ]
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "approxidate and strftime results depend on the clock, timezone and C library.",
+            "basis": "environment",
+            "reason": "They read the current time, TZ and locale."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are paths and are checked exactly, including --follow pathspec arity, -L with a pathspec and an empty path; a subcommand name after \"--\" is a path.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-words",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Words before \"--\" name reflogs or revisions that must resolve: the reflog walk refuses a revision without a reflog, a negative or range revision whose bottom has none (cannot walk reflogs for %s), and a word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
+            "basis": "object-resolution",
+            "reason": "Word meaning depends on the repository."
+          },
+          {
+            "id": "output-files",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "The -O order file and --output path must be readable or writable.",
+            "basis": "filesystem",
+            "reason": "They are opened at run time."
+          },
+          {
+            "id": "rotate-skip",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "--rotate-to and --skip-to name paths that must occur in the diff.",
+            "basis": "file-content",
+            "reason": "The queued paths depend on the compared content."
+          },
+          {
+            "id": "empty-output-indicator",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "An empty --output-indicator-* argument reads undefined memory.",
+            "basis": "platform",
+            "reason": "The outcome depends on the memory layout of the build."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values (counts, widths, depths, scores) follow the pinned LP64 compiler/libc profile, including saturation, narrowing and validation order.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "callback-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Callback argument languages (color, color-moved and its whitespace modes, dirstat, rename/break/copy scores, stat widths, ws-error-highlight, diff-filter, empty pickaxe values, output indicators) follow the diff.c callbacks; each is compared with native Git.",
+            "evidence": [
+              "src/commands/diff-color-callback-native.test.ts",
+              "src/commands/diff-dirstat-native.test.ts",
+              "src/commands/diff-moved-colors-native.test.ts",
+              "src/commands/diff-rename-scores-native.test.ts",
+              "src/commands/diff-stat-callback-native.test.ts",
+              "src/commands/diff-ws-error-highlight-native.test.ts",
+              "src/commands/diff-filter-grammar-native.test.ts",
+              "src/commands/pickaxe-empty-native.test.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Whether -G, -I, --word-diff-regex, --color-words and (for log/show) --author, --committer and --grep patterns compile is decided by the platform regcomp; a native acceptance is never refused.",
+            "basis": "platform",
+            "reason": "POSIX regcomp acceptance differs between C libraries."
+          },
+          {
+            "id": "numeric-profile",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Numbers are modeled for the pinned LP64 profile; ILP32 or LLP64 builds saturate and narrow differently.",
+            "basis": "platform",
+            "reason": "C long width is a property of the Git build, not of argv."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Configured defaults (diff.*, color.*, log.*, pretty.<name> aliases, the configured diff-merges mode) change which arguments are accepted; refusals of invalid configuration values belong to Git.",
+            "basis": "configuration",
+            "reason": "Configuration is read from the repository and user files at run time."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
+            "basis": "environment",
+            "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); under the reflog walk --graph itself is refused (revision.graph-walk-order), so every --graph-indent is refused.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/git-2-56-additions.test.ts"
+            ]
+          }
+        ],
+        "waived": {
+          "cmd_reflog_show": "An explicit subcommand is its own audit scope (reflog show).",
+          "cmd_reflog_list": "An explicit subcommand is its own audit scope (reflog list).",
+          "cmd_reflog_exists": "An explicit subcommand is its own audit scope (reflog exists).",
+          "cmd_reflog_write": "An explicit subcommand is its own audit scope (reflog write).",
+          "cmd_reflog_delete": "An explicit subcommand is its own audit scope (reflog delete).",
+          "cmd_reflog_drop": "An explicit subcommand is its own audit scope (reflog drop).",
+          "cmd_reflog_expire": "An explicit subcommand is its own audit scope (reflog expire)."
+        }
+      }
     },
     "stash list": {
       "state": "complete",
