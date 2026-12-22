@@ -18135,6 +18135,110 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/refs.c"
     }
   ],
+  "refs create": [
+    {
+      "id": "cli.refs-create.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 2,
+      "max": 2,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-create.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
+  "refs delete": [
+    {
+      "id": "cli.refs-delete.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 1,
+      "max": 2,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-delete.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
+  "refs update": [
+    {
+      "id": "cli.refs-update.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 2,
+      "max": 3,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-update.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
+  "refs rename": [
+    {
+      "id": "cli.refs-rename.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 2,
+      "max": 2,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-rename.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
   "refs list": [
     {
       "id": "cli.refs-list.quote-style",
@@ -22004,6 +22108,20 @@
           "valueKey": "raw-missing-allow-promisor-word"
         }
       ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-only",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing-only as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-only-word"
+        }
+      ]
     }
   ],
   "bundle create": [
@@ -22073,6 +22191,18 @@
       "origin": "git",
       "reason": "Native mode requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/history.c"
+    }
+  ],
+  "history drop": [
+    {
+      "id": "cli.history-drop.revision",
+      "kind": "arity",
+      "key": "operands",
+      "min": 1,
+      "max": 1,
+      "origin": "git",
+      "reason": "Native mode requires this number of arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/history.c"
     }
   ],
   "history reword": [
@@ -26734,6 +26864,7 @@
       "kind": "value",
       "key": "operand0",
       "allowed": [
+        "drop",
         "fixup",
         "reword",
         "split"

@@ -238,6 +238,9 @@ function tableOptions(definitions, command, numericOption, callbacks) {
       if (callback === 'parseopt_column_callback') base.set = '';
       if (callback === 'parse_opt_color_flag_cb') Object.assign(base, { allowed: ['always', 'auto', 'never'], caseInsensitive: true });
       if (['parse_opt_commits', 'parse_opt_commit', 'parse_opt_object_name', 'parse_opt_merge_filter'].includes(callback)) base.checks = [{ id: 'native.object-name-nonempty', kind: 'required', required: [{ key: '$value', test: 'nonempty' }], origin: 'git', source: 'Git 2.55.0 parse-options-cb.c/ref-filter.c object-name callbacks; object-name.c:get_oid_1', reason: 'An explicitly supplied empty object name cannot resolve; nonempty object resolution remains native.' }];
+      // Git 2.56.1 ref-filter.c:ref_filter_forked_add resolves a non-glob value to a branch or
+      // remote-tracking ref; an empty value has no glob specials and never resolves.
+      if (callback === 'parse_opt_forked') base.checks = [{ id: 'native.forked-nonempty', kind: 'required', required: [{ key: '$value', test: 'nonempty' }], origin: 'git', source: 'Git 2.56.1 builtin/branch.c:parse_opt_forked; ref-filter.c:ref_filter_forked_add', reason: 'An empty --forked value is neither a pattern nor a branch; nonempty values are resolved by Git against the repository.' }];
       if (flags.includes('PARSE_OPT_CMDMODE')) {
         base.modeGroup = fields.value.replace(/[()\s]/g, '');
         if (kind === 'OPTION_SET_INT' && fields.defval) base.modeValue = fields.defval.replace(/[()\s]/g, '');
