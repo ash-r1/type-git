@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 140.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 141.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -425,7 +425,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `unpack-file` | documented | partial | yes |  | Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. |
 | `unpack-objects` | documented | partial | yes |  | Binary pack/header/object contents, streaming and truncation failures, object resolution/recovery, fsck grammar, maximum input-size lexical and C-width conversion, configuration/repository effects, abbreviations and independent witnesses remain pending. Positional argument rejection and basic flags have isolated native comparisons. |
 | `update-index` | documented | partial | yes |  | Streaming inputs, object/ref/index state, cacheinfo legacy value grammar, revision delegation, callback processing phases, numeric lexical forms and abbreviations remain pending. Index options may have effects before subsequent operands; terminal stdin and remainder-consuming callbacks are modeled explicitly. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. |
-| `update-ref` | documented | partial | yes |  | Repository and index state, object/path validity, merge-strategy and recursion callbacks, numeric lexical forms, binary and stdin protocols, abbreviations and witnesses for every rule. Internal help and sole-word completion shortcuts now have ordered native/API and literal-contract controls; broader configuration, operand, callback, version and platform coverage remains partial. |
+| `update-ref` | documented | complete | yes |  | None; the audit closure is complete. |
 | `update-server-info` | documented | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Ordered internal help and sole-word completion have native/API and literal-contract controls. Payload, repository/configuration, other parser forms and platform coverage remain partial. |
 | `upload-archive` | documented | partial | yes |  | Repository and environment state, paths and URL validation, stdin/binary protocols, scalar lexical forms, abbreviations and independent witnesses for every rule. Native Git baseline is 2.55. |
 | `upload-archive--writer` | builtin-undocumented | partial | yes |  | Repository and environment state, paths and URL validation, stdin/binary protocols, scalar lexical forms, abbreviations and independent witnesses for every rule. Native Git baseline is 2.55. |

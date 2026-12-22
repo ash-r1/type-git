@@ -103596,7 +103596,7 @@
           }
         }
       ],
-      "rules": 7,
+      "rules": 14,
       "domains": {
         "m": [
           "undefined",
@@ -103653,8 +103653,37 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"HEAD\"",
+          "\"FOO_BAR\"",
+          "\"foo\"",
+          "\"FETCH_HEAD\"",
+          "\"MERGE_HEAD\"",
+          "\"refs/heads/x\"",
+          "\"refs/heads/a..b\"",
+          "\"refs/\"",
+          "\"refs/a/../b\"",
+          "\"refs/heads//x\"",
+          "\"refs/heads/\"",
+          "\"main-worktree/FOO\"",
+          "\"@\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"0000000000000000000000000000000000000000\"",
+          "\"0000000000000000000000000000000000000000000000000000000000000000\""
         ],
         "inRepository": [
           "undefined",
@@ -103662,17 +103691,24 @@
           "true"
         ]
       },
-      "total": "388800",
-      "accepted": "38016",
-      "nodes": 112,
+      "total": "23328000",
+      "accepted": "1036800",
+      "nodes": 308,
       "isolatedRuleWitnesses": {
-        "cli.update-ref.message": "{\"m\":\"\",\"operands\":[],\"stdin\":true}",
-        "cli.update-ref.stdin-delete": "{\"d\":true,\"operands\":[],\"stdin\":true}",
-        "cli.update-ref.stdin-operands": "{\"operands\":[\"value\"],\"stdin\":true}",
+        "cli.update-ref.message": "{\"m\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"stdin\":true}",
+        "cli.update-ref.stdin-delete": "{\"d\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"stdin\":true}",
+        "cli.update-ref.stdin-operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"stdin\":true}",
         "cli.update-ref.batch-updates-stdin": "{\"batch-updates\":true,\"operands\":[\"value\",\"value\"]}",
         "cli.update-ref.z-stdin": "{\"operands\":[\"value\",\"value\"],\"z\":true}",
-        "cli.update-ref.delete-operands": "{\"d\":true,\"operands\":[]}",
-        "cli.update-ref.update-operands": "{\"operands\":[]}"
+        "cli.update-ref.delete-operands": "{\"d\":true,\"operand1\":\"\",\"operands\":[]}",
+        "cli.update-ref.update-operands": "{\"operands\":[]}",
+        "cli.update-ref.delete-name": "{\"d\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.update-ref.null-update-name-40": "{\"operand0\":\"\",\"operand1\":\"0000000000000000000000000000000000000000\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.null-update-name-64": "{\"operand0\":\"\",\"operand1\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.update-name": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.pseudoref-fetch-head": "{\"operand0\":\"FETCH_HEAD\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.pseudoref-merge-head": "{\"operand0\":\"MERGE_HEAD\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.empty-new-value": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {

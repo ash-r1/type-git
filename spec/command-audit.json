@@ -34004,8 +34004,9 @@
       "typedCommandAPI": true
     },
     "update-ref": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
+      "typedCommandAPI": true,
       "tests": [
         "src/commands/index-merge.test.ts",
         "test/types/index-merge-command-api.ts",
@@ -34016,10 +34017,270 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/utility-help.test.ts",
-        "test/types/utility-help.ts"
+        "test/types/utility-help.ts",
+        "src/commands/update-ref-closure-corpus.test.ts",
+        "test/types/update-ref-closure-corpus.ts"
       ],
-      "remaining": "Repository and index state, object/path validity, merge-strategy and recursion callbacks, numeric lexical forms, binary and stdin protocols, abbreviations and witnesses for every rule. Internal help and sole-word completion shortcuts now have ordered native/API and literal-contract controls; broader configuration, operand, callback, version and platform coverage remains partial.",
-      "typedCommandAPI": true
+      "notes": "An update-ref closure over builtin/update-ref.c records every refusal site, the stdin transaction protocol included. Independent Git 2.56.1 outcomes (scripts/update-ref-closure-corpus.mjs) witness the argv mapping: every word of a fixed vocabulary alone and with twenty operand shapes (ref names, pseudorefs, null object IDs, empty and missing values), every ordered pair of distinct words with no operand and with a ref and value, and fixed sequences for the order of the checks. The audit added the ref name checks of transaction_refname_valid (cli.update-ref.update-name, delete-name, null-update-name-40/64 and the pseudoref rules) and the empty new value (cli.update-ref.empty-new-value). Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/update-ref-closure-corpus.json",
+          "src/commands/update-ref-closure-corpus.test.ts",
+          "test/types/update-ref-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/update-ref-closure-corpus.json",
+          "src/commands/update-ref-closure-corpus.test.ts",
+          "test/types/update-ref-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/update-ref-closure-corpus.json",
+          "src/commands/update-ref-closure-corpus.test.ts",
+          "test/types/update-ref-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/update-ref-closure-corpus.json",
+          "src/commands/update-ref-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/update-ref-closure-corpus.mjs",
+          "src/commands/update-ref-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/update-ref-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_update_ref",
+        "sources": {
+          "builtin/update-ref.c": [
+            "cmd_update_ref",
+            "handle_ref_transaction_error",
+            "parse_arg",
+            "parse_cmd_abort",
+            "parse_cmd_commit",
+            "parse_cmd_create",
+            "parse_cmd_delete",
+            "parse_cmd_option",
+            "parse_cmd_prepare",
+            "parse_cmd_start",
+            "parse_cmd_symref_create",
+            "parse_cmd_symref_delete",
+            "parse_cmd_symref_update",
+            "parse_cmd_symref_verify",
+            "parse_cmd_update",
+            "parse_cmd_verify",
+            "parse_next_arg",
+            "parse_next_oid",
+            "parse_next_refname",
+            "parse_refname",
+            "print_rejected_refs",
+            "report_ok",
+            "update_refs_stdin"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options (flags 0) refuses unknown options, negations of the short-only -m, -d and -z, and a missing -m value with usage and exit 129; -h and --help-all exit 0 at their position and a sole completion helper exits 0 (strict option grammar and parserExit). --no-deref, --stdin, --create-reflog and --batch-updates (-0) have negations.",
+            "evidence": [
+              "test/fixtures/update-ref-closure-corpus.json",
+              "src/commands/update-ref-closure-corpus.test.ts",
+              "test/types/update-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "message",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_ref: Refusing to perform update with empty message."
+            ],
+            "disposition": "modeled",
+            "summary": "A final empty -m value dies with 128 right after parsing, before the stdin and mode checks (cli.update-ref.message); any other text is a reflog message.",
+            "evidence": [
+              "test/fixtures/update-ref-closure-corpus.json",
+              "src/commands/update-ref-closure-corpus.test.ts",
+              "test/types/update-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_ref: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "With --stdin, -d or any operand prints the usage with exit 129 (cli.update-ref.stdin-delete, stdin-operands); without it, -z does (z-stdin), -d needs one or two operands and an update two or three (delete-operands and the update arity).",
+            "evidence": [
+              "test/fixtures/update-ref-closure-corpus.json",
+              "src/commands/update-ref-closure-corpus.test.ts",
+              "test/types/update-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "batch-updates",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_ref: --batch-updates can only be used with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "--batch-updates (-0) without a final --stdin dies with 128, before the -z and operand checks (cli.update-ref.batch-updates-stdin).",
+            "evidence": [
+              "test/fixtures/update-ref-closure-corpus.json",
+              "src/commands/update-ref-closure-corpus.test.ts",
+              "test/types/update-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "ref-names",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "refs.c:transaction_refname_valid refuses the pseudorefs FETCH_HEAD and MERGE_HEAD, and then, for an update to an object ID, a name that fails check_refname_format with REFNAME_ALLOW_ONELEVEL, or, for a delete or an update to the null object ID (40 or 64 zeros), a name that fails refname_is_safe (one-level names must be upper case); Git exits 128 for an update and 1 for a delete (cli.update-ref.update-name, delete-name, null-update-name-40/64, pseudoref-fetch-head, pseudoref-merge-head).",
+            "evidence": [
+              "test/fixtures/update-ref-closure-corpus.json",
+              "src/commands/update-ref-closure-corpus.test.ts",
+              "test/types/update-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The new value is an object name and the optional old value an object name or the empty string (the ref must not exist); an empty new value never resolves and is refused (cli.update-ref.empty-new-value).",
+            "evidence": [
+              "test/fixtures/update-ref-closure-corpus.json",
+              "src/commands/update-ref-closure-corpus.test.ts",
+              "test/types/update-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-names",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update_ref: %s: not a valid SHA1",
+              "cmd_update_ref: %s: not a valid old SHA1"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "A new or old value that does not resolve dies with 128 before the ref is touched; the null object ID of the other hash algorithm does not resolve either.",
+            "reason": "Object lookup and the repository hash algorithm are runtime state."
+          },
+          {
+            "id": "ref-updates",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "refs_update_ref and refs_delete_ref lock the ref and compare the old value; a lock failure, a mismatched old value or a conflicting ref dies with 128 for an update and exits 1 for a delete.",
+            "reason": "Refs are runtime state."
+          },
+          {
+            "id": "transactions",
+            "kind": "refusal",
+            "sites": [
+              "handle_ref_transaction_error: %s",
+              "print_rejected_refs: %s",
+              "parse_cmd_delete: %s",
+              "parse_cmd_symref_delete: %s",
+              "parse_cmd_symref_verify: %s",
+              "parse_cmd_verify: %s",
+              "parse_cmd_abort: abort: %s",
+              "parse_cmd_commit: commit: %s",
+              "parse_cmd_prepare: prepare: %s",
+              "update_refs_stdin: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "In --stdin mode, transaction errors (a failed verify, update, delete, prepare, commit or abort, and rejected updates with --batch-updates) are reported from the ref store.",
+            "reason": "Refs are runtime state."
+          },
+          {
+            "id": "stdin-protocol",
+            "kind": "refusal",
+            "sites": [
+              "parse_arg: badly quoted argument: %s",
+              "parse_arg: unexpected character after quoted argument: %s",
+              "parse_cmd_abort: abort: extra input: %s",
+              "parse_cmd_commit: commit: extra input: %s",
+              "parse_cmd_create: create: missing <ref>",
+              "parse_cmd_create: create %s: missing <new-oid>",
+              "parse_cmd_create: create %s: zero <new-oid>",
+              "parse_cmd_create: create %s: extra input: %s",
+              "parse_cmd_delete: delete: missing <ref>",
+              "parse_cmd_delete: delete %s: zero <old-oid>",
+              "parse_cmd_delete: delete %s: extra input: %s",
+              "parse_cmd_option: option unknown: %s",
+              "parse_cmd_prepare: prepare: extra input: %s",
+              "parse_cmd_start: start: extra input: %s",
+              "parse_cmd_symref_create: symref-create: missing <ref>",
+              "parse_cmd_symref_create: symref-create %s: missing <new-target>",
+              "parse_cmd_symref_create: symref-create %s: extra input: %s",
+              "parse_cmd_symref_delete: symref-delete: cannot operate with deref mode",
+              "parse_cmd_symref_delete: symref-delete: missing <ref>",
+              "parse_cmd_symref_delete: symref-delete %s: extra input: %s",
+              "parse_cmd_symref_update: symref-update: missing <ref>",
+              "parse_cmd_symref_update: symref-update %s: missing <new-target>",
+              "parse_cmd_symref_update: symref-update %s: expected old value",
+              "parse_cmd_symref_update: symref-update %s: invalid oid: %s",
+              "parse_cmd_symref_update: symref-update %s: invalid ref: %s",
+              "parse_cmd_symref_update: symref-update %s: invalid arg '%s' for old value",
+              "parse_cmd_symref_update: symref-update %s: extra input: %s",
+              "parse_cmd_symref_verify: symref-verify: cannot operate with deref mode",
+              "parse_cmd_symref_verify: symref-verify: missing <ref>",
+              "parse_cmd_symref_verify: symref-verify %s: extra input: %s",
+              "parse_cmd_update: update: missing <ref>",
+              "parse_cmd_update: update %s: missing <new-oid>",
+              "parse_cmd_update: update %s: extra input: %s",
+              "parse_cmd_verify: verify: missing <ref>",
+              "parse_cmd_verify: verify %s: extra input: %s",
+              "parse_next_arg: expected SP but got: %s",
+              "parse_next_oid: %s %s: expected SP but got: %s",
+              "parse_next_oid: %s %s: expected NUL but got: %s",
+              "parse_next_oid: %s %s: invalid <old-oid>: %s",
+              "parse_next_oid: %s %s: invalid <new-oid>: %s",
+              "parse_next_oid: %s %s: unexpected end of input when reading <old-oid>",
+              "parse_next_oid: %s %s: unexpected end of input when reading <new-oid>",
+              "parse_next_refname: expected SP but got: %s",
+              "parse_refname: invalid ref format: %s",
+              "update_refs_stdin: empty command in input",
+              "update_refs_stdin: whitespace before command: %s",
+              "update_refs_stdin: unknown command: %s",
+              "update_refs_stdin: cannot restart ongoing transaction",
+              "update_refs_stdin: prepared transactions can only be closed",
+              "update_refs_stdin: transaction is closed"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--stdin reads commands (start, update, create, delete, verify, symref-*, option, prepare, commit, abort) separated by newlines or, with -z, NULs; malformed commands, quoting, missing or extra arguments, invalid ref names or object IDs and out-of-order transaction commands die with 128.",
+            "reason": "Stdin is read at runtime."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_update_ref reads the default configuration before parsing options, so an invalid core setting is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of ref names, values and messages.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "checkout-index": {
       "state": "partial",

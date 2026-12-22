@@ -16242,6 +16242,532 @@
         }
       }
     },
+    "builtin/update-ref.c": {
+      "sha256": "c1f6ab8b75fe3a072e3138e67d8b1285d285b001a40316a32ffe1c1875374a91",
+      "functions": {
+        "cmd_update_ref": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Refusing to perform update with empty message.",
+              "line": 838
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 849
+            },
+            {
+              "call": "die",
+              "text": "--batch-updates can only be used with --stdin",
+              "line": 855
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 859
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 863
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 869
+            },
+            {
+              "call": "die",
+              "text": "%s: not a valid SHA1",
+              "line": 875
+            },
+            {
+              "call": "die",
+              "text": "%s: not a valid old SHA1",
+              "line": 887
+            }
+          ],
+          "references": [
+            "update_refs_stdin"
+          ]
+        },
+        "handle_ref_transaction_error": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 291
+            }
+          ],
+          "references": [
+            "print_rejected_refs"
+          ]
+        },
+        "parse_arg": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "badly quoted argument: %s",
+              "line": 49
+            },
+            {
+              "call": "die",
+              "text": "unexpected character after quoted argument: %s",
+              "line": 51
+            }
+          ],
+          "references": []
+        },
+        "parse_cmd_abort": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "abort: extra input: %s",
+              "line": 639
+            },
+            {
+              "call": "die",
+              "text": "abort: %s",
+              "line": 641
+            }
+          ],
+          "references": [
+            "report_ok"
+          ]
+        },
+        "parse_cmd_commit": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "commit: extra input: %s",
+              "line": 651
+            },
+            {
+              "call": "die",
+              "text": "commit: %s",
+              "line": 653
+            }
+          ],
+          "references": [
+            "print_rejected_refs",
+            "report_ok"
+          ]
+        },
+        "parse_cmd_create": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "create: missing <ref>",
+              "line": 413
+            },
+            {
+              "call": "die",
+              "text": "create %s: missing <new-oid>",
+              "line": 416
+            },
+            {
+              "call": "die",
+              "text": "create %s: zero <new-oid>",
+              "line": 419
+            },
+            {
+              "call": "die",
+              "text": "create %s: extra input: %s",
+              "line": 422
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_delete": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "delete: missing <ref>",
+              "line": 477
+            },
+            {
+              "call": "die",
+              "text": "delete %s: zero <old-oid>",
+              "line": 484
+            },
+            {
+              "call": "die",
+              "text": "delete %s: extra input: %s",
+              "line": 489
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 494
+            }
+          ],
+          "references": [
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_option": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "option unknown: %s",
+              "line": 609
+            }
+          ],
+          "references": []
+        },
+        "parse_cmd_prepare": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "prepare: extra input: %s",
+              "line": 627
+            },
+            {
+              "call": "die",
+              "text": "prepare: %s",
+              "line": 629
+            }
+          ],
+          "references": [
+            "report_ok"
+          ]
+        },
+        "parse_cmd_start": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "start: extra input: %s",
+              "line": 617
+            }
+          ],
+          "references": [
+            "report_ok"
+          ]
+        },
+        "parse_cmd_symref_create": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-create: missing <ref>",
+              "line": 445
+            },
+            {
+              "call": "die",
+              "text": "symref-create %s: missing <new-target>",
+              "line": 449
+            },
+            {
+              "call": "die",
+              "text": "symref-create %s: extra input: %s",
+              "line": 452
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_symref_delete": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-delete: cannot operate with deref mode",
+              "line": 509
+            },
+            {
+              "call": "die",
+              "text": "symref-delete: missing <ref>",
+              "line": 513
+            },
+            {
+              "call": "die",
+              "text": "symref-delete %s: extra input: %s",
+              "line": 518
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 522
+            }
+          ],
+          "references": [
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_symref_update": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-update: missing <ref>",
+              "line": 355
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: missing <new-target>",
+              "line": 359
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: expected old value",
+              "line": 365
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: invalid oid: %s",
+              "line": 370
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: invalid ref: %s",
+              "line": 375
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: invalid arg '%s' for old value",
+              "line": 377
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: extra input: %s",
+              "line": 382
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_arg",
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_symref_verify": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-verify: cannot operate with deref mode",
+              "line": 567
+            },
+            {
+              "call": "die",
+              "text": "symref-verify: missing <ref>",
+              "line": 571
+            },
+            {
+              "call": "die",
+              "text": "symref-verify %s: extra input: %s",
+              "line": 582
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 587
+            }
+          ],
+          "references": [
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_update": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "update: missing <ref>",
+              "line": 316
+            },
+            {
+              "call": "die",
+              "text": "update %s: missing <new-oid>",
+              "line": 320
+            },
+            {
+              "call": "die",
+              "text": "update %s: extra input: %s",
+              "line": 326
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_verify": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "verify: missing <ref>",
+              "line": 540
+            },
+            {
+              "call": "die",
+              "text": "verify %s: extra input: %s",
+              "line": 547
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 551
+            }
+          ],
+          "references": [
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_next_arg": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "expected SP but got: %s",
+              "line": 126
+            }
+          ],
+          "references": [
+            "parse_arg"
+          ]
+        },
+        "parse_next_oid": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s %s: expected SP but got: %s",
+              "line": 188
+            },
+            {
+              "call": "die",
+              "text": "%s %s: expected NUL but got: %s",
+              "line": 203
+            },
+            {
+              "call": "die",
+              "text": "%s %s: invalid <old-oid>: %s",
+              "line": 234
+            },
+            {
+              "call": "die",
+              "text": "%s %s: invalid <new-oid>: %s",
+              "line": 234
+            },
+            {
+              "call": "die",
+              "text": "%s %s: unexpected end of input when reading <old-oid>",
+              "line": 240
+            },
+            {
+              "call": "die",
+              "text": "%s %s: unexpected end of input when reading <new-oid>",
+              "line": 240
+            }
+          ],
+          "references": [
+            "parse_arg"
+          ]
+        },
+        "parse_next_refname": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "expected SP but got: %s",
+              "line": 102
+            }
+          ],
+          "references": [
+            "parse_refname"
+          ]
+        },
+        "parse_refname": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "invalid ref format: %s",
+              "line": 87
+            }
+          ],
+          "references": [
+            "parse_arg"
+          ]
+        },
+        "print_rejected_refs": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s",
+              "line": 258
+            }
+          ],
+          "references": []
+        },
+        "report_ok": {
+          "sites": [],
+          "references": []
+        },
+        "update_refs_stdin": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 709
+            },
+            {
+              "call": "die",
+              "text": "empty command in input",
+              "line": 716
+            },
+            {
+              "call": "die",
+              "text": "whitespace before command: %s",
+              "line": 718
+            },
+            {
+              "call": "die",
+              "text": "unknown command: %s",
+              "line": 740
+            },
+            {
+              "call": "die",
+              "text": "cannot restart ongoing transaction",
+              "line": 755
+            },
+            {
+              "call": "die",
+              "text": "prepared transactions can only be closed",
+              "line": 762
+            },
+            {
+              "call": "die",
+              "text": "transaction is closed",
+              "line": 767
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 777
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 790
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 799
+            }
+          ],
+          "references": [
+            "print_rejected_refs"
+          ]
+        }
+      }
+    },
     "builtin/worktree.c": {
       "sha256": "af2bd523e1c89e33d5e370941321fa3c3567c50cf44104e2b502f009e298babc",
       "functions": {
