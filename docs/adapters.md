@@ -227,7 +227,7 @@ command's output. Empty input is never written, so it is never reported.
   is ended forcefully whichever signal is sent, so an aborted Git leaves its lock files there
   (checked in CI for Bun and Deno with `git commit`; Node documents the same for `kill()`). A `killSignal`
   other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
-  handle do not use `killSignal`.
+  handle do not use `killSignal`. See [Lock files left by an abort](#lock-files-left-by-an-abort).
 - The signal reaches the spawned process only, not its descendants. An aborted `git fetch`
   over HTTP, for example, leaves `git-remote-http` and `fetch-pack` running until the server
   answers or closes the connection, and they keep the output pipes open. So that the call does
@@ -242,6 +242,34 @@ command's output. Empty input is never written, so it is never reported.
   - Deno, in all three methods, also stops waiting for a write to standard input that a
     descendant holds open without reading it: 100 ms after the abort, or after the output wait
     when the abort came earlier, the call resolves without the write's outcome.
+
+### Lock files left by an abort
+
+An aborted Git can leave its lock files in the repository's Git directory when it could not
+remove them: always on Windows, and elsewhere when `killSignal` is `SIGKILL`. (A descendant
+that keeps running after the abort holds its own locks until it exits.) Which files depend on
+the command, for example
+`index.lock`, `HEAD.lock`, `config.lock`, `packed-refs.lock`, `shallow.lock` or
+`refs/heads/<branch>.lock`. type-git does not remove them and does not report them with the
+`Aborted` error: a lock file of the same name may belong to another Git process that is still
+running in the repository, and removing that one would let two processes write the same file.
+
+The next command that needs the same lock fails with `NonZeroExit` and Git's own message,
+which names the file:
+
+```text
+fatal: Unable to create '/path/to/repo/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+```
+
+To recover, make sure no Git process is still running in the repository (including the
+descendants of the aborted one, such as an editor started by `git commit`), then delete the
+lock file named in `stderr` and run the command again.
 
 ## Without `spawnBytes`
 
