@@ -154,11 +154,13 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   file along it, is reported the same way with `Not a directory`. When `<path>` exists but
   the start failed anyway (Windows reports a file used as the working directory as `ENOENT`,
   and `fs.exists('<path>/.')` finds the file), opening runs `git -C <path> rev-parse ...`
-  once without `cwd` (untranslated) and, if Git refuses with `cannot change to '<path>': ...`,
-  throws the same `NonZeroExit` error with Git's reason and that run's `exitCode` and `stderr`.
-  Only `ENOENT` and `ENOTDIR` start failures are converted, and only when `<path>` is not a
-  usable directory, so a missing Git binary or a permission error (`EACCES`) stays
-  `SpawnFailed`. A relative `<path>` that does not exist runs without `cwd`, so
+  once more without `cwd` (untranslated; the run is reported to `audit` like the other
+  steps) and, if Git refuses with `cannot change to '<path>': ...`, throws the same
+  `NonZeroExit` error with Git's reason, that run's `exitCode` and `stderr`, and the failed
+  step 1's `context.argv`. Only `ENOENT` and `ENOTDIR` start failures (and Windows'
+  `The directory name is invalid`) are converted, and only when `<path>` is missing, has a
+  file along it, or Git's own `-C` also refuses it, so a missing Git binary or a permission
+  error (`EACCES`) stays `SpawnFailed`. A relative `<path>` that does not exist runs without `cwd`, so
   both steps run and fail, and opening throws the `NonZeroExit` error above with `firstProbe`
   (step 1 says `cannot change to '<path>'`).
 - Typed `command()` calls (`type-git/strict`) may start **internal probes** before the real command when the
@@ -217,9 +219,10 @@ command's output. Empty input is never written, so it is never reported.
   `aborted: true`. The built-in adapters send `killSignal` (`SIGTERM` when unset) and remove
   their abort listener when the process closes. They do not escalate to `SIGKILL`, because a
   killed Git leaves its lock files behind (see `killSignal` above): a child that ignores
-  `SIGTERM` keeps running, and the call resolves when it exits. On Windows, Node ends the
-  process forcefully whichever signal is sent, so an aborted Git can leave its lock files
-  there. A `killSignal`
+  `SIGTERM` keeps running, and the call resolves when it exits. Only the lock files of the
+  signalled Git process are removed, not those of its child processes. On Windows, Node ends
+  the process forcefully whichever signal is sent (Bun and Deno have not been checked), so an
+  aborted Git can leave its lock files there. A `killSignal`
   other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
   handle do not use `killSignal`.
 - The signal reaches the spawned process only, not its descendants. An aborted `git fetch`

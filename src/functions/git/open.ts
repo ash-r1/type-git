@@ -42,8 +42,11 @@ async function listDirectory(fs: RuntimeAdapters['fs'], dirPath: string): Promis
 
 const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory/i;
 
-/** Spawn error codes for a working directory that is a file or is missing (Node, Bun, Deno). */
-const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory/i;
+/**
+ * Spawn error codes for a working directory that is a file or is missing (Node, Bun, Deno).
+ * `The directory name is invalid` is Windows' ERROR_DIRECTORY, as Deno reports it.
+ */
+const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory|directory name is invalid/i;
 
 /** The first `fatal:` line of a probe's stderr, without its line ending. */
 const FATAL_LINE_PATTERN = /^fatal: [^\r\n]*/m;

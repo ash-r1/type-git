@@ -420,6 +420,10 @@ describe('open with an absolute path that is not a directory', () => {
     },
   );
 
+  function escapeRegExp(text: string): string {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
   /** Node adapters whose spawn fails as `spawn git ENOENT` when started in `cwd`. */
   function failingIn(cwd: string, fs?: Partial<RuntimeAdapters['fs']>): RuntimeAdapters {
     const node = createNodeAdapters();
@@ -442,10 +446,15 @@ describe('open with an absolute path that is not a directory', () => {
     const exists = vi.fn(async (path: string) => path === file || path === `${file}/.`);
     const git = { runtime: failingIn(file, { exists }) };
 
+    // Git for Windows words the reason its own way.
+    const reason = process.platform === 'win32' ? '[^)]+' : 'Not a directory';
+    const message = new RegExp(
+      `^${escapeRegExp(`Not a git repository: ${file} (cannot change to '${file}': `)}${reason}\\)$`,
+    );
     for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo]) {
       await expect(open(git, file)).rejects.toMatchObject({
         kind: 'NonZeroExit',
-        message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
+        message: expect.stringMatching(message),
         context: {
           argv: expect.arrayContaining(['-C', file, 'rev-parse', '--is-bare-repository']),
           workdir: file,
@@ -458,7 +467,8 @@ describe('open with an absolute path that is not a directory', () => {
   });
 
   it('keeps SpawnFailed when Git can change to the directory it could not start in', async () => {
-    // For example a relative program path that Windows resolves against the working directory.
+    // Git started without the working directory changes to it, so the start failure had
+    // another cause.
     const git = { runtime: failingIn(base) };
 
     await expect(tg.openRepo(git, base)).rejects.toMatchObject({
