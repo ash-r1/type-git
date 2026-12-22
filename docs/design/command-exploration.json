@@ -7169,7 +7169,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 14,
+      "rules": 15,
       "domains": {
         "force": [
           "undefined",
@@ -7310,23 +7310,24 @@
         ]
       },
       "total": "151585344000",
-      "accepted": "557770752",
-      "nodes": 531,
+      "accepted": "418328064",
+      "nodes": 621,
       "isolatedRuleWitnesses": {
-        "cli.worktree add.operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
-        "cli.worktree add.branch-mode": "{\"b\":\"value\",\"detach\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.orphan-options": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"orphan\":true,\"track\":true}",
-        "cli.worktree add.orphan-commit": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"orphan\":true}",
-        "cli.worktree add.reason-lock": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"reason\":\"\"}",
-        "cli.worktree add.empty-b": "{\"b\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.b-name": "{\"b\":\"-x\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.empty-B": "{\"B\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.B-name": "{\"B\":\"-x\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.b-name-with-commit-ish": "{\"b\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.worktree add.B-name-with-commit-ish": "{\"B\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.worktree add.default-branch": "{\"operand0\":\"../-D\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.operands": "{\"operand0\":\"\",\"operands\":[]}",
+        "cli.worktree add.branch-mode": "{\"b\":\"value\",\"detach\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.orphan-options": "{\"operand0\":\"\",\"operands\":[\"value\"],\"orphan\":true,\"track\":true}",
+        "cli.worktree add.orphan-commit": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"],\"orphan\":true}",
+        "cli.worktree add.reason-lock": "{\"operand0\":\"\",\"operands\":[\"value\"],\"reason\":\"\"}",
+        "cli.worktree add.empty-b": "{\"b\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.b-name": "{\"b\":\"-x\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.empty-B": "{\"B\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.empty-commit-ish": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.B-name": "{\"B\":\"-x\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.b-name-with-commit-ish": "{\"b\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.worktree add.B-name-with-commit-ish": "{\"B\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.worktree add.default-branch": "{\"operand0\":\"../-D\",\"operands\":[\"value\"]}",
         "cli.worktree add.dash-commit-ish": "{\"operand0\":\"\",\"operand1\":\"-value\",\"operands\":[\"value\"]}",
-        "cli.worktree add.detach-track": "{\"detach\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"track\":true}"
+        "cli.worktree add.detach-track": "{\"detach\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"track\":true}"
       }
     },
     {

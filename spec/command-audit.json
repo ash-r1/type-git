@@ -12777,7 +12777,7 @@
             ],
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "The commit-ish (HEAD by default, @{-1} for a lone -) must resolve to a commit unless an orphan branch is made; an unresolvable operand may instead name a unique remote-tracking branch to create a branch from.",
+            "summary": "The commit-ish (HEAD by default, @{-1} for a lone -) must resolve to a commit unless an orphan branch is made; an unresolvable operand may instead name a unique remote-tracking branch to create a branch from. An empty commit-ish never resolves and is refused by the wrapper after parsing (cli.worktree add.empty-commit-ish).",
             "reason": "Refs and objects are resolved at runtime."
           },
           {
@@ -12814,7 +12814,11 @@
             "disposition": "delegated",
             "basis": "repository-state",
             "summary": "From Git 2.56, a commit-ish that does not resolve, or a branch name guessed from the path, that matches remote-tracking branches of several remotes is refused instead of being ignored.",
-            "reason": "Which remote-tracking branches exist, and checkout.defaultRemote, are read at runtime."
+            "reason": "Which remote-tracking branches exist, and checkout.defaultRemote, are read at runtime.",
+            "evidence": [
+              "test/fixtures/delegated-refusal-corpus.json",
+              "src/commands/delegated-refusal-corpus.test.ts"
+            ]
           },
           {
             "id": "candidate-path",
@@ -12830,7 +12834,11 @@
             "disposition": "delegated",
             "basis": "filesystem",
             "summary": "The destination must not be an existing non-empty path, and a missing but registered worktree there is refused unless add is forced (twice when it is locked). From Git 2.56 a path whose last component is empty (such as the file-system root) is refused as an invalid path once the earlier checks pass.",
-            "reason": "Whether the path exists and which worktrees are registered is known only at runtime."
+            "reason": "Whether the path exists and which worktrees are registered is known only at runtime.",
+            "evidence": [
+              "test/fixtures/delegated-refusal-corpus.json",
+              "src/commands/delegated-refusal-corpus.test.ts"
+            ]
           },
           {
             "id": "create-worktree",
@@ -14083,7 +14091,11 @@
             "disposition": "delegated",
             "basis": "repository-state",
             "summary": "Bad sources, moves into themselves, conflicts and sources not under version control are refused unless -k skips them. An existing destination is refused unless -k skips the move or -f replaces a destination file. An empty source is always refused unless -k skips it: at the top level lstat of the empty path fails, and below it the source becomes the current directory with a trailing slash, which matches no index entry and is refused as an empty source directory or an existing destination. An empty destination names the current directory. From Git 2.56 a destination below a symbolic link, or one that is renamed in the work tree while its parent directory is missing or not a directory, is refused before any move.",
-            "reason": "They depend on the index, the work tree, the file system and the current directory."
+            "reason": "They depend on the index, the work tree, the file system and the current directory.",
+            "evidence": [
+              "test/fixtures/delegated-refusal-corpus.json",
+              "src/commands/delegated-refusal-corpus.test.ts"
+            ]
           },
           {
             "id": "rename-failed",
@@ -23304,7 +23316,11 @@
             "disposition": "delegated",
             "basis": "environment",
             "summary": "The editor comes from GIT_EDITOR, core.editor, VISUAL or EDITOR. A failing editor prints \"there was a problem with the editor\"; from Git 2.56 show_editor returns its failure and the command exits 255 (it exited 0 before).",
-            "reason": "The editor is chosen from the environment and configuration at runtime."
+            "reason": "The editor is chosen from the environment and configuration at runtime.",
+            "evidence": [
+              "test/fixtures/delegated-refusal-corpus.json",
+              "src/commands/delegated-refusal-corpus.test.ts"
+            ]
           },
           {
             "id": "platform",
@@ -28896,7 +28912,11 @@
             "disposition": "delegated",
             "basis": "file-content",
             "summary": "The patch text decides parsing errors, binary hunks (from Git 2.56 a binary hunk whose stated size reaches the patch size limit is refused as too large), paths outside the work area (check_unsafe_path) and whitespace errors under --whitespace=error.",
-            "reason": "Patches are read at runtime."
+            "reason": "Patches are read at runtime.",
+            "evidence": [
+              "test/fixtures/delegated-refusal-corpus.json",
+              "src/commands/delegated-refusal-corpus.test.ts"
+            ]
           },
           {
             "id": "index-and-tree",
@@ -32135,7 +32155,11 @@
             "disposition": "delegated",
             "basis": "configuration",
             "summary": "maintenance.<task>.enabled, maintenance.strategy and the auto thresholds decide which tasks run or are needed. From Git 2.56, under --auto the pre-auto-gc hook runs once before the first task that needs maintenance, and a failing hook skips every task.",
-            "reason": "Configuration and repository counts are read at runtime."
+            "reason": "Configuration and repository counts are read at runtime.",
+            "evidence": [
+              "test/fixtures/delegated-refusal-corpus.json",
+              "src/commands/delegated-refusal-corpus.test.ts"
+            ]
           },
           {
             "id": "detach",

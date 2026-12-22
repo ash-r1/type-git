@@ -20893,6 +20893,21 @@ const commandSpec22 = {
       ],
     },
     {
+      id: 'cli.worktree add.empty-commit-ish',
+      kind: 'forbid',
+      origin: 'git',
+      reason:
+        'An empty commit-ish never resolves, so Git refuses it as an invalid reference whatever the repository holds (an empty path is left to Git, because Git prefixes it with the current subdirectory). Git checks this after parsing, so a help word anywhere in argv exits first.',
+      source: 'https://github.com/git/git/blob/v2.56.1/builtin/worktree.c',
+      when: [
+        {
+          key: 'operand1',
+          test: 'equals',
+          value: '',
+        },
+      ],
+    },
+    {
       id: 'cli.worktree add.B-name',
       kind: 'scalar',
       origin: 'git',
