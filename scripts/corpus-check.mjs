@@ -13,9 +13,14 @@
 // 'git-lfs/X'), or is the baseline of record when it calls gitBaseline(); the scripts listed in
 // OVERRIDES choose it in code instead. A script whose release cannot be read is an error, so a new
 // corpus script is never skipped silently.
+//
+// The checks run in a temporary worktree of HEAD, so they check the committed files, and no file
+// of the caller's working tree is written, restored or deleted.
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gitBaseline } from './upstream-baseline.mjs';
 
 const scriptsDir = new URL('./', import.meta.url);
@@ -103,10 +108,12 @@ const binaries = (name) =>
     }),
   );
 
+/** The temporary worktree of HEAD that the checks run in; created after the plan. */
+let work;
 /** Files under test/ and spec/ that differ from HEAD, so a run that wrote a fixture is caught. */
 const changedFiles = () => {
   const result = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'test', 'spec'], {
-    cwd: repoRoot,
+    cwd: work,
     encoding: 'utf8',
   });
   if (result.status !== 0) throw new Error(`git status failed: ${result.stderr}`);
@@ -131,15 +138,26 @@ const selected = plan.checks.filter((_, i) => i % count === index - 1);
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !STRIPPED_ENV.includes(name)),
 );
-// Changes are detected, printed and restored on the files under test/ and spec/, so those must
-// match HEAD before the first check: local work there is neither read as a result nor discarded.
-if (changedFiles() !== '') {
-  throw new Error('test/ and spec/ have local changes; commit or stash them before the checks');
-}
-/** Put test/ and spec/ back to HEAD; they matched it before the run. */
+work = mkdtempSync(join(tmpdir(), 'type-git-corpus-check-'));
+const added = spawnSync('git', ['worktree', 'add', '--detach', '--quiet', work, 'HEAD'], {
+  cwd: repoRoot,
+  encoding: 'utf8',
+});
+if (added.status !== 0) throw new Error(`git worktree add failed: ${added.stderr}`);
+// Some scripts import installed packages; the worktree shares the caller's node_modules.
+const modules = fileURLToPath(new URL('node_modules', repoRoot));
+if (existsSync(modules)) symlinkSync(modules, join(work, 'node_modules'), 'dir');
+process.on('exit', () => {
+  spawnSync('git', ['worktree', 'remove', '--force', work], { cwd: repoRoot });
+  rmSync(work, { recursive: true, force: true });
+});
+/** Put test/ and spec/ of the worktree back to HEAD after a check wrote to them. */
 function restoreFiles() {
-  spawnSync('git', ['checkout', '--', 'test', 'spec'], { cwd: repoRoot });
-  spawnSync('git', ['clean', '-fdq', '--', 'test', 'spec'], { cwd: repoRoot });
+  for (const args of [['checkout', '--', 'test', 'spec'], ['clean', '-fdq', '--', 'test', 'spec']]) {
+    const result = spawnSync('git', args, { cwd: work, encoding: 'utf8' });
+    if (result.status !== 0) throw new Error(`git ${args[0]} failed: ${result.stderr}`);
+  }
+  if (changedFiles() !== '') throw new Error('Cannot restore test/ and spec/ in the check worktree');
 }
 /**
  * After a failed comparison, run the script once more without --check and print what it would
@@ -147,14 +165,14 @@ function restoreFiles() {
  */
 function showRegenerated(script, args, env, PATH) {
   spawnSync(process.execPath, [join('scripts', script), ...args.slice(0, -1)], {
-    cwd: repoRoot,
+    cwd: work,
     env: { ...env, PATH },
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
     timeout: TIMEOUT_MS,
   });
   const diff = spawnSync('git', ['diff', '--stat', '--patch', '--', 'test', 'spec'], {
-    cwd: repoRoot,
+    cwd: work,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });
@@ -176,7 +194,7 @@ for (const { script, git, lfs, args } of selected) {
   const PATH = [...dirs.filter(Boolean), process.env.PATH].join(delimiter);
   const started = Date.now();
   const result = spawnSync(process.execPath, [join('scripts', script), ...args], {
-    cwd: repoRoot,
+    cwd: work,
     env: { ...env, PATH },
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,

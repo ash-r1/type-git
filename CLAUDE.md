@@ -93,7 +93,7 @@ pnpm commands:progress core stash  # Named groups (core/next) or commands
 
 # Native corpus checks (real Git; the "Native Corpus Check" workflow runs them in shards)
 node scripts/corpus-check.mjs --plan    # Scripts and the Git/git-lfs releases each needs
-node scripts/corpus-check.mjs --git=<release>:<dir> --lfs=3.8.0:<dir> [--shard=1/6]  # a --git per planned release
+node scripts/corpus-check.mjs --git=<release>:<dir> --lfs=3.8.0:<dir> [--shard=1/6]  # a --git per planned release; checks HEAD in a temporary worktree
 
 # Changeset (versioning)
 pnpm changeset       # Create a new changeset
