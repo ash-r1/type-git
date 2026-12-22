@@ -534,7 +534,7 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (137 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
+- **Audited (143 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
   `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `merge`, `rebase`,
   `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`, `archive`, `am`,
   `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote prune`,
@@ -552,7 +552,8 @@ coverage.
   `stash store`, `stash create`, `stash import`, `stash export`, the config subcommands `config
   list`, `config get`, `config set`, `config unset`, `config rename-section`, `config
   remove-section`, `check-ignore`, `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`,
-  `for-each-ref`, `refs list`, `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-parse` with
+  `for-each-ref`, `refs list`, `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `update-ref`,
+  `hash-object`, `commit-tree`, `write-tree`, `read-tree`, `update-index`, `rev-parse` with
   `rev-parse --parseopt` and `rev-parse --sq-quote`, `submodule` and the subcommands `submodule
   add`, `submodule foreach`, `submodule init`, `submodule deinit`, `submodule set-branch`,
   `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync`, `submodule
@@ -569,7 +570,7 @@ coverage.
   `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`, `bisect reset`,
   `bisect terms`, `bisect replay`, `bisect run`, `bisect view` and `bisect visualize`. Their
   checks still apply, but new options and refusals of Git 2.56 may not be modeled yet.
-- **Typed but not yet audited:** the other 296 scopes, including the 33 above, plumbing and the
+- **Typed but not yet audited:** the other 290 scopes, including the 33 above, plumbing and the
   rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 
