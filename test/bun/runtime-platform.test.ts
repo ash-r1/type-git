@@ -16,6 +16,20 @@ import * as tg from '../support/api.js';
 
 const isWindows = process.platform === 'win32';
 
+/** The parent environment without the variables that point Git at another repository. */
+function gitEnv(extra: Record<string, string> = {}): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [name, value] of Object.entries(process.env)) {
+    if (value !== undefined && !REPOSITORY_LOCATION.test(name)) {
+      env[name] = value;
+    }
+  }
+  return { ...env, ...extra };
+}
+
+const REPOSITORY_LOCATION =
+  /^GIT_(DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|NAMESPACE|PREFIX|CEILING_DIRECTORIES|DISCOVERY_ACROSS_FILESYSTEM)$/i;
+
 describe('Bun on this platform', () => {
   const adapter = new BunExecAdapter();
   let base: string;
@@ -53,7 +67,11 @@ describe('Bun on this platform', () => {
 
   test('an aborted commit leaves index.lock on Windows only', async () => {
     const run = async (args: string[]): Promise<void> => {
-      const result = await adapter.spawn({ argv: ['git', '-C', base, ...args] });
+      const result = await adapter.spawn({
+        argv: ['git', '-C', base, ...args],
+        env: gitEnv(),
+        inheritEnv: false,
+      });
       expect(result.exitCode).toBe(0);
     };
     await run(['init', '-q']);
@@ -66,7 +84,8 @@ describe('Bun on this platform', () => {
     const controller = new AbortController();
     const pending = adapter.spawn({
       argv: ['git', '-C', base, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-a'],
-      env: { ...process.env, GIT_EDITOR: 'sleep 5; :' } as Record<string, string>,
+      env: gitEnv({ GIT_EDITOR: 'sleep 5; :' }),
+      inheritEnv: false,
       signal: controller.signal,
     });
     const deadline = Date.now() + 10_000;

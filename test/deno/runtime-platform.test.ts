@@ -11,6 +11,17 @@ import * as tg from '../support/api.js';
 
 const isWindows = Deno.build.os === 'windows';
 
+const REPOSITORY_LOCATION =
+  /^GIT_(DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|NAMESPACE|PREFIX|CEILING_DIRECTORIES|DISCOVERY_ACROSS_FILESYSTEM)$/i;
+
+/** The parent environment without the variables that point Git at another repository. */
+function gitEnv(extra: Record<string, string> = {}): Record<string, string> {
+  const env = Object.fromEntries(
+    Object.entries(Deno.env.toObject()).filter(([name]) => !REPOSITORY_LOCATION.test(name)),
+  );
+  return { ...env, ...extra };
+}
+
 function assert(condition: unknown, message = 'assertion failed'): asserts condition {
   if (!condition) {
     throw new Error(message);
@@ -71,7 +82,11 @@ Deno.test('Deno: opening a file path is NonZeroExit, not SpawnFailed', () =>
 Deno.test('Deno: an aborted commit leaves index.lock on Windows only', () =>
   inTempDir(async (base) => {
     const run = async (args: string[]): Promise<void> => {
-      const result = await adapter.spawn({ argv: ['git', '-C', base, ...args] });
+      const result = await adapter.spawn({
+        argv: ['git', '-C', base, ...args],
+        env: gitEnv(),
+        inheritEnv: false,
+      });
       assertEquals(result.exitCode, 0, result.stderr);
     };
     const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com'];
@@ -85,7 +100,8 @@ Deno.test('Deno: an aborted commit leaves index.lock on Windows only', () =>
     const controller = new AbortController();
     const pending = adapter.spawn({
       argv: ['git', '-C', base, ...identity, 'commit', '-a'],
-      env: { ...Deno.env.toObject(), GIT_EDITOR: 'sleep 5; :' },
+      env: gitEnv({ GIT_EDITOR: 'sleep 5; :' }),
+      inheritEnv: false,
       signal: controller.signal,
     });
     const deadline = Date.now() + 10_000;

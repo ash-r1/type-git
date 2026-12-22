@@ -428,7 +428,8 @@ describe('open with an absolute path that is not a directory', () => {
   function failingIn(cwd: string, fs?: Partial<RuntimeAdapters['fs']>): RuntimeAdapters {
     const node = createNodeAdapters();
     return {
-      fs: { ...node.fs, ...fs } as RuntimeAdapters['fs'],
+      // Keep the adapter's prototype methods (`exists`, ...) and override only `fs`'s.
+      fs: Object.assign(Object.create(node.fs) as RuntimeAdapters['fs'], fs),
       exec: {
         getCapabilities: () => node.exec.getCapabilities(),
         spawn: (options: SpawnOptions, handlers) =>
