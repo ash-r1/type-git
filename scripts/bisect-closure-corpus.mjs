@@ -236,7 +236,10 @@ try {
   // runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction)) {
+  // A --reset-when-found value outside original and found is not a GitCommandArgument at all, so
+  // those rows are runtime-only.
+  const untypedValue = (row) => row.tokens.some((token) => Array.isArray(token) && token[0] === '--reset-when-found' && token.length === 2 && !['original', 'found'].includes(token[1]));
+  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction && !untypedValue(candidate))) {
     const family = `${row.command}:${row.valid}:${row.site ?? ''}:${row.tokens.length}`;
     if ((taken.get(family) ?? 0) < 2 && !typeRows.some((other) => JSON.stringify(other.argv) === JSON.stringify(row.argv))) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
