@@ -1805,8 +1805,24 @@ export type SubmoduleOpts = CheckedOptions<
     reference?: string;
     /** Clone only one branch */
     singleBranch?: boolean;
-    /** Partial clone filter specification */
+    /** Partial clone filter specification. Git requires `init` or `requireInit`. */
     filter?: string;
+    /**
+     * Initialize submodules, and refuse to clone into a non-empty directory
+     * (`--require-init`). Implies `init`.
+     */
+    requireInit?: boolean;
+    /**
+     * Shallow depth for cloning and fetching submodules (`--depth`). A negative depth is
+     * refused: Git ignores it when cloning but refuses it when fetching. `0` sets no depth.
+     */
+    depth?: number;
+    /** Number of submodules cloned in parallel (`--jobs`); `0` uses one per CPU. */
+    jobs?: number;
+    /** Copy objects from the `reference` repositories after cloning (`--dissociate`). */
+    dissociate?: boolean;
+    /** Ref storage format of newly cloned submodules (`--ref-format`, Git 2.47+). */
+    refFormat?: 'files' | 'reftable';
   },
   'submoduleUpdate'
 >;
@@ -1825,6 +1841,10 @@ export type SubmoduleAddOpts = {
   reference?: string;
   /** Depth for shallow clone */
   depth?: number;
+  /** Copy objects from the `reference` repository after cloning (`--dissociate`). */
+  dissociate?: boolean;
+  /** Ref storage format of the cloned submodule (`--ref-format`, Git 2.47+). */
+  refFormat?: 'files' | 'reftable';
 };
 
 /**
@@ -1843,6 +1863,8 @@ export type SubmoduleDeinitOpts = {
 export type SubmoduleStatusOpts = {
   /** Check submodules recursively */
   recursive?: boolean;
+  /** Show the commit recorded in the index instead of the submodule's HEAD (`--cached`) */
+  cached?: boolean;
 };
 
 /**
@@ -1851,9 +1873,23 @@ export type SubmoduleStatusOpts = {
 export type SubmoduleSummaryOpts = {
   /** Limit to the specified number of commits */
   limit?: number;
-  /** Show files in the summary */
-  files?: boolean;
-};
+  /** Skip submodules whose `ignore` setting is `all` (`--for-status`) */
+  forStatus?: boolean;
+} & (
+  | {
+      /** Compare the index with the submodule HEAD (`--files`). Cannot be combined with `cached`. */
+      files?: boolean;
+      cached?: never;
+    }
+  | {
+      files?: never;
+      /**
+       * Use the commit recorded in the index instead of the submodule HEAD (`--cached`).
+       * Cannot be combined with `files`.
+       */
+      cached?: boolean;
+    }
+);
 
 /**
  * Options for submodule foreach

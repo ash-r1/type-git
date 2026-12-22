@@ -156,6 +156,28 @@ export async function submoduleUpdate(
     args.push(`--filter=${checkedOptionValue('submodule.update', 'filter', opts.filter)}`);
   }
 
+  if (opts?.requireInit) {
+    args.push('--require-init');
+  }
+
+  if (opts?.depth !== undefined) {
+    args.push(`--depth=${opts.depth}`);
+  }
+
+  if (opts?.jobs !== undefined) {
+    args.push(`--jobs=${opts.jobs}`);
+  }
+
+  if (opts?.dissociate) {
+    args.push('--dissociate');
+  }
+
+  if (opts?.refFormat !== undefined) {
+    args.push(
+      `--ref-format=${checkedOptionValue('submodule.update', 'refFormat', opts.refFormat)}`,
+    );
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
@@ -193,6 +215,14 @@ export async function submoduleAdd(
 
   if (opts?.depth !== undefined) {
     args.push('--depth', String(opts.depth));
+  }
+
+  if (opts?.dissociate) {
+    args.push('--dissociate');
+  }
+
+  if (opts?.refFormat !== undefined) {
+    args.push(`--ref-format=${checkedOptionValue('submodule.add', 'refFormat', opts.refFormat)}`);
   }
 
   args.push(
@@ -246,6 +276,10 @@ export async function submoduleStatus(
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'status'];
 
+  if (opts?.cached) {
+    args.push('--cached');
+  }
+
   if (opts?.recursive) {
     args.push('--recursive');
   }
@@ -279,6 +313,14 @@ export async function submoduleSummary(
 
   if (opts?.files) {
     args.push('--files');
+  }
+
+  if (opts?.cached) {
+    args.push('--cached');
+  }
+
+  if (opts?.forStatus) {
+    args.push('--for-status');
   }
 
   const result = await runner.runOrThrow(context, args, {
