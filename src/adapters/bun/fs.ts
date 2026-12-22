@@ -14,6 +14,22 @@ import {
   runTailPolling,
 } from '../../internal/file-polling.js';
 
+/**
+ * The part of Bun's global API this adapter uses. Declared here, like the Deno adapter's `Deno`,
+ * so that the Bun globals (`@types/bun`) stay out of the type check of the other sources.
+ * `test/bun/bun-globals.ts` checks that Bun's own declarations satisfy it.
+ */
+export type BunFsGlobal = {
+  file(path: string): {
+    readonly size: number;
+    slice: (start: number, end: number) => { text(): Promise<string> };
+    text(): Promise<string>;
+  };
+  write(path: string, data: string): Promise<number>;
+  sleep(ms: number): Promise<void>;
+};
+declare const Bun: BunFsGlobal;
+
 export class BunFsAdapter implements FsAdapter {
   /** Private directories created by createTempFile, keyed by the returned file path. */
   private readonly tempFileDirs = new Map<string, string>();
