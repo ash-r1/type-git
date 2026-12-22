@@ -38,7 +38,7 @@ export type BunExecGlobal = {
     readonly exited: Promise<number>;
     readonly exitCode: number | null;
     readonly signalCode: string | null;
-    kill(signal?: 'SIGTERM' | 'SIGKILL'): void;
+    kill: (signal?: 'SIGTERM' | 'SIGKILL') => void;
   };
 };
 declare const Bun: BunExecGlobal;

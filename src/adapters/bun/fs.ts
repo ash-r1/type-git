@@ -22,7 +22,7 @@ import {
 export type BunFsGlobal = {
   file(path: string): {
     readonly size: number;
-    slice(start: number, end: number): { text(): Promise<string> };
+    slice: (start: number, end: number) => { text(): Promise<string> };
     text(): Promise<string>;
   };
   write(path: string, data: string): Promise<number>;
