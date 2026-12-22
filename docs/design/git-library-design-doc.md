@@ -655,7 +655,8 @@ type GitErrorCategory =
   | 'network'     // ネットワークエラー（タイムアウト、DNS 解決失敗等）
   | 'conflict'    // マージコンフリクト、リベースコンフリクト
   | 'lfs'         // LFS 固有のエラー（ストレージ容量、転送失敗等）
-  | 'permission'  // 権限エラー（ディレクトリアクセス、ファイルロック）
+  | 'lock'        // 必要なロックファイルが既にある（別の Git プロセス、または中断で残ったもの）
+  | 'permission'  // 権限エラー（ディレクトリアクセス、その他の理由でロックを取れない）
   | 'corruption'  // リポジトリ破損
   | 'unknown';    // 分類不能
 
@@ -696,6 +697,7 @@ stderr/stdout から category を推定するパターンマッチング：
 | `fatal: unable to connect to`（git://）/ `fatal: Could not read from remote repository`（ssh 等） | network |
 | `CONFLICT (content)` | conflict |
 | `LFS: .* 507 Insufficient Storage` | lfs |
+| Git 自身の `fatal:` / `error:` 行の `Unable to create '<path>.lock': File exists.`・`could not lock config file <file>: File exists`・`could not lock '<file>': File exists`・`cannot lock references`（`remote:` 行は除く） | lock |
 | `error: cannot lock ref` | permission |
 | `fatal: bad object` | corruption |
 

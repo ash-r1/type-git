@@ -594,6 +594,9 @@ describe('detectErrorCategory', () => {
       // config.c, which names the config file rather than its lock.
       'error: could not lock config file .git/config: File exists\n',
       'error: could not lock config file C:/Users/me/.gitconfig: File exists\r\n',
+      // sequencer.c (cherry-pick, revert, rebase).
+      "error: could not lock '.git/MERGE_MSG': File exists\n",
+      "error: could not lock '.git/rebase-merge/git-rebase-todo': File exists\n",
       // The reftable backend.
       'fatal: cannot lock references\n',
       "fatal: update_ref failed for ref 'refs/heads/x': cannot lock references\n",
@@ -607,6 +610,9 @@ describe('detectErrorCategory', () => {
       ["fatal: Unable to create '/repo/.git/index.lock': Permission denied", 'permission'],
       ["error: cannot lock ref 'refs/heads/main': is at 1111 but expected 2222", 'permission'],
       ['error: could not lock config file /etc/gitconfig: Permission denied', 'unknown'],
+      // Section rename/removal gives no reason, so a lock and a permission failure look alike.
+      ['error: could not lock config file .git/config', 'unknown'],
+      ["error: could not lock '.git/MERGE_MSG': Permission denied", 'unknown'],
       // A lock in the remote repository is not this repository's lock.
       [
         "remote: error: cannot lock ref 'refs/heads/main': Unable to create '/srv/r.git/refs/heads/main.lock': File exists.",
