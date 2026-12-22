@@ -12,6 +12,7 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
@@ -222,7 +223,12 @@ export async function submoduleAdd(
   }
 
   if (opts?.refFormat !== undefined) {
-    args.push(`--ref-format=${checkedOptionValue('submodule.add', 'refFormat', opts.refFormat)}`);
+    if (opts.refFormat !== 'files' && opts.refFormat !== 'reftable') {
+      throw new GitArgumentError(
+        `submodule.add: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
+      );
+    }
+    args.push(`--ref-format=${opts.refFormat}`);
   }
 
   args.push(
@@ -305,6 +311,11 @@ export async function submoduleSummary(
   opts?: SubmoduleSummaryOpts & ExecOpts,
 ): Promise<string> {
   const { runner, context } = repoStateOf(repo, 'worktree');
+  if (opts?.cached && opts.files) {
+    throw new GitArgumentError(
+      'submodule.summary: cached and files cannot be combined; Git refuses --cached with --files.',
+    );
+  }
   const args = ['submodule', 'summary'];
 
   if (opts?.limit !== undefined) {

@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError, GitError } from '../core/types.js';
+import { GitArgumentError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { raw } from './repository.js';
@@ -119,24 +119,29 @@ describe('submodule options', () => {
     expect(await run(repo, ['-C', 'sub', 'rev-list', '--count', 'HEAD'])).toBe('1');
   });
 
-  it('refuses a negative or fractional depth, which Git refuses when fetching', async () => {
+  it('refuses a depth below 1 or fractional, which Git versions treat differently', async () => {
     const repo = await initialized();
     // Git ignores a negative depth on the initial clone but refuses it when fetching.
     const result = await raw(repo, ['submodule', 'update', '--remote', '--depth=-1']);
     expect(result.exitCode).not.toBe(0);
-    await expect(submoduleUpdate(repo, { remote: true, depth: -1 })).rejects.toBeInstanceOf(
-      GitArgumentError,
-    );
-    await expect(submoduleUpdate(repo, { init: true, depth: 1.5 })).rejects.toBeInstanceOf(
-      GitArgumentError,
-    );
+    for (const depth of [-1, 0, 1.5]) {
+      await expect(submoduleUpdate(repo, { remote: true, depth })).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
   });
 
-  it('jobs clones in parallel and refuses a fractional count', async () => {
+  it('jobs clones in parallel and refuses a count below 1, on which Git aborts', async () => {
     const repo = await freshClone();
     await submoduleUpdate(repo, { init: true, jobs: 2 });
     expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
-    await expect(submoduleUpdate(repo, { jobs: 1.5 })).rejects.toBeInstanceOf(GitArgumentError);
+    if (atLeast(2, 39)) {
+      const zero = await raw(repo, ['submodule', 'update', '--jobs=0']);
+      expect(zero.exitCode).not.toBe(0);
+    }
+    for (const jobs of [0, -1, 1.5]) {
+      await expect(submoduleUpdate(repo, { jobs })).rejects.toBeInstanceOf(GitArgumentError);
+    }
   });
 
   it('dissociate drops the alternates that reference added on update', async () => {
@@ -214,10 +219,37 @@ describe('submodule options', () => {
     expect((await submoduleSummary(repo, { cached: true, forStatus: true })).trim()).toBe('');
   });
 
-  it('summary refuses cached with files, in the type and in Git', async () => {
+  it('summary refuses cached with files before running Git, as Git refuses them', async () => {
     const repo = await initialized();
-    // @ts-expect-error -- cached and files cannot be combined
-    const both: Parameters<typeof submoduleSummary>[1] = { cached: true, files: true };
-    await expect(submoduleSummary(repo, both)).rejects.toBeInstanceOf(GitError);
+    const result = await raw(repo, ['submodule', 'summary', '--cached', '--files']);
+    expect(result.exitCode).not.toBe(0);
+    await expect(submoduleSummary(repo, { cached: true, files: true })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    await submoduleSummary(repo, { cached: true, files: false });
+  });
+
+  it('summary forStatus alone skips ignored submodules', async () => {
+    const repo = await initialized();
+    await run(repo, ['-C', 'sub', 'checkout', '-q', 'HEAD~1']);
+    await run(repo, ['config', 'submodule.sub.ignore', 'all']);
+    expect(await submoduleSummary(repo)).toContain('sub');
+    expect((await submoduleSummary(repo, { forStatus: true })).trim()).toBe('');
+  });
+
+  it('add refuses an unknown refFormat before running Git', async () => {
+    const repo = (await init(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
+    await expect(
+      submoduleAdd(repo, `file://${upstream.workdir}`, 'sub', { refFormat: 'packed' as never }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    expect(await exists(join(repo.workdir, 'sub'))).toBe(false);
+  });
+
+  it('status combines cached with recursive', async () => {
+    const repo = await initialized();
+    const recorded = await run(repo, ['rev-parse', 'HEAD:sub']);
+    expect(await submoduleStatus(repo, undefined, { cached: true, recursive: true })).toContain(
+      `${recorded} sub`,
+    );
   });
 });

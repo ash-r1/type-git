@@ -3357,13 +3357,13 @@
       ]
     },
     "total": "2109289329",
-    "accepted": "255091680",
+    "accepted": "114791256",
     "nodes": 38,
     "isolatedRuleWitnesses": {
       "submoduleUpdate.filter-grammar": "{\"filter\":\"\",\"requireInit\":true}",
       "submoduleUpdate.filter-init": "{\"filter\":\"blob:none\"}",
       "submoduleUpdate.depth": "{\"depth\":-1}",
-      "submoduleUpdate.jobs": "{\"jobs\":1.5}",
+      "submoduleUpdate.jobs": "{\"jobs\":-1}",
       "submoduleUpdate.refFormat": null
     }
   },

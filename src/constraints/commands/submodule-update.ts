@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, present } from './helpers.js';
+import { active, present } from './helpers.js';
 
 export const submoduleUpdateConstraints = [
   {
@@ -24,21 +24,21 @@ export const submoduleUpdateConstraints = [
     id: 'submoduleUpdate.depth',
     kind: 'integer',
     key: 'depth',
-    min: 0,
+    min: 1,
     origin: 'type-git',
     reason:
-      'Git ignores a negative depth when it clones a submodule but refuses it when it fetches into one, so the outcome would depend on the submodule state; 0 sets no depth.',
+      'A depth below 1 behaves differently across Git versions and submodule states: Git 2.36+ ignores 0 and a negative depth when cloning, older Git refuses them, and fetching refuses a negative depth.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
   },
   {
     id: 'submoduleUpdate.jobs',
     kind: 'integer',
     key: 'jobs',
-    min: Number.MIN_SAFE_INTEGER,
-    origin: 'type-git',
+    min: 1,
+    origin: 'git',
     reason:
-      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
-    source: contract,
+      'Since Git 2.39, --jobs=0 aborts with a BUG and a negative count fails; only the submodule.fetchJobs config maps 0 to the CPU count.',
+    source: 'https://github.com/git/git/blob/v2.55.0/run-command.c',
   },
   {
     id: 'submoduleUpdate.refFormat',
