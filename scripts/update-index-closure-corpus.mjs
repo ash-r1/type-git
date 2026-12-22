@@ -253,7 +253,8 @@ try {
       argv,
       valid: !refused,
       status: result.status,
-      diagnostic,
+      // The temporary repository path differs on every run.
+      diagnostic: diagnostic.replaceAll(directory, '<repository>'),
       ...(site ? { site } : {}),
       ...(delegated ? { delegated, resolved: await resolve(tokens) } : {}),
     });
