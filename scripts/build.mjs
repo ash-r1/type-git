@@ -19,7 +19,8 @@ try {
   // then let the bundler consume declarations without keeping a second source
   // checker and its serialization graph alive in the same worker.
   // TypeScript 7's `exports` hides `bin/tsc`, so resolve the compiler from the package's `bin`.
-  const tsc = join(dirname(require.resolve('typescript/package.json')), require('typescript/package.json').bin.tsc);
+  const typescriptPackage = require.resolve('typescript/package.json');
+  const tsc = join(dirname(typescriptPackage), require(typescriptPackage).bin.tsc);
   run(tsc, ['--noCheck', '--emitDeclarationOnly', '--declarationMap', 'false', '--outDir', declarations]);
   const cli = join(dirname(require.resolve('tsup/package.json')), require('tsup/package.json').bin.tsup);
   run(cli, process.argv.slice(2), { ...process.env, TYPE_GIT_DECLARATIONS_DIR: declarations });
