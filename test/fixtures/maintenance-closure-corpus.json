@@ -58690,7 +58690,7 @@
       "valid": false,
       "delegated": true,
       "status": 128,
-      "diagnostic": "error: could not write config file : Not a directory"
+      "diagnostic": "error: could not write config file : <system error>"
     },
     {
       "command": "maintenance register",
@@ -58730,7 +58730,7 @@
       "valid": false,
       "delegated": true,
       "status": 128,
-      "diagnostic": "error: could not write config file : Not a directory"
+      "diagnostic": "error: could not write config file : <system error>"
     },
     {
       "command": "maintenance register",
@@ -58971,7 +58971,7 @@
       "valid": false,
       "delegated": true,
       "status": 128,
-      "diagnostic": "error: could not write config file : Not a directory"
+      "diagnostic": "error: could not write config file : <system error>"
     },
     {
       "command": "maintenance register",

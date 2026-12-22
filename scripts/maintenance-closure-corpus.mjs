@@ -157,7 +157,13 @@ try {
       unexpected.push(`${diagnostic} <- ${JSON.stringify(argv)}`);
     }
     // The temporary root differs per run, so the stored diagnostic names it by a fixed string.
-    const stored = diagnostic.split(base).join('<oracle>');
+    // The reason a config file cannot be renamed into place comes from the file system (an empty
+    // --config-file gives "Not a directory" on one and "Directory not empty" on another), so it is
+    // stored as a fixed string as well.
+    const stored = diagnostic
+      .split(base)
+      .join('<oracle>')
+      .replace(/^(error: could not write config file .*: ).+$/, '$1<system error>');
     cases.push({ command, tokens, argv, valid: !failed, delegated, status: result.status, diagnostic: stored, ...(help ? { help } : {}), ...(completion ? { completion } : {}), ...(site ? { site } : {}) });
   };
   for (const [subcommand, { words, operands }] of Object.entries(SUBCOMMANDS)) {
