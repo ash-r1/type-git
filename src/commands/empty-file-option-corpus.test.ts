@@ -41,11 +41,11 @@ describe('native empty file-name values (--output, clone --reference/--separate-
     for (const row of rows) {
       counts[row.command] = (counts[row.command] ?? 0) + 1;
     }
-    expect(Object.keys(counts).length).toBe(19);
+    expect(Object.keys(counts).length).toBe(28);
     expect(counts.diff).toBe(14);
     expect(counts.clone).toBe(18);
     expect(counts.init).toBe(5);
-    expect(rows.length).toBe(149);
+    expect(rows.length).toBe(184);
     expect(new Set(rows.map((row) => JSON.stringify(row.argv))).size).toBe(rows.length);
     expect(rows.some((row) => row.valid)).toBe(true);
     expect(rows.some((row) => !row.valid)).toBe(true);
@@ -57,5 +57,23 @@ describe('native empty file-name values (--output, clone --reference/--separate-
       .filter(([row, message]) => (message === null) !== row.valid)
       .map(([row, message]) => describeRow(row, message));
     expect(mismatches).toEqual([]);
+  });
+
+  it('refuses each refused row through the rule for its empty value', () => {
+    const expected = (row: Row): RegExp => {
+      if (row.command === 'clone' || row.command === 'init') {
+        return row.argv.some((word) => word === '--separate-git-dir=')
+          ? /empty-reference|empty-separate-git-dir/
+          : /empty-reference/;
+      }
+      // format-patch refuses a named --output with --stdout through its own destination rule.
+      return row.argv.includes('--output=') ? /diff-output-file/ : /destination-stdout/;
+    };
+    const wrong = rows
+      .filter((row) => !row.valid)
+      .map((row) => [row, rejection(row)] as const)
+      .filter(([row, message]) => message === null || !expected(row).test(message))
+      .map(([row, message]) => describeRow(row, message));
+    expect(wrong).toEqual([]);
   });
 });

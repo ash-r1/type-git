@@ -113,6 +113,17 @@ try {
     { command: 'fast-export', before: [], after: [operand('HEAD')], places: both },
     { command: 'blame', before: [], after: [operand('dir/file')], places: ['top'] },
     { command: 'annotate', before: [], after: [operand('dir/file')], places: ['top'] },
+    { command: 'pickaxe', before: [], after: [operand('dir/file')], places: ['top'] },
+    { command: 'diff --no-index', before: [], after: [operand('dir/file'), operand('dir/file')], places: ['top'] },
+    // These run a sequencer, a tool or a walk whose successful runs need more state, or (Git 2.55.0
+    // last-modified with a named --output) abort natively, so only the refused and help rows run.
+    { command: 'cherry-pick', before: [], after: [operand('HEAD')], places: both, emptyOnly: true },
+    { command: 'revert', before: [], after: [operand('HEAD')], places: both, emptyOnly: true },
+    { command: 'replay', before: [['--onto', 'HEAD~1']], after: [operand('HEAD~1..HEAD')], places: both, emptyOnly: true },
+    { command: 'last-modified', before: [], after: [], places: both, emptyOnly: true },
+    { command: 'backfill', before: [], after: [], places: both, emptyOnly: true },
+    { command: 'diff-pairs', before: [['-z']], after: [], places: both, emptyOnly: true },
+    { command: 'difftool', before: [['--no-prompt'], ['--extcmd', 'true']], after: [], places: both, emptyOnly: true },
   ];
   const empty = ['--output', ''];
   const named = ['--output', 'out.txt'];
@@ -120,8 +131,9 @@ try {
     [empty], [named], [empty, ['-h']], [['-h'], empty], [named, ['-h']],
     [empty, named], [named, empty],
   ];
+  const emptySets = [[empty], [empty, ['-h']], [['-h'], empty]];
   for (const form of forms) {
-    for (const options of optionSets) await record(form.command, [...form.before, ...options, ...form.after], form.places, true);
+    for (const options of form.emptyOnly ? emptySets : optionSets) await record(form.command, [...form.before, ...options, ...form.after], form.places, true);
   }
 
   // clone checks every --reference and the --separate-git-dir path after option parsing; a later
