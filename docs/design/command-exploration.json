@@ -71862,7 +71862,7 @@
         ],
         "origin": "git",
         "reason": "The initial parse_options pass retains unknown options for setup_revisions. Help exits this pass before deferred revision/diff callbacks, while earlier recognized callbacks still run. A -- boundary ends this pass.",
-        "source": "https://github.com/git/git/blob/v2.55.0/builtin/log.c",
+        "source": "https://github.com/git/git/blob/v2.56.1/builtin/log.c",
         "keepDashDash": true,
         "splitRemainingPaths": true,
         "singleWordExits": [
@@ -71880,7 +71880,7 @@
             "stopAtUnknown": false,
             "origin": "git",
             "reason": "The empty wrapper scans retained unknown words for internal help before any log callbacks run.",
-            "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog_show; parse-options.c:parse_options_step",
+            "source": "Git 2.56.1 builtin/reflog.c:cmd_reflog_show; parse-options.c:parse_options_step",
             "firstPassLongNames": []
           }
         ],
@@ -185884,7 +185884,7 @@
         ],
         "origin": "git",
         "reason": "The initial parse_options pass retains unknown options for setup_revisions. Help exits this pass before deferred revision/diff callbacks, while earlier recognized callbacks still run. A -- boundary ends this pass.",
-        "source": "https://github.com/git/git/blob/v2.55.0/builtin/log.c",
+        "source": "https://github.com/git/git/blob/v2.56.1/builtin/log.c",
         "keepDashDash": true,
         "splitRemainingPaths": true,
         "singleWordExits": [
@@ -185902,7 +185902,7 @@
             "stopAtUnknown": true,
             "origin": "git",
             "reason": "The optional-subcommand wrapper stops on its first unknown word and delegates the remaining argv.",
-            "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog; parse-options.c:parse_options_step",
+            "source": "Git 2.56.1 builtin/reflog.c:cmd_reflog; parse-options.c:parse_options_step",
             "firstPassLongNames": [
               "delete",
               "drop",

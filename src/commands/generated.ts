@@ -50153,7 +50153,7 @@ const commandSpec81 = {
       id: 'revision.line-pathspec',
       kind: 'arity',
       origin: 'git',
-      source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
+      source: 'Git 2.56.1 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Line-range history cannot be combined with pathspecs.',
       key: 'pathsAfterSeparator',
       min: 0,
@@ -50167,7 +50167,7 @@ const commandSpec81 = {
       id: 'revision.line-full-diff',
       kind: 'conflicts',
       origin: 'git',
-      source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
+      source: 'Git 2.56.1 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Line-range history does not support full-diff.',
       when: {
         key: 'L',
@@ -50191,7 +50191,7 @@ const commandSpec81 = {
       when: sharedPredicates90 as typeof sharedPredicates90,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
+        'Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
       reason:
         '--follow requires exactly one pathspec; without operands there is none unless --stdin (delegated) supplies paths. setup_revisions runs diff_setup_done before the walk starts.',
     },
@@ -50204,7 +50204,7 @@ const commandSpec81 = {
       when: sharedPredicates91 as typeof sharedPredicates91,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
+        'Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
       reason:
         'After an explicit separator every word is a path, so --follow needs exactly one of them. Operands before the separator are revisions; without a separator the revision/path split is repository-dependent and delegated, as are paths read by --stdin.',
     },
@@ -50214,7 +50214,7 @@ const commandSpec81 = {
       when: sharedPredicates92 as typeof sharedPredicates92,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
+        'Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
       reason:
         '--full-diff keeps paths out of the diff pathspec, so --follow never sees exactly one pathspec.',
     },
@@ -50224,7 +50224,7 @@ const commandSpec81 = {
       when: sharedPredicates93 as typeof sharedPredicates93,
       origin: 'git',
       source:
-        'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
+        'Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
       reason:
         '--find-object with --pickaxe-regex sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance.',
     },
@@ -50234,7 +50234,7 @@ const commandSpec81 = {
       when: sharedPredicates94 as typeof sharedPredicates94,
       origin: 'git',
       source:
-        'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
+        'Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
       reason:
         '--find-object with -i/--regexp-ignore-case sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance.',
     },
@@ -50243,7 +50243,7 @@ const commandSpec81 = {
       kind: 'conflicts',
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
+        'Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
       reason:
         '-L supports only patch, raw, name, name-status and summary output; --check stays set after diff_setup_done.',
       when: {
@@ -50257,7 +50257,7 @@ const commandSpec81 = {
       kind: 'conflicts',
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
+        'Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
       reason:
         "-L does not support stat, numstat, shortstat or dirstat output. diff_setup_done drops those formats when --name-only, --name-status or suppressed output (-s, or log's first-pass --quiet before a later stat option clears it) is still selected; -s, --no-patch and --no-no-patch reset every format (a later -p does not revive a stat), while --no-compact-summary only clears the summary flag and keeps the stat format.",
       guard: sharedPredicates96 as typeof sharedPredicates96,
@@ -50276,14 +50276,14 @@ const commandSpec81 = {
       reason:
         "Every -L value must scan as <start>,<end> or :<funcname> followed by ':' and a nonempty file name, and a numeric boundary must be a positive line number or a nonzero relative length. Regular expressions, function names, line counts and the file itself are checked against the repository by Git.",
       source:
-        'Git 2.55.0 line-log.c:parse_lines; line-range.c:skip_range_arg/parse_range_arg/parse_loc',
+        'Git 2.56.1 line-log.c:parse_lines; line-range.c:skip_range_arg/parse_range_arg/parse_loc',
     },
     {
       id: 'reflog-show.oldest-negative-count',
       kind: 'requiresAny',
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_opt (--max-count-oldest, -n, --max-count and -<n> set the count; only --max-count and --max-count-oldest change its mode) and the oldest-first limit in get_revision_internal',
+        'Git 2.56.1 revision.c:handle_revision_opt (--max-count-oldest, -n, --max-count and -<n> set the count; only --max-count and --max-count-oldest change its mode) and the oldest-first limit in get_revision_internal',
       reason:
         'In oldest-first mode a negative final count makes the walk crash (SIGSEGV) as soon as it yields a commit. Git parses the arguments, so this is not a parser refusal, but a native crash is never acceptance; a later -n or -<n> keeps oldest mode.',
       when: {
@@ -50300,7 +50300,7 @@ const commandSpec81 = {
       guard: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
       reason:
         'setup_revisions reads every word before the first "--" in argv order, and an empty word is never a revision or a path ("ambiguous argument \'\'", or "bad revision \'\'" before "--"). Only an --ignore-missing that precedes the word skips it.',
     },
@@ -50311,7 +50311,7 @@ const commandSpec81 = {
       guard: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'The first word before "--" is always read as a revision, and a lone "^" negates an empty one, which never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it. A later word is checked only with "--": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository.',
     },
@@ -50322,7 +50322,7 @@ const commandSpec81 = {
       guard: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'With a "--" every word before it is a revision, and a lone "^" never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it.',
     },
@@ -50332,7 +50332,7 @@ const commandSpec81 = {
       when: sharedPredicates103 as typeof sharedPredicates103,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'A lone "^" read before the first --ignore-missing is refused at that point when a "--" makes it a revision; the later option does not reach back to it.',
     },
@@ -50342,7 +50342,7 @@ const commandSpec81 = {
       when: sharedPredicates104 as typeof sharedPredicates104,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'A lone "^" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it.',
     },
@@ -50354,7 +50354,7 @@ const commandSpec81 = {
       guard: sharedPredicates105 as typeof sharedPredicates105,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+        'Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
         'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with a ":" or "{" before its first ".." is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with "." (such as "." or "./", also after "^") never resolves either, since no ref name component or object name starts with ".". A word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with "@{" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists.',
     },
@@ -50366,7 +50366,7 @@ const commandSpec81 = {
       guard: sharedPredicates106 as typeof sharedPredicates106,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+        'Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
         'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with a ":" or "{" before its first ".." is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with "." (such as "." or "./", also after "^") never resolves either, since no ref name component or object name starts with ".". A word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with "@{" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists.',
     },
@@ -50378,7 +50378,7 @@ const commandSpec81 = {
       guard: sharedPredicates48 as typeof sharedPredicates48,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
+        'Git 2.56.1 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
       reason:
         'A first word that starts with "^" and whose first "^-" is followed by anything but a positive parent number (such as "^HEAD^-0") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final "^@" or "^!" is looked up first), so --ignore-missing does not skip it, wherever it appears.',
     },
@@ -50390,7 +50390,7 @@ const commandSpec81 = {
       guard: sharedPredicates107 as typeof sharedPredicates107,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
+        'Git 2.56.1 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
       reason:
         'With a "--" every word before it must be a revision, and a word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0" or "HEAD^-1x") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final "^@" or "^!" is looked up first), so --ignore-missing does not skip it, wherever it appears.',
     },
@@ -50400,7 +50400,7 @@ const commandSpec81 = {
       when: sharedPredicates108 as typeof sharedPredicates108,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
+        'Git 2.56.1 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
       reason:
         'A word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with "."), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with "^" dies as a bad revision even without "--". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with "." (such as "." or "./", also after "^") never resolves either, since no ref name component or object name starts with ".". A word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with "@{" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists.',
     },
@@ -50410,7 +50410,7 @@ const commandSpec81 = {
       when: sharedPredicates109 as typeof sharedPredicates109,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg_1 (a bare ".." is not a range without "--"); setup.c:verify_filename',
+        'Git 2.56.1 revision.c:handle_revision_arg_1 (a bare ".." is not a range without "--"); setup.c:verify_filename',
       reason:
         'Without a "--" anywhere in the arguments Git does not read a bare ".." as a range, so it and every later word are paths, and an option word that setup_revisions reads after it dies as an option after a non-option argument. --ignore-missing does not change that. With a "--" the word means HEAD..HEAD.',
     },
@@ -50420,7 +50420,7 @@ const commandSpec81 = {
       when: sharedPredicates110 as typeof sharedPredicates110,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
       reason:
         'An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it.',
     },
@@ -50430,7 +50430,7 @@ const commandSpec81 = {
       when: sharedPredicates111 as typeof sharedPredicates111,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
+        'Git 2.56.1 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
       reason:
         'Every word after "--" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing.',
     },
@@ -50439,7 +50439,7 @@ const commandSpec81 = {
       kind: 'forbid',
       when: sharedPredicates112 as typeof sharedPredicates112,
       origin: 'type-git',
-      source: 'Git 2.55.0 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
+      source: 'Git 2.56.1 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
       reason:
         'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
     },
@@ -50449,7 +50449,7 @@ const commandSpec81 = {
       when: sharedPredicates113 as typeof sharedPredicates113,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
+        'Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
       reason:
         'After --end-of-options every word is a revision, and without "--" the first one that never resolves (":", a name that starts with "^", "~" or ".", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with "-" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name.',
     },
@@ -50459,20 +50459,20 @@ const commandSpec81 = {
       when: sharedPredicates114 as typeof sharedPredicates114,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
+        'Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
       reason:
         'After --end-of-options, a word whose "^-" parent number is not a positive int, or a bare "..", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without "--" a bare ".." is the parent directory). Every later word is then a path, and Git refuses one that starts with "-" (other than a lone "-") as an option after non-option arguments.',
     },
   ],
   source:
-    'Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_show; builtin/log.c:cmd_log_reflog/cmd_log_init_finish; revision.c',
+    'Git 2.56.1 builtin/reflog.c:cmd_reflog/cmd_reflog_show; builtin/log.c:cmd_log_reflog/cmd_log_init_finish; revision.c',
   separator: true,
   parserExit: {
     flags: ['-h', '--help', '--help-all'],
     origin: 'git',
     reason:
       'The initial parse_options pass retains unknown options for setup_revisions. Help exits this pass before deferred revision/diff callbacks, while earlier recognized callbacks still run. A -- boundary ends this pass.',
-    source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
+    source: 'https://github.com/git/git/blob/v2.56.1/builtin/log.c',
     keepDashDash: true,
     splitRemainingPaths: true,
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
@@ -50485,7 +50485,7 @@ const commandSpec81 = {
         origin: 'git',
         reason:
           'The empty wrapper scans retained unknown words for internal help before any log callbacks run.',
-        source: 'Git 2.55.0 builtin/reflog.c:cmd_reflog_show; parse-options.c:parse_options_step',
+        source: 'Git 2.56.1 builtin/reflog.c:cmd_reflog_show; parse-options.c:parse_options_step',
         firstPassLongNames: [],
       },
     ],
@@ -94900,7 +94900,7 @@ const commandSpec311 = {
       id: 'revision.line-pathspec',
       kind: 'arity',
       origin: 'git',
-      source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
+      source: 'Git 2.56.1 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Line-range history cannot be combined with pathspecs.',
       key: 'pathsAfterSeparator',
       min: 0,
@@ -94914,7 +94914,7 @@ const commandSpec311 = {
       id: 'revision.line-full-diff',
       kind: 'conflicts',
       origin: 'git',
-      source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
+      source: 'Git 2.56.1 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Line-range history does not support full-diff.',
       when: {
         key: 'L',
@@ -94938,7 +94938,7 @@ const commandSpec311 = {
       when: sharedPredicates90 as typeof sharedPredicates90,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
+        'Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
       reason:
         '--follow requires exactly one pathspec; without operands there is none unless --stdin (delegated) supplies paths. setup_revisions runs diff_setup_done before the walk starts.',
     },
@@ -94951,7 +94951,7 @@ const commandSpec311 = {
       when: sharedPredicates91 as typeof sharedPredicates91,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
+        'Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
       reason:
         'After an explicit separator every word is a path, so --follow needs exactly one of them. Operands before the separator are revisions; without a separator the revision/path split is repository-dependent and delegated, as are paths read by --stdin.',
     },
@@ -94961,7 +94961,7 @@ const commandSpec311 = {
       when: sharedPredicates92 as typeof sharedPredicates92,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
+        'Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
       reason:
         '--full-diff keeps paths out of the diff pathspec, so --follow never sees exactly one pathspec.',
     },
@@ -94971,7 +94971,7 @@ const commandSpec311 = {
       when: sharedPredicates93 as typeof sharedPredicates93,
       origin: 'git',
       source:
-        'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
+        'Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
       reason:
         '--find-object with --pickaxe-regex sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance.',
     },
@@ -94981,7 +94981,7 @@ const commandSpec311 = {
       when: sharedPredicates94 as typeof sharedPredicates94,
       origin: 'git',
       source:
-        'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
+        'Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
       reason:
         '--find-object with -i/--regexp-ignore-case sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance.',
     },
@@ -94990,7 +94990,7 @@ const commandSpec311 = {
       kind: 'conflicts',
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
+        'Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
       reason:
         '-L supports only patch, raw, name, name-status and summary output; --check stays set after diff_setup_done.',
       when: {
@@ -95004,7 +95004,7 @@ const commandSpec311 = {
       kind: 'conflicts',
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
+        'Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
       reason:
         "-L does not support stat, numstat, shortstat or dirstat output. diff_setup_done drops those formats when --name-only, --name-status or suppressed output (-s, or log's first-pass --quiet before a later stat option clears it) is still selected; -s, --no-patch and --no-no-patch reset every format (a later -p does not revive a stat), while --no-compact-summary only clears the summary flag and keeps the stat format.",
       guard: sharedPredicates96 as typeof sharedPredicates96,
@@ -95023,14 +95023,14 @@ const commandSpec311 = {
       reason:
         "Every -L value must scan as <start>,<end> or :<funcname> followed by ':' and a nonempty file name, and a numeric boundary must be a positive line number or a nonzero relative length. Regular expressions, function names, line counts and the file itself are checked against the repository by Git.",
       source:
-        'Git 2.55.0 line-log.c:parse_lines; line-range.c:skip_range_arg/parse_range_arg/parse_loc',
+        'Git 2.56.1 line-log.c:parse_lines; line-range.c:skip_range_arg/parse_range_arg/parse_loc',
     },
     {
       id: 'reflog.oldest-negative-count',
       kind: 'requiresAny',
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_opt (--max-count-oldest, -n, --max-count and -<n> set the count; only --max-count and --max-count-oldest change its mode) and the oldest-first limit in get_revision_internal',
+        'Git 2.56.1 revision.c:handle_revision_opt (--max-count-oldest, -n, --max-count and -<n> set the count; only --max-count and --max-count-oldest change its mode) and the oldest-first limit in get_revision_internal',
       reason:
         'In oldest-first mode a negative final count makes the walk crash (SIGSEGV) as soon as it yields a commit. Git parses the arguments, so this is not a parser refusal, but a native crash is never acceptance; a later -n or -<n> keeps oldest mode.',
       when: {
@@ -95047,7 +95047,7 @@ const commandSpec311 = {
       guard: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
       reason:
         'setup_revisions reads every word before the first "--" in argv order, and an empty word is never a revision or a path ("ambiguous argument \'\'", or "bad revision \'\'" before "--"). Only an --ignore-missing that precedes the word skips it.',
     },
@@ -95058,7 +95058,7 @@ const commandSpec311 = {
       guard: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'The first word before "--" is always read as a revision, and a lone "^" negates an empty one, which never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it. A later word is checked only with "--": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository.',
     },
@@ -95069,7 +95069,7 @@ const commandSpec311 = {
       guard: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'With a "--" every word before it is a revision, and a lone "^" never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it.',
     },
@@ -95079,7 +95079,7 @@ const commandSpec311 = {
       when: sharedPredicates103 as typeof sharedPredicates103,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'A lone "^" read before the first --ignore-missing is refused at that point when a "--" makes it a revision; the later option does not reach back to it.',
     },
@@ -95089,7 +95089,7 @@ const commandSpec311 = {
       when: sharedPredicates104 as typeof sharedPredicates104,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
       reason:
         'A lone "^" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it.',
     },
@@ -95101,7 +95101,7 @@ const commandSpec311 = {
       guard: sharedPredicates105 as typeof sharedPredicates105,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+        'Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
         'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with a ":" or "{" before its first ".." is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with "." (such as "." or "./", also after "^") never resolves either, since no ref name component or object name starts with ".". A word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with "@{" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists.',
     },
@@ -95113,7 +95113,7 @@ const commandSpec311 = {
       guard: sharedPredicates106 as typeof sharedPredicates106,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+        'Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
         'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with a ":" or "{" before its first ".." is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with "." (such as "." or "./", also after "^") never resolves either, since no ref name component or object name starts with ".". A word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with "@{" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists.',
     },
@@ -95125,7 +95125,7 @@ const commandSpec311 = {
       guard: sharedPredicates48 as typeof sharedPredicates48,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
+        'Git 2.56.1 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
       reason:
         'A first word that starts with "^" and whose first "^-" is followed by anything but a positive parent number (such as "^HEAD^-0") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final "^@" or "^!" is looked up first), so --ignore-missing does not skip it, wherever it appears.',
     },
@@ -95137,7 +95137,7 @@ const commandSpec311 = {
       guard: sharedPredicates107 as typeof sharedPredicates107,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
+        'Git 2.56.1 revision.c:handle_revision_arg_1 ("^-" parent number read with strtol_i before the object lookup and before --ignore-missing applies)',
       reason:
         'With a "--" every word before it must be a revision, and a word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0" or "HEAD^-1x") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final "^@" or "^!" is looked up first), so --ignore-missing does not skip it, wherever it appears.',
     },
@@ -95147,7 +95147,7 @@ const commandSpec311 = {
       when: sharedPredicates108 as typeof sharedPredicates108,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
+        'Git 2.56.1 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
       reason:
         'A word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with "."), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with "^" dies as a bad revision even without "--". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with "." (such as "." or "./", also after "^") never resolves either, since no ref name component or object name starts with ".". A word whose first "^-" is followed by anything but a positive parent number (such as "HEAD^-0") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with "@{" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists.',
     },
@@ -95157,7 +95157,7 @@ const commandSpec311 = {
       when: sharedPredicates109 as typeof sharedPredicates109,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:handle_revision_arg_1 (a bare ".." is not a range without "--"); setup.c:verify_filename',
+        'Git 2.56.1 revision.c:handle_revision_arg_1 (a bare ".." is not a range without "--"); setup.c:verify_filename',
       reason:
         'Without a "--" anywhere in the arguments Git does not read a bare ".." as a range, so it and every later word are paths, and an option word that setup_revisions reads after it dies as an option after a non-option argument. --ignore-missing does not change that. With a "--" the word means HEAD..HEAD.',
     },
@@ -95167,7 +95167,7 @@ const commandSpec311 = {
       when: sharedPredicates110 as typeof sharedPredicates110,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+        'Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
       reason:
         'An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it.',
     },
@@ -95177,7 +95177,7 @@ const commandSpec311 = {
       when: sharedPredicates111 as typeof sharedPredicates111,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
+        'Git 2.56.1 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
       reason:
         'Every word after "--" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing.',
     },
@@ -95186,7 +95186,7 @@ const commandSpec311 = {
       kind: 'forbid',
       when: sharedPredicates112 as typeof sharedPredicates112,
       origin: 'type-git',
-      source: 'Git 2.55.0 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
+      source: 'Git 2.56.1 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
       reason:
         'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
     },
@@ -95196,7 +95196,7 @@ const commandSpec311 = {
       when: sharedPredicates113 as typeof sharedPredicates113,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
+        'Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
       reason:
         'After --end-of-options every word is a revision, and without "--" the first one that never resolves (":", a name that starts with "^", "~" or ".", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with "-" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name.',
     },
@@ -95206,13 +95206,13 @@ const commandSpec311 = {
       when: sharedPredicates114 as typeof sharedPredicates114,
       origin: 'git',
       source:
-        'Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
+        'Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
       reason:
         'After --end-of-options, a word whose "^-" parent number is not a positive int, or a bare "..", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without "--" a bare ".." is the parent directory). Every later word is then a path, and Git refuses one that starts with "-" (other than a lone "-") as an option after non-option arguments.',
     },
   ],
   source:
-    'Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_show; builtin/log.c:cmd_log_reflog/cmd_log_init_finish; revision.c',
+    'Git 2.56.1 builtin/reflog.c:cmd_reflog/cmd_reflog_show; builtin/log.c:cmd_log_reflog/cmd_log_init_finish; revision.c',
   separator: true,
   parserExit: {
     flags: ['-h', '--help', '--help-all'],
@@ -95220,7 +95220,7 @@ const commandSpec311 = {
     origin: 'git',
     reason:
       'The initial parse_options pass retains unknown options for setup_revisions. Help exits this pass before deferred revision/diff callbacks, while earlier recognized callbacks still run. A -- boundary ends this pass.',
-    source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
+    source: 'https://github.com/git/git/blob/v2.56.1/builtin/log.c',
     keepDashDash: true,
     splitRemainingPaths: true,
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
@@ -95233,7 +95233,7 @@ const commandSpec311 = {
         origin: 'git',
         reason:
           'The optional-subcommand wrapper stops on its first unknown word and delegates the remaining argv.',
-        source: 'Git 2.55.0 builtin/reflog.c:cmd_reflog; parse-options.c:parse_options_step',
+        source: 'Git 2.56.1 builtin/reflog.c:cmd_reflog; parse-options.c:parse_options_step',
         firstPassLongNames: ['delete', 'drop', 'exists', 'expire', 'list', 'show', 'write'],
       },
     ],
