@@ -37,7 +37,10 @@ export type SpawnOptions = {
   cwd?: string;
   /** AbortSignal for cancellation */
   signal?: AbortSignal;
-  /** Kill signal to use when aborting (default: SIGTERM) */
+  /**
+   * Kill signal to use when aborting (default: SIGTERM). The runner never sets it: Git removes
+   * its lock files on SIGTERM, while SIGKILL leaves them behind.
+   */
   killSignal?: 'SIGTERM' | 'SIGKILL';
 };
 

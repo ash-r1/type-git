@@ -1,13 +1,22 @@
 import type { Constraint } from '../model.js';
-import { active, equal, git } from './helpers.js';
+import { active, equal, git, present } from './helpers.js';
 
 export const worktreeAddConstraints = [
   {
-    id: 'worktreeAdd.branch-detach',
+    id: 'worktreeAdd.branch-forceBranch-detach',
     kind: 'exclusive',
-    keys: ['branch', 'detach'],
+    keys: ['branch', 'forceBranch', 'detach'],
     origin: 'git',
-    reason: 'Git rejects these simultaneous modes or operands.',
+    reason: 'Git accepts at most one of -b, -B and --detach.',
+    source: git('builtin/worktree.c'),
+  },
+  {
+    id: 'worktreeAdd.lockReason-lock',
+    kind: 'requires',
+    when: present('lockReason'),
+    required: [active('lock')],
+    origin: 'git',
+    reason: 'Git requires --lock for --reason.',
     source: git('builtin/worktree.c'),
   },
   {

@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 143.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 163.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -20,20 +20,20 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `archive` | documented | complete | yes |  | None; the audit closure is complete. |
 | `backfill` | documented | partial | yes |  | Two-phase option parsing, repository/configuration/ref resolution, delegated filter and numeric grammars, abbreviations and independent witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Initial retaining parser, help/callback order and direct date outcomes have finite selected-native/API witnesses in revision-initial-pass.test.ts. Missing commands and unsupported options remain actual native failures, not successful date operations. Arbitrary strftime, auto terminal/pager behavior, other source/ABI profiles and broad repository semantics remain incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json) |
 | `bisect` | documented | partial | yes |  | Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names. |
-| `bisect bad` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect good` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
+| `bisect bad` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect good` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `bisect log` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
-| `bisect new` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect next` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect old` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect replay` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect reset` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
-| `bisect run` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect skip` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect start` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect terms` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
-| `bisect view` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
-| `bisect visualize` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
+| `bisect new` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect next` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect old` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect replay` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect reset` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect run` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect skip` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect start` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect terms` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect view` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `bisect visualize` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `blame` | documented | complete | yes |  | None; the audit closure is complete. |
 | `branch` | documented | partial | yes |  | Completion gaps: closure-baseline, open:action-exclusivity, open:git-2.56.1-sites. |
 | `bugreport` | documented | partial | yes |  | Repository/configuration state, delegated scalar/filter/format grammars, numeric lexical forms, abbreviations, binary/stdin protocols and independent witnesses for every rule. Upstream diagnose with --no-suffix requires separate audit; no extra wrapper prohibition is invented. Ordered internal help, ignored callback/unknown tails and sole-word completion now have finite native/API and compiler controls. Public tuple shapes and argv NUL boundaries remain enforced. Diagnostic archive/report creation, suffix and path behavior, configuration, abbreviations and broader platform/version semantics remain partial. |
@@ -310,7 +310,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `rerere status` | reviewed-scope | partial | yes |  | Repository/configuration state, delegated scalar/filter/format grammars, numeric lexical forms, abbreviations, binary/stdin protocols and independent witnesses for every rule. |
 | `reset` | documented | complete | yes | reset | None; the audit closure is complete. |
 | `restore` | documented | complete | yes | restore | None; the audit closure is complete. |
-| `rev-list` | documented | partial | yes |  | Completion gaps: closure-baseline, open:git-2.56.1-sites. |
+| `rev-list` | documented | complete | yes |  | None; the audit closure is complete. |
 | `rev-parse` | documented | complete | yes |  | None; the audit closure is complete. |
 | `rev-parse --parseopt` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `rev-parse --sq-quote` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
@@ -347,18 +347,18 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `sparse-checkout reapply` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `sparse-checkout set` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stage` | documented | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. |
-| `stash` | documented | partial | yes |  | Completion gaps: closure-baseline. |
-| `stash apply` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
-| `stash branch` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
+| `stash` | documented | complete | yes |  | None; the audit closure is complete. |
+| `stash apply` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `stash branch` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash clear` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash create` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash drop` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash export` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash import` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash list` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
-| `stash pop` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
-| `stash push` | reviewed-scope | partial | yes | stashPush | Completion gaps: closure-baseline. |
-| `stash save` | reviewed-scope | partial | yes |  | Completion gaps: closure-baseline. |
+| `stash pop` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `stash push` | reviewed-scope | complete | yes | stashPush | None; the audit closure is complete. |
+| `stash save` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash show` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `stash store` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `status` | documented | complete | yes | status | None; the audit closure is complete. |
