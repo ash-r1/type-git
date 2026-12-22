@@ -66,8 +66,9 @@ const REFUSALS = [
   /^fatal: cannot use -a with -d$/,
   /^fatal: --dry-run requires --delete-merged$/,
   /^error: (?:option|switch) `[^']*' (?:takes no value|requires a value)$/,
-  // An empty --delete-merged pattern is refused after parsing, whatever the repository holds.
-  /^fatal: '' is not a valid branch or pattern$/,
+  // A --forked or --delete-merged value that no dwim expansion can name is refused whatever the
+  // repository holds (--forked while parsing, --delete-merged after it).
+  /^fatal: '(?:| |a b|a\.\.b|x\.lock|a:b|~|\.|\/|main\/|a\/\/b|\.x)' is not a valid branch or pattern$/,
 ];
 /** Name-syntax refusals the closure leaves open (branch-name-syntax); no case should reach them. */
 const NAME_SYNTAX = [/^fatal: '.*' is not a valid branch name$/, /^fatal: invalid branch name: '.*'$/];
@@ -89,6 +90,8 @@ const STATE = [
   /^fatal: the requested upstream branch '.*' does not exist$/,
   /^fatal: cannot set up tracking information; starting point '.*' is not a branch$/,
   /^fatal: no commit on branch '.*' yet$/,
+  // A value that some dwim expansion could name, but no ref of this repository does.
+  /^fatal: '(?:x\.|@\{-1\})' is not a valid branch or pattern$/,
 ];
 const ACTIONS = [
   [], [['-d']], [['--delete']], [['-D']], [['--no-delete']], [['-m']], [['--move']], [['-M']], [['--no-move']],
@@ -164,6 +167,15 @@ try {
   const EMPTY = ['--delete-merged', ''];
   for (const other of [[], [['--delete-merged', 'main']], [['--dry-run']], [['-d']], [['--forked', 'main']], [['-v'], ['--column']], [['--merged', 'HEAD']], [['-h']], [['--no-dry-run']]]) {
     for (const o of OPERANDS.slice(0, 2)) sequences.push([EMPTY, ...other, ...o], [...other, EMPTY, ...o]);
+  }
+  // Values without a glob special that no dwim expansion can name, and values left to the repository
+  // (a glob, an @ rewrite, HEAD, a trailing '.' that refs/remotes/<value>/HEAD admits), for both
+  // options, with a help word before and after: --forked is checked while parsing, so only an
+  // earlier help word wins, and --delete-merged after parsing, so either does.
+  for (const value of [' ', 'a b', 'a..b', 'x.lock', 'a:b', '~', '.', '/', 'main/', 'a//b', '.x', 'a b*', '@{-1}', 'HEAD', 'x.']) {
+    for (const option of ['--forked', '--delete-merged']) {
+      sequences.push([[option, value]], [['-h'], [option, value]], [[option, value], ['-h']]);
+    }
   }
   const unique = new Map(sequences.map((tokens) => [JSON.stringify(tokens), tokens]));
   for (const tokens of unique.values()) record(tokens);

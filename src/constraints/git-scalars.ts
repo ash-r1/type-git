@@ -82,6 +82,7 @@ import { refFormatWithoutBareRaw, validRefFormat, validRefSortKey } from './ref-
 import { validReflogSelector, validReflogWriteOperands } from './reflog.js';
 import {
   branchNameSyntax,
+  validForkedPattern,
   validNewBranchName,
   validRefnameFormat,
   validTagName,
@@ -195,6 +196,7 @@ export type GitScalarParser =
   | 'initial-branch'
   | 'shared-permission'
   | 'refname-onelevel'
+  | 'forked-pattern'
   | 'submodule-add-repository'
   | 'submodule-add-default-path'
   | 'submodule-add-guessable-path'
@@ -482,6 +484,12 @@ export function parseGitScalar(
       'submodule-name': validSubmoduleName,
     }[parser];
     return { valid: value === undefined || (typeof value === 'string' && check(value)), value };
+  }
+  if (parser === 'forked-pattern') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && validForkedPattern(value)),
+      value,
+    };
   }
   if (parser === 'refname-onelevel') {
     return {

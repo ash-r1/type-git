@@ -1,0 +1,1088 @@
+{
+  "profile": "Git 2.56.1; fresh copy of a seed repository on main with branches topic (merged) and feature (tracking main) for every case; GIT_EDITOR=true; submodule.propagateBranches=true for cases with --recurse-submodules; action pairs and action-modifier pairs crossed with five operand shapes, modifier pairs with no operand or one, action-negation-action triples; empty file-backed stdin",
+  "cases": [
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "~"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=~",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=."
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '.' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=."
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "."
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=.",
+        "-h"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '.' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=."
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '.' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=."
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "."
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=.",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=/"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '/' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=/"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "/"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=/",
+        "-h"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '/' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=/"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '/' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=/"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "/"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=/",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "main/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=main/"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: 'main/' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "main/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=main/"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "main/"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=main/",
+        "-h"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: 'main/' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "main/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=main/"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: 'main/' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "main/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=main/"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "main/"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=main/",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "a//b"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=a//b"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a//b' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "a//b"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=a//b"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "a//b"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=a//b",
+        "-h"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a//b' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "a//b"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=a//b"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a//b' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "a//b"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=a//b"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "a//b"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=a//b",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          ".x"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=.x"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '.x' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          ".x"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=.x"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          ".x"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=.x",
+        "-h"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '.x' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          ".x"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=.x"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: '.x' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          ".x"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=.x"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          ".x"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=.x",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "a b*"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=a b*"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "a b*"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=a b*"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "a b*"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=a b*",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "a b*"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=a b*"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "a b*"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=a b*"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "a b*"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=a b*",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "@{-1}"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=@{-1}"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: '@{-1}' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "@{-1}"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=@{-1}"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "@{-1}"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=@{-1}",
+        "-h"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: '@{-1}' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "@{-1}"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=@{-1}"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: '@{-1}' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "@{-1}"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=@{-1}"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "@{-1}"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=@{-1}",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=HEAD"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=HEAD"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "HEAD"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=HEAD",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=HEAD"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=HEAD"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "HEAD"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=HEAD",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "x."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=x."
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: 'x.' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--forked",
+          "x."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--forked=x."
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--forked",
+          "x."
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--forked=x.",
+        "-h"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: 'x.' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "x."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=x."
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: 'x.' is not a valid branch or pattern"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--delete-merged",
+          "x."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--delete-merged=x."
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--delete-merged",
+          "x."
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--delete-merged=x.",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    }
+  ]
+}

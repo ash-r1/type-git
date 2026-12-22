@@ -14183,7 +14183,7 @@
         {
           "flag": "--forked",
           "rules": [
-            "native.forked-nonempty"
+            "native.forked-pattern"
           ],
           "domains": {
             "$value": [
@@ -14191,13 +14191,29 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"main\"",
+              "\"refs/heads/*\"",
+              "\"a b*\"",
+              "\"@{-1}\"",
+              "\"HEAD\"",
+              "\"x.\"",
+              "\" \"",
+              "\"a b\"",
+              "\"a..b\"",
+              "\"x.lock\"",
+              "\"a:b\"",
+              "\"~\"",
+              "\".\"",
+              "\"/\"",
+              "\"main/\"",
+              "\"a//b\""
             ]
           },
-          "total": "5",
-          "accepted": "3",
+          "total": "21",
+          "accepted": "10",
           "isolatedRuleWitnesses": {
-            "native.forked-nonempty": "{}"
+            "native.forked-pattern": "{\"$value\":\"\"}"
           }
         },
         {
@@ -14368,7 +14384,40 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"main\"]",
+          "[\"1\",\"main\"]",
+          "[\"refs/heads/*\"]",
+          "[\"1\",\"refs/heads/*\"]",
+          "[\"a b*\"]",
+          "[\"1\",\"a b*\"]",
+          "[\"@{-1}\"]",
+          "[\"1\",\"@{-1}\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"x.\"]",
+          "[\"1\",\"x.\"]",
+          "[\"1\",\"\"]",
+          "[\" \"]",
+          "[\"1\",\" \"]",
+          "[\"a b\"]",
+          "[\"1\",\"a b\"]",
+          "[\"a..b\"]",
+          "[\"1\",\"a..b\"]",
+          "[\"x.lock\"]",
+          "[\"1\",\"x.lock\"]",
+          "[\"a:b\"]",
+          "[\"1\",\"a:b\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\".\"]",
+          "[\"1\",\".\"]",
+          "[\"/\"]",
+          "[\"1\",\"/\"]",
+          "[\"main/\"]",
+          "[\"1\",\"main/\"]",
+          "[\"a//b\"]",
+          "[\"1\",\"a//b\"]"
         ],
         "dry-run": [
           "undefined",
@@ -14538,8 +14587,8 @@
           "true"
         ]
       },
-      "total": "351907249317708349440000000",
-      "accepted": "10259045245732157521920",
+      "total": "1513201172066145902592000000",
+      "accepted": "10259373180302227537920",
       "nodes": 15995,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
@@ -14576,7 +14625,7 @@
         "branch-delete-all-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-delete-all-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-dry-run-delete-merged": "{\"dry-run\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"without\":\"\"}",
-        "branch-delete-merged-empty": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "branch-delete-merged-pattern": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
         "branch-create-arity": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
         "branch-create-scope": "{\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"remotes\"}",
         "branch-create-track": "{\"operand1\":\"\",\"operands\":[\"value\"],\"track\":\"override\"}",

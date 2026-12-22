@@ -19495,7 +19495,7 @@
         "src/commands/branch-format-corpus.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as is the after-parse refusal of an empty --delete-merged pattern, which a help word anywhere in argv still precedes; checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
+      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as are --forked and --delete-merged values that no ref can name (checked while parsing and after it); checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/reference-parser-corpus.json",
@@ -19515,6 +19515,7 @@
           "test/fixtures/branch-closure-corpus/part-09.json",
           "test/fixtures/branch-closure-corpus/part-10.json",
           "test/fixtures/branch-closure-corpus/part-11.json",
+          "test/fixtures/branch-closure-corpus/part-12.json",
           "src/commands/branch-closure-corpus.test.ts",
           "test/fixtures/branch-name-corpus.json",
           "src/commands/branch-name-corpus.test.ts",
@@ -19533,6 +19534,7 @@
           "test/fixtures/branch-closure-corpus/part-09.json",
           "test/fixtures/branch-closure-corpus/part-10.json",
           "test/fixtures/branch-closure-corpus/part-11.json",
+          "test/fixtures/branch-closure-corpus/part-12.json",
           "src/commands/branch-closure-corpus.test.ts",
           "test/types/command-api.ts"
         ],
@@ -19619,6 +19621,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts",
               "test/types/command-api.ts"
             ]
@@ -19643,6 +19646,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19677,6 +19681,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts",
               "test/types/command-api.ts"
             ]
@@ -19706,6 +19711,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19730,6 +19736,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19753,6 +19760,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19909,7 +19917,7 @@
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples, bare --merged/--contains placements and empty --delete-merged patterns (10,965 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
+            "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples, bare --merged/--contains placements and --forked and --delete-merged values that no ref can name, before and after a help word (11,055 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
             "evidence": [
               "test/fixtures/branch-closure-corpus/part-01.json",
               "test/fixtures/branch-closure-corpus/part-02.json",
@@ -19922,6 +19930,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -19968,6 +19977,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -20063,6 +20073,7 @@
               "test/fixtures/branch-closure-corpus/part-09.json",
               "test/fixtures/branch-closure-corpus/part-10.json",
               "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
               "src/commands/branch-closure-corpus.test.ts"
             ]
           },
@@ -20074,8 +20085,13 @@
             ],
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "Each --forked value, while parsing, must contain glob characters or resolve unambiguously to a branch or remote-tracking ref. An empty value can never do so and is refused by the wrapper (native.forked-nonempty). The option repeats.",
-            "reason": "Whether a nonempty name resolves, and to which ref, depends on the refs in the repository."
+            "summary": "Each --forked value is checked while parsing, so only an earlier help word exits first. Without a glob special ('?', '*' or '['), a value must dwim to a branch or remote-tracking ref; when no expansion of ref_rev_parse_rules (the value itself, or refs/remotes/<value>/HEAD) can pass check_refname_format, as for an empty value, ' ', 'a..b', 'x.lock' or 'main/', no repository can hold one, and the wrapper refuses it (native.forked-pattern). Values with '@' are left to Git, because @{-N}, @{upstream}, @{push} and a lone @ are rewritten first. The option repeats.",
+            "reason": "Whether a value that some ref could have resolves, and to which ref, depends on the refs in the repository.",
+            "evidence": [
+              "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
+              "src/commands/branch-closure-corpus.test.ts"
+            ]
           },
           {
             "id": "delete-merged-patterns",
@@ -20085,8 +20101,13 @@
             ],
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "Each --delete-merged value is checked after parsing, before any branch is examined: it must contain glob characters or resolve unambiguously to a branch or remote-tracking ref (exit 128). An empty value can never do so and is refused by the wrapper after parsing (branch-delete-merged-empty), so a help word anywhere in argv still exits first. The option repeats.",
-            "reason": "Whether a nonempty name resolves, and to which ref, depends on the refs in the repository."
+            "summary": "Each --delete-merged value is checked after parsing, before any branch is examined (exit 128), so a help word anywhere in argv exits first. Without a glob special ('?', '*' or '['), a value must dwim to a branch or remote-tracking ref; when no expansion of ref_rev_parse_rules (the value itself, or refs/remotes/<value>/HEAD) can pass check_refname_format, as for an empty value, ' ', 'a..b', 'x.lock' or 'main/', no repository can hold one, and the wrapper refuses it after parsing (branch-delete-merged-pattern). Values with '@' are left to Git, as for --forked. The option repeats.",
+            "reason": "Whether a value that some ref could have resolves, and to which ref, depends on the refs in the repository.",
+            "evidence": [
+              "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
+              "src/commands/branch-closure-corpus.test.ts"
+            ]
           }
         ]
       }

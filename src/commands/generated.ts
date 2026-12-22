@@ -26931,14 +26931,15 @@ const commandSpec33 = {
       repeat: true,
       checks: [
         {
-          id: 'native.forked-nonempty',
-          kind: 'required',
-          required: sharedPredicates26 as typeof sharedPredicates26,
+          id: 'native.forked-pattern',
+          kind: 'scalar',
+          key: '$value',
+          parser: 'forked-pattern',
           origin: 'git',
           source:
             'Git 2.56.1 builtin/branch.c:parse_opt_forked; ref-filter.c:ref_filter_forked_add',
           reason:
-            'An empty --forked value is neither a pattern nor a branch; nonempty values are resolved by Git against the repository.',
+            'Without a glob special a --forked value must dwim to a branch or remote-tracking ref, which an empty value or one whose every dwim expansion fails check_refname_format can never do; other values are resolved by Git against the repository.',
         },
       ],
     },
@@ -27644,20 +27645,15 @@ const commandSpec33 = {
       ],
     },
     {
-      id: 'branch-delete-merged-empty',
-      kind: 'forbid',
+      id: 'branch-delete-merged-pattern',
+      kind: 'eachScalar',
+      key: 'delete-merged',
+      parser: 'forked-pattern',
       origin: 'git',
       reason:
-        'Git checks each --delete-merged pattern after parsing and refuses an empty one, which can be neither a glob nor a branch name; a help word anywhere in argv exits first.',
-      source: 'https://github.com/git/git/blob/v2.56.1/builtin/branch.c',
-      when: [
-        {
-          key: 'delete-merged',
-          test: 'countWithoutSuffix',
-          suffix: '',
-          atLeast: 1,
-        },
-      ],
+        'Git checks each --delete-merged pattern after parsing (ref_filter_forked_add): without a glob special it must dwim to a branch or remote-tracking ref, which an empty value or one whose every dwim expansion fails check_refname_format can never do; a help word anywhere in argv exits first.',
+      source:
+        'Git 2.56.1 builtin/branch.c:delete_merged_branches -> ref-filter.c:ref_filter_forked_add',
     },
     {
       id: 'branch-create-arity',
