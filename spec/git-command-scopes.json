@@ -3138,11 +3138,58 @@
     }
   },
   "notes": {
-    "source": "builtin/notes.c",
     "tables": [
       "builtin/notes.c:cmd_notes:options"
     ],
-    "options": {}
+    "source": "builtin/notes.c",
+    "dispatch": {
+      "list": "notes list",
+      "add": "notes add",
+      "copy": "notes copy",
+      "append": "notes append",
+      "edit": "notes edit",
+      "show": "notes show",
+      "merge": "notes merge",
+      "remove": "notes remove",
+      "prune": "notes prune",
+      "get-ref": "notes get-ref"
+    },
+    "dispatchOptions": [
+      "--ref",
+      "--no-ref"
+    ],
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_notes parses with PARSE_OPT_SUBCOMMAND_OPTIONAL: its --ref option comes before the subcommand, option parsing stops at the first non-option word, which must name a subcommand (\"unknown subcommand\", then usage), and without one the notes are listed. A help word after a non-subcommand word is never parsed.",
+      "source": "Git 2.56.1 builtin/notes.c:cmd_notes; parse-options.c:parse_options",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/notes.c:cmd_notes:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "stopAtOperand": true,
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "notes list": {
     "source": "builtin/notes.c",
@@ -15642,7 +15689,49 @@
       "builtin/sparse-checkout.c:cmd_sparse_checkout:builtin_sparse_checkout_options"
     ],
     "source": "builtin/sparse-checkout.c",
-    "optionParsing": "stop-at-operand"
+    "separator": false,
+    "dispatch": {
+      "list": "sparse-checkout list",
+      "init": "sparse-checkout init",
+      "set": "sparse-checkout set",
+      "add": "sparse-checkout add",
+      "reapply": "sparse-checkout reapply",
+      "clean": "sparse-checkout clean",
+      "disable": "sparse-checkout disable",
+      "check-rules": "sparse-checkout check-rules"
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_sparse_checkout parses with a mandatory OPTION_SUBCOMMAND table and no options of its own: option parsing stops at the first non-option word, which must name a subcommand, so an unknown word fails (\"unknown subcommand\") before a later help word, and argv without a subcommand is refused (\"need a subcommand\").",
+      "source": "Git 2.56.1 builtin/sparse-checkout.c:cmd_sparse_checkout; parse-options.c:parse_options",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/sparse-checkout.c:cmd_sparse_checkout:builtin_sparse_checkout_options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "stopAtOperand": true,
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "sparse-checkout list": {
     "tables": [
@@ -16160,8 +16249,50 @@
       "builtin/bisect.c:cmd_bisect:options"
     ],
     "source": "builtin/bisect.c",
-    "optionParsing": "stop-at-operand",
-    "separator": true
+    "dispatch": {
+      "reset": "bisect reset",
+      "terms": "bisect terms",
+      "start": "bisect start",
+      "next": "bisect next",
+      "log": "bisect log",
+      "replay": "bisect replay",
+      "skip": "bisect skip",
+      "visualize": "bisect visualize",
+      "view": "bisect view",
+      "run": "bisect run"
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_bisect parses with PARSE_OPT_SUBCOMMAND_OPTIONAL: option parsing stops at the first non-option word. A registered subcommand is dispatched to its own scope; any other first word is a bisection term (bad, good, new, old or the terms of the running bisection) read by bisect_state, except help, which prints usage and fails. A help word after the first word is never parsed.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect; parse-options.c:parse_options",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/bisect.c:cmd_bisect:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "stopAtOperand": true,
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "bisect start": {
     "tables": [],
@@ -16361,8 +16492,47 @@
       "builtin/gc.c:cmd_maintenance:builtin_maintenance_options"
     ],
     "source": "builtin/gc.c",
-    "optionParsing": "stop-at-operand",
-    "separator": false
+    "separator": false,
+    "dispatch": {
+      "run": "maintenance run",
+      "start": "maintenance start",
+      "stop": "maintenance stop",
+      "register": "maintenance register",
+      "unregister": "maintenance unregister",
+      "is-needed": "maintenance is-needed"
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_maintenance parses with a mandatory OPTION_SUBCOMMAND table and no options of its own: option parsing stops at the first non-option word, which must name a subcommand, so an unknown word fails (\"unknown subcommand\") before a later help word, and argv without a subcommand is refused (\"need a subcommand\").",
+      "source": "Git 2.56.1 builtin/gc.c:cmd_maintenance; parse-options.c:parse_options",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/gc.c:cmd_maintenance:builtin_maintenance_options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "stopAtOperand": true,
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "multi-pack-index": {
     "tables": [

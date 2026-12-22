@@ -23161,7 +23161,7 @@
       }
     },
     "notes": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -23171,10 +23171,149 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-dependent behavior, callback value grammars, option abbreviations, and independent witnesses for every combination."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "Without a subcommand cmd_notes lists the notes; any other word is an unknown subcommand. --ref comes before the subcommand and is carried to it. Subcommands are separate scopes. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/notes.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_notes",
+        "sources": {
+          "builtin/notes.c": [
+            "cmd_notes"
+          ]
+        },
+        "waived": {
+          "list": "Subcommand reached by dispatch; audited by the `notes list` closure.",
+          "add": "Subcommand reached by dispatch; audited by the `notes add` closure.",
+          "copy": "Subcommand reached by dispatch; audited by the `notes copy` closure.",
+          "append_edit": "Subcommand reached by dispatch; audited by the `notes append` and `notes edit` closure.",
+          "show": "Subcommand reached by dispatch; audited by the `notes show` closure.",
+          "merge": "Subcommand reached by dispatch; audited by the `notes merge` closure.",
+          "remove_cmd": "Subcommand reached by dispatch; audited by the `notes remove` closure.",
+          "prune": "Subcommand reached by dispatch; audited by the `notes prune` closure.",
+          "get_ref": "Subcommand reached by dispatch; audited by the `notes get-ref` closure."
+        },
+        "obligations": [
+          {
+            "id": "unknown-subcommand",
+            "kind": "refusal",
+            "sites": [
+              "cmd_notes: unknown subcommand: `%s'",
+              "cmd_notes: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", then usage); option parsing stops at it, so a later help word is never read (cli.notes.operands). Without a word the notes are listed.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (--ref and help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--ref takes any string, attached with = or as the next word, an empty one included, and the last --ref or --no-ref wins; it is accepted only before a subcommand (dispatchOptions), whose scope carries it as a leading option. The value names a notes ref that expand_notes_ref completes and the subcommand reads (notes-ref).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "listing-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Without a subcommand no operand is accepted; the listing reads the notes ref only.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "notes-ref",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The --ref value is exported as GIT_NOTES_REF; whether it names a usable notes ref, and what the subcommand finds there, is decided when the subcommand reads it. core.notesRef and notes.* configuration are read the same way.",
+            "reason": "Notes refs and configuration are read at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the notes root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "notes list": {
       "state": "complete",
@@ -40633,7 +40772,7 @@
       "typedCommandAPI": true
     },
     "sparse-checkout": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -40643,10 +40782,144 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/sparse-checkout.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_sparse_checkout",
+        "sources": {
+          "builtin/sparse-checkout.c": [
+            "cmd_sparse_checkout"
+          ]
+        },
+        "waived": {
+          "sparse_checkout_list": "Subcommand reached by dispatch; audited by the `sparse-checkout list` closure.",
+          "sparse_checkout_init": "Subcommand reached by dispatch; audited by the `sparse-checkout init` closure.",
+          "sparse_checkout_set": "Subcommand reached by dispatch; audited by the `sparse-checkout set` closure.",
+          "sparse_checkout_add": "Subcommand reached by dispatch; audited by the `sparse-checkout add` closure.",
+          "sparse_checkout_reapply": "Subcommand reached by dispatch; audited by the `sparse-checkout reapply` closure.",
+          "sparse_checkout_clean": "Subcommand reached by dispatch; audited by the `sparse-checkout clean` closure.",
+          "sparse_checkout_disable": "Subcommand reached by dispatch; audited by the `sparse-checkout disable` closure.",
+          "sparse_checkout_check_rules": "Subcommand reached by dispatch; audited by the `sparse-checkout check-rules` closure."
+        },
+        "obligations": [
+          {
+            "id": "subcommand",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.sparse-checkout.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.sparse-checkout.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Only the eight registered subcommand names are accepted as the first operand; their operands belong to the subcommand scopes.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "sparse-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The root reads the configuration and turns off the full-index requirement; list, add, reapply and clean then check the sparse state before they parse their own options (this worktree is not sparse, no sparse-checkout to add to, must be in a sparse-checkout), so even their help word fails outside a sparse checkout.",
+            "reason": "Whether the worktree is sparse, and in cone mode, is repository state."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the sparse-checkout root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "sparse-checkout list": {
       "state": "complete",
@@ -42168,7 +42441,7 @@
       }
     },
     "bisect": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -42179,9 +42452,183 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
-      "remaining": "Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "cmd_bisect dispatches a registered subcommand to its own scope; any other first word is a term of the bisection, handled by bisect_state, which the bisect good, bad, old and new scopes audit. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/bisect.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_bisect",
+        "sources": {
+          "builtin/bisect.c": [
+            "cmd_bisect",
+            "get_terms",
+            "read_reset_when_found",
+            "bisect_reset_when_found"
+          ]
+        },
+        "waived": {
+          "cmd_bisect__reset": "Subcommand reached by dispatch; audited by the `bisect reset` closure.",
+          "cmd_bisect__terms": "Subcommand reached by dispatch; audited by the `bisect terms` closure.",
+          "cmd_bisect__start": "Subcommand reached by dispatch; audited by the `bisect start` closure.",
+          "cmd_bisect__next": "Subcommand reached by dispatch; audited by the `bisect next` closure.",
+          "cmd_bisect__log": "Subcommand reached by dispatch; audited by the `bisect log` closure.",
+          "cmd_bisect__replay": "Subcommand reached by dispatch; audited by the `bisect replay` closure.",
+          "cmd_bisect__skip": "Subcommand reached by dispatch; audited by the `bisect skip` closure.",
+          "cmd_bisect__visualize": "Subcommand reached by dispatch; audited by the `bisect visualize` and `bisect view` closure.",
+          "cmd_bisect__run": "Subcommand reached by dispatch; audited by the `bisect run` closure.",
+          "bisect_state": "A term word is handled by bisect_state; audited by the `bisect good`, `bisect bad`, `bisect old` and `bisect new` closures.",
+          "set_terms": "Audited by the `bisect good` closure.",
+          "check_and_set_terms": "Audited by the `bisect good` closure.",
+          "one_of": "Audited by the `bisect good` closure.",
+          "is_bisect_success": "Audited by the `bisect good` closure.",
+          "parse_reset_when_found": "Audited by the `bisect start` and `bisect run` closures.",
+          "free_terms": "Releases memory only.",
+          "bisect_terms": "Referenced as the struct bisect_terms type; the bisect_terms function is audited by the `bisect terms` closure.",
+          "bisect_reset": "Audited by the `bisect reset` closure; reached only after a bisection found its commit."
+        },
+        "obligations": [
+          {
+            "id": "command-word",
+            "kind": "refusal",
+            "sites": [
+              "cmd_bisect: need a command",
+              "cmd_bisect: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Without a word cmd_bisect refuses the call (need a command, cli.bisect.operands), and a first word help prints usage and fails (cli.bisect-help-word). Option parsing stops at the first non-option word, so a later help word is never read.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "terms",
+            "kind": "refusal",
+            "sites": [
+              "cmd_bisect: no terms defined",
+              "cmd_bisect: unknown command: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Any other first word that is not a subcommand must be a term of the running bisection: bad, good, new or old, or the custom terms in BISECT_TERMS (unknown command otherwise; no terms defined when BISECT_TERMS is malformed). The typed API accepts every such word, because custom terms are repository state.",
+            "reason": "The terms of the running bisection are read from BISECT_TERMS at runtime."
+          },
+          {
+            "id": "found-reset",
+            "kind": "refusal",
+            "sites": [
+              "read_reset_when_found: could not read '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "After a bisection finds its commit, the mode stored in BISECT_RESET_WHEN_FOUND by bisect start or bisect run is read back (an unreadable file or an invalid stored value fails) and the bisection is reset to the original or found commit.",
+            "reason": "The stored mode and the found commit are bisection state."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "A registered subcommand name selects its scope; any other first word is passed with the remaining words to bisect_state (terms).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "bisection",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The running bisection, its terms and its stored reset mode decide what a term word does.",
+            "reason": "Bisection files are repository state."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the bisect root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "bisect start": {
       "state": "partial",
@@ -45373,7 +45820,7 @@
       "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
     },
     "maintenance": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -45384,9 +45831,141 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
-      "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/gc.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_maintenance",
+        "sources": {
+          "builtin/gc.c": [
+            "cmd_maintenance"
+          ]
+        },
+        "waived": {
+          "maintenance_run": "Subcommand reached by dispatch; audited by the `maintenance run` closure.",
+          "maintenance_start": "Subcommand reached by dispatch; audited by the `maintenance start` closure.",
+          "maintenance_stop": "Subcommand reached by dispatch; audited by the `maintenance stop` closure.",
+          "maintenance_register": "Subcommand reached by dispatch; audited by the `maintenance register` closure.",
+          "maintenance_unregister": "Subcommand reached by dispatch; audited by the `maintenance unregister` closure.",
+          "maintenance_is_needed": "Subcommand reached by dispatch; audited by the `maintenance is-needed` closure."
+        },
+        "obligations": [
+          {
+            "id": "subcommand",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.maintenance.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.maintenance.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- or --end-of-options, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Only the six registered subcommand names are accepted as the first operand; their operands belong to the subcommand scopes.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "repository",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The root reads no state; the subcommands decide what to do with the repository and configuration.",
+            "reason": "The selected subcommand runs at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the maintenance root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "multi-pack-index": {
       "state": "partial",

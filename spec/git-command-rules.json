@@ -10349,14 +10349,14 @@
   ],
   "notes": [
     {
-      "id": "notes-arity0",
+      "id": "cli.notes.operands",
       "kind": "arity",
-      "origin": "git",
-      "reason": "The selected operation restricts the number of positional arguments.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/notes.c",
       "key": "operands",
       "min": 0,
-      "max": 0
+      "max": 0,
+      "origin": "git",
+      "reason": "Without a known subcommand word (dispatched to its own grammar), any operand is refused as an unknown subcommand.",
+      "source": "Git 2.56.1 builtin/notes.c:cmd_notes"
     }
   ],
   "notes list": [
@@ -26084,31 +26084,23 @@
   ],
   "sparse-checkout": [
     {
-      "id": "cli.sparse-checkout.operation",
+      "id": "cli.sparse-checkout.subcommand",
       "kind": "arity",
       "key": "operands",
       "min": 1,
       "origin": "git",
-      "reason": "Native parser requires this number of arguments.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/sparse-checkout.c"
+      "reason": "Without a subcommand the call is refused (need a subcommand).",
+      "source": "Git 2.56.1 builtin/sparse-checkout.c:cmd_sparse_checkout"
     },
     {
-      "id": "cli.sparse-checkout.known-operation",
-      "kind": "value",
-      "key": "operand0",
-      "allowed": [
-        "list",
-        "init",
-        "set",
-        "add",
-        "reapply",
-        "clean",
-        "disable",
-        "check-rules"
-      ],
+      "id": "cli.sparse-checkout.unknown-subcommand",
+      "kind": "arity",
+      "key": "operands",
+      "min": 0,
+      "max": 0,
       "origin": "git",
-      "reason": "The native dispatcher accepts only registered operations.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/sparse-checkout.c"
+      "reason": "A word that is not a registered subcommand (each is dispatched to its own grammar) is refused (unknown subcommand).",
+      "source": "Git 2.56.1 builtin/sparse-checkout.c:cmd_sparse_checkout"
     }
   ],
   "sparse-checkout list": [],
@@ -26187,8 +26179,22 @@
       "key": "operands",
       "min": 1,
       "origin": "git",
-      "reason": "The native operation enforces this argument count.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+      "reason": "Without a word cmd_bisect refuses the call (need a command).",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect"
+    },
+    {
+      "id": "cli.bisect.help-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "help"
+        }
+      ],
+      "origin": "git",
+      "reason": "A first word help is not a term: cmd_bisect prints usage and exits 129 before the terms are read.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect"
     }
   ],
   "bisect start": [
@@ -26922,29 +26928,23 @@
   ],
   "maintenance": [
     {
-      "id": "cli.maintenance.operation",
+      "id": "cli.maintenance.subcommand",
       "kind": "arity",
       "key": "operands",
       "min": 1,
       "origin": "git",
-      "reason": "The native dispatcher requires a registered subcommand.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/gc.c"
+      "reason": "Without a subcommand the call is refused (need a subcommand).",
+      "source": "Git 2.56.1 builtin/gc.c:cmd_maintenance"
     },
     {
-      "id": "cli.maintenance.known-operation",
-      "kind": "value",
-      "key": "operand0",
-      "allowed": [
-        "run",
-        "start",
-        "stop",
-        "register",
-        "unregister",
-        "is-needed"
-      ],
+      "id": "cli.maintenance.unknown-subcommand",
+      "kind": "arity",
+      "key": "operands",
+      "min": 0,
+      "max": 0,
       "origin": "git",
-      "reason": "This root dispatcher accepts only its registered operations.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/gc.c"
+      "reason": "A word that is not a registered subcommand (each is dispatched to its own grammar) is refused (unknown subcommand).",
+      "source": "Git 2.56.1 builtin/gc.c:cmd_maintenance"
     }
   ],
   "multi-pack-index": [
