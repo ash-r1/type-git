@@ -170,6 +170,8 @@ describe('transport options', () => {
       await expect(clone({ revision: 'main', mirror: true } as never)).rejects.toThrow(/revision/);
       await expect(clone({ revision: '' })).rejects.toThrow(/revision/);
       await expect(clone({ bundleUri: '' })).rejects.toThrow(/bundleUri/);
+      await expect(clone({ reference: '' })).rejects.toThrow(/reference/);
+      await expect(clone({ separateGitDir: '' })).rejects.toThrow(/separateGitDir/);
       await expect(clone({ refFormat: 'bogus' as never })).rejects.toThrow(/refFormat/);
       await expect(clone({ bundleUri: url, depth: 1 } as never)).rejects.toThrow(/bundleUri/);
       await expect(clone({ serverOption: ['a\nb'] })).rejects.toThrow(/serverOption|line feed/);

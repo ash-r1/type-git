@@ -1500,6 +1500,11 @@
           }
         ]
       },
+      "--output": {
+        "key": "output",
+        "value": "string",
+        "parser": "diff-output-file"
+      },
       "-S": {
         "key": "S",
         "value": "string",

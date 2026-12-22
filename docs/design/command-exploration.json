@@ -9832,7 +9832,7 @@
           }
         }
       ],
-      "rules": 12,
+      "rules": 14,
       "domains": {
         "verbose": [
           "undefined",
@@ -10135,12 +10135,14 @@
         ]
       },
       "total": "571135284883800000000000000",
-      "accepted": "114515833390659993600000",
-      "nodes": 2611,
+      "accepted": "82184538560134348800000",
+      "nodes": 3519,
       "isolatedRuleWitnesses": {
+        "cli.clone.empty-reference": "{\"operands\":[\"value\"],\"reference\":[\"\"]}",
+        "cli.clone.empty-separate-git-dir": "{\"operands\":[\"value\"],\"separate-git-dir\":\"\"}",
         "cli.clone.operands": "{\"operands\":[]}",
-        "cli.clone.bare-directory": "{\"bare\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"\"}",
-        "cli.clone.mirror-directory": "{\"mirror\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"\"}",
+        "cli.clone.bare-directory": "{\"bare\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"value\"}",
+        "cli.clone.mirror-directory": "{\"mirror\":true,\"operands\":[\"value\"],\"separate-git-dir\":\"value\"}",
         "cli.clone.bundle-shallow": "{\"bundle-uri\":\"\",\"operands\":[\"value\"],\"shallow-since\":\"\"}",
         "cli.clone.filter-submodules": "{\"also-filter-submodules\":true,\"operands\":[\"value\"]}",
         "cli.clone.revision-options": "{\"mirror\":true,\"operands\":[\"value\"],\"revision\":\"\"}",
@@ -10149,7 +10151,7 @@
         "cli.clone.origin-name": "{\"operands\":[\"value\"],\"origin\":\"\"}",
         "cli.clone.config-parameters": "{\"config\":[\"\"],\"operands\":[\"value\"]}",
         "cli.clone.config-remote-name": "{\"config\":[\"clone.defaultRemoteName=a b\"],\"operands\":[\"value\"]}",
-        "cli.clone.recursive-references": "{\"operands\":[\"value\"],\"recurse-submodules\":[\"\"],\"reference\":[\"\"],\"reference-if-able\":[\"\"]}"
+        "cli.clone.recursive-references": "{\"operands\":[\"value\"],\"recurse-submodules\":[\"\"],\"reference\":[\"value\"],\"reference-if-able\":[\"\"]}"
       }
     },
     {
@@ -30909,6 +30911,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "option-after-unresolvable-revision",
@@ -50126,6 +50129,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "option-after-unresolvable-revision",
@@ -72094,7 +72098,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -75741,7 +75746,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -83391,6 +83397,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "revision-argument",
@@ -88510,6 +88517,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "revision-argument",
@@ -109675,7 +109683,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -113303,7 +113312,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -118138,7 +118148,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -125456,7 +125467,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -137177,6 +137189,7 @@
           "--output": {
             "key": "output",
             "value": "string",
+            "parser": "diff-output-file",
             "effects": [
               {
                 "key": "option-after-unresolvable-revision",
@@ -159802,7 +159815,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -165726,7 +165740,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
@@ -168922,7 +168937,8 @@
           },
           "--output": {
             "key": "output",
-            "value": "string"
+            "value": "string",
+            "parser": "diff-output-file"
           },
           "--no-no-patch": {
             "key": "no-output",
