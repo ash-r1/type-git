@@ -60,14 +60,18 @@
           }
         }
       ],
-      "rules": 3,
+      "rules": 5,
       "domains": {
         "t": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"blob\"",
+          "\"tree\"",
+          "\"commit\"",
+          "\"tag\""
         ],
         "w": [
           "undefined",
@@ -131,13 +135,15 @@
           "true"
         ]
       },
-      "total": "1620000",
-      "accepted": "483840",
-      "nodes": 52,
+      "total": "2916000",
+      "accepted": "541440",
+      "nodes": 104,
       "isolatedRuleWitnesses": {
         "cli.hash-object.stdin-count": "{\"operands\":[],\"stdin\":[true,true]}",
         "cli.hash-object.stdin-paths": "{\"operands\":[],\"stdin\":[true],\"stdin-paths\":true}",
-        "cli.hash-object.path-filters": "{\"no-filters\":true,\"operands\":[],\"path\":\"\"}"
+        "cli.hash-object.path-filters": "{\"no-filters\":true,\"operands\":[],\"path\":\"\"}",
+        "cli.hash-object.type-files": "{\"operands\":[\"value\"],\"t\":\"\"}",
+        "cli.hash-object.type-stdin": "{\"operands\":[],\"stdin\":[true],\"t\":\"\"}"
       }
     },
     {

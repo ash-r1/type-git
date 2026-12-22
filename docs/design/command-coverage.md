@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 137.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 139.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -123,7 +123,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `gui gui` | reviewed-scope | partial | yes |  | Source grammar plus native version and headless X11 parser failures are covered. GUI interaction, empty-head operand disambiguation, leading-trace dispatch and platform-specific startup remain under audit. Independently versioned frontend source profiles are now identified when available; unrecognized/inaccessible source and interpreter-dependent Unicode grammar defer to native validation. Old path-loop filesystem-dependent classification, further raw-word/opaque type cases and full UI operations remain pending. |
 | `gui pick` | reviewed-scope | partial | yes |  | Source grammar plus native version and headless X11 parser failures are covered. GUI interaction, empty-head operand disambiguation, leading-trace dispatch and platform-specific startup remain under audit. Independently versioned frontend source profiles are now identified when available; unrecognized/inaccessible source and interpreter-dependent Unicode grammar defer to native validation. Old path-loop filesystem-dependent classification, further raw-word/opaque type cases and full UI operations remain pending. |
 | `gui version` | reviewed-scope | partial | yes |  | Source grammar plus native version and headless X11 parser failures are covered. GUI interaction, empty-head operand disambiguation, leading-trace dispatch and platform-specific startup remain under audit. |
-| `hash-object` | documented | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. Ordered internal help and sole completion have finite native comparisons. Earlier callbacks and argument representation checks remain active; this does not establish full payload, repository, callback, or platform coverage. |
+| `hash-object` | documented | complete | yes |  | None; the audit closure is complete. |
 | `help` | documented | partial | yes |  | Complete viewer/configuration/alias resolution, listing output, format selection, abbreviation and value spellings across selected Git versions remain pending. Native listing constraints and selector availability differ in older Git. |
 | `history` | documented | partial | yes |  | Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending. |
 | `history drop` | reviewed-scope | partial | yes |  | Added in Git 2.56. Only the generated option table and the ordinary parse-options pass are modeled; repository, ref state, replay outcomes, operand grammar, refusal sites and independent witnesses remain open. This entry is not a completeness claim. |
@@ -446,4 +446,4 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `worktree remove` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `worktree repair` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `worktree unlock` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
-| `write-tree` | documented | partial | yes |  | Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Internal help and sole-word completion now have ordered native/API and literal-contract controls. Other callback, repository/configuration, version and platform coverage remains partial. |
+| `write-tree` | documented | complete | yes |  | None; the audit closure is complete. |

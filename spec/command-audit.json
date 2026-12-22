@@ -13715,8 +13715,9 @@
       }
     },
     "hash-object": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
+      "typedCommandAPI": true,
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
@@ -13725,10 +13726,166 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/four-parser-help.test.ts",
-        "test/types/four-parser-help.ts"
+        "test/types/four-parser-help.ts",
+        "src/commands/hash-object-closure-corpus.test.ts",
+        "test/types/hash-object-closure-corpus.ts"
       ],
-      "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. Ordered internal help and sole completion have finite native comparisons. Earlier callbacks and argument representation checks remain active; this does not establish full payload, repository, callback, or platform coverage."
+      "notes": "A hash-object closure over builtin/hash-object.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/hash-object-closure-corpus.mjs) witness the mapping: every word of a fixed vocabulary alone and with five operand shapes, every ordered pair of distinct words with no operand and with a file, and fixed sequences for negations, missing values and the order of the checks. The audit added the object type check (cli.hash-object.type-files and cli.hash-object.type-stdin). Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/hash-object-closure-corpus.json",
+          "src/commands/hash-object-closure-corpus.test.ts",
+          "test/types/hash-object-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/hash-object-closure-corpus.json",
+          "src/commands/hash-object-closure-corpus.test.ts",
+          "test/types/hash-object-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/hash-object-closure-corpus.json",
+          "src/commands/hash-object-closure-corpus.test.ts",
+          "test/types/hash-object-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/hash-object-closure-corpus.json",
+          "src/commands/hash-object-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/hash-object-closure-corpus.mjs",
+          "src/commands/hash-object-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/hash-object-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_hash_object",
+        "sources": {
+          "builtin/hash-object.c": [
+            "cmd_hash_object",
+            "hash_fd",
+            "hash_object",
+            "hash_stdin_paths"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "argv-conflicts",
+            "kind": "refusal",
+            "sites": [
+              "cmd_hash_object: %s",
+              "cmd_hash_object: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "After parsing, a final --stdin-paths refuses a --stdin count, file operands and --path (cli.hash-object.stdin-paths); without it, more than one --stdin (cli.hash-object.stdin-count) and --path with a final --no-filters (cli.hash-object.path-filters) are refused. Git prints one of the messages and the usage with exit 129; --no-stdin resets the count and --no-stdin-paths clears the mode.",
+            "evidence": [
+              "test/fixtures/hash-object-closure-corpus.json",
+              "src/commands/hash-object-closure-corpus.test.ts",
+              "test/types/hash-object-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options (flags 0) refuses unknown options and a missing -t or --path value with usage and exit 129; -h and --help-all exit 0 and a sole completion helper exits 0, at their position and before the repository is set up (strict option grammar and parserExit).",
+            "evidence": [
+              "test/fixtures/hash-object-closure-corpus.json",
+              "src/commands/hash-object-closure-corpus.test.ts",
+              "test/types/hash-object-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-type",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The final -t value is read by type_from_string when an object is hashed: it must be blob, tree, commit or tag (exact spelling, also with --literally), otherwise Git dies with 128. A file operand or --stdin hashes, so the type is checked then (cli.hash-object.type-files, cli.hash-object.type-stdin); with --stdin-paths alone the paths come from stdin (stdin-paths).",
+            "evidence": [
+              "test/fixtures/hash-object-closure-corpus.json",
+              "src/commands/hash-object-closure-corpus.test.ts",
+              "test/types/hash-object-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "flag-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--path takes any text, the empty one included, and --no-path clears it; -w, --no-filters (negated as --filters), --literally and their negations are flags.",
+            "evidence": [
+              "test/fixtures/hash-object-closure-corpus.json",
+              "src/commands/hash-object-closure-corpus.test.ts",
+              "test/types/hash-object-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every operand is a file name, also after --, and is hashed after --stdin; argv puts no limit on the words or their number.",
+            "evidence": [
+              "test/fixtures/hash-object-closure-corpus.json",
+              "src/commands/hash-object-closure-corpus.test.ts",
+              "test/types/hash-object-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "files",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Each file is opened (xopen) before its type is read: a file that cannot be opened dies with 128, so it is refused before an invalid -t value is.",
+            "reason": "Whether a file exists and can be read is runtime state."
+          },
+          {
+            "id": "hashing",
+            "kind": "refusal",
+            "sites": [
+              "hash_fd: Unable to add %s to database",
+              "hash_fd: Unable to hash %s"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "index_fd refuses content that fails the format check of its type (for example a short tree or a commit without a tree line, unless --literally), and a failed fstat or object write; Git dies with 128.",
+            "reason": "The content of the files and stdin is read at runtime."
+          },
+          {
+            "id": "stdin-paths",
+            "kind": "refusal",
+            "sites": [
+              "hash_stdin_paths: line is badly quoted"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--stdin-paths reads one path per stdin line, unquoting C-style quoted lines; a badly quoted line dies with 128, and each path is then hashed like a file operand, so an invalid -t value is refused only when stdin names a path.",
+            "reason": "Stdin is read at runtime."
+          },
+          {
+            "id": "repository",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "-w sets up the repository and dies outside one; without -w a repository is optional (the default hash algorithm is used outside one). The configuration is read after option parsing and the argv checks.",
+            "reason": "The repository and its configuration are runtime state."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of file names, --path and the type.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "rm": {
       "state": "complete",
@@ -31446,7 +31603,7 @@
       }
     },
     "write-tree": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -31459,9 +31616,140 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/plumbing-help.test.ts",
-        "test/types/plumbing-help.ts"
+        "test/types/plumbing-help.ts",
+        "src/commands/write-tree-closure-corpus.test.ts",
+        "test/types/write-tree-closure-corpus.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Internal help and sole-word completion now have ordered native/API and literal-contract controls. Other callback, repository/configuration, version and platform coverage remains partial."
+      "notes": "A write-tree closure over builtin/write-tree.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/write-tree-closure-corpus.mjs) witness the mapping: every word of a fixed vocabulary alone and with five operand shapes, every ordered pair of distinct words, and a missing --prefix value. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/write-tree-closure-corpus.json",
+          "src/commands/write-tree-closure-corpus.test.ts",
+          "test/types/write-tree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/write-tree-closure-corpus.json",
+          "src/commands/write-tree-closure-corpus.test.ts",
+          "test/types/write-tree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/write-tree-closure-corpus.json",
+          "src/commands/write-tree-closure-corpus.test.ts",
+          "test/types/write-tree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/write-tree-closure-corpus.json",
+          "src/commands/write-tree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/write-tree-closure-corpus.mjs",
+          "src/commands/write-tree-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/write-tree-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_write_tree",
+        "sources": {
+          "builtin/write-tree.c": [
+            "cmd_write_tree"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options (flags 0) refuses unknown options and a --prefix without a value with usage and exit 129; -h and --help-all exit 0 and a sole completion helper exits 0, at their position (strict option grammar and parserExit).",
+            "evidence": [
+              "test/fixtures/write-tree-closure-corpus.json",
+              "src/commands/write-tree-closure-corpus.test.ts",
+              "test/types/write-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "flags",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--missing-ok and the hidden --ignore-cache-tree are flag bits that their negations clear; any combination is accepted.",
+            "evidence": [
+              "test/fixtures/write-tree-closure-corpus.json",
+              "src/commands/write-tree-closure-corpus.test.ts",
+              "test/types/write-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "prefix-value",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--prefix takes any text, the empty one included (the whole tree); the last value wins and --no-prefix clears it. Whether it names a tree is decided by the index (prefix-tree).",
+            "evidence": [
+              "test/fixtures/write-tree-closure-corpus.json",
+              "src/commands/write-tree-closure-corpus.test.ts",
+              "test/types/write-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "parse_options keeps non-option words and cmd_write_tree never reads them, so any operand, also after --, is accepted and ignored.",
+            "evidence": [
+              "test/fixtures/write-tree-closure-corpus.json",
+              "src/commands/write-tree-closure-corpus.test.ts",
+              "test/types/write-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "prefix-tree",
+            "kind": "refusal",
+            "sites": [
+              "cmd_write_tree: %s: prefix %s not found"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "write_index_as_tree finds the --prefix directory in the cache tree of the index (trailing slashes ignored); a prefix that names no directory there, such as a file or ./dir, dies with 128.",
+            "reason": "The directories come from the index."
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "cmd_write_tree: %s: error reading the index",
+              "cmd_write_tree: %s: error building trees"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "An unreadable index, an unmerged entry, or (without --missing-ok) an entry whose object is missing dies with 128 after the options were accepted.",
+            "reason": "The index and the object store are runtime state."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_write_tree reads the default configuration before parsing options, so an invalid core setting is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of the prefix and the ignored operands.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "show-index": {
       "state": "partial",

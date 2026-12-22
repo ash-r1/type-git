@@ -51,6 +51,46 @@
       "origin": "git",
       "reason": "An attribute path cannot be specified when filters are disabled.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/hash-object.c"
+    },
+    {
+      "id": "cli.hash-object.type-files",
+      "kind": "value",
+      "key": "t",
+      "allowed": [
+        "blob",
+        "tree",
+        "commit",
+        "tag"
+      ],
+      "origin": "git",
+      "reason": "The object type must be blob, tree, commit or tag; type_from_string dies for any other name when something is hashed.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/hash-object.c",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "cli.hash-object.type-stdin",
+      "kind": "value",
+      "key": "t",
+      "allowed": [
+        "blob",
+        "tree",
+        "commit",
+        "tag"
+      ],
+      "origin": "git",
+      "reason": "The object type must be blob, tree, commit or tag; type_from_string dies for any other name when something is hashed.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/hash-object.c",
+      "guard": [
+        {
+          "key": "stdin",
+          "test": "nonempty"
+        }
+      ]
     }
   ],
   "add": [

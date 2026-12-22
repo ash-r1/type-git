@@ -8697,6 +8697,63 @@
         }
       }
     },
+    "builtin/hash-object.c": {
+      "sha256": "d5b371cce3ad59dc2aedda43f462ada6a0a9a50153f18b08711e58edd341bcf6",
+      "functions": {
+        "cmd_hash_object": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s",
+              "line": 133
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 134
+            }
+          ],
+          "references": [
+            "hash_fd",
+            "hash_object",
+            "hash_stdin_paths"
+          ]
+        },
+        "hash_fd": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Unable to add %s to database",
+              "line": 31
+            },
+            {
+              "call": "die",
+              "text": "Unable to hash %s",
+              "line": 31
+            }
+          ],
+          "references": []
+        },
+        "hash_object": {
+          "sites": [],
+          "references": [
+            "hash_fd"
+          ]
+        },
+        "hash_stdin_paths": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "line is badly quoted",
+              "line": 55
+            }
+          ],
+          "references": [
+            "hash_object"
+          ]
+        }
+      }
+    },
     "builtin/init-db.c": {
       "sha256": "4a686d7cab5157ea17e503ef7943b7a31314dd887f9df90147f0aff2ac8f58e0",
       "functions": {
@@ -16674,6 +16731,31 @@
         },
         "worktree_basename_dup": {
           "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/write-tree.c": {
+      "sha256": "76e66ec33a5e2c4c89a765a651be5d533ba7f56865c3042ed4eb7390b69c5d14",
+      "functions": {
+        "cmd_write_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s: error reading the index",
+              "line": 62
+            },
+            {
+              "call": "die",
+              "text": "%s: error building trees",
+              "line": 65
+            },
+            {
+              "call": "die",
+              "text": "%s: prefix %s not found",
+              "line": 68
+            }
+          ],
           "references": []
         }
       }
