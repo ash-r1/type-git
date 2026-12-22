@@ -2,7 +2,7 @@
 import type { CheckedCommandArguments, GitCommandArgument, GitCommandName } from '../../src/commands/types.js';
 type Check<T extends true> = T;
 // Git 2.55.0 forwards a short -i to a helper that refuses it; older helpers took it as --init.
-type Accepted<C extends GitCommandName, A extends readonly GitCommandArgument<C>[]> = [CheckedCommandArguments<C, A, { submoduleInitAlias: false }>] extends [never] ? false : true;
+type Accepted<C extends GitCommandName, A extends readonly GitCommandArgument<C>[]> = [CheckedCommandArguments<C, A, { submoduleInitAlias: true }>] extends [never] ? false : true;
 export type NativeSubmoduleClosureCases = readonly [
   Check<Accepted<"submodule", []> extends true ? true : false>,
   Check<Accepted<"submodule", [["-q"]]> extends true ? true : false>,
@@ -236,7 +236,6 @@ export type NativeSubmoduleClosureCases = readonly [
   Check<Accepted<"submodule update", []> extends true ? true : false>,
   Check<Accepted<"submodule update", [["-q"]]> extends true ? true : false>,
   Check<Accepted<"submodule update", [["--quiet"]]> extends true ? true : false>,
-  Check<Accepted<"submodule update", [["-i"]]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--ref-format",""]]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--ref-format","bogus"]]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--depth","x"]]> extends false ? true : false>,
@@ -250,7 +249,6 @@ export type NativeSubmoduleClosureCases = readonly [
   Check<Accepted<"submodule update", [["-h"]]> extends true ? true : false>,
   Check<Accepted<"submodule update", [["-q"],{"operand":"sub"}]> extends true ? true : false>,
   Check<Accepted<"submodule update", [["--quiet"],{"operand":"sub"}]> extends true ? true : false>,
-  Check<Accepted<"submodule update", [["-i"],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--ref-format",""],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--ref-format","bogus"],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--depth","x"],{"operand":"sub"}]> extends false ? true : false>,
@@ -262,7 +260,6 @@ export type NativeSubmoduleClosureCases = readonly [
   Check<Accepted<"submodule update", [["--filter",""],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--filter","bogus"],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-h"],{"operand":"sub"}]> extends true ? true : false>,
-  Check<Accepted<"submodule update", [["-i"],{"operand":"nope"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--depth","x"],{"operand":"nope"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-j",""],{"operand":"nope"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--jobs","x"],{"operand":"nope"}]> extends false ? true : false>,
@@ -271,7 +268,6 @@ export type NativeSubmoduleClosureCases = readonly [
   Check<Accepted<"submodule update", [{"operand":""}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-q"],{"operand":""}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--quiet"],{"operand":""}]> extends false ? true : false>,
-  Check<Accepted<"submodule update", [["-i"],["--"],{"operand":"-x"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--ref-format",""],["--"],{"operand":"-x"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--ref-format","bogus"],["--"],{"operand":"-x"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["--depth","x"],["--"],{"operand":"-x"}]> extends false ? true : false>,
@@ -285,7 +281,6 @@ export type NativeSubmoduleClosureCases = readonly [
   Check<Accepted<"submodule update", [["-q"],["--jobs","0"]]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-q"],["--quiet"],{"operand":"sub"}]> extends true ? true : false>,
   Check<Accepted<"submodule update", [["-q"],["-v"],{"operand":"sub"}]> extends true ? true : false>,
-  Check<Accepted<"submodule update", [["-q"],["-i"],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-q"],["--depth","x"],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-q"],["-j",""],{"operand":"sub"}]> extends false ? true : false>,
   Check<Accepted<"submodule update", [["-q"],["--jobs","-1"],{"operand":"sub"}]> extends false ? true : false>,

@@ -1,4 +1,4 @@
-{"profile":"Git 2.55.0, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin","cases":[
+{"profile":"Git 2.56.1, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin","cases":[
 {"command":"diff-files","tokens":[["-m"]],"argv":["diff-files","-m"],"valid":true},
 {"command":"diff-files","tokens":[["-c"]],"argv":["diff-files","-c"],"valid":true},
 {"command":"diff-files","tokens":[["--cc"]],"argv":["diff-files","--cc"],"valid":true},

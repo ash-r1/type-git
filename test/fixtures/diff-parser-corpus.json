@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0, LC_ALL=C; clean seeded repository with tracked files, directories and a dash path; empty stdin; setup_revisions residual dispatch (diff-files and HEAD-by-hand diff-index), detached-value raw-word scans, and the ordinary diff --no-index parser; no user repository access",
+  "profile": "Git 2.56.1, LC_ALL=C; clean seeded repository with tracked files, directories and a dash path; empty stdin; setup_revisions residual dispatch (diff-files and HEAD-by-hand diff-index), detached-value raw-word scans, and the ordinary diff --no-index parser; no user repository access",
   "cases": [
     {
       "command": "diff",
@@ -14616,7 +14616,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
@@ -14632,7 +14632,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
@@ -14648,7 +14648,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
@@ -14668,7 +14668,7 @@
         "a"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
@@ -14688,7 +14688,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
@@ -14730,7 +14730,7 @@
         "--stat=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
@@ -39643,7 +39643,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -39682,7 +39682,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -39721,7 +39721,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -39760,7 +39760,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -39799,7 +39799,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -39838,7 +39838,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41008,7 +41008,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41047,7 +41047,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41086,7 +41086,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41125,7 +41125,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41164,7 +41164,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41203,7 +41203,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41242,7 +41242,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41281,7 +41281,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41320,7 +41320,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41359,7 +41359,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41398,7 +41398,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41437,7 +41437,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41476,7 +41476,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
@@ -41491,7 +41491,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff --no-index",
@@ -41515,7 +41515,7 @@
       ],
       "valid": false,
       "status": "SIGABRT",
-      "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+      "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
     },
     {
       "command": "diff",
