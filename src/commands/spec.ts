@@ -72,6 +72,8 @@ export type OptionSpec = {
   nativeIntegerTiming?: 'repack-max-pack-size';
   /** Selected read-tree exclude callback family, including its deferred final prerequisite. */
   nativeReadTreeExclude?: boolean;
+  /** update-index --cacheinfo: the three-word form reads the next two words raw. */
+  nativeCacheinfo?: boolean;
   /** Legacy ls-tree bit options that became mutually exclusive command modes. */
   nativeLsTreeMode?: boolean;
   /** Options absent from the observed legacy ls-tree bit family. */

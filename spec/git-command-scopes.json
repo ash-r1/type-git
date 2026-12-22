@@ -16501,7 +16501,8 @@
             "reason": "The callback takes one <mode>,<object>,<path> word, or else three words (<mode> <object> <path>) written as the value and two operands; an invalid form is refused while the options are parsed.",
             "source": "Git 2.56.1 builtin/update-index.c:cacheinfo_callback/parse_new_style_cacheinfo; git-compat-util.h:strtoul_ui; hex.c:get_oid_hex"
           }
-        ]
+        ],
+        "nativeCacheinfo": true
       },
       "--chmod": {
         "key": "chmod",

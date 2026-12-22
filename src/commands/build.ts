@@ -14,6 +14,7 @@ import {
   objectFilterUsesHighBytes,
   objectFilterUsesNegativeMagnitude,
 } from '../constraints/object-filter.js';
+import { cacheinfoThreeWords } from '../constraints/update-index.js';
 import { GitArgumentError } from '../core/types.js';
 import { archiveFirstPassProblem } from './archive-first-pass.js';
 import { commandSpecs } from './catalogue.js';
@@ -662,6 +663,8 @@ function buildArguments(
   let usageExited = false;
   let ended = false;
   let literalOperands = false;
+  // Words that a callback reads raw from argv (the three-word --cacheinfo form), as operands.
+  let rawOperands = 0;
   let typedEndOfOptions = false;
   const soleFlag =
     args.length === 1 && Array.isArray(args[0]) && args[0].length === 1 ? args[0][0] : undefined;
@@ -724,6 +727,7 @@ function buildArguments(
         throw new GitArgumentError('Expected a string operand without NUL');
       }
       if (
+        rawOperands === 0 &&
         (guard
           ? !(guardExited || guardEnded || guardLiteral)
           : !(parserExited || ended || literalOperands)) &&
@@ -777,6 +781,7 @@ function buildArguments(
       argv.push(operand);
       operands.push(operand);
       (ended ? pathsAfterSeparator : operandsBeforeSeparator).push(operand);
+      rawOperands = Math.max(0, rawOperands - 1);
       continue;
     }
     if (
@@ -1144,6 +1149,9 @@ function buildArguments(
     }
     if (option.consumesRest) {
       literalOperands = true;
+    }
+    if (option.nativeCacheinfo && typeof value === 'string' && cacheinfoThreeWords(value)) {
+      rawOperands = 2;
     }
     if (option.ignore) {
       if (option.emptyIsUnset && abi?.filenameProfile && abi.filenameProfile !== 'optional') {

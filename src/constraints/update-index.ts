@@ -73,6 +73,11 @@ function strtoulUi(word: string, longBits: 32 | 64): bigint | null {
     : null;
 }
 
+/** Whether cacheinfo_callback reads the --cacheinfo value as the mode of the three-word form. */
+export function cacheinfoThreeWords(value: string, longBits: 32 | 64 = 64): boolean {
+  return newStyle(value, longBits) === null;
+}
+
 /**
  * The --cacheinfo value and the argv words after it, as cacheinfo_callback reads them: one
  * <mode>,<object>,<path> word, or else the legacy form of three words (<mode> <object> <path>),

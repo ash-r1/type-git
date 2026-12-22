@@ -296,6 +296,13 @@ try {
     ...['.gitmodules', 'sub/.GitModules', '.gitmodules/x', 'x.gitmodules'].map((path) => [['--add'], ['--cacheinfo', `120000,${OID},${path}`]]),
     [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('a/')],
     [['--add'], ['--cacheinfo', '120000'], operand(OID), operand('.gitmodules')],
+    // The three-word form reads its words raw, so a path may start with a dash; a later word is
+    // parsed again.
+    [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('-h')],
+    [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('--')],
+    [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('--add')],
+    [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('-h'), ['--chmod', '+x'], ['-h']],
+    [['--add'], ['--cacheinfo', '100644'], operand(OID), operand('a'), ['-h']],
     [['--cacheinfo', `100644,${OID},a`], operand('x'), operand('y')],
     // The three-word form: strtoul_ui takes the whole mode word without '-', and get_oid_hex reads
     // the leading digits of the object word only.

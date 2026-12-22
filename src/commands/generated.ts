@@ -88298,6 +88298,7 @@ const commandSpec279 = {
             'Git 2.56.1 builtin/update-index.c:cacheinfo_callback/parse_new_style_cacheinfo; git-compat-util.h:strtoul_ui; hex.c:get_oid_hex',
         },
       ],
+      nativeCacheinfo: true,
     },
     '--chmod': {
       key: 'chmod',

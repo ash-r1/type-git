@@ -32,4 +32,6 @@ export type NativeUpdateIndexClosureCases = readonly [
   Check<Accepted<[["--chmod","x"],["--"],{"operand":"-x"}]> extends false ? true : false>,
   Check<Accepted<[["--unresolve"],{"operand":"--cacheinfo"},{"operand":"100644,78981922613b2afb6025042ff6bd878ac1994e85,a"},{"operand":"a"}]> extends true ? true : false>,
   Check<Accepted<[["--again"],{"operand":"--cacheinfo"},{"operand":"100644,78981922613b2afb6025042ff6bd878ac1994e85,a"},{"operand":"a"}]> extends true ? true : false>,
+  Check<Accepted<[["--add"],["--cacheinfo","100644"],{"operand":"78981922613b2afb6025042ff6bd878ac1994e85"},{"operand":"-h"},["--chmod","+x"],["-h"]]> extends true ? true : false>,
+  Check<Accepted<[["--add"],["--cacheinfo","100644"],{"operand":"78981922613b2afb6025042ff6bd878ac1994e85"},{"operand":"a"},["-h"]]> extends true ? true : false>,
 ];
