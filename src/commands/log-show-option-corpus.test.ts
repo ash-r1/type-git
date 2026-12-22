@@ -4,6 +4,10 @@ import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { commandSpecs } from './catalogue.js';
 
+// The fixture was recorded with Git 2.55.0, before these revision options existed; their
+// grammar and the --graph requirement are checked in git-2-56-additions.test.ts.
+const ADDED_AFTER_CORPUS = new Set(['--graph-indent', '--no-graph-indent']);
+
 const corpus = readJsonFixture<typeof import('../../test/fixtures/log-show-option-corpus.json')>(
   'log-show-option-corpus.json',
 );
@@ -78,7 +82,7 @@ describe.each([
       own.filter((row) => row.group === 'options').map((row) => (row.tokens[0] as [string])[0]),
     );
     const missing = Object.keys(spec.options).filter(
-      (name) => !(exits.has(name) || sampled.has(name)),
+      (name) => !(exits.has(name) || sampled.has(name) || ADDED_AFTER_CORPUS.has(name)),
     );
     expect(missing).toEqual([]);
   });

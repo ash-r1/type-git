@@ -1,9 +1,9 @@
 {
-  "baseline": "2.55.0",
+  "baseline": "2.56.1",
   "profile": {
     "compiler": "cc",
-    "compilerVersion": "cc (Debian 14.2.0-19) 14.2.0",
-    "target": "aarch64-linux-gnu",
+    "compilerVersion": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "target": "x86_64-linux-gnu",
     "flags": [
       "-E",
       "-P",
@@ -12,12 +12,12 @@
   },
   "extraction": "Expanded option table candidates. Not a command scope map or completeness claim.",
   "headers": {
-    "parse-options.h": "3d2047405205d85b004c7e01d93cebbda81a0a04872c2a00b3a07f550a0127db"
+    "parse-options.h": "87e2be30e54631812165cf2e489116fe476e5edce7b92221dd1f4cdfa0e2d6d1"
   },
   "files": [
     {
       "file": "builtin/add.c",
-      "sha256": "0295cb9ba55e9e66b4d25e7b6a3c14d655a0b0c3ef4e0540783ee2ecff995b4e",
+      "sha256": "c96956fdbba0943e3458fd19eaad9e5a21e9953b42f03109abb17b023f76c09b",
       "tables": [
         {
           "name": "builtin_add_options",
@@ -171,6 +171,20 @@
                 "long_name": "(\"renormalize\")",
                 "value": "(&add_renormalize)",
                 "precision": "sizeof(*&add_renormalize)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "resolved",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"resolved\")",
+                "value": "(&add_resolved)",
+                "precision": "sizeof(*&add_resolved)",
                 "flags": "PARSE_OPT_NOARG | (0)",
                 "defval": "(1)"
               }
@@ -988,7 +1002,7 @@
     },
     {
       "file": "builtin/bisect.c",
-      "sha256": "7077d6fa7a49e6f1fdc62cc26ad779855c504912fc692506194a310854aca55d",
+      "sha256": "e3b5d349cfaa461266f5384c666f9b4f059c4af3b1ddc2044d46a9223f04c3d5",
       "tables": [
         {
           "name": "options",
@@ -1120,7 +1134,7 @@
     },
     {
       "file": "builtin/blame.c",
-      "sha256": "f87adb4faa1a30d961ebd5535d2aced6af51b6b43068490bb50c5cedadc0bb8c",
+      "sha256": "89250e44ab09599db49d4dcb6c71f5b0292e7342ce20ba4fe2bc141bbb919074",
       "tables": [
         {
           "name": "options",
@@ -1531,7 +1545,7 @@
     },
     {
       "file": "builtin/branch.c",
-      "sha256": "37492ef65cfcba63871fa95c027def56ec5b9b2438b6d912a5277493441617bf",
+      "sha256": "4567386ae5ffafea0f6ae13b37021e5c95f37fbf8542e116cd64a873143ab1fd",
       "tables": [
         {
           "name": "options",
@@ -1891,6 +1905,34 @@
               }
             },
             {
+              "kind": "OPTION_CALLBACK",
+              "long": "delete-merged",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"delete-merged\")",
+                "value": "(&delete_merged)",
+                "argh": "(\"pattern\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(parse_opt_strvec)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "dry-run",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"dry-run\")",
+                "value": "(&dry_run)",
+                "precision": "sizeof(*&dry_run)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
+            },
+            {
               "kind": "OPTION_COUNTUP",
               "long": "force",
               "short": "f",
@@ -1929,6 +1971,20 @@
                 "flags": "PARSE_OPT_LASTARG_DEFAULT | PARSE_OPT_NONEG",
                 "callback": "parse_opt_merge_filter",
                 "defval": "(intptr_t) \"HEAD\""
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "forked",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"forked\")",
+                "value": "(&filter)",
+                "argh": "(\"branch\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(parse_opt_forked)"
               }
             },
             {
@@ -2071,52 +2127,54 @@
     },
     {
       "file": "builtin/bundle.c",
-      "sha256": "3ff2b050c47d82df6f602aa463b09a9c7d40ac91334bd1f351003401c90d3012",
+      "sha256": "93dff765ecb44dc87212ab31c82e92d1e3dd0b7eafb6f585e49f27300f66e8ed",
       "tables": [
         {
           "name": "options",
           "function": "cmd_bundle_create",
           "options": [
             {
-              "kind": "OPTION_CALLBACK",
+              "kind": "OPTION_NEGBIT",
               "long": "quiet",
               "short": "q",
               "fields": {
-                "type": "OPTION_CALLBACK",
+                "type": "OPTION_NEGBIT",
                 "short_name": "('q')",
                 "long_name": "(\"quiet\")",
-                "value": "(&pack_opts)",
-                "argh": "(((void *)0))",
-                "flags": "(PARSE_OPT_NOARG)",
-                "callback": "parse_opt_passthru_argv"
+                "value": "(&progress)",
+                "precision": "sizeof(*&progress)",
+                "flags": "PARSE_OPT_NOARG",
+                "defval": "(1)"
               }
             },
             {
-              "kind": "OPTION_CALLBACK",
+              "kind": "OPTION_BIT",
               "long": "progress",
               "short": null,
               "fields": {
-                "type": "OPTION_CALLBACK",
+                "type": "OPTION_BIT",
                 "short_name": "(0)",
                 "long_name": "(\"progress\")",
-                "value": "(&pack_opts)",
-                "argh": "(((void *)0))",
-                "flags": "(PARSE_OPT_NOARG)",
-                "callback": "parse_opt_passthru_argv"
+                "value": "(&progress)",
+                "precision": "sizeof(*&progress)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "(1)"
               }
             },
             {
-              "kind": "OPTION_CALLBACK",
+              "kind": "OPTION_BIT",
               "long": "all-progress",
               "short": null,
               "fields": {
-                "type": "OPTION_CALLBACK",
+                "type": "OPTION_BIT",
                 "short_name": "(0)",
                 "long_name": "(\"all-progress\")",
-                "value": "(&pack_opts)",
-                "argh": "(((void *)0))",
-                "flags": "(PARSE_OPT_NOARG | PARSE_OPT_HIDDEN)",
-                "callback": "parse_opt_passthru_argv"
+                "value": "(&progress)",
+                "precision": "sizeof(*&progress)",
+                "flags": "PARSE_OPT_NOARG|(PARSE_OPT_HIDDEN)",
+                "callback": "((void *)0)",
+                "defval": "(1)"
               }
             },
             {
@@ -2127,10 +2185,8 @@
                 "type": "OPTION_CALLBACK",
                 "short_name": "(0)",
                 "long_name": "(\"all-progress-implied\")",
-                "value": "(&pack_opts)",
-                "argh": "(((void *)0))",
-                "flags": "(PARSE_OPT_NOARG | PARSE_OPT_HIDDEN)",
-                "callback": "parse_opt_passthru_argv"
+                "flags": "PARSE_OPT_HIDDEN | PARSE_OPT_NOARG",
+                "callback": "parse_opt_noop_cb"
               }
             },
             {
@@ -2252,7 +2308,7 @@
     },
     {
       "file": "builtin/cat-file.c",
-      "sha256": "98c79a4148031cc5c05da77f2d66ae912278b54da6e42699c1f8f40a968e12f4",
+      "sha256": "18203b7ccfe10bd0389474d56b8c4b01fe3df2f96a073cda41e788e73cdea671",
       "tables": [
         {
           "name": "options",
@@ -2540,7 +2596,7 @@
     },
     {
       "file": "builtin/check-attr.c",
-      "sha256": "20ca6e41b59e2b482882d9d725a6381732afc13494bd5b5e1657dd67ca8c328b",
+      "sha256": "37f5881e9da6b6cfc7d25d9dfbd7f02a4522bea7ed34834e6c3df12a6d0b3ce0",
       "tables": [
         {
           "name": "check_attr_options",
@@ -2766,7 +2822,7 @@
     },
     {
       "file": "builtin/check-ref-format.c",
-      "sha256": "8ea2de391c62e2ebeb8505b877cf38da556dae0ce07d108bb06355c949f0de27",
+      "sha256": "45ca3ca193dc776b6bfcf9ed20bfb65eb4eceaeb87dc39aa3f89ad72259e5806",
       "tables": []
     },
     {
@@ -2959,7 +3015,7 @@
     },
     {
       "file": "builtin/checkout.c",
-      "sha256": "d61e44ee7c4047af7a36f3c7e7a749550fdbd0583953fe6c2c12c1aef0bfcd0c",
+      "sha256": "a00cbe5f4ac92c806c3c87c50dec3cbc30f09b072d15d48029dc638acce35f9b",
       "tables": [
         {
           "name": "options",
@@ -3589,7 +3645,7 @@
     },
     {
       "file": "builtin/clone.c",
-      "sha256": "0e19294f7772a71541883d6f66f0ed40e467af81a9571c15713561c36bd3e916",
+      "sha256": "2fe1e94813fbafcb6bf3b486324818f256873006a42dd143e9e80137a0effc93",
       "tables": [
         {
           "name": "builtin_clone_options",
@@ -4550,7 +4606,7 @@
     },
     {
       "file": "builtin/commit.c",
-      "sha256": "3404e51612fd63c284275c9d9a98b16dd4eeea80d650339643ae60b18207a121",
+      "sha256": "e566f2092ed52b6a1afa87ed62cd5bed7d18dd9723a990fcca9265ad46a18025",
       "tables": [
         {
           "name": "builtin_status_options",
@@ -5305,7 +5361,7 @@
     },
     {
       "file": "builtin/config.c",
-      "sha256": "3dc9a875452229dcc9b3d7830a8583575aab57d9b7091d1d9ce7821cdcf09db9",
+      "sha256": "9360f89a1ab3a451cc0be20c2eaa520dbcb5ef10345fada3fdc05c0c169765ad",
       "tables": [
         {
           "name": "opts",
@@ -7317,7 +7373,7 @@
     },
     {
       "file": "builtin/describe.c",
-      "sha256": "d320ccaad9579ae459dc4de0d4637c40e93a7d6dbd641db0f9ef8b39323f63b6",
+      "sha256": "1c4a1fe1a6e8232abbaf7b2d5d922ea03c0d4f46c9c01f8d154d0877fc864e67",
       "tables": [
         {
           "name": "options",
@@ -7598,12 +7654,12 @@
     },
     {
       "file": "builtin/diff.c",
-      "sha256": "4cba61165eb1a49f6945962380d26663d511ca03554eeb9a7b1da929683f690c",
+      "sha256": "4d0f109d2c96d17dab5df71e11599d3653f28bb71d6393c2d145ffa2d27d60da",
       "tables": []
     },
     {
       "file": "builtin/difftool.c",
-      "sha256": "2323dd2d56b464c591f71e57c38f36617ccfdb4449f7b75faaf90d3311fcddee",
+      "sha256": "1b5020c0733012cf385da00c813c31d04a21a680d2258f6af361def1287ee894",
       "tables": [
         {
           "name": "builtin_difftool_options",
@@ -7753,7 +7809,7 @@
     },
     {
       "file": "builtin/fast-export.c",
-      "sha256": "538ecd9d6f583081dad7954b2441015cbd0e9e1cec344ff0dc104387929974cf",
+      "sha256": "7640dd9c016f39c3b9a079e35233ddf213a43dc9175640919c2e6bbd1ce8eb5a",
       "tables": [
         {
           "name": "options",
@@ -8013,17 +8069,304 @@
     },
     {
       "file": "builtin/fast-import.c",
-      "sha256": "638077395df97ab9ba1cc6e7cd61f715ebb2a2760a1081ce5e6e52402b6c14fe",
-      "tables": []
+      "sha256": "2e76a5186ca65c343eac7d8455c55d443a309ec79bf2156be2cff2d4755a1c50",
+      "tables": [
+        {
+          "name": "fast_import_options",
+          "function": "cmd_fast_import",
+          "options": [
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "date-format",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"date-format\")",
+                "value": "(((void *)0))",
+                "argh": "(\"fmt\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_date_format)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "stats",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"stats\")",
+                "value": "(&show_stats)",
+                "precision": "sizeof(*&show_stats)",
+                "flags": "PARSE_OPT_NOARG | (PARSE_OPT_NONEG)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "quiet",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"quiet\")",
+                "value": "(((void *)0))",
+                "argh": "(((void *)0))",
+                "flags": "(PARSE_OPT_NOARG | PARSE_OPT_NONEG)",
+                "callback": "(option_parse_quiet)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "force",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"force\")",
+                "value": "(&force_update)",
+                "precision": "sizeof(*&force_update)",
+                "flags": "PARSE_OPT_NOARG | (PARSE_OPT_NONEG)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "done",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"done\")",
+                "value": "(&require_explicit_termination)",
+                "precision": "sizeof(*&require_explicit_termination)",
+                "flags": "PARSE_OPT_NOARG | (PARSE_OPT_NONEG)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "max-pack-size",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"max-pack-size\")",
+                "value": "(((void *)0))",
+                "argh": "(\"n\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_max_pack_size)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "big-file-threshold",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"big-file-threshold\")",
+                "value": "(((void *)0))",
+                "argh": "(\"n\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_big_file_threshold)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "depth",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"depth\")",
+                "value": "(((void *)0))",
+                "argh": "(\"n\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_depth)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "active-branches",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"active-branches\")",
+                "value": "(((void *)0))",
+                "argh": "(\"n\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_active_branches)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "import-marks",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"import-marks\")",
+                "value": "(&state)",
+                "argh": "(\"file\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_import_marks)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "import-marks-if-exists",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"import-marks-if-exists\")",
+                "value": "(&state)",
+                "argh": "(\"file\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_import_marks_if_exists)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "export-marks",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"export-marks\")",
+                "value": "(&state)",
+                "argh": "(\"file\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_export_marks)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "relative-marks",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"relative-marks\")",
+                "value": "(&relative_marks_paths)",
+                "precision": "sizeof(*&relative_marks_paths)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "rewrite-submodules-from",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"rewrite-submodules-from\")",
+                "value": "(&state)",
+                "argh": "(\"name:filename\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_rewrite_submodules_from)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "rewrite-submodules-to",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"rewrite-submodules-to\")",
+                "value": "(&state)",
+                "argh": "(\"name:filename\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_rewrite_submodules_to)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "signed-commits",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"signed-commits\")",
+                "value": "(((void *)0))",
+                "argh": "(\"mode\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_signed_commits)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "signed-tags",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"signed-tags\")",
+                "value": "(((void *)0))",
+                "argh": "(\"mode\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(option_parse_signed_tags)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "allow-unsafe-features",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"allow-unsafe-features\")",
+                "value": "(&state.allow_unsafe_features)",
+                "precision": "sizeof(*&state.allow_unsafe_features)",
+                "flags": "PARSE_OPT_NOARG | (PARSE_OPT_HIDDEN | PARSE_OPT_NONEG)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "export-pack-edges",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"export-pack-edges\")",
+                "value": "(&state)",
+                "argh": "(\"file\")",
+                "flags": "(PARSE_OPT_HIDDEN | PARSE_OPT_NONEG)",
+                "callback": "(option_parse_export_pack_edges)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "cat-blob-fd",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"cat-blob-fd\")",
+                "value": "(&state)",
+                "argh": "(\"fd\")",
+                "flags": "(PARSE_OPT_HIDDEN | PARSE_OPT_NONEG)",
+                "callback": "(option_parse_cat_blob_fd)"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "file": "builtin/fetch-pack.c",
-      "sha256": "951d869030e34b48b1d9a2c159b5188bc472879bcfcf4306dfb485503ef8f97c",
+      "sha256": "e2c14dbeeb91958882e6eeb1ed85dd0d31b543335541d4b901d31f320b532514",
       "tables": []
     },
     {
       "file": "builtin/fetch.c",
-      "sha256": "233392c86a91623695ed8d79cde6ffdf58ecb0618fbec54e852c64403afaa96c",
+      "sha256": "f14e15ebdb5788669848147e6852fd0b6d2c9b8e88ff99aadc6872af3216226d",
       "tables": [
         {
           "name": "builtin_fetch_options",
@@ -9046,11 +9389,11 @@
     },
     {
       "file": "builtin/fsck.c",
-      "sha256": "20829504fdeecf3372c23adc3104dee23b11918d461cc84a96ac8ea01ae7cb26",
+      "sha256": "d25f3b1a0b96f736bea3c77b79368501d87b1a2d23a0b1daf170b2c2e5a9ca35",
       "tables": [
         {
           "name": "fsck_opts",
-          "function": null,
+          "function": "cmd_fsck",
           "options": [
             {
               "kind": "OPTION_COUNTUP",
@@ -9150,17 +9493,18 @@
               }
             },
             {
-              "kind": "OPTION_SET_INT",
+              "kind": "OPTION_BIT",
               "long": "full",
               "short": null,
               "fields": {
-                "type": "OPTION_SET_INT",
+                "type": "OPTION_BIT",
                 "short_name": "(0)",
                 "long_name": "(\"full\")",
-                "value": "(&check_full)",
-                "precision": "sizeof(*&check_full)",
-                "flags": "PARSE_OPT_NOARG | (0)",
-                "defval": "(1)"
+                "value": "(&odb_fsck_opts.flags)",
+                "precision": "sizeof(*&odb_fsck_opts.flags)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "(ODB_FSCK_FULL)"
               }
             },
             {
@@ -9253,7 +9597,7 @@
     },
     {
       "file": "builtin/fsmonitor--daemon.c",
-      "sha256": "23e37e82260c5b49511a344756565aa7fa273a080b67bf122aeb22bd7f7599fb",
+      "sha256": "d0ec777e2f0088c354b3556ba7a6dc246fa627435c304d4f0d3bfe69f4687c95",
       "tables": [
         {
           "name": "options",
@@ -9264,7 +9608,7 @@
     },
     {
       "file": "builtin/gc.c",
-      "sha256": "6640547903186a7e597b2826cd7b64a36c01033c49bee845c0d032dab19d3581",
+      "sha256": "17a03f6f413a82f9a532596b0b3bf5c43119c1d9e8209149dff8d5f69e41e21d",
       "tables": [
         {
           "name": "builtin_gc_options",
@@ -9696,7 +10040,7 @@
     },
     {
       "file": "builtin/grep.c",
-      "sha256": "17125baa29b36f38cda19395a753f0527778bcaad0a20be6cdac3c8c63f34a89",
+      "sha256": "1554c37dde23581e80fe5ab4fc0490d988bb59d720771925e0a32af211226458",
       "tables": [
         {
           "name": "options",
@@ -10735,7 +11079,7 @@
     },
     {
       "file": "builtin/history.c",
-      "sha256": "e0245f6c02ddbd0cb9914183e9cda71b5f8b7aec0afb0b42374383b666824186",
+      "sha256": "9662ac10a6fd371b8771c8c27c2d6a478566a188eeaab047d816955177a40e13",
       "tables": [
         {
           "name": "options",
@@ -10870,8 +11214,68 @@
         },
         {
           "name": "options",
+          "function": "cmd_history_drop",
+          "options": [
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "update-refs",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"update-refs\")",
+                "value": "(&action)",
+                "argh": "(\"(branches|head)\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(parse_ref_action)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "dry-run",
+              "short": "n",
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "('n')",
+                "long_name": "(\"dry-run\")",
+                "value": "(&dry_run)",
+                "precision": "sizeof(*&dry_run)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_CALLBACK",
+              "long": "empty",
+              "short": null,
+              "fields": {
+                "type": "OPTION_CALLBACK",
+                "short_name": "(0)",
+                "long_name": "(\"empty\")",
+                "value": "(&empty)",
+                "argh": "(\"(drop|keep|abort)\")",
+                "flags": "(PARSE_OPT_NONEG)",
+                "callback": "(parse_opt_empty)"
+              }
+            }
+          ]
+        },
+        {
+          "name": "options",
           "function": "cmd_history",
           "options": [
+            {
+              "kind": "OPTION_SUBCOMMAND",
+              "long": "drop",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SUBCOMMAND",
+                "long_name": "((\"drop\"))",
+                "value": "((&fn))",
+                "flags": "(0)",
+                "subcommand_fn": "((cmd_history_drop))"
+              }
+            },
             {
               "kind": "OPTION_SUBCOMMAND",
               "long": "fixup",
@@ -11059,12 +11463,12 @@
     },
     {
       "file": "builtin/index-pack.c",
-      "sha256": "fada7323f7051c4d9b60eb4ed540d80e01150093b8dc3de00fe79313144e4b6f",
+      "sha256": "cfd136fb7b19ed9bb246b769bd6fd7ee47a227e884e81d211ebbfaef376f2751",
       "tables": []
     },
     {
       "file": "builtin/init-db.c",
-      "sha256": "1f1c59c4868056ce415760f525e651ccaf352fe71967fa814ccbe5b6e654a868",
+      "sha256": "4a686d7cab5157ea17e503ef7943b7a31314dd887f9df90147f0aff2ac8f58e0",
       "tables": [
         {
           "name": "init_db_options",
@@ -11091,8 +11495,8 @@
                 "type": "OPTION_SET_INT",
                 "short_name": "(0)",
                 "long_name": "(\"bare\")",
-                "value": "(&is_bare_repository_cfg)",
-                "precision": "sizeof(*&is_bare_repository_cfg)",
+                "value": "(&bare)",
+                "precision": "sizeof(*&bare)",
                 "flags": "PARSE_OPT_NOARG | (0)",
                 "defval": "(1)"
               }
@@ -11349,7 +11753,7 @@
     },
     {
       "file": "builtin/last-modified.c",
-      "sha256": "5eb6a08c04ef3d3a63c652ab23aae67267c482ed19b433599c0b542bd7e6f40b",
+      "sha256": "e0738ff608cce0793f472a32886eb3eb6bc83b97a31b6291fb8fcd629e491bed",
       "tables": [
         {
           "name": "last_modified_options",
@@ -11417,7 +11821,7 @@
     },
     {
       "file": "builtin/log.c",
-      "sha256": "fcd109d84314e40de11a186ebae6d58c5955e26bcc61425433bd4c45be35df80",
+      "sha256": "07009865807c78014e5d2b63538640398cf194c27c14b6b5c82db91e10176faf",
       "tables": [
         {
           "name": "builtin_log_options",
@@ -13032,7 +13436,7 @@
     },
     {
       "file": "builtin/mailsplit.c",
-      "sha256": "57697c6453d97a9aefb5170ee39f26cfa8c83636720f36f93b5369fcfdd50a22",
+      "sha256": "1a4bc9a08cbb5b6da5bbc5ec4b391818a09170abe96188b3e5f053ccc9f0a222",
       "tables": []
     },
     {
@@ -13449,7 +13853,7 @@
     },
     {
       "file": "builtin/merge.c",
-      "sha256": "3ab6a184e4ff7fd28bfcceb28df63f08460fc92d2598686fcc56e86290ba870d",
+      "sha256": "b6f5b6637b298fab40c0db8c88f736f4855f781428ad35666fcfc6dc0ef03991",
       "tables": [
         {
           "name": "builtin_merge_options",
@@ -13901,7 +14305,7 @@
     },
     {
       "file": "builtin/mktree.c",
-      "sha256": "52bda76b2dfce1e556fef4604cb5030800244973589f95da2caa97257cbc19f9",
+      "sha256": "23c6a0de2bc084a0bb982c036d9e78a35f93ff1518cd33ff33f113e39b56290c",
       "tables": [
         {
           "name": "option",
@@ -13955,7 +14359,7 @@
     },
     {
       "file": "builtin/multi-pack-index.c",
-      "sha256": "ab3939f06d2d52d0c219ca31b395709de9576e33307d711d91aec9c6090ea49b",
+      "sha256": "908103e6dc1326c6f7744b751144be846a80a229cca2695fa93acbe4967c8949",
       "tables": [
         {
           "name": "common_opts",
@@ -14257,7 +14661,7 @@
     },
     {
       "file": "builtin/mv.c",
-      "sha256": "acf2e680a35c0890804bfb58b9c29122de39b82d8660959dcd9e54401bb7e890",
+      "sha256": "b1148625dca899f245dc7e8bb72a3b47d160df168d460a4e73f48a609bcefd93",
       "tables": [
         {
           "name": "builtin_mv_options",
@@ -14574,7 +14978,7 @@
     },
     {
       "file": "builtin/notes.c",
-      "sha256": "7065dddca2150b5343a6c1c9aff5d4b2013b54a963504fe1c88a751b3cd41851",
+      "sha256": "e439356e72d357f01c55569e7edc90f0ec419c5a683fbc8bab9b0f139b51a3d9",
       "tables": [
         {
           "name": "options",
@@ -15170,7 +15574,7 @@
     },
     {
       "file": "builtin/pack-objects.c",
-      "sha256": "a7332e1220db7595f9e6aa9ecad5adf7761e5e75069e03c09db51d8d914684c1",
+      "sha256": "c5911d601c5fa75e85a05adb63b9d824f26eb2ba69aae22a4e02bc1552ce3167",
       "tables": [
         {
           "name": "pack_objects_options",
@@ -15757,7 +16161,7 @@
                 "type": "OPTION_CALLBACK",
                 "short_name": "(0)",
                 "long_name": "(\"missing\")",
-                "value": "(((void *)0))",
+                "value": "(repo)",
                 "argh": "(\"action\")",
                 "flags": "(PARSE_OPT_NONEG)",
                 "callback": "(option_parse_missing_action)"
@@ -15848,7 +16252,7 @@
     },
     {
       "file": "builtin/patch-id.c",
-      "sha256": "c6f7b3ae3a60f08ddc6888da9ad6ac032e49f13115c740fb4b6052ed7c620ccc",
+      "sha256": "f7a9febf1c68b045f41ea80f0a5aa746584511d7930f80ae12bdec16f0b93ab1",
       "tables": [
         {
           "name": "builtin_patch_id_options",
@@ -15943,7 +16347,7 @@
     },
     {
       "file": "builtin/prune.c",
-      "sha256": "e7904a5edc3ea6d0e54376df8d3451a0a9fd1cfde75d9d95cd26d29f35bbc863",
+      "sha256": "5d141d0cdceb3766f82b557f3b1c8af783fab804acd92461bc0f547b0e05daf9",
       "tables": [
         {
           "name": "options",
@@ -16023,7 +16427,7 @@
     },
     {
       "file": "builtin/pull.c",
-      "sha256": "92fa45da7b63e7e91dea45829d4772c26970458cee8fe8622ba65b1f491b3cc3",
+      "sha256": "538aa964818a9e90fc281f555f440e868388a54f1c8be38af0da1e55d52f00d1",
       "tables": [
         {
           "name": "pull_options",
@@ -16700,7 +17104,7 @@
     },
     {
       "file": "builtin/push.c",
-      "sha256": "80b564b62e0eed0657973c1325e5f7dc7da73480aa3640398e0ba603525eb3f7",
+      "sha256": "a6c0dc07673363a9c5753f054711ed5879b29b00517208fe3e0ef616a5263779",
       "tables": [
         {
           "name": "options",
@@ -17461,7 +17865,7 @@
     },
     {
       "file": "builtin/rebase.c",
-      "sha256": "cdf7863a13d8acc59ee3d51b599e16650e28453a73dd41a818b0a48bc392ff45",
+      "sha256": "72b4d35130db2172a14729b6d6ae2b8d260b661f3351319b25ffd2a5a6e21ce4",
       "tables": [
         {
           "name": "builtin_rebase_options",
@@ -18058,7 +18462,7 @@
     },
     {
       "file": "builtin/receive-pack.c",
-      "sha256": "5fbed44881a4ef77834e3d0f4cbbeae0c161793a571997e86f3f38c9e694b834",
+      "sha256": "6cf336fffec6008993bc5a65ae63509632c875cc8855f42b06c3c14c1c254c9a",
       "tables": [
         {
           "name": "options",
@@ -18150,7 +18554,7 @@
     },
     {
       "file": "builtin/reflog.c",
-      "sha256": "92b6988f0244074feda63526d133316752a9ed9c08da5ae3ba40884c3e67f8e5",
+      "sha256": "b0e1505af262429aab7e71cf704fb68cd6bca8bff37bc1e0126332319670776d",
       "tables": [
         {
           "name": "options",
@@ -18500,7 +18904,7 @@
     },
     {
       "file": "builtin/refs.c",
-      "sha256": "d3ae79bea37b3ef9a72737d5a9845de22476fe463612276af1f0489bf64b9c24",
+      "sha256": "f7440bc71243d073ee8ae3f1633dfd044685288ac3ca81713203b22bafb6e0f5",
       "tables": [
         {
           "name": "options",
@@ -18592,6 +18996,157 @@
         },
         {
           "name": "opts",
+          "function": "cmd_refs_create",
+          "options": [
+            {
+              "kind": "OPTION_STRING",
+              "long": "message",
+              "short": null,
+              "fields": {
+                "type": "OPTION_STRING",
+                "short_name": "(0)",
+                "long_name": "(\"message\")",
+                "value": "(&message)",
+                "argh": "(\"reason\")",
+                "flags": "(0)"
+              }
+            },
+            {
+              "kind": "OPTION_BIT",
+              "long": "no-deref",
+              "short": null,
+              "fields": {
+                "type": "OPTION_BIT",
+                "short_name": "(0)",
+                "long_name": "(\"no-deref\")",
+                "value": "(&flags)",
+                "precision": "sizeof(*&flags)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "((1 << 0))"
+              }
+            },
+            {
+              "kind": "OPTION_BIT",
+              "long": "create-reflog",
+              "short": null,
+              "fields": {
+                "type": "OPTION_BIT",
+                "short_name": "(0)",
+                "long_name": "(\"create-reflog\")",
+                "value": "(&flags)",
+                "precision": "sizeof(*&flags)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "((1 << 1))"
+              }
+            }
+          ]
+        },
+        {
+          "name": "opts",
+          "function": "cmd_refs_delete",
+          "options": [
+            {
+              "kind": "OPTION_STRING",
+              "long": "message",
+              "short": null,
+              "fields": {
+                "type": "OPTION_STRING",
+                "short_name": "(0)",
+                "long_name": "(\"message\")",
+                "value": "(&message)",
+                "argh": "(\"reason\")",
+                "flags": "(0)"
+              }
+            },
+            {
+              "kind": "OPTION_BIT",
+              "long": "no-deref",
+              "short": null,
+              "fields": {
+                "type": "OPTION_BIT",
+                "short_name": "(0)",
+                "long_name": "(\"no-deref\")",
+                "value": "(&flags)",
+                "precision": "sizeof(*&flags)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "((1 << 0))"
+              }
+            }
+          ]
+        },
+        {
+          "name": "opts",
+          "function": "cmd_refs_update",
+          "options": [
+            {
+              "kind": "OPTION_STRING",
+              "long": "message",
+              "short": null,
+              "fields": {
+                "type": "OPTION_STRING",
+                "short_name": "(0)",
+                "long_name": "(\"message\")",
+                "value": "(&message)",
+                "argh": "(\"reason\")",
+                "flags": "(0)"
+              }
+            },
+            {
+              "kind": "OPTION_BIT",
+              "long": "no-deref",
+              "short": null,
+              "fields": {
+                "type": "OPTION_BIT",
+                "short_name": "(0)",
+                "long_name": "(\"no-deref\")",
+                "value": "(&flags)",
+                "precision": "sizeof(*&flags)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "((1 << 0))"
+              }
+            },
+            {
+              "kind": "OPTION_BIT",
+              "long": "create-reflog",
+              "short": null,
+              "fields": {
+                "type": "OPTION_BIT",
+                "short_name": "(0)",
+                "long_name": "(\"create-reflog\")",
+                "value": "(&flags)",
+                "precision": "sizeof(*&flags)",
+                "flags": "PARSE_OPT_NOARG|(0)",
+                "callback": "((void *)0)",
+                "defval": "((1 << 1))"
+              }
+            }
+          ]
+        },
+        {
+          "name": "opts",
+          "function": "cmd_refs_rename",
+          "options": [
+            {
+              "kind": "OPTION_STRING",
+              "long": "message",
+              "short": null,
+              "fields": {
+                "type": "OPTION_STRING",
+                "short_name": "(0)",
+                "long_name": "(\"message\")",
+                "value": "(&message)",
+                "argh": "(\"reason\")",
+                "flags": "(0)"
+              }
+            }
+          ]
+        },
+        {
+          "name": "opts",
           "function": "cmd_refs",
           "options": [
             {
@@ -18652,6 +19207,54 @@
                 "value": "((&fn))",
                 "flags": "(0)",
                 "subcommand_fn": "((cmd_refs_optimize))"
+              }
+            },
+            {
+              "kind": "OPTION_SUBCOMMAND",
+              "long": "create",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SUBCOMMAND",
+                "long_name": "((\"create\"))",
+                "value": "((&fn))",
+                "flags": "(0)",
+                "subcommand_fn": "((cmd_refs_create))"
+              }
+            },
+            {
+              "kind": "OPTION_SUBCOMMAND",
+              "long": "delete",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SUBCOMMAND",
+                "long_name": "((\"delete\"))",
+                "value": "((&fn))",
+                "flags": "(0)",
+                "subcommand_fn": "((cmd_refs_delete))"
+              }
+            },
+            {
+              "kind": "OPTION_SUBCOMMAND",
+              "long": "update",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SUBCOMMAND",
+                "long_name": "((\"update\"))",
+                "value": "((&fn))",
+                "flags": "(0)",
+                "subcommand_fn": "((cmd_refs_update))"
+              }
+            },
+            {
+              "kind": "OPTION_SUBCOMMAND",
+              "long": "rename",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SUBCOMMAND",
+                "long_name": "((\"rename\"))",
+                "value": "((&fn))",
+                "flags": "(0)",
+                "subcommand_fn": "((cmd_refs_rename))"
               }
             }
           ]
@@ -19122,7 +19725,7 @@
     },
     {
       "file": "builtin/repack.c",
-      "sha256": "41315ae82066055a0663bdbe636ccaeee2508b230aefa5d7617fc589bfdd67ac",
+      "sha256": "fe71f22630652ba9fd4836f34a8d6e6c22b9ea5f5e396293dba1514ecf67ce64",
       "tables": [
         {
           "name": "builtin_repack_options",
@@ -19326,17 +19929,17 @@
               }
             },
             {
-              "kind": "OPTION_SET_INT",
+              "kind": "OPTION_CALLBACK",
               "long": "write-bitmap-index",
               "short": "b",
               "fields": {
-                "type": "OPTION_SET_INT",
+                "type": "OPTION_CALLBACK",
                 "short_name": "('b')",
                 "long_name": "(\"write-bitmap-index\")",
                 "value": "(&write_bitmaps)",
-                "precision": "sizeof(*&write_bitmaps)",
-                "flags": "PARSE_OPT_NOARG | (0)",
-                "defval": "(1)"
+                "argh": "(((void *)0))",
+                "flags": "(PARSE_OPT_NOARG)",
+                "callback": "(option_parse_write_bitmaps)"
               }
             },
             {
@@ -19554,6 +20157,34 @@
                 "argh": "(\"dir\")",
                 "flags": "(0)"
               }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "drop-filtered",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"drop-filtered\")",
+                "value": "(&drop_filtered)",
+                "precision": "sizeof(*&drop_filtered)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "dry-run",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"dry-run\")",
+                "value": "(&dry_run)",
+                "precision": "sizeof(*&dry_run)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
             }
           ]
         }
@@ -19684,7 +20315,7 @@
     },
     {
       "file": "builtin/replay.c",
-      "sha256": "8c2585e2b8c3030acb40fcaea6c91687a2363a41b27c3225efc5cf5dd8775c67",
+      "sha256": "2cc08fdfd1c0af18a5e20c0c5f00376bc667e479c2783fdf7f614d64b449b90a",
       "tables": [
         {
           "name": "replay_options",
@@ -19768,6 +20399,20 @@
                 "argh": "(\"mode\")",
                 "flags": "(PARSE_OPT_NONEG)"
               }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "linearize",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"linearize\")",
+                "value": "(&opts.linearize)",
+                "precision": "sizeof(*&opts.linearize)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
             }
           ]
         }
@@ -19775,7 +20420,7 @@
     },
     {
       "file": "builtin/repo.c",
-      "sha256": "706e4ebbc03c4b1701c1375c8108f033acaf6d448f6571bf0c5ea04615b86d02",
+      "sha256": "b915126bc6285bc38700894f430b41cad0c8d1cd216d71a4502a4f76dfd487be",
       "tables": [
         {
           "name": "options",
@@ -19947,7 +20592,7 @@
     },
     {
       "file": "builtin/reset.c",
-      "sha256": "5074de60017cb736fda6aa96a2544f0d21234441ea029e1ba9f255fe029ece51",
+      "sha256": "7d932fd301c1778a90cd93cc910b554502d5ae1ed38c721230fd82d901c3e342",
       "tables": [
         {
           "name": "options",
@@ -20166,12 +20811,12 @@
     },
     {
       "file": "builtin/rev-list.c",
-      "sha256": "c56a783e7d8298efbcd91847ad78146864f2a337750703a1d71c8139692c30a4",
+      "sha256": "48fb727a83df3bf17f5cc6cc7fc9bf734766b8fd596217b7563ed033d6f31b26",
       "tables": []
     },
     {
       "file": "builtin/rev-parse.c",
-      "sha256": "1e77dfa6479d38301ac791288be9b81ff86ea5b4d88232f4af4c3c1fab0e88e5",
+      "sha256": "b9c34fc39916c2dd84ab5e2db625f353dd421ea49994ea64844d81e3c2b5492f",
       "tables": [
         {
           "name": "parseopt_opts",
@@ -20671,7 +21316,7 @@
     },
     {
       "file": "builtin/send-pack.c",
-      "sha256": "47226b7449f55003c0e2027ac8567897d4c0d3929c321dfc09a711953967db1a",
+      "sha256": "952ce2275eb60ce164462a4f9a430f4ac57866fb6f14aac8b4abab6c413c46ca",
       "tables": [
         {
           "name": "options",
@@ -20943,7 +21588,7 @@
     },
     {
       "file": "builtin/shortlog.c",
-      "sha256": "ff2972d3b5f9fcc9a9c583eab7e60126a27630b1d494d2dd5b01c44ecd351375",
+      "sha256": "8cfa5318dd2d951a85a9e2a191cf859cd4c904213bef75744c8babce5ab483d7",
       "tables": [
         {
           "name": "options",
@@ -21040,7 +21685,7 @@
     },
     {
       "file": "builtin/show-branch.c",
-      "sha256": "efb56979219739c571df41d98e07d88ee90f3b9e3c704d03a8cc5bed4cddf187",
+      "sha256": "118f13cfa2ea08bcb190969d133755d7b335819d0d46427e59986efae4198b64",
       "tables": [
         {
           "name": "builtin_show_branch_options",
@@ -21466,7 +22111,7 @@
     },
     {
       "file": "builtin/sparse-checkout.c",
-      "sha256": "9730c419faf06b949e9fafdb4f120a89a441abc0ae466171ff51654c5b31338e",
+      "sha256": "380c4bdeb8fdc546e790398502ef5f5074884b8b7a5690b99868478736237e0b",
       "tables": [
         {
           "name": "builtin_sparse_checkout_list_options",
@@ -21840,7 +22485,7 @@
     },
     {
       "file": "builtin/stash.c",
-      "sha256": "456652e87f456ed85ea86a84d756d6b27c58d15f32916aca45d398e2f0123f84",
+      "sha256": "a3de6afdd97c295f6685911176ca7beaa3c3e89c1ebfbb252dcd45b42cb51332",
       "tables": [
         {
           "name": "options",
@@ -22605,7 +23250,7 @@
     },
     {
       "file": "builtin/submodule--helper.c",
-      "sha256": "9100468addf53dfc4d0a721ed6be38dac5dd839e617b0676e5abc2911a2be89d",
+      "sha256": "94082d8b4bb1c97d9fbf476fe22355ae5bf8761369f6eb3763c260c13c36c324",
       "tables": [
         {
           "name": "options",
@@ -23107,10 +23752,10 @@
             {
               "kind": "OPTION_SET_INT",
               "long": "init",
-              "short": null,
+              "short": "i",
               "fields": {
                 "type": "OPTION_SET_INT",
-                "short_name": "(0)",
+                "short_name": "('i')",
                 "long_name": "(\"init\")",
                 "value": "(&opt.init)",
                 "precision": "sizeof(*&opt.init)",
@@ -24320,12 +24965,12 @@
     },
     {
       "file": "builtin/unpack-objects.c",
-      "sha256": "25f4dedeb9433672e69c5c4cccf531831320a205ff504f5492ad7249e0d7193b",
+      "sha256": "092422b80d84485ab9dffad05caa78475b695c9ac0b5f58ffe95f5089f8fdb93",
       "tables": []
     },
     {
       "file": "builtin/update-index.c",
-      "sha256": "921bab34bb94116b4845294e6b58472e743499b190080d9748a9656da3a947b1",
+      "sha256": "8fef4c8b01129acf8ac421ce9ade987b0c97d40b1e483d65a55cf99889dfabe5",
       "tables": [
         {
           "name": "options",
@@ -25213,7 +25858,7 @@
     },
     {
       "file": "builtin/worktree.c",
-      "sha256": "2c8e8a8ee6a6ee346e226116fb5cc08cb76785dcb1ced76a824ba2a1d46ce884",
+      "sha256": "af2bd523e1c89e33d5e370941321fa3c3567c50cf44104e2b502f009e298babc",
       "tables": [
         {
           "name": "options",
@@ -25745,7 +26390,7 @@
     },
     {
       "file": "apply.c",
-      "sha256": "7c154909bb277318711ff8e67cc73f2e7c875e48b1de7ce2effa2597020c4057",
+      "sha256": "de4ef8a678af31ef73a5a089b60bad09c09d27f682d5a3f049e78b36482e01e0",
       "tables": [
         {
           "name": "builtin_apply_options",
@@ -26444,7 +27089,7 @@
     },
     {
       "file": "diff.c",
-      "sha256": "91ee06889cd5c86375382d2bf18987db866a1210e9b7322cdfb850a1d59f042b",
+      "sha256": "769cea2ad762799cec6dbc9ff3b82aab444b8dc263b3bf3f2f063448ef2cd27f",
       "tables": [
         {
           "name": "parseopts",
@@ -27705,7 +28350,7 @@
     },
     {
       "file": "imap-send.c",
-      "sha256": "7600baa7ea9cb8cc76dec834bd91d58d659fba41324fe8cb4c478ce690d86933",
+      "sha256": "299063dc37899f39fd16ff5022f229f05252f5de288e87040151b74a617d0bea",
       "tables": [
         {
           "name": "imap_send_options",
@@ -27747,6 +28392,20 @@
                 "long_name": "(\"curl\")",
                 "value": "(&use_curl)",
                 "precision": "sizeof(*&use_curl)",
+                "flags": "PARSE_OPT_NOARG | (0)",
+                "defval": "(1)"
+              }
+            },
+            {
+              "kind": "OPTION_SET_INT",
+              "long": "draft",
+              "short": null,
+              "fields": {
+                "type": "OPTION_SET_INT",
+                "short_name": "(0)",
+                "long_name": "(\"draft\")",
+                "value": "(&opt_draft)",
+                "precision": "sizeof(*&opt_draft)",
                 "flags": "PARSE_OPT_NOARG | (0)",
                 "defval": "(1)"
               }
@@ -27882,27 +28541,27 @@
     },
     {
       "file": "parse-options.c",
-      "sha256": "3f597e2b97ae82fdb9a4a511bbbbc3ec24b22b47afadd51638b147d482da3a2a",
+      "sha256": "8ff610bf58103a838a82b8fb82f5738fc198fc83190b9b38a36b962988e25bed",
       "tables": []
     },
     {
       "file": "ref-filter.c",
-      "sha256": "03be90aa7c0041bd9fa88760813d5c48f7c2ffdd7ced988785793faf1c182dc3",
+      "sha256": "9dae1123d7958514b0b2e74e8f040032b90adf830eae1c788a6942dfd2a10480",
       "tables": []
     },
     {
       "file": "remote-curl.c",
-      "sha256": "9cc520ab00619ee8bc65409efc365d717674c47275d6eb777135983a6548b19b",
+      "sha256": "6fbb100e3ae0617b203880bd1359414c4b21d2769b3e8523dbd0b484923a8624",
       "tables": []
     },
     {
       "file": "remote.c",
-      "sha256": "592beef309df5ecdf3e15b4e8bb7538ac40796e2d973716eed5f6e31b159faaa",
+      "sha256": "8a302dce79f1b88ab4393c83ccec5b5729aa0984d307006dc806dd525503794b",
       "tables": []
     },
     {
       "file": "revision.c",
-      "sha256": "55cc4e71cbcda1806c3e2ccfe2da2d4e1b391abca486511d666a111af6e1ab76",
+      "sha256": "5a0a9b4de308ddf75df9c6054760acebe6227d5178f8f348df945cc406dc6dab",
       "tables": []
     },
     {
@@ -28113,17 +28772,17 @@
     },
     {
       "file": "send-pack.c",
-      "sha256": "2840dec4d1887ac2f8470fa57a9eae56b8948d6e493ea5e0ee96cef4e6c38cbb",
+      "sha256": "6ce1ac02945c6089bfe207d4dcbbe4ef52640a68341e97c4a6768c5a37fc400a",
       "tables": []
     },
     {
       "file": "submodule-config.c",
-      "sha256": "6c7b3c752d9db8e176ad9a5738d957a5b60f17b4d52c26a878f9e14dc7ee9cf1",
+      "sha256": "bb6ed99f5986a6ce4967dc20fd5723780fb603cac105d0b4ddd5f3325bfe8db5",
       "tables": []
     },
     {
       "file": "submodule.c",
-      "sha256": "c7ead3d1c40e73cf58d5ba752feb798541d2ded194e1587473ae0b6ea5cca9c7",
+      "sha256": "4644694d4d62488fc6b2f646a32a9188f084a36ea5af38c1edb299b49d177bfa",
       "tables": []
     }
   ]

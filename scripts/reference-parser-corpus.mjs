@@ -4,7 +4,9 @@ import { openSync, closeSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gitBaseline } from './upstream-baseline.mjs';
 const root = new URL('../', import.meta.url);
+const baseline = await gitBaseline();
 const directory = await mkdtemp(join(tmpdir(), 'type-git-reference-parsers-'));
 const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.toUpperCase().startsWith('GIT_'))), HOME: directory, XDG_CONFIG_HOME: directory, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_COUNT: '0', LC_ALL: 'C', GIT_PAGER: 'cat', GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.test', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.test', GIT_EDITOR: 'true' };
 for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG_PARAMETERS', 'GIT_PAGER_IN_USE']) delete env[name];
@@ -25,11 +27,11 @@ const serialize = (command, tokens) => tokens.flatMap(token => !Array.isArray(to
 try {
   await writeFile(join(directory, 'oracle-input'), 'file\n');
   await writeFile(join(directory, 'oracle-input-nul'), 'file\0');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   for (const path of ['file', '-h', '--', '--end-of-options', '--unified=bad']) await writeFile(join(directory, path), 'one\n');
   if (git(['add', '--', '.']).status !== 0 || git(['commit', '-qm', 'seed']).status !== 0) throw new Error('Cannot seed oracle');
-  for (const name of ['bad', '1', '-h', '--', 'file']) if (git(['update-ref', `refs/tags/${name}`, 'HEAD']).status !== 0) throw new Error('Cannot establish valid callback object refs');
+  for (const name of ['bad', '1', '-h', '--', 'file']) if (git(['update-ref', `refs/remotes/${name}/HEAD`, 'HEAD']).status !== 0) throw new Error('Cannot establish valid callback object refs');
   await writeFile(join(directory, 'file'), 'two\n');
   await writeFile(join(directory, '-h'), 'two\n');
   if (git(['add', '--', 'file', '-h']).status !== 0) throw new Error('Cannot stage fixture change');
@@ -92,7 +94,7 @@ try {
     }
     for (const tokens of new Map(sequences.map(tokens => [JSON.stringify(tokens), tokens])).values()) record(command, tokens);
   }
-  const fixture = JSON.stringify({ profile: 'Git 2.55.0; isolated seeded repository, staged change, valid refs bad/1/-h/--/file, captured stdout and no pager; ordinary parsers, LASTARG_DEFAULT, column token grammar and selected final rules; file-backed stdin', cases }, null, 2) + '\n';
+  const fixture = JSON.stringify({ profile: `Git ${baseline}; isolated seeded repository, staged change, valid remote HEAD refs bad/1/-h/--/file, captured stdout and no pager; ordinary parsers, LASTARG_DEFAULT, column token grammar and selected final rules; file-backed stdin`, cases }, null, 2) + '\n';
   const outputs = [['test/fixtures/reference-parser-corpus.json', fixture]];
   for (const command of ['branch', 'tag', 'status', 'commit']) {
     const rows = cases.filter(row => row.command === command);
