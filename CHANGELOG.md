@@ -1,5 +1,17 @@
 # type-git
 
+## 0.11.3
+
+### Patch Changes
+
+- [#508](https://github.com/ash-r1/type-git/pull/508) [`3020145`](https://github.com/ash-r1/type-git/commit/302014579c60a5f2b27822e4ede5f1f44605e3bd) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining sequencer and merge options. `cherryPick`, `revert` and `rebase` take `quit: true` (`--quit`), which is refused together with another control mode or an option Git rejects with it; `cherryPick` takes `keepRedundantCommits`; `rebase` takes `trailer` (one or more `--trailer`, Git 2.54+, merge backend only; empty or multi-line trailers are refused); `merge` takes `file` (`--file`, message from a file); and `stashApply` takes `labelOurs`, `labelTheirs` and `labelBase` for the conflict markers (Git 2.55+), refusing labels with a line break.
+
+- [#516](https://github.com/ash-r1/type-git/pull/516) [`7d87208`](https://github.com/ash-r1/type-git/commit/7d87208da9dfd395cd70701c818be1031bff5cf9) Thanks [@ash-r1](https://github.com/ash-r1)! - Build type-git with TypeScript 7. The published JavaScript is unchanged, and the declaration files
+  differ only in quote style (some string literal types are printed with single quotes), so consumers
+  on earlier TypeScript versions keep the same types.
+
+- [#514](https://github.com/ash-r1/type-git/pull/514) [`fb41e9a`](https://github.com/ash-r1/type-git/commit/fb41e9a24bb7f8c32fae0ae0b723ebe68d3b871d) Thanks [@ash-r1](https://github.com/ash-r1)! - Report an absolute path that is a file as `NonZeroExit` (`Not a git repository: <path> (cannot change to '<path>': ...)`) on Windows too, where opening used to throw `SpawnFailed`. When the working directory fails to start but the path exists, `openRepo`, `openBareRepo` and `openAnyRepo` now let Git's own `-C` decide. Document why aborts keep `SIGTERM` and never escalate to `SIGKILL` (Git removes its lock files on `SIGTERM` only).
+
 ## 0.11.2
 
 ### Patch Changes

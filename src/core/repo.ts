@@ -2620,6 +2620,26 @@ export type WorktreeAddOpts = CheckedOptions<
     lock?: boolean;
     /** Create worktree with orphan branch */
     orphan?: boolean;
+    /**
+     * Branch to create, or reset to the commit-ish if it already exists (`-B`). Git refuses a
+     * branch that is checked out in any worktree, even with `force`; with `orphan` it acts like
+     * `branch` and refuses an existing name. Cannot be combined with `branch` or `detach`.
+     */
+    forceBranch?: string;
+    /** Lock reason recorded with `lock` (`--reason`, Git 2.33+). Git requires `lock: true`. */
+    lockReason?: string;
+    /**
+     * Base the branch named after the path on a same-named remote-tracking branch
+     * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
+     * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
+     * ignores it otherwise.
+     */
+    guessRemote?: boolean;
+    /**
+     * Link the worktree with relative paths (`--relative-paths`, Git 2.48+), or with absolute
+     * paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+     */
+    relativePaths?: boolean;
   },
   'worktreeAdd'
 >;
@@ -2652,13 +2672,23 @@ export type WorktreePruneOpts = {
 export type WorktreeMoveOpts = {
   /** Force move even if destination exists */
   force?: boolean;
+  /**
+   * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
+   * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+   */
+  relativePaths?: boolean;
 };
 
 /**
  * Options for worktree repair
  */
-// biome-ignore lint/complexity/noBannedTypes: Reserved for future options
-export type WorktreeRepairOpts = {};
+export type WorktreeRepairOpts = {
+  /**
+   * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
+   * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
+   */
+  relativePaths?: boolean;
+};
 
 /**
  * Options for locking a worktree

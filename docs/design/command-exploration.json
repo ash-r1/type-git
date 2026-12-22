@@ -107786,7 +107786,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107799,16 +107800,18 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107818,7 +107821,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107831,17 +107835,19 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "3",
           "isolatedRuleWitnesses": {
             "revision.pickaxe-nonempty-S": "{}",
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107851,7 +107857,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107864,17 +107871,19 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "3",
           "isolatedRuleWitnesses": {
             "revision.pickaxe-nonempty-G": "{}",
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107883,7 +107892,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107896,16 +107906,18 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -107965,7 +107977,8 @@
             "cli.rev-list.detached-dashdash",
             "cli.rev-list.detached-nul",
             "cli.rev-list.detached-promisor",
-            "cli.rev-list.detached-missing"
+            "cli.rev-list.detached-missing",
+            "cli.rev-list.detached-missing-only"
           ],
           "domains": {
             "$value": [
@@ -107978,16 +107991,18 @@
               "\"-z\"",
               "\"--exclude-promisor-objects\"",
               "\"--missing=\"",
-              "\"--missing=value\""
+              "\"--missing=value\"",
+              "\"--missing-only\""
             ]
           },
-          "total": "10",
+          "total": "11",
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
             "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
             "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
-            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}",
+            "cli.rev-list.detached-missing-only": "{\"$value\":\"--missing-only\"}"
           }
         },
         {
@@ -108185,7 +108200,7 @@
           }
         }
       ],
-      "rules": 62,
+      "rules": 64,
       "domains": {
         "missing": [
           "undefined",
@@ -108193,7 +108208,9 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"print\"",
+          "\"print-info\""
         ],
         "empty-operand": [
           "undefined",
@@ -109373,6 +109390,10 @@
           "undefined",
           "true"
         ],
+        "missing-only": [
+          "undefined",
+          "true"
+        ],
         "object-names": [
           "undefined",
           "true",
@@ -109479,9 +109500,9 @@
           "[\"value\",\"--missing-only\"]"
         ]
       },
-      "total": "8013852394013136549137629873387670726786073861018773378044112983527383472537600000000000000000000000000000000000",
-      "accepted": "1569629293090374990364611454550175333532818063238043787030062462891676653473234944000000000000000000000000000",
-      "nodes": 3820028,
+      "total": "21370273050701697464367012995700455271429530296050062341450967956073022593433600000000000000000000000000000000000",
+      "accepted": "2466239968021569595329970964376979015685224155635228680143374050542734546873352192000000000000000000000000000",
+      "nodes": 4483461,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -109500,6 +109521,8 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.missing-promisor": "{\"exclude-promisor-objects\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.missing-only-action": "{\"missing-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.missing-only-count": "{\"disk-usage\":\"human\",\"missing\":\"print\",\"missing-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.nul-output": "{\"operands\":[],\"pathsAfterSeparator\":[],\"rev-list-nul\":true,\"verbose-header\":true}",
         "cli.rev-list.notes": "{\"notes-enabled\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.default-notes": "{\"operands\":[],\"pathsAfterSeparator\":[],\"show-notes-by-default\":true}",
@@ -158990,7 +159013,7 @@
     },
     {
       "command": "bisect start",
-      "rules": 31,
+      "rules": 32,
       "domains": {
         "term-good": [
           "undefined",
@@ -159066,6 +159089,12 @@
           "undefined",
           "true"
         ],
+        "reset-when-found": [
+          "undefined",
+          "\"original\"",
+          "\"found\"",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -159098,10 +159127,11 @@
           "[\"value\",\"\"]"
         ]
       },
-      "total": "3956064",
-      "accepted": "253344",
-      "nodes": 895,
+      "total": "15824256",
+      "accepted": "633360",
+      "nodes": 1213,
       "isolatedRuleWitnesses": {
+        "cli.bisect-start.reset-when-found-no-checkout": "{\"no-checkout\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"reset-when-found\":\"original\",\"term-bad\":\"bad\",\"term-good\":\"good\"}",
         "cli.bisect-start.distinct-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"value\",\"term-good\":\"value\"}",
         "cli.bisect-start.nonempty-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-good\":\"good\"}",
         "cli.bisect-start.term-good-help": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"help\"}",
@@ -159397,7 +159427,7 @@
     },
     {
       "command": "bisect run",
-      "rules": 1,
+      "rules": 4,
       "domains": {
         "operands": [
           "[]",
@@ -159407,8 +159437,14 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"--reset-when-found=\"",
+          "\"--reset-when-found=value\"",
+          "\"--reset-when-found\"",
+          "\"--reset-when-found=original\"",
+          "\"--reset-when-found=found\""
         ],
         "inRepository": [
           "undefined",
@@ -159416,11 +159452,14 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "24",
-      "nodes": 2,
+      "total": "120",
+      "accepted": "63",
+      "nodes": 26,
       "isolatedRuleWitnesses": {
-        "cli.bisect-run.operands": "{\"operands\":[]}"
+        "cli.bisect-run.reset-when-found-command": "{\"operand0\":\"--reset-when-found=original\",\"operands\":[\"value\"]}",
+        "cli.bisect-run.reset-when-found-bare-command": "{\"operand0\":\"--reset-when-found\",\"operands\":[\"value\"]}",
+        "cli.bisect-run.reset-when-found-value": "{\"operand0\":\"--reset-when-found=\",\"operands\":[\"value\",\"value\"]}",
+        "cli.bisect-run.operands": "{\"operand0\":\"\",\"operands\":[]}"
       }
     },
     {
