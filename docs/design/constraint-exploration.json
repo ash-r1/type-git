@@ -392,15 +392,21 @@
         "undefined",
         "\"sha1\"",
         "\"sha256\""
+      ],
+      "refFormat": [
+        "undefined",
+        "\"files\"",
+        "\"reftable\""
       ]
     },
-    "total": "306180",
-    "accepted": "87318",
+    "total": "918540",
+    "accepted": "261954",
     "nodes": 28,
     "isolatedRuleWitnesses": {
       "init.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
       "init.shared": "{\"shared\":1.5}",
-      "init.initialBranch": "{\"initialBranch\":\"\"}"
+      "init.initialBranch": "{\"initialBranch\":\"\"}",
+      "init.refFormat": null
     }
   },
   {
@@ -4126,13 +4132,34 @@
         "undefined",
         "false",
         "true"
+      ],
+      "forceBranch": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "lockReason": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "guessRemote": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "relativePaths": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "6561",
-    "accepted": "3456",
-    "nodes": 78,
+    "total": "531441",
+    "accepted": "83160",
+    "nodes": 183,
     "isolatedRuleWitnesses": {
-      "worktreeAdd.branch-detach": "{\"branch\":\"\",\"detach\":true}",
+      "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
+      "worktreeAdd.lockReason-lock": "{\"lockReason\":\"\"}",
       "worktreeAdd.detach-track": "{\"detach\":true,\"track\":true}",
       "worktreeAdd.orphan-detach": "{\"detach\":true,\"orphan\":true}",
       "worktreeAdd.orphan-track": "{\"orphan\":true,\"track\":true}",
