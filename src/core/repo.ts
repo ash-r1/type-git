@@ -111,6 +111,14 @@ export type SymbolicRefSetOpts = {
 };
 
 /**
+ * Options for `mergeBase` and `mergeBaseOctopus`
+ */
+export type MergeBaseOpts = {
+  /** Return every best common ancestor instead of one (`--all`) */
+  all?: boolean;
+};
+
+/**
  * Options for git ls-tree
  */
 export type LsTreeOpts = CheckedOptions<

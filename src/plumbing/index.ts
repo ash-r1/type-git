@@ -11,7 +11,13 @@
 
 export { checkIgnore } from '../functions/check-ignore.js';
 export { lsTree } from '../functions/ls-tree.js';
-export { isAncestor } from '../functions/merge-base.js';
+export {
+  isAncestor,
+  mergeBase,
+  mergeBaseForkPoint,
+  mergeBaseIndependent,
+  mergeBaseOctopus,
+} from '../functions/merge-base.js';
 export { refExists } from '../functions/ref-exists.js';
 export { revListCount } from '../functions/rev-list.js';
 export { revParse } from '../functions/rev-parse.js';

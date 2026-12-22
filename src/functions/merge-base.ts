@@ -1,6 +1,8 @@
 import { checkedRevision } from '../core/operands.js';
-import type { WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { MergeBaseOpts, WorktreeRepo } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { repoStateOf } from '../internal/repo-state.js';
+import { parseLines } from '../parsers/index.js';
 import { exitCodeAnswer } from './shared.js';
 
 /**
@@ -35,4 +37,123 @@ export async function isAncestor(
     true,
     opts,
   );
+}
+
+/** Run a merge-base mode that lists commits: exit 1 with no output means none. */
+async function mergeBaseList(
+  repo: WorktreeRepo,
+  args: string[],
+  opts?: ExecOpts,
+): Promise<string[]> {
+  const { runner, context } = repoStateOf(repo, 'worktree');
+  const result = await runner.run(context, args, { signal: opts?.signal });
+  if (result.exitCode === 1 && !result.aborted && !result.signal && result.stdout === '') {
+    return [];
+  }
+  runner.checkResult(context, args, result);
+  return parseLines(result.stdout);
+}
+
+function checkedCommits(command: string, commits: readonly string[], min: number): string[] {
+  if (!Array.isArray(commits) || commits.length < min) {
+    throw new GitArgumentError(`${command}: commits must hold at least ${min} revisions`);
+  }
+  return commits.map((commit, index) => checkedRevision(command, `commits[${index}]`, commit));
+}
+
+/**
+ * Best common ancestors of commits, for a merge
+ *
+ * Wraps: `git merge-base [--all] <commit> <commit>...`
+ *
+ * With two commits, returns a best common ancestor of them. With more, returns a best common
+ * ancestor of the first and a hypothetical merge of the rest (use `mergeBaseOctopus` for the
+ * ancestor of all of them). Returns one commit, every best ancestor with `all`, or an empty array
+ * when the histories are unrelated (Git exits with 1). Other failures throw `GitError`.
+ *
+ * @example
+ * ```typescript
+ * const [base] = await plumbing.mergeBase(repo, ['main', 'topic']);
+ * ```
+ */
+export async function mergeBase(
+  repo: WorktreeRepo,
+  commits: readonly [string, string, ...string[]],
+  opts?: MergeBaseOpts & ExecOpts,
+): Promise<string[]> {
+  const args = ['merge-base'];
+  if (opts?.all) {
+    args.push('--all');
+  }
+  args.push(...checkedCommits('mergeBase', commits, 2));
+  return await mergeBaseList(repo, args, opts);
+}
+
+/**
+ * Best common ancestors of all the commits, for an octopus merge
+ *
+ * Wraps: `git merge-base --octopus [--all] <commit>...`
+ *
+ * Returns one commit, every best ancestor with `all`, or an empty array when there is none
+ * (Git exits with 1). Other failures throw `GitError`.
+ */
+export async function mergeBaseOctopus(
+  repo: WorktreeRepo,
+  commits: readonly [string, ...string[]],
+  opts?: MergeBaseOpts & ExecOpts,
+): Promise<string[]> {
+  const args = ['merge-base', '--octopus'];
+  if (opts?.all) {
+    args.push('--all');
+  }
+  args.push(...checkedCommits('mergeBaseOctopus', commits, 1));
+  return await mergeBaseList(repo, args, opts);
+}
+
+/**
+ * The commits that are not reachable from any other of the given commits
+ *
+ * Wraps: `git merge-base --independent <commit>...`
+ *
+ * Returns the commits as full object names, in Git's order.
+ */
+export async function mergeBaseIndependent(
+  repo: WorktreeRepo,
+  commits: readonly [string, ...string[]],
+  opts?: ExecOpts,
+): Promise<string[]> {
+  return await mergeBaseList(
+    repo,
+    ['merge-base', '--independent', ...checkedCommits('mergeBaseIndependent', commits, 1)],
+    opts,
+  );
+}
+
+/**
+ * The point where `commit` forked from `ref`, using the reflog of `ref`
+ *
+ * Wraps: `git merge-base --fork-point <ref> [<commit>]`
+ *
+ * `commit` defaults to `HEAD`. Returns `undefined` when Git finds no fork point (exit 1): when
+ * neither `ref` nor its reflog holds an ancestor of `commit`, or `commit` is not a commit. A
+ * `ref` that names no ref or is ambiguous, or a `commit` that does not resolve, throws
+ * `GitError`.
+ *
+ * @example
+ * ```typescript
+ * const base = await plumbing.mergeBaseForkPoint(repo, 'origin/main', 'topic');
+ * ```
+ */
+export async function mergeBaseForkPoint(
+  repo: WorktreeRepo,
+  ref: string,
+  commit?: string,
+  opts?: ExecOpts,
+): Promise<string | undefined> {
+  const args = ['merge-base', '--fork-point', checkedRevision('mergeBaseForkPoint', 'ref', ref)];
+  if (commit !== undefined) {
+    args.push(checkedRevision('mergeBaseForkPoint', 'commit', commit));
+  }
+  const [point] = await mergeBaseList(repo, args, opts);
+  return point;
 }

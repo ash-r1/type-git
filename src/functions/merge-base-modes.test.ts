@@ -1,0 +1,156 @@
+/**
+ * Real-Git tests for the merge-base modes: default with --all, --octopus, --independent and
+ * --fork-point.
+ */
+
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { init } from './git/init.js';
+import {
+  mergeBase,
+  mergeBaseForkPoint,
+  mergeBaseIndependent,
+  mergeBaseOctopus,
+} from './merge-base.js';
+import { raw } from './repository.js';
+
+describe('merge-base modes', () => {
+  let tempDir: string;
+  let git: GitContext;
+  let counter = 0;
+
+  /** Runs a fixture command and fails loudly, so a broken fixture is not read as a result. */
+  async function run(repo: WorktreeRepo, argv: string[]): Promise<string> {
+    const result = await raw(repo, argv);
+    if (result.exitCode !== 0) {
+      throw new Error(`git ${argv.join(' ')} failed: ${result.stderr}`);
+    }
+    return result.stdout.trim();
+  }
+
+  async function repository(): Promise<WorktreeRepo> {
+    counter += 1;
+    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    await run(repo, ['commit', '--allow-empty', '-m', 'root']);
+    return repo;
+  }
+
+  async function commitOn(repo: WorktreeRepo, branch: string, message: string): Promise<string> {
+    await run(repo, ['checkout', '-q', branch]);
+    await run(repo, ['commit', '--allow-empty', '-m', message]);
+    return await run(repo, ['rev-parse', 'HEAD']);
+  }
+
+  beforeAll(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-merge-base-'));
+    // HOME rather than GIT_CONFIG_GLOBAL: Git before 2.32 ignores GIT_CONFIG_GLOBAL.
+    const env = { HOME: tempDir, XDG_CONFIG_HOME: join(tempDir, 'xdg'), GIT_CONFIG_NOSYSTEM: '1' };
+    await writeFile(
+      join(tempDir, '.gitconfig'),
+      '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
+    );
+    git = { runtime: createNodeAdapters(), env };
+  });
+
+  afterAll(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('mergeBase returns one best ancestor, and all of them with all', async () => {
+    const repo = await repository();
+    // A criss-cross history has two best common ancestors.
+    await run(repo, ['branch', 'b']);
+    const a1 = await commitOn(repo, 'main', 'a1');
+    const b1 = await commitOn(repo, 'b', 'b1');
+    await run(repo, ['checkout', '-q', 'main']);
+    await run(repo, ['merge', '-q', '--no-ff', '-m', 'a2', 'b~0']);
+    await run(repo, ['checkout', '-q', 'b']);
+    await run(repo, ['merge', '-q', '--no-ff', '-m', 'b2', a1]);
+
+    const all = await mergeBase(repo, ['main', 'b'], { all: true });
+    expect([...all].sort()).toEqual([a1, b1].sort());
+    const one = await mergeBase(repo, ['main', 'b']);
+    expect(one).toHaveLength(1);
+    expect(all).toContain(one[0]);
+  });
+
+  it('mergeBase returns an empty array for unrelated histories', async () => {
+    const repo = await repository();
+    await run(repo, ['checkout', '-q', '--orphan', 'other']);
+    await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
+    expect(await mergeBase(repo, ['main', 'other'])).toEqual([]);
+    expect(await mergeBaseOctopus(repo, ['main', 'other'])).toEqual([]);
+  });
+
+  it('mergeBaseOctopus finds the ancestor of all the commits', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'b']);
+    await run(repo, ['branch', 'c']);
+    const a = await commitOn(repo, 'main', 'a');
+    await commitOn(repo, 'b', 'b');
+    await run(repo, ['checkout', '-q', 'c']);
+    await run(repo, ['merge', '-q', '--no-ff', '-m', 'c', a]);
+    // Pairwise, main and c share a; across b as well only the root is common.
+    expect(await mergeBase(repo, ['main', 'c'])).toEqual([a]);
+    expect(await mergeBaseOctopus(repo, ['main', 'b', 'c'])).toEqual([root]);
+    expect(await mergeBaseOctopus(repo, ['main'])).toEqual([a]);
+  });
+
+  it('mergeBaseIndependent drops commits reachable from the others', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'b']);
+    const a = await commitOn(repo, 'main', 'a');
+    const b = await commitOn(repo, 'b', 'b');
+    const independent = await mergeBaseIndependent(repo, [root, 'main', 'b']);
+    expect([...independent].sort()).toEqual([a, b].sort());
+  });
+
+  it('mergeBaseForkPoint uses the reflog to find where a branch forked', async () => {
+    const repo = await repository();
+    const fork = await commitOn(repo, 'main', 'fork');
+    await run(repo, ['branch', 'topic']);
+    await commitOn(repo, 'topic', 'topic work');
+    // Rewrite main after topic forked: the old tip survives only in main's reflog.
+    await run(repo, ['checkout', '-q', 'main']);
+    await run(repo, ['commit', '-q', '--amend', '--allow-empty', '-m', 'fork rewritten']);
+
+    expect(await mergeBase(repo, ['main', 'topic'])).not.toEqual([fork]);
+    expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(fork);
+    await run(repo, ['checkout', '-q', 'topic']);
+    expect(await mergeBaseForkPoint(repo, 'main')).toBe(fork);
+  });
+
+  it('mergeBaseForkPoint returns undefined without a fork point and throws for a missing ref', async () => {
+    const repo = await repository();
+    await run(repo, ['checkout', '-q', '--orphan', 'other']);
+    await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
+    expect(await mergeBaseForkPoint(repo, 'main', 'other')).toBeUndefined();
+    await expect(mergeBaseForkPoint(repo, 'missing', 'other')).rejects.toBeInstanceOf(GitError);
+  });
+
+  it('refuses too few commits and option-like or empty revisions before running Git', async () => {
+    const repo = await repository();
+    await expect(mergeBase(repo, ['main'] as never)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(mergeBaseOctopus(repo, [] as never)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(mergeBaseIndependent(repo, [] as never)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(mergeBase(repo, ['main', '--all'])).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(mergeBase(repo, ['main', ''])).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(mergeBaseForkPoint(repo, '-x')).rejects.toBeInstanceOf(GitArgumentError);
+  });
+
+  it('throws GitError for a revision that does not resolve', async () => {
+    const repo = await repository();
+    await expect(mergeBase(repo, ['main', 'missing'])).rejects.toBeInstanceOf(GitError);
+    await expect(mergeBaseIndependent(repo, ['missing'])).rejects.toBeInstanceOf(GitError);
+  });
+});
