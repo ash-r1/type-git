@@ -91,6 +91,10 @@ pnpm commands:progress             # Per-command facets for the priority groups
 pnpm commands:progress core stash  # Named groups (core/next) or commands
 # A scope is complete only under docs/design/audit-completion.md (closure + no open obligations)
 
+# Native corpus checks (real Git; the "Native Corpus Check" workflow runs them in shards)
+node scripts/corpus-check.mjs --plan    # Scripts and the Git/git-lfs releases each needs
+node scripts/corpus-check.mjs --git=2.55.0:<dir> --lfs=3.8.0:<dir> [--shard=1/6]
+
 # Changeset (versioning)
 pnpm changeset       # Create a new changeset
 ```
