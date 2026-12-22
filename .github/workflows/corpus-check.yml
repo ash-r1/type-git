@@ -22,6 +22,9 @@ on:
       - '.github/workflows/corpus-check.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: corpus-check-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

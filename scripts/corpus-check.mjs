@@ -23,6 +23,7 @@ const repoRoot = new URL('../', import.meta.url);
 
 /** Scripts whose `--check` cannot run here, with the reason. */
 const EXCLUDED = {
+  'branch-name-corpus.mjs': 'has no --check mode; it only writes its fixture',
   'revision-timestamp-corpus.mjs':
     'compares witnesses recorded from several Git binaries passed in order on the command line; the recorded set is not stored',
 };
@@ -62,9 +63,8 @@ async function corpusPlan() {
       skipped.push({ script: name, reason: EXCLUDED[name] });
       continue;
     }
-    if (!text.includes("process.argv.includes('--check')")) {
-      skipped.push({ script: name, reason: 'has no --check mode' });
-      continue;
+    if (!/process\.argv\.includes\((['"`])--check\1\)/.test(text)) {
+      throw new Error(`Cannot find the --check mode of ${name}; add it to EXCLUDED with the reason`);
     }
     const lfs = single([...text.matchAll(/git-lfs\/(\d+\.\d+\.\d+)/g)].map((m) => m[1]), name, 'git-lfs');
     const extra = lfs ? { lfs } : {};
@@ -131,6 +131,30 @@ const selected = plan.checks.filter((_, i) => i % count === index - 1);
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !STRIPPED_ENV.includes(name)),
 );
+/**
+ * After a failed comparison, run the script once more without --check and print what it would
+ * change, so a stale fixture can be read from the log; the files are restored afterwards.
+ */
+function showRegenerated(script, args, env, PATH) {
+  spawnSync(process.execPath, [join('scripts', script), ...args.slice(0, -1)], {
+    cwd: repoRoot,
+    env: { ...env, PATH },
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    timeout: TIMEOUT_MS,
+  });
+  const diff = spawnSync('git', ['diff', '--stat', '--patch', '--', 'test', 'spec'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  const lines = (diff.stdout ?? '').trimEnd().split('\n');
+  console.log(`--- regenerated without --check\n${lines.slice(0, 200).join('\n')}`);
+  if (lines.length > 200) console.log(`... ${lines.length - 200} more diff lines`);
+  spawnSync('git', ['checkout', '--', 'test', 'spec'], { cwd: repoRoot });
+  spawnSync('git', ['clean', '-fdq', '--', 'test', 'spec'], { cwd: repoRoot });
+}
+
 const failures = [];
 for (const { script, git, lfs, args } of selected) {
   const label = `${script} ${args.join(' ')} (Git ${git}${lfs ? `, git-lfs ${lfs}` : ''})`;
@@ -170,6 +194,7 @@ for (const { script, git, lfs, args } of selected) {
     const shown = lines.length > 80 ? [...lines.slice(0, 20), '...', ...lines.slice(-60)] : lines;
     console.log(`--- ${stream}\n${shown.join('\n')}`);
   }
+  if (result.status === 1 && after === before && args.at(-1) === '--check') showRegenerated(script, args, env, PATH);
 }
 console.log(`${selected.length - failures.length}/${selected.length} checks passed in shard ${index}/${count}`);
 if (failures.length) process.exit(1);
