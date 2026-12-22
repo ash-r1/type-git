@@ -1,5 +1,21 @@
 # type-git
 
+## 0.11.4
+
+### Patch Changes
+
+- [#513](https://github.com/ash-r1/type-git/pull/513) [`76fe201`](https://github.com/ash-r1/type-git/commit/76fe2014a5dcea25cef7667b8f9957dd923a27b2) Thanks [@ash-r1](https://github.com/ash-r1)! - Re-audit `stash` and its subcommands, `rev-list` and the bisect subcommands against Git 2.56.1.
+  `rev-list --missing-only` is typed: it requires `--missing=print` or `--missing=print-info`, it
+  cannot be combined with `--count` or `--disk-usage`, and a detached option value spelled
+  `--missing-only` (which Git's raw pre-scan reads as the option) is refused. `bisect start` types
+  `--reset-when-found[=original|found]` and refuses it with `--no-checkout`; `bisect run` refuses a
+  leading `--reset-when-found=<where>` with another value, and a leading `--reset-when-found` with no
+  command after it. The stash changes of Git 2.56 only change exit statuses (a failed named
+  subcommand exits 128 and 1 means only an apply conflict, while the implicit push without a
+  subcommand word still exits 1 on failure; `-h` exits 0), so its argv rules are unchanged.
+
+- [#518](https://github.com/ash-r1/type-git/pull/518) [`fae79ad`](https://github.com/ash-r1/type-git/commit/fae79ad459ed91c07a6122bdc6d572fcccc50dfa) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining worktree and init options. `worktreeAdd` takes `forceBranch` (`-B`, create or reset the branch; refused with `branch` or `detach`), `lockReason` (`--reason`, Git 2.33+, requires `lock: true`), `guessRemote` (`--[no-]guess-remote`) and `relativePaths` (`--[no-]relative-paths`, Git 2.48+); `worktreeMove` and `worktreeRepair` take `relativePaths`; and `init` takes `refFormat` (`--ref-format`, `files` or `reftable`, Git 2.45+).
+
 ## 0.11.3
 
 ### Patch Changes
