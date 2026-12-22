@@ -22,7 +22,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// Measured with TypeScript 7.1 on the 381 contract files of 2026-12-22 (4 vCPUs, default parallel
+// Measured with TypeScript 7.1 on the 382 contract files of 2026-12-22 (4 vCPUs, default parallel
 // checkers, one process at a time): six shards took 207 s in all and peaked at 2.8-4.0 GB, three
 // took 151 s and peaked at 4.7-6.6 GB, two took 125 s and peaked at 7.6 GB, and one program took
 // 163 s at 10.1 GB. Three shards keep each process well under the 8 GiB GOMEMLIMIT below with

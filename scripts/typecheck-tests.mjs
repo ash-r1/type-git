@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Type-checks the Vitest suite (tsconfig.tests.json) as a fixed set of shards, one TypeScript
-// program per shard, run one after another.
+// Type-checks the Vitest suite (tsconfig.tests.json) as a fixed number of shards (one today),
+// one TypeScript program per shard, run one after another.
 //
 // Every root of tsconfig.tests.json is checked exactly once: the test files are split across
 // the shards by size, and each shard also holds the support files under test/support. A test
@@ -10,7 +10,7 @@
 //
 // Usage:
 //   node scripts/typecheck-tests.mjs              # check every shard
-//   node scripts/typecheck-tests.mjs --shard 2    # check one shard
+//   node scripts/typecheck-tests.mjs --shard 1    # check one shard
 //   node scripts/typecheck-tests.mjs --list       # print the shard plan
 //   node scripts/typecheck-tests.mjs --diagnostics  # pass --extendedDiagnostics
 

@@ -66,8 +66,8 @@ repository handle (a frozen `{ kind, workdir }` / `{ kind, gitDir }` created by 
 
 Install with pnpm (`pnpm install`); Bun (`bun install`) also works. The toolchain is TypeScript 7,
 whose `typescript` package has no compiler API, so `.pnpmfile.cjs` gives tsup, typedoc and Astro the
-TypeScript 6 API package (`@typescript/typescript6`). npm and Yarn do not run that hook: their
-install fails in `prepare`. Scripts that need the compiler API import `@typescript/typescript6`.
+TypeScript 6 API package (`@typescript/typescript6`). npm and Yarn do not run that hook, so
+`prepare` refuses an npm or Yarn 1 install of this repository. Scripts that need the compiler API import `@typescript/typescript6`.
 
 ```bash
 # Build
