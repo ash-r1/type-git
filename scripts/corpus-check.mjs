@@ -105,7 +105,7 @@ const binaries = (name) =>
 
 /** Files under test/ and spec/ that differ from HEAD, so a run that wrote a fixture is caught. */
 const changedFiles = () => {
-  const result = spawnSync('git', ['status', '--porcelain', '--', 'test', 'spec'], {
+  const result = spawnSync('git', ['status', '--porcelain', '--untracked-files=all', '--', 'test', 'spec'], {
     cwd: repoRoot,
     encoding: 'utf8',
   });
@@ -138,7 +138,8 @@ if (changedFiles() !== '') {
 }
 /** Put test/ and spec/ back to HEAD; they matched it before the run. */
 function restoreFiles() {
-  restoreFiles();
+  spawnSync('git', ['checkout', '--', 'test', 'spec'], { cwd: repoRoot });
+  spawnSync('git', ['clean', '-fdq', '--', 'test', 'spec'], { cwd: repoRoot });
 }
 /**
  * After a failed comparison, run the script once more without --check and print what it would
@@ -160,8 +161,7 @@ function showRegenerated(script, args, env, PATH) {
   const lines = (diff.stdout ?? '').trimEnd().split('\n');
   console.log(`--- regenerated without --check\n${lines.slice(0, 200).join('\n')}`);
   if (lines.length > 200) console.log(`... ${lines.length - 200} more diff lines`);
-  spawnSync('git', ['checkout', '--', 'test', 'spec'], { cwd: repoRoot });
-  spawnSync('git', ['clean', '-fdq', '--', 'test', 'spec'], { cwd: repoRoot });
+  restoreFiles();
 }
 
 const failures = [];
