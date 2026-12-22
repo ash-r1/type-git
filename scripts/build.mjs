@@ -18,7 +18,10 @@ try {
   // Type safety is checked separately by typecheck/prepublishOnly. Emit once,
   // then let the bundler consume declarations without keeping a second source
   // checker and its serialization graph alive in the same worker.
-  run(require.resolve('typescript/bin/tsc'), ['--noCheck', '--emitDeclarationOnly', '--declarationMap', 'false', '--outDir', declarations]);
+  // TypeScript 7's `exports` hides `bin/tsc`, so resolve the compiler from the package's `bin`.
+  const typescriptPackage = require.resolve('typescript/package.json');
+  const tsc = join(dirname(typescriptPackage), require(typescriptPackage).bin.tsc);
+  run(tsc, ['--noCheck', '--emitDeclarationOnly', '--declarationMap', 'false', '--outDir', declarations]);
   const cli = join(dirname(require.resolve('tsup/package.json')), require('tsup/package.json').bin.tsup);
   run(cli, process.argv.slice(2), { ...process.env, TYPE_GIT_DECLARATIONS_DIR: declarations });
   // Ship shared declaration chunks once (CJS format) instead of as ESM + CJS twins.

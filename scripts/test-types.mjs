@@ -23,14 +23,23 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Measured with TypeScript 5.9 on the 301 contract files of 2026-11-02: four
-// shards peaked at 4.5-5.1 GB each, so six shards under an 8 GiB heap leave
-// room for the corpus to grow on a 16 GB CI runner (one process at a time).
+// shards peaked at 4.5-5.1 GB each, so the suite runs as six shards on a 16 GB
+// CI runner (one process at a time). With TypeScript 7.1 on the 381 contract
+// files of 2026-12-22, the six shards peaked at 2.6-3.6 GB and took 27-41 s each
+// on 4 vCPUs with the default parallel checkers.
 const SHARD_COUNT = 6;
-const HEAP_MB = 8192;
 const contractsConfig = join(root, 'tsconfig.contracts.json');
 const contractsDir = join(root, 'test/types');
 const cacheDir = join(root, 'node_modules/.cache');
-const tscBin = join(root, 'node_modules/typescript/bin/tsc');
+// TypeScript 7's tsc is a native executable started by a small Node launcher, so a V8 heap
+// flag would not reach it. GOMEMLIMIT is the Go runtime's soft memory limit: it makes the
+// compiler collect garbage harder near the limit instead of failing. A caller's value wins.
+const MEMORY_LIMIT = process.env.GOMEMLIMIT ?? '8GiB';
+const typescriptDir = join(root, 'node_modules/typescript');
+const tscBin = join(
+  typescriptDir,
+  JSON.parse(readFileSync(join(typescriptDir, 'package.json'), 'utf8')).bin.tsc,
+);
 
 let listOnly = false;
 let diagnostics = false;
@@ -166,13 +175,12 @@ for (const shard of shards) {
   const result = spawnSync(
     process.execPath,
     [
-      `--max-old-space-size=${HEAP_MB}`,
       tscBin,
       '--project',
       configPath,
       ...(diagnostics ? ['--extendedDiagnostics'] : []),
     ],
-    { cwd: root, stdio: 'inherit' },
+    { cwd: root, stdio: 'inherit', env: { ...process.env, GOMEMLIMIT: MEMORY_LIMIT } },
   );
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   if (result.error) console.error(result.error);

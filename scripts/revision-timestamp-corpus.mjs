@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {mkdtempSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import {tmpdir} from 'node:os';
 // Run with actual Git executable paths as positional arguments; --check compares the committed type witnesses.
 const w=fileURLToPath(new URL('..',import.meta.url));
