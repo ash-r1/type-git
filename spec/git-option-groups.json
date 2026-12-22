@@ -323,6 +323,10 @@
         "key": "graph",
         "value": "flag"
       },
+      "--graph-indent": {
+        "key": "graph-indent",
+        "value": "flag"
+      },
       "--graph-lane-limit": {
         "key": "graph-lane-limit",
         "value": "integer",
@@ -549,6 +553,11 @@
       },
       "--no-graph": {
         "key": "graph",
+        "value": "flag",
+        "set": false
+      },
+      "--no-graph-indent": {
+        "key": "graph-indent",
         "value": "flag",
         "set": false
       },
@@ -1107,6 +1116,23 @@
         ]
       },
       {
+        "id": "revision.graph-indent",
+        "kind": "requires",
+        "origin": "git",
+        "source": "Git 2.56.1 revision.c:handle_revision_opt/setup_revisions",
+        "reason": "Either spelling of --[no-]graph-indent records that the indent was chosen, and setup_revisions then requires graph output.",
+        "when": {
+          "key": "graph-indent",
+          "test": "present"
+        },
+        "required": [
+          {
+            "key": "graph",
+            "test": "active"
+          }
+        ]
+      },
+      {
         "id": "revision.grep-reflog",
         "kind": "requires",
         "origin": "git",
@@ -1499,6 +1525,11 @@
             "set": false
           }
         ]
+      },
+      "--output": {
+        "key": "output",
+        "value": "string",
+        "parser": "diff-output-file"
       },
       "-S": {
         "key": "S",

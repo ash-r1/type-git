@@ -1,18 +1,18 @@
 {
-  "version": "2.55.0",
+  "version": "2.56.1",
   "scope": "Boolean callback lexical and normalized-state grammar; signed 32-bit configuration integers on the pinned native integer profile.",
   "sources": {
-    "parse.c": "efe38c1cb553aab2a697747d9742d55e61fe135e37b17022952715405bccfe91",
-    "submodule-config.c": "6c7b3c752d9db8e176ad9a5738d957a5b60f17b4d52c26a878f9e14dc7ee9cf1",
-    "submodule.c": "c7ead3d1c40e73cf58d5ba752feb798541d2ded194e1587473ae0b6ea5cca9c7",
-    "send-pack.c": "2840dec4d1887ac2f8470fa57a9eae56b8948d6e493ea5e0ee96cef4e6c38cbb",
+    "parse.c": "4eb73ad2301f5fadb4b1f40ccb7cfa2bcd443dc44f9494204080c74f8c0f6f7f",
+    "submodule-config.c": "bb6ed99f5986a6ce4967dc20fd5723780fb603cac105d0b4ddd5f3325bfe8db5",
+    "submodule.c": "4644694d4d62488fc6b2f646a32a9188f084a36ea5af38c1edb299b49d177bfa",
+    "send-pack.c": "6ce1ac02945c6089bfe207d4dcbbe4ef52640a68341e97c4a6768c5a37fc400a",
     "rebase.c": "a3dbc80daffeb797e56dca56677b498e681852fa72862280b16f6445edd80206",
-    "builtin/push.c": "80b564b62e0eed0657973c1325e5f7dc7da73480aa3640398e0ba603525eb3f7",
-    "builtin/pull.c": "92fa45da7b63e7e91dea45829d4772c26970458cee8fe8622ba65b1f491b3cc3",
-    "builtin/log.c": "fcd109d84314e40de11a186ebae6d58c5955e26bcc61425433bd4c45be35df80",
-    "builtin/fast-export.c": "538ecd9d6f583081dad7954b2441015cbd0e9e1cec344ff0dc104387929974cf",
-    "builtin/commit.c": "3404e51612fd63c284275c9d9a98b16dd4eeea80d650339643ae60b18207a121",
-    "diff.c": "91ee06889cd5c86375382d2bf18987db866a1210e9b7322cdfb850a1d59f042b"
+    "builtin/push.c": "a6c0dc07673363a9c5753f054711ed5879b29b00517208fe3e0ef616a5263779",
+    "builtin/pull.c": "538aa964818a9e90fc281f555f440e868388a54f1c8be38af0da1e55d52f00d1",
+    "builtin/log.c": "07009865807c78014e5d2b63538640398cf194c27c14b6b5c82db91e10176faf",
+    "builtin/fast-export.c": "7640dd9c016f39c3b9a079e35233ddf213a43dc9175640919c2e6bbd1ce8eb5a",
+    "builtin/commit.c": "e566f2092ed52b6a1afa87ed62cd5bed7d18dd9723a990fcca9265ad46a18025",
+    "diff.c": "769cea2ad762799cec6dbc9ff3b82aab444b8dc263b3bf3f2f063448ef2cd27f"
   },
   "boolean": {
     "true": [

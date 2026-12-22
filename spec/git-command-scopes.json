@@ -5222,7 +5222,49 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.diff-files.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word before the first \"--\" after other words; elsewhere it is a residual unknown word.",
+            "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.diff-files.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word before the first \"--\" after other words; elsewhere it is a residual unknown word.",
+            "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "setup_revisions hands each unrecognized word to diff_opt_parse, whose ONE_SHOT parse_options run sees the words that remain before the first \"--\"; a completion word exits there when it is the last of them. The typed API accepts it as the sole word and refuses it after other words (a restriction: Git also exits when earlier words precede it).",
+      "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
     },
     "numericOption": {
       "key": "max-count",
@@ -5424,7 +5466,49 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.diff-index.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word before the first \"--\" after other words; elsewhere it is a residual unknown word.",
+            "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.diff-index.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word before the first \"--\" after other words; elsewhere it is a residual unknown word.",
+            "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "setup_revisions hands each unrecognized word to diff_opt_parse, whose ONE_SHOT parse_options run sees the words that remain before the first \"--\"; a completion word exits there when it is the last of them. The typed API accepts it as the sole word and refuses it after other words (a restriction: Git also exits when earlier words precede it).",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
     },
     "detachedWordScan": {
       "stopKey": "revision-prescan-stopped",
@@ -9501,6 +9585,142 @@
       }
     }
   },
+  "refs create": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_create:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_create:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
+  "refs delete": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_delete:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_delete:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
+  "refs update": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_update:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_update:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
+  "refs rename": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_rename:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_rename:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
   "refs list": {
     "source": "builtin/for-each-ref.c:for_each_ref_core",
     "tables": [
@@ -9671,7 +9891,7 @@
   },
   "fsck": {
     "tables": [
-      "builtin/fsck.c:global:fsck_opts"
+      "builtin/fsck.c:cmd_fsck:fsck_opts"
     ],
     "source": "builtin/fsck.c",
     "options": {
@@ -9732,7 +9952,7 @@
   },
   "fsck-objects": {
     "tables": [
-      "builtin/fsck.c:global:fsck_opts"
+      "builtin/fsck.c:cmd_fsck:fsck_opts"
     ],
     "source": "builtin/fsck.c"
   },
@@ -11634,7 +11854,8 @@
       "raw-missing-allow-any-word": "--missing=allow-any",
       "raw-missing-print-word": "--missing=print",
       "raw-missing-print-info-word": "--missing=print-info",
-      "raw-missing-allow-promisor-word": "--missing=allow-promisor"
+      "raw-missing-allow-promisor-word": "--missing=allow-promisor",
+      "raw-missing-only-word": "--missing-only"
     },
     "options": {
       "--header": {
@@ -12209,6 +12430,31 @@
   "history fixup": {
     "tables": [
       "builtin/history.c:cmd_history_fixup:options"
+    ],
+    "source": "builtin/history.c",
+    "options": {
+      "--update-refs": {
+        "key": "update-refs",
+        "value": "string",
+        "allowed": [
+          "branches",
+          "head"
+        ]
+      },
+      "--empty": {
+        "key": "empty",
+        "value": "string",
+        "allowed": [
+          "drop",
+          "keep",
+          "abort"
+        ]
+      }
+    }
+  },
+  "history drop": {
+    "tables": [
+      "builtin/history.c:cmd_history_drop:options"
     ],
     "source": "builtin/history.c",
     "options": {
@@ -16138,7 +16384,11 @@
       "verify": "refs verify",
       "list": "refs list",
       "exists": "refs exists",
-      "optimize": "refs optimize"
+      "optimize": "refs optimize",
+      "create": "refs create",
+      "delete": "refs delete",
+      "update": "refs update",
+      "rename": "refs rename"
     },
     "options": {
       "--help-all": {

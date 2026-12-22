@@ -1383,6 +1383,29 @@
   ],
   "clone": [
     {
+      "id": "cli.clone.empty-reference",
+      "kind": "eachScalar",
+      "key": "reference",
+      "parser": "clone-reference-path",
+      "origin": "git",
+      "reason": "clone resolves every --reference left after a --no-reference when it sets up the alternates, and the empty name never resolves (path '' does not exist). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.55.0 builtin/clone.c:setup_reference/add_one_reference; abspath.c:strbuf_realpath"
+    },
+    {
+      "id": "cli.clone.empty-separate-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "separate-git-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --separate-git-dir that no later --no-separate-git-dir clears is not a valid path (The empty string is not a valid path). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.55.0 builtin/clone.c:cmd_clone; abspath.c:strbuf_realpath"
+    },
+    {
       "id": "cli.clone.operands",
       "kind": "arity",
       "key": "operands",
@@ -12608,6 +12631,44 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (a word starting with '-' goes to handle_revision_opt and is retained when unknown); builtin/diff.c:builtin_diff_files/builtin_diff_index/builtin_diff_tree/builtin_diff_b_f/builtin_diff_blobs/builtin_diff_combined",
       "reason": "Before \"--\" a bare - is an unknown option word that setup_revisions retains, and every diff mode refuses a retained word it does not know (diff-files reports an invalid option, the other modes print usage). After \"--\" it is a path. A -h that precedes it prints usage too; the typed API refuses the word in either order."
+    },
+    {
+      "id": "diff.combined-paths-default",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff.c:cmd_diff (git_diff_ui_config)",
+      "reason": "-m and --diff-merges=on select the default merge format, which only git log and git show can configure (log.diffMerges). git diff keeps the separate format, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff.combined-paths-default-m",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff.c:cmd_diff (git_diff_ui_config)",
+      "reason": "--diff-merges=m selects the default merge format, which git diff keeps as separate, so --combined-all-paths is refused with exit 128."
     }
   ],
   "diff-files": [
@@ -13096,6 +13157,44 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:prepare_show_merge",
       "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-files never gets no revision (129 or 128)."
+    },
+    {
+      "id": "diff-files.combined-paths-default",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-files.c:cmd_diff_files (git_diff_basic_config)",
+      "reason": "-m and --diff-merges=on select the default merge format, which only git log and git show can configure (log.diffMerges). diff-files keeps the separate format, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff-files.combined-paths-default-m",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-files.c:cmd_diff_files (git_diff_basic_config)",
+      "reason": "--diff-merges=m selects the default merge format, which diff-files keeps as separate (it reads no log.diffMerges), so --combined-all-paths is refused with exit 128."
     },
     {
       "id": "diff-files.end-of-options-path-option-word",
@@ -13641,6 +13740,44 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:prepare_show_merge",
       "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-index never gets exactly one tree-ish (129 or 128)."
+    },
+    {
+      "id": "diff-index.combined-paths-default",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "on"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-index.c:cmd_diff_index (git_diff_basic_config)",
+      "reason": "--diff-merges=on selects the default merge format, which only git log and git show can configure (log.diffMerges). diff-index keeps the separate format, so --combined-all-paths is refused with exit 128 (-m is diff-index's own match-missing flag and leaves the format alone)."
+    },
+    {
+      "id": "diff-index.combined-paths-default-m",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "combined-all-paths",
+          "test": "active"
+        },
+        {
+          "key": "diff-merges",
+          "test": "equals",
+          "value": "m"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-index.c:cmd_diff_index (git_diff_basic_config)",
+      "reason": "--diff-merges=m selects the default merge format, which diff-index keeps as separate (it reads no log.diffMerges), so --combined-all-paths is refused with exit 128."
     },
     {
       "id": "diff-index.end-of-options-path-option-word",
@@ -14510,6 +14647,7 @@
     {
       "id": "diff-tree.combined-paths-default",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "combined-all-paths",
@@ -14528,6 +14666,7 @@
     {
       "id": "diff-tree.combined-paths-default-m",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "combined-all-paths",
@@ -18017,6 +18156,110 @@
       "origin": "git",
       "reason": "Native parser requires this number of positional arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/refs.c"
+    }
+  ],
+  "refs create": [
+    {
+      "id": "cli.refs-create.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 2,
+      "max": 2,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-create.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
+  "refs delete": [
+    {
+      "id": "cli.refs-delete.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 1,
+      "max": 2,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-delete.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
+  "refs update": [
+    {
+      "id": "cli.refs-update.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 2,
+      "max": 3,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-update.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    }
+  ],
+  "refs rename": [
+    {
+      "id": "cli.refs-rename.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 2,
+      "max": 2,
+      "origin": "git",
+      "reason": "Native parser requires this number of positional arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
+    },
+    {
+      "id": "cli.refs-rename.empty-message",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "message",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "After the operand count, an explicitly empty final --message is refused (refusing to perform update with empty message); --no-message clears it.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/refs.c"
     }
   ],
   "refs list": [
@@ -21888,6 +22131,20 @@
           "valueKey": "raw-missing-allow-promisor-word"
         }
       ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-only",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing-only as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-only-word"
+        }
+      ]
     }
   ],
   "bundle create": [
@@ -21957,6 +22214,18 @@
       "origin": "git",
       "reason": "Native mode requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/history.c"
+    }
+  ],
+  "history drop": [
+    {
+      "id": "cli.history-drop.revision",
+      "kind": "arity",
+      "key": "operands",
+      "min": 1,
+      "max": 1,
+      "origin": "git",
+      "reason": "Native mode requires this number of arguments.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/history.c"
     }
   ],
   "history reword": [
@@ -26618,6 +26887,7 @@
       "kind": "value",
       "key": "operand0",
       "allowed": [
+        "drop",
         "fixup",
         "reword",
         "split"

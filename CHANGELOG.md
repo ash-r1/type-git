@@ -1,5 +1,57 @@
 # type-git
 
+## 0.11.2
+
+### Patch Changes
+
+- [#509](https://github.com/ash-r1/type-git/pull/509) [`7d36ce4`](https://github.com/ash-r1/type-git/commit/7d36ce44086fe9318c3e4972ddcd9ac8809000dc) Thanks [@ash-r1](https://github.com/ash-r1)! - Refuse empty file names that Git can never use. The shared diff option `--output` opens its file while options are parsed, so `command()` now refuses an empty `--output` in every command that reaches it (diff, the plumbing diffs, log, show, format-patch, rev-list, shortlog, range-diff, blame, cherry-pick, revert, difftool and others), following each command's `-h` ordering. `clone` refuses an empty `--reference` (unless a later `--no-reference` clears it) and an empty `--separate-git-dir`, and `git.clone()` refuses an empty `reference` or `separateGitDir`.
+
+- [#499](https://github.com/ash-r1/type-git/pull/499) [`4e90f3f`](https://github.com/ash-r1/type-git/commit/4e90f3f958d3692548d6f8843ad051daa714cc42) Thanks [@ash-r1](https://github.com/ash-r1)! - Move the audit baseline from Git 2.55.0 to Git 2.56.1. The strict option grammar now follows the
+  Git 2.56.1 option tables: `add --resolved`, `branch --delete-merged`, `--dry-run` and `--forked`,
+  `repack --drop-filtered` and `--dry-run`, `replay --linearize`, `imap-send --draft`, the short
+  `-i` of `submodule--helper update` and the new `refs create`, `refs delete`, `refs update`,
+  `refs rename` and `history drop` subcommands are typed (`history drop` also through the
+  `history` root; the `refs` operations check their operand count and refuse an empty final
+  `--message`), the revision options `--graph-indent` and `--no-graph-indent` are typed and
+  require `--graph` as in Git, and abbreviated long options that Git 2.56 finds ambiguous (for
+  example `branch --del`) are refused. A `rev-list` path after `--` spelled `--missing-only`, which
+  the Git 2.56 raw pre-scan reads as the option, is refused like the other pre-scan words.
+
+  Scopes whose audited Git code did not change, or changed only by refactoring, keep their audit;
+  33 scopes that Git 2.56 changed (`add`, `diff`, `branch`, `push`, `mv`, `apply`, `config`,
+  `config edit`, `worktree add`, `stash` and five of its subcommands, `submodule update`, `gc`,
+  `maintenance run`, `maintenance is-needed`, `rev-list` and the bisect subcommands) are listed as
+  being re-audited. Until then the new `branch` modes and `add --resolved` follow only the option
+  table (an empty `--forked` value is refused): their mode and conflict rules are not modeled yet.
+
+## 0.11.1
+
+### Patch Changes
+
+- [#507](https://github.com/ash-r1/type-git/pull/507) [`ff3f1a8`](https://github.com/ash-r1/type-git/commit/ff3f1a803c6f99612de7411a36020d6cc8408fd0) Thanks [@ash-r1](https://github.com/ash-r1)! - Check the merge-format words of `diff`, `diff-files` and `diff-index` against Git 2.55.0. The strict API now refuses `--combined-all-paths` after `-m` (except in `diff-index`, where `-m` is its own flag), `--diff-merges=on` or `--diff-merges=m`, which Git refuses because these commands keep the separate merge format. For these commands and `diff-tree` the refusal now also applies when a later `-h` is present, as Git checks the merge format before it prints usage. A sole `--git-completion-helper` or `--git-completion-helper-all` is now accepted by `diff-files` and `diff-index`, as Git accepts it.
+
+- [#503](https://github.com/ash-r1/type-git/pull/503) [`e6f0d5a`](https://github.com/ash-r1/type-git/commit/e6f0d5a86f940d70c6ac0863111279871ad73058) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `diff-tree` against Git 2.55.0 and record its audit. The strict API now refuses argument lists that Git always refuses: `--merge-base` with fewer than two revisions, with more than two plain revisions before `--`, or with a revision that starts with `^` when that word is known to be a revision (before `--`, or the first word; without `--` a later word can be a path); `--ignore-missing` when every revision word is empty (even with `--default`); and `--combined-all-paths` with `-m` or `--diff-merges=on`/`m`, which `diff-tree` does not take from `log.diffMerges`. It also refuses `--not` together with `--merge-base` in any order, although Git accepts a `--not` that no revision follows (a restriction). A sole `--git-completion-helper` or `--git-completion-helper-all` is now accepted, as Git accepts it.
+
+  The dynamic argument type `GitCommandArgument<C>` keeps the allowed-value lists of commands whose only parser exits are sole completion words (such as `diff`, `diff-tree` and `check-ref-format`): such an exit cannot skip a value check, so those values are no longer widened to plain strings.
+
+- [#502](https://github.com/ash-r1/type-git/pull/502) [`0efc9a8`](https://github.com/ash-r1/type-git/commit/0efc9a8508bbd7286ede725b6a49cc8ae80b9a18) Thanks [@ash-r1](https://github.com/ash-r1)! - `log()` can now return decorations and the source ref of each commit. `decorate: true` fills `Commit.decorations` with the refs that point at each commit, parsed from `git log --decorate=full` into `head` (with the attached branch as `target`, or none while detached), `ref` (full ref names such as `refs/heads/main` and `refs/tags/v1`), `grafted` and `replaced` entries. `decorateRefs` and `decorateRefsExclude` take one pattern or a list, require `decorate: true` and refuse empty patterns (Git reads them as `refs`, which matches every ref but HEAD). `source: true` fills `Commit.source` with the ref that reached the commit (`%S`). These options were refused at runtime before; `decorate` is now a boolean instead of the unused `'short' | 'full' | 'auto' | 'no'` union, because type-git always asks Git for full ref names.
+
+- [#503](https://github.com/ash-r1/type-git/pull/503) [`e6f0d5a`](https://github.com/ash-r1/type-git/commit/e6f0d5a86f940d70c6ac0863111279871ad73058) Thanks [@ash-r1](https://github.com/ash-r1)! - Record the `name-rev` audit against Git 2.55.0: every refusal site of `builtin/name-rev.c` is
+  classified, and a native corpus of 1,071 outcomes confirms that the strict grammar accepts exactly
+  what Git accepts from argv. A name that `--no-undefined` cannot describe is left to Git.
+
+- [#503](https://github.com/ash-r1/type-git/pull/503) [`e6f0d5a`](https://github.com/ash-r1/type-git/commit/e6f0d5a86f940d70c6ac0863111279871ad73058) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `refs list` against Git 2.55.0. It runs the same option parser as `for-each-ref`, so it already had the same checks (including the refusal of a final `--no-format`, which crashes Git 2.55.0); independent `git refs list` runs now witness them and the scope is recorded as audited.
+
+- [#503](https://github.com/ash-r1/type-git/pull/503) [`e6f0d5a`](https://github.com/ash-r1/type-git/commit/e6f0d5a86f940d70c6ac0863111279871ad73058) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `shortlog` against Git 2.55.0 and record its audit. A sole `--git-completion-helper` or `--git-completion-helper-all` is now accepted, as Git accepts it. Outside a repository the strict API now also refuses `--` and the ref-selection pseudo-options (`--all`, `--not`, `--glob` and the like), which Git leaves over there, and, because Git then always reads the log from stdin, a trailer or format group or more than one group, following the groups in argument order (`-c` adds the committer group, `--no-committer` removes it and `--no-group` removes every group). Inside a repository the refusals that depend on whether stdin is a terminal are left to Git.
+
+- [#505](https://github.com/ash-r1/type-git/pull/505) [`f19d333`](https://github.com/ash-r1/type-git/commit/f19d3334322035cf07919e51bedda9328992874c) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining transport options of `fetch`, `pull` and `clone`. `fetch` gains `serverOption`, `negotiationTip` and `autoMaintenance`; `pull` gains `refmap`, `showForcedUpdates`, `serverOption` and `negotiationTip` (the last two from Git 2.27); `clone` gains `revision` (Git 2.49+), `refFormat`, `serverOption` and `bundleUri`. Server options need protocol v2 (Git exits with an error otherwise); server options with a line feed, empty negotiation tips and an empty `revision` or `bundleUri` are refused, `refmap` requires a refspec (`fetch`) or branch (`pull`) as Git does, `revision` cannot be combined with `branch` or `mirror`, and `bundleUri` cannot be combined with `depth`, `shallowSince` or `shallowExclude`. `fetch({ refmap: '' })` now passes `--refmap=` (keep remote-tracking refs unchanged) instead of dropping it, and `showForcedUpdates: true` now passes `--show-forced-updates`.
+
+- [#504](https://github.com/ash-r1/type-git/pull/504) [`9a88142`](https://github.com/ash-r1/type-git/commit/9a88142c5c6c73927ab2748912ec90fb7b161bf9) Thanks [@ash-r1](https://github.com/ash-r1)! - The functions that take only a worktree handle (`status`, `add`, `commit`, `lfsPull`, ...) now
+  name a worktree handle and its factories (`openRepo`, `openAnyRepo`, `clone`, `init`,
+  `worktreeAdd`) when they are given a value type-git did not create (or a context), instead of
+  listing `openBareRepo`, whose handle they do not accept. Functions that also accept a bare repository (`fetch`, `push`,
+  `remoteList`, ...) keep the repository-handle message.
+
 ## 0.11.0
 
 ### Minor Changes
