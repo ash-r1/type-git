@@ -1,7 +1,9 @@
 import type { ShowRefEntry, ShowRefOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 import { checkedPathList } from './shared.js';
 
 const PEELED_SUFFIX = '^{}';
@@ -13,8 +15,9 @@ const PEELED_SUFFIX = '^{}';
  *
  * Returns the refs in Git's order (`HEAD` first, then by name), or an empty array when no ref
  * matches (Git exits with 1). A symbolic ref whose target is missing is left out. Any other
- * failure throws `GitError`, including (from Git 2.43; older Git such as 2.25 warns on stderr
- * and leaves it out) a listed ref that points at a missing object.
+ * failure throws `GitError`, including a listed ref that points at a missing object. Git before
+ * 2.43 (such as 2.25) only reports such a ref on stderr and lists the others; when it was the
+ * only match, this throws too.
  *
  * @example
  * ```typescript
@@ -45,8 +48,19 @@ export async function showRef(
     args.push('--', ...checkedPathList('showRef', 'patterns', opts.patterns));
   }
 
-  const result = await runner.run(context, args, { signal: opts?.signal });
-  if (result.exitCode === 1 && !result.aborted && !result.signal && result.stdout === '') {
+  // Exit 1 with no output means nothing matched, unless Git reported an error: Git before 2.43
+  // exits 1 with `error: ... does not point to a valid object!` when only a broken ref matched.
+  const result = await runner.run(context, args, {
+    signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
+  });
+  if (
+    result.exitCode === 1 &&
+    !result.aborted &&
+    !result.signal &&
+    result.stdout === '' &&
+    !reportsGitError(result.stderr)
+  ) {
     return [];
   }
   runner.checkResult(context, args, result);

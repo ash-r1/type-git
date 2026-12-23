@@ -140,8 +140,10 @@ describe('showRef', () => {
     await writeFile(join(broken.workdir, '.git/refs/heads/bad'), `${'1'.repeat(40)}\n`);
     const version = await raw(broken, ['version']);
     const [major = 0, minor = 0] = version.stdout.match(/\d+/g)?.map(Number) ?? [];
+    // Whatever the version, a broken ref that is the only match is an error, not "no match".
+    await expect(showRef(broken, { patterns: ['bad'] })).rejects.toBeInstanceOf(GitError);
     if (major === 2 && minor < 43) {
-      // Older Git warns on stderr and leaves the broken ref out.
+      // Older Git reports it on stderr and lists the other refs.
       expect((await showRef(broken, { branches: true })).map((r) => r.name)).toEqual([
         'refs/heads/main',
       ]);

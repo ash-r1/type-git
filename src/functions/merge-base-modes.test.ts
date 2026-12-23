@@ -12,6 +12,7 @@ import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
 import {
   mergeBase,
   mergeBaseForkPoint,
@@ -88,6 +89,21 @@ describe('merge-base modes', () => {
     await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
     expect(await mergeBase(repo, ['main', 'other'])).toEqual([]);
     expect(await mergeBaseOctopus(repo, ['main', 'other'])).toEqual([]);
+  });
+
+  it('unrelated histories stay empty with trace output or a multi-line warning on stderr', async () => {
+    const repo = await repository();
+    await run(repo, ['checkout', '-q', '--orphan', 'other']);
+    await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
+    const traced = (await openRepo(
+      { ...git, env: { ...git.env, GIT_TRACE: '1' } },
+      repo.workdir,
+    )) as WorktreeRepo;
+    expect(await mergeBase(traced, ['main', 'other'])).toEqual([]);
+    // A branch named like an object name makes Git warn over several lines.
+    const hex = await run(repo, ['rev-parse', 'main']);
+    await run(repo, ['branch', hex, 'main']);
+    expect(await mergeBase(repo, [hex, 'other'])).toEqual([]);
   });
 
   it('mergeBaseOctopus finds the ancestor of all the commits', async () => {

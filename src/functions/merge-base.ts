@@ -1,8 +1,10 @@
 import { checkedRevision } from '../core/operands.js';
 import type { MergeBaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 import { exitCodeAnswer } from './shared.js';
 
 /**
@@ -39,15 +41,11 @@ export async function isAncestor(
   );
 }
 
-/** Whether stderr holds nothing but warnings, such as `warning: refname 'x' is ambiguous.` */
-function onlyWarnings(stderr: string): boolean {
-  return parseLines(stderr).every((line) => line.startsWith('warning: '));
-}
-
 /**
  * Run a merge-base mode that lists commits. Exit 1 with no output means none, unless Git also
  * reported an error: older Git exits 1 when it cannot read a commit, and a non-commit `commit`
- * of --fork-point exits 1 too, so anything but warnings on stderr throws.
+ * of --fork-point exits 1 too, so an `error:`/`fatal:` line on stderr throws. Warnings (such as
+ * an ambiguous refname, over several lines) and trace lines do not.
  */
 async function mergeBaseList(
   repo: WorktreeRepo,
@@ -55,13 +53,16 @@ async function mergeBaseList(
   opts?: ExecOpts,
 ): Promise<string[]> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  const result = await runner.run(context, args, { signal: opts?.signal });
+  const result = await runner.run(context, args, {
+    signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
+  });
   if (
     result.exitCode === 1 &&
     !result.aborted &&
     !result.signal &&
     result.stdout === '' &&
-    onlyWarnings(result.stderr)
+    !reportsGitError(result.stderr)
   ) {
     return [];
   }
