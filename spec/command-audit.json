@@ -23377,7 +23377,7 @@
       }
     },
     "notes": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -23387,10 +23387,149 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-dependent behavior, callback value grammars, option abbreviations, and independent witnesses for every combination."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "Without a subcommand cmd_notes lists the notes; any other word is an unknown subcommand. --ref comes before the subcommand and is carried to it. Subcommands are separate scopes. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/notes.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_notes",
+        "sources": {
+          "builtin/notes.c": [
+            "cmd_notes"
+          ]
+        },
+        "waived": {
+          "list": "Subcommand reached by dispatch; audited by the `notes list` closure.",
+          "add": "Subcommand reached by dispatch; audited by the `notes add` closure.",
+          "copy": "Subcommand reached by dispatch; audited by the `notes copy` closure.",
+          "append_edit": "Subcommand reached by dispatch; audited by the `notes append` and `notes edit` closure.",
+          "show": "Subcommand reached by dispatch; audited by the `notes show` closure.",
+          "merge": "Subcommand reached by dispatch; audited by the `notes merge` closure.",
+          "remove_cmd": "Subcommand reached by dispatch; audited by the `notes remove` closure.",
+          "prune": "Subcommand reached by dispatch; audited by the `notes prune` closure.",
+          "get_ref": "Subcommand reached by dispatch; audited by the `notes get-ref` closure."
+        },
+        "obligations": [
+          {
+            "id": "unknown-subcommand",
+            "kind": "refusal",
+            "sites": [
+              "cmd_notes: unknown subcommand: `%s'",
+              "cmd_notes: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", then usage); option parsing stops at it, so a later help word is never read (cli.notes.operands). Without a word the notes are listed. After a consumed -- every word is an unknown subcommand (not dispatched; cli.notes.operands); notes -- alone lists the notes.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (--ref and help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--ref takes any string, an empty one included, and the last --ref or --no-ref wins; Git takes the value attached with = or as the next word, and the typed API always attaches it. It is accepted only before a subcommand in Git; a --ref given to a subcommand scope is serialized before the subcommand (dispatchOptions). The value names a notes ref that expand_notes_ref completes and the subcommand reads (notes-ref).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "listing-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Without a subcommand no operand is accepted; the listing reads the notes ref only.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "notes-ref",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The --ref value is exported as GIT_NOTES_REF; whether it names a usable notes ref, and what the subcommand finds there, is decided when the subcommand reads it. core.notesRef and notes.* configuration are read the same way.",
+            "reason": "Notes refs and configuration are read at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the notes root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "notes list": {
       "state": "complete",
@@ -28035,7 +28174,7 @@
       }
     },
     "reflog show": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -28072,9 +28211,385 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "src/commands/reflog-show-closure-corpus.test.ts",
+        "test/types/reflog-show-closure-corpus.ts",
+        "src/commands/log-show-option-corpus.test.ts"
       ],
-      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
+      "remaining": "",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): every typed option spelling of the log option tables with sampled valid and invalid values, each run with and without a commit-graph; state-dependent values are soundness-only",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): operands after \"--\" and the argv-decided revision words (empty, bare ^, option after .., --end-of-options before --) checked exactly; reflog and revision words witnessed for soundness and delegated",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): ordered pairs over the families of scripts/log-show-option-corpus.mjs under the reflog walk",
+          "src/commands/reflog-show-closure-corpus.test.ts",
+          "test/types/reflog-show-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/reflog-show-closure-corpus.test.ts: every accepted row serializes to the argv Git ran"
+        ],
+        "independent-git-tests": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1)",
+          "test/fixtures/wrapper-parser-corpus.json: wrapper help exits"
+        ],
+        "compiler-tests": [
+          "test/types/reflog-show-closure-corpus.ts",
+          "test/types/wrapper-parser-corpus.ts"
+        ]
+      },
+      "notes": "The reflog show closure follows git log's: cmd_log_reflog is git log with the reflog walk, the oneline format and HEAD as the default revision. scripts/reflog-show-closure-corpus.mjs runs every typed option spelling, sampled values, ordered pairs over the log families and operand forms against Git 2.56.1 in a repository whose HEAD reflog includes a merge, once without and once with a commit-graph. Reflog, revision, object, file-content, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_reflog_show",
+        "sources": {
+          "builtin/reflog.c": [
+            "cmd_reflog_show"
+          ],
+          "builtin/log.c": [
+            "auto_decoration_style",
+            "clear_decorations_callback",
+            "cmd_log_init_defaults",
+            "cmd_log_init_finish",
+            "cmd_log_reflog",
+            "cmd_log_walk",
+            "cmd_log_walk_no_free",
+            "decorate_callback",
+            "git_log_config",
+            "log_config_init",
+            "log_config_release",
+            "log_line_range_callback",
+            "parse_decoration_style",
+            "session_is_interactive",
+            "set_default_decoration_filter"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "unrecognized-argument",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: unrecognized argument: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "A dash word left after setup_revisions (an unknown option, an abbreviated long name, or an option such as --exclude-promisor-objects that log does not allow) is refused; the typed API has no spelling for such words. cmd_log_reflog reaches the same cmd_log_init_finish check as git log.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "src/commands/log-show-option-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "line-range-pathspec",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: -L<range>:<file> cannot be used with pathspec"
+            ],
+            "disposition": "delegated",
+            "summary": "-L with a path after \"--\" is modeled and checked in test/fixtures/log-show-option-corpus.json; a word before \"--\" that Git reads as a path is left to Git.",
+            "basis": "object-resolution",
+            "reason": "Whether a word before \"--\" is a revision or a path depends on the repository."
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_walk_no_free: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "summary": "prepare_revision_walk fails on missing or unreadable objects.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "decorate",
+            "kind": "refusal",
+            "sites": [
+              "decorate_callback: invalid --decorate option: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--decorate accepts short, full and auto (case-sensitively) and every Git boolean spelling (yes/no/true/false/on/off in any case, integers and the empty value) through git_parse_maybe_bool, and nothing else.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reflog-walk",
+            "kind": "state",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and every option that sets revs->limited (revision.limited-reflog), --merge included, since prepare_show_merge always limits the walk; with -L, --parents limits the walk too (revision.line-parents-reflog). --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order, and -L without parent rewriting) limit the walk only without a commit-graph; the corpus runs each row with and without one, records both outcomes when they differ and delegates those rows.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "topo-order-commit-graph",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "reason": "Whether --topo-order, --date-order, --author-date-order and similar options limit the walk, and so conflict with the reflog walk, depends on whether a commit-graph supplies generation numbers (revision.c:setup_revisions, generation_numbers_enabled).",
+            "summary": "Options that only set topo_order conflict with the reflog walk only without a commit-graph; the typed API accepts them and leaves the outcome to Git."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog runs git log's cmd_log_init_finish and setup_revisions with the reflog walk already selected, so the log option grammar and its rules apply (the reflog-show.* and reflog.* rules mirror log.*; the revision.* group rules see walk-reflogs as active). Every typed spelling, sampled value and ordered pairs over the log families, including --graph-indent, are compared with Git 2.56.1 in scripts/reflog-show-closure-corpus.mjs.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "help-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Before cmd_log_init_finish, cmd_reflog_show runs an empty-table parse_options pass with KEEP_DASHDASH and KEEP_UNKNOWN_OPT; -h exits there, and the first-pass help exits, split values and short clusters of the log pass follow. The wrapper outcomes were recorded with Git 2.55.0; Git 2.56 only changed the exit status and stream of a requested -h (parse-options.c now exits 0 on stdout and keeps 129 for errors), not which words exit.",
+            "evidence": [
+              "test/fixtures/wrapper-parser-corpus.json",
+              "src/commands/wrapper-parser.test.ts",
+              "test/types/wrapper-parser-corpus.ts",
+              "src/commands/phased-parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit in the first parse pass.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "line-range-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-L <range>:<file> follows line-range.c skip_range_arg and line-log.c parse_lines: a \":\" and a nonempty file name must follow the range, absolute line numbers must be positive, a relative length must be nonzero, a /regex/ scan ending in a backslash is refused, and an LP64-saturated start makes a relative end absolute (cli.log.line-range-syntax). The saturated case follows the pinned build, whose signed overflow at begin + 1 wraps. Ranges past the end of the file, regex and :funcname matches and the file itself are left to Git. The same rule (reflog-show.line-range-syntax, reflog.line-range-syntax) applies under the reflog walk.",
+            "evidence": [
+              "src/constraints/log-line-range.test.ts",
+              "test/fixtures/diff-log-show-closure-corpus.json",
+              "test/types/diff-log-show-closure.ts"
+            ]
+          },
+          {
+            "id": "line-range-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Under the reflog walk, -L without parent rewriting is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). The corpus witnesses -L with an annotated tag, accepted only with a commit-graph. line-log.c and the commit-graph decide this; -L with --parents is refused statically (reflog-walk).",
+            "basis": "repository-state",
+            "reason": "They depend on the file content and commit-graph of the repository."
+          },
+          {
+            "id": "oldest-count",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With --max-count-oldest in effect, a negative final count crashes the oldest-first reflog walk (SIGSEGV in Git 2.56.1, recorded in test/fixtures/reflog-show-closure-corpus.json), so the typed API refuses it unless the final count is positive or zero (reflog-show.oldest-negative-count, reflog.oldest-negative-count). Git exits normally when the walk yields no entry; the typed API refuses those too (a restriction).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "count-shorthand",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-<n> count shorthand follows setup_revisions.",
+            "evidence": [
+              "src/commands/revision-count-shorthand.test.ts",
+              "test/types/revision-count-shorthand.ts"
+            ]
+          },
+          {
+            "id": "date-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--date modes, --since/--until/--before/--after spellings and timestamp grammars are compared with native Git; arbitrary strftime payloads are passed through.",
+            "evidence": [
+              "src/commands/revision-date-format.test.ts",
+              "src/commands/revision-age.test.ts",
+              "src/constraints/git-timestamp.test.ts"
+            ]
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "approxidate and strftime results depend on the clock, timezone and C library.",
+            "basis": "environment",
+            "reason": "They read the current time, TZ and locale."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are paths and are checked exactly, including --follow pathspec arity, -L with a pathspec and an empty path; a subcommand name after \"--\" is a path.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-words",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Words before \"--\" name reflogs or revisions that must resolve. A revision whose ref has no reflog walks nothing and succeeds; a negative or range revision whose excluded side is a commit is refused (cannot walk reflogs for %s), while one whose excluded side is another object, such as an annotated tag or a tree, is not. A word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
+            "basis": "object-resolution",
+            "reason": "Word meaning depends on the repository."
+          },
+          {
+            "id": "output-files",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "The -O order file and --output path must be readable or writable.",
+            "basis": "filesystem",
+            "reason": "They are opened at run time."
+          },
+          {
+            "id": "rotate-skip",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "--rotate-to and --skip-to name paths that must occur in the diff.",
+            "basis": "file-content",
+            "reason": "The queued paths depend on the compared content."
+          },
+          {
+            "id": "empty-output-indicator",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "An empty --output-indicator-* argument reads undefined memory.",
+            "basis": "platform",
+            "reason": "The outcome depends on the memory layout of the build."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values (counts, widths, depths, scores) follow the pinned LP64 compiler/libc profile, including saturation, narrowing and validation order.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "callback-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Callback argument languages (color, color-moved and its whitespace modes, dirstat, rename/break/copy scores, stat widths, ws-error-highlight, diff-filter, empty pickaxe values, output indicators) follow the diff.c callbacks; each is compared with native Git.",
+            "evidence": [
+              "src/commands/diff-color-callback-native.test.ts",
+              "src/commands/diff-dirstat-native.test.ts",
+              "src/commands/diff-moved-colors-native.test.ts",
+              "src/commands/diff-rename-scores-native.test.ts",
+              "src/commands/diff-stat-callback-native.test.ts",
+              "src/commands/diff-ws-error-highlight-native.test.ts",
+              "src/commands/diff-filter-grammar-native.test.ts",
+              "src/commands/pickaxe-empty-native.test.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Whether -G, -I, --word-diff-regex, --color-words and (for log/show) --author, --committer and --grep patterns compile is decided by the platform regcomp; a native acceptance is never refused.",
+            "basis": "platform",
+            "reason": "POSIX regcomp acceptance differs between C libraries."
+          },
+          {
+            "id": "numeric-profile",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Numbers are modeled for the pinned LP64 profile; ILP32 or LLP64 builds saturate and narrow differently.",
+            "basis": "platform",
+            "reason": "C long width is a property of the Git build, not of argv."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Configured defaults (diff.*, color.*, log.*, pretty.<name> aliases, the configured diff-merges mode) change which arguments are accepted; refusals of invalid configuration values belong to Git.",
+            "basis": "configuration",
+            "reason": "Configuration is read from the repository and user files at run time."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
+            "basis": "environment",
+            "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); under the reflog walk --graph itself is refused (revision.graph-walk-order), so every --graph-indent is refused.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/git-2-56-additions.test.ts"
+            ]
+          }
+        ]
+      }
     },
     "stash show": {
       "state": "complete",
@@ -36948,7 +37463,7 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "Creating the output directory, the patch and cover-letter files, and reading --signature-file and --description-file happen at run time.",
+            "summary": "Creating the output directory, the patch and cover-letter files, and reading --signature-file and --description-file happen at run time. An empty --output-directory (-o '') fails to create '' at the top of a work tree but names the current directory when Git runs from a subdirectory (prefix_filename), so it is not refused (checked with Git 2.56.1).",
             "reason": "They depend on the file system."
           },
           {
@@ -40852,7 +41367,7 @@
       "typedCommandAPI": true
     },
     "sparse-checkout": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -40862,10 +41377,144 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/sparse-checkout.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_sparse_checkout",
+        "sources": {
+          "builtin/sparse-checkout.c": [
+            "cmd_sparse_checkout"
+          ]
+        },
+        "waived": {
+          "sparse_checkout_list": "Subcommand reached by dispatch; audited by the `sparse-checkout list` closure.",
+          "sparse_checkout_init": "Subcommand reached by dispatch; audited by the `sparse-checkout init` closure.",
+          "sparse_checkout_set": "Subcommand reached by dispatch; audited by the `sparse-checkout set` closure.",
+          "sparse_checkout_add": "Subcommand reached by dispatch; audited by the `sparse-checkout add` closure.",
+          "sparse_checkout_reapply": "Subcommand reached by dispatch; audited by the `sparse-checkout reapply` closure.",
+          "sparse_checkout_clean": "Subcommand reached by dispatch; audited by the `sparse-checkout clean` closure.",
+          "sparse_checkout_disable": "Subcommand reached by dispatch; audited by the `sparse-checkout disable` closure.",
+          "sparse_checkout_check_rules": "Subcommand reached by dispatch; audited by the `sparse-checkout check-rules` closure."
+        },
+        "obligations": [
+          {
+            "id": "subcommand",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.sparse-checkout.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.sparse-checkout.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch). A -- consumed before the subcommand leaves none, and a word after it is an unknown subcommand (not dispatched).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Only the eight registered subcommand names are accepted as the first operand; their operands belong to the subcommand scopes.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "sparse-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The root reads the configuration and turns off the full-index requirement; list, add, reapply and clean then check the sparse state before they parse their own options (this worktree is not sparse, no sparse-checkout to add to, must be in a sparse-checkout), so even their help word fails outside a sparse checkout.",
+            "reason": "Whether the worktree is sparse, and in cone mode, is repository state."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the sparse-checkout root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "sparse-checkout list": {
       "state": "complete",
@@ -42387,7 +43036,7 @@
       }
     },
     "bisect": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -42398,9 +43047,183 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
-      "remaining": "Repository bisect state, revision/path disambiguation, full refname grammar for custom terms, delegated visualize/run arguments, abbreviations and independent witnesses for every rule. Root dispatch preserves repository-defined custom terms; it does not enumerate only builtin names."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "cmd_bisect dispatches a registered subcommand to its own scope; any other first word is a term of the bisection, handled by bisect_state, which the bisect good, bad, old and new scopes audit. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/bisect.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_bisect",
+        "sources": {
+          "builtin/bisect.c": [
+            "cmd_bisect",
+            "get_terms",
+            "read_reset_when_found",
+            "bisect_reset_when_found"
+          ]
+        },
+        "waived": {
+          "cmd_bisect__reset": "Subcommand reached by dispatch; audited by the `bisect reset` closure.",
+          "cmd_bisect__terms": "Subcommand reached by dispatch; audited by the `bisect terms` closure.",
+          "cmd_bisect__start": "Subcommand reached by dispatch; audited by the `bisect start` closure.",
+          "cmd_bisect__next": "Subcommand reached by dispatch; audited by the `bisect next` closure.",
+          "cmd_bisect__log": "Subcommand reached by dispatch; audited by the `bisect log` closure.",
+          "cmd_bisect__replay": "Subcommand reached by dispatch; audited by the `bisect replay` closure.",
+          "cmd_bisect__skip": "Subcommand reached by dispatch; audited by the `bisect skip` closure.",
+          "cmd_bisect__visualize": "Subcommand reached by dispatch; audited by the `bisect visualize` and `bisect view` closure.",
+          "cmd_bisect__run": "Subcommand reached by dispatch; audited by the `bisect run` closure.",
+          "bisect_state": "A term word is handled by bisect_state; audited by the `bisect good`, `bisect bad`, `bisect old` and `bisect new` closures.",
+          "set_terms": "Audited by the `bisect good` closure.",
+          "check_and_set_terms": "Audited by the `bisect good` closure.",
+          "one_of": "Audited by the `bisect good` closure.",
+          "is_bisect_success": "Audited by the `bisect good` closure.",
+          "parse_reset_when_found": "Audited by the `bisect start` and `bisect run` closures.",
+          "free_terms": "Releases memory only.",
+          "bisect_terms": "Referenced as the struct bisect_terms type; the bisect_terms function is audited by the `bisect terms` closure.",
+          "bisect_reset": "Audited by the `bisect reset` closure; reached only after a bisection found its commit."
+        },
+        "obligations": [
+          {
+            "id": "command-word",
+            "kind": "refusal",
+            "sites": [
+              "cmd_bisect: need a command",
+              "cmd_bisect: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Without a word cmd_bisect refuses the call (need a command, cli.bisect.operands), and a first word help prints usage and fails (cli.bisect.help-word). Option parsing stops at the first non-option word, so a later help word is never read.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "terms",
+            "kind": "refusal",
+            "sites": [
+              "cmd_bisect: no terms defined",
+              "cmd_bisect: unknown command: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Any other first word that is not a subcommand must be a term of the running bisection: bad, good, new or old, or the custom terms in BISECT_TERMS (unknown command otherwise; no terms defined when BISECT_TERMS is malformed). Words that can never be terms are refused from argv: a word that check_term_format rejects (cli.bisect.term-format) and, after --, a subcommand name (cli.bisect.separated-*). Every other word is accepted, because custom terms are repository state.",
+            "reason": "The terms of the running bisection are read from BISECT_TERMS at runtime."
+          },
+          {
+            "id": "found-reset",
+            "kind": "refusal",
+            "sites": [
+              "read_reset_when_found: could not read '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "After a bisection finds its commit, the mode stored in BISECT_RESET_WHEN_FOUND by bisect start or bisect run is read back (an unreadable file or an invalid stored value fails) and the bisection is reset to the original or found commit.",
+            "reason": "The stored mode and the found commit are bisection state."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "A registered subcommand name selects its scope; any other first word is passed with the remaining words to bisect_state (terms).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "bisection",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The running bisection, its terms and its stored reset mode decide what a term word does.",
+            "reason": "Bisection files are repository state."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the bisect root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "bisect start": {
       "state": "complete",
@@ -42512,7 +43335,7 @@
               "bisect_start: unrecognized option: '%s'"
             ],
             "disposition": "modeled",
-            "summary": "Before the first operand, bisect start accepts only --no-checkout, --first-parent, --reset-when-found[=<where>] and the term options; any other word starting with -- is refused. A missing term value cannot be spelled through the typed API. type-git restriction: option words after an operand are still read as options, while Git reads them as pathspecs when an earlier word is not a commit; the corpus records Git accepting four such calls (two term options, an invalid --reset-when-found value, and --reset-when-found with --no-checkout).",
+            "summary": "Before the first operand, bisect start accepts only --no-checkout, --first-parent, --reset-when-found[=<where>] and the term options; any other word starting with -- is refused. A missing term value cannot be spelled through the typed API. type-git restriction: option words after an operand are still read as options, while Git reads them as pathspecs when an earlier word is not a commit; the corpus records Git accepting three such calls (two term options, and --reset-when-found with --no-checkout). A --reset-when-found value after an operand is not checked by type-git (see reset-when-found).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -42574,7 +43397,7 @@
               "parse_reset_when_found: invalid value for '--reset-when-found': '%s'"
             ],
             "disposition": "modeled",
-            "summary": "--reset-when-found takes original (the default without a value) or found, attached with = only; any other value is refused where the word stands (the option is optional-string with allowed values), and the option is refused with --no-checkout once all words are read (cli.bisect-start.reset-when-found-no-checkout). A bare repository implies --no-checkout (bare-no-checkout). After an operand that is not a commit Git reads these words as pathspecs, while type-git still checks them (the options restriction).",
+            "summary": "--reset-when-found takes original (the default without a value) or found, attached with = only. Before any operand any other value is refused where the word stands (cli.bisect-start.reset-when-found-value). With a \"--\" anywhere, bisect_start reads every word before it as an option or a commit and dies on any other word, so a value after an operand is still checked (cli.bisect-start.reset-when-found-value-before-separator). Without a \"--\", Git parses a value after an operand only when every earlier operand names a commit, which the repository decides, so type-git leaves that value to Git and the corpus delegates the refusal. The option is refused with --no-checkout once all words are read (cli.bisect-start.reset-when-found-no-checkout). A bare repository implies --no-checkout (bare-no-checkout). After an operand that is not a commit Git reads the term options, --no-checkout and a bare --reset-when-found as pathspecs, while type-git still reads them as options, so they still count toward the term and --no-checkout rules (the options restriction).",
             "evidence": [
               "test/fixtures/bisect-closure-corpus.json",
               "src/commands/bisect-closure-corpus.test.ts",
@@ -45529,7 +46352,7 @@
       "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
     },
     "maintenance": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -45540,9 +46363,141 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/parent-scopes-closure-corpus.test.ts",
+        "test/types/parent-scopes-closure-corpus.ts"
       ],
-      "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/parent-scopes-closure-corpus.json",
+          "src/commands/parent-scopes-closure-corpus.test.ts",
+          "test/types/parent-scopes-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/parent-scopes-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/parent-scopes-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/parent-scopes-closure-corpus.ts"
+        ]
+      },
+      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against independent Git 2.56.1 outcomes in test/fixtures/parent-scopes-closure-corpus.json (scripts/parent-scopes-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/gc.c.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_maintenance",
+        "sources": {
+          "builtin/gc.c": [
+            "cmd_maintenance"
+          ]
+        },
+        "waived": {
+          "maintenance_run": "Subcommand reached by dispatch; audited by the `maintenance run` closure.",
+          "maintenance_start": "Subcommand reached by dispatch; audited by the `maintenance start` closure.",
+          "maintenance_stop": "Subcommand reached by dispatch; audited by the `maintenance stop` closure.",
+          "maintenance_register": "Subcommand reached by dispatch; audited by the `maintenance register` closure.",
+          "maintenance_unregister": "Subcommand reached by dispatch; audited by the `maintenance unregister` closure.",
+          "maintenance_is_needed": "Subcommand reached by dispatch; audited by the `maintenance is-needed` closure."
+        },
+        "obligations": [
+          {
+            "id": "subcommand",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The root table has OPTION_SUBCOMMAND entries only, without PARSE_OPT_SUBCOMMAND_OPTIONAL: argv without a subcommand is refused (\"need a subcommand\", cli.maintenance.subcommand), a word that is not an exact subcommand name, a prefix included, is refused (\"unknown subcommand\", cli.maintenance.unknown-subcommand) before a later help word, and parsing stops at the first registered subcommand, whose own grammar then applies (dispatch). A -- consumed before the subcommand leaves none, and a word after it is an unknown subcommand (not dispatched).",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the root table (no options besides help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words; before a subcommand they are unknown options of the root table.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Only the six registered subcommand names are accepted as the first operand; their operands belong to the subcommand scopes.",
+            "evidence": [
+              "test/fixtures/parent-scopes-closure-corpus.json",
+              "src/commands/parent-scopes-closure-corpus.test.ts",
+              "test/types/parent-scopes-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "repository",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The root reads no state; the subcommands decide what to do with the repository and configuration.",
+            "reason": "The selected subcommand runs at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of the maintenance root depends on the platform; Windows command-line encoding of words is handled by native Git.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "multi-pack-index": {
       "state": "partial",
@@ -47000,7 +47955,7 @@
       }
     },
     "reflog": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -47039,9 +47994,407 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "src/commands/reflog-show-closure-corpus.test.ts",
+        "test/types/reflog-show-closure-corpus.ts",
+        "src/commands/log-show-option-corpus.test.ts"
       ],
-      "remaining": "Ordered empty/optional-subcommand wrappers, log help/callback timing and retained revision/diff argv are modeled with 425 independent native cases across direct and dispatched calls. Subcommand-name typo prefixes are included. Repository/configuration conditions, object/path resolution, unmodeled callbacks, completion/global help and conditional stash-list delegation remain open. Existing pinned numeric/string profiles and bounded compiler semantics apply; other ABIs and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system. (test/fixtures/empty-file-option-corpus.json)"
+      "remaining": "",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): every typed option spelling of the log option tables with sampled valid and invalid values, each run with and without a commit-graph; state-dependent values are soundness-only",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): operands after \"--\" and the argv-decided revision words (empty, bare ^, option after .., --end-of-options before --) checked exactly; reflog and revision words witnessed for soundness and delegated",
+          "src/commands/reflog-show-closure-corpus.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1): ordered pairs over the families of scripts/log-show-option-corpus.mjs under the reflog walk",
+          "src/commands/reflog-show-closure-corpus.test.ts",
+          "test/types/reflog-show-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/reflog-show-closure-corpus.test.ts: every accepted row serializes to the argv Git ran"
+        ],
+        "independent-git-tests": [
+          "test/fixtures/reflog-show-closure-corpus.json (scripts/reflog-show-closure-corpus.mjs, Git 2.56.1)",
+          "test/fixtures/wrapper-parser-corpus.json: wrapper help exits"
+        ],
+        "compiler-tests": [
+          "test/types/reflog-show-closure-corpus.ts",
+          "test/types/wrapper-parser-corpus.ts"
+        ]
+      },
+      "notes": "The reflog closure follows git log's: cmd_log_reflog is git log with the reflog walk, the oneline format and HEAD as the default revision. scripts/reflog-show-closure-corpus.mjs runs every typed option spelling, sampled values, ordered pairs over the log families and operand forms against Git 2.56.1 in a repository whose HEAD reflog includes a merge, once without and once with a commit-graph. Reflog, revision, object, file-content, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed.",
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_reflog",
+        "sources": {
+          "builtin/reflog.c": [
+            "cmd_reflog"
+          ],
+          "builtin/log.c": [
+            "auto_decoration_style",
+            "clear_decorations_callback",
+            "cmd_log_init_defaults",
+            "cmd_log_init_finish",
+            "cmd_log_reflog",
+            "cmd_log_walk",
+            "cmd_log_walk_no_free",
+            "decorate_callback",
+            "git_log_config",
+            "log_config_init",
+            "log_config_release",
+            "log_line_range_callback",
+            "parse_decoration_style",
+            "session_is_interactive",
+            "set_default_decoration_filter"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "unrecognized-argument",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: unrecognized argument: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "A dash word left after setup_revisions (an unknown option, an abbreviated long name, or an option such as --exclude-promisor-objects that log does not allow) is refused; the typed API has no spelling for such words. cmd_log_reflog reaches the same cmd_log_init_finish check as git log.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "src/commands/log-show-option-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "line-range-pathspec",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_init_finish: -L<range>:<file> cannot be used with pathspec"
+            ],
+            "disposition": "delegated",
+            "summary": "-L with a path after \"--\" is modeled and checked in test/fixtures/log-show-option-corpus.json; a word before \"--\" that Git reads as a path is left to Git.",
+            "basis": "object-resolution",
+            "reason": "Whether a word before \"--\" is a revision or a path depends on the repository."
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_log_walk_no_free: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "summary": "prepare_revision_walk fails on missing or unreadable objects.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "decorate",
+            "kind": "refusal",
+            "sites": [
+              "decorate_callback: invalid --decorate option: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--decorate accepts short, full and auto (case-sensitively) and every Git boolean spelling (yes/no/true/false/on/off in any case, integers and the empty value) through git_parse_maybe_bool, and nothing else.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reflog-walk",
+            "kind": "state",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog selects the reflog walk before setup_revisions, so setup_revisions refuses --graph and --reverse with it (revision.graph-walk-order) and every option that sets revs->limited (revision.limited-reflog), --merge included, since prepare_show_merge always limits the walk; with -L, --parents limits the walk too (revision.line-parents-reflog). --grep-reflog is always allowed. Options that only set topo_order (--topo-order, --date-order, --author-date-order, and -L without parent rewriting) limit the walk only without a commit-graph; the corpus runs each row with and without one, records both outcomes when they differ and delegates those rows.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "topo-order-commit-graph",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "reason": "Whether --topo-order, --date-order, --author-date-order and similar options limit the walk, and so conflict with the reflog walk, depends on whether a commit-graph supplies generation numbers (revision.c:setup_revisions, generation_numbers_enabled).",
+            "summary": "Options that only set topo_order conflict with the reflog walk only without a commit-graph; the typed API accepts them and leaves the outcome to Git."
+          },
+          {
+            "id": "subcommand-dispatch",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_reflog dispatches only when its first word is show, list, exists, write, delete, drop or expire (PARSE_OPT_SUBCOMMAND_OPTIONAL); any other first word, an option or \"--\" included, sends the whole argv to cmd_log_reflog, where a later subcommand name is a revision word and a name after \"--\" is a path. The typed API dispatches by the first operand in the same way.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/wrapper-parser.test.ts",
+              "test/fixtures/wrapper-parser-corpus.json"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_log_reflog runs git log's cmd_log_init_finish and setup_revisions with the reflog walk already selected, so the log option grammar and its rules apply (the reflog-show.* and reflog.* rules mirror log.*; the revision.* group rules see walk-reflogs as active). Every typed spelling, sampled value and ordered pairs over the log families, including --graph-indent, are compared with Git 2.56.1 in scripts/reflog-show-closure-corpus.mjs.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "help-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Before cmd_log_init_finish, cmd_reflog runs an empty-table parse_options pass with KEEP_DASHDASH and KEEP_UNKNOWN_OPT that stops at the first unknown word and leaves the rest to cmd_log_reflog; -h exits there, and the first-pass help exits, split values and short clusters of the log pass follow. The wrapper outcomes were recorded with Git 2.55.0; Git 2.56 only changed the exit status and stream of a requested -h (parse-options.c now exits 0 on stdout and keeps 129 for errors), not which words exit.",
+            "evidence": [
+              "test/fixtures/wrapper-parser-corpus.json",
+              "src/commands/wrapper-parser.test.ts",
+              "test/types/wrapper-parser-corpus.ts",
+              "src/commands/phased-parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit in the first parse pass.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "line-range-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-L <range>:<file> follows line-range.c skip_range_arg and line-log.c parse_lines: a \":\" and a nonempty file name must follow the range, absolute line numbers must be positive, a relative length must be nonzero, a /regex/ scan ending in a backslash is refused, and an LP64-saturated start makes a relative end absolute (cli.log.line-range-syntax). The saturated case follows the pinned build, whose signed overflow at begin + 1 wraps. Ranges past the end of the file, regex and :funcname matches and the file itself are left to Git. The same rule (reflog-show.line-range-syntax, reflog.line-range-syntax) applies under the reflog walk.",
+            "evidence": [
+              "src/constraints/log-line-range.test.ts",
+              "test/fixtures/diff-log-show-closure-corpus.json",
+              "test/types/diff-log-show-closure.ts"
+            ]
+          },
+          {
+            "id": "line-range-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Under the reflog walk, -L without parent rewriting is refused by Git in nearly every repository: without a commit-graph its topo_order limits the walk, which the reflog walk refuses (cannot combine --walk-reflogs with history-limiting options); with one, line-log digs only from a pending commit, and the reflog walk keeps commits out of the pending list, so only a revision naming another object, such as an annotated tag, supplies one (No commit specified?, Non commit %s?). The corpus witnesses -L with an annotated tag, accepted only with a commit-graph. line-log.c and the commit-graph decide this; -L with --parents is refused statically (reflog-walk).",
+            "basis": "repository-state",
+            "reason": "They depend on the file content and commit-graph of the repository."
+          },
+          {
+            "id": "oldest-count",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With --max-count-oldest in effect, a negative final count crashes the oldest-first reflog walk (SIGSEGV in Git 2.56.1, recorded in test/fixtures/reflog-show-closure-corpus.json), so the typed API refuses it unless the final count is positive or zero (reflog-show.oldest-negative-count, reflog.oldest-negative-count). Git exits normally when the walk yields no entry; the typed API refuses those too (a restriction).",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "count-shorthand",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-<n> count shorthand follows setup_revisions.",
+            "evidence": [
+              "src/commands/revision-count-shorthand.test.ts",
+              "test/types/revision-count-shorthand.ts"
+            ]
+          },
+          {
+            "id": "date-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--date modes, --since/--until/--before/--after spellings and timestamp grammars are compared with native Git; arbitrary strftime payloads are passed through.",
+            "evidence": [
+              "src/commands/revision-date-format.test.ts",
+              "src/commands/revision-age.test.ts",
+              "src/constraints/git-timestamp.test.ts"
+            ]
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "approxidate and strftime results depend on the clock, timezone and C library.",
+            "basis": "environment",
+            "reason": "They read the current time, TZ and locale."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are paths and are checked exactly, including --follow pathspec arity, -L with a pathspec and an empty path; a subcommand name after \"--\" is a path.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-words",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Words before \"--\" name reflogs or revisions that must resolve. A revision whose ref has no reflog walks nothing and succeeds; a negative or range revision whose excluded side is a commit is refused (cannot walk reflogs for %s), while one whose excluded side is another object, such as an annotated tag or a tree, is not. A word that names no subcommand reaches cmd_log_reflog as a revision. --stdin input and ref selectors resolve against the repository; acceptances are witnessed for soundness.",
+            "basis": "object-resolution",
+            "reason": "Word meaning depends on the repository."
+          },
+          {
+            "id": "output-files",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "The -O order file and --output path must be readable or writable.",
+            "basis": "filesystem",
+            "reason": "They are opened at run time."
+          },
+          {
+            "id": "rotate-skip",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "--rotate-to and --skip-to name paths that must occur in the diff.",
+            "basis": "file-content",
+            "reason": "The queued paths depend on the compared content."
+          },
+          {
+            "id": "empty-output-indicator",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "An empty --output-indicator-* argument reads undefined memory.",
+            "basis": "platform",
+            "reason": "The outcome depends on the memory layout of the build."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only.",
+            "exclusion": "other-git-versions"
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values (counts, widths, depths, scores) follow the pinned LP64 compiler/libc profile, including saturation, narrowing and validation order.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "callback-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Callback argument languages (color, color-moved and its whitespace modes, dirstat, rename/break/copy scores, stat widths, ws-error-highlight, diff-filter, empty pickaxe values, output indicators) follow the diff.c callbacks; each is compared with native Git.",
+            "evidence": [
+              "src/commands/diff-color-callback-native.test.ts",
+              "src/commands/diff-dirstat-native.test.ts",
+              "src/commands/diff-moved-colors-native.test.ts",
+              "src/commands/diff-rename-scores-native.test.ts",
+              "src/commands/diff-stat-callback-native.test.ts",
+              "src/commands/diff-ws-error-highlight-native.test.ts",
+              "src/commands/diff-filter-grammar-native.test.ts",
+              "src/commands/pickaxe-empty-native.test.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Whether -G, -I, --word-diff-regex, --color-words and (for log/show) --author, --committer and --grep patterns compile is decided by the platform regcomp; a native acceptance is never refused.",
+            "basis": "platform",
+            "reason": "POSIX regcomp acceptance differs between C libraries."
+          },
+          {
+            "id": "numeric-profile",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Numbers are modeled for the pinned LP64 profile; ILP32 or LLP64 builds saturate and narrow differently.",
+            "basis": "platform",
+            "reason": "C long width is a property of the Git build, not of argv."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Configured defaults (diff.*, color.*, log.*, pretty.<name> aliases, the configured diff-merges mode) change which arguments are accepted; refusals of invalid configuration values belong to Git.",
+            "basis": "configuration",
+            "reason": "Configuration is read from the repository and user files at run time."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
+            "basis": "environment",
+            "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "output-file",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--output opens its file for writing while options are parsed (diff.c:diff_opt_output), so an empty name, which can never be opened (in a subdirectory the prefix directory itself is opened), is refused at its position (diff-output-file parser); a -h anywhere exits with usage first. Whether another name can be written is decided by the file system.",
+            "evidence": [
+              "test/fixtures/empty-file-option-corpus.json",
+              "src/commands/empty-file-option-corpus.test.ts",
+              "test/types/empty-file-option-corpus.ts"
+            ]
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); under the reflog walk --graph itself is refused (revision.graph-walk-order), so every --graph-indent is refused.",
+            "evidence": [
+              "test/fixtures/reflog-show-closure-corpus.json",
+              "src/commands/reflog-show-closure-corpus.test.ts",
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/git-2-56-additions.test.ts"
+            ]
+          }
+        ],
+        "waived": {
+          "cmd_reflog_show": "An explicit subcommand is its own audit scope (reflog show).",
+          "cmd_reflog_list": "An explicit subcommand is its own audit scope (reflog list).",
+          "cmd_reflog_exists": "An explicit subcommand is its own audit scope (reflog exists).",
+          "cmd_reflog_write": "An explicit subcommand is its own audit scope (reflog write).",
+          "cmd_reflog_delete": "An explicit subcommand is its own audit scope (reflog delete).",
+          "cmd_reflog_drop": "An explicit subcommand is its own audit scope (reflog drop).",
+          "cmd_reflog_expire": "An explicit subcommand is its own audit scope (reflog expire)."
+        }
+      }
     },
     "stash list": {
       "state": "complete",

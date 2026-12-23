@@ -31,8 +31,9 @@ const BUDGET = {
   bundleGzipBytes: 100 * 1024,
   declarationBytes: 1024 * 1024,
   // 8.6 MB in 0.8.0, before shared declarations and the single catalogue copy; 6.0 MB in
-  // 0.8.17, where the audited grammar keeps growing by a few KB per rule set (about 10% headroom).
-  strictBytes: 6.5 * 1024 * 1024,
+  // 0.8.17 and 6.4 MB in 0.11.5, where the audited grammar keeps growing by a few KB per rule set
+  // (about 15% headroom).
+  strictBytes: 7.5 * 1024 * 1024,
   strictBundleBytes: 256 * 1024,
 };
 
