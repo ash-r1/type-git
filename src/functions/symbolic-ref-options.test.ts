@@ -112,6 +112,8 @@ describe('symbolic-ref options', () => {
       'refs/heads\\..\\..\\config',
       'FETCH_HEAD',
       'MERGE_HEAD',
+      'CONFIG',
+      'OBJECTS',
       'refs/heads/a b',
       'refs/heads/.x',
       'refs/heads/x.lock',

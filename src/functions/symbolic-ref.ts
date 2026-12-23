@@ -6,6 +6,26 @@ import { repoStateOf } from '../internal/repo-state.js';
 
 /** Pseudorefs Git 2.56 refuses to turn into symbolic refs; older Git overwrites them. */
 const PSEUDOREFS = new Set(['FETCH_HEAD', 'MERGE_HEAD']);
+/**
+ * Upper-case spellings of files and directories in a Git directory, which a case-insensitive file
+ * system would overwrite.
+ */
+const GIT_DIR_ENTRIES = new Set([
+  'CONFIG',
+  'DESCRIPTION',
+  'HOOKS',
+  'INFO',
+  'OBJECTS',
+  'REFS',
+  'LOGS',
+  'INDEX',
+  'MODULES',
+  'WORKTREES',
+  'SHALLOW',
+  'COMMONDIR',
+  'GITDIR',
+  'LFS',
+]);
 
 /**
  * The names Git 2.56 writes as symbolic refs: a top-level name of capitals and `_` such as
@@ -17,10 +37,10 @@ const PSEUDOREFS = new Set(['FETCH_HEAD', 'MERGE_HEAD']);
 function checkedSymbolicRefName(name: string): string {
   const safe = name.startsWith('refs/')
     ? name.length > 'refs/'.length && validRefnameFormat(name)
-    : /^[A-Z_]+$/.test(name) && !PSEUDOREFS.has(name);
+    : /^[A-Z_]+$/.test(name) && !PSEUDOREFS.has(name) && !GIT_DIR_ENTRIES.has(name);
   if (!safe) {
     throw new GitArgumentError(
-      `symbolicRef: name must be HEAD-like (capitals and _, not FETCH_HEAD or MERGE_HEAD) or a ` +
+      `symbolicRef: name must be HEAD-like (capitals and _, not FETCH_HEAD, MERGE_HEAD or the name of a Git directory entry such as CONFIG) or a ` +
         `valid ref name below refs/ (got ${JSON.stringify(name)})`,
     );
   }

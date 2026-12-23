@@ -178,7 +178,10 @@ export async function mergeBaseIndependent(
  * neither `ref` nor its reflog holds an ancestor of `commit`. A `ref` that names no ref or is
  * ambiguous, or a `commit` that does not resolve to a commit, throws `GitError`. Reflog entries
  * whose commit is gone (after a history rewrite and gc) are skipped, as Git skips them. Before
- * answering `undefined`, plain `merge-base` checks that `commit` and the history can be read.
+ * answering `undefined`, plain `merge-base` checks that `commit` and the history between `ref`
+ * and `commit` can be read. Git before 2.56 reports a commit it cannot read in the walk from an
+ * older reflog entry like a skipped entry, so in a damaged repository it can still answer
+ * `undefined` there; Git 2.56 fails.
  *
  * @example
  * ```typescript
@@ -199,12 +202,14 @@ export async function mergeBaseForkPoint(
   if (point === undefined) {
     // Git also answers "none" when it cannot read `commit` (with nothing on stderr) or a commit
     // in the walk (with the line skipped above, before Git 2.56). Plain merge-base fails on both
-    // and exits 1 only for unrelated histories.
+    // and exits 1 only for unrelated histories. A ref named like an object id would be read as
+    // that object here, so then only `commit` is checked.
     const { runner, context } = repoStateOf(repo, 'worktree');
+    const commitArg = commit === undefined ? 'HEAD' : (args[3] as string);
     const check = [
       'merge-base',
-      args[2] as string,
-      commit === undefined ? 'HEAD' : (args[3] as string),
+      /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(ref) ? commitArg : (args[2] as string),
+      commitArg,
     ];
     const result = await runner.run(context, check, {
       signal: opts?.signal,

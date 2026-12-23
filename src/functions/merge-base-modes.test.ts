@@ -177,6 +177,10 @@ describe('merge-base modes', () => {
     await run(repo, ['checkout', '-q', '--orphan', 'other']);
     await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
     expect(await mergeBaseForkPoint(repo, 'main', 'other')).toBeUndefined();
+    // A branch named like an object id is a ref name to --fork-point.
+    const hexName = '1234567890123456789012345678901234567890';
+    await run(repo, ['branch', hexName, 'main']);
+    expect(await mergeBaseForkPoint(repo, hexName, 'other')).toBeUndefined();
     await expect(mergeBaseForkPoint(repo, 'missing', 'other')).rejects.toBeInstanceOf(GitError);
   });
 
