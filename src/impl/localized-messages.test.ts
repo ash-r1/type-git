@@ -11,7 +11,7 @@
  * cannot be mistaken for a passing one.
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:net';
@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { GitError } from '../core/types.js';
@@ -53,6 +54,27 @@ if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) 
     'TYPE_GIT_REQUIRE_LOCALEDEF=true but `localedef -i en_US -f UTF-8` failed: install locales',
   );
 }
+
+/**
+ * False only when the selected Git says it was built without gettext (NO_GETTEXT): since Git 2.53
+ * `git version --build-options` prints "gettext: enabled" for a build that can translate, and
+ * such a build ignores every catalog. Older releases do not report it, so the test still runs.
+ */
+const GETTEXT = (() => {
+  if (!gitAtLeast(2, 53)) {
+    return true;
+  }
+  const result = spawnSync('git', ['version', '--build-options'], {
+    encoding: 'utf8',
+    timeout: 10000,
+  });
+  expect(result.status, result.stderr).toBe(0);
+  if (result.stdout.split('\n').includes('gettext: enabled')) {
+    return true;
+  }
+  console.warn('Skipping the translation control: selected Git was built without gettext.');
+  return false;
+})();
 
 /** The message remote-curl.c prints for a failed HTTP request, and its "translation". */
 const MSGID = "unable to access '%s': %s";
@@ -161,7 +183,7 @@ describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () =
     return error as GitError;
   }
 
-  it('lets Git translate its messages with localizedMessages: true', async () => {
+  it.runIf(GETTEXT)('lets Git translate its messages with localizedMessages: true', async () => {
     // The control: the locale and the catalog do translate the message.
     const error = await lsRemoteError(true);
     expect(error.context.stderr).toContain('TRANSLATED-ACCESS');

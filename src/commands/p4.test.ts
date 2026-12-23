@@ -20,14 +20,21 @@ const p4Script = join(execPath.stdout.trim(), 'git-p4');
 const p4Available =
   process.platform !== 'win32' &&
   (() => {
+    let script: string;
     try {
-      readFileSync(p4Script);
+      script = readFileSync(p4Script, 'utf8');
     } catch (error) {
       if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
         console.warn('Skipping native P4 comparisons: selected Git does not install git-p4.');
         return false;
       }
       throw error;
+    }
+    // A Git built with NO_PYTHON installs unimplemented.sh as git-p4: a shell stub that only
+    // reports the missing support. The real script is Python and never prints this.
+    if (script.startsWith('#!/bin/sh') && script.includes('git was built without support for')) {
+      console.warn('Skipping native P4 comparisons: selected Git was built without Python.');
+      return false;
     }
     const result = spawnSync('python3', [p4Script, 'branches', '--help'], {
       encoding: 'utf8',
