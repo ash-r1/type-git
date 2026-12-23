@@ -50,7 +50,8 @@ export async function isAncestor(
  * and still list commits it could not walk past, so those lines throw; other error lines there
  * (such as a damaged commit-graph file, which Git falls back from) leave the answer correct.
  * With `skipsUnreadable` (--fork-point, which skips reflog
- * entries whose commit is gone and reports each as `error: Could not read <hash>`), such lines
+ * entries whose commit is gone or that are not commits, such as an annotated tag, and reports
+ * each as `error: Could not read <hash>` or `error: Object <hash> not a commit`), such lines
  * are not errors.
  */
 /**
@@ -81,7 +82,10 @@ async function mergeBaseList(
   });
   const stderr = withoutStaleAlternates(
     mode.skipsUnreadable
-      ? result.stderr.replace(/^error: Could not read [0-9a-f]+$\n?/gm, '')
+      ? result.stderr.replace(
+          /^error: (?:Could not read [0-9a-f]+|Object [0-9a-f]+ not a commit)$\n?/gm,
+          '',
+        )
       : result.stderr,
   );
   if (

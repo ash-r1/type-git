@@ -261,6 +261,18 @@ describe('merge-base modes', () => {
     expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(fork);
   });
 
+  it('mergeBaseForkPoint skips reflog entries that are not commits, as Git does', async () => {
+    const repo = await repository();
+    await run(repo, ['config', 'core.logAllRefUpdates', 'always']);
+    const fork = await commitOn(repo, 'main', 'fork');
+    await run(repo, ['tag', 'lw', 'main']);
+    await run(repo, ['branch', 'topic']);
+    await commitOn(repo, 'topic', 'topic work');
+    await commitOn(repo, 'main', 'later');
+    await run(repo, ['tag', '-f', '-a', '-m', 'ann', 'lw', 'main']);
+    expect(await mergeBaseForkPoint(repo, 'lw', 'topic')).toBe(fork);
+  });
+
   it('mergeBaseForkPoint throws when Git cannot read commit or a commit in the walk', async () => {
     const repo = await repository();
     await commitOn(repo, 'main', 'b');
