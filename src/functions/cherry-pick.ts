@@ -2,7 +2,34 @@ import { checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
 import type { CherryPickOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
+
+const CHERRY_PICK_OPTION_KEYS = [
+  ...optionKeys<CherryPickOpts>({
+    edit: true,
+    noCommit: true,
+    signoff: true,
+    mainline: true,
+    strategy: true,
+    abort: true,
+    continue: true,
+    skip: true,
+    quit: true,
+    noVerify: true,
+    cleanup: true,
+    rerereAutoupdate: true,
+    strategyOption: true,
+    gpgSign: true,
+    appendCommitName: true,
+    ff: true,
+    allowEmpty: true,
+    allowEmptyMessage: true,
+    empty: true,
+    keepRedundantCommits: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Apply changes from existing commits
@@ -18,9 +45,11 @@ import { repoStateOf } from '../internal/repo-state.js';
 export async function cherryPick(
   repo: WorktreeRepo,
   commits: string | string[],
-  opts?: CherryPickOpts & ExecOpts,
+  options?: CherryPickOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, CHERRY_PICK_OPTION_KEYS);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
   // Check operands before option probes can spawn Git.
   const commitList = control
