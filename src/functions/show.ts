@@ -1,6 +1,6 @@
 import { checkedOperand } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { ShowOpts, WorktreeRepo } from '../core/repo.js';
+import type { Repo, ShowOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -16,11 +16,11 @@ import { repoStateOf } from '../internal/repo-state.js';
  * ```
  */
 export async function show(
-  repo: WorktreeRepo,
+  repo: Repo,
   object: string,
   opts?: ShowOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   validateOptions('show', opts);
   const args = ['show'];
 
