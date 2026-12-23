@@ -7,6 +7,36 @@ import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 import { checkedPathList } from './shared.js';
 
 const PEELED_SUFFIX = '^{}';
+const BROKEN_REF = /^error: (.+) does not point to a valid object!$/;
+
+/** Whether `show-ref` with these options lists `name` (builtin/show-ref.c's filter). */
+function selects(name: string, opts: ShowRefOpts | undefined): boolean {
+  if (opts?.branches || opts?.tags) {
+    const kept =
+      (opts.branches && name.startsWith('refs/heads/')) ||
+      (opts.tags && name.startsWith('refs/tags/'));
+    if (!kept) {
+      return false;
+    }
+  }
+  const patterns = opts?.patterns ?? [];
+  return (
+    patterns.length === 0 ||
+    patterns.some(
+      (pattern) =>
+        name.endsWith(pattern) &&
+        (name.length === pattern.length || name[name.length - pattern.length - 1] === '/'),
+    )
+  );
+}
+
+/** Whether every stderr line reports a broken ref that these options leave out. */
+function onlyUnselectedBrokenRefs(stderr: string, opts: ShowRefOpts | undefined): boolean {
+  return parseLines(stderr).every((line) => {
+    const name = BROKEN_REF.exec(line)?.[1];
+    return name !== undefined ? !selects(name, opts) : !/^(?:error|fatal): /.test(line);
+  });
+}
 
 /**
  * List refs
@@ -17,7 +47,8 @@ const PEELED_SUFFIX = '^{}';
  * matches (Git exits with 1). A symbolic ref whose target is missing is left out. Any other
  * failure throws `GitError`, including a listed ref that points at a missing object. Git before
  * 2.43 (such as 2.25) instead reports such refs on stderr and lists the others, which this
- * returns; when a broken ref was the only match, this throws.
+ * returns; when a broken ref was the only match, this throws, and a broken ref the options
+ * leave out does not turn "no match" into an error.
  *
  * @example
  * ```typescript
@@ -48,8 +79,8 @@ export async function showRef(
     args.push('--', ...checkedPathList('showRef', 'patterns', opts.patterns));
   }
 
-  // Exit 1 with no output means nothing matched, unless Git reported an error: Git before 2.43
-  // exits 1 with `error: ... does not point to a valid object!` when only a broken ref matched.
+  // Exit 1 with no output means nothing matched. Git before 2.43 reports every broken ref on
+  // stderr, also ones the filters leave out; it is an error only when a broken ref would match.
   const result = await runner.run(context, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
@@ -59,7 +90,7 @@ export async function showRef(
     !result.aborted &&
     !result.signal &&
     result.stdout === '' &&
-    !reportsGitError(result.stderr)
+    (!reportsGitError(result.stderr) || onlyUnselectedBrokenRefs(result.stderr, opts))
   ) {
     return [];
   }

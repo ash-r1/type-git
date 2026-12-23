@@ -140,6 +140,10 @@ describe('showRef', () => {
     await writeFile(join(broken.workdir, '.git/refs/heads/bad'), `${'1'.repeat(40)}\n`);
     // Whatever the version, a broken ref that is the only match is an error, not "no match".
     await expect(showRef(broken, { patterns: ['bad'] })).rejects.toBeInstanceOf(GitError);
+    // A broken ref the options leave out is not an error, also when nothing matches.
+    expect(await showRef(broken, { tags: true })).toEqual([]);
+    expect(await showRef(broken, { patterns: ['missing'] })).toEqual([]);
+    expect(await showRef(broken, { patterns: ['ad'] })).toEqual([]);
     const version = await raw(broken, ['version']);
     const [major = 0, minor = 0] = version.stdout.match(/\d+/g)?.map(Number) ?? [];
     if (major === 2 && minor < 43) {
