@@ -326,10 +326,6 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
   for (const rule of compiled) {
     prefixes.push(and(prefixes.at(-1)!, rule));
   }
-  const suffixes = Array<number>(compiled.length + 1).fill(1);
-  for (let i = compiled.length - 1; i >= 0; i--) {
-    suffixes[i] = and(compiled[i]!, suffixes[i + 1]!);
-  }
   const root = prefixes.at(-1)!;
   const products = Array<bigint>(keys.length + 1).fill(1n);
   for (let i = keys.length - 1; i >= 0; i--) {
@@ -373,10 +369,50 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     }
     return result;
   }
+  const unsatisfiable = new Set<string>();
+  function conjunctionWitness(operandIds: readonly number[]): Assignment | undefined {
+    const chosen = new Map<number, number>();
+    function search(operands: readonly number[]): boolean {
+      if (operands.some((id) => id === 0)) {
+        return false;
+      }
+      const open = [...new Set(operands.filter((id) => id > 1))].sort((x, y) => x - y);
+      if (open.length === 0) {
+        return true;
+      }
+      const signature = open.join(',');
+      if (unsatisfiable.has(signature)) {
+        return false;
+      }
+      const level = Math.min(...open.map(levelOf));
+      for (let index = 0; index < widths[level]!; index++) {
+        if (search(open.map((id) => (levelOf(id) === level ? edgeOf(id, index) : id)))) {
+          chosen.set(level, index);
+          return true;
+        }
+      }
+      if (unsatisfiable.size >= 1 << 23) {
+        unsatisfiable.clear();
+      }
+      unsatisfiable.add(signature);
+      return false;
+    }
+    if (!search(operandIds)) {
+      return undefined;
+    }
+    const result: Record<string, unknown> = {};
+    for (const [level, key] of keys.entries()) {
+      const value = domains[key]![chosen.get(level) ?? 0];
+      if (value !== undefined) {
+        result[key] = value;
+      }
+    }
+    return result;
+  }
   const counterexamples = Object.fromEntries(
     rules.map((rule, i) => [
       rule.id,
-      witness(and(and(prefixes[i]!, suffixes[i + 1]!), not(compiled[i]!))),
+      conjunctionWitness([prefixes[i]!, not(compiled[i]!), ...compiled.slice(i + 1)]),
     ]),
   );
   return {
