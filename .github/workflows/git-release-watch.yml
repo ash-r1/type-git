@@ -35,6 +35,9 @@ jobs:
           echo "newer=$(jq -r .newer <<<"$result")" >> "$GITHUB_OUTPUT"
       - name: Open or update the baseline issue
         if: steps.release.outputs.newer == 'true'
+        # Under bash -e (with pipefail), a failed lookup fails the step instead of reading as
+        # "no issue yet" and opening a duplicate.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           BASELINE: ${{ steps.release.outputs.baseline }}
@@ -47,8 +50,14 @@ jobs:
             "Follow \"Moving the baseline\" in docs/design/audit-completion.md to decide whether and when to move it." \
             "" \
             "_Updated by the Git release watch workflow._")
-          number=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" \
-            --jq ".[] | select(.pull_request == null and .title == \"${TITLE}\") | .number" | head -n 1)
+          # Every page of open issues, and only an issue this workflow opened: another issue with
+          # the same title is left alone.
+          # The first match is taken after the call rather than with head, so the lookup's own exit
+          # status decides, and a closed pipe cannot fail it.
+          numbers=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" \
+            --jq ".[] | select(.pull_request == null and .title == \"${TITLE}\"
+              and .user.login == \"github-actions[bot]\") | .number")
+          number=${numbers%%$'\n'*}
           if [ -n "$number" ]; then
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f body="$body" > /dev/null
             echo "Updated issue #${number}"
