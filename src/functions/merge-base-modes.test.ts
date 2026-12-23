@@ -146,6 +146,17 @@ describe('merge-base modes', () => {
     expect(await mergeBaseForkPoint(repo, 'main')).toBe(fork);
   });
 
+  it('mergeBaseForkPoint skips reflog entries whose commit is gone, as Git does', async () => {
+    const repo = await repository();
+    const fork = await commitOn(repo, 'main', 'fork');
+    await run(repo, ['branch', 'topic']);
+    await commitOn(repo, 'topic', 'topic work');
+    const gone = await commitOn(repo, 'main', 'later');
+    await run(repo, ['commit', '-q', '--amend', '--allow-empty', '-m', 'later rewritten']);
+    await unlink(join(repo.workdir, '.git', 'objects', gone.slice(0, 2), gone.slice(2)));
+    expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(fork);
+  });
+
   it('mergeBaseForkPoint returns undefined without a fork point and throws for a missing ref', async () => {
     const repo = await repository();
     await run(repo, ['checkout', '-q', '--orphan', 'other']);
