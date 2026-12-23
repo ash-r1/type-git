@@ -23,7 +23,7 @@ function accepts(command: string, tokens: unknown[], argv: string[]): true | str
 }
 
 describe('config completion closure corpus', () => {
-  it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
+  it('matches every argv-decided Git outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
       if (row.delegated) {

@@ -426,9 +426,12 @@ function buildArguments(
       }
     }
   }
-  const dispatched = spec.parserExit?.mandatorySubcommand
-    ? undefined
-    : dispatchArguments(spec, args);
+  // Words that reach the pipeline pass came after the native first pass, which selects a
+  // subcommand only from its first word: one after a consumed -- is never dispatched.
+  const dispatched =
+    spec.parserExit?.mandatorySubcommand || evaluationMode === 'pipeline'
+      ? undefined
+      : dispatchArguments(spec, args);
   if (dispatched) {
     return buildArguments(
       dispatched.command,

@@ -195,7 +195,19 @@ try {
     // A failure without a diagnostic is a bisection result (for example only skipped commits
     // left), or, without a bisection, visualize and run finding no terms: both are state.
     const silent = failed && result.stderr === '';
-    const delegated = failed && site === undefined && (silent || lines.some((line) => DELEGATED.some((pattern) => pattern.test(line))));
+    // Without a "--", bisect start reads a --reset-when-found value after an operand only when
+    // every earlier operand names a commit, so a refusal of the first invalid value is the
+    // repository's when an operand precedes it. With a "--" every earlier word must be an option
+    // or a commit, so the refusal is decided by the argv.
+    const firstOperand = tokens.findIndex((token) => !Array.isArray(token));
+    const firstInvalid = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--reset-when-found' && token.length === 2 && !['original', 'found'].includes(token[1]));
+    const valueAfterOperand =
+      subcommand === 'start' &&
+      site === 'reset-when-found-value' &&
+      !tokens.some((token) => Array.isArray(token) && token.length === 1 && token[0] === '--') &&
+      firstOperand >= 0 &&
+      firstOperand < firstInvalid;
+    const delegated = valueAfterOperand || (failed && site === undefined && (silent || lines.some((line) => DELEGATED.some((pattern) => pattern.test(line)))));
     if (failed && !delegated && site === undefined) {
       unexpected.push(`${diagnostic} <- ${state} ${JSON.stringify(argv)}`);
     }
@@ -215,8 +227,15 @@ try {
   // type-git restriction: an option word after an operand is still read as an option, while Git
   // reads it as a pathspec once a word is not a commit. These rows record Git's acceptance.
   for (const [state, template] of [['idle', idle]]) {
-    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']], [operand('nonrev'), ['--reset-when-found', 'bogus']], [operand('nonrev'), ['--reset-when-found'], ['--no-checkout']]]) {
+    for (const tail of [[operand('nonrev'), ['--term-good', 'a b']], [operand('nonrev'), ['--term-bad', 'help']], [operand('nonrev'), ['--reset-when-found'], ['--no-checkout']]]) {
       record(state, template, 'start', tail, 'option-after-non-revision');
+    }
+  }
+  // A --reset-when-found value after an operand is parsed only when every earlier word names a
+  // commit; the typed API leaves it to Git. These rows witness both repository outcomes.
+  for (const [state, template] of [['idle', idle]]) {
+    for (const tail of [[operand('nonrev'), ['--reset-when-found', 'bogus']], [operand('main~1'), ['--reset-when-found', 'bogus']], [operand('main~1'), operand('nonrev'), ['--reset-when-found', '']], [['--reset-when-found', 'found'], operand('main~1'), ['--reset-when-found', 'bogus']], [operand('main~1'), ['--reset-when-found', 'bogus'], ['--'], operand('file')], [operand('main~1'), ['--reset-when-found', ''], ['--']], [operand('main~1'), ['--reset-when-found', 'found'], ['--'], operand('file')]]) {
+      record(state, template, 'start', tail);
     }
   }
   if (unexpected.length > 0) {
@@ -236,16 +255,18 @@ try {
   // runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  // A --reset-when-found value outside original and found is not a GitCommandArgument at all, so
-  // those rows are runtime-only.
-  const untypedValue = (row) => row.tokens.some((token) => Array.isArray(token) && token[0] === '--reset-when-found' && token.length === 2 && !['original', 'found'].includes(token[1]));
-  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction && !untypedValue(candidate))) {
+  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction)) {
     const family = `${row.command}:${row.valid}:${row.site ?? ''}:${row.tokens.length}`;
     if ((taken.get(family) ?? 0) < 2 && !typeRows.some((other) => JSON.stringify(other.argv) === JSON.stringify(row.argv))) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);
     }
+  }  // Every argv-decided --reset-when-found value that follows an operand is a type witness.
+  const valueAfterOperand = (row) => row.command === 'bisect start' && row.tokens.findIndex((token) => !Array.isArray(token)) >= 0 && row.tokens.findIndex((token) => !Array.isArray(token)) < row.tokens.findIndex((token) => Array.isArray(token) && token[0] === '--reset-when-found' && token.length === 2);
+  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction && valueAfterOperand(candidate))) {
+    if (!typeRows.includes(row)) typeRows.push(row);
   }
+
   const profile =
     "{ integerProfile: 'bounded'; firstPassEmpty: true; booleanSource: 'modern'; filenameProfile: 'optional'; decimalCallbacks: { 'unified-context': 'modern'; 'revision-count': 'modern'; 'strip-count': 'modern'; 'daemon-count': 'modern'; 'daemon-timeout': 'modern'; 'daemon-init-timeout': 'modern' } }";
   const types = `// Generated by node scripts/bisect-closure-corpus.mjs from independent Git outcomes.\nimport type { CheckedCommandArguments, GitCommandArgument, GitCommandName } from '../../src/commands/types.js';\ntype Check<T extends true> = T;\ntype Accepted<C extends GitCommandName, A extends readonly GitCommandArgument<C>[]> = [CheckedCommandArguments<C, A, ${profile}>] extends [never] ? false : true;\nexport type NativeBisectClosureCases = readonly [\n${typeRows.map((row) => `  Check<Accepted<${JSON.stringify(row.command)}, ${JSON.stringify(row.tokens)}> extends ${row.valid} ? true : false>,`).join('\n')}\n];\n`;

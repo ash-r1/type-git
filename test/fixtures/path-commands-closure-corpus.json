@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated repository: one commit with .gitignore (ign), a and dir/b; the commit, an untracked u, an ignored ign and .git/paths (a) restored before every case; run from the top level unless cwd names a subdirectory; default configuration, except clean.requireForce=false on rows whose config says so; GIT_EDITOR=true; empty file-backed stdin",
+  "profile": "Git 2.56.1; isolated repository: one commit with .gitignore (ign), a and dir/b; the commit, an untracked u, an ignored ign and .git/paths (a) restored before every case; run from the top level unless cwd names a subdirectory; default configuration, except clean.requireForce=false on rows whose config says so; GIT_EDITOR=true; empty file-backed stdin",
   "cases": [
     {
       "command": "clean",
@@ -191797,6 +191797,5604 @@
         "--no-sparse",
         "a",
         "../c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination directory does not exist, source=a, destination=nodir/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-n",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--dry-run",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-f",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--force",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-k",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-v",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--verbose",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "nodir/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--no-sparse",
+        "a",
+        "nodir/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-n",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--dry-run",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-f",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--force",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-k"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-k",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "-v",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--verbose"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--verbose",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--sparse"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--sparse",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: destination is not a directory, source=dir/b, destination=a/c"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-sparse"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--no-sparse",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-n"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-n",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--dry-run",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-f",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--force",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-k"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-k",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-v"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "-v",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--verbose"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--verbose",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--sparse",
+        "dir/b",
+        "a/c"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "usage"
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--no-sparse"
+        ],
+        {
+          "operand": "dir/b"
+        },
+        {
+          "operand": "a/c"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--bogus",
+        "--no-sparse",
+        "dir/b",
+        "a/c"
       ],
       "valid": false,
       "delegated": false,

@@ -2792,6 +2792,14 @@
           ],
           "references": []
         },
+        "bisect_reset_when_found": {
+          "sites": [],
+          "references": [
+            "bisect_reset",
+            "bisect_terms",
+            "free_terms"
+          ]
+        },
         "bisect_run": {
           "sites": [
             {
@@ -3074,6 +3082,51 @@
             "one_of"
           ]
         },
+        "cmd_bisect": {
+          "sites": [
+            {
+              "call": "usage_msg_opt",
+              "text": "need a command",
+              "line": 1625
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1628
+            },
+            {
+              "call": "error",
+              "text": "no terms defined",
+              "line": 1632
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "unknown command: '%s'",
+              "line": 1635
+            }
+          ],
+          "references": [
+            "bisect_reset_when_found",
+            "bisect_state",
+            "bisect_terms",
+            "check_and_set_terms",
+            "cmd_bisect__log",
+            "cmd_bisect__next",
+            "cmd_bisect__replay",
+            "cmd_bisect__reset",
+            "cmd_bisect__run",
+            "cmd_bisect__skip",
+            "cmd_bisect__start",
+            "cmd_bisect__terms",
+            "cmd_bisect__visualize",
+            "free_terms",
+            "get_terms",
+            "is_bisect_success",
+            "one_of",
+            "read_reset_when_found",
+            "set_terms"
+          ]
+        },
         "cmd_bisect__log": {
           "sites": [],
           "references": [
@@ -3310,6 +3363,18 @@
             "check_and_set_terms",
             "get_terms",
             "one_of"
+          ]
+        },
+        "read_reset_when_found": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "could not read '%s'",
+              "line": 319
+            }
+          ],
+          "references": [
+            "parse_reset_when_found"
           ]
         },
         "reset_when_found_mode_name": {
@@ -8077,6 +8142,17 @@
             "report_pack_garbage"
           ]
         },
+        "cmd_maintenance": {
+          "sites": [],
+          "references": [
+            "maintenance_is_needed",
+            "maintenance_register",
+            "maintenance_run",
+            "maintenance_start",
+            "maintenance_stop",
+            "maintenance_unregister"
+          ]
+        },
         "gc_config": {
           "sites": [],
           "references": [
@@ -9100,6 +9176,17 @@
             "decorate_callback",
             "log_line_range_callback",
             "set_default_decoration_filter"
+          ]
+        },
+        "cmd_log_reflog": {
+          "sites": [],
+          "references": [
+            "cmd_log_init_defaults",
+            "cmd_log_init_finish",
+            "cmd_log_walk",
+            "git_log_config",
+            "log_config_init",
+            "log_config_release"
           ]
         },
         "cmd_log_walk": {
@@ -10795,6 +10882,31 @@
           "sites": [],
           "references": []
         },
+        "cmd_notes": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unknown subcommand: `%s'",
+              "line": 1155
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1156
+            }
+          ],
+          "references": [
+            "add",
+            "append_edit",
+            "copy",
+            "get_ref",
+            "list",
+            "merge",
+            "prune",
+            "remove_cmd",
+            "show"
+          ]
+        },
         "concat_messages": {
           "sites": [],
           "references": [
@@ -12336,6 +12448,18 @@
     "builtin/reflog.c": {
       "sha256": "b0e1505af262429aab7e71cf704fb68cd6bca8bff37bc1e0126332319670776d",
       "functions": {
+        "cmd_reflog": {
+          "sites": [],
+          "references": [
+            "cmd_reflog_delete",
+            "cmd_reflog_drop",
+            "cmd_reflog_exists",
+            "cmd_reflog_expire",
+            "cmd_reflog_list",
+            "cmd_reflog_show",
+            "cmd_reflog_write"
+          ]
+        },
         "cmd_reflog_delete": {
           "sites": [
             {
@@ -12403,6 +12527,10 @@
           "references": [
             "show_reflog"
           ]
+        },
+        "cmd_reflog_show": {
+          "sites": [],
+          "references": []
         },
         "cmd_reflog_write": {
           "sites": [
@@ -14309,6 +14437,19 @@
         "clean_tracked_sparse_directories": {
           "sites": [],
           "references": []
+        },
+        "cmd_sparse_checkout": {
+          "sites": [],
+          "references": [
+            "sparse_checkout_add",
+            "sparse_checkout_check_rules",
+            "sparse_checkout_clean",
+            "sparse_checkout_disable",
+            "sparse_checkout_init",
+            "sparse_checkout_list",
+            "sparse_checkout_reapply",
+            "sparse_checkout_set"
+          ]
         },
         "escaped_pattern": {
           "sites": [],

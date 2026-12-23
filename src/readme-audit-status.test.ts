@@ -67,8 +67,13 @@ describe('README audit status', () => {
   });
 
   it('lists exactly the scopes whose closure names an earlier Git release as being re-audited', () => {
-    const reaudited = names(bullet('Being re-audited'));
     const earlier = [...ledger.matchAll(EARLIER_BASELINE_ROW)].map((m) => m[1] as string);
+    // With no scope left on an earlier release, the bullet is dropped altogether.
+    if (earlier.length === 0) {
+      expect(readme).not.toContain('- **Being re-audited');
+      return;
+    }
+    const reaudited = names(bullet('Being re-audited'));
     expect([...reaudited].sort()).toEqual([...earlier].sort());
     for (const name of reaudited) {
       expect(ledger, `README lists unknown scope ${name}`).toContain(`| \`${name}\` |`);

@@ -23,7 +23,7 @@ function wrapperAccepts(row: { command: string; tokens: unknown[]; argv: string[
   }
 }
 
-describe('log/show count options against Git 2.55.0', () => {
+describe('log/show count options against the baseline Git', () => {
   const crashes = new Set(
     corpus.counts
       .filter((row) => row.crash)
@@ -52,7 +52,7 @@ describe('log/show count options against Git 2.55.0', () => {
   });
 });
 
-describe('git diff --cached without revisions against Git 2.55.0', () => {
+describe('git diff --cached without revisions against the baseline Git', () => {
   /** Rows without a revision operand or -h, keyed by argv, under UTC. */
   const utc = new Map(
     corpus.ages.filter((row) => row.zone === 'UTC').map((row) => [JSON.stringify(row.argv), row]),
@@ -91,7 +91,7 @@ describe('git diff --cached without revisions against Git 2.55.0', () => {
   });
 });
 
-describe('git diff completion words against Git 2.55.0', () => {
+describe('git diff completion words against the baseline Git', () => {
   it('accepts a sole completion word, refuses it after other words and in --no-index', () => {
     const mismatches = corpus.completion
       .filter((row) => {
@@ -111,7 +111,7 @@ describe('git diff completion words against Git 2.55.0', () => {
   });
 });
 
-describe('git diff with a bare - against Git 2.55.0', () => {
+describe('git diff with a bare - against the baseline Git', () => {
   it('refuses - before the separator and accepts it as a path after it', () => {
     const mismatches = corpus.dash
       .filter((row) => wrapperAccepts(row) !== row.valid)
