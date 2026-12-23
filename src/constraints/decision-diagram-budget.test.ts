@@ -73,19 +73,28 @@ describe('rule counterexample search', () => {
 
   it('intersects overlapping operands once the depth-first search runs past its budget', () => {
     // Without the budget this shape took minutes from 17 key pairs and doubles per pair.
-    const n = 20;
+    const n = 10;
     const { rules, domains } = overlapping(n);
-    const started = Date.now();
-    const result = solve(rules, domains);
-    expect(Date.now() - started).toBeLessThan(30_000);
-    const defined = rules.filter((rule) => result.counterexamples[rule.id] !== undefined);
+    const searched = solve(rules, domains);
+    // A budget of 64 steps makes most rules fall back to the intersection.
+    const intersected = solve(rules, domains, 64);
+    expect(intersected.counterexamples).toEqual(searched.counterexamples);
+    expect(intersected.size).toBe(searched.size);
+    const defined = rules.filter((rule) => intersected.counterexamples[rule.id] !== undefined);
     expect(defined.map((rule) => rule.id)).toEqual(
       Array.from({ length: n - 1 }, (_, i) => `pair${i + 1}`),
     );
     for (const rule of defined) {
       expect(
-        violations(rules, result.counterexamples[rule.id]!).map((violation) => violation.id),
+        violations(rules, intersected.counterexamples[rule.id]!).map((violation) => violation.id),
       ).toEqual([rule.id]);
     }
+  });
+
+  it('bounds the search for a large overlapping model', () => {
+    const { rules, domains } = overlapping(24);
+    const result = solve(rules, domains);
+    expect(result.counterexamples.pair23).toBeDefined();
+    expect(result.counterexamples.last).toBeUndefined();
   });
 });

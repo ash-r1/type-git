@@ -52,7 +52,16 @@ function mix(hash: number, value: number): number {
  * Nodes, the unique table and the intersection memo live in typed arrays, so that diagrams
  * with millions of nodes fit in a default Node.js heap.
  */
-export function solve(rules: readonly Constraint[], domains: Domains): Exploration {
+export function solve(
+  rules: readonly Constraint[],
+  domains: Domains,
+  /**
+   * Steps one counterexample search may take before its operands are intersected instead.
+   * The command and constraint reports need at most about 8,000 steps for any rule; tests
+   * pass a small budget to exercise the fallback.
+   */
+  searchBudget = 1 << 16,
+): Exploration {
   const keys = Object.keys(domains).sort();
   const levels = new Map(keys.map((key, i) => [key, i]));
   for (const key of keys) {
@@ -370,11 +379,9 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     return result;
   }
   const unsatisfiable = new Set<string>();
-  /**
-   * Search steps for one conjunction before it is intersected instead (see below). The
-   * command and constraint reports need at most about 8,000 steps for any rule.
-   */
-  const SEARCH_BUDGET = 1 << 16;
+  /** Searches may overrun this many times; later rules are intersected without a search. */
+  const OVERRUNS = 8;
+  let overruns = 0;
   /**
    * The lexicographically first assignment that every operand accepts, or undefined. The
    * depth-first search walks the operands side by side and never builds their intersection,
@@ -382,12 +389,16 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
    * residual tuples while the intersection itself stays small. Past the step budget the
    * operands of that rule are intersected with `and`, whose first witness is the same
    * assignment. Each rule tries the search first, so one overrun does not make every later
-   * rule intern its whole conjunction.
+   * rule intern its whole conjunction; after a few overruns the search is skipped, so wasted
+   * steps stay bounded.
    */
   function conjunctionWitness(operandIds: readonly number[]): Assignment | undefined {
-    const found = searchWitness(operandIds);
-    if (found !== 'budget') {
-      return found;
+    if (overruns < OVERRUNS) {
+      const found = searchWitness(operandIds);
+      if (found !== 'budget') {
+        return found;
+      }
+      overruns++;
     }
     let conjunction = 1;
     for (const id of operandIds) {
@@ -402,7 +413,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     const chosen = new Map<number, number>();
     let steps = 0;
     function search(operands: readonly number[]): boolean {
-      if (++steps > SEARCH_BUDGET) {
+      if (++steps > searchBudget) {
         return false;
       }
       if (operands.some((id) => id === 0)) {
@@ -424,7 +435,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
         }
       }
       // An interrupted search proved nothing about this residual tuple.
-      if (steps > SEARCH_BUDGET) {
+      if (steps > searchBudget) {
         return false;
       }
       if (unsatisfiable.size >= 1 << 23) {
@@ -434,7 +445,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       return false;
     }
     if (!search(operandIds)) {
-      return steps > SEARCH_BUDGET ? 'budget' : undefined;
+      return steps > searchBudget ? 'budget' : undefined;
     }
     const result: Record<string, unknown> = {};
     for (const [level, key] of keys.entries()) {
