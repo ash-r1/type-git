@@ -53,7 +53,7 @@ function classify(argv, state, result) {
   }
   const help = argv.at(-1) === '-h' && (result.status === 0 || result.status === 129) && /^usage: /.test(result.stdout + result.stderr) && !/^(BUG|fatal|error):/m.test(result.stderr);
   const ok = help || (result.status === 0 && result.stderr === '');
-  const failed = ((result.status === 0 || result.status === 129) && /^(error|usage):/m.test(result.stderr)) || (result.status === 128 && /^(fatal|error):/m.test(result.stderr));
+  const failed = (result.status === 129 && /^(error|usage):/m.test(result.stderr)) || (result.status === 128 && /^(fatal|error):/m.test(result.stderr));
   if (!ok && !failed) throw new Error(`Unclassified ${JSON.stringify(argv)} (${state}): ${result.status}: ${result.stdout.slice(0, 200)}${result.stderr.slice(0, 200)}`);
   return ok;
 }

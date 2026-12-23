@@ -65,7 +65,7 @@ describe('conditional stash-list delegation', () => {
           expect(outcome.status).toBe(path.exitCode);
         } else {
           expect([path.command, ...path.argv], JSON.stringify(row.argv)).toEqual(outcome.childArgv);
-          expect(path.exitStatus).toBe('boolean');
+          expect(path.exitStatus).toBe('preserve');
           // Since Git 2.56, stash list exits with the status of its log child.
           expect(outcome.status).toBe(outcome.childStatus);
         }

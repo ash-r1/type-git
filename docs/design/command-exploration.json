@@ -206553,7 +206553,7 @@
             "refs/stash",
             "--"
           ],
-          "exitStatus": "boolean"
+          "exitStatus": "preserve"
         }
       },
       "parserExit": {

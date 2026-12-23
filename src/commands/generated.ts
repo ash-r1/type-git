@@ -98275,7 +98275,7 @@ const commandSpec314 = {
     '--git-completion-helper-all': sharedOption5 as typeof sharedOption5,
   },
   rules: [],
-  source: 'Git 2.55.0 builtin/stash.c:list_stash; builtin/log.c:cmd_log',
+  source: 'Git 2.56.1 builtin/stash.c:list_stash; builtin/log.c:cmd_log',
   separator: true,
   parserExit: {
     flags: ['-h', '--help', '--help-all'],
@@ -98307,7 +98307,7 @@ const commandSpec314 = {
       command: 'log',
       prepend: ['--format=%gd: %gs', '-g', '--first-parent'],
       append: ['refs/stash', '--'],
-      exitStatus: 'boolean',
+      exitStatus: 'preserve',
     },
   },
   initial: {
