@@ -11,7 +11,7 @@ import type {
   BranchInfo,
   BranchOpts,
   BranchRenameOpts,
-  WorktreeRepo,
+  Repo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
@@ -56,11 +56,8 @@ function branchObjectNameAtom(abbrev: number | undefined): string {
  *
  * Wraps: `git branch --list`
  */
-export async function branchList(
-  repo: WorktreeRepo,
-  opts?: BranchOpts & ExecOpts,
-): Promise<BranchInfo[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Promise<BranchInfo[]> {
+  const { runner, context } = repoStateOf(repo);
   // A --format replaces the -v/--abbrev columns, so the format carries what they would show.
   const fields = [
     '%(refname:short)',
@@ -159,8 +156,8 @@ export async function branchList(
  *
  * Wraps: `git branch --show-current`
  */
-export async function branchCurrent(repo: WorktreeRepo, opts?: ExecOpts): Promise<string | null> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function branchCurrent(repo: Repo, opts?: ExecOpts): Promise<string | null> {
+  const { runner, context } = repoStateOf(repo);
   const args = ['symbolic-ref', '--quiet', '--short', 'HEAD'];
   const result = await runner.run(context, args, opts);
   if (result.exitCode === 1 && !result.aborted) {
@@ -176,11 +173,11 @@ export async function branchCurrent(repo: WorktreeRepo, opts?: ExecOpts): Promis
  * Wraps: `git branch <name>`
  */
 export async function branchCreate(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   options?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, BRANCH_CREATE_OPTION_KEYS);
   const args = ['branch'];
@@ -242,11 +239,11 @@ export async function branchCreate(
  * Wraps: `git branch -d|-D <name>`
  */
 export async function branchDelete(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   opts?: BranchDeleteOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const args = ['branch'];
 
   if (opts?.remote) {
@@ -261,6 +258,19 @@ export async function branchDelete(
 
   args.push(checkedOperand('branch.delete', 'name', name));
 
+  // In a work tree Git refuses to delete the checked-out branch; in a bare repository it deletes
+  // the branch HEAD points to, even with -d, and leaves HEAD unborn. Refuse that here.
+  if (context.type === 'bare' && !opts?.remote) {
+    const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], {
+      signal: opts?.signal,
+    });
+    if (head.exitCode === 0 && (await namesHeadBranch(runner, context, name, head.stdout, opts))) {
+      throw new GitArgumentError(
+        `branch.delete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
+      );
+    }
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
@@ -272,12 +282,12 @@ export async function branchDelete(
  * Wraps: `git branch -m <old> <new>`
  */
 export async function branchRename(
-  repo: WorktreeRepo,
+  repo: Repo,
   oldName: string,
   newName: string,
   opts?: BranchRenameOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
     [
@@ -294,4 +304,107 @@ export async function branchRename(
       signal: opts?.signal,
     },
   );
+}
+
+/**
+ * Whether deleting the branch `name` in a bare repository would leave HEAD unborn. The name is
+ * expanded as `git branch` expands it (`check-ref-format --branch` handles `@{-N}` and
+ * `@{upstream}`); a `@{...}` name that cannot be expanded is refused, as its expansion is unknown,
+ * and another name it refuses (such as `HEAD`) is used as it is.
+ * The expansion is compared with every link of HEAD's symbolic-ref chain, walked one link at a time
+ * with `symbolic-ref --no-recurse` (Git 2.38+). Older Git cannot read one link, so there the name
+ * is refused when its own chain ends where HEAD's does, which also refuses an alias of HEAD's
+ * branch that HEAD does not go through. Case folds under `core.ignorecase` (a loose ref in another
+ * case is the same file there) and Unicode is composed under `core.precomposeunicode`, as Git
+ * composes arguments there; both apply also when the name resolves only through the file system
+ * matching a loose ref under another spelling. A missing branch is left to Git, which reports it
+ * (or, for a dangling symbolic branch, deletes it; HEAD through it is unborn already).
+ */
+async function namesHeadBranch(
+  runner: ReturnType<typeof repoStateOf>['runner'],
+  context: ReturnType<typeof repoStateOf>['context'],
+  name: string,
+  headTarget: string,
+  opts: ExecOpts | undefined,
+): Promise<boolean> {
+  const signal = opts?.signal;
+  const expanded = await runner.run(context, ['check-ref-format', '--branch', name], { signal });
+  if (expanded.exitCode !== 0 && name.includes('@{')) {
+    return true;
+  }
+  // check-ref-format refuses some names `git branch -d` still takes (such as "HEAD"): use them as
+  // they are.
+  const branch = expanded.exitCode === 0 ? expanded.stdout.trim() : name;
+  let candidates = [`refs/heads/${branch}`];
+  // A branch that does not resolve (HEAD unborn on it) is left to Git.
+  const exists = await runner.run(
+    context,
+    ['show-ref', '--verify', '--quiet', candidates[0] as string],
+    { signal },
+  );
+  if (exists.exitCode !== 0) {
+    return false;
+  }
+  let links: string[] = [];
+  let current = 'HEAD';
+  for (let depth = 0; depth < 10; depth++) {
+    const link = await runner.run(context, ['symbolic-ref', '--quiet', '--no-recurse', current], {
+      signal,
+    });
+    if (link.exitCode === 129) {
+      // No --no-recurse: compare the end of the name's chain with the end of HEAD's.
+      const end = await runner.run(
+        context,
+        ['rev-parse', '--quiet', '--symbolic-full-name', candidates[0] as string],
+        { signal },
+      );
+      if (end.exitCode === 0 && end.stdout.trim() !== '') {
+        candidates.push(end.stdout.trim());
+      }
+      links = [headTarget.trim()];
+      break;
+    }
+    if (link.exitCode !== 0) {
+      break;
+    }
+    current = link.stdout.trim();
+    links.push(current);
+  }
+  const matches = (): boolean => candidates.some((candidate) => links.includes(candidate));
+  if (matches()) {
+    return true;
+  }
+  const config = await runner.run(
+    context,
+    ['config', '--type=bool', '--get-regexp', '^core\\.(ignorecase|precomposeunicode)$'],
+    { signal },
+  );
+  // One line per value from every scope, in order: the last one wins, as in Git.
+  const values = new Map<string, string>();
+  for (const line of config.stdout.split('\n')) {
+    const [key, value] = line.split(' ');
+    if (key && value) {
+      values.set(key, value);
+    }
+  }
+  // The name resolves although no ref has exactly that name: the file system matched a loose ref
+  // in another case or Unicode form, whatever core.ignorecase says, so the names share a file.
+  const listed = await runner.run(
+    context,
+    ['for-each-ref', '--format=%(refname)', candidates[0] as string],
+    { signal },
+  );
+  const aliased = !listed.stdout.split('\n').includes(candidates[0] as string);
+  let fold = (ref: string): string => ref;
+  if (aliased || values.get('core.precomposeunicode') === 'true') {
+    const previous = fold;
+    fold = (ref) => previous(ref).normalize('NFC');
+  }
+  if (aliased || values.get('core.ignorecase') === 'true') {
+    const previous = fold;
+    fold = (ref) => previous(ref).toLowerCase();
+  }
+  candidates = candidates.map(fold);
+  links = links.map(fold);
+  return matches();
 }

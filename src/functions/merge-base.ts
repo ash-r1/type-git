@@ -1,5 +1,5 @@
 import { checkedRevision } from '../core/operands.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { Repo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { exitCodeAnswer } from './shared.js';
 
@@ -19,7 +19,7 @@ import { exitCodeAnswer } from './shared.js';
  * ```
  */
 export async function isAncestor(
-  repo: WorktreeRepo,
+  repo: Repo,
   ancestor: string,
   descendant: string,
   opts?: ExecOpts,
