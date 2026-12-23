@@ -2,6 +2,7 @@ name: Git release watch
 
 # Once a week, compare the newest Git release with the audit baseline of record
 # (spec/upstream/command-inventory.json) and keep one issue open while the baseline is behind.
+# Closing that issue while the baseline is still behind gets a new one on the next run.
 # The issue is the only thing this workflow writes.
 on:
   schedule:
@@ -47,7 +48,7 @@ jobs:
           body=$(printf '%s\n' \
             "Git ${LATEST} is newer than the audit baseline Git ${BASELINE} (spec/upstream/command-inventory.json)." \
             "" \
-            "Follow \"Moving the baseline\" in docs/design/audit-completion.md to decide whether and when to move it." \
+            "Follow \"Changing the baseline\" in docs/design/audit-completion.md to decide whether and when to move it." \
             "" \
             "_Updated by the Git release watch workflow._")
           # Every page of open issues, and only an issue this workflow opened: another issue with
@@ -59,8 +60,17 @@ jobs:
               and .user.login == \"github-actions[bot]\") | .number")
           number=${numbers%%$'\n'*}
           if [ -n "$number" ]; then
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f body="$body" > /dev/null
-            echo "Updated issue #${number}"
+            # Rewrite the body only when the newest release changed, and say so in a comment:
+            # a body edit notifies nobody.
+            current=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${number}" --jq '.body')
+            if [ "$current" = "$body" ]; then
+              echo "Issue #${number} already names Git ${LATEST}"
+            else
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f body="$body" > /dev/null
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" \
+                -f body="Git ${LATEST} is now the newest release." > /dev/null
+              echo "Updated issue #${number}"
+            fi
           else
             gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" -f body="$body" --jq '.html_url'
           fi
