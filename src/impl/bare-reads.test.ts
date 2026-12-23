@@ -69,11 +69,26 @@ describe('bare repository reads and ref updates', () => {
     await tg.branchDelete(bare, 'renamed', { force: true });
     // Git would delete the branch HEAD points to in a bare repository, even with -d.
     await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
-    for (const name of ['Main', '@', 'main@{0}', '@{-1}']) {
-      await expect(tg.branchDelete(bare, name, { force: true }), name).rejects.toThrow(
-        'HEAD points to',
-      );
-    }
+    // "topic@{u}" expands to the upstream; Git deletes HEAD's branch when that is the upstream.
+    await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
+    await tg.branchCreate(bare, 'other', { startPoint: 'HEAD~1' });
+    await tg.raw(bare, ['config', 'branch.topic.remote', '.']);
+    await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/main']);
+    await expect(tg.branchDelete(bare, 'topic@{u}', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/other']);
+    await tg.branchDelete(bare, 'topic@{u}', { force: true });
+    expect(await tg.refExists(bare, 'refs/heads/other')).toBe(false);
+    // A name that expands to nothing is left to Git's own "not found" error.
+    await expect(tg.branchDelete(bare, 'main@{0}', { force: true })).rejects.not.toThrow(
+      'HEAD points to',
+    );
+    // Without core.ignorecase another case is another branch.
+    await tg.raw(bare, ['config', 'core.ignorecase', 'false']);
+    await tg.branchCreate(bare, 'Main', { startPoint: 'HEAD~1' });
+    await tg.branchDelete(bare, 'Main', { force: true });
+    await tg.branchDelete(bare, 'topic', { force: true });
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');

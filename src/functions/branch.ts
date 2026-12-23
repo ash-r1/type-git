@@ -264,13 +264,28 @@ export async function branchDelete(
     const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], {
       signal: opts?.signal,
     });
-    // Git expands "@{...}" forms (such as "topic@{u}" or "@{-1}") and "@" before deleting, and
-    // may match a name in another case on a case-insensitive file system: refuse those too.
-    const target = head.stdout.trim().toLowerCase();
-    if (
-      head.exitCode === 0 &&
-      (name === '@' || name.includes('@{') || target === `refs/heads/${name}`.toLowerCase())
-    ) {
+    // Git expands "@{...}" forms (such as "topic@{u}") before deleting, so compare the expansion,
+    // and fold case where the repository says its file system ignores it.
+    let full = `refs/heads/${name}`;
+    if (head.exitCode === 0 && name.includes('@{')) {
+      const resolved = await runner.run(
+        context,
+        ['rev-parse', '--quiet', '--symbolic-full-name', name],
+        { signal: opts?.signal },
+      );
+      full = resolved.exitCode === 0 ? resolved.stdout.trim() : '';
+    }
+    let target = head.stdout.trim();
+    if (head.exitCode === 0 && target !== full && full !== '') {
+      const ignoreCase = await runner.run(context, ['config', '--type=bool', 'core.ignorecase'], {
+        signal: opts?.signal,
+      });
+      if (ignoreCase.stdout.trim() === 'true') {
+        target = target.toLowerCase();
+        full = full.toLowerCase();
+      }
+    }
+    if (head.exitCode === 0 && full !== '' && target === full) {
       throw new GitArgumentError(
         `branch.delete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
       );

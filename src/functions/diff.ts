@@ -69,35 +69,36 @@ export function diff<T extends string, const M extends boolean | undefined = boo
 ): Promise<DiffResult | string[]>;
 /**
  * On a bare repository there is no work tree: compare two commits (`'A..B'`, `'A...B'`,
- * `'R^!'`), or the index with one revision through `staged`.
+ * `'R^!'`), or the index with one revision through `staged`. A `Repo` handle of either kind
+ * takes these forms too.
  */
 export function diff<T extends string>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareDiffRange<T>,
   opts: BareRangeDiffOpts & { nameOnly: true } & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareDiffRange<T>,
   opts?: BareRangeDiffOpts & { nameOnly?: false } & ExecOpts,
 ): Promise<DiffResult>;
 export function diff<T extends string>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareDiffRange<T>,
   opts?: BareRangeDiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
   opts: BareStagedDiffOpts<M> & { nameOnly: true } & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
   opts: BareStagedDiffOpts<M> & { nameOnly?: false } & ExecOpts,
 ): Promise<DiffResult>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
   opts: BareStagedDiffOpts<M> & ExecOpts,
 ): Promise<DiffResult | string[]>;
@@ -298,15 +299,16 @@ export function hasDiff<T extends string>(
 ): Promise<boolean>;
 /**
  * On a bare repository there is no work tree: compare two commits (`'A..B'`, `'A...B'`,
- * `'R^!'`), or the index with one revision through `staged`.
+ * `'R^!'`), or the index with one revision through `staged`. A `Repo` handle of either kind
+ * takes these forms too.
  */
 export function hasDiff<T extends string>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareDiffRange<T>,
   opts?: HasDiffOpts & { staged?: false } & ExecOpts,
 ): Promise<boolean>;
 export function hasDiff<T extends string>(
-  repo: BareRepo,
+  repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
   opts: HasDiffOpts & { staged: true } & ExecOpts,
 ): Promise<boolean>;

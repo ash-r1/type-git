@@ -1,4 +1,4 @@
-import type { BareRepo, WorktreeRepo } from '../../src/core/repo.js';
+import type { BareRepo, Repo, WorktreeRepo } from '../../src/core/repo.js';
 import {
   branchCreate,
   branchCurrent,
@@ -80,3 +80,9 @@ void diff(worktree);
 void diff(worktree, 'HEAD~1');
 void hasDiff(worktree);
 void range;
+
+// A handle of either kind takes the forms a bare repository takes.
+declare const either: Repo;
+void diff(either, 'A..B');
+void diff(either, undefined, { staged: true });
+void hasDiff(either, 'A..B');
