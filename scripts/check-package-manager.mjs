@@ -31,7 +31,7 @@ const real = (path) => {
 };
 const initCwd = process.env.INIT_CWD;
 const fromRoot = initCwd === undefined ? '' : relative(real(repoRoot), real(initCwd));
-const outside = fromRoot.startsWith('..') || resolve(fromRoot) === fromRoot;
+const outside = /^\.\.(?:[\\/]|$)/.test(fromRoot) || resolve(fromRoot) === fromRoot;
 const startedHere = fromRoot === '' || !outside;
 const npmCommand = process.env.npm_command ?? 'install';
 const npmInstall = /^(install|ci|install-test|install-ci-test|update)$/.test(npmCommand);
