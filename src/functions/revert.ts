@@ -2,7 +2,29 @@ import { checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
 import type { RevertOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
+
+const REVERT_OPTION_KEYS = [
+  ...optionKeys<RevertOpts>({
+    edit: true,
+    noCommit: true,
+    mainline: true,
+    abort: true,
+    continue: true,
+    skip: true,
+    quit: true,
+    noVerify: true,
+    cleanup: true,
+    signoff: true,
+    rerereAutoupdate: true,
+    strategy: true,
+    strategyOption: true,
+    gpgSign: true,
+    reference: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Revert existing commits
@@ -18,9 +40,11 @@ import { repoStateOf } from '../internal/repo-state.js';
 export async function revert(
   repo: WorktreeRepo,
   commits: string | string[],
-  opts?: RevertOpts & ExecOpts,
+  options?: RevertOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, REVERT_OPTION_KEYS);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
   // Check operands before option probes can spawn Git.
   const commitList = control

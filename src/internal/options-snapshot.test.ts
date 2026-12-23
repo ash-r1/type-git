@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { optionKeys, snapshotOptions } from './options-snapshot.js';
 
 type Opts = {
+  since?: Date;
   init?: boolean;
   jobs?: number;
   paths?: string[];
@@ -9,6 +10,7 @@ type Opts = {
   onProgress?: () => void;
 };
 const KEYS = optionKeys<Opts>({
+  since: true,
   init: true,
   jobs: true,
   paths: true,
@@ -67,5 +69,22 @@ describe('snapshotOptions', () => {
     const copy = snapshotOptions(parsed, KEYS);
     expect(copy?.jobs).toBeUndefined();
     expect(copy?.init).toBe(true);
+  });
+
+  it('copies dates', () => {
+    const since = new Date('2026-01-01T00:00:00Z');
+    const copy = snapshotOptions<Opts>({ since }, KEYS);
+    since.setTime(0);
+    expect(copy?.since?.toISOString()).toBe('2026-01-01T00:00:00.000Z');
+  });
+
+  it('copies the time a date holds, not what an overridden getTime returns', () => {
+    class OddDate extends Date {
+      public override getTime(): number {
+        return 0;
+      }
+    }
+    const copy = snapshotOptions<Opts>({ since: new OddDate('2026-01-01T00:00:00Z') }, KEYS);
+    expect(copy?.since?.toISOString()).toBe('2026-01-01T00:00:00.000Z');
   });
 });
