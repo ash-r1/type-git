@@ -219,6 +219,9 @@ try {
         // An empty or separator-only path names the current subdirectory, and Windows also
         // splits the path at '\\'.
         delegated = true;
+      } else if (/^fatal: invalid reference: $/.test(diagnostic) && operands[1] === '') {
+        // An empty commit-ish never resolves, whatever the repository holds.
+        site = 'empty-commit-ish';
       } else if (/^fatal: --\[no-\]track can only be used if a new branch is created$/.test(diagnostic) && !has(tokens, '-d', '--detach')) {
         // Without --detach, whether a branch is created depends on the commit-ish resolving.
         delegated = true;
@@ -253,6 +256,11 @@ try {
   }
   for (const path of ['', 'q', 'q/', 'q//', '../q/', '../HEAD/', '../x./', 'a/-D', '-D/', '../-x', '../q\\-D']) {
     record('worktree add', [['--'], operand(path)]);
+  }
+  // An empty commit-ish is refused after parsing in every branch mode; a help word exits first.
+  for (const words of [[], [['-b', 'n']], [['-B', 'n']], [['-d']], [['-f']], [['--no-checkout']], [['--track']]]) {
+    record('worktree add', [...words, operand('../p'), operand('')]);
+    record('worktree add', [...words, operand('../p'), operand(''), ['-h']]);
   }
   record('worktree move', [['-f'], ['-f'], operand('../lk'), operand('../moved')]);
   record('worktree remove', [['-f'], ['-f'], operand('../lk')]);

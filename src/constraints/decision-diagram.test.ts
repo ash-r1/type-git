@@ -212,7 +212,7 @@ describe('reduced ordered decision diagrams', () => {
     );
     expect(result.total).toBe(2n ** 80n);
     expect(result.accepted).toBe(81n);
-    expect(result.nodes.length).toBeLessThan(20000);
+    expect(result.size).toBeLessThan(20000);
   });
 
   it('handles operand cardinality and value predicates at their boundaries', () => {

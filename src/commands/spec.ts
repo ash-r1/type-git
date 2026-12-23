@@ -72,6 +72,8 @@ export type OptionSpec = {
   nativeIntegerTiming?: 'repack-max-pack-size';
   /** Selected read-tree exclude callback family, including its deferred final prerequisite. */
   nativeReadTreeExclude?: boolean;
+  /** update-index --cacheinfo: the three-word form reads the next two words raw. */
+  nativeCacheinfo?: boolean;
   /** Legacy ls-tree bit options that became mutually exclusive command modes. */
   nativeLsTreeMode?: boolean;
   /** Options absent from the observed legacy ls-tree bit family. */
@@ -90,7 +92,7 @@ export type OptionSpec = {
   firstOnly?: boolean;
   /** The native callback consumes all remaining words as literal operands. */
   consumesRest?: boolean;
-  /** Before-token constraints: $value is incoming; $remaining contains subsequent API tokens. */
+  /** Before-token constraints: $value is incoming; $remaining contains subsequent API tokens; $tail is $value followed by them. */
   checks?: readonly Constraint[];
   /** Ordered callback side effects after assigning the option. `all` tests the current state. */
   effects?: readonly {
