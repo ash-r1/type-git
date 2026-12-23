@@ -23,6 +23,8 @@ jobs:
         run: pnpm check
       - name: Native oracle environment regression
         run: node --test scripts/native-oracle-env.node-test.mjs
+      - name: Git release watch regression
+        run: node --test scripts/git-release-watch.node-test.mjs
 
   upstream-snapshots:
     name: Upstream snapshots

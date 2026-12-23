@@ -1,0 +1,57 @@
+name: Git release watch
+
+# Once a week, compare the newest Git release with the audit baseline of record
+# (spec/upstream/command-inventory.json) and keep one issue open while the baseline is behind.
+# The issue is the only thing this workflow writes.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: git-release-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Compare with the audit baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Find the newest Git release
+        id: release
+        run: |
+          result=$(node scripts/git-release-watch.mjs)
+          echo "$result"
+          echo "baseline=$(jq -r .baseline <<<"$result")" >> "$GITHUB_OUTPUT"
+          echo "latest=$(jq -r .latest <<<"$result")" >> "$GITHUB_OUTPUT"
+          echo "newer=$(jq -r .newer <<<"$result")" >> "$GITHUB_OUTPUT"
+      - name: Open or update the baseline issue
+        if: steps.release.outputs.newer == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE: ${{ steps.release.outputs.baseline }}
+          LATEST: ${{ steps.release.outputs.latest }}
+          TITLE: 'Git release newer than the audit baseline'
+        run: |
+          body=$(printf '%s\n' \
+            "Git ${LATEST} is newer than the audit baseline Git ${BASELINE} (spec/upstream/command-inventory.json)." \
+            "" \
+            "Follow \"Moving the baseline\" in docs/design/audit-completion.md to decide whether and when to move it." \
+            "" \
+            "_Updated by the Git release watch workflow._")
+          number=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" \
+            --jq ".[] | select(.pull_request == null and .title == \"${TITLE}\") | .number" | head -n 1)
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f body="$body" > /dev/null
+            echo "Updated issue #${number}"
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" -f body="$body" --jq '.html_url'
+          fi
