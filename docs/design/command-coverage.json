@@ -12,8 +12,8 @@
   ],
   "typedScopes": 433,
   "auditedScopes": 435,
-  "completeConstraintAudits": 175,
-  "finalRules": 2316,
+  "completeConstraintAudits": 176,
+  "finalRules": 2319,
   "callbackTransitions": 570,
   "interpretation": "Typed API coverage is separate from upstream constraint completeness. Exploration is exact only over the declared finite normalized-state domains, not over all argv or repository states."
 }
