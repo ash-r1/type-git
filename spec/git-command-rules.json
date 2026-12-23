@@ -3260,6 +3260,15 @@
       "source": "Git 2.56.1 builtin/branch.c:delete_merged_branches -> ref-filter.c:ref_filter_forked_add"
     },
     {
+      "id": "branch-set-upstream-to-name",
+      "kind": "scalar",
+      "key": "set-upstream-to",
+      "parser": "upstream-name",
+      "origin": "git",
+      "reason": "The final --set-upstream-to value must resolve as a revision and dwim to a branch (branch.c:dwim_branch_start with explicit tracking); an empty value, or one whose every dwim expansion fails check_refname_format (a..b, main~1, :/text, a glob), is refused in every repository. Git checks it after parsing, so a help word anywhere in argv exits first, and --no-set-upstream-to clears it.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch -> branch.c:dwim_and_setup_tracking/dwim_branch_start"
+    },
+    {
       "id": "branch-create-arity",
       "kind": "arity",
       "origin": "git",

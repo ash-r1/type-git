@@ -80,6 +80,21 @@ export function validForkedPattern(value: string): boolean {
 }
 
 /**
+ * branch.c:dwim_branch_start for `git branch --set-upstream-to` (explicit tracking): the value
+ * must resolve as a revision and dwim to a ref, so it can name an upstream only when an expansion
+ * of refs.c:ref_rev_parse_rules passes check_refname_format(REFNAME_ALLOW_ONELEVEL), as in
+ * validForkedPattern but without the glob exemption. Values with '@' are left to the repository.
+ * `false` means the value is refused in every repository.
+ */
+export function validUpstreamName(value: string): boolean {
+  return (
+    value.includes('@') ||
+    validRefnameFormat(value, true) ||
+    validRefnameFormat(`refs/remotes/${value}/HEAD`)
+  );
+}
+
+/**
  * repo_interpret_branch_name (INTERPRET_BRANCH_LOCAL) can rewrite a leading @{-N} from the
  * reflog (interpret_nth_prior_checkout reads N with strtol up to the first '}' and needs it
  * positive) and an @{upstream}, @{u} or @{push} mark from configuration, unless a ':' precedes

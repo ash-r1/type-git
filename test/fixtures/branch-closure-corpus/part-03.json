@@ -2594,7 +2594,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -2620,7 +2620,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -2646,7 +2646,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -9054,7 +9054,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -9080,7 +9080,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -9106,7 +9106,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -12476,7 +12476,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -12504,7 +12504,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -12532,7 +12532,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -13736,7 +13736,7 @@
         "--no-delete"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -13762,7 +13762,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -13788,7 +13788,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -14288,7 +14288,7 @@
         "--no-move"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -14314,7 +14314,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -14340,7 +14340,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -14840,7 +14840,7 @@
         "--no-copy"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -14866,7 +14866,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -14892,7 +14892,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15116,7 +15116,7 @@
         "--no-list"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15142,7 +15142,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -15168,7 +15168,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15392,7 +15392,7 @@
         "--no-show-current"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15418,7 +15418,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -15444,7 +15444,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15668,7 +15668,7 @@
         "--no-edit-description"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15694,7 +15694,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -15720,7 +15720,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15956,7 +15956,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15984,7 +15984,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -16012,7 +16012,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -16378,7 +16378,7 @@
         "--no-unset-upstream"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -16404,7 +16404,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -16430,7 +16430,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -19244,7 +19244,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -19270,7 +19270,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -19296,7 +19296,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -25704,7 +25704,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -25730,7 +25730,7 @@
         "new"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: branch 'new' does not exist"
     },
@@ -25756,7 +25756,7 @@
         "topic"
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },

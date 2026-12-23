@@ -160,6 +160,17 @@ export type ForkedPatternLiteral<V> = V extends string
         : RefnameFormat<`refs/remotes/${V}/HEAD`>
   : false;
 
+/** validUpstreamName for literal values: an '@', or a valid dwim expansion. */
+export type UpstreamNameLiteral<V> = V extends string
+  ? string extends V
+    ? true
+    : V extends `${string}@${string}`
+      ? true
+      : RefnameOnelevelLiteral<V> extends true
+        ? true
+        : RefnameFormat<`refs/remotes/${V}/HEAD`>
+  : false;
+
 type DirSeparator = '/' | '\\';
 /** The text after the last separator of S, or S itself when it has none. */
 type AfterLastSeparator<S extends string> = S extends `${string}${DirSeparator}${infer R}`

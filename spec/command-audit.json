@@ -19495,7 +19495,7 @@
         "src/commands/branch-format-corpus.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as are --forked and --delete-merged values that no ref can name (checked while parsing and after it); checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
+      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as are --forked, --delete-merged and --set-upstream-to values that no ref can name (checked while parsing and after it); checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/reference-parser-corpus.json",
@@ -19917,7 +19917,7 @@
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples, bare --merged/--contains placements and --forked and --delete-merged values that no ref can name, before and after a help word (11,055 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
+            "summary": "Acceptance agrees with Git for action pairs and action-modifier pairs over five operand shapes, modifier pairs, action-negation-action triples, bare --merged/--contains placements and --forked, --delete-merged and --set-upstream-to values that no ref can name, before and after a help word (11,101 real runs), whichever refusal Git reaches first. Only acceptance is compared; the typed error lists every violated rule instead of Git's first diagnostic.",
             "evidence": [
               "test/fixtures/branch-closure-corpus/part-01.json",
               "test/fixtures/branch-closure-corpus/part-02.json",
@@ -19989,6 +19989,28 @@
             "evidence": [
               "test/types/command-api.ts",
               "test/fixtures/reference-parser-corpus.json"
+            ]
+          },
+          {
+            "id": "upstream-name",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The final --set-upstream-to value must resolve as a revision and dwim to a branch or remote-tracking ref (branch.c:dwim_branch_start with explicit tracking). An empty value, or one whose every expansion of ref_rev_parse_rules fails check_refname_format (' ', 'a..b', 'main~1', ':/text', a glob, 'x.lock', 'main/'), is refused in every repository, after parsing, so a help word anywhere in argv exits first; --no-set-upstream-to clears it (branch-set-upstream-to-name). Values with '@' are left to Git, and whether another value names a branch is the create-checks obligation.",
+            "evidence": [
+              "test/fixtures/branch-closure-corpus/part-01.json",
+              "test/fixtures/branch-closure-corpus/part-02.json",
+              "test/fixtures/branch-closure-corpus/part-03.json",
+              "test/fixtures/branch-closure-corpus/part-04.json",
+              "test/fixtures/branch-closure-corpus/part-05.json",
+              "test/fixtures/branch-closure-corpus/part-06.json",
+              "test/fixtures/branch-closure-corpus/part-07.json",
+              "test/fixtures/branch-closure-corpus/part-08.json",
+              "test/fixtures/branch-closure-corpus/part-09.json",
+              "test/fixtures/branch-closure-corpus/part-10.json",
+              "test/fixtures/branch-closure-corpus/part-11.json",
+              "test/fixtures/branch-closure-corpus/part-12.json",
+              "src/commands/branch-closure-corpus.test.ts",
+              "src/commands/branch-closure-corpus.test.ts"
             ]
           },
           {

@@ -241,7 +241,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -1897,7 +1897,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -5623,7 +5623,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -7279,7 +7279,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -11005,7 +11005,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -14759,7 +14759,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15207,7 +15207,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -15655,7 +15655,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -16103,7 +16103,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -16551,7 +16551,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -16999,7 +16999,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -17447,7 +17447,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },
@@ -17895,7 +17895,7 @@
         ""
       ],
       "valid": false,
-      "state": true,
+      "state": false,
       "status": 128,
       "diagnostic": "fatal: the requested upstream branch '' does not exist"
     },

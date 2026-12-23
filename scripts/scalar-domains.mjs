@@ -36,6 +36,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'submodule-add-repository') return ['../up', './up', '/abs', 'host:repo', 'https://h/r.git', 'up', '', '.up', '..\\up'];
   if (parser === 'submodule-add-path' || parser === 'submodule-add-path-name' || parser === 'submodule-add-unforced-path' || parser === 'submodule-add-unforced-path-name') return ['new', 'a/b/', '', '.', 'a/..', '../x', './a/../../x', '-x', './-x', '/abs', 'c:/x', 'a\\..\\..\\x', './a\\..\\-x'];
   if (parser === 'submodule-add-default-path' || parser === 'submodule-add-guessable-path' || parser === 'submodule-add-guessed-path' || parser === 'submodule-add-guessed-name' || parser === 'submodule-add-guessed-unforced-name') return ['../up', '../-x', './-x', './a\\..\\-x', '/', '../up.git', 'host:22', '../ -x', 'x:', '', '../.', '../..', 'host:a\\..', './a\\..\\.'];
+  if (parser === 'upstream-name') return ['main', 'origin/main', '@{-1}', 'HEAD', 'x.', '', ' ', 'a..b', 'main~1', ':/x', 'ma*', 'x.lock', 'main/'];
   if (parser === 'forked-pattern') return ['main', 'refs/heads/*', 'a b*', '@{-1}', 'HEAD', 'x.', '', ' ', 'a b', 'a..b', 'x.lock', 'a:b', '~', '.', '/', 'main/', 'a//b'];
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
   if (parser === 'refs-prefix') return ['refs/heads/x', 'refs/', 'refs', 'heads/x', '', 'Refs/x', ' refs/x'];

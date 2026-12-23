@@ -14237,7 +14237,7 @@
           }
         }
       ],
-      "rules": 68,
+      "rules": 69,
       "domains": {
         "verbose": [
           "undefined",
@@ -14263,7 +14263,19 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"main\"",
+          "\"origin/main\"",
+          "\"@{-1}\"",
+          "\"HEAD\"",
+          "\"x.\"",
+          "\" \"",
+          "\"a..b\"",
+          "\"main~1\"",
+          "\":/x\"",
+          "\"ma*\"",
+          "\"x.lock\"",
+          "\"main/\""
         ],
         "unset-upstream": [
           "undefined",
@@ -14587,9 +14599,9 @@
           "true"
         ]
       },
-      "total": "1513201172066145902592000000",
-      "accepted": "10259373180302227537920",
-      "nodes": 15995,
+      "total": "5144883985024896068812800000",
+      "accepted": "10259431479781351096320",
+      "nodes": 16443,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
         "branch-delete-arity": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
@@ -14600,7 +14612,7 @@
         "branch-C-arity": "{\"C\":true,\"operand0\":\"\",\"operands\":[]}",
         "branch-edit-description-arity": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
         "branch-unset-upstream-arity": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"unset-upstream\":true}",
-        "branch-set-upstream-to-arity": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"set-upstream-to\":\"\"}",
+        "branch-set-upstream-to-arity": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"set-upstream-to\":\"value\"}",
         "branch-recurse-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-move": "{\"move\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"],\"recurse-submodules\":true}",
@@ -14619,13 +14631,14 @@
         "branch-recurse-delete-merged": "{\"delete-merged\":[\"value\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-show-current": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"show-current\":true}",
         "branch-recurse-edit-description": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
-        "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"\"}",
+        "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"value\"}",
         "branch-recurse-unset-upstream": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"unset-upstream\":true}",
         "branch-recurse-name": "{\"operand1\":\"\",\"operands\":[],\"recurse-submodules\":true}",
         "branch-delete-all-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-delete-all-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-dry-run-delete-merged": "{\"dry-run\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"without\":\"\"}",
         "branch-delete-merged-pattern": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "branch-set-upstream-to-name": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"set-upstream-to\":\"\"}",
         "branch-create-arity": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
         "branch-create-scope": "{\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"remotes\"}",
         "branch-create-track": "{\"operand1\":\"\",\"operands\":[\"value\"],\"track\":\"override\"}",

@@ -39,6 +39,7 @@ import type {
   RefnameOnelevelLiteral,
   TagNameLiteral,
   TagRefnameLiteral,
+  UpstreamNameLiteral,
   WorktreeDefaultBranchLiteral,
 } from './refname-types.js';
 import type { ExcludeParentLiteral, RevisionBaseLiteral } from './revision-base.js';
@@ -904,60 +905,70 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                                                   ? V
                                                   : never
                                               : V
-                                            : P extends 'forked-pattern'
-                                              ? ForkedPatternLiteral<V> extends true
+                                            : P extends 'upstream-name'
+                                              ? UpstreamNameLiteral<V> extends true
                                                 ? V
                                                 : never
-                                              : P extends 'refname-onelevel'
-                                                ? RefnameOnelevelLiteral<V> extends true
+                                              : P extends 'forked-pattern'
+                                                ? ForkedPatternLiteral<V> extends true
                                                   ? V
                                                   : never
-                                                : P extends 'refs-prefix'
-                                                  ? IsUnknownScalar<V> extends true
+                                                : P extends 'refname-onelevel'
+                                                  ? RefnameOnelevelLiteral<V> extends true
                                                     ? V
-                                                    : V extends `refs/${string}`
+                                                    : never
+                                                  : P extends 'refs-prefix'
+                                                    ? IsUnknownScalar<V> extends true
                                                       ? V
-                                                      : never
-                                                  : P extends 'ident-line'
-                                                    ? IdentLineLiteral<V> extends true
-                                                      ? V
-                                                      : never
-                                                    : P extends 'commit-author'
-                                                      ? CommitAuthorLiteral<V> extends true
+                                                      : V extends `refs/${string}`
                                                         ? V
                                                         : never
-                                                      : P extends
-                                                            | 'object-filter'
-                                                            | 'object-filter-auto'
-                                                        ? V extends undefined
+                                                    : P extends 'ident-line'
+                                                      ? IdentLineLiteral<V> extends true
+                                                        ? V
+                                                        : never
+                                                      : P extends 'commit-author'
+                                                        ? CommitAuthorLiteral<V> extends true
                                                           ? V
-                                                          : V extends string
-                                                            ? ObjectFilterLiteral<
+                                                          : never
+                                                        : P extends
+                                                              | 'object-filter'
+                                                              | 'object-filter-auto'
+                                                          ? V extends undefined
+                                                            ? V
+                                                            : V extends string
+                                                              ? ObjectFilterLiteral<
+                                                                  V,
+                                                                  P extends 'object-filter-auto'
+                                                                    ? true
+                                                                    : false,
+                                                                  Negative
+                                                                > extends true
+                                                                ? V
+                                                                : never
+                                                              : never
+                                                          : P extends StringCallbackParser
+                                                            ? StringCallbackLiteral<
                                                                 V,
-                                                                P extends 'object-filter-auto'
-                                                                  ? true
-                                                                  : false,
-                                                                Negative
+                                                                P
                                                               > extends true
                                                               ? V
                                                               : never
-                                                            : never
-                                                        : P extends StringCallbackParser
-                                                          ? StringCallbackLiteral<V, P> extends true
-                                                            ? V
-                                                            : never
-                                                          : P extends PushRefspecParser
-                                                            ? PushRefspecLiteral<V, P> extends true
-                                                              ? V
-                                                              : never
-                                                            : P extends ConfigParameterParser
-                                                              ? ConfigParameterLiteral<
+                                                            : P extends PushRefspecParser
+                                                              ? PushRefspecLiteral<
                                                                   V,
                                                                   P
                                                                 > extends true
                                                                 ? V
                                                                 : never
-                                                              : V;
+                                                              : P extends ConfigParameterParser
+                                                                ? ConfigParameterLiteral<
+                                                                    V,
+                                                                    P
+                                                                  > extends true
+                                                                  ? V
+                                                                  : never
+                                                                : V;
 type ScalarList<V, P, Single extends boolean = false> = V extends undefined
   ? V
   : V extends readonly unknown[]

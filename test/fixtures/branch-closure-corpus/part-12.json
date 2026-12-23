@@ -1083,6 +1083,978 @@
       "state": false,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          ""
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch '' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          ""
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        ""
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          ""
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          " "
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        " "
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch ' ' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          " "
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        " ",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch ' ' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          " "
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        " "
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          " "
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        " ",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "a..b"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "a..b"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'a..b' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "a..b"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "a..b",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'a..b' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "a..b"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "a..b"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "a..b"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "a..b",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main~1"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main~1"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: cannot set up tracking information; starting point 'main~1' is not a branch"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main~1"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main~1",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: cannot set up tracking information; starting point 'main~1' is not a branch"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "main~1"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "main~1"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main~1"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main~1",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          ":/one"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        ":/one"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: cannot set up tracking information; starting point ':/one' is not a branch"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          ":/one"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        ":/one",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: cannot set up tracking information; starting point ':/one' is not a branch"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          ":/one"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        ":/one"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          ":/one"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        ":/one",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "ma*"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "ma*"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'ma*' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "ma*"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "ma*",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'ma*' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "ma*"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "ma*"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "ma*"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "ma*",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "x.lock"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "x.lock"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'x.lock' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "x.lock"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "x.lock",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'x.lock' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "x.lock"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "x.lock"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "x.lock"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "x.lock",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main/"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'main/' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main/"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main/",
+        "feature"
+      ],
+      "valid": false,
+      "state": false,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'main/' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "main/"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "main/"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main/"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main/",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "x."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "x."
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'x.' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "x."
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "x.",
+        "feature"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch 'x.' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "x."
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "x."
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "x."
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "x.",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "@{-1}"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "@{-1}"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch '@{-1}' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "@{-1}"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "@{-1}",
+        "feature"
+      ],
+      "valid": false,
+      "state": true,
+      "status": 128,
+      "diagnostic": "fatal: the requested upstream branch '@{-1}' does not exist"
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "@{-1}"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "@{-1}"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "@{-1}"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "@{-1}",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "HEAD"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "HEAD"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "HEAD",
+        "feature"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "HEAD"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "HEAD"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "HEAD",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main"
+        ],
+        {
+          "operand": "feature"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main",
+        "feature"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-u",
+          "main"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "-u",
+        "main"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-u",
+          "main"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-u",
+        "main",
+        "-h"
+      ],
+      "valid": true,
+      "state": false,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }
