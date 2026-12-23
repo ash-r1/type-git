@@ -13,7 +13,8 @@ const PEELED_SUFFIX = '^{}';
  *
  * Returns the refs in Git's order (`HEAD` first, then by name), or an empty array when no ref
  * matches (Git exits with 1). A symbolic ref whose target is missing is left out. Any other
- * failure throws `GitError`, including a listed ref that points at a missing object.
+ * failure throws `GitError`, including (from Git 2.43; older Git such as 2.25 warns on stderr
+ * and leaves it out) a listed ref that points at a missing object.
  *
  * @example
  * ```typescript

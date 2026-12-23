@@ -138,6 +138,15 @@ describe('showRef', () => {
     const commit = await raw(broken, ['commit', '--allow-empty', '-m', 'one']);
     expect(commit.exitCode).toBe(0);
     await writeFile(join(broken.workdir, '.git/refs/heads/bad'), `${'1'.repeat(40)}\n`);
+    const version = await raw(broken, ['version']);
+    const [major = 0, minor = 0] = version.stdout.match(/\d+/g)?.map(Number) ?? [];
+    if (major === 2 && minor < 43) {
+      // Older Git warns on stderr and leaves the broken ref out.
+      expect((await showRef(broken, { branches: true })).map((r) => r.name)).toEqual([
+        'refs/heads/main',
+      ]);
+      return;
+    }
     await expect(showRef(broken, { branches: true })).rejects.toBeInstanceOf(GitError);
   });
 });
