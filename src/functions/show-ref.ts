@@ -1,4 +1,4 @@
-import type { ShowRefEntry, ShowRefOpts, WorktreeRepo } from '../core/repo.js';
+import type { Repo, ShowRefEntry, ShowRefOpts } from '../core/repo.js';
 import { type ExecOpts, GitError } from '../core/types.js';
 import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -55,11 +55,8 @@ function onlyUnselectedBrokenRefs(stderr: string, opts: ShowRefOpts | undefined)
  * // [{ name: 'refs/tags/v1', hash: '…', peeled: '…' }]
  * ```
  */
-export async function showRef(
-  repo: WorktreeRepo,
-  opts?: ShowRefOpts & ExecOpts,
-): Promise<ShowRefEntry[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function showRef(repo: Repo, opts?: ShowRefOpts & ExecOpts): Promise<ShowRefEntry[]> {
+  const { runner, context } = repoStateOf(repo);
   const args = ['show-ref'];
   if (opts?.head) {
     args.push('--head');

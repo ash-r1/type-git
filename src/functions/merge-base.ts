@@ -1,5 +1,5 @@
 import { checkedRevision } from '../core/operands.js';
-import type { MergeBaseOpts, WorktreeRepo } from '../core/repo.js';
+import type { MergeBaseOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -23,7 +23,7 @@ import { exitCodeAnswer } from './shared.js';
  * ```
  */
 export async function isAncestor(
-  repo: WorktreeRepo,
+  repo: Repo,
   ancestor: string,
   descendant: string,
   opts?: ExecOpts,
@@ -51,12 +51,12 @@ export async function isAncestor(
  * are not errors.
  */
 async function mergeBaseList(
-  repo: WorktreeRepo,
+  repo: Repo,
   args: string[],
   opts: ExecOpts | undefined,
   mode: { errorAtExit0?: boolean; skipsUnreadable?: boolean } = {},
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const result = await runner.run(context, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
@@ -115,7 +115,7 @@ function checkedCommits(command: string, commits: readonly string[], min: number
  * ```
  */
 export async function mergeBase(
-  repo: WorktreeRepo,
+  repo: Repo,
   commits: readonly [string, string, ...string[]],
   opts?: MergeBaseOpts & ExecOpts,
 ): Promise<string[]> {
@@ -136,7 +136,7 @@ export async function mergeBase(
  * when there is none (Git exits with 1). Other failures throw `GitError`.
  */
 export async function mergeBaseOctopus(
-  repo: WorktreeRepo,
+  repo: Repo,
   commits: readonly [string, ...string[]],
   opts?: MergeBaseOpts & ExecOpts,
 ): Promise<string[]> {
@@ -157,7 +157,7 @@ export async function mergeBaseOctopus(
  * lists at least one commit, so it never returns an empty array.
  */
 export async function mergeBaseIndependent(
-  repo: WorktreeRepo,
+  repo: Repo,
   commits: readonly [string, ...string[]],
   opts?: ExecOpts,
 ): Promise<string[]> {
@@ -189,7 +189,7 @@ export async function mergeBaseIndependent(
  * ```
  */
 export async function mergeBaseForkPoint(
-  repo: WorktreeRepo,
+  repo: Repo,
   ref: string,
   commit?: string,
   opts?: ExecOpts,
@@ -204,7 +204,7 @@ export async function mergeBaseForkPoint(
     // in the walk (with the line skipped above, before Git 2.56). Plain merge-base fails on both
     // and exits 1 only for unrelated histories. A ref named like an object id would be read as
     // that object here, so then only `commit` is checked.
-    const { runner, context } = repoStateOf(repo, 'worktree');
+    const { runner, context } = repoStateOf(repo);
     const commitArg = commit === undefined ? 'HEAD' : (args[3] as string);
     const check = [
       'merge-base',

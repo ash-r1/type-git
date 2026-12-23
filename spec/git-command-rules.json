@@ -51,6 +51,46 @@
       "origin": "git",
       "reason": "An attribute path cannot be specified when filters are disabled.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/hash-object.c"
+    },
+    {
+      "id": "cli.hash-object.type-files",
+      "kind": "value",
+      "key": "t",
+      "allowed": [
+        "blob",
+        "tree",
+        "commit",
+        "tag"
+      ],
+      "origin": "git",
+      "reason": "The object type must be blob, tree, commit or tag; type_from_string dies for any other name when something is hashed.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/hash-object.c",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "cli.hash-object.type-stdin",
+      "kind": "value",
+      "key": "t",
+      "allowed": [
+        "blob",
+        "tree",
+        "commit",
+        "tag"
+      ],
+      "origin": "git",
+      "reason": "The object type must be blob, tree, commit or tag; type_from_string dies for any other name when something is hashed.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/hash-object.c",
+      "guard": [
+        {
+          "key": "stdin",
+          "test": "nonempty"
+        }
+      ]
     }
   ],
   "add": [
@@ -1148,6 +1188,20 @@
           "key": "operands",
           "test": "lengthEquals",
           "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.empty-commit-ish",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty commit-ish never resolves, so Git refuses it as an invalid reference whatever the repository holds (an empty path is left to Git, because Git prefixes it with the current subdirectory). Git checks this after parsing, so a help word anywhere in argv exits first.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/worktree.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": ""
         }
       ]
     },
@@ -3235,6 +3289,24 @@
           "test": "nonempty"
         }
       ]
+    },
+    {
+      "id": "branch-delete-merged-pattern",
+      "kind": "eachScalar",
+      "key": "delete-merged",
+      "parser": "forked-pattern",
+      "origin": "git",
+      "reason": "Git checks each --delete-merged pattern after parsing (ref_filter_forked_add): without a glob special it must dwim to a branch or remote-tracking ref, which an empty value or one whose every dwim expansion fails check_refname_format can never do; a help word anywhere in argv exits first.",
+      "source": "Git 2.56.1 builtin/branch.c:delete_merged_branches -> ref-filter.c:ref_filter_forked_add"
+    },
+    {
+      "id": "branch-set-upstream-to-name",
+      "kind": "scalar",
+      "key": "set-upstream-to",
+      "parser": "upstream-name",
+      "origin": "git",
+      "reason": "The final --set-upstream-to value must resolve as a revision and dwim to a branch (branch.c:dwim_branch_start with explicit tracking); an empty value, or one whose every dwim expansion fails check_refname_format (a..b, main~1, :/text, a glob), is refused in every repository. Git checks it after parsing, so a help word anywhere in argv exits first, and --no-set-upstream-to clears it.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch -> branch.c:dwim_and_setup_tracking/dwim_branch_start"
     },
     {
       "id": "branch-create-arity",
@@ -19625,6 +19697,160 @@
       "origin": "git",
       "reason": "Native mode requires this number of operands.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/update-ref.c"
+    },
+    {
+      "id": "cli.update-ref.delete-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "symbolic-ref-update-name",
+      "guard": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "d",
+          "test": "active"
+        }
+      ],
+      "reason": "A delete has no new object ID, so transaction_refname_valid refuses a pseudoref or a name that fails refname_is_safe.",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/refs.c"
+    },
+    {
+      "id": "cli.update-ref.null-update-name-40",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "symbolic-ref-update-name",
+      "guard": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "d",
+          "test": "inactive"
+        },
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": "0000000000000000000000000000000000000000"
+        }
+      ],
+      "reason": "An update to the null object ID is checked like a delete: transaction_refname_valid refuses a pseudoref or a name that fails refname_is_safe.",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/refs.c"
+    },
+    {
+      "id": "cli.update-ref.null-update-name-64",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "symbolic-ref-update-name",
+      "guard": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "d",
+          "test": "inactive"
+        },
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "reason": "An update to the null object ID is checked like a delete: transaction_refname_valid refuses a pseudoref or a name that fails refname_is_safe.",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/refs.c"
+    },
+    {
+      "id": "cli.update-ref.update-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "refname-onelevel",
+      "guard": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "d",
+          "test": "inactive"
+        },
+        {
+          "key": "operand1",
+          "test": "notEquals",
+          "value": "0000000000000000000000000000000000000000"
+        },
+        {
+          "key": "operand1",
+          "test": "notEquals",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "reason": "An update to an object ID refuses a name that fails check_refname_format with REFNAME_ALLOW_ONELEVEL (transaction_refname_valid).",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/refs.c"
+    },
+    {
+      "id": "cli.update-ref.pseudoref-fetch-head",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "FETCH_HEAD"
+        }
+      ],
+      "reason": "transaction_refname_valid refuses to update a pseudoref.",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/refs.c"
+    },
+    {
+      "id": "cli.update-ref.pseudoref-merge-head",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "MERGE_HEAD"
+        }
+      ],
+      "reason": "transaction_refname_valid refuses to update a pseudoref.",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/refs.c"
+    },
+    {
+      "id": "cli.update-ref.empty-new-value",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "d",
+          "test": "inactive"
+        },
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/update-ref.c",
+      "reason": "An empty new value never resolves, so cmd_update_ref dies with not a valid SHA1 (an empty old value means that the ref must not exist)."
     }
   ],
   "checkout-index": [
@@ -19728,6 +19954,23 @@
       "origin": "git",
       "reason": "A prefix cannot start with a directory separator.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c"
+    },
+    {
+      "id": "cli.read-tree.prefix-debug-unpack",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "prefix",
+          "test": "nonempty"
+        },
+        {
+          "key": "debug-unpack",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "With a nonempty --prefix, --debug-unpack makes Git (2.55.0 through 2.56.1) crash with SIGSEGV once a tree with entries is unpacked, leaving index.lock behind; a native crash is never acceptance. The refusal does not depend on the tree, which is runtime state. An empty prefix does not crash.",
+      "source": "Git 2.56.1 builtin/read-tree.c:cmd_read_tree/debug_merge"
     },
     {
       "id": "cli.read-tree.empty-operands",

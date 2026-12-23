@@ -1,6 +1,6 @@
 import { validRefnameFormat } from '../constraints/refname.js';
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
-import type { SymbolicRefReadOpts, SymbolicRefSetOpts, WorktreeRepo } from '../core/repo.js';
+import type { Repo, SymbolicRefReadOpts, SymbolicRefSetOpts } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -68,33 +68,33 @@ function checkedSymbolicRefName(name: string): string {
  * ```
  */
 export function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef?: undefined,
   opts?: SymbolicRefReadOpts & ExecOpts,
 ): Promise<string | undefined>;
 
 export function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef: string,
   opts?: SymbolicRefSetOpts & ExecOpts,
 ): Promise<undefined>;
 
 export function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef?: string,
   opts?: SymbolicRefReadOpts & SymbolicRefSetOpts & ExecOpts,
 ): Promise<string | undefined>;
 
 export async function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef?: string,
   opts?: SymbolicRefReadOpts & SymbolicRefSetOpts & ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   if (newRef !== undefined) {
     // Set the symbolic ref
     const args = ['symbolic-ref'];
@@ -150,12 +150,8 @@ export async function symbolicRef(
  * await plumbing.symbolicRefDelete(repo, 'refs/remotes/origin/HEAD');
  * ```
  */
-export async function symbolicRefDelete(
-  repo: WorktreeRepo,
-  name: string,
-  opts?: ExecOpts,
-): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function symbolicRefDelete(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
     ['symbolic-ref', '--delete', checkedOperand('symbolicRefDelete', 'name', name)],
