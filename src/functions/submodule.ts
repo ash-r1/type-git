@@ -14,6 +14,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
@@ -93,6 +94,29 @@ export async function submoduleInit(
   });
 }
 
+const SUBMODULE_UPDATE_KEYS = [
+  ...optionKeys<SubmoduleOpts>({
+    recursive: true,
+    init: true,
+    remote: true,
+    force: true,
+    noFetch: true,
+    checkout: true,
+    merge: true,
+    rebase: true,
+    recommendShallow: true,
+    reference: true,
+    singleBranch: true,
+    filter: true,
+    requireInit: true,
+    depth: true,
+    jobs: true,
+    dissociate: true,
+    refFormat: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
+
 /**
  * Update submodules
  *
@@ -103,9 +127,8 @@ export async function submoduleUpdate(
   options?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  // Validate and build from one snapshot, so a caller changing the object while validation
-  // awaits cannot slip an unchecked value into the arguments.
-  const opts = options === undefined ? undefined : { ...options };
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, SUBMODULE_UPDATE_KEYS);
   await runner.validateFilterOptions(context, 'submoduleUpdate', opts, {
     signal: opts?.signal,
   });

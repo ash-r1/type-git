@@ -154,8 +154,24 @@ describe('submodule options', () => {
     const repo = await freshClone();
     const opts = { init: true, jobs: 2 };
     const pending = submoduleUpdate(repo, opts);
+    // Without the snapshot the command would drop `--init` and leave the submodule unchecked out.
+    opts.init = false;
     opts.jobs = 0;
     await pending;
+    expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
+  });
+
+  it('reads options inherited from a prototype, such as getters of a class instance', async () => {
+    class UpdateOptions {
+      public get init(): boolean {
+        return true;
+      }
+      public get jobs(): number {
+        return 2;
+      }
+    }
+    const repo = await freshClone();
+    await submoduleUpdate(repo, new UpdateOptions());
     expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
   });
 
