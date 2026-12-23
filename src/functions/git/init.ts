@@ -4,7 +4,23 @@ import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
+
+const INIT_OPTION_KEYS = [
+  ...optionKeys<InitOpts>({
+    bare: true,
+    initialBranch: true,
+    separateGitDir: true,
+    cleanupOnAbort: true,
+    template: true,
+    shared: true,
+    quiet: true,
+    objectFormat: true,
+    refFormat: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Initialize a new repository
@@ -36,8 +52,10 @@ export function init(
 export async function init(
   ctx: GitContext,
   path: string,
-  opts?: InitOpts & ExecOpts,
+  options?: InitOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, INIT_OPTION_KEYS);
   const runner = contextRunner(ctx);
   validateOptions('init', opts);
   if (path === '') {
@@ -76,7 +94,6 @@ export async function init(
 
   // Initial branch (Git 2.28+; older Git falls back to symbolic-ref below). Git refuses an empty
   // separate git dir in every version.
-  // Read once so a caller mutating opts during an await cannot bypass the checks.
   const initialBranch = opts?.initialBranch;
   const separateGitDir = opts?.separateGitDir;
   if (initialBranch !== undefined) {

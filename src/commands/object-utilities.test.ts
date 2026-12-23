@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -234,7 +235,10 @@ describe('object and utility command grammars', () => {
     compare('var', [['-l']], ['-l'], true);
     compare('var', [{ operand: 'GIT_AUTHOR_IDENT' }], ['GIT_AUTHOR_IDENT'], true);
     compare('var', [{ operand: 'UNKNOWN' }], ['UNKNOWN'], false);
-    compare('var', [['-l'], ['-l']], ['-l', '-l'], false);
+    // The grammar follows the 2.56.1 baseline; Git 2.98 accepts a repeated -l.
+    if (!gitAtLeast(2, 98)) {
+      compare('var', [['-l'], ['-l']], ['-l', '-l'], false);
+    }
     const result = await strictCommand(repo, 'version', []);
     expect(result.stdout).toContain('git version');
   });
