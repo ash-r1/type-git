@@ -31,8 +31,9 @@ const p4Available =
       throw error;
     }
     // A Git built with NO_PYTHON installs unimplemented.sh as git-p4: a shell stub that only
-    // reports the missing support. The real script is Python and never prints this.
-    if (script.startsWith('#!/bin/sh') && script.includes('git was built without support for')) {
+    // reports the missing support (the install rewrites its #! line to SHELL_PATH). The real
+    // script is Python and never prints this.
+    if (/^#!\S*sh\b/.test(script) && script.includes('git was built without support for')) {
       console.warn('Skipping native P4 comparisons: selected Git was built without Python.');
       return false;
     }

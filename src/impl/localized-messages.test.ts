@@ -58,7 +58,7 @@ if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) 
 /**
  * False only when the selected Git says it was built without gettext (NO_GETTEXT): since Git 2.53
  * `git version --build-options` prints "gettext: enabled" for a build that can translate, and
- * such a build ignores every catalog. Older releases do not report it, so the test still runs.
+ * such a build ignores every catalog. Older releases do not report it, so the tests still run.
  */
 const GETTEXT = (() => {
   if (!gitAtLeast(2, 53)) {
@@ -72,9 +72,17 @@ const GETTEXT = (() => {
   if (result.stdout.split('\n').includes('gettext: enabled')) {
     return true;
   }
-  console.warn('Skipping the translation control: selected Git was built without gettext.');
   return false;
 })();
+
+// A Git that cannot translate turns the untranslated cases into no-ops too, so the whole suite
+// skips, and CI (which requires the suite) fails instead of passing without the control.
+if (REQUIRE_LOCALEDEF && !GETTEXT) {
+  throw new Error('TYPE_GIT_REQUIRE_LOCALEDEF=true but the selected Git was built without gettext');
+}
+if (!GETTEXT) {
+  console.warn('Skipping localizedMessages tests: selected Git was built without gettext.');
+}
 
 /** The message remote-curl.c prints for a failed HTTP request, and its "translation". */
 const MSGID = "unable to access '%s': %s";
@@ -123,7 +131,7 @@ function closedPort(): Promise<number> {
   });
 }
 
-describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () => {
+describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real Git', () => {
   let tempDir: string;
   let env: Record<string, string>;
   let url: string;
@@ -183,7 +191,7 @@ describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () =
     return error as GitError;
   }
 
-  it.runIf(GETTEXT)('lets Git translate its messages with localizedMessages: true', async () => {
+  it('lets Git translate its messages with localizedMessages: true', async () => {
     // The control: the locale and the catalog do translate the message.
     const error = await lsRemoteError(true);
     expect(error.context.stderr).toContain('TRANSLATED-ACCESS');
