@@ -1,15 +1,62 @@
+import { validRefnameFormat } from '../constraints/refname.js';
 import { checkedOperand, checkedOperands } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from './options-snapshot.js';
+
+const FETCH_OPTION_KEYS = [
+  ...optionKeys<FetchOpts>({
+    remote: true,
+    refspec: true,
+    prune: true,
+    tags: true,
+    depth: true,
+    verbose: true,
+    quiet: true,
+    all: true,
+    setUpstream: true,
+    append: true,
+    atomic: true,
+    force: true,
+    multiple: true,
+    noTags: true,
+    jobs: true,
+    prefetch: true,
+    pruneTags: true,
+    recurseSubmodules: true,
+    dryRun: true,
+    writeFetchHead: true,
+    keep: true,
+    updateHeadOk: true,
+    shallowSince: true,
+    shallowExclude: true,
+    deepen: true,
+    unshallow: true,
+    refetch: true,
+    updateShallow: true,
+    refmap: true,
+    ipv4: true,
+    ipv6: true,
+    filter: true,
+    showForcedUpdates: true,
+    writeCommitGraph: true,
+    serverOption: true,
+    negotiationTip: true,
+    autoMaintenance: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /** Run `git fetch` with the convenience options; remote and refspecs must not look like options. */
 export async function fetch(
   runner: CliRunner,
   context: ExecutionContext,
-  opts?: FetchOpts & ExecOpts,
+  options?: FetchOpts & ExecOpts,
 ): Promise<void> {
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, FETCH_OPTION_KEYS);
   // Check operands before option probes can spawn Git.
   const remote = opts?.remote ? checkedOperand('fetch', 'remote', opts.remote) : undefined;
   const refspecs = opts?.refspec
@@ -237,6 +284,17 @@ export async function push(
   opts?: PushOpts & ExecOpts,
 ): Promise<void> {
   validateOptions('push', opts);
+  const lease = opts?.forceWithLease;
+  // Git 2.98 refuses a lease whose ref is not a valid ref name; earlier releases silently ignore
+  // it, so the push is not forced and fails as non-fast-forward instead of naming the bad ref.
+  if (
+    typeof lease === 'object' &&
+    (typeof lease.refname !== 'string' || !validRefnameFormat(lease.refname, true))
+  ) {
+    const shown =
+      typeof lease.refname === 'string' ? JSON.stringify(lease.refname) : typeof lease.refname;
+    throw new GitArgumentError(`push: forceWithLease.refname is not a valid ref name: ${shown}`);
+  }
   const args = ['push'];
 
   // Progress tracking (git and/or LFS progress are streamed over stderr)

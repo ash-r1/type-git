@@ -14,8 +14,21 @@ import type {
   Repo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
+
+const BRANCH_CREATE_OPTION_KEYS = [
+  ...optionKeys<BranchCreateOpts>({
+    startPoint: true,
+    force: true,
+    track: true,
+    setUpstreamTo: true,
+    createReflog: true,
+    recurseSubmodules: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * The object name atom for `branch.list`, abbreviated as `git branch -v --abbrev=<n>` would show
@@ -162,9 +175,11 @@ export async function branchCurrent(repo: Repo, opts?: ExecOpts): Promise<string
 export async function branchCreate(
   repo: Repo,
   name: string,
-  opts?: BranchCreateOpts & ExecOpts,
+  options?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, BRANCH_CREATE_OPTION_KEYS);
   const args = ['branch'];
   if (opts?.setUpstreamTo && opts.recurseSubmodules) {
     // The upstream would be set in the superproject only, after creating the branch in

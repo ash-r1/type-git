@@ -1,5 +1,6 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import type {
+  SubmoduleAbsorbGitDirsOpts,
   SubmoduleAddOpts,
   SubmoduleDeinitOpts,
   SubmoduleForeachOpts,
@@ -12,6 +13,8 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { GitArgumentError } from '../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
@@ -91,6 +94,29 @@ export async function submoduleInit(
   });
 }
 
+const SUBMODULE_UPDATE_KEYS = [
+  ...optionKeys<SubmoduleOpts>({
+    recursive: true,
+    init: true,
+    remote: true,
+    force: true,
+    noFetch: true,
+    checkout: true,
+    merge: true,
+    rebase: true,
+    recommendShallow: true,
+    reference: true,
+    singleBranch: true,
+    filter: true,
+    requireInit: true,
+    depth: true,
+    jobs: true,
+    dissociate: true,
+    refFormat: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
+
 /**
  * Update submodules
  *
@@ -98,9 +124,11 @@ export async function submoduleInit(
  */
 export async function submoduleUpdate(
   repo: WorktreeRepo,
-  opts?: SubmoduleOpts & ExecOpts,
+  options?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, SUBMODULE_UPDATE_KEYS);
   await runner.validateFilterOptions(context, 'submoduleUpdate', opts, {
     signal: opts?.signal,
   });
@@ -156,6 +184,28 @@ export async function submoduleUpdate(
     args.push(`--filter=${checkedOptionValue('submodule.update', 'filter', opts.filter)}`);
   }
 
+  if (opts?.requireInit) {
+    args.push('--require-init');
+  }
+
+  if (opts?.depth !== undefined) {
+    args.push(`--depth=${opts.depth}`);
+  }
+
+  if (opts?.jobs !== undefined) {
+    args.push(`--jobs=${opts.jobs}`);
+  }
+
+  if (opts?.dissociate) {
+    args.push('--dissociate');
+  }
+
+  if (opts?.refFormat !== undefined) {
+    args.push(
+      `--ref-format=${checkedOptionValue('submodule.update', 'refFormat', opts.refFormat)}`,
+    );
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
@@ -193,6 +243,19 @@ export async function submoduleAdd(
 
   if (opts?.depth !== undefined) {
     args.push('--depth', String(opts.depth));
+  }
+
+  if (opts?.dissociate) {
+    args.push('--dissociate');
+  }
+
+  if (opts?.refFormat !== undefined) {
+    if (opts.refFormat !== 'files' && opts.refFormat !== 'reftable') {
+      throw new GitArgumentError(
+        `submodule.add: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
+      );
+    }
+    args.push(`--ref-format=${opts.refFormat}`);
   }
 
   args.push(
@@ -246,6 +309,10 @@ export async function submoduleStatus(
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'status'];
 
+  if (opts?.cached) {
+    args.push('--cached');
+  }
+
   if (opts?.recursive) {
     args.push('--recursive');
   }
@@ -271,6 +338,11 @@ export async function submoduleSummary(
   opts?: SubmoduleSummaryOpts & ExecOpts,
 ): Promise<string> {
   const { runner, context } = repoStateOf(repo, 'worktree');
+  if (opts?.cached && opts.files) {
+    throw new GitArgumentError(
+      'submodule.summary: cached and files cannot be combined; Git refuses --cached with --files.',
+    );
+  }
   const args = ['submodule', 'summary'];
 
   if (opts?.limit !== undefined) {
@@ -279,6 +351,14 @@ export async function submoduleSummary(
 
   if (opts?.files) {
     args.push('--files');
+  }
+
+  if (opts?.cached) {
+    args.push('--cached');
+  }
+
+  if (opts?.forStatus) {
+    args.push('--for-status');
   }
 
   const result = await runner.runOrThrow(context, args, {
@@ -345,9 +425,16 @@ export async function submoduleSync(
  *
  * Wraps: `git submodule absorbgitdirs`
  */
-export async function submoduleAbsorbGitDirs(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
+export async function submoduleAbsorbGitDirs(
+  repo: WorktreeRepo,
+  opts?: SubmoduleAbsorbGitDirsOpts & ExecOpts,
+): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  await runner.runOrThrow(context, ['submodule', 'absorbgitdirs'], {
+  const args = ['submodule', 'absorbgitdirs'];
+  if (opts?.paths && opts.paths.length > 0) {
+    args.push('--', ...opts.paths);
+  }
+  await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
 }

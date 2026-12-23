@@ -389,7 +389,11 @@ export type FetchOpts = CheckedOptions<
  * Force with lease options for git push
  */
 export type ForceWithLeaseOpts = {
-  /** Reference name to check (e.g., 'refs/heads/main') */
+  /**
+   * Reference name to check (e.g., 'refs/heads/main'; short forms such as 'main' and
+   * 'origin/main' are fine). It must be a valid ref name: `push()` throws `GitArgumentError`
+   * otherwise, as Git 2.98 refuses it and earlier releases silently ignore the lease.
+   */
   refname: string;
   /** Expected value of the ref (commit hash) */
   expect?: string;
@@ -1841,8 +1845,27 @@ export type SubmoduleOpts = CheckedOptions<
     reference?: string;
     /** Clone only one branch */
     singleBranch?: boolean;
-    /** Partial clone filter specification */
+    /** Partial clone filter specification. Git requires `init` or `requireInit`. */
     filter?: string;
+    /**
+     * Initialize submodules, and refuse to clone into a non-empty directory
+     * (`--require-init`). Implies `init`.
+     */
+    requireInit?: boolean;
+    /**
+     * Shallow depth for cloning and fetching submodules (`--depth`), at least 1. Leave it unset
+     * for no depth: Git versions disagree on what 0 or a negative depth does.
+     */
+    depth?: number;
+    /**
+     * Number of submodules cloned in parallel (`--jobs`), at least 1. Git aborts on 0; the
+     * `submodule.fetchJobs` config is the way to use one job per CPU.
+     */
+    jobs?: number;
+    /** Copy objects from the `reference` repositories after cloning (`--dissociate`). */
+    dissociate?: boolean;
+    /** Ref storage format of newly cloned submodules (`--ref-format`, Git 2.47+). */
+    refFormat?: 'files' | 'reftable';
   },
   'submoduleUpdate'
 >;
@@ -1861,6 +1884,13 @@ export type SubmoduleAddOpts = {
   reference?: string;
   /** Depth for shallow clone */
   depth?: number;
+  /** Copy objects from the `reference` repository after cloning (`--dissociate`). */
+  dissociate?: boolean;
+  /**
+   * Ref storage format of the cloned submodule (`--ref-format`, Git 2.47+). Other values are
+   * refused before Git runs.
+   */
+  refFormat?: 'files' | 'reftable';
 };
 
 /**
@@ -1879,6 +1909,8 @@ export type SubmoduleDeinitOpts = {
 export type SubmoduleStatusOpts = {
   /** Check submodules recursively */
   recursive?: boolean;
+  /** Show the commit recorded in the index instead of the submodule's HEAD (`--cached`) */
+  cached?: boolean;
 };
 
 /**
@@ -1887,8 +1919,15 @@ export type SubmoduleStatusOpts = {
 export type SubmoduleSummaryOpts = {
   /** Limit to the specified number of commits */
   limit?: number;
-  /** Show files in the summary */
+  /** Compare the index with the submodule HEAD (`--files`). Cannot be combined with `cached`. */
   files?: boolean;
+  /**
+   * Use the commit recorded in the index instead of the submodule HEAD (`--cached`).
+   * Cannot be combined with `files`.
+   */
+  cached?: boolean;
+  /** Skip submodules whose `ignore` setting is `all` (`--for-status`) */
+  forStatus?: boolean;
 };
 
 /**
@@ -1905,6 +1944,14 @@ export type SubmoduleForeachOpts = {
 export type SubmoduleSyncOpts = {
   /** Sync recursively in nested submodules */
   recursive?: boolean;
+};
+
+/**
+ * Options for submodule absorbgitdirs
+ */
+export type SubmoduleAbsorbGitDirsOpts = {
+  /** Limit to the submodules at these paths (all submodules when omitted) */
+  paths?: string[];
 };
 
 /**
