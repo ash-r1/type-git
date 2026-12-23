@@ -61,7 +61,8 @@ if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) 
  * such a build ignores every catalog. Older releases do not report it, so the tests still run.
  */
 const GETTEXT = (() => {
-  if (!gitAtLeast(2, 53)) {
+  // Without a compiled locale (any OS but Linux, or no localedef) the suite skips anyway.
+  if (LOCALES === undefined || !gitAtLeast(2, 53)) {
     return true;
   }
   const result = spawnSync('git', ['version', '--build-options'], {
@@ -77,10 +78,14 @@ const GETTEXT = (() => {
 
 // A Git that cannot translate turns the untranslated cases into no-ops too, so the whole suite
 // skips, and CI (which requires the suite) fails instead of passing without the control.
-if (REQUIRE_LOCALEDEF && !GETTEXT) {
-  throw new Error('TYPE_GIT_REQUIRE_LOCALEDEF=true but the selected Git was built without gettext');
-}
-if (!GETTEXT) {
+if (!GETTEXT && LOCALES !== undefined) {
+  // The suite's afterAll never runs, so remove the compiled locale here.
+  rmSync(LOCALES, { recursive: true, force: true });
+  if (REQUIRE_LOCALEDEF) {
+    throw new Error(
+      'TYPE_GIT_REQUIRE_LOCALEDEF=true but the selected Git was built without gettext',
+    );
+  }
   console.warn('Skipping localizedMessages tests: selected Git was built without gettext.');
 }
 
