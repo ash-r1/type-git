@@ -41,6 +41,7 @@ const GIT_DIR_ENTRIES = new Set([
   'NOTES_MERGE_WORKTREE',
   'LOCKED',
   'SVN',
+  'REPLACE_EDITOBJ',
 ]);
 /** Bisect state files are not refs, except these two, which are. */
 const BISECT_REFS = new Set(['BISECT_HEAD', 'BISECT_EXPECTED_REV']);

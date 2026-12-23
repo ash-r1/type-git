@@ -119,6 +119,7 @@ describe('symbolic-ref options', () => {
       'BISECT_LOG',
       'BISECT_START',
       'MERGE_RR',
+      'REPLACE_EDITOBJ',
       'refs/heads/a b',
       'refs/heads/.x',
       'refs/heads/x.lock',

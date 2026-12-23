@@ -164,4 +164,15 @@ describe('showRef', () => {
     // Also when other refs are listed (older Git then exits 0).
     await expect(showRef(broken, { branches: true })).rejects.toBeInstanceOf(GitError);
   });
+
+  it('reads broken ref names that hold Unicode line separators', async () => {
+    const odd = (await init(git, join(tempDir, 'odd'), { initialBranch: 'main' })) as WorktreeRepo;
+    const commit = await raw(odd, ['commit', '--allow-empty', '-m', 'one']);
+    expect(commit.exitCode).toBe(0);
+    await writeFile(join(odd.workdir, '.git/refs/heads/t\u2028x'), `${'1'.repeat(40)}\n`);
+    await writeFile(join(odd.workdir, '.git/refs/heads/t\u2029x'), `${'1'.repeat(40)}\n`);
+    expect(await showRef(odd, { tags: true })).toEqual([]);
+    await expect(showRef(odd, { patterns: ['t\u2028x'] })).rejects.toBeInstanceOf(GitError);
+    await expect(showRef(odd, { patterns: ['t\u2029x'] })).rejects.toBeInstanceOf(GitError);
+  });
 });

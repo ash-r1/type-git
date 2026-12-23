@@ -7,7 +7,8 @@ import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 import { checkedPathList } from './shared.js';
 
 const PEELED_SUFFIX = '^{}';
-const BROKEN_REF = /^error: (.+) does not point to a valid object!$/;
+// `s`: a ref name may hold U+2028 or U+2029, which `.` does not match otherwise.
+const BROKEN_REF = /^error: (.+) does not point to a valid object!$/s;
 
 /** Whether `show-ref` with these options lists `name` (builtin/show-ref.c's filter). */
 function selects(name: string, opts: ShowRefOpts | undefined): boolean {
@@ -55,8 +56,20 @@ function onlyUnselectedBrokenRefs(stderr: string, opts: ShowRefOpts | undefined)
  * // [{ name: 'refs/tags/v1', hash: '…', peeled: '…' }]
  * ```
  */
-export async function showRef(repo: Repo, opts?: ShowRefOpts & ExecOpts): Promise<ShowRefEntry[]> {
+export async function showRef(
+  repo: Repo,
+  options?: ShowRefOpts & ExecOpts,
+): Promise<ShowRefEntry[]> {
   const { runner, context } = repoStateOf(repo);
+  // Read once: the stderr check after the run must judge the search that ran.
+  const opts = options && {
+    head: options.head,
+    branches: options.branches,
+    tags: options.tags,
+    dereference: options.dereference,
+    patterns: Array.isArray(options.patterns) ? [...options.patterns] : options.patterns,
+    signal: options.signal,
+  };
   const args = ['show-ref'];
   if (opts?.head) {
     args.push('--head');
