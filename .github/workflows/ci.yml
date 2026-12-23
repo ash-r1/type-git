@@ -99,6 +99,17 @@ jobs:
       - name: Configure Git line endings
         if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
+      - name: Stop real-time malware scanning
+        # The suite starts tens of thousands of short Git processes; scanning each executable
+        # and every file they write is a large share of the Windows run time.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        # A speed-up only: the tests must not depend on it.
+        continue-on-error: true
+        run: |
+          Write-Output "Real-time protection before: $((Get-MpComputerStatus).RealTimeProtectionEnabled)"
+          Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction Continue
+          Write-Output "Real-time protection after: $((Get-MpComputerStatus).RealTimeProtectionEnabled)"
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
