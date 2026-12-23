@@ -109,8 +109,22 @@ describe('bare repository reads and ref updates', () => {
       'HEAD points to',
     );
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
-    // An alias of HEAD's branch that HEAD does not go through is deleted (Git 2.38+).
-    await tg.branchDelete(bare, 'alias', { force: true });
+    // An alias of HEAD's branch that HEAD does not go through is deleted on Git 2.38+, which can
+    // walk HEAD's chain link by link; older Git refuses it conservatively.
+    if (process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true') {
+      await expect(tg.branchDelete(bare, 'alias', { force: true })).rejects.toThrow(
+        'HEAD points to',
+      );
+      await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/alias']);
+    } else {
+      await tg.branchDelete(bare, 'alias', { force: true });
+    }
+    // A branch named "HEAD" that HEAD points to is refused too.
+    await tg.raw(bare, ['update-ref', 'refs/heads/HEAD', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/HEAD']);
+    await expect(tg.branchDelete(bare, 'HEAD', { force: true })).rejects.toThrow('HEAD points to');
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    await tg.raw(bare, ['update-ref', '-d', 'refs/heads/HEAD']);
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/middle']);
     // Git appends what follows "@{u}" to the expansion: "topic@{u}x" names "mainx".

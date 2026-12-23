@@ -309,13 +309,16 @@ export async function branchRename(
 /**
  * Whether deleting the branch `name` in a bare repository would leave HEAD unborn. The name is
  * expanded as `git branch` expands it (`check-ref-format --branch` handles `@{-N}` and
- * `@{upstream}`); a `@{...}` name that cannot be expanded is refused, as its expansion is unknown.
+ * `@{upstream}`); a `@{...}` name that cannot be expanded is refused, as its expansion is unknown,
+ * and another name it refuses (such as `HEAD`) is used as it is.
  * The expansion is compared with every link of HEAD's symbolic-ref chain, walked one link at a time
  * with `symbolic-ref --no-recurse` (Git 2.38+). Older Git cannot read one link, so there the name
  * is refused when its own chain ends where HEAD's does, which also refuses an alias of HEAD's
  * branch that HEAD does not go through. Case folds under `core.ignorecase` (a loose ref in another
  * case is the same file there) and Unicode is composed under `core.precomposeunicode`, as Git
- * composes arguments there.
+ * composes arguments there; both apply also when the name resolves only through the file system
+ * matching a loose ref under another spelling. A missing branch is left to Git, which reports it
+ * (or, for a dangling symbolic branch, deletes it; HEAD through it is unborn already).
  */
 async function namesHeadBranch(
   runner: ReturnType<typeof repoStateOf>['runner'],
@@ -326,11 +329,14 @@ async function namesHeadBranch(
 ): Promise<boolean> {
   const signal = opts?.signal;
   const expanded = await runner.run(context, ['check-ref-format', '--branch', name], { signal });
-  if (expanded.exitCode !== 0) {
-    return name.includes('@{');
+  if (expanded.exitCode !== 0 && name.includes('@{')) {
+    return true;
   }
-  let candidates = [`refs/heads/${expanded.stdout.trim()}`];
-  // A branch that does not exist (HEAD unborn on it) is left to Git's own "not found" error.
+  // check-ref-format refuses some names `git branch -d` still takes (such as "HEAD"): use them as
+  // they are.
+  const branch = expanded.exitCode === 0 ? expanded.stdout.trim() : name;
+  let candidates = [`refs/heads/${branch}`];
+  // A branch that does not resolve (HEAD unborn on it) is left to Git.
   const exists = await runner.run(
     context,
     ['show-ref', '--verify', '--quiet', candidates[0] as string],
@@ -381,12 +387,20 @@ async function namesHeadBranch(
       values.set(key, value);
     }
   }
+  // The name resolves although no ref has exactly that name: the file system matched a loose ref
+  // in another case or Unicode form, whatever core.ignorecase says, so the names share a file.
+  const listed = await runner.run(
+    context,
+    ['for-each-ref', '--format=%(refname)', candidates[0] as string],
+    { signal },
+  );
+  const aliased = !listed.stdout.split('\n').includes(candidates[0] as string);
   let fold = (ref: string): string => ref;
-  if (values.get('core.precomposeunicode') === 'true') {
+  if (aliased || values.get('core.precomposeunicode') === 'true') {
     const previous = fold;
     fold = (ref) => previous(ref).normalize('NFC');
   }
-  if (values.get('core.ignorecase') === 'true') {
+  if (aliased || values.get('core.ignorecase') === 'true') {
     const previous = fold;
     fold = (ref) => previous(ref).toLowerCase();
   }
