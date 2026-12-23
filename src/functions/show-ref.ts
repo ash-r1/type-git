@@ -1,5 +1,5 @@
 import type { ShowRefEntry, ShowRefOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import { type ExecOpts, GitError } from '../core/types.js';
 import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
@@ -15,9 +15,8 @@ const PEELED_SUFFIX = '^{}';
  *
  * Returns the refs in Git's order (`HEAD` first, then by name), or an empty array when no ref
  * matches (Git exits with 1). A symbolic ref whose target is missing is left out. Any other
- * failure throws `GitError`, including a listed ref that points at a missing object. Git before
- * 2.43 (such as 2.25) only reports such a ref on stderr and lists the others; when it was the
- * only match, this throws too.
+ * failure throws `GitError`, including a listed ref that points at a missing object (Git before
+ * 2.43 only reports such a ref on stderr, and this throws on that too).
  *
  * @example
  * ```typescript
@@ -64,6 +63,15 @@ export async function showRef(
     return [];
   }
   runner.checkResult(context, args, result);
+  if (reportsGitError(result.stderr)) {
+    // Git before 2.43 reports a ref that points at a missing object and lists the others.
+    throw new GitError('NonZeroExit', `git show-ref reported an error: ${result.stderr.trim()}`, {
+      argv: ['git', ...args],
+      exitCode: result.exitCode,
+      stdout: result.stdout,
+      stderr: result.stderr,
+    });
+  }
 
   const entries: ShowRefEntry[] = [];
   const byName = new Map<string, ShowRefEntry>();

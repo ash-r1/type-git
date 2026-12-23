@@ -100,6 +100,18 @@ describe('symbolic-ref options', () => {
     expect(await symbolicRef(repo, 'HEAD')).toBe('refs/heads/other');
   });
 
+  it('refuses names Git 2.56 refuses to write, which older Git writes as files', async () => {
+    const repo = await repository();
+    for (const name of ['../../escape', 'hooks/zz', 'refs/', 'refs/a/../b', 'refs//a', 'head']) {
+      await expect(symbolicRef(repo, name, 'refs/heads/main')).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
+    await symbolicRef(repo, 'refs/heads/alias', 'refs/heads/main');
+    await symbolicRef(repo, 'MY_HEAD', 'refs/heads/main');
+    expect(await symbolicRef(repo, 'MY_HEAD')).toBe('refs/heads/main');
+  });
+
   it('symbolicRefDelete deletes the symbolic ref, not its target', async () => {
     const repo = await repository();
     await run(repo, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/main']);

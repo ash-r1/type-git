@@ -1,7 +1,28 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import type { SymbolicRefReadOpts, SymbolicRefSetOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+
+/**
+ * refs.c:refname_is_safe, which Git 2.56 applies before writing a symbolic ref: a name below
+ * `refs/` with no empty, `.` or `..` component, or a top-level name of capitals and `_` such
+ * as `HEAD`. Older Git writes other names as files, even outside the repository.
+ */
+function checkedSymbolicRefName(name: string): string {
+  const rest = name.startsWith('refs/') ? name.slice('refs/'.length) : undefined;
+  const safe =
+    rest === undefined
+      ? /^[A-Z_]+$/.test(name)
+      : rest !== '' &&
+        rest.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
+  if (!safe) {
+    throw new GitArgumentError(
+      `symbolicRef: name must be HEAD-like (capitals and _) or below refs/ without empty, . or .. ` +
+        `components (got ${JSON.stringify(name)})`,
+    );
+  }
+  return name;
+}
 
 /**
  * Read a symbolic ref
@@ -57,10 +78,7 @@ export async function symbolicRef(
     if (opts?.reason !== undefined) {
       args.push('-m', checkedOptionValue('symbolicRef', 'reason', opts.reason));
     }
-    args.push(
-      checkedOperand('symbolicRef', 'name', name),
-      checkedOperand('symbolicRef', 'ref', newRef),
-    );
+    args.push(checkedSymbolicRefName(name), checkedOperand('symbolicRef', 'ref', newRef));
     await runner.runOrThrow(context, args, {
       signal: opts?.signal,
     });
