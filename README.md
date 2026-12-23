@@ -538,7 +538,7 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (175 of 433 scopes):** `status`, `add`, `diff`, `diff --no-index`, `log`, `show`,
+- **Audited (178 of 433 scopes):** `status`, `add`, `diff`, `diff --no-index`, `log`, `show`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`,
   `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `describe`,
   `blame`, `grep`, `archive`, `am`, `apply`, `format-patch`, `remote` with its 11 subcommands
@@ -561,7 +561,8 @@ coverage.
   `stash create`, `stash import`, `stash export`, `rev-list`, `config` with the subcommands `config
   edit`, `config list`, `config get`, `config set`, `config unset`, `config rename-section`, `config
   remove-section`, `check-ignore`, `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`,
-  `for-each-ref`, `refs list`, `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-parse` with
+  `for-each-ref`, `refs list`, `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `commit-graph` with
+  `commit-graph verify` and `commit-graph write`, `rev-parse` with
   `rev-parse --parseopt` and `rev-parse --sq-quote`, `submodule` and the subcommands `submodule
   add`, `submodule foreach`, `submodule init`, `submodule deinit`, `submodule set-branch`,
   `submodule set-url`, `submodule summary`, `submodule status`, `submodule update`, `submodule

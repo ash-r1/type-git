@@ -115770,7 +115770,64 @@
     },
     {
       "command": "commit-graph verify",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The verify subcommand uses ordinary parse_options flags 0: reached internal help, including a leading --help after verify, exits before the operand check and the graph read. The top-level documentation dispatcher only intercepts --help immediately after the builtin name.",
+        "source": "Git 2.56.1 builtin/commit-graph.c:graph_verify; parse-options.c:parse_options_step; git.c:handle_builtin",
+        "exceptFirst": [],
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ]
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.commit-graph-verify.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph-verify.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.commit-graph-verify.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph-verify.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 2,
       "domains": {
         "object-dir": [
           "undefined",
@@ -115793,6 +115850,14 @@
           "undefined",
           "true"
         ],
+        "git-completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "git-completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -115810,11 +115875,12 @@
           "true"
         ]
       },
-      "total": "2700",
-      "accepted": "540",
-      "nodes": 2,
+      "total": "10800",
+      "accepted": "1728",
+      "nodes": 7,
       "isolatedRuleWitnesses": {
-        "cli.commit-graph-verify.operands": "{\"operands\":[\"value\"]}"
+        "cli.commit-graph-verify.operands": "{\"operands\":[\"value\"]}",
+        "cli.commit-graph-verify.empty-object-dir": "{\"object-dir\":\"\",\"operands\":[]}"
       }
     },
     {
@@ -115827,9 +115893,56 @@
         ],
         "origin": "git",
         "reason": "The write subcommand uses ordinary parse_options flags 0: reached internal help, including a leading --help after write, exits before later callbacks or graph writes. Earlier numeric callbacks still run. The top-level documentation dispatcher only intercepts --help immediately after the builtin name.",
-        "source": "Git 2.55.0 builtin/commit-graph.c:graph_write; parse-options.c:parse_options_step; builtin/commit-graph.c:cmd_commit_graph dispatch; git.c:handle_builtin"
+        "source": "Git 2.55.0 builtin/commit-graph.c:graph_write; parse-options.c:parse_options_step; builtin/commit-graph.c:cmd_commit_graph dispatch; git.c:handle_builtin",
+        "exceptFirst": [],
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ]
       },
-      "rules": 2,
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.commit-graph-write.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph-write.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.commit-graph-write.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph-write.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 3,
       "domains": {
         "object-dir": [
           "undefined",
@@ -115909,6 +116022,14 @@
           "undefined",
           "true"
         ],
+        "git-completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "git-completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -115926,12 +116047,13 @@
           "true"
         ]
       },
-      "total": "944784000",
-      "accepted": "139968000",
-      "nodes": 24,
+      "total": "3779136000",
+      "accepted": "447897600",
+      "nodes": 32,
       "isolatedRuleWitnesses": {
         "cli.commit-graph-write.operands": "{\"operands\":[\"value\"]}",
-        "cli.commit-graph-write.input": "{\"operands\":[],\"stdin-commits\":true,\"stdin-packs\":true}"
+        "cli.commit-graph-write.input": "{\"operands\":[],\"stdin-commits\":true,\"stdin-packs\":true}",
+        "cli.commit-graph-write.empty-object-dir": "{\"object-dir\":\"\",\"operands\":[]}"
       }
     },
     {
@@ -175681,6 +175803,99 @@
     },
     {
       "command": "commit-graph",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_commit_graph parses its own options up to the subcommand word: reached internal help exits before dispatch, and the completion shortcuts require a sole parser word. A first --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.56.1 builtin/commit-graph.c:cmd_commit_graph; parse-options.c:parse_options_step; git.c:handle_builtin"
+      },
+      "transitions": [
+        {
+          "flag": "--object-dir",
+          "rules": [
+            "cli.commit-graph.root-object-dir"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph.root-object-dir": "{\"$value\":\"\"}"
+          }
+        },
+        {
+          "flag": "--no-object-dir",
+          "rules": [
+            "cli.commit-graph.root-no-object-dir"
+          ],
+          "domains": {
+            "$remaining": [
+              "undefined"
+            ]
+          },
+          "total": "1",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph.root-no-object-dir": null
+          }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.commit-graph.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.commit-graph.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.commit-graph.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 2,
       "domains": {
         "object-dir": [
@@ -175691,6 +175906,14 @@
           "\"1kb\""
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "git-completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "git-completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -175714,8 +175937,8 @@
           "true"
         ]
       },
-      "total": "750",
-      "accepted": "360",
+      "total": "3000",
+      "accepted": "1440",
       "nodes": 7,
       "isolatedRuleWitnesses": {
         "cli.commit-graph.operation": "{\"operands\":[]}",

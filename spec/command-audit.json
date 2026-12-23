@@ -33583,22 +33583,174 @@
       }
     },
     "commit-graph verify": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
+      "typedCommandAPI": true,
       "tests": [
         "src/commands/maintenance.test.ts",
         "test/types/maintenance-command-api.ts",
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/commit-graph-closure-corpus.test.ts",
+        "test/types/commit-graph-closure-corpus.ts"
       ],
-      "remaining": "Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim.",
-      "typedCommandAPI": true
+      "notes": "A commit-graph closure over builtin/commit-graph.c records every refusal site. 3,444 Git 2.56.1 outcomes in total (scripts/commit-graph-closure-corpus.mjs, shared by commit-graph, commit-graph verify and commit-graph write) witness the mapping: every single word of a fixed vocabulary with four operand shapes, ordered pairs of distinct words, fixed sequences for final states and missing values, and root options before the operation word. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/commit-graph-closure-corpus.mjs",
+          "src/commands/commit-graph-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/commit-graph-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "graph_verify",
+        "sources": {
+          "builtin/commit-graph.c": [
+            "add_common_options",
+            "graph_verify"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "operands",
+            "kind": "refusal",
+            "sites": [
+              "graph_verify: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "verify takes no operand: any leftover word, also an empty one or a word after --, prints usage with exit 129 (cli.commit-graph-verify.operands); a help word reached earlier exits first.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "graph-files",
+            "kind": "refusal",
+            "sites": [
+              "graph_verify: Could not open commit-graph '%s'",
+              "graph_verify: could not open commit-graph chain '%s'",
+              "graph_verify: one or more commit-graph chain files could not be loaded"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A commit-graph file or chain that exists but cannot be opened or loaded is refused; a missing graph is accepted with exit 0.",
+            "reason": "The graph files are read from the object directory at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options refuses unknown options, refused negations and missing values with usage and exit 129; long prefixes resolve as in Git; -h and --help-all exit (0 from Git 2.56) before any later check, a first --help after the builtin name goes to the documentation dispatcher, and --git-completion-helper(-all) exits only as the sole parser word (strict option grammar and parserExit of commit-graph verify).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (Git 2.98 drops --object-dir before the subcommand) are covered by regression tests only."
+          },
+          {
+            "id": "object-dir",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--object-dir takes a path that the last --no-object-dir clears; an empty final value is refused after parsing (The empty string is not a valid path, exit 128) unless a help word exited first (cli.commit-graph-verify.empty-object-dir).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "flags",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--shallow and --progress are booleans with negations and take no value.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "no-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "See operands: no operand is accepted.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-directory",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A --object-dir that names no object directory of the repository or its alternates dies with 128 (could not find object directory matching ...).",
+            "reason": "Whether a path resolves to an object directory depends on the file system and the repository."
+          },
+          {
+            "id": "graph-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Verification of the graph against the object database reports corruption with a non-zero exit.",
+            "reason": "Graph and object contents are repository state."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal depends on the platform; path spelling of --object-dir is resolved by native Git.",
+            "reason": "Path resolution differs by platform and happens at runtime."
+          }
+        ]
+      }
     },
     "commit-graph write": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
+      "typedCommandAPI": true,
       "tests": [
         "src/commands/maintenance.test.ts",
         "test/types/maintenance-command-api.ts",
@@ -33607,10 +33759,235 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/commit-graph-closure-corpus.test.ts",
+        "test/types/commit-graph-closure-corpus.ts"
       ],
-      "remaining": "Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations.",
-      "typedCommandAPI": true
+      "notes": "A commit-graph closure over builtin/commit-graph.c records every refusal site. 3,444 Git 2.56.1 outcomes in total (scripts/commit-graph-closure-corpus.mjs, shared by commit-graph, commit-graph verify and commit-graph write) witness the mapping: every single word of a fixed vocabulary with four operand shapes, ordered pairs of distinct words, fixed sequences for final states and missing values, and root options before the operation word. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/commit-graph-closure-corpus.mjs",
+          "src/commands/commit-graph-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/commit-graph-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "graph_write",
+        "sources": {
+          "builtin/commit-graph.c": [
+            "add_common_options",
+            "git_commit_graph_write_config",
+            "graph_write",
+            "read_one_commit",
+            "write_option_max_new_filters",
+            "write_option_parse_split"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "operands",
+            "kind": "refusal",
+            "sites": [
+              "graph_write: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "write takes no operand: any leftover word prints usage with exit 129 (cli.commit-graph-write.operands); a help word reached earlier exits first.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-sources",
+            "kind": "refusal",
+            "sites": [
+              "graph_write: use at most one of --reachable, --stdin-commits, or --stdin-packs"
+            ],
+            "disposition": "modeled",
+            "summary": "--reachable, --stdin-packs and --stdin-commits are separate booleans; more than one final true value dies with 128 after parsing (cli.commit-graph-write.input).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "split-value",
+            "kind": "refusal",
+            "sites": [
+              "write_option_parse_split: unrecognized --split argument, %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--split takes an optional value, no-merge or replace; any other attached value, also an empty one, dies at its position with 128, before later words; --no-split is refused by parse-options (allowed values of --split).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "max-new-filters-value",
+            "kind": "refusal",
+            "sites": [
+              "write_option_max_new_filters: option `%s' expects a numerical value [max-new-filters]"
+            ],
+            "disposition": "modeled",
+            "summary": "--max-new-filters takes a strtol number: leading white space and a sign are allowed, an empty value is 0, out-of-range values clamp, and trailing characters are refused at its position (exit 129); --no-max-new-filters sets -1.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin-objects",
+            "kind": "refusal",
+            "sites": [
+              "read_one_commit: unexpected non-hex object ID: %s",
+              "read_one_commit: invalid object: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --stdin-commits each stdin line must be a hex object ID of a commit or tag that exists.",
+            "reason": "stdin content and object lookup are runtime input."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options refuses unknown options, refused negations and missing values with usage and exit 129; long prefixes resolve as in Git; -h and --help-all exit (0 from Git 2.56) before any later check, a first --help after the builtin name goes to the documentation dispatcher, and --git-completion-helper(-all) exits only as the sole parser word (strict option grammar and parserExit of commit-graph write).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (Git 2.98 drops --object-dir before the subcommand) are covered by regression tests only."
+          },
+          {
+            "id": "object-dir",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--object-dir takes a path that the last --no-object-dir clears; an empty final value is refused after parsing (The empty string is not a valid path, exit 128) unless a help word exited first (cli.commit-graph-write.empty-object-dir).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "expire-time",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--expire-time is an expiry date checked at its position (malformed expiration date, exit 128): never, false, all, now or approxidate text with a digit or a recognized word; --no-expire-time resets it (expiry-date parser of --expire-time).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "integer-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--max-commits and --size-multiple are OPT_INTEGER values with unit suffixes and the int range of the recorded profile; a value out of range or not a number is refused with exit 129.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "flags",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--append, --changed-paths and --progress are booleans with negations and take no value.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "no-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "See operands: no operand is accepted.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-directory",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A --object-dir that names no object directory of the repository or its alternates dies with 128 (could not find object directory matching ...).",
+            "reason": "Whether a path resolves to an object directory depends on the file system and the repository."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "git_commit_graph_write_config reads commitgraph.maxNewFilters and commitgraph.changedPaths; an invalid value is refused by the config parser before the write.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "graph-write",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the graph (split merges, expiry of old layers, Bloom filters) can fail on the object database or lock files.",
+            "reason": "Objects, packs and existing graph layers are repository state."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal depends on the platform; path spelling of --object-dir is resolved by native Git.",
+            "reason": "Path resolution differs by platform and happens at runtime."
+          }
+        ]
+      }
     },
     "multi-pack-index write": {
       "state": "partial",
@@ -46236,7 +46613,7 @@
       "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
     },
     "commit-graph": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -46247,9 +46624,128 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/commit-graph-closure-corpus.test.ts",
+        "test/types/commit-graph-closure-corpus.ts"
       ],
-      "remaining": "Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending."
+      "notes": "A commit-graph closure over builtin/commit-graph.c records every refusal site. 3,444 Git 2.56.1 outcomes in total (scripts/commit-graph-closure-corpus.mjs, shared by commit-graph, commit-graph verify and commit-graph write) witness the mapping: every single word of a fixed vocabulary with four operand shapes, ordered pairs of distinct words, fixed sequences for final states and missing values, and root options before the operation word. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts",
+          "test/types/commit-graph-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/commit-graph-closure-corpus.json",
+          "src/commands/commit-graph-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/commit-graph-closure-corpus.mjs",
+          "src/commands/commit-graph-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/commit-graph-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.56.1",
+        "entry": "cmd_commit_graph",
+        "sources": {
+          "builtin/commit-graph.c": [
+            "cmd_commit_graph"
+          ]
+        },
+        "waived": {
+          "graph_verify": "Subcommand reached by dispatch; audited by the `commit-graph verify` closure.",
+          "graph_write": "Subcommand reached by dispatch; audited by the `commit-graph write` closure."
+        },
+        "obligations": [
+          {
+            "id": "subcommand",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "OPT_SUBCOMMAND requires verify or write: no word, an unknown word or a separator before the operation is refused (need a subcommand / unknown subcommand, exit 129) (cli.commit-graph.operation and cli.commit-graph.known-operation). The operation words are forwarded as literal operands; their constraints are those of commit-graph verify and commit-graph write.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options refuses unknown options, refused negations and missing values with usage and exit 129; long prefixes resolve as in Git; -h and --help-all exit (0 from Git 2.56) before any later check, a first --help after the builtin name goes to the documentation dispatcher, and --git-completion-helper(-all) exits only as the sole parser word (strict option grammar and parserExit of commit-graph).",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (Git 2.98 drops --object-dir before the subcommand) are covered by regression tests only."
+          },
+          {
+            "id": "root-object-dir",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Git 2.56.1 reads --object-dir and --no-object-dir before the operation word (common_opts is concatenated with the subcommand table); Git 2.98 refuses them there. type-git refuses both before the operation (cli.commit-graph.root-object-dir, cli.commit-graph.root-no-object-dir, origin type-git), since the same option after verify or write works in every release; the corpus records the native outcomes with restricted: root-object-dir.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operation-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The first operand must name the operation; later operands are forwarded to it unchanged, and a later word that Git would read as an option must be passed as an operand object.",
+            "evidence": [
+              "test/fixtures/commit-graph-closure-corpus.json",
+              "src/commands/commit-graph-closure-corpus.test.ts",
+              "test/types/commit-graph-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_commit_graph reads the default configuration before parsing options, so an invalid core setting is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal depends on the platform; path spelling of --object-dir is resolved by native Git.",
+            "reason": "Path resolution differs by platform and happens at runtime."
+          }
+        ]
+      }
     },
     "history": {
       "state": "partial",

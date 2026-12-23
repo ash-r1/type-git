@@ -138,15 +138,19 @@ describe('required native root dispatch', () => {
       ['verify', '--', bundle],
       true,
     );
-    for (const command of ['commit-graph', 'multi-pack-index'] as const) {
-      const objects = join(repo.workdir, '.git', 'objects');
-      compare(
-        command,
-        [['--object-dir', objects], { operand: 'verify' }],
-        [`--object-dir=${objects}`, 'verify'],
-        true,
-      );
-    }
+    const objects = join(repo.workdir, '.git', 'objects');
+    compare(
+      'multi-pack-index',
+      [['--object-dir', objects], { operand: 'verify' }],
+      [`--object-dir=${objects}`, 'verify'],
+      true,
+    );
+    // Git 2.98 no longer reads commit-graph --object-dir before the operation, so type-git refuses
+    // it there; the option after verify or write works in every release.
+    expect(() =>
+      commandArguments('commit-graph', [['--object-dir', objects], { operand: 'verify' }], true),
+    ).toThrow(/cli\.commit-graph\.root-object-dir/);
+    expect(direct(['commit-graph', 'verify', `--object-dir=${objects}`]).status).toBe(0);
   });
   const modernTargets = [
     ['hook', ['run', '--ignore-missing', 'pre-commit']],

@@ -2,6 +2,9 @@ import type { GitContext } from '../../src/core/context.js';
 import { command } from '../../src/strict/index.js';
 declare const git: GitContext;
 command(git, 'bundle', [{ operand: 'verify' }, { operand: '--quiet' }, { operand: 'file.bundle' }]);
+command(git, 'commit-graph', [{ operand: 'verify' }]);
+command(git, 'commit-graph verify', [['--object-dir', '.git/objects']]);
+// @ts-expect-error Git 2.98 no longer reads --object-dir before the commit-graph operation.
 command(git, 'commit-graph', [['--object-dir', '.git/objects'], { operand: 'verify' }]);
 command(git, 'multi-pack-index', [['--no-progress'], { operand: 'verify' }]);
 command(git, 'history', [{ operand: 'reword' }, { operand: '--dry-run' }, { operand: 'HEAD' }]);

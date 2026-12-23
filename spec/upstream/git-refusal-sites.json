@@ -5895,6 +5895,109 @@
         }
       }
     },
+    "builtin/commit-graph.c": {
+      "sha256": "cd206410b2bc2a8f3ab482f6f6d05c78b457368ae88d89485ef906d6a7cdff3b",
+      "functions": {
+        "add_common_options": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_commit_graph": {
+          "sites": [],
+          "references": [
+            "graph_verify",
+            "graph_write"
+          ]
+        },
+        "git_commit_graph_write_config": {
+          "sites": [],
+          "references": []
+        },
+        "graph_verify": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 96
+            },
+            {
+              "call": "die_errno",
+              "text": "Could not open commit-graph '%s'",
+              "line": 111
+            },
+            {
+              "call": "die_errno",
+              "text": "could not open commit-graph chain '%s'",
+              "line": 116
+            },
+            {
+              "call": "error",
+              "text": "one or more commit-graph chain files could not be loaded",
+              "line": 137
+            }
+          ],
+          "references": [
+            "add_common_options"
+          ]
+        },
+        "graph_write": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 278
+            },
+            {
+              "call": "die",
+              "text": "use at most one of --reachable, --stdin-commits, or --stdin-packs",
+              "line": 281
+            }
+          ],
+          "references": [
+            "add_common_options",
+            "git_commit_graph_write_config",
+            "read_one_commit",
+            "write_option_max_new_filters",
+            "write_option_parse_split"
+          ]
+        },
+        "read_one_commit": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unexpected non-hex object ID: %s",
+              "line": 176
+            },
+            {
+              "call": "error",
+              "text": "invalid object: %s",
+              "line": 181
+            }
+          ],
+          "references": []
+        },
+        "write_option_max_new_filters": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option `%s' expects a numerical value [max-new-filters]",
+              "line": 201
+            }
+          ],
+          "references": []
+        },
+        "write_option_parse_split": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unrecognized --split argument, %s",
+              "line": 163
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/commit.c": {
       "sha256": "e566f2092ed52b6a1afa87ed62cd5bed7d18dd9723a990fcca9265ad46a18025",
       "functions": {

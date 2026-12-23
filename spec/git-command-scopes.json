@@ -9829,7 +9829,62 @@
       "builtin/commit-graph.c:global:common_opts",
       "builtin/commit-graph.c:graph_verify:builtin_commit_graph_verify_options"
     ],
-    "source": "builtin/commit-graph.c"
+    "source": "builtin/commit-graph.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "git-completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.commit-graph-verify.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.56.1 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "git-completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.commit-graph-verify.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.56.1 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The verify subcommand uses ordinary parse_options flags 0: reached internal help, including a leading --help after verify, exits before the operand check and the graph read. The top-level documentation dispatcher only intercepts --help immediately after the builtin name.",
+      "source": "Git 2.56.1 builtin/commit-graph.c:graph_verify; parse-options.c:parse_options_step; git.c:handle_builtin",
+      "exceptFirst": [],
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "commit-graph write": {
     "tables": [
@@ -9846,9 +9901,46 @@
           "replace"
         ]
       },
+      "--expire-time": {
+        "key": "expire-time",
+        "value": "string",
+        "parser": "expiry-date"
+      },
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "git-completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.commit-graph-write.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.56.1 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "git-completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.commit-graph-write.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.56.1 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
     },
     "parserExit": {
@@ -9859,7 +9951,14 @@
       ],
       "origin": "git",
       "reason": "The write subcommand uses ordinary parse_options flags 0: reached internal help, including a leading --help after write, exits before later callbacks or graph writes. Earlier numeric callbacks still run. The top-level documentation dispatcher only intercepts --help immediately after the builtin name.",
-      "source": "Git 2.55.0 builtin/commit-graph.c:graph_write; parse-options.c:parse_options_step; builtin/commit-graph.c:cmd_commit_graph dispatch; git.c:handle_builtin"
+      "source": "Git 2.55.0 builtin/commit-graph.c:graph_write; parse-options.c:parse_options_step; builtin/commit-graph.c:cmd_commit_graph dispatch; git.c:handle_builtin",
+      "exceptFirst": [],
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "multi-pack-index write": {
@@ -16899,7 +16998,101 @@
     ],
     "source": "builtin/commit-graph.c",
     "optionParsing": "stop-at-operand",
-    "separator": false
+    "separator": false,
+    "options": {
+      "--object-dir": {
+        "key": "object-dir",
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.commit-graph.root-object-dir",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "$value",
+                "test": "present"
+              }
+            ],
+            "origin": "type-git",
+            "source": "Git 2.56.1 builtin/commit-graph.c:cmd_commit_graph (common_opts concatenated with the subcommand table); Git 2.98.0 builtin/commit-graph.c:cmd_commit_graph (subcommand table only)",
+            "reason": "type-git restriction: Git 2.98 no longer reads --object-dir or --no-object-dir before the subcommand and refuses them as unknown options, while every supported release reads the same option after verify or write. Pass it to commit-graph verify or commit-graph write instead."
+          }
+        ]
+      },
+      "--no-object-dir": {
+        "key": "object-dir",
+        "value": "flag",
+        "clear": true,
+        "checks": [
+          {
+            "id": "cli.commit-graph.root-no-object-dir",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "$remaining",
+                "test": "present"
+              }
+            ],
+            "origin": "type-git",
+            "source": "Git 2.56.1 builtin/commit-graph.c:cmd_commit_graph (common_opts concatenated with the subcommand table); Git 2.98.0 builtin/commit-graph.c:cmd_commit_graph (subcommand table only)",
+            "reason": "type-git restriction: Git 2.98 no longer reads --object-dir or --no-object-dir before the subcommand and refuses them as unknown options, while every supported release reads the same option after verify or write. Pass it to commit-graph verify or commit-graph write instead."
+          }
+        ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "git-completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.commit-graph.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.56.1 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "git-completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.commit-graph.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.56.1 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_commit_graph parses its own options up to the subcommand word: reached internal help exits before dispatch, and the completion shortcuts require a sole parser word. A first --help is handled by the Git documentation dispatcher.",
+      "source": "Git 2.56.1 builtin/commit-graph.c:cmd_commit_graph; parse-options.c:parse_options_step; git.c:handle_builtin"
+    }
   },
   "history": {
     "tables": [

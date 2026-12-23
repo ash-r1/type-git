@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 175.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 178.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -58,9 +58,9 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `clone` | documented | complete | yes | clone | None; the audit closure is complete. |
 | `column` | documented | partial | yes |  | First --command spelling versus final command value and column-mode callbacks; configuration, numeric lexical forms, abbreviations and witnesses. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Internal help and sole-word completion shortcuts now have ordered native/API and literal-contract controls; broader configuration, operand, callback, version and platform coverage remains partial. |
 | `commit` | documented | complete | yes | commit | None; the audit closure is complete. |
-| `commit-graph` | documented | partial | yes |  | Root option grammar and operation selection are modeled. Nested operation arguments are delegated literal words; select the operation-specific schema for its constraints. Parser abbreviations, configuration and repository conditions remain pending. |
-| `commit-graph verify` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
-| `commit-graph write` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. |
+| `commit-graph` | documented | complete | yes |  | None; the audit closure is complete. |
+| `commit-graph verify` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `commit-graph write` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `commit-tree` | documented | partial | yes |  | Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations. |
 | `config` | documented | complete | yes |  | None; the audit closure is complete. |
 | `config edit` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |

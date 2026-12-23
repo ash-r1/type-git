@@ -18671,6 +18671,20 @@
       "origin": "git",
       "reason": "Native parser requires this number of positional arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/commit-graph.c"
+    },
+    {
+      "id": "cli.commit-graph-verify.empty-object-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "object-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --object-dir that no later --no-object-dir clears is not a valid path (The empty string is not a valid path). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.56.1 builtin/commit-graph.c:graph_verify -> odb.c:odb_find_source_or_die; abspath.c:strbuf_realpath"
     }
   ],
   "commit-graph write": [
@@ -18695,6 +18709,20 @@
       "origin": "git",
       "reason": "At most one commit-graph input source can be selected.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/commit-graph.c"
+    },
+    {
+      "id": "cli.commit-graph-write.empty-object-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "object-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --object-dir that no later --no-object-dir clears is not a valid path (The empty string is not a valid path). A help request exits while options are parsed, before this check.",
+      "source": "Git 2.56.1 builtin/commit-graph.c:graph_write -> odb.c:odb_find_source_or_die; abspath.c:strbuf_realpath"
     }
   ],
   "multi-pack-index write": [
