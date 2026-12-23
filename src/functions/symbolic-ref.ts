@@ -1,5 +1,5 @@
 import { checkedOperand } from '../core/operands.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { Repo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -20,33 +20,33 @@ import { repoStateOf } from '../internal/repo-state.js';
  * ```
  */
 export function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef?: undefined,
   opts?: ExecOpts,
 ): Promise<string | undefined>;
 
 export function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef: string,
   opts?: ExecOpts,
 ): Promise<undefined>;
 
 export function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef?: string,
   opts?: ExecOpts,
 ): Promise<string | undefined>;
 
 export async function symbolicRef(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   newRef?: string,
   opts?: ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   if (newRef !== undefined) {
     // Set the symbolic ref
     await runner.runOrThrow(

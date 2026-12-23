@@ -1,5 +1,5 @@
 import { checkedRevision } from '../core/operands.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { Repo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -14,12 +14,8 @@ import { repoStateOf } from '../internal/repo-state.js';
  * const featureCommits = await plumbing.revListCount(repo, 'main..feature');
  * ```
  */
-export async function revListCount(
-  repo: WorktreeRepo,
-  ref?: string,
-  opts?: ExecOpts,
-): Promise<number> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function revListCount(repo: Repo, ref?: string, opts?: ExecOpts): Promise<number> {
+  const { runner, context } = repoStateOf(repo);
   const args = ['rev-list', '--count'];
 
   if (ref !== undefined) {
