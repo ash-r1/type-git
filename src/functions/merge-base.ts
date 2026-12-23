@@ -66,7 +66,7 @@ function withoutStaleAlternates(stderr: string): string {
 
 /** Git's reports of a commit it cannot read or parse (commit.c), which make a listed answer wrong. */
 const DAMAGED_COMMIT =
-  /^error: (?:Could not read|could not parse commit|bogus commit object|bad parents in commit|bad tree pointer in commit|bad tree pointer [0-9a-f]+ in commit) [0-9a-f]+$/m;
+  /^error: (?:(?:Could not read|could not parse commit|bogus commit object|bad parents in commit|bad tree pointer(?: [0-9a-f]+)? in commit) [0-9a-f]+|Object [0-9a-f]+ not a commit)$/m;
 
 async function mergeBaseList(
   repo: Repo,

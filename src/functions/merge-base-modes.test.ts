@@ -202,6 +202,29 @@ describe('merge-base modes', () => {
     await expect(mergeBaseOctopus(repo, ['a', 'b', 'cc'])).rejects.toBeInstanceOf(GitError);
   });
 
+  it('a parent that is not a commit throws from mergeBaseIndependent', async () => {
+    const repo = await repository();
+    const c = await commitOn(repo, 'main', 'c');
+    const tree = await run(repo, ['rev-parse', 'HEAD^{tree}']);
+    const blob = (await raw(repo, ['hash-object', '-w', '--stdin'], { stdin: 'hi\n' })).stdout;
+    const commit = [
+      `tree ${tree}`,
+      `parent ${blob.trim()}`,
+      'author a <a@a> 1 +0000',
+      'committer a <a@a> 1 +0000',
+      '',
+      'm',
+      '',
+    ].join('\n');
+    const made = await raw(repo, ['hash-object', '-t', 'commit', '-w', '--stdin'], {
+      stdin: commit,
+    });
+    expect(made.exitCode).toBe(0);
+    await expect(mergeBaseIndependent(repo, [made.stdout.trim(), c])).rejects.toBeInstanceOf(
+      GitError,
+    );
+  });
+
   it('mergeBaseIndependent drops commits reachable from the others', async () => {
     const repo = await repository();
     const root = await run(repo, ['rev-parse', 'HEAD']);
