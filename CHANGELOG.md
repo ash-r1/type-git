@@ -1,5 +1,62 @@
 # type-git
 
+## 0.11.8
+
+### Patch Changes
+
+- [#527](https://github.com/ash-r1/type-git/pull/527) [`15a0763`](https://github.com/ash-r1/type-git/commit/15a0763c96d37d73f3cbe8f3b4171b59de413f5b) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone`, `fetch`, `cherryPick`, `revert`, `branchCreate`, `lfsLsFiles`, `init` and `openRepo` (with `openBareRepo` and `openAnyRepo`) read their options once, copying array and `Date` values too and keeping options inherited from a prototype (such as getters of a class instance). Before, they validated the options and read them again after an `await`, so a caller that changed the options object (or one of its arrays) before the returned promise settled could:
+
+  - pass an unchecked value to Git, such as `mainline: 0`, a negative `depth` or a `serverOption` with a line feed;
+  - change the kind of repository that `clone` or `init` returned;
+  - make `branchCreate` run `--set-upstream-to` without its checks;
+  - turn off the `untrusted` checks of `openRepo` after the call.
+
+- [#528](https://github.com/ash-r1/type-git/pull/528) [`9df0fea`](https://github.com/ash-r1/type-git/commit/9df0fea202cbd89d3396edb047b4fdefa0f6773c) Thanks [@ash-r1](https://github.com/ash-r1)! - `push()` now refuses a `forceWithLease` whose `refname` is not a valid ref name (for example `''`, `a..b` or `main~1`) with `GitArgumentError`, before running Git. Git 2.98 refuses such a lease itself; earlier releases silently ignore it, so the push is not forced and fails as non-fast-forward instead of reporting the bad name.
+
+## 0.11.7
+
+### Patch Changes
+
+- [#524](https://github.com/ash-r1/type-git/pull/524) [`7872c4a`](https://github.com/ash-r1/type-git/commit/7872c4a52978c5fa2b4973c66c84d9953c0c4c78) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining submodule options. `submoduleUpdate` accepts `requireInit` (`--require-init`, implies `init`, and also satisfies the `init` requirement of `filter`), `depth` (`--depth`, at least 1), `jobs` (`--jobs`, at least 1, as Git aborts on 0), `dissociate` (`--dissociate`) and `refFormat` (`--ref-format`, Git 2.47+). `submoduleAdd` accepts `dissociate` and `refFormat` (other values are refused before Git runs). `submoduleStatus` accepts `cached` (`--cached`). `submoduleSummary` accepts `cached` (`--cached`; combining it with `files` is refused before Git runs, as Git refuses it) and `forStatus` (`--for-status`). `submoduleAbsorbGitDirs` accepts `paths` to absorb only the named submodules.
+
+## 0.11.6
+
+### Patch Changes
+
+- [#522](https://github.com/ash-r1/type-git/pull/522) [`6fc43b0`](https://github.com/ash-r1/type-git/commit/6fc43b0d91bd97f9c1d319f6adbab4537e42125a) Thanks [@ash-r1](https://github.com/ash-r1)! - `bisect start` no longer refuses a `--reset-when-found` value that follows an operand when no `--`
+  is given. Git then parses that word as an option only when every earlier operand names a commit;
+  otherwise it is a pathspec, so the typed API leaves the value to Git. Before the first operand, or
+  anywhere when a `--` follows, the value is still checked to be `original` or `found`. The value type
+  of `--reset-when-found` in `GitCommandArgument` widens from `'original' | 'found'` to `string`; the
+  checked argument types still refuse other values where Git always does.
+
+- [#522](https://github.com/ash-r1/type-git/pull/522) [`6fc43b0`](https://github.com/ash-r1/type-git/commit/6fc43b0d91bd97f9c1d319f6adbab4537e42125a) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit the parent scopes of `notes`, `maintenance`, `sparse-checkout` and `bisect` against Git
+  2.56.1. These roots now dispatch a registered subcommand to its own grammar, like `worktree` and
+  `remote`, so every word after the subcommand (for example after `maintenance run`,
+  `maintenance start`, `sparse-checkout set`, `notes add` or `bisect start`) is checked by that
+  subcommand: options are typed tuples, and a literal operand that Git would read as an option
+  (such as `{ operand: '--task=gc' }`) is now refused. A help word after the subcommand is accepted,
+  `--git-completion-helper` is accepted as a single word, and `notes --ref <ref>` may precede a
+  subcommand. A word after `--` is never dispatched, as in Git: it is refused as an unknown
+  subcommand (this also fixes `remote -- <subcommand>`, which was accepted). `maintenance` and
+  `sparse-checkout` require a subcommand, `notes` without one accepts no operand, and `bisect`
+  refuses `help` and any first word that `bisect start` could never record as a term (an invalid
+  term name, or a subcommand name after `--`); other `bisect` words stay accepted as terms.
+
+- [#522](https://github.com/ash-r1/type-git/pull/522) [`6fc43b0`](https://github.com/ash-r1/type-git/commit/6fc43b0d91bd97f9c1d319f6adbab4537e42125a) Thanks [@ash-r1](https://github.com/ash-r1)! - `command(repo, 'reflog show', …)` and `command(repo, 'reflog', …)` without a subcommand now check
+  the same argument rules as `git log`, which Git runs for them with the reflog walk in effect.
+  `--follow` without exactly one path, `--quiet` or `-q` with `--name-only`, `--name-status` or
+  `--check`, `--find-object` with `--pickaxe-regex` or `-i`, an empty revision word, a bare `^`, an
+  option after `..`, an empty path and a negative final `--max-count-oldest` (which crashes the
+  reflog walk) are refused before Git runs. As for `git log`, a `--` operand after
+  `--end-of-options` is refused in favor of the `['--']` separator token. `-L`, `--no-patch`, `-s`,
+  `--quiet`, `--no-quiet` and `--ignore-missing` now carry the same effects as for `git log`. Both
+  scopes are now audited against Git 2.56.1.
+
+  With a reflog walk (`reflog show`, `reflog`, or `-g`/`--walk-reflogs`), `--merge` is now refused
+  for these scopes and for `log`, `show`, `whatchanged` and `rev-list`, and `-L` with `--parents` for
+  all but `rev-list`: both always limit the walk, which Git cannot combine with the reflog walk.
+
 ## 0.11.5
 
 ### Patch Changes

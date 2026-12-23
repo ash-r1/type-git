@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -138,7 +139,12 @@ describe('required native root dispatch', () => {
       ['verify', '--', bundle],
       true,
     );
-    for (const command of ['commit-graph', 'multi-pack-index'] as const) {
+    // The grammar follows the 2.56.1 baseline. Git 2.98 rebuilt the commit-graph option table
+    // and takes --object-dir only after the subcommand.
+    const rootObjectDir = gitAtLeast(2, 98)
+      ? (['multi-pack-index'] as const)
+      : (['commit-graph', 'multi-pack-index'] as const);
+    for (const command of rootObjectDir) {
       const objects = join(repo.workdir, '.git', 'objects');
       compare(
         command,

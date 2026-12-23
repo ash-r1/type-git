@@ -3,13 +3,16 @@
 // -m/-M/-c/-C with one and two operands, each in a fresh copy of one seed repository. The names
 // cover every ASCII byte except NUL alone and between letters, and the structural rules of
 // check_refname_format; they witness the mapping and are not a completeness argument.
+//
+//   node scripts/branch-name-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, cpSync, openSync, rmSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 
+const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-branch-name-'));
 const seed = join(base, 'seed');
@@ -115,8 +118,14 @@ try {
     scope: 'Git 2.55.0 check_branch_ref for new branch names: creation and -m/-M/-c/-C targets with one and two operands',
     cases,
   };
-  await writeFile(new URL('test/fixtures/branch-name-corpus.json', root), `${JSON.stringify(fixture, null, 2)}\n`);
-  console.log(`Recorded ${cases.length} branch name cases (${cases.filter((row) => row.valid).length} accepted).`);
+  const url = new URL('test/fixtures/branch-name-corpus.json', root);
+  const text = `${JSON.stringify(fixture, null, 2)}\n`;
+  if (check) {
+    if ((await readFile(url, 'utf8').catch(() => '')) !== text) throw new Error(`${url.pathname} is stale`);
+  } else {
+    await writeFile(url, text);
+  }
+  console.log(`${check ? 'Checked' : 'Recorded'} ${cases.length} branch name cases (${cases.filter((row) => row.valid).length} accepted).`);
 } finally {
   await rm(base, { recursive: true, force: true });
 }
