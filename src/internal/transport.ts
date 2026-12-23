@@ -245,9 +245,9 @@ export async function push(
     typeof lease === 'object' &&
     (typeof lease.refname !== 'string' || !validRefnameFormat(lease.refname, true))
   ) {
-    throw new GitArgumentError(
-      `push: forceWithLease.refname is not a valid ref name: ${JSON.stringify(lease.refname)}`,
-    );
+    const shown =
+      typeof lease.refname === 'string' ? JSON.stringify(lease.refname) : typeof lease.refname;
+    throw new GitArgumentError(`push: forceWithLease.refname is not a valid ref name: ${shown}`);
   }
   const args = ['push'];
 

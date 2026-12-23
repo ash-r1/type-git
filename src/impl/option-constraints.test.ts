@@ -1794,6 +1794,10 @@ describe('option constraints against independent Git executions', () => {
       // @ts-expect-error -- a JavaScript caller can pass a non-string ref name.
       tg.push(checked, { remote: 'origin', forceWithLease: { refname: undefined } }),
     ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      // @ts-expect-error -- a value that JSON.stringify cannot serialize.
+      tg.push(checked, { remote: 'origin', forceWithLease: { refname: 1n } }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spy).not.toHaveBeenCalled();
     // A one-level name such as `main` is a valid lease ref.
     await expect(
