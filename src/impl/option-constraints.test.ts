@@ -1773,6 +1773,30 @@ describe('option constraints against independent Git executions', () => {
     );
   });
 
+  it('refuses a lease on an invalid ref name before any spawn', async () => {
+    const adapters = createNodeAdapters();
+    const spy = vi.spyOn(adapters.exec, 'spawn');
+    const checked = await tg.openRepo(
+      { runtime: adapters, home: root, env: environment },
+      repo.workdir,
+    );
+    spy.mockClear();
+    // Git 2.98 refuses these; earlier releases never match them and push without the lease.
+    for (const refname of ['', 'a..b', 'refs/heads/x.lock', 'main~1', '@']) {
+      await expect(
+        tg.push(checked, { remote: 'origin', forceWithLease: { refname } }),
+      ).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(
+        tg.push(checked, { remote: 'origin', forceWithLease: { refname, expect: '' } }),
+      ).rejects.toBeInstanceOf(GitArgumentError);
+    }
+    expect(spy).not.toHaveBeenCalled();
+    // A one-level name such as `main` is a valid lease ref.
+    await expect(
+      tg.push(checked, { remote: 'missing', forceWithLease: { refname: 'main' } }),
+    ).rejects.not.toBeInstanceOf(GitArgumentError);
+  });
+
   it('rejects missing clone dependencies before any spawn and preserves sequencer options', async () => {
     const adapters = createNodeAdapters();
     const spy = vi.spyOn(adapters.exec, 'spawn');

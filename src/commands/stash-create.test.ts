@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -162,7 +163,8 @@ describe('stash create message words', () => {
     expect(native?.stdout).toBe('');
     if (process.platform !== 'win32') {
       // The quick tracked-change check sees the stat change; the refreshed index has none.
-      expect(native?.exitCode).toBe(1);
+      // Git 2.98's rebuilt stash exits 0 here, still with no output.
+      expect(native?.exitCode).toBe(gitAtLeast(2, 98) ? 0 : 1);
     }
   });
 
