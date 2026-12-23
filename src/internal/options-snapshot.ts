@@ -21,12 +21,12 @@ export const EXEC_OPTION_KEYS = optionKeys<ExecOpts>({
 /**
  * A copy of an options object for functions that await between validating their options and
  * building the command: validation and argument building then read the same values, even when the
- * caller changes the object (or one of its arrays) before the returned promise settles.
+ * caller changes the object (or one of its arrays or dates) before the returned promise settles.
  *
  * Reads each listed key once, exactly as the function would read it directly, so getters of a
  * class instance and properties inherited from a prototype are kept, and nothing else is read.
- * Array values are copied one level deep; other values, such as an `AbortSignal`, a callback or a
- * nested object, are kept as they are.
+ * Array values are copied one level deep and `Date` values are copied; other values, such as an
+ * `AbortSignal`, a callback or a nested object, are kept as they are.
  */
 export function snapshotOptions<T extends object>(
   options: T | undefined,
@@ -39,7 +39,11 @@ export function snapshotOptions<T extends object>(
   for (const key of keys) {
     const value = (options as Record<PropertyKey, unknown>)[key];
     if (value !== undefined) {
-      copy[key] = Array.isArray(value) ? [...value] : value;
+      copy[key] = Array.isArray(value)
+        ? [...value]
+        : value instanceof Date
+          ? new Date(value.getTime())
+          : value;
     }
   }
   return copy as T;
