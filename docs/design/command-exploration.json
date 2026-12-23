@@ -7175,7 +7175,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 14,
+      "rules": 15,
       "domains": {
         "force": [
           "undefined",
@@ -7316,23 +7316,24 @@
         ]
       },
       "total": "151585344000",
-      "accepted": "557770752",
-      "nodes": 531,
+      "accepted": "418328064",
+      "nodes": 621,
       "isolatedRuleWitnesses": {
-        "cli.worktree add.operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
-        "cli.worktree add.branch-mode": "{\"b\":\"value\",\"detach\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.orphan-options": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"orphan\":true,\"track\":true}",
-        "cli.worktree add.orphan-commit": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"orphan\":true}",
-        "cli.worktree add.reason-lock": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"reason\":\"\"}",
-        "cli.worktree add.empty-b": "{\"b\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.b-name": "{\"b\":\"-x\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.empty-B": "{\"B\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.B-name": "{\"B\":\"-x\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.worktree add.b-name-with-commit-ish": "{\"b\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.worktree add.B-name-with-commit-ish": "{\"B\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.worktree add.default-branch": "{\"operand0\":\"../-D\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.operands": "{\"operand0\":\"\",\"operands\":[]}",
+        "cli.worktree add.branch-mode": "{\"b\":\"value\",\"detach\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.orphan-options": "{\"operand0\":\"\",\"operands\":[\"value\"],\"orphan\":true,\"track\":true}",
+        "cli.worktree add.orphan-commit": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"],\"orphan\":true}",
+        "cli.worktree add.reason-lock": "{\"operand0\":\"\",\"operands\":[\"value\"],\"reason\":\"\"}",
+        "cli.worktree add.empty-b": "{\"b\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.b-name": "{\"b\":\"-x\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.empty-B": "{\"B\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.empty-commit-ish": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.B-name": "{\"B\":\"-x\",\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.b-name-with-commit-ish": "{\"b\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.worktree add.B-name-with-commit-ish": "{\"B\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.worktree add.default-branch": "{\"operand0\":\"../-D\",\"operands\":[\"value\"]}",
         "cli.worktree add.dash-commit-ish": "{\"operand0\":\"\",\"operand1\":\"-value\",\"operands\":[\"value\"]}",
-        "cli.worktree add.detach-track": "{\"detach\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"track\":true}"
+        "cli.worktree add.detach-track": "{\"detach\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"track\":true}"
       }
     },
     {
@@ -14188,7 +14189,7 @@
         {
           "flag": "--forked",
           "rules": [
-            "native.forked-nonempty"
+            "native.forked-pattern"
           ],
           "domains": {
             "$value": [
@@ -14196,13 +14197,29 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"main\"",
+              "\"refs/heads/*\"",
+              "\"a b*\"",
+              "\"@{-1}\"",
+              "\"HEAD\"",
+              "\"x.\"",
+              "\" \"",
+              "\"a b\"",
+              "\"a..b\"",
+              "\"x.lock\"",
+              "\"a:b\"",
+              "\"~\"",
+              "\".\"",
+              "\"/\"",
+              "\"main/\"",
+              "\"a//b\""
             ]
           },
-          "total": "5",
-          "accepted": "3",
+          "total": "21",
+          "accepted": "10",
           "isolatedRuleWitnesses": {
-            "native.forked-nonempty": "{}"
+            "native.forked-pattern": "{\"$value\":\"\"}"
           }
         },
         {
@@ -14226,7 +14243,7 @@
           }
         }
       ],
-      "rules": 67,
+      "rules": 69,
       "domains": {
         "verbose": [
           "undefined",
@@ -14252,7 +14269,19 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"main\"",
+          "\"origin/main\"",
+          "\"@{-1}\"",
+          "\"HEAD\"",
+          "\"x.\"",
+          "\" \"",
+          "\"a..b\"",
+          "\"main~1\"",
+          "\":/x\"",
+          "\"ma*\"",
+          "\"x.lock\"",
+          "\"main/\""
         ],
         "unset-upstream": [
           "undefined",
@@ -14373,7 +14402,40 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"main\"]",
+          "[\"1\",\"main\"]",
+          "[\"refs/heads/*\"]",
+          "[\"1\",\"refs/heads/*\"]",
+          "[\"a b*\"]",
+          "[\"1\",\"a b*\"]",
+          "[\"@{-1}\"]",
+          "[\"1\",\"@{-1}\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"x.\"]",
+          "[\"1\",\"x.\"]",
+          "[\"1\",\"\"]",
+          "[\" \"]",
+          "[\"1\",\" \"]",
+          "[\"a b\"]",
+          "[\"1\",\"a b\"]",
+          "[\"a..b\"]",
+          "[\"1\",\"a..b\"]",
+          "[\"x.lock\"]",
+          "[\"1\",\"x.lock\"]",
+          "[\"a:b\"]",
+          "[\"1\",\"a:b\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\".\"]",
+          "[\"1\",\".\"]",
+          "[\"/\"]",
+          "[\"1\",\"/\"]",
+          "[\"main/\"]",
+          "[\"1\",\"main/\"]",
+          "[\"a//b\"]",
+          "[\"1\",\"a//b\"]"
         ],
         "dry-run": [
           "undefined",
@@ -14543,9 +14605,9 @@
           "true"
         ]
       },
-      "total": "351907249317708349440000000",
-      "accepted": "10259099901493835857920",
-      "nodes": 15931,
+      "total": "5144883985024896068812800000",
+      "accepted": "10259431479781351096320",
+      "nodes": 16443,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
         "branch-delete-arity": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
@@ -14556,7 +14618,7 @@
         "branch-C-arity": "{\"C\":true,\"operand0\":\"\",\"operands\":[]}",
         "branch-edit-description-arity": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
         "branch-unset-upstream-arity": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"unset-upstream\":true}",
-        "branch-set-upstream-to-arity": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"set-upstream-to\":\"\"}",
+        "branch-set-upstream-to-arity": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"set-upstream-to\":\"value\"}",
         "branch-recurse-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-move": "{\"move\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"],\"recurse-submodules\":true}",
@@ -14572,15 +14634,17 @@
         "branch-recurse-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"points-at\":\"\",\"recurse-submodules\":true}",
         "branch-recurse-forked": "{\"forked\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
-        "branch-recurse-delete-merged": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
+        "branch-recurse-delete-merged": "{\"delete-merged\":[\"value\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
         "branch-recurse-show-current": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"show-current\":true}",
         "branch-recurse-edit-description": "{\"edit-description\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true}",
-        "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"\"}",
+        "branch-recurse-set-upstream-to": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"set-upstream-to\":\"value\"}",
         "branch-recurse-unset-upstream": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"recurse-submodules\":true,\"unset-upstream\":true}",
         "branch-recurse-name": "{\"operand1\":\"\",\"operands\":[],\"recurse-submodules\":true}",
         "branch-delete-all-delete": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-delete-all-D": "{\"D\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"all\"}",
         "branch-dry-run-delete-merged": "{\"dry-run\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"without\":\"\"}",
+        "branch-delete-merged-pattern": "{\"delete-merged\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "branch-set-upstream-to-name": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"set-upstream-to\":\"\"}",
         "branch-create-arity": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
         "branch-create-scope": "{\"operand1\":\"\",\"operands\":[\"value\"],\"scope\":\"remotes\"}",
         "branch-create-track": "{\"operand1\":\"\",\"operands\":[\"value\"],\"track\":\"override\"}",

@@ -62,6 +62,39 @@ export function validRefnameFormat(
 }
 
 /**
+ * ref-filter.c:ref_filter_forked_add, which checks each --forked value while parsing and each
+ * --delete-merged value after it. A value with a glob special ('?', '*' or '[') is kept as a
+ * pattern; any other must dwim to a branch or remote-tracking ref. That is possible only when an
+ * expansion of refs.c:ref_rev_parse_rules passes check_refname_format(REFNAME_ALLOW_ONELEVEL):
+ * the value itself (the refs/, refs/tags/, refs/heads/ and refs/remotes/ prefixes add only valid
+ * components) or refs/remotes/<value>/HEAD, which also admits a value ending in '.'. Values with
+ * '@' are left to the repository, because @{-N}, @{upstream}, @{push} and a lone @ are rewritten
+ * first. `false` means the value is refused in every repository.
+ */
+export function validForkedPattern(value: string): boolean {
+  return (
+    /[?*[@]/.test(value) ||
+    validRefnameFormat(value, true) ||
+    validRefnameFormat(`refs/remotes/${value}/HEAD`)
+  );
+}
+
+/**
+ * branch.c:dwim_branch_start for `git branch --set-upstream-to` (explicit tracking): the value
+ * must resolve as a revision and dwim to a ref, so it can name an upstream only when an expansion
+ * of refs.c:ref_rev_parse_rules passes check_refname_format(REFNAME_ALLOW_ONELEVEL), as in
+ * validForkedPattern but without the glob exemption. Values with '@' are left to the repository.
+ * `false` means the value is refused in every repository.
+ */
+export function validUpstreamName(value: string): boolean {
+  return (
+    value.includes('@') ||
+    validRefnameFormat(value, true) ||
+    validRefnameFormat(`refs/remotes/${value}/HEAD`)
+  );
+}
+
+/**
  * repo_interpret_branch_name (INTERPRET_BRANCH_LOCAL) can rewrite a leading @{-N} from the
  * reflog (interpret_nth_prior_checkout reads N with strtol up to the first '}' and needs it
  * positive) and an @{upstream}, @{u} or @{push} mark from configuration, unless a ':' precedes
