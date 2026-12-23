@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; signed 32-bit configuration integers; native 0b prefix support; LC_ALL=C",
+  "profile": "Git 2.56.1; signed 32-bit configuration integers; native 0b prefix support; LC_ALL=C",
   "booleans": [
     {
       "input": "",

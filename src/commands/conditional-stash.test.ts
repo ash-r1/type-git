@@ -65,8 +65,9 @@ describe('conditional stash-list delegation', () => {
           expect(outcome.status).toBe(path.exitCode);
         } else {
           expect([path.command, ...path.argv], JSON.stringify(row.argv)).toEqual(outcome.childArgv);
-          expect(path.exitStatus).toBe('boolean');
-          expect(outcome.status).toBe(Number(outcome.childStatus !== 0));
+          // From Git 2.56 cmd_stash returns the log child's status unchanged.
+          expect(path.exitStatus).toBe('preserve');
+          expect(outcome.status).toBe(outcome.childStatus);
         }
       }
     }

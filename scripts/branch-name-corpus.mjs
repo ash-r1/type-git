@@ -3,12 +3,18 @@
 // -m/-M/-c/-C with one and two operands, each in a fresh copy of one seed repository. The names
 // cover every ASCII byte except NUL alone and between letters, and the structural rules of
 // check_refname_format; they witness the mapping and are not a completeness argument.
+//
+//   node scripts/branch-name-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, cpSync, openSync, rmSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
+const check = process.argv.includes('--check');
 
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-branch-name-'));
@@ -72,7 +78,7 @@ const ACTIONS = [
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(seed);
-  if (git(['--version'], seed).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], seed).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const args of [
     ['init', '-qb', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'one'],
@@ -111,12 +117,18 @@ try {
   }
   const fixture = {
     generator: 'scripts/branch-name-corpus.mjs',
-    git: '2.55.0',
-    scope: 'Git 2.55.0 check_branch_ref for new branch names: creation and -m/-M/-c/-C targets with one and two operands',
+    git: baseline,
+    scope: `Git ${baseline} check_branch_ref for new branch names: creation and -m/-M/-c/-C targets with one and two operands`,
     cases,
   };
-  await writeFile(new URL('test/fixtures/branch-name-corpus.json', root), `${JSON.stringify(fixture, null, 2)}\n`);
-  console.log(`Recorded ${cases.length} branch name cases (${cases.filter((row) => row.valid).length} accepted).`);
+  const target = new URL('test/fixtures/branch-name-corpus.json', root);
+  const text = `${JSON.stringify(fixture, null, 2)}\n`;
+  if (check) {
+    if ((await readFile(target, 'utf8')).replace(/\r\n/g, '\n') !== text) throw new Error(`${target.pathname} is stale`);
+  } else {
+    await writeFile(target, text);
+  }
+  console.log(`${check ? 'Checked' : 'Recorded'} ${cases.length} branch name cases (${cases.filter((row) => row.valid).length} accepted).`);
 } finally {
   await rm(base, { recursive: true, force: true });
 }

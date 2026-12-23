@@ -20169,8 +20169,8 @@
         "exitCode": 0
       },
       "origin": "git",
-      "reason": "No stash ref returns success without parsing child options. Otherwise Git runs log with fixed arguments before and after the retained user words.",
-      "source": "Git 2.55.0 builtin/stash.c:list_stash/cmd_stash",
+      "reason": "No stash ref returns success without parsing child options. Otherwise Git runs log with fixed arguments before and after the retained user words, and from Git 2.56 cmd_stash returns the child status unchanged (Git 2.55 mapped any failure to 1).",
+      "source": "Git 2.56.1 builtin/stash.c:list_stash/cmd_stash",
       "invoke": {
         "command": "log",
         "prepend": [
@@ -20182,7 +20182,7 @@
           "refs/stash",
           "--"
         ],
-        "exitStatus": "boolean"
+        "exitStatus": "preserve"
       }
     },
     "options": {
