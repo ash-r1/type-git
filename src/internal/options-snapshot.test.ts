@@ -77,4 +77,14 @@ describe('snapshotOptions', () => {
     since.setTime(0);
     expect(copy?.since?.toISOString()).toBe('2026-01-01T00:00:00.000Z');
   });
+
+  it('copies the time a date holds, not what an overridden getTime returns', () => {
+    class OddDate extends Date {
+      public override getTime(): number {
+        return 0;
+      }
+    }
+    const copy = snapshotOptions<Opts>({ since: new OddDate('2026-01-01T00:00:00Z') }, KEYS);
+    expect(copy?.since?.toISOString()).toBe('2026-01-01T00:00:00.000Z');
+  });
 });

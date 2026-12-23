@@ -42,7 +42,7 @@ export function snapshotOptions<T extends object>(
       copy[key] = Array.isArray(value)
         ? [...value]
         : value instanceof Date
-          ? new Date(value.getTime())
+          ? new Date(Date.prototype.getTime.call(value))
           : value;
     }
   }
