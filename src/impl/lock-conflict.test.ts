@@ -25,6 +25,8 @@ const IDENTITY: Record<string, string> = {
 };
 
 const VERSION_PATTERN = /(\d+)\.(\d+)/;
+/** A lock error printed right after a progress update that ends with a bare `\r`. */
+const AFTER_PROGRESS = /\r(error|fatal): Unable to create /;
 
 function gitVersion(): [number, number] {
   const match = VERSION_PATTERN.exec(execFileSync('git', ['--version'], { encoding: 'utf8' }));
@@ -129,8 +131,11 @@ describe('GitError.isLockConflict()', () => {
 
   it('classifies a lock that rebase hits after a progress update', async () => {
     await setUp();
+    // Real changes: before Git 2.26 an interactive rebase drops empty commits.
     for (const message of ['second', 'third', 'fourth']) {
-      await tg.commit(repo, { message, allowEmpty: true });
+      await writeFile(join(repo.workdir, `${message}.txt`), `${message}\n`);
+      await tg.add(repo, `${message}.txt`);
+      await tg.commit(repo, { message });
     }
     // The first pick runs, then `exec` leaves index.lock behind for the next one.
     const error = await failure(
@@ -138,7 +143,7 @@ describe('GitError.isLockConflict()', () => {
         throwOnNonZero: true,
       }),
     );
-    expect(error.context.stderr).toMatch(/\r(error|fatal): Unable to create /);
+    expect(error.context.stderr).toMatch(AFTER_PROGRESS);
     expectLock(error, 'index.lock');
   });
 
