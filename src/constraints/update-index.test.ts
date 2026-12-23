@@ -81,6 +81,23 @@ describe('update-index --cacheinfo in the argv builders', () => {
       commandArguments('update-index', args, true, { longBits: 64, sizeTBits: 64 }),
     ).toThrow(GitArgumentError);
   });
+  it('reads the form at both widths in the shape pass and refuses option words as raw words', () => {
+    // 32 bits read "-1,..." as the one-word form, so the next words are live options there.
+    expect(() =>
+      commandExecutableShapeArguments(
+        'update-index',
+        [['--cacheinfo', `-1,${oid},a`], { operand: '--remove' }, { operand: '--again' }],
+        true,
+      ),
+    ).toThrow(GitArgumentError);
+    for (const between of [['--add'], ['-h']]) {
+      const args = [['--cacheinfo', '100644'], { operand: oid }, between, { operand: '--remove' }];
+      expect(() => commandExecutableShapeArguments('update-index', args, true)).toThrow(
+        GitArgumentError,
+      );
+      expect(() => commandArguments('update-index', args, true)).toThrow(GitArgumentError);
+    }
+  });
   it('lets the shape pass accept a dash-leading path in the three-word form', () => {
     const args = [['--add'], ['--cacheinfo', '100644'], { operand: oid }, { operand: '-h' }];
     const argv = ['update-index', '--add', '--cacheinfo', '100644', oid, '-h'];

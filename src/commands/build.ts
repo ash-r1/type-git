@@ -1,3 +1,4 @@
+import { nativeCLongBits } from '../constraints/c-abi.js';
 import { isCompoundDecimal } from '../constraints/compound-decimal.js';
 import {
   type GitBooleanCapabilities,
@@ -787,6 +788,8 @@ function buildArguments(
       rawOperands = Math.max(0, rawOperands - 1);
       continue;
     }
+    // The raw words of a three-word --cacheinfo are operands only; an option word ends them.
+    rawOperands = 0;
     if (
       !(
         parserExited ||
@@ -1112,9 +1115,23 @@ function buildArguments(
       option.nativeCacheinfo &&
       typeof value === 'string' &&
       !(guard ? guardExited : parserExited) &&
-      cacheinfoThreeWords(value, abi?.longBits)
+      // The guard pass runs without the profile, so it needs the three-word form at either width.
+      (guard
+        ? cacheinfoThreeWords(value, 32) && cacheinfoThreeWords(value, 64)
+        : cacheinfoThreeWords(
+            value,
+            abi?.longBits ?? nativeCLongBits(process.platform, process.arch),
+          ))
     ) {
-      rawOperands = 2;
+      const rawWords = [args[index + 1], args[index + 2]];
+      if (
+        rawWords.every((word) => word !== null && typeof word === 'object' && 'operand' in word)
+      ) {
+        rawOperands = 2;
+      } else if (guard) {
+        // Git reads the next two words raw (even "-h"); the form check refuses option words there.
+        throw new GitArgumentError(`${flag}: the three-word form takes two operands`);
+      }
     }
     if (parserExited) {
       continue;
