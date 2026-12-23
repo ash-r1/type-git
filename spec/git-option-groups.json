@@ -496,7 +496,13 @@
       },
       "--merge": {
         "key": "merge",
-        "value": "flag"
+        "value": "flag",
+        "effects": [
+          {
+            "key": "limited",
+            "set": true
+          }
+        ]
       },
       "--merges": {
         "key": "merges",

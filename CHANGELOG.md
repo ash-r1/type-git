@@ -1,5 +1,67 @@
 # type-git
 
+## 0.11.5
+
+### Patch Changes
+
+- [#515](https://github.com/ash-r1/type-git/pull/515) [`eeba964`](https://github.com/ash-r1/type-git/commit/eeba96440ee7ba018eb7f033d026f6152ac7bb4f) Thanks [@ash-r1](https://github.com/ash-r1)! - Model the Git 2.56 mode rules of `add` and `branch` in the strict grammar. `add` refuses any two of
+  `-u`/`--update`, a final explicit `-A`/`--all` and `--resolved`, as Git 2.56 does. `branch` counts
+  `--delete-merged` as an action of its own and treats `--forked` as a listing filter, so either
+  combined with another action is refused and neither is mistaken for branch creation;
+  `--delete-merged` takes any number of name patterns, `--forked` repeats, and `--dry-run` requires
+  `--delete-merged`; an empty list for `--forked` or `--delete-merged` counts as not given. `add` is audited against Git 2.56.1 again; `branch` is audited except for an
+  empty `--delete-merged` value, which Git refuses after parsing and the strict grammar does not
+  refuse yet.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `apply` against Git 2.56.1 again. Its option table is unchanged; the one new refusal, a
+  binary hunk too large to apply, depends on the patch text and is left to Git. The native apply
+  corpus runs on Git 2.56.1 and counts a usage printed with exit 0 as a help exit, as Git 2.56
+  does.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `config` and `config edit` against Git 2.56.1 again. Their option tables are unchanged.
+  From Git 2.56 a failing editor makes `config edit` and `config --edit` exit 255 instead of 0;
+  the editor comes from the environment, so this is left to Git. The native config corpus runs on
+  Git 2.56.1.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `diff` against Git 2.56.1 again. Its native corpora now run on Git 2.56.1 and record that
+  `--graph-indent` and `--no-graph-indent` require `--graph`, which the strict grammar already
+  refuses. The new refusal for a commit whose tree cannot be read is left to Git, like the other
+  object-kind refusals.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `gc`, `maintenance run` and `maintenance is-needed` against Git 2.56.1 again. Their option
+  tables and task names are unchanged. Git 2.56 runs the repack and prune of `gc` through the
+  object database, and under `maintenance run --auto` runs the pre-auto-gc hook once before the
+  first task that needs work; both depend on the repository and are left to Git. The native gc
+  and maintenance corpora run on Git 2.56.1 and count a usage printed with exit 0 as a help exit.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Record the `log`/`show` option corpus and the `worktree` parser corpus on the baseline Git
+  (2.56.1). The `log`/`show` corpus now covers `--graph-indent` and `--no-graph-indent`, which
+  require `--graph`; the `worktree` corpus picks up the help probes that Git 2.56 answers with exit
+  status 0. The strict grammar already matched both.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `mv` against Git 2.56.1 again. Git 2.56 refuses a destination below a symbolic link, or
+  one whose parent directory is missing or not a directory, before it moves anything. These
+  refusals depend on the work tree, so they are left to Git; the native path-command corpus now
+  covers the missing and non-directory parents and runs on Git 2.56.1.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `push` against Git 2.56.1 again. Git 2.56 refuses a repository word such as `origin/main`
+  that looks like `<remote>/<ref>` for a configured remote, unless it is an existing path or the
+  `pushRepoLooksLikeRef` advice is off. That refusal depends on configuration and the file system,
+  so it is left to Git; the native push corpus now covers it and runs on Git 2.56.1.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `submodule update` against Git 2.56.1 again. Git 2.56 lets the helper accept `-i`, so
+  `git submodule update -i` now works like `--init`. The strict runner already probes the
+  installed helper and accepts `-i` when it does; the native submodule corpus now runs on Git
+  2.56.1 with that helper.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `worktree add` against Git 2.56.1 again. Git 2.56 no longer replaces a `-b` or `-B` name
+  with a guessed remote-tracking branch when the commit-ish does not resolve; it refuses the
+  commit-ish instead. The strict grammar already refused an invalid `-b`/`-B` name together with
+  a commit-ish, and that rule is now Git's own rather than a type-git restriction. Git 2.56 also
+  refuses a commit-ish or path-derived name that matches remote-tracking branches of several
+  remotes, and a path whose last component is empty; both depend on the repository or the file
+  system and are left to Git. The native worktree corpus runs on Git 2.56.1.
+
 ## 0.11.4
 
 ### Patch Changes
