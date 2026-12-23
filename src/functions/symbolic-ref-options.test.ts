@@ -116,6 +116,9 @@ describe('symbolic-ref options', () => {
       'OBJECTS',
       'MERGE_MSG',
       'COMMIT_EDITMSG',
+      'BISECT_LOG',
+      'BISECT_START',
+      'MERGE_RR',
       'refs/heads/a b',
       'refs/heads/.x',
       'refs/heads/x.lock',
@@ -131,6 +134,8 @@ describe('symbolic-ref options', () => {
     }
     await symbolicRef(repo, 'refs/heads/alias', 'refs/heads/main');
     await symbolicRef(repo, 'MY_HEAD', 'refs/heads/main');
+    await symbolicRef(repo, 'BISECT_HEAD', 'refs/heads/main');
+    await symbolicRefDelete(repo, 'BISECT_HEAD');
     expect(await symbolicRef(repo, 'MY_HEAD')).toBe('refs/heads/main');
   });
 

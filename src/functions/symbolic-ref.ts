@@ -7,8 +7,9 @@ import { repoStateOf } from '../internal/repo-state.js';
 /** Pseudorefs Git 2.56 refuses to turn into symbolic refs; older Git overwrites them. */
 const PSEUDOREFS = new Set(['FETCH_HEAD', 'MERGE_HEAD']);
 /**
- * Files and directories in a Git directory that are not refs, which Git before 2.56 would
- * overwrite (also through a case-insensitive file system, as `CONFIG` for `config`).
+ * Files and directories in a Git directory that are not refs. Git can overwrite such a file with
+ * a symbolic ref (Git 2.43 whatever it holds, other versions when its content reads as a ref),
+ * also through a case-insensitive file system, as `CONFIG` for `config`.
  */
 const GIT_DIR_ENTRIES = new Set([
   'CONFIG',
@@ -34,7 +35,23 @@ const GIT_DIR_ENTRIES = new Set([
   'SQUASH_MSG',
   'COMMIT_EDITMSG',
   'TAG_EDITMSG',
+  'NOTES_EDITMSG',
+  'EDIT_DESCRIPTION',
+  'MERGE_RR',
+  'NOTES_MERGE_WORKTREE',
+  'LOCKED',
+  'SVN',
 ]);
+/** Bisect state files are not refs, except these two, which are. */
+const BISECT_REFS = new Set(['BISECT_HEAD', 'BISECT_EXPECTED_REV']);
+
+function isGitStateFile(name: string): boolean {
+  return (
+    GIT_DIR_ENTRIES.has(name) ||
+    /_(?:MSG|EDITMSG|LOG)$/.test(name) ||
+    (name.startsWith('BISECT_') && !BISECT_REFS.has(name))
+  );
+}
 
 /**
  * The names Git 2.56 writes as symbolic refs: a top-level name of capitals and `_` such as
@@ -46,11 +63,12 @@ const GIT_DIR_ENTRIES = new Set([
 function checkedSymbolicRefName(name: string): string {
   const safe = name.startsWith('refs/')
     ? name.length > 'refs/'.length && validRefnameFormat(name)
-    : /^[A-Z_]+$/.test(name) && !PSEUDOREFS.has(name) && !GIT_DIR_ENTRIES.has(name);
+    : /^[A-Z_]+$/.test(name) && !PSEUDOREFS.has(name) && !isGitStateFile(name);
   if (!safe) {
     throw new GitArgumentError(
-      `symbolicRef: name must be HEAD-like (capitals and _, not FETCH_HEAD, MERGE_HEAD or the name of a Git directory entry such as CONFIG) or a ` +
-        `valid ref name below refs/ (got ${JSON.stringify(name)})`,
+      'symbolicRef: name must be HEAD-like (capitals and _, not FETCH_HEAD, MERGE_HEAD or a Git ' +
+        'state file such as CONFIG or BISECT_LOG) or a valid ref name below refs/ ' +
+        `(got ${JSON.stringify(name)})`,
     );
   }
   return name;
