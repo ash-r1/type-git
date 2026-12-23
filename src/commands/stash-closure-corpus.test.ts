@@ -117,7 +117,7 @@ function typed(row: Row): { accepted: boolean; error?: GitArgumentError } {
 }
 
 describe('stash completion closure corpus', () => {
-  it('matches every independent Git 2.55.0 outcome and preserves serialized argv', () => {
+  it('matches every independent Git 2.56.1 outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
       // Repository state, object resolution and interactive input are left to native Git.

@@ -118,7 +118,8 @@
       "kind": "exclusive",
       "keys": [
         "all",
-        "update"
+        "update",
+        "resolved"
       ],
       "guard": [
         {
@@ -135,8 +136,8 @@
         }
       ],
       "origin": "git",
-      "reason": "Explicit all and update modes cannot be combined.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/add.c"
+      "reason": "Explicit all, update and resolved modes are pairwise incompatible.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/add.c"
     },
     {
       "id": "cli.add.ignore-missing",
@@ -1173,9 +1174,9 @@
     {
       "id": "cli.worktree add.b-name-with-commit-ish",
       "kind": "scalar",
-      "origin": "type-git",
-      "reason": "With a commit-ish, the -b name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -b name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "origin": "git",
+      "reason": "With a commit-ish, Git refuses a -b name that fails check_branch_ref either way: when the commit-ish resolves, the `git branch <name> <commit-ish>` child refuses it (a leading '-' reaching the child as an option), and from Git 2.56, when it does not resolve, Git refuses the commit-ish as an invalid reference instead of replacing the -b name with a guessed remote-tracking branch as Git 2.55 did.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/worktree.c",
       "key": "b",
       "parser": "branch-name",
       "guard": [
@@ -1193,9 +1194,9 @@
     {
       "id": "cli.worktree add.B-name-with-commit-ish",
       "kind": "scalar",
-      "origin": "type-git",
-      "reason": "With a commit-ish, the -B name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -B name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "origin": "git",
+      "reason": "With a commit-ish, Git refuses a -B name that fails check_branch_ref either way: when the commit-ish resolves, the `git branch --force <name> <commit-ish>` child refuses it (a leading '-' reaching the child as an option), and from Git 2.56, when it does not resolve, Git refuses the commit-ish as an invalid reference instead of replacing the -B name with a guessed remote-tracking branch as Git 2.55 did.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/worktree.c",
       "key": "B",
       "parser": "branch-name",
       "guard": [
@@ -2602,8 +2603,8 @@
       "id": "branch-actions",
       "kind": "exclusiveGroups",
       "origin": "git",
-      "reason": "Only one branch action group may be selected; force variants can coexist with their ordinary action.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "reason": "Only one branch action group may be selected (--forked implies listing and --delete-merged is an action of its own); force variants can coexist with their ordinary action.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "groups": [
         [
           {
@@ -2667,6 +2668,10 @@
           {
             "key": "points-at",
             "test": "present"
+          },
+          {
+            "key": "forked",
+            "test": "nonempty"
           }
         ],
         [
@@ -2691,6 +2696,12 @@
           {
             "key": "unset-upstream",
             "test": "active"
+          }
+        ],
+        [
+          {
+            "key": "delete-merged",
+            "test": "nonempty"
           }
         ]
       ]
@@ -3058,6 +3069,40 @@
       ]
     },
     {
+      "id": "branch-recurse-forked",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Explicit submodule recursion is only valid when creating a branch.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": [
+        {
+          "key": "recurse-submodules",
+          "test": "active"
+        },
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "branch-recurse-delete-merged",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Explicit submodule recursion is only valid when creating a branch.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": [
+        {
+          "key": "recurse-submodules",
+          "test": "active"
+        },
+        {
+          "key": "delete-merged",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "branch-recurse-show-current",
       "kind": "forbid",
       "origin": "git",
@@ -3175,11 +3220,28 @@
       ]
     },
     {
+      "id": "branch-dry-run-delete-merged",
+      "kind": "requires",
+      "origin": "git",
+      "reason": "--dry-run only previews --delete-merged; without it cmd_branch dies after the action count.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
+      "when": {
+        "key": "dry-run",
+        "test": "active"
+      },
+      "required": [
+        {
+          "key": "delete-merged",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "branch-create-arity",
       "kind": "arity",
       "origin": "git",
       "reason": "Creating a branch accepts a name and an optional start point.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "key": "operands",
       "min": 0,
       "max": 2,
@@ -3241,6 +3303,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3255,6 +3321,10 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ]
     },
@@ -3263,7 +3333,7 @@
       "kind": "forbid",
       "origin": "git",
       "reason": "Creation cannot use a listing scope or the removed set-upstream mode.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "guard": [
         {
           "key": "delete",
@@ -3322,6 +3392,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3335,6 +3409,10 @@
         },
         {
           "key": "unset-upstream",
+          "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
           "test": "inactive"
         }
       ],
@@ -3354,7 +3432,7 @@
       "kind": "forbid",
       "origin": "git",
       "reason": "Creation cannot use a listing scope or the removed set-upstream mode.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/branch.c",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/branch.c",
       "guard": [
         {
           "key": "delete",
@@ -3413,6 +3491,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3426,6 +3508,10 @@
         },
         {
           "key": "unset-upstream",
+          "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
           "test": "inactive"
         }
       ],
@@ -3504,6 +3590,10 @@
           "test": "inactive"
         },
         {
+          "key": "forked",
+          "test": "inactive"
+        },
+        {
           "key": "show-current",
           "test": "inactive"
         },
@@ -3518,11 +3608,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "A new branch name must pass check_branch_ref: no leading '-', not HEAD, and check_refname_format on refs/heads/<name> (names that @{-N} or an @{upstream}/@{push} mark can rewrite are left to native Git).",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch -> branch.c:create_branch/validate_new_branchname -> refs.c:check_branch_ref/check_refname_format"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch -> branch.c:create_branch/validate_new_branchname -> refs.c:check_branch_ref/check_refname_format"
     },
     {
       "id": "branch-move-new-name",
@@ -3923,6 +4017,36 @@
       "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     },
     {
+      "id": "cli.branch.format-forked",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+    },
+    {
+      "id": "cli.branch.sort-forked",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "guard": [
+        {
+          "key": "forked",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+    },
+    {
       "id": "cli.branch.format-implicit",
       "kind": "scalar",
       "key": "format",
@@ -3971,11 +4095,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     },
     {
       "id": "cli.branch.sort-implicit",
@@ -4026,11 +4154,15 @@
         {
           "key": "unset-upstream",
           "test": "inactive"
+        },
+        {
+          "key": "delete-merged",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "reason": "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
-      "source": "Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
+      "source": "Git 2.56.1 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom"
     }
   ],
   "checkout": [
@@ -10349,14 +10481,14 @@
   ],
   "notes": [
     {
-      "id": "notes-arity0",
+      "id": "cli.notes.operands",
       "kind": "arity",
-      "origin": "git",
-      "reason": "The selected operation restricts the number of positional arguments.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/notes.c",
       "key": "operands",
       "min": 0,
-      "max": 0
+      "max": 0,
+      "origin": "git",
+      "reason": "Without a known subcommand word (dispatched to its own grammar), any operand is refused as an unknown subcommand.",
+      "source": "Git 2.56.1 builtin/notes.c:cmd_notes"
     }
   ],
   "notes list": [
@@ -10760,6 +10892,27 @@
       "others": [
         {
           "key": "full-diff",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
           "test": "active"
         }
       ]
@@ -11312,6 +11465,27 @@
       "others": [
         {
           "key": "full-diff",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
           "test": "active"
         }
       ]
@@ -15056,7 +15230,7 @@
       "id": "revision.line-pathspec",
       "kind": "arity",
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+      "source": "Git 2.56.1 revision.c:handle_revision_opt/setup_revisions",
       "reason": "Line-range history cannot be combined with pathspecs.",
       "key": "pathsAfterSeparator",
       "min": 0,
@@ -15070,7 +15244,7 @@
       "id": "revision.line-full-diff",
       "kind": "conflicts",
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+      "source": "Git 2.56.1 revision.c:handle_revision_opt/setup_revisions",
       "reason": "Line-range history does not support full-diff.",
       "when": {
         "key": "L",
@@ -15082,6 +15256,546 @@
           "test": "active"
         }
       ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "reflog-show.follow-without-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "follow",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec",
+      "reason": "--follow requires exactly one pathspec; without operands there is none unless --stdin (delegated) supplies paths. setup_revisions runs diff_setup_done before the walk starts."
+    },
+    {
+      "id": "reflog-show.follow-separated-paths",
+      "kind": "arity",
+      "key": "pathsAfterSeparator",
+      "min": 1,
+      "max": 1,
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "follow",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec",
+      "reason": "After an explicit separator every word is a path, so --follow needs exactly one of them. Operands before the separator are revisions; without a separator the revision/path split is repository-dependent and delegated, as are paths read by --stdin."
+    },
+    {
+      "id": "reflog-show.follow-full-diff",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "follow",
+          "test": "active"
+        },
+        {
+          "key": "full-diff",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec",
+      "reason": "--full-diff keeps paths out of the diff pathspec, so --follow never sees exactly one pathspec."
+    },
+    {
+      "id": "reflog-show.object-pickaxe-regex",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "find-object",
+          "test": "present"
+        },
+        {
+          "key": "pickaxe-regex",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG \"should have needle under -G or -S\"); diff.c:diff_opt_find_object, diff_setup_done",
+      "reason": "--find-object with --pickaxe-regex sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance."
+    },
+    {
+      "id": "reflog-show.object-pickaxe-ignore-case",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "find-object",
+          "test": "present"
+        },
+        {
+          "key": "regexp-ignore-case",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG \"should have needle under -G or -S\"); diff.c:diff_opt_find_object, diff_setup_done",
+      "reason": "--find-object with -i/--regexp-ignore-case sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance."
+    },
+    {
+      "id": "reflog-show.line-check",
+      "kind": "conflicts",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done",
+      "reason": "-L supports only patch, raw, name, name-status and summary output; --check stays set after diff_setup_done.",
+      "when": {
+        "key": "L",
+        "test": "present"
+      },
+      "others": [
+        {
+          "key": "check",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "reflog-show.line-stat",
+      "kind": "conflicts",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done",
+      "reason": "-L does not support stat, numstat, shortstat or dirstat output. diff_setup_done drops those formats when --name-only, --name-status or suppressed output (-s, or log's first-pass --quiet before a later stat option clears it) is still selected; -s, --no-patch and --no-no-patch reset every format (a later -p does not revive a stat), while --no-compact-summary only clears the summary flag and keeps the stat format.",
+      "guard": [
+        {
+          "key": "no-output",
+          "test": "inactive"
+        },
+        {
+          "key": "name-only",
+          "test": "inactive"
+        },
+        {
+          "key": "name-status",
+          "test": "inactive"
+        }
+      ],
+      "when": {
+        "key": "L",
+        "test": "present"
+      },
+      "others": [
+        {
+          "key": "stat",
+          "test": "active"
+        },
+        {
+          "key": "numstat",
+          "test": "active"
+        },
+        {
+          "key": "shortstat",
+          "test": "active"
+        },
+        {
+          "key": "dirstat",
+          "test": "active"
+        },
+        {
+          "key": "dirstat-by-file",
+          "test": "active"
+        },
+        {
+          "key": "cumulative",
+          "test": "active"
+        },
+        {
+          "key": "compact-summary",
+          "test": "active"
+        },
+        {
+          "key": "patch-with-stat",
+          "test": "active"
+        },
+        {
+          "key": "stat-width",
+          "test": "active"
+        },
+        {
+          "key": "stat-name-width",
+          "test": "active"
+        },
+        {
+          "key": "stat-graph-width",
+          "test": "active"
+        },
+        {
+          "key": "stat-count",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "reflog-show.line-range-syntax",
+      "kind": "eachScalar",
+      "key": "L",
+      "parser": "log-line-range",
+      "origin": "git",
+      "reason": "Every -L value must scan as <start>,<end> or :<funcname> followed by ':' and a nonempty file name, and a numeric boundary must be a positive line number or a nonzero relative length. Regular expressions, function names, line counts and the file itself are checked against the repository by Git.",
+      "source": "Git 2.56.1 line-log.c:parse_lines; line-range.c:skip_range_arg/parse_range_arg/parse_loc"
+    },
+    {
+      "id": "reflog-show.oldest-negative-count",
+      "kind": "requiresAny",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_opt (--max-count-oldest, -n, --max-count and -<n> set the count; only --max-count and --max-count-oldest change its mode) and the oldest-first limit in get_revision_internal",
+      "reason": "In oldest-first mode a negative final count makes the walk crash (SIGSEGV) as soon as it yields a commit. Git parses the arguments, so this is not a parser refusal, but a native crash is never acceptance; a later -n or -<n> keeps oldest mode.",
+      "when": {
+        "key": "max-count-mode",
+        "test": "equals",
+        "value": "oldest"
+      },
+      "choices": [
+        {
+          "key": "max-count",
+          "test": "positive"
+        },
+        {
+          "key": "max-count",
+          "test": "equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "reflog-show.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "reflog-show.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "reflog-show.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "reflog-show.separated-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" read before the first --ignore-missing is refused at that point when a \"--\" makes it a revision; the later option does not reach back to it."
+    },
+    {
+      "id": "reflog-show.first-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "reflog-show.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "reflog-show.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "reflog-show.exclude-parent",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "reflog-show.separated-exclude-parent",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "reflog-show.option-after-unresolvable-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "option-after-unresolvable-revision",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "reflog-show.option-after-dotdot",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "option-after-dotdot",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg_1 (a bare \"..\" is not a range without \"--\"); setup.c:verify_filename",
+      "reason": "Without a \"--\" anywhere in the arguments Git does not read a bare \"..\" as a range, so it and every later word are paths, and an option word that setup_revisions reads after it dies as an option after a non-option argument. --ignore-missing does not change that. With a \"--\" the word means HEAD..HEAD."
+    },
+    {
+      "id": "reflog-show.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "reflog-show.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "reflog-show.end-of-options-separator-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "reflog-show.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "reflog-show.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
     }
   ],
   "stash show": [
@@ -20903,6 +21617,60 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c"
     },
     {
+      "id": "cli.rev-list.missing-only-action",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "missing-only",
+          "test": "active"
+        },
+        {
+          "key": "missing",
+          "test": "notEquals",
+          "value": "print"
+        },
+        {
+          "key": "missing",
+          "test": "notEquals",
+          "value": "print-info"
+        }
+      ],
+      "origin": "git",
+      "reason": "The raw pre-scan refuses --missing-only unless the last recognized --missing action is print or print-info (--missing-only requires --missing=print or --missing=print-info), before setup_revisions and so before a -h beside other words prints usage.",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)"
+    },
+    {
+      "id": "cli.rev-list.missing-only-count",
+      "kind": "conflicts",
+      "guard": [
+        {
+          "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
+        }
+      ],
+      "when": {
+        "key": "missing-only",
+        "test": "active"
+      },
+      "others": [
+        {
+          "key": "count",
+          "test": "active"
+        },
+        {
+          "key": "disk-usage",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "--missing-only cannot be used with --count or --disk-usage (die_for_incompatible_opt2 after the rev-list loop).",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list"
+    },
+    {
       "id": "cli.rev-list.nul-output",
       "kind": "conflicts",
       "guard": [
@@ -23687,6 +24455,27 @@
       ]
     },
     {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "active"
+        }
+      ]
+    },
+    {
       "id": "cli.whatchanged.deprecated-opt-in",
       "kind": "required",
       "required": [
@@ -25854,8 +26643,8 @@
         }
       ],
       "origin": "git",
-      "source": "https://github.com/git/git/blob/v2.55.0/git-submodule.sh",
-      "reason": "The shell forwards its last init spelling unchanged; the helper rejects -i. A later --init replaces it."
+      "source": "https://github.com/git/git/blob/v2.56.1/git-submodule.sh",
+      "reason": "The shell forwards its last init spelling unchanged; a helper from before Git 2.56 rejects -i (the rule applies unless the helper is known to accept -i; the strict runner probes the installed helper). A later --init replaces it."
     },
     {
       "id": "cli.submodule-update.empty-path",
@@ -26084,31 +26873,23 @@
   ],
   "sparse-checkout": [
     {
-      "id": "cli.sparse-checkout.operation",
+      "id": "cli.sparse-checkout.subcommand",
       "kind": "arity",
       "key": "operands",
       "min": 1,
       "origin": "git",
-      "reason": "Native parser requires this number of arguments.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/sparse-checkout.c"
+      "reason": "Without a subcommand the call is refused (need a subcommand).",
+      "source": "Git 2.56.1 builtin/sparse-checkout.c:cmd_sparse_checkout"
     },
     {
-      "id": "cli.sparse-checkout.known-operation",
-      "kind": "value",
-      "key": "operand0",
-      "allowed": [
-        "list",
-        "init",
-        "set",
-        "add",
-        "reapply",
-        "clean",
-        "disable",
-        "check-rules"
-      ],
+      "id": "cli.sparse-checkout.unknown-subcommand",
+      "kind": "arity",
+      "key": "operands",
+      "min": 0,
+      "max": 0,
       "origin": "git",
-      "reason": "The native dispatcher accepts only registered operations.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/sparse-checkout.c"
+      "reason": "A word that is not a registered subcommand (each is dispatched to its own grammar) is refused (unknown subcommand).",
+      "source": "Git 2.56.1 builtin/sparse-checkout.c:cmd_sparse_checkout"
     }
   ],
   "sparse-checkout list": [],
@@ -26187,11 +26968,191 @@
       "key": "operands",
       "min": 1,
       "origin": "git",
-      "reason": "The native operation enforces this argument count.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+      "reason": "Without a word cmd_bisect refuses the call (need a command).",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect"
+    },
+    {
+      "id": "cli.bisect.help-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "help"
+        }
+      ],
+      "origin": "git",
+      "reason": "A first word help is not a term: cmd_bisect prints usage and exits 129 before the terms are read.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect"
+    },
+    {
+      "id": "cli.bisect.term-format",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "bisect-term",
+      "origin": "git",
+      "reason": "A first word that is not a subcommand must be a term of the bisection, and bisect start accepts only terms that check_term_format allows (refs/bisect/<term> must be a valid refname), so any other word is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-start",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "start"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-skip",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "skip"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-next",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "next"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-reset",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "reset"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-visualize",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "visualize"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-view",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "view"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-replay",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "replay"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-log",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "log"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-run",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "run"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
+    },
+    {
+      "id": "cli.bisect.separated-terms",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "terms"
+        }
+      ],
+      "origin": "git",
+      "reason": "A subcommand name reaches the root grammar only after a consumed --, where it is not dispatched; check_term_format forbids builtin command names as terms, so it is an unknown command whatever the bisection.",
+      "source": "Git 2.56.1 builtin/bisect.c:cmd_bisect/check_term_format"
     }
   ],
   "bisect start": [
+    {
+      "id": "cli.bisect-start.reset-when-found-no-checkout",
+      "kind": "conflicts",
+      "when": {
+        "key": "reset-when-found",
+        "test": "active"
+      },
+      "others": [
+        {
+          "key": "no-checkout",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_start refuses --reset-when-found with --no-checkout once its option loop ends (options '--reset-when-found' and '--no-checkout' cannot be used together). A bare repository implies --no-checkout, which the repository decides.",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_start"
+    },
     {
       "id": "cli.bisect-start.distinct-terms",
       "kind": "forbid",
@@ -26731,6 +27692,68 @@
   "bisect view": [],
   "bisect run": [
     {
+      "id": "cli.bisect-run.reset-when-found-command",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "--reset-when-found="
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run consumes a first word --reset-when-found=<where> before the command, so a run with no other word has no command (bisect run failed: no command provided).",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run"
+    },
+    {
+      "id": "cli.bisect-run.reset-when-found-bare-command",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "--reset-when-found"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run consumes a first word --reset-when-found before the command, so a run with no other word has no command (bisect run failed: no command provided).",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run"
+    },
+    {
+      "id": "cli.bisect-run.reset-when-found-value",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "--reset-when-found="
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "--reset-when-found=original"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "--reset-when-found=found"
+        }
+      ],
+      "origin": "git",
+      "reason": "bisect_run accepts only original or found after a first --reset-when-found= (invalid value for '--reset-when-found').",
+      "source": "Git 2.56.1 builtin/bisect.c:bisect_run/parse_reset_when_found"
+    },
+    {
       "id": "cli.bisect-run.operands",
       "kind": "arity",
       "key": "operands",
@@ -26922,29 +27945,23 @@
   ],
   "maintenance": [
     {
-      "id": "cli.maintenance.operation",
+      "id": "cli.maintenance.subcommand",
       "kind": "arity",
       "key": "operands",
       "min": 1,
       "origin": "git",
-      "reason": "The native dispatcher requires a registered subcommand.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/gc.c"
+      "reason": "Without a subcommand the call is refused (need a subcommand).",
+      "source": "Git 2.56.1 builtin/gc.c:cmd_maintenance"
     },
     {
-      "id": "cli.maintenance.known-operation",
-      "kind": "value",
-      "key": "operand0",
-      "allowed": [
-        "run",
-        "start",
-        "stop",
-        "register",
-        "unregister",
-        "is-needed"
-      ],
+      "id": "cli.maintenance.unknown-subcommand",
+      "kind": "arity",
+      "key": "operands",
+      "min": 0,
+      "max": 0,
       "origin": "git",
-      "reason": "This root dispatcher accepts only its registered operations.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/gc.c"
+      "reason": "A word that is not a registered subcommand (each is dispatched to its own grammar) is refused (unknown subcommand).",
+      "source": "Git 2.56.1 builtin/gc.c:cmd_maintenance"
     }
   ],
   "multi-pack-index": [
@@ -28939,7 +29956,7 @@
       "id": "revision.line-pathspec",
       "kind": "arity",
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+      "source": "Git 2.56.1 revision.c:handle_revision_opt/setup_revisions",
       "reason": "Line-range history cannot be combined with pathspecs.",
       "key": "pathsAfterSeparator",
       "min": 0,
@@ -28953,7 +29970,7 @@
       "id": "revision.line-full-diff",
       "kind": "conflicts",
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+      "source": "Git 2.56.1 revision.c:handle_revision_opt/setup_revisions",
       "reason": "Line-range history does not support full-diff.",
       "when": {
         "key": "L",
@@ -28965,6 +29982,546 @@
           "test": "active"
         }
       ]
+    },
+    {
+      "id": "revision.line-parents-reflog",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (line_level_traverse with want_ancestry sets revs->limited; reflog_info with limited dies)",
+      "reason": "With -L, parent rewriting (--parents) makes setup_revisions limit the walk whatever the commit-graph holds, and a limited walk cannot be combined with reflog traversal.",
+      "when": [
+        {
+          "key": "L",
+          "test": "present"
+        },
+        {
+          "key": "rewrite-parents",
+          "test": "active"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "reflog.follow-without-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "follow",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec",
+      "reason": "--follow requires exactly one pathspec; without operands there is none unless --stdin (delegated) supplies paths. setup_revisions runs diff_setup_done before the walk starts."
+    },
+    {
+      "id": "reflog.follow-separated-paths",
+      "kind": "arity",
+      "key": "pathsAfterSeparator",
+      "min": 1,
+      "max": 1,
+      "when": [
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "follow",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec",
+      "reason": "After an explicit separator every word is a path, so --follow needs exactly one of them. Operands before the separator are revisions; without a separator the revision/path split is repository-dependent and delegated, as are paths read by --stdin."
+    },
+    {
+      "id": "reflog.follow-full-diff",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "follow",
+          "test": "active"
+        },
+        {
+          "key": "full-diff",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec",
+      "reason": "--full-diff keeps paths out of the diff pathspec, so --follow never sees exactly one pathspec."
+    },
+    {
+      "id": "reflog.object-pickaxe-regex",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "find-object",
+          "test": "present"
+        },
+        {
+          "key": "pickaxe-regex",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG \"should have needle under -G or -S\"); diff.c:diff_opt_find_object, diff_setup_done",
+      "reason": "--find-object with --pickaxe-regex sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance."
+    },
+    {
+      "id": "reflog.object-pickaxe-ignore-case",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "find-object",
+          "test": "present"
+        },
+        {
+          "key": "regexp-ignore-case",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 diffcore-pickaxe.c:diffcore_pickaxe (BUG \"should have needle under -G or -S\"); diff.c:diff_opt_find_object, diff_setup_done",
+      "reason": "--find-object with -i/--regexp-ignore-case sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when the diff is computed; a native crash is never acceptance."
+    },
+    {
+      "id": "reflog.line-check",
+      "kind": "conflicts",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done",
+      "reason": "-L supports only patch, raw, name, name-status and summary output; --check stays set after diff_setup_done.",
+      "when": {
+        "key": "L",
+        "test": "present"
+      },
+      "others": [
+        {
+          "key": "check",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "reflog.line-stat",
+      "kind": "conflicts",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done",
+      "reason": "-L does not support stat, numstat, shortstat or dirstat output. diff_setup_done drops those formats when --name-only, --name-status or suppressed output (-s, or log's first-pass --quiet before a later stat option clears it) is still selected; -s, --no-patch and --no-no-patch reset every format (a later -p does not revive a stat), while --no-compact-summary only clears the summary flag and keeps the stat format.",
+      "guard": [
+        {
+          "key": "no-output",
+          "test": "inactive"
+        },
+        {
+          "key": "name-only",
+          "test": "inactive"
+        },
+        {
+          "key": "name-status",
+          "test": "inactive"
+        }
+      ],
+      "when": {
+        "key": "L",
+        "test": "present"
+      },
+      "others": [
+        {
+          "key": "stat",
+          "test": "active"
+        },
+        {
+          "key": "numstat",
+          "test": "active"
+        },
+        {
+          "key": "shortstat",
+          "test": "active"
+        },
+        {
+          "key": "dirstat",
+          "test": "active"
+        },
+        {
+          "key": "dirstat-by-file",
+          "test": "active"
+        },
+        {
+          "key": "cumulative",
+          "test": "active"
+        },
+        {
+          "key": "compact-summary",
+          "test": "active"
+        },
+        {
+          "key": "patch-with-stat",
+          "test": "active"
+        },
+        {
+          "key": "stat-width",
+          "test": "active"
+        },
+        {
+          "key": "stat-name-width",
+          "test": "active"
+        },
+        {
+          "key": "stat-graph-width",
+          "test": "active"
+        },
+        {
+          "key": "stat-count",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "reflog.line-range-syntax",
+      "kind": "eachScalar",
+      "key": "L",
+      "parser": "log-line-range",
+      "origin": "git",
+      "reason": "Every -L value must scan as <start>,<end> or :<funcname> followed by ':' and a nonempty file name, and a numeric boundary must be a positive line number or a nonzero relative length. Regular expressions, function names, line counts and the file itself are checked against the repository by Git.",
+      "source": "Git 2.56.1 line-log.c:parse_lines; line-range.c:skip_range_arg/parse_range_arg/parse_loc"
+    },
+    {
+      "id": "reflog.oldest-negative-count",
+      "kind": "requiresAny",
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_opt (--max-count-oldest, -n, --max-count and -<n> set the count; only --max-count and --max-count-oldest change its mode) and the oldest-first limit in get_revision_internal",
+      "reason": "In oldest-first mode a negative final count makes the walk crash (SIGSEGV) as soon as it yields a commit. Git parses the arguments, so this is not a parser refusal, but a native crash is never acceptance; a later -n or -<n> keeps oldest mode.",
+      "when": {
+        "key": "max-count-mode",
+        "test": "equals",
+        "value": "oldest"
+      },
+      "choices": [
+        {
+          "key": "max-count",
+          "test": "positive"
+        },
+        {
+          "key": "max-count",
+          "test": "equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "reflog.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "reflog.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "reflog.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "reflog.separated-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" read before the first --ignore-missing is refused at that point when a \"--\" makes it a revision; the later option does not reach back to it."
+    },
+    {
+      "id": "reflog.first-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "reflog.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "reflog.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "reflog.exclude-parent",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "reflog.separated-exclude-parent",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "reflog.option-after-unresolvable-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "option-after-unresolvable-revision",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "reflog.option-after-dotdot",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "option-after-dotdot",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:handle_revision_arg_1 (a bare \"..\" is not a range without \"--\"); setup.c:verify_filename",
+      "reason": "Without a \"--\" anywhere in the arguments Git does not read a bare \"..\" as a range, so it and every later word are paths, and an option word that setup_revisions reads after it dies as an option after a non-option argument. --ignore-missing does not change that. With a \"--\" the word means HEAD..HEAD."
+    },
+    {
+      "id": "reflog.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "reflog.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "reflog.end-of-options-separator-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "reflog.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "reflog.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
     }
   ],
   "stash": [

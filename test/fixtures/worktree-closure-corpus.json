@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; fresh copy of a seed area: repo on main with one commit and a branch other, remote o fetched from a local bare ../up holding main and rt, a linked worktree ../wt on wtb, a locked worktree ../lk (reason r) and a worktree ../dirty with an untracked file; single words and ordered pairs of distinct words per subcommand crossed with operand shapes, branch names and default-branch paths, expiry dates; parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin",
+  "profile": "Git 2.56.1; fresh copy of a seed area: repo on main with one commit and a branch other, remote o fetched from a local bare ../up holding main and rt, a linked worktree ../wt on wtb, a locked worktree ../lk (reason r) and a worktree ../dirty with an untracked file; single words and ordered pairs of distinct words per subcommand crossed with operand shapes, branch names and default-branch paths, expiry dates; parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin",
   "cases": [
     {
       "command": "worktree add",
@@ -61427,10 +61427,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -61458,10 +61458,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -61489,11 +61489,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -61521,11 +61520,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62046,10 +62044,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62077,10 +62075,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62108,11 +62106,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62140,11 +62137,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62607,10 +62603,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62638,10 +62634,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62669,10 +62665,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62736,11 +62732,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62898,10 +62893,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62929,10 +62924,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62960,10 +62955,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -62991,10 +62986,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63055,10 +63050,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63086,10 +63081,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63117,10 +63112,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63148,10 +63143,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63179,10 +63174,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63210,10 +63205,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63269,10 +63264,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63300,10 +63295,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63331,10 +63326,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63432,11 +63427,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63560,10 +63554,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63591,10 +63585,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63622,10 +63616,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63653,10 +63647,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63717,10 +63711,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63748,10 +63742,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63779,10 +63773,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63810,10 +63804,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63841,10 +63835,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63872,10 +63866,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63931,11 +63925,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63963,11 +63956,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -63995,11 +63987,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64029,10 +64020,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64224,11 +64215,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64256,11 +64246,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64288,11 +64277,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64320,11 +64308,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64385,11 +64372,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64417,11 +64403,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64449,11 +64434,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64481,11 +64465,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64513,11 +64496,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64545,11 +64527,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64605,11 +64586,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64637,11 +64617,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64669,11 +64648,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64737,10 +64715,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64898,11 +64876,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64930,11 +64907,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64962,11 +64938,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -64994,11 +64969,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -65059,11 +65033,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -65091,11 +65064,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -65123,11 +65095,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -65155,11 +65126,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -65187,11 +65157,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -65219,11 +65188,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67243,10 +67211,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67274,10 +67242,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67305,11 +67273,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67337,11 +67304,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67862,10 +67828,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67893,10 +67859,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67924,11 +67890,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -67956,11 +67921,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -68481,10 +68445,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -68512,10 +68476,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -68543,11 +68507,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -68575,11 +68538,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -69100,10 +69062,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -69131,10 +69093,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -69162,11 +69124,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -69194,11 +69155,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -70372,10 +70332,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -70403,10 +70363,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -70434,11 +70394,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -70466,11 +70425,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -70991,10 +70949,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71022,10 +70980,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71053,11 +71011,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71085,11 +71042,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71610,10 +71566,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71641,10 +71597,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71672,11 +71628,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -71704,11 +71659,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72229,10 +72183,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72260,10 +72214,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72291,11 +72245,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72323,11 +72276,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72848,10 +72800,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72879,10 +72831,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72910,11 +72862,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -72942,11 +72893,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -73467,10 +73417,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -73498,10 +73448,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -73529,11 +73479,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -73561,11 +73510,10 @@
         "../p",
         "rt"
       ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": "",
-      "restricted": true
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: rt"
     },
     {
       "command": "worktree add",
@@ -147125,10 +147073,10 @@
         "--",
         "../n/"
       ],
-      "valid": false,
-      "delegated": true,
-      "status": 255,
-      "diagnostic": "fatal: 'n/' is not a valid branch name"
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "worktree add",
@@ -147150,10 +147098,10 @@
         "--",
         "../n/"
       ],
-      "valid": false,
-      "delegated": true,
-      "status": 128,
-      "diagnostic": "fatal: 'n/' is not a valid branch name"
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "worktree add",
@@ -150247,10 +150195,10 @@
         "--",
         "../q/"
       ],
-      "valid": false,
-      "delegated": true,
-      "status": 255,
-      "diagnostic": "fatal: 'q/' is not a valid branch name"
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "worktree add",
@@ -150271,7 +150219,7 @@
       "valid": false,
       "delegated": false,
       "status": 255,
-      "diagnostic": "fatal: 'HEAD/' is not a valid branch name",
+      "diagnostic": "fatal: 'HEAD' is not a valid branch name",
       "site": "branch-name"
     },
     {
@@ -150293,7 +150241,7 @@
       "valid": false,
       "delegated": false,
       "status": 255,
-      "diagnostic": "fatal: 'x./' is not a valid branch name",
+      "diagnostic": "fatal: 'x.' is not a valid branch name",
       "site": "branch-name"
     },
     {
@@ -151522,7 +151470,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -151626,7 +151574,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -151730,7 +151678,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -151834,7 +151782,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -151938,7 +151886,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152042,7 +151990,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152146,7 +152094,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152250,7 +152198,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152354,7 +152302,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152458,7 +152406,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152562,7 +152510,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152666,7 +152614,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152770,7 +152718,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152874,7 +152822,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -152978,7 +152926,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153082,7 +153030,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153186,7 +153134,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153290,7 +153238,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153394,7 +153342,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153498,7 +153446,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153602,7 +153550,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153706,7 +153654,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153810,7 +153758,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -153914,7 +153862,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154018,7 +153966,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154122,7 +154070,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154226,7 +154174,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154330,7 +154278,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154434,7 +154382,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154538,7 +154486,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154642,7 +154590,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154746,7 +154694,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154850,7 +154798,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -154954,7 +154902,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155058,7 +155006,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155474,7 +155422,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155578,7 +155526,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155682,7 +155630,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155786,7 +155734,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155890,7 +155838,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -155994,7 +155942,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156098,7 +156046,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156202,7 +156150,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156306,7 +156254,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156410,7 +156358,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156514,7 +156462,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156618,7 +156566,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156722,7 +156670,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156826,7 +156774,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -156930,7 +156878,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157034,7 +156982,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157138,7 +157086,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157242,7 +157190,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157346,7 +157294,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157450,7 +157398,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157554,7 +157502,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157658,7 +157606,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157762,7 +157710,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157866,7 +157814,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -157970,7 +157918,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158074,7 +158022,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158178,7 +158126,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158282,7 +158230,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158386,7 +158334,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158490,7 +158438,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158594,7 +158542,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158698,7 +158646,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158802,7 +158750,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -158906,7 +158854,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -159010,7 +158958,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -166602,7 +166550,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -166706,7 +166654,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -166810,7 +166758,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -166914,7 +166862,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167018,7 +166966,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167122,7 +167070,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167226,7 +167174,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167330,7 +167278,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167434,7 +167382,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167538,7 +167486,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167642,7 +167590,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -167954,7 +167902,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168058,7 +168006,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168162,7 +168110,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168266,7 +168214,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168370,7 +168318,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168474,7 +168422,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168578,7 +168526,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168682,7 +168630,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168786,7 +168734,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168890,7 +168838,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -168994,7 +168942,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169098,7 +169046,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169202,7 +169150,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169306,7 +169254,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169410,7 +169358,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169514,7 +169462,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169618,7 +169566,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169722,7 +169670,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169826,7 +169774,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -169930,7 +169878,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170034,7 +169982,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170138,7 +170086,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170242,7 +170190,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170346,7 +170294,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170450,7 +170398,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170554,7 +170502,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170658,7 +170606,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170762,7 +170710,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170866,7 +170814,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -170970,7 +170918,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171074,7 +171022,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171178,7 +171126,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171490,7 +171438,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171516,7 +171464,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171542,7 +171490,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171568,7 +171516,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171594,7 +171542,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171620,7 +171568,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171646,7 +171594,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171672,7 +171620,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171698,7 +171646,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171724,7 +171672,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171750,7 +171698,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171776,7 +171724,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171802,7 +171750,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171828,7 +171776,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171854,7 +171802,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171880,7 +171828,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -171906,7 +171854,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172010,7 +171958,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172114,7 +172062,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172218,7 +172166,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172322,7 +172270,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172426,7 +172374,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172530,7 +172478,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172634,7 +172582,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172738,7 +172686,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172842,7 +172790,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -172946,7 +172894,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173050,7 +172998,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173154,7 +173102,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173258,7 +173206,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173362,7 +173310,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173466,7 +173414,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173570,7 +173518,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173778,7 +173726,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173804,7 +173752,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173908,7 +173856,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173934,7 +173882,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -173986,7 +173934,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174012,7 +173960,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174038,7 +173986,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174090,7 +174038,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174142,7 +174090,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174168,7 +174116,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174350,7 +174298,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174376,7 +174324,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174554,7 +174502,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174576,7 +174524,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174598,7 +174546,7 @@
       "valid": false,
       "delegated": false,
       "parser": true,
-      "status": 255,
+      "status": 128,
       "diagnostic": "Preparing worktree (new branch '-h')"
     },
     {
@@ -174620,7 +174568,7 @@
       "valid": false,
       "delegated": false,
       "parser": true,
-      "status": 255,
+      "status": 128,
       "diagnostic": "Preparing worktree (new branch '-h')"
     },
     {
@@ -174642,7 +174590,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174704,7 +174652,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174808,7 +174756,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -174912,7 +174860,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175016,7 +174964,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175120,7 +175068,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175224,7 +175172,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175328,7 +175276,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175484,7 +175432,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175510,7 +175458,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175588,7 +175536,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175614,7 +175562,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175692,7 +175640,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175718,7 +175666,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175796,7 +175744,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175822,7 +175770,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175900,7 +175848,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -175926,7 +175874,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176004,7 +175952,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176030,7 +175978,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176368,7 +176316,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176472,7 +176420,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176576,7 +176524,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176680,7 +176628,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176784,7 +176732,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176888,7 +176836,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -176992,7 +176940,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -177096,7 +177044,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -177200,7 +177148,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -177304,7 +177252,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -177408,7 +177356,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -177512,7 +177460,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -177616,7 +177564,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180112,7 +180060,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180216,7 +180164,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180320,7 +180268,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180424,7 +180372,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180528,7 +180476,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180632,7 +180580,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180736,7 +180684,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -180944,7 +180892,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181048,7 +180996,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181152,7 +181100,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181256,7 +181204,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181360,7 +181308,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181464,7 +181412,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181568,7 +181516,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181672,7 +181620,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181698,7 +181646,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181802,7 +181750,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181828,7 +181776,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181954,7 +181902,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -181976,7 +181924,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182042,7 +181990,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182156,7 +182104,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182182,7 +182130,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182260,7 +182208,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182286,7 +182234,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182364,7 +182312,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182390,7 +182338,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182468,7 +182416,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182494,7 +182442,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182572,7 +182520,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182598,7 +182546,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182676,7 +182624,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -182702,7 +182650,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -183040,7 +182988,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -183144,7 +183092,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -183248,7 +183196,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -183352,7 +183300,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -183456,7 +183404,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -183560,7 +183508,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186264,7 +186212,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186368,7 +186316,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186472,7 +186420,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186576,7 +186524,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186680,7 +186628,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186784,7 +186732,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186888,7 +186836,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -186992,7 +186940,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187096,7 +187044,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187200,7 +187148,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187304,7 +187252,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187408,7 +187356,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187512,7 +187460,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187616,7 +187564,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187720,7 +187668,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187824,7 +187772,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -187928,7 +187876,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188032,7 +187980,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188136,7 +188084,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188240,7 +188188,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188344,7 +188292,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188448,7 +188396,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188552,7 +188500,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188656,7 +188604,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188760,7 +188708,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -188968,7 +188916,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189072,7 +189020,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189176,7 +189124,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189280,7 +189228,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189384,7 +189332,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189488,7 +189436,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189592,7 +189540,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189722,7 +189670,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189748,7 +189696,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189878,7 +189826,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189904,7 +189852,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -189978,7 +189926,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -190000,7 +189948,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -190066,7 +190014,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -190128,7 +190076,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -190232,7 +190180,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -191376,7 +191324,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -191480,7 +191428,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -191584,7 +191532,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -191688,7 +191636,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -191792,7 +191740,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -191896,7 +191844,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192000,7 +191948,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192026,7 +191974,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192052,7 +192000,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192078,7 +192026,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192104,7 +192052,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192130,7 +192078,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192156,7 +192104,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192182,7 +192130,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192208,7 +192156,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192234,7 +192182,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192260,7 +192208,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192286,7 +192234,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192312,7 +192260,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192338,7 +192286,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192364,7 +192312,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192390,7 +192338,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192416,7 +192364,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192442,7 +192390,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192468,7 +192416,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192494,7 +192442,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192520,7 +192468,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192546,7 +192494,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192572,7 +192520,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192598,7 +192546,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192750,7 +192698,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192772,7 +192720,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -192838,7 +192786,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193312,7 +193260,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193334,7 +193282,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193400,7 +193348,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193462,7 +193410,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193566,7 +193514,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193670,7 +193618,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193774,7 +193722,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -193878,7 +193826,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -194294,7 +194242,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -194398,7 +194346,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -194502,7 +194450,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -194606,7 +194554,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -194710,7 +194658,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197102,7 +197050,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197206,7 +197154,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197310,7 +197258,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197414,7 +197362,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197518,7 +197466,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197622,7 +197570,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197726,7 +197674,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197830,7 +197778,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -197934,7 +197882,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198038,7 +197986,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198142,7 +198090,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198246,7 +198194,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198350,7 +198298,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198454,7 +198402,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198558,7 +198506,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198662,7 +198610,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198766,7 +198714,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198870,7 +198818,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -198974,7 +198922,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199078,7 +199026,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199182,7 +199130,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199286,7 +199234,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199390,7 +199338,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199494,7 +199442,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199598,7 +199546,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199702,7 +199650,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199806,7 +199754,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -199910,7 +199858,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200118,7 +200066,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200144,7 +200092,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200270,7 +200218,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200292,7 +200240,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200358,7 +200306,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200420,7 +200368,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200524,7 +200472,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200628,7 +200576,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200732,7 +200680,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200836,7 +200784,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -200940,7 +200888,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -201044,7 +200992,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -201252,7 +201200,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -201356,7 +201304,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -201460,7 +201408,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -201564,7 +201512,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -201668,7 +201616,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -202708,7 +202656,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -202734,7 +202682,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -202834,7 +202782,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -202856,7 +202804,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -202922,7 +202870,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -202984,7 +202932,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -203088,7 +203036,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205064,7 +205012,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205168,7 +205116,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205272,7 +205220,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205376,7 +205324,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205480,7 +205428,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205584,7 +205532,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205688,7 +205636,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205792,7 +205740,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -205896,7 +205844,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206000,7 +205948,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206104,7 +206052,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206208,7 +206156,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206312,7 +206260,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206416,7 +206364,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206520,7 +206468,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206624,7 +206572,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206728,7 +206676,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206832,7 +206780,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -206936,7 +206884,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207040,7 +206988,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207144,7 +207092,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207248,7 +207196,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207352,7 +207300,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207456,7 +207404,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207560,7 +207508,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207664,7 +207612,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207768,7 +207716,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -207872,7 +207820,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -208102,7 +208050,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -208124,7 +208072,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -208190,7 +208138,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -208668,7 +208616,7 @@
       "valid": true,
       "delegated": false,
       "parser": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

@@ -1,5 +1,140 @@
 # type-git
 
+## 0.11.8
+
+### Patch Changes
+
+- [#527](https://github.com/ash-r1/type-git/pull/527) [`15a0763`](https://github.com/ash-r1/type-git/commit/15a0763c96d37d73f3cbe8f3b4171b59de413f5b) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone`, `fetch`, `cherryPick`, `revert`, `branchCreate`, `lfsLsFiles`, `init` and `openRepo` (with `openBareRepo` and `openAnyRepo`) read their options once, copying array and `Date` values too and keeping options inherited from a prototype (such as getters of a class instance). Before, they validated the options and read them again after an `await`, so a caller that changed the options object (or one of its arrays) before the returned promise settled could:
+
+  - pass an unchecked value to Git, such as `mainline: 0`, a negative `depth` or a `serverOption` with a line feed;
+  - change the kind of repository that `clone` or `init` returned;
+  - make `branchCreate` run `--set-upstream-to` without its checks;
+  - turn off the `untrusted` checks of `openRepo` after the call.
+
+- [#528](https://github.com/ash-r1/type-git/pull/528) [`9df0fea`](https://github.com/ash-r1/type-git/commit/9df0fea202cbd89d3396edb047b4fdefa0f6773c) Thanks [@ash-r1](https://github.com/ash-r1)! - `push()` now refuses a `forceWithLease` whose `refname` is not a valid ref name (for example `''`, `a..b` or `main~1`) with `GitArgumentError`, before running Git. Git 2.98 refuses such a lease itself; earlier releases silently ignore it, so the push is not forced and fails as non-fast-forward instead of reporting the bad name.
+
+## 0.11.7
+
+### Patch Changes
+
+- [#524](https://github.com/ash-r1/type-git/pull/524) [`7872c4a`](https://github.com/ash-r1/type-git/commit/7872c4a52978c5fa2b4973c66c84d9953c0c4c78) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining submodule options. `submoduleUpdate` accepts `requireInit` (`--require-init`, implies `init`, and also satisfies the `init` requirement of `filter`), `depth` (`--depth`, at least 1), `jobs` (`--jobs`, at least 1, as Git aborts on 0), `dissociate` (`--dissociate`) and `refFormat` (`--ref-format`, Git 2.47+). `submoduleAdd` accepts `dissociate` and `refFormat` (other values are refused before Git runs). `submoduleStatus` accepts `cached` (`--cached`). `submoduleSummary` accepts `cached` (`--cached`; combining it with `files` is refused before Git runs, as Git refuses it) and `forStatus` (`--for-status`). `submoduleAbsorbGitDirs` accepts `paths` to absorb only the named submodules.
+
+## 0.11.6
+
+### Patch Changes
+
+- [#522](https://github.com/ash-r1/type-git/pull/522) [`6fc43b0`](https://github.com/ash-r1/type-git/commit/6fc43b0d91bd97f9c1d319f6adbab4537e42125a) Thanks [@ash-r1](https://github.com/ash-r1)! - `bisect start` no longer refuses a `--reset-when-found` value that follows an operand when no `--`
+  is given. Git then parses that word as an option only when every earlier operand names a commit;
+  otherwise it is a pathspec, so the typed API leaves the value to Git. Before the first operand, or
+  anywhere when a `--` follows, the value is still checked to be `original` or `found`. The value type
+  of `--reset-when-found` in `GitCommandArgument` widens from `'original' | 'found'` to `string`; the
+  checked argument types still refuse other values where Git always does.
+
+- [#522](https://github.com/ash-r1/type-git/pull/522) [`6fc43b0`](https://github.com/ash-r1/type-git/commit/6fc43b0d91bd97f9c1d319f6adbab4537e42125a) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit the parent scopes of `notes`, `maintenance`, `sparse-checkout` and `bisect` against Git
+  2.56.1. These roots now dispatch a registered subcommand to its own grammar, like `worktree` and
+  `remote`, so every word after the subcommand (for example after `maintenance run`,
+  `maintenance start`, `sparse-checkout set`, `notes add` or `bisect start`) is checked by that
+  subcommand: options are typed tuples, and a literal operand that Git would read as an option
+  (such as `{ operand: '--task=gc' }`) is now refused. A help word after the subcommand is accepted,
+  `--git-completion-helper` is accepted as a single word, and `notes --ref <ref>` may precede a
+  subcommand. A word after `--` is never dispatched, as in Git: it is refused as an unknown
+  subcommand (this also fixes `remote -- <subcommand>`, which was accepted). `maintenance` and
+  `sparse-checkout` require a subcommand, `notes` without one accepts no operand, and `bisect`
+  refuses `help` and any first word that `bisect start` could never record as a term (an invalid
+  term name, or a subcommand name after `--`); other `bisect` words stay accepted as terms.
+
+- [#522](https://github.com/ash-r1/type-git/pull/522) [`6fc43b0`](https://github.com/ash-r1/type-git/commit/6fc43b0d91bd97f9c1d319f6adbab4537e42125a) Thanks [@ash-r1](https://github.com/ash-r1)! - `command(repo, 'reflog show', …)` and `command(repo, 'reflog', …)` without a subcommand now check
+  the same argument rules as `git log`, which Git runs for them with the reflog walk in effect.
+  `--follow` without exactly one path, `--quiet` or `-q` with `--name-only`, `--name-status` or
+  `--check`, `--find-object` with `--pickaxe-regex` or `-i`, an empty revision word, a bare `^`, an
+  option after `..`, an empty path and a negative final `--max-count-oldest` (which crashes the
+  reflog walk) are refused before Git runs. As for `git log`, a `--` operand after
+  `--end-of-options` is refused in favor of the `['--']` separator token. `-L`, `--no-patch`, `-s`,
+  `--quiet`, `--no-quiet` and `--ignore-missing` now carry the same effects as for `git log`. Both
+  scopes are now audited against Git 2.56.1.
+
+  With a reflog walk (`reflog show`, `reflog`, or `-g`/`--walk-reflogs`), `--merge` is now refused
+  for these scopes and for `log`, `show`, `whatchanged` and `rev-list`, and `-L` with `--parents` for
+  all but `rev-list`: both always limit the walk, which Git cannot combine with the reflog walk.
+
+## 0.11.5
+
+### Patch Changes
+
+- [#515](https://github.com/ash-r1/type-git/pull/515) [`eeba964`](https://github.com/ash-r1/type-git/commit/eeba96440ee7ba018eb7f033d026f6152ac7bb4f) Thanks [@ash-r1](https://github.com/ash-r1)! - Model the Git 2.56 mode rules of `add` and `branch` in the strict grammar. `add` refuses any two of
+  `-u`/`--update`, a final explicit `-A`/`--all` and `--resolved`, as Git 2.56 does. `branch` counts
+  `--delete-merged` as an action of its own and treats `--forked` as a listing filter, so either
+  combined with another action is refused and neither is mistaken for branch creation;
+  `--delete-merged` takes any number of name patterns, `--forked` repeats, and `--dry-run` requires
+  `--delete-merged`; an empty list for `--forked` or `--delete-merged` counts as not given. `add` is audited against Git 2.56.1 again; `branch` is audited except for an
+  empty `--delete-merged` value, which Git refuses after parsing and the strict grammar does not
+  refuse yet.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `apply` against Git 2.56.1 again. Its option table is unchanged; the one new refusal, a
+  binary hunk too large to apply, depends on the patch text and is left to Git. The native apply
+  corpus runs on Git 2.56.1 and counts a usage printed with exit 0 as a help exit, as Git 2.56
+  does.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `config` and `config edit` against Git 2.56.1 again. Their option tables are unchanged.
+  From Git 2.56 a failing editor makes `config edit` and `config --edit` exit 255 instead of 0;
+  the editor comes from the environment, so this is left to Git. The native config corpus runs on
+  Git 2.56.1.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `diff` against Git 2.56.1 again. Its native corpora now run on Git 2.56.1 and record that
+  `--graph-indent` and `--no-graph-indent` require `--graph`, which the strict grammar already
+  refuses. The new refusal for a commit whose tree cannot be read is left to Git, like the other
+  object-kind refusals.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `gc`, `maintenance run` and `maintenance is-needed` against Git 2.56.1 again. Their option
+  tables and task names are unchanged. Git 2.56 runs the repack and prune of `gc` through the
+  object database, and under `maintenance run --auto` runs the pre-auto-gc hook once before the
+  first task that needs work; both depend on the repository and are left to Git. The native gc
+  and maintenance corpora run on Git 2.56.1 and count a usage printed with exit 0 as a help exit.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Record the `log`/`show` option corpus and the `worktree` parser corpus on the baseline Git
+  (2.56.1). The `log`/`show` corpus now covers `--graph-indent` and `--no-graph-indent`, which
+  require `--graph`; the `worktree` corpus picks up the help probes that Git 2.56 answers with exit
+  status 0. The strict grammar already matched both.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `mv` against Git 2.56.1 again. Git 2.56 refuses a destination below a symbolic link, or
+  one whose parent directory is missing or not a directory, before it moves anything. These
+  refusals depend on the work tree, so they are left to Git; the native path-command corpus now
+  covers the missing and non-directory parents and runs on Git 2.56.1.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `push` against Git 2.56.1 again. Git 2.56 refuses a repository word such as `origin/main`
+  that looks like `<remote>/<ref>` for a configured remote, unless it is an existing path or the
+  `pushRepoLooksLikeRef` advice is off. That refusal depends on configuration and the file system,
+  so it is left to Git; the native push corpus now covers it and runs on Git 2.56.1.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `submodule update` against Git 2.56.1 again. Git 2.56 lets the helper accept `-i`, so
+  `git submodule update -i` now works like `--init`. The strict runner already probes the
+  installed helper and accepts `-i` when it does; the native submodule corpus now runs on Git
+  2.56.1 with that helper.
+
+- [#520](https://github.com/ash-r1/type-git/pull/520) [`b7098fa`](https://github.com/ash-r1/type-git/commit/b7098fadafa303cdb63ff9917d266705c2dfea6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `worktree add` against Git 2.56.1 again. Git 2.56 no longer replaces a `-b` or `-B` name
+  with a guessed remote-tracking branch when the commit-ish does not resolve; it refuses the
+  commit-ish instead. The strict grammar already refused an invalid `-b`/`-B` name together with
+  a commit-ish, and that rule is now Git's own rather than a type-git restriction. Git 2.56 also
+  refuses a commit-ish or path-derived name that matches remote-tracking branches of several
+  remotes, and a path whose last component is empty; both depend on the repository or the file
+  system and are left to Git. The native worktree corpus runs on Git 2.56.1.
+
+## 0.11.4
+
+### Patch Changes
+
+- [#513](https://github.com/ash-r1/type-git/pull/513) [`76fe201`](https://github.com/ash-r1/type-git/commit/76fe2014a5dcea25cef7667b8f9957dd923a27b2) Thanks [@ash-r1](https://github.com/ash-r1)! - Re-audit `stash` and its subcommands, `rev-list` and the bisect subcommands against Git 2.56.1.
+  `rev-list --missing-only` is typed: it requires `--missing=print` or `--missing=print-info`, it
+  cannot be combined with `--count` or `--disk-usage`, and a detached option value spelled
+  `--missing-only` (which Git's raw pre-scan reads as the option) is refused. `bisect start` types
+  `--reset-when-found[=original|found]` and refuses it with `--no-checkout`; `bisect run` refuses a
+  leading `--reset-when-found=<where>` with another value, and a leading `--reset-when-found` with no
+  command after it. The stash changes of Git 2.56 only change exit statuses (a failed named
+  subcommand exits 128 and 1 means only an apply conflict, while the implicit push without a
+  subcommand word still exits 1 on failure; `-h` exits 0), so its argv rules are unchanged.
+
+- [#518](https://github.com/ash-r1/type-git/pull/518) [`fae79ad`](https://github.com/ash-r1/type-git/commit/fae79ad459ed91c07a6122bdc6d572fcccc50dfa) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining worktree and init options. `worktreeAdd` takes `forceBranch` (`-B`, create or reset the branch; refused with `branch` or `detach`), `lockReason` (`--reason`, Git 2.33+, requires `lock: true`), `guessRemote` (`--[no-]guess-remote`) and `relativePaths` (`--[no-]relative-paths`, Git 2.48+); `worktreeMove` and `worktreeRepair` take `relativePaths`; and `init` takes `refFormat` (`--ref-format`, `files` or `reftable`, Git 2.45+).
+
 ## 0.11.3
 
 ### Patch Changes

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -138,7 +139,12 @@ describe('required native root dispatch', () => {
       ['verify', '--', bundle],
       true,
     );
-    for (const command of ['commit-graph', 'multi-pack-index'] as const) {
+    // The grammar follows the 2.56.1 baseline. Git 2.98 rebuilt the commit-graph option table
+    // and takes --object-dir only after the subcommand.
+    const rootObjectDir = gitAtLeast(2, 98)
+      ? (['multi-pack-index'] as const)
+      : (['commit-graph', 'multi-pack-index'] as const);
+    for (const command of rootObjectDir) {
       const objects = join(repo.workdir, '.git', 'objects');
       compare(
         command,
@@ -150,11 +156,30 @@ describe('required native root dispatch', () => {
   });
   const modernTargets = [
     ['hook', ['run', '--ignore-missing', 'pre-commit']],
-    ['maintenance', ['run', '--task=commit-graph']],
     ['refs', ['verify']],
     ['repo', ['info', '--format=lines']],
     ['history', ['reword', '--dry-run', 'HEAD']],
   ] as const;
+  it.skipIf(!nativeCommands.has('maintenance'))(
+    'executes maintenance dispatch in an isolated repository',
+    () => {
+      // maintenance dispatches to the operation grammar, so its options are typed tuples.
+      compare(
+        'maintenance',
+        [{ operand: 'run' }, ['--task', 'commit-graph']],
+        ['run', '--task=commit-graph'],
+        true,
+      );
+      // A literal operand that Git reads as an option is refused on purpose.
+      expect(() =>
+        commandArguments(
+          'maintenance',
+          [{ operand: 'run' }, { operand: '--task=commit-graph' }] as never,
+          true,
+        ),
+      ).toThrow(GitArgumentError);
+    },
+  );
   for (const [command, words] of modernTargets) {
     it.skipIf(!nativeCommands.has(command))(
       `executes ${command} dispatch in an isolated repository`,

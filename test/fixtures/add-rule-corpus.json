@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated seeded repository with one modified tracked file; index reset after every case; GIT_EDITOR=true; pathspec files outside the work tree with LF or NUL input according to the final NUL mode; file-backed stdin with one unrecognized interactive answer",
+  "profile": "Git 2.56.1; isolated seeded repository with one modified tracked file; index reset after every case; GIT_EDITOR=true; pathspec files outside the work tree with LF or NUL input according to the final NUL mode; file-backed stdin with one unrecognized interactive answer",
   "cases": [
     {
       "command": "add",
@@ -122,6 +122,44 @@
           "-n"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-n",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-n",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-n"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -693,6 +731,44 @@
         "add",
         "-v",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-v",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-v"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-v",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -1288,6 +1364,44 @@
           "-i"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-i",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-i"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-i",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-i"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -1871,6 +1985,44 @@
           "-p"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-p",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-p",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -2442,6 +2594,44 @@
         "add",
         "-e",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-e"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-e",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-e"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-e",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -3009,7 +3199,45 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "add",
@@ -3066,7 +3294,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -3592,7 +3820,45 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "add",
@@ -4067,6 +4333,1248 @@
       "command": "add",
       "tokens": [
         [
+          "--resolved"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-v"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-v"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-i"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-i"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-p"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-e"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-e"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--renormalize"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--renormalize"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--refresh"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--refresh"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--ignore-missing' requires '--dry-run'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--chmod",
+          "+x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--chmod=+x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--chmod",
+          "x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--chmod=x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param 'x' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--chmod",
+          "-x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--chmod=-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--chmod",
+          ""
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--chmod="
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--chmod",
+          "+xx"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--chmod=+xx"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '+xx' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--pathspec-from-file",
+          "../oracle-paths"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--pathspec-from-file=../oracle-paths"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--pathspec-from-file",
+          ""
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--pathspec-from-file="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-pathspec-from-file"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-pathspec-from-file"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--pathspec-file-nul"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--pathspec-file-nul"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--pathspec-file-nul' requires '--pathspec-from-file'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--unified",
+          "1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--unified=1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--unified' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--unified",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--unified=-1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--unified",
+          "-2"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--unified=-2"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--unified' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--inter-hunk-context",
+          "1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--inter-hunk-context=1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--inter-hunk-context' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--inter-hunk-context",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--inter-hunk-context=-1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--inter-hunk-context",
+          "-2"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--inter-hunk-context=-2"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--inter-hunk-context' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-auto-advance"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-auto-advance"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--no-auto-advance' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "file"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        ""
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-v"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-v"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-i"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-i"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-p"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-e"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-e"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-u"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--no-ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--renormalize"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--renormalize"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--refresh"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--refresh"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--ignore-missing' requires '--dry-run'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--chmod",
+          "+x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--chmod=+x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--chmod",
+          "x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--chmod=x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param 'x' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--chmod",
+          "-x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--chmod=-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--chmod",
+          ""
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--chmod="
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--chmod",
+          "+xx"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--chmod=+xx"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '+xx' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--pathspec-from-file",
+          "../oracle-paths"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--pathspec-from-file=../oracle-paths"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--pathspec-from-file",
+          ""
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--pathspec-from-file="
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--no-pathspec-from-file"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--no-pathspec-from-file"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--pathspec-file-nul"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--pathspec-file-nul"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--pathspec-file-nul' requires '--pathspec-from-file'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--unified",
+          "1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--unified=1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--unified' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--unified",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--unified=-1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--unified",
+          "-2"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--unified=-2"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--unified' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--inter-hunk-context",
+          "1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--inter-hunk-context=1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--inter-hunk-context' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--inter-hunk-context",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--inter-hunk-context=-1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--inter-hunk-context",
+          "-2"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--inter-hunk-context=-2"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--inter-hunk-context' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        [
+          "--no-auto-advance"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "--no-auto-advance"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--no-auto-advance' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        "file"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-resolved"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "add",
+        "--no-resolved",
+        ""
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
           "--no-all"
         ],
         [
@@ -4191,6 +5699,44 @@
         "add",
         "--no-all",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -4786,6 +6332,44 @@
           "--ignore-removal"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -5341,7 +6925,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -5357,6 +6941,44 @@
         "add",
         "--no-ignore-removal",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -5952,6 +7574,44 @@
           "--renormalize"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--renormalize",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--renormalize"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--renormalize",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--renormalize"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -6535,6 +8195,44 @@
           "--refresh"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--refresh",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--refresh"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--refresh",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--refresh"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -7106,6 +8804,44 @@
         "add",
         "--ignore-missing",
         "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--ignore-missing' requires '--dry-run'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-missing",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--ignore-missing' requires '--dry-run'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-missing",
+        "--no-resolved"
       ],
       "valid": false,
       "status": 128,
@@ -7696,6 +9432,46 @@
         "add",
         "--chmod=+x",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "+x"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=+x",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "+x"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=+x",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -8308,6 +10084,46 @@
         "add",
         "--chmod=x",
         "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param 'x' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "x"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=x",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param 'x' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "x"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=x",
+        "--no-resolved"
       ],
       "valid": false,
       "status": 128,
@@ -8920,6 +10736,46 @@
         "add",
         "--chmod=-x",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "-x"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=-x",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "-x"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=-x",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -9532,6 +11388,46 @@
         "add",
         "--chmod=",
         "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          ""
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          ""
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=",
+        "--no-resolved"
       ],
       "valid": false,
       "status": 128,
@@ -10144,6 +12040,46 @@
         "add",
         "--chmod=+xx",
         "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '+xx' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "+xx"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=+xx",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --chmod param '+xx' must be either -x or +x"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--chmod",
+          "+xx"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--chmod=+xx",
+        "--no-resolved"
       ],
       "valid": false,
       "status": 128,
@@ -10756,6 +12692,46 @@
         "add",
         "--pathspec-from-file=../oracle-paths",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--pathspec-from-file",
+          "../oracle-paths"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--pathspec-from-file=../oracle-paths",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--pathspec-from-file",
+          "../oracle-paths"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--pathspec-from-file=../oracle-paths",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -11381,6 +13357,46 @@
           ""
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--pathspec-from-file=",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--pathspec-from-file",
+          ""
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--pathspec-from-file=",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--pathspec-from-file",
+          ""
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -11985,6 +14001,44 @@
           "--no-pathspec-from-file"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-pathspec-from-file",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-pathspec-from-file"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-pathspec-from-file",
+        "--no-resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-pathspec-from-file"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -12556,6 +14610,44 @@
         "add",
         "--pathspec-file-nul",
         "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--pathspec-file-nul' requires '--pathspec-from-file'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--pathspec-file-nul"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--pathspec-file-nul",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--pathspec-file-nul' requires '--pathspec-from-file'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--pathspec-file-nul"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--pathspec-file-nul",
+        "--no-resolved"
       ],
       "valid": false,
       "status": 128,
@@ -13159,6 +15251,46 @@
           "1"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--unified=1",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--unified' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--unified",
+          "1"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--unified=1",
+        "--no-resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--unified' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--unified",
+          "1"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -13758,6 +15890,46 @@
         "add",
         "--unified=-1",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--unified",
+          "-1"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--unified=-1",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--unified",
+          "-1"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--unified=-1",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -14383,6 +16555,46 @@
           "-2"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--unified=-2",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--unified' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--unified",
+          "-2"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--unified=-2",
+        "--no-resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--unified' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--unified",
+          "-2"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -14995,6 +17207,46 @@
           "1"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--inter-hunk-context=1",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--inter-hunk-context' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--inter-hunk-context",
+          "1"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--inter-hunk-context=1",
+        "--no-resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--inter-hunk-context' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--inter-hunk-context",
+          "1"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -15594,6 +17846,46 @@
         "add",
         "--inter-hunk-context=-1",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--inter-hunk-context",
+          "-1"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--inter-hunk-context=-1",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--inter-hunk-context",
+          "-1"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--inter-hunk-context=-1",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -16219,6 +18511,46 @@
           "-2"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--inter-hunk-context=-2",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--inter-hunk-context' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--inter-hunk-context",
+          "-2"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--inter-hunk-context=-2",
+        "--no-resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--inter-hunk-context' cannot be negative"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--inter-hunk-context",
+          "-2"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -16823,6 +19155,44 @@
           "--no-auto-advance"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-auto-advance",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--no-auto-advance' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-auto-advance"
+        ],
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-auto-advance",
+        "--no-resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: the option '--no-auto-advance' requires '--interactive/--patch'"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-auto-advance"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -17394,6 +19764,44 @@
         "add",
         "file",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        {
+          "operand": "file"
+        },
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "file",
+        "--resolved"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        {
+          "operand": "file"
+        },
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "file",
+        "--no-resolved"
       ],
       "valid": true,
       "status": 0,
@@ -17970,6 +20378,44 @@
           "operand": ""
         },
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        [
+          "--no-resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "",
+        "--no-resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        [
           "--no-all"
         ]
       ],
@@ -18423,6 +20869,29 @@
           "-A"
         ],
         [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "-A",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "-A"
+        ],
+        [
           "--no-all"
         ]
       ],
@@ -18480,7 +20949,99 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--resolved",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--resolved",
+        "--no-all"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--resolved",
+        "--ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--resolved",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18503,7 +21064,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--no-all",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18549,7 +21133,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -18572,7 +21156,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--ignore-removal",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18618,7 +21225,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -18641,7 +21248,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-u",
+        "--no-ignore-removal",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18688,6 +21318,29 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "-u",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18756,7 +21409,99 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--resolved",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--resolved",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--resolved",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--resolved",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18776,6 +21521,29 @@
         "-A",
         "--no-all",
         "-u"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--no-all",
+        "--resolved"
       ],
       "valid": true,
       "status": 0,
@@ -18845,6 +21613,29 @@
         "-A",
         "--ignore-removal",
         "-u"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--ignore-removal",
+        "--resolved"
       ],
       "valid": true,
       "status": 0,
@@ -18917,7 +21708,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-A"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-A",
+        "--no-ignore-removal",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -18969,6 +21783,466 @@
       "command": "add",
       "tokens": [
         [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-u",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-u",
+        "--no-all"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-u",
+        "--ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-u",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-A",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-A",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-A",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "-A",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-all",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-all",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-all",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-all",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--ignore-removal",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--ignore-removal",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--ignore-removal",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--ignore-removal",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-ignore-removal",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-ignore-removal",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-ignore-removal",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-ignore-removal",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
           "--no-all"
         ],
         [
@@ -18986,7 +22260,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "-u",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19032,7 +22329,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -19055,7 +22352,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "-A",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19110,6 +22430,98 @@
           "--no-all"
         ],
         [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--resolved",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--resolved",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--resolved",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--resolved",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
           "--ignore-removal"
         ],
         [
@@ -19144,6 +22556,29 @@
         "--no-all",
         "--ignore-removal",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--ignore-removal",
+        "--resolved"
       ],
       "valid": true,
       "status": 0,
@@ -19193,7 +22628,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -19217,6 +22652,29 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-all"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-all",
+        "--no-ignore-removal",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19262,7 +22720,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "-u",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19308,7 +22789,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -19331,7 +22812,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "-A",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19386,6 +22890,98 @@
           "--ignore-removal"
         ],
         [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--resolved",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--resolved",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--resolved",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--resolved",
+        "--no-ignore-removal"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
           "--no-all"
         ],
         [
@@ -19420,6 +23016,29 @@
         "--ignore-removal",
         "--no-all",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--no-all",
+        "--resolved"
       ],
       "valid": true,
       "status": 0,
@@ -19469,7 +23088,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -19493,6 +23112,29 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--ignore-removal",
+        "--no-ignore-removal",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19538,7 +23180,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "-u"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "-u",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19607,7 +23272,30 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "-A"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "-A",
+        "--resolved"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
     },
     {
       "command": "add",
@@ -19662,6 +23350,98 @@
           "--no-ignore-removal"
         ],
         [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--resolved",
+        "-u"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-u/--update', '-A/--all', and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-A"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--resolved",
+        "-A"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '-A/--all' and '--resolved' cannot be used together"
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--no-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--resolved",
+        "--no-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "--ignore-removal"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--resolved",
+        "--ignore-removal"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
           "--no-all"
         ],
         [
@@ -19696,6 +23476,29 @@
         "--no-ignore-removal",
         "--no-all",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--no-all"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--no-all",
+        "--resolved"
       ],
       "valid": true,
       "status": 0,
@@ -19765,6 +23568,29 @@
         "--no-ignore-removal",
         "--ignore-removal",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-ignore-removal"
+        ],
+        [
+          "--ignore-removal"
+        ],
+        [
+          "--resolved"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-ignore-removal",
+        "--ignore-removal",
+        "--resolved"
       ],
       "valid": true,
       "status": 0,
@@ -20545,6 +24371,29 @@
         "add",
         "-i",
         "-A",
+        "-u"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-i"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-i",
+        "--resolved",
         "-u"
       ],
       "valid": true,
@@ -20653,6 +24502,29 @@
           "-p"
         ],
         [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-p",
+        "--resolved",
+        "-u"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
           "--chmod",
           "x"
         ],
@@ -20735,6 +24607,29 @@
         "add",
         "-e",
         "-A",
+        "-u"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-e"
+        ],
+        [
+          "--resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-e",
+        "--resolved",
         "-u"
       ],
       "valid": true,
@@ -21028,7 +24923,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: options '-A' and '-u' cannot be used together"
+      "diagnostic": "fatal: options '-u/--update' and '-A/--all' cannot be used together"
     },
     {
       "command": "add",
@@ -21048,6 +24943,29 @@
         "-u",
         "--no-update",
         "-A"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--resolved"
+        ],
+        [
+          "--no-resolved"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--resolved",
+        "--no-resolved",
+        "-u"
       ],
       "valid": true,
       "status": 0,

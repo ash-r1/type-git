@@ -42,9 +42,26 @@ import {
   parseLfsTrackListJson,
   parseLfsVersion,
 } from '../internal/lfs-output.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
+
+const LFS_LS_FILES_OPTION_KEYS = [
+  ...optionKeys<LfsLsFilesOpts>({
+    long: true,
+    size: true,
+    debug: true,
+    all: true,
+    deleted: true,
+    include: true,
+    exclude: true,
+    nameOnly: true,
+    json: true,
+    ref: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Configure LFS mode for this repository
@@ -385,8 +402,10 @@ export async function lfsUninstall(
  */
 export async function lfsLsFiles(
   repo: WorktreeRepo,
-  opts?: LfsLsFilesOpts & ExecOpts,
+  options?: LfsLsFilesOpts & ExecOpts,
 ): Promise<LfsFileEntry[]> {
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, LFS_LS_FILES_OPTION_KEYS);
   const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('lfsLsFiles', opts);

@@ -15,10 +15,25 @@ import {
   untrustedRepoConfigOverrides,
 } from '../../core/untrusted-repo.js';
 import { snapshotCredential } from '../../internal/credential-plan.js';
+import { optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 import { compareVersions } from '../../internal/version.js';
 import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
 import { version } from './version.js';
+
+const GIT_OPEN_OPTION_KEYS = optionKeys<GitOpenOptions>({
+  home: true,
+  ignoreSystemConfig: true,
+  credentialHelper: true,
+  env: true,
+  inheritEnv: true,
+  localizedMessages: true,
+  pathPrefix: true,
+  credential: true,
+  lfs: true,
+  untrusted: true,
+  probeBare: true,
+});
 
 /**
  * Remove the line break Git prints after a path. A POSIX path may end in a carriage return, so it
@@ -494,8 +509,10 @@ async function openRepository(
   fn: OpenFunctionName,
   ctx: GitContext,
   path: string,
-  opts?: GitOpenOptions,
+  options?: GitOpenOptions,
 ): Promise<WorktreeRepo | BareRepo> {
+  // Read the options once: `untrusted` decides checks made after the version probe awaits.
+  const opts = snapshotOptions(options, GIT_OPEN_OPTION_KEYS);
   const runner = contextRunner(ctx);
   // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {

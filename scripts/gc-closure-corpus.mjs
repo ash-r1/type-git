@@ -11,6 +11,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -55,7 +58,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : [`${token[0]}=${token[1]}`],
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^usage: git gc /, 'operands'],
   [/^fatal: failed to parse prune expiry value /, 'prune-expiry'],
@@ -94,7 +97,7 @@ const OPERANDS = [[], [operand('x')], [['--'], operand('x')]];
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   for (const args of [
@@ -113,8 +116,9 @@ try {
     if (![0, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    // Internal help prints the usage to stdout and exits 129; the call itself is accepted.
-    const help = result.status === 129 && result.stdout.startsWith('usage: ');
+    // Internal help prints the usage to stdout and exits 0 from Git 2.56 (129 in earlier releases);
+    // the call itself is accepted.
+    const help = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage: ');
     const failed = result.status !== 0 && !help;
     const diagnostic = failed
       ? (result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '')
@@ -137,7 +141,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository with one commit; gc.writeCommitGraph and gc.autoDetach false; empty file-backed stdin',
+        `Git ${baseline}; isolated repository with one commit; gc.writeCommitGraph and gc.autoDetach false; empty file-backed stdin`,
       cases,
     },
     null,

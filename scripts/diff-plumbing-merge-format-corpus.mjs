@@ -1,7 +1,7 @@
 // Independent native oracle for the merge-format words (-m, -c, --cc, --dd, --remerge-diff,
 // --no-diff-merges, --diff-merges=<format>, --combined-all-paths) of git diff and the plumbing
 // diffs (diff-files, diff-index, diff-tree), and the plumbing completion helpers. Outcomes come
-// from Git 2.55.0 itself,
+// from the baseline Git itself,
 // run in a two-commit repository with a clean and a modified worktree/index. No Type-Git schema or
 // validator decides a case.
 import { closeSync, openSync } from 'node:fs';
@@ -10,6 +10,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-diff-merge-format-'));
@@ -69,7 +72,7 @@ async function seedState(state) {
 try {
   await writeFile(join(directory, 'oracle-input'), '');
   await mkdir(join(work, 'dir'), { recursive: true });
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   setup(['init', '-q']);
   await writeFile(join(work, 'dir', 'file'), 'one\ntwo\n');
   await writeFile(join(work, 'staged'), 'staged\n');
@@ -142,7 +145,7 @@ try {
     }
   }
 
-  const profile = 'Git 2.55.0, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin';
+  const profile = `Git ${baseline}, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin`;
   // One case per line keeps the fixture small enough to review.
   const fixture = `{"profile":${JSON.stringify(profile)},"cases":[\n${cases.map(row => JSON.stringify(row)).join(',\n')}\n]}\n`;
   // Literal-type witnesses: a few accepted and refused rows per rule, kept small for the contract
