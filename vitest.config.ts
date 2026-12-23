@@ -10,11 +10,13 @@ export default defineConfig({
     forceRerunTriggers: [...configDefaults.forceRerunTriggers, '**/test/fixtures/**'],
     // Most tests spawn real Git/Perl/LFS process chains while test files run in parallel. On
     // hosted CI workers (macOS especially, also Linux) a spawn-heavy test often takes 4-5s, so
-    // the 5s default made them flake. Native process chains are slowest on hosted Windows
-    // workers, which also run the files serially.
+    // the 5s default made them flake. Native process chains are slowest on Windows, so its
+    // runs use two workers: serial files took about 45 minutes on the 4-core hosted runner, and
+    // more workers leave the spawn-heavy tests too little CPU for their timeouts.
     testTimeout: 30_000,
     hookTimeout: 30_000,
-    ...(process.platform === 'win32' ? { fileParallelism: false } : {}),
+    // Vitest's minimum defaults to the CPU count minus one, which must not exceed the maximum.
+    ...(process.platform === 'win32' ? { maxWorkers: 2, minWorkers: 1 } : {}),
     exclude: [
       '**/node_modules/**',
       '**/dist/**',

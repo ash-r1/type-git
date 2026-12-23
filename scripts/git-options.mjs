@@ -242,7 +242,7 @@ function tableOptions(definitions, command, numericOption, callbacks) {
       // remote-tracking ref while options are parsed; an empty value has no glob specials and never
       // resolves. Each --forked appends to the filter.
       if (callback === 'parse_opt_forked') base.repeat = true;
-      if (callback === 'parse_opt_forked') base.checks = [{ id: 'native.forked-nonempty', kind: 'required', required: [{ key: '$value', test: 'nonempty' }], origin: 'git', source: 'Git 2.56.1 builtin/branch.c:parse_opt_forked; ref-filter.c:ref_filter_forked_add', reason: 'An empty --forked value is neither a pattern nor a branch; nonempty values are resolved by Git against the repository.' }];
+      if (callback === 'parse_opt_forked') base.checks = [{ id: 'native.forked-pattern', kind: 'scalar', key: '$value', parser: 'forked-pattern', origin: 'git', source: 'Git 2.56.1 builtin/branch.c:parse_opt_forked; ref-filter.c:ref_filter_forked_add', reason: 'Without a glob special a --forked value must dwim to a branch or remote-tracking ref, which an empty value or one whose every dwim expansion fails check_refname_format can never do; other values are resolved by Git against the repository.' }];
       if (flags.includes('PARSE_OPT_CMDMODE')) {
         base.modeGroup = fields.value.replace(/[()\s]/g, '');
         if (kind === 'OPTION_SET_INT' && fields.defval) base.modeValue = fields.defval.replace(/[()\s]/g, '');

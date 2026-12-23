@@ -1,5 +1,18 @@
 # type-git
 
+## 0.11.8
+
+### Patch Changes
+
+- [#527](https://github.com/ash-r1/type-git/pull/527) [`15a0763`](https://github.com/ash-r1/type-git/commit/15a0763c96d37d73f3cbe8f3b4171b59de413f5b) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone`, `fetch`, `cherryPick`, `revert`, `branchCreate`, `lfsLsFiles`, `init` and `openRepo` (with `openBareRepo` and `openAnyRepo`) read their options once, copying array and `Date` values too and keeping options inherited from a prototype (such as getters of a class instance). Before, they validated the options and read them again after an `await`, so a caller that changed the options object (or one of its arrays) before the returned promise settled could:
+
+  - pass an unchecked value to Git, such as `mainline: 0`, a negative `depth` or a `serverOption` with a line feed;
+  - change the kind of repository that `clone` or `init` returned;
+  - make `branchCreate` run `--set-upstream-to` without its checks;
+  - turn off the `untrusted` checks of `openRepo` after the call.
+
+- [#528](https://github.com/ash-r1/type-git/pull/528) [`9df0fea`](https://github.com/ash-r1/type-git/commit/9df0fea202cbd89d3396edb047b4fdefa0f6773c) Thanks [@ash-r1](https://github.com/ash-r1)! - `push()` now refuses a `forceWithLease` whose `refname` is not a valid ref name (for example `''`, `a..b` or `main~1`) with `GitArgumentError`, before running Git. Git 2.98 refuses such a lease itself; earlier releases silently ignore it, so the push is not forced and fails as non-fast-forward instead of reporting the bad name.
+
 ## 0.11.7
 
 ### Patch Changes
