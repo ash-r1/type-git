@@ -131,6 +131,23 @@ describe('showRef', () => {
     }
   });
 
+  it('keeps Unicode whitespace at the end of a ref name', async () => {
+    const name = 'refs/heads/topic\u00a0';
+    await run(['update-ref', name, 'HEAD']);
+    await run(['tag', '-a', '-m', 'x', 'nbsp\u00a0', 'HEAD']);
+    try {
+      expect((await showRef(repo, { patterns: ['topic\u00a0'] })).map((r) => r.name)).toEqual([
+        name,
+      ]);
+      const [tag] = await showRef(repo, { patterns: ['nbsp\u00a0'], dereference: true });
+      expect(tag?.name).toBe('refs/tags/nbsp\u00a0');
+      expect(tag?.peeled).toBeDefined();
+    } finally {
+      await run(['update-ref', '-d', name]);
+      await run(['tag', '-d', 'nbsp\u00a0']);
+    }
+  });
+
   it('throws when a listed ref points at a missing object', async () => {
     const broken = (await init(git, join(tempDir, 'broken'), {
       initialBranch: 'main',

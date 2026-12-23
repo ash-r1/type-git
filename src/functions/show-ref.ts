@@ -107,7 +107,8 @@ export async function showRef(
 
   const entries: ShowRefEntry[] = [];
   const byName = new Map<string, ShowRefEntry>();
-  for (const line of parseLines(result.stdout)) {
+  // Untrimmed: a ref name may end in Unicode whitespace.
+  for (const line of parseLines(result.stdout, { trim: false })) {
     const space = line.indexOf(' ');
     if (space <= 0) {
       continue;
