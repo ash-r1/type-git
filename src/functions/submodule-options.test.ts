@@ -150,6 +150,15 @@ describe('submodule options', () => {
     }
   });
 
+  it('builds the arguments from the options as validated, even if the caller changes them', async () => {
+    const repo = await freshClone();
+    const opts = { init: true, jobs: 2 };
+    const pending = submoduleUpdate(repo, opts);
+    opts.jobs = 0;
+    await pending;
+    expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
+  });
+
   it('dissociate drops the alternates that reference added on update', async () => {
     const borrowed = await freshClone();
     await submoduleUpdate(borrowed, { init: true, reference: upstream.workdir });

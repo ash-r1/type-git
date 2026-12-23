@@ -100,9 +100,12 @@ export async function submoduleInit(
  */
 export async function submoduleUpdate(
   repo: WorktreeRepo,
-  opts?: SubmoduleOpts & ExecOpts,
+  options?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
+  // Validate and build from one snapshot, so a caller changing the object while validation
+  // awaits cannot slip an unchecked value into the arguments.
+  const opts = options === undefined ? undefined : { ...options };
   await runner.validateFilterOptions(context, 'submoduleUpdate', opts, {
     signal: opts?.signal,
   });
