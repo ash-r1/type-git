@@ -375,23 +375,19 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
    * command and constraint reports need at most about 8,000 steps for any rule.
    */
   const SEARCH_BUDGET = 1 << 16;
-  /** Set once a search ran out of steps: the remaining rules are intersected directly. */
-  let intersect = false;
   /**
    * The lexicographically first assignment that every operand accepts, or undefined. The
    * depth-first search walks the operands side by side and never builds their intersection,
    * which keeps memory low; but overlapping operands can make it visit exponentially many
    * residual tuples while the intersection itself stays small. Past the step budget the
-   * operands are intersected with `and`, whose first witness is the same assignment, and so
-   * are the operands of every later rule of the same diagram.
+   * operands of that rule are intersected with `and`, whose first witness is the same
+   * assignment. Each rule tries the search first, so one overrun does not make every later
+   * rule intern its whole conjunction.
    */
   function conjunctionWitness(operandIds: readonly number[]): Assignment | undefined {
-    if (!intersect) {
-      const found = searchWitness(operandIds);
-      if (found !== 'budget') {
-        return found;
-      }
-      intersect = true;
+    const found = searchWitness(operandIds);
+    if (found !== 'budget') {
+      return found;
     }
     let conjunction = 1;
     for (const id of operandIds) {
@@ -449,6 +445,8 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     }
     return result;
   }
+  // The reported size is the diagram's own; a counterexample fallback adds nodes after it.
+  const size = nodeLevels.length;
   const counterexamples = Object.fromEntries(
     rules.map((rule, i) => [
       rule.id,
@@ -457,7 +455,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
   );
   return {
     keys,
-    size: nodeLevels.length,
+    size,
     root,
     total: products[0]!,
     accepted: count(root, 0),

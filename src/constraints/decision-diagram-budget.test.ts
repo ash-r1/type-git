@@ -46,17 +46,46 @@ function overlapping(n: number): { rules: Constraint[]; domains: Record<string, 
   return { rules, domains };
 }
 
+/** Rules violated alone by some assignment, found by enumerating every assignment. */
+function violatedAlone(rules: Constraint[], domains: Record<string, unknown[]>): Set<string> {
+  const keys = Object.keys(domains);
+  const found = new Set<string>();
+  for (let bits = 0; bits < 2 ** keys.length; bits++) {
+    const input = Object.fromEntries(keys.map((key, i) => [key, Boolean(bits & (2 ** i))]));
+    const ids = violations(rules, input).map((violation) => violation.id);
+    if (ids.length === 1) {
+      found.add(ids[0]!);
+    }
+  }
+  return found;
+}
+
 describe('rule counterexample search', () => {
+  it('finds a counterexample exactly for the rules some assignment violates alone', () => {
+    const { rules, domains } = overlapping(5);
+    const result = solve(rules, domains);
+    const defined = rules
+      .filter((rule) => result.counterexamples[rule.id] !== undefined)
+      .map((rule) => rule.id);
+    expect(new Set(defined)).toEqual(violatedAlone(rules, domains));
+    expect(defined).toEqual(['pair1', 'pair2', 'pair3', 'pair4']);
+  });
+
   it('intersects overlapping operands once the depth-first search runs past its budget', () => {
-    const { rules, domains } = overlapping(24);
+    // Without the budget this shape took minutes from 17 key pairs and doubles per pair.
+    const n = 20;
+    const { rules, domains } = overlapping(n);
     const started = Date.now();
     const result = solve(rules, domains);
     expect(Date.now() - started).toBeLessThan(30_000);
-    for (const rule of rules) {
-      const witness = result.counterexamples[rule.id];
-      if (witness !== undefined) {
-        expect(violations(rules, witness).map((violation) => violation.id)).toEqual([rule.id]);
-      }
+    const defined = rules.filter((rule) => result.counterexamples[rule.id] !== undefined);
+    expect(defined.map((rule) => rule.id)).toEqual(
+      Array.from({ length: n - 1 }, (_, i) => `pair${i + 1}`),
+    );
+    for (const rule of defined) {
+      expect(
+        violations(rules, result.counterexamples[rule.id]!).map((violation) => violation.id),
+      ).toEqual([rule.id]);
     }
   });
 });
