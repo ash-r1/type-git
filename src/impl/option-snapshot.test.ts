@@ -133,6 +133,8 @@ describe('options are read once', () => {
   it('fetch uses the server options it validated, even if the caller changes the array', async () => {
     const source = await withMerge();
     const repo = (await clone(git, `file://${source.workdir}`, path('clone'))) as WorktreeRepo;
+    // Server options need protocol version 2, which Git before 2.26 does not use by default.
+    execFileSync('git', ['-C', repo.workdir, 'config', 'protocol.version', '2']);
     const trace = join(tempDir, `trace-${counter}.log`);
     const traced: GitContext = { ...git, env: { ...git.env, GIT_TRACE: trace } };
     const tracedRepo = await openRepo(traced, repo.workdir);
