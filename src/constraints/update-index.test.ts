@@ -98,6 +98,15 @@ describe('update-index --cacheinfo in the argv builders', () => {
       expect(() => commandArguments('update-index', args, true)).toThrow(GitArgumentError);
     }
   });
+  it('reads --cacheinfo as a path in the shape pass where Git takes the rest as paths', () => {
+    for (const args of [
+      [['--again'], ['--cacheinfo', '100644']],
+      [['--unresolve'], ['--cacheinfo', '100644']],
+      [['--add'], ['--remove'], ['--'], ['--cacheinfo', '100644']],
+    ]) {
+      expect(commandExecutableShapeArguments('update-index', args, true)).toContain('--cacheinfo');
+    }
+  });
   it('lets the shape pass accept a dash-leading path in the three-word form', () => {
     const args = [['--add'], ['--cacheinfo', '100644'], { operand: oid }, { operand: '-h' }];
     const argv = ['update-index', '--add', '--cacheinfo', '100644', oid, '-h'];

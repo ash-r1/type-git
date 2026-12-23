@@ -1114,7 +1114,7 @@ function buildArguments(
     if (
       option.nativeCacheinfo &&
       typeof value === 'string' &&
-      !(guard ? guardExited : parserExited) &&
+      !(guard ? guardExited || guardEnded || guardLiteral : parserExited) &&
       // The guard pass runs without the profile, so it needs the three-word form at either width.
       (guard
         ? cacheinfoThreeWords(value, 32) && cacheinfoThreeWords(value, 64)
