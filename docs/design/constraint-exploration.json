@@ -3321,14 +3321,50 @@
         "\"tree:0\"",
         "\"tree:-1\"",
         "\"combine:+\""
+      ],
+      "requireInit": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "depth": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "jobs": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "dissociate": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "refFormat": [
+        "undefined",
+        "\"files\"",
+        "\"reftable\""
       ]
     },
-    "total": "1594323",
-    "accepted": "354294",
-    "nodes": 11,
+    "total": "2109289329",
+    "accepted": "114791256",
+    "nodes": 38,
     "isolatedRuleWitnesses": {
-      "submoduleUpdate.filter-grammar": "{\"filter\":\"\",\"init\":true}",
-      "submoduleUpdate.filter-init": "{\"filter\":\"blob:none\"}"
+      "submoduleUpdate.filter-grammar": "{\"filter\":\"\",\"requireInit\":true}",
+      "submoduleUpdate.filter-init": "{\"filter\":\"blob:none\"}",
+      "submoduleUpdate.depth": "{\"depth\":-1}",
+      "submoduleUpdate.jobs": "{\"jobs\":-1}",
+      "submoduleUpdate.refFormat": null
     }
   },
   {
