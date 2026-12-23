@@ -264,9 +264,15 @@ export async function branchDelete(
     const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], {
       signal: opts?.signal,
     });
-    if (head.exitCode === 0 && head.stdout.trim() === `refs/heads/${name}`) {
+    // Git expands "@{...}" forms (such as "topic@{u}" or "@{-1}") and "@" before deleting, and
+    // may match a name in another case on a case-insensitive file system: refuse those too.
+    const target = head.stdout.trim().toLowerCase();
+    if (
+      head.exitCode === 0 &&
+      (name === '@' || name.includes('@{') || target === `refs/heads/${name}`.toLowerCase())
+    ) {
       throw new GitArgumentError(
-        `branch.delete: '${name}' is the branch HEAD points to; deleting it would leave HEAD unborn`,
+        `branch.delete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
       );
     }
   }

@@ -69,6 +69,11 @@ describe('bare repository reads and ref updates', () => {
     await tg.branchDelete(bare, 'renamed', { force: true });
     // Git would delete the branch HEAD points to in a bare repository, even with -d.
     await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
+    for (const name of ['Main', '@', 'main@{0}', '@{-1}']) {
+      await expect(tg.branchDelete(bare, name, { force: true }), name).rejects.toThrow(
+        'HEAD points to',
+      );
+    }
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');
