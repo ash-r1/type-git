@@ -264,8 +264,9 @@ export async function branchDelete(
     const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], {
       signal: opts?.signal,
     });
-    // Git expands "@{...}" forms (such as "topic@{u}") before deleting, so compare the expansion,
-    // and fold case where the repository says its file system ignores it.
+    // Git expands "@{...}" forms (such as "topic@{u}") before deleting, so compare the expansion.
+    // rev-parse prints nothing for "@{-N}" when a tag shares the branch name, while Git still
+    // deletes the branch: refuse that case. Other names that resolve to nothing are left to Git.
     let full = `refs/heads/${name}`;
     if (head.exitCode === 0 && name.includes('@{')) {
       const resolved = await runner.run(
@@ -273,19 +274,30 @@ export async function branchDelete(
         ['rev-parse', '--quiet', '--symbolic-full-name', name],
         { signal: opts?.signal },
       );
-      full = resolved.exitCode === 0 ? resolved.stdout.trim() : '';
+      const expansion = resolved.exitCode === 0 ? resolved.stdout.trim() : '';
+      full = expansion === '' && name.includes('@{-') ? 'unresolved' : expansion;
     }
-    let target = head.stdout.trim();
-    if (head.exitCode === 0 && target !== full && full !== '') {
+    // HEAD may name a symbolic branch that points on to another; deleting either unbirths HEAD.
+    // --no-recurse needs Git 2.38, so older Git compares only the end of the chain.
+    const direct = await runner.run(context, ['symbolic-ref', '--quiet', '--no-recurse', 'HEAD'], {
+      signal: opts?.signal,
+    });
+    const targets = [head.stdout.trim()];
+    if (direct.exitCode === 0) {
+      targets.push(direct.stdout.trim());
+    }
+    // Case folds only where the repository says its file system ignores case; there a loose ref
+    // in another case is the same file, so a distinct packed ref in another case is refused too.
+    if (head.exitCode === 0 && full !== '' && !targets.includes(full)) {
       const ignoreCase = await runner.run(context, ['config', '--type=bool', 'core.ignorecase'], {
         signal: opts?.signal,
       });
       if (ignoreCase.stdout.trim() === 'true') {
-        target = target.toLowerCase();
         full = full.toLowerCase();
+        targets.splice(0, targets.length, ...targets.map((target) => target.toLowerCase()));
       }
     }
-    if (head.exitCode === 0 && full !== '' && target === full) {
+    if (head.exitCode === 0 && full !== '' && (full === 'unresolved' || targets.includes(full))) {
       throw new GitArgumentError(
         `branch.delete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
       );

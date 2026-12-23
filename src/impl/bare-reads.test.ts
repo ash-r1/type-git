@@ -89,6 +89,13 @@ describe('bare repository reads and ref updates', () => {
     await tg.branchCreate(bare, 'Main', { startPoint: 'HEAD~1' });
     await tg.branchDelete(bare, 'Main', { force: true });
     await tg.branchDelete(bare, 'topic', { force: true });
+    // A symbolic branch HEAD names directly is refused, as is the branch at the end of it.
+    await tg.raw(bare, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/alias']);
+    await expect(tg.branchDelete(bare, 'alias', { force: true })).rejects.toThrow('HEAD points to');
+    await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/alias']);
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');
