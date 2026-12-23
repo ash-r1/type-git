@@ -165,6 +165,19 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.diff(bare, dynamicRange, { nameOnly: true })).toEqual(['a']);
     expect(await tg.hasDiff(bare, 'HEAD^-')).toBe(true);
     expect(await tg.hasDiff(bare, 'HEAD~1...HEAD')).toBe(true);
+    // `M^@` names a merge's two parents.
+    const merge = (
+      await tg.raw(bare, ['commit-tree', 'HEAD^{tree}', '-p', 'HEAD~1', '-p', 'HEAD', '-m', 'm'])
+    ).stdout.trim();
+    expect(await tg.diff(bare, `${merge}^@`, { nameOnly: true })).toEqual(['a']);
+    // On a commit with one parent it names one commit, and Git asks for the missing work tree.
+    await expect(tg.hasDiff(bare, 'HEAD^@')).rejects.not.toBeInstanceOf(GitArgumentError);
+    // An aborted guard run reports the abort, not a refusal.
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      tg.branchDelete(bare, 'topic@{u}', { force: true, signal: controller.signal }),
+    ).rejects.not.toBeInstanceOf(GitArgumentError);
     expect(await tg.hasDiff(bare, 'HEAD', { staged: true })).toBe(true);
     // Git refuses staged with two revisions (usage, exit 129); a non-literal range is refused first.
     const stagedRange: string = 'HEAD~1..HEAD';

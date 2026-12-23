@@ -874,7 +874,8 @@ type TwoRevisionTarget =
 
 /**
  * The target of `diff()` or `hasDiff()` on a bare repository without `staged`: two commits
- * (`A..B`, `A...B`, an open end such as `A..`, `R^!` or `R^-<n>`), because there is no work tree
+ * (`A..B`, `A...B`, an open end such as `A..`, `R^!`, `R^-<n>`, or `M^@` for a merge's two
+ * parents), because there is no work tree
  * to compare one revision with. A lone `..` is refused (Git reads it as a path). A `string` that
  * is not a literal is checked at run time.
  */
@@ -882,7 +883,7 @@ export type BareDiffRange<T extends string> = string extends T
   ? T
   : T extends '..'
     ? never
-    : T extends TwoRevisionTarget
+    : T extends TwoRevisionTarget | `${string}^@`
       ? T
       : never;
 
