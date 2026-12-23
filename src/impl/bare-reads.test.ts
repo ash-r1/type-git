@@ -103,6 +103,12 @@ describe('bare repository reads and ref updates', () => {
       );
     }
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    // With HEAD unborn on a missing branch, Git's own "not found" error stands.
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/ghost']);
+    await expect(tg.branchDelete(bare, 'ghost', { force: true })).rejects.not.toThrow(
+      'HEAD points to',
+    );
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     // An alias of HEAD's branch that HEAD does not go through is deleted (Git 2.38+).
     await tg.branchDelete(bare, 'alias', { force: true });
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);

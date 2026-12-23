@@ -330,6 +330,15 @@ async function namesHeadBranch(
     return name.includes('@{');
   }
   let candidates = [`refs/heads/${expanded.stdout.trim()}`];
+  // A branch that does not exist (HEAD unborn on it) is left to Git's own "not found" error.
+  const exists = await runner.run(
+    context,
+    ['show-ref', '--verify', '--quiet', candidates[0] as string],
+    { signal },
+  );
+  if (exists.exitCode !== 0) {
+    return false;
+  }
   let links: string[] = [];
   let current = 'HEAD';
   for (let depth = 0; depth < 10; depth++) {
