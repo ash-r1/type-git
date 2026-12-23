@@ -58,6 +58,67 @@ export type LsTreeEntry = {
 };
 
 /**
+ * Options for `showRef`
+ */
+export type ShowRefOpts = {
+  /** List branches (`refs/heads/`). Combined with `tags`, lists both. (`--heads`) */
+  branches?: boolean;
+  /** List tags (`refs/tags/`). Combined with `branches`, lists both. (`--tags`) */
+  tags?: boolean;
+  /** Also list `HEAD`, whatever the patterns, unless it is unborn (`--head`) */
+  head?: boolean;
+  /** Also read the object each annotated tag points to into `peeled` (`--dereference`) */
+  dereference?: boolean;
+  /**
+   * Only list refs whose name ends with one of these patterns at a `/` boundary: `main`
+   * matches `refs/heads/main` and `refs/remotes/origin/main`, but not `refs/heads/domain`.
+   * `HEAD` also matches `refs/remotes/origin/HEAD`.
+   */
+  patterns?: string[];
+};
+
+/**
+ * A ref listed by `showRef`
+ */
+export type ShowRefEntry = {
+  /** Full ref name, such as `refs/heads/main` or `HEAD` */
+  name: string;
+  /** Object name the ref points to; for a symbolic ref, the object its target points to */
+  hash: string;
+  /** With `dereference`, the object an annotated tag points to */
+  peeled?: string;
+};
+
+/**
+ * Options for reading a symbolic ref with `symbolicRef(repo, name)`
+ */
+export type SymbolicRefReadOpts = {
+  /** Shorten the result to the shortest unambiguous name, such as `main` (`--short`) */
+  short?: boolean;
+  /**
+   * Follow a chain of symbolic refs to the last one (the default), or stop after one level with
+   * `false` (`--no-recurse`, Git 2.39+).
+   */
+  recurse?: boolean;
+};
+
+/**
+ * Options for setting a symbolic ref with `symbolicRef(repo, name, newRef)`
+ */
+export type SymbolicRefSetOpts = {
+  /** Reflog message for the update (`-m`). Git refuses an empty message. */
+  reason?: string;
+};
+
+/**
+ * Options for `mergeBase` and `mergeBaseOctopus`
+ */
+export type MergeBaseOpts = {
+  /** Return every best common ancestor instead of one (`--all`) */
+  all?: boolean;
+};
+
+/**
  * Options for git ls-tree
  */
 export type LsTreeOpts = CheckedOptions<
