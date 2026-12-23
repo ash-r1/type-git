@@ -58,6 +58,7 @@ export function commandDomains(spec, referencedKeys) {
     if (value.key && value.test === 'startsWith') { add(value.key, value.value); add(value.key, value.value + 'value'); }
     if (value.key && value.test === 'contains') { add(value.key, value.value); add(value.key, `value${value.value}value`); }
     if (value.key && value.test === 'includesOptionWord') { add(value.key, ['-x']); add(value.key, ['value', '-x']); add(value.key, ['value', '-']); }
+    if (value.key && value.test === 'includesSeparator') { add(value.key, []); add(value.key, [{ operand: 'value' }]); add(value.key, [['--'], { operand: 'value' }]); }
     if (value.key && value.test === 'failsBeforeOptionWord') for (const words of [['~1', '-x'], ['HEAD^-0', '-x'], ['..', '-x'], ['-x', '~1'], ['~1', '-']]) add(value.key, words);
     if (value.key && value.test === 'repeated') { add(value.key, ['value']); add(value.key, ['value', 'value']); }
     if (value.key && value.test === 'countWithoutSuffix') for (const size of [Math.max(0, value.atLeast - 1), value.atLeast]) { add(value.key, Array(size).fill('value')); add(value.key, [...Array(size).fill('value'), 'value' + value.suffix]); add(value.key, [...Array(Math.max(0, size - 1)).fill('value'), value.suffix]); }

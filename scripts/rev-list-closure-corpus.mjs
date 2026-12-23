@@ -15,6 +15,8 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -62,7 +64,7 @@ const serialize = (tokens) =>
     // -I, -O, -n and --default take a separate value word; long options join theirs with "=".
     return ['-I', '-O', '-n', '--default'].includes(token[0]) ? [token[0], String(token[1])] : [`${token[0]}=${token[1]}`];
   });
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the pinned Git baseline, labeled by obligation. */
 const RULES = [
   [/^usage: git rev-list /, 'usage'],
   [/^fatal: -z option used with unsupported option$/, 'nul-output'],
@@ -71,6 +73,8 @@ const RULES = [
   [/^fatal: rev-list does not support display of notes$/, 'notes'],
   [/^fatal: marked counting and '--objects' cannot be used together$/, 'marked-count'],
   [/^fatal: empty string is not a valid pathspec\./, 'empty-pathspec'],
+  [/^fatal: --missing-only requires --missing=print or --missing=print-info$/, 'missing-only'],
+  [/^fatal: options '--missing-only' and '--(count|disk-usage)' cannot be used together$/, 'missing-only'],
   [/^fatal: options '--[a-z-]+' and '--[a-z-]+' cannot be used together$/, 'revision-options'],
   [/^error: (switch `[IO]' requires a value|bad --default argument)$/, 'detached-dashdash'],
   [/^fatal: invalid filter-spec '/, 'object-filter'],
@@ -102,6 +106,8 @@ const WORDS = [
   ['--missing', 'print'],
   ['--missing', 'error'],
   ['--missing', 'bogus'],
+  ['--missing', 'print-info'],
+  ['--missing-only'],
   ['--object-names'],
   ['--no-object-names'],
   ['--commit-header'],
@@ -127,12 +133,13 @@ const WORDS = [
   ['--reverse'],
   ['-O', '-z'],
   ['-I', '--exclude-promisor-objects'],
+  ['-I', '--missing-only'],
   ['--default', '--missing=print'],
   ['--ignore-missing'],
 ];
 const HEAD = operand('HEAD');
 /** Words the raw pre-scan reads as options wherever they appear. */
-const RAW = ['-z', '--exclude-promisor-objects', ...['error', 'allow-any', 'print', 'print-info', 'allow-promisor'].map((action) => `--missing=${action}`)];
+const RAW = ['-z', '--exclude-promisor-objects', '--missing-only', ...['error', 'allow-any', 'print', 'print-info', 'allow-promisor'].map((action) => `--missing=${action}`)];
 /** type-git refuses raw-scanned words as paths and detached values, and checks words after --test-bitmap (restrictions). */
 function restricted(tokens) {
   const after = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
@@ -163,7 +170,7 @@ function restricted(tokens) {
   }
   return (
     paths.some((path) => RAW.includes(path)) ||
-    detached.some((value) => value === '-z' || value === '--exclude-promisor-objects' || value.startsWith('--missing='))
+    detached.some((value) => value === '-z' || value === '--exclude-promisor-objects' || value === '--missing-only' || value.startsWith('--missing='))
   )
     ? 'raw-scan'
     : undefined;
@@ -179,6 +186,7 @@ const OPERANDS = [
   [HEAD, ['--'], operand('-z')],
   [HEAD, ['--'], operand('--missing=allow-any')],
   [HEAD, ['--'], operand('--exclude-promisor-objects')],
+  [HEAD, ['--'], operand('--missing-only')],
 ];
 
 /**
@@ -191,7 +199,9 @@ function classify(tokens, result) {
   const helpWord = tokens.some((token) => Array.isArray(token) && ['-h', '--help'].includes(token[0]));
   const fullHelp = tokens.some((token) => Array.isArray(token) && token[0] === '--help-all');
   const help =
-    result.status === 129 && (/^usage: git rev-list /.test(result.stdout) || (usage && helpWord && !fullHelp));
+    // A sole help word prints usage on stdout: exit 0 from Git 2.56, 129 before.
+    ([0, 129].includes(result.status) && /^usage: git rev-list /.test(result.stdout)) ||
+    (usage && helpWord && !fullHelp);
   const refused = result.status >= 128 && !help;
   const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
   const emptyDefault =
@@ -208,7 +218,7 @@ function classify(tokens, result) {
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory);
   await writeFile(join(directory, 'a'), 'a\n');
   for (const args of [
@@ -318,6 +328,25 @@ try {
     [['--default', '--']],
     [HEAD, ['-O', '--']],
     [['-O', '--missing=bogus'], ['--exclude-promisor-objects'], HEAD],
+    // Git 2.56: --missing-only needs a final recognized print or print-info action (raw pre-scan)
+    // and refuses --count and --disk-usage after the rev-list loop.
+    [['--missing', 'print'], ['--missing-only'], ['--missing', 'bogus'], HEAD],
+    [['--missing', 'print'], ['--missing-only'], ['--missing', 'error'], HEAD],
+    [['--missing', 'error'], ['--missing-only'], ['--missing', 'print-info'], HEAD],
+    [['--missing-only'], ['--missing', 'allow-any'], HEAD],
+    [['--missing-only'], ['--missing', 'allow-promisor'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--objects'], HEAD],
+    [['--missing-only'], ['--missing', 'print-info'], ['--objects'], ['-z'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--count'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--disk-usage'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--disk-usage', 'human'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--count'], ['-h'], HEAD],
+    [['--missing-only'], ['-h'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--count'], ['--test-bitmap'], HEAD],
+    [['--missing-only'], ['--missing', 'print'], ['--exclude-promisor-objects'], HEAD],
+    [['--missing', 'print'], ['-O', '--missing-only'], HEAD],
+    [['--missing', 'print'], HEAD, ['--'], operand('--missing-only')],
+    [['--missing', 'error'], ['--grep', '--missing-only'], HEAD],
     [['-h']],
     [['--help-all']],
     [['-h'], ['--help-all']],
@@ -367,7 +396,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository with two commits on main (the second adds file a), a branch side at the first commit and no bitmap; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one repository with two commits on main (the second adds file a), a branch side at the first commit and no bitmap; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

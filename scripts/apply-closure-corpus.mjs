@@ -13,6 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -58,7 +61,7 @@ const serialize = (tokens) => [
           : [token[0], token[1]],
   ),
 ];
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^fatal: option -p expects a non-negative integer, got '/, 'strip-count'],
   [/^error: unrecognized whitespace option '/, 'whitespace'],
@@ -121,7 +124,7 @@ const OPERANDS = [[operand('change.diff')], [operand('')], [['--'], operand('cha
 try {
   await mkdir(template);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main'], template).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(template, 'file'), 'one\ntwo\nthree\n');
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
@@ -144,11 +147,14 @@ try {
     if (!aborted && ![0, 1, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    // Internal help prints the usage to stdout and exits 129; the call itself is accepted.
-    const help = result.status === 129 && result.stdout.startsWith('usage: ');
+    // Internal help prints the usage to stdout and exits 0 from Git 2.56 (129 in earlier releases);
+    // the call itself is accepted.
+    const help = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage: ');
     const failed = aborted || (result.status !== 0 && !help);
     const completion =
-      result.status === 0 && tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
+      result.status === 0 &&
+      !help &&
+      tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
     const lines = result.stderr.split('\n');
     const diagnostic = failed ? (lines.find((line) => /^(fatal|error|usage|BUG):/.test(line)) ?? lines.find((line) => line !== '') ?? '') : '';
     const site = failed ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -179,7 +185,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a one-commit repository with a clean work tree and index and a patch that applies for every run; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a one-commit repository with a clean work tree and index and a patch that applies for every run; empty file-backed stdin`,
       cases,
     },
     null,

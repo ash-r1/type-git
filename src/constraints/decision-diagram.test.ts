@@ -252,6 +252,7 @@ describe('reduced ordered decision diagrams', () => {
       'present',
       'repeated',
       'includesOptionWord',
+      'includesSeparator',
       'tailIncludesNonObjectId',
     ] as const) {
       const rules: Constraint[] = [

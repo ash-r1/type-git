@@ -4,8 +4,51 @@ import type { CloneOpts } from '../../core/git.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 import { serverOptionArgs } from '../../internal/transport.js';
+
+const CLONE_OPTION_KEYS = [
+  ...optionKeys<CloneOpts>({
+    bare: true,
+    depth: true,
+    branch: true,
+    singleBranch: true,
+    mirror: true,
+    noCheckout: true,
+    recurseSubmodules: true,
+    separateGitDir: true,
+    cleanupOnAbort: true,
+    verbose: true,
+    quiet: true,
+    rejectShallow: true,
+    local: true,
+    noHardlinks: true,
+    shared: true,
+    jobs: true,
+    template: true,
+    reference: true,
+    referenceIfAble: true,
+    dissociate: true,
+    origin: true,
+    shallowSince: true,
+    shallowExclude: true,
+    noTags: true,
+    shallowSubmodules: true,
+    config: true,
+    ipv4: true,
+    ipv6: true,
+    filter: true,
+    alsoFilterSubmodules: true,
+    remoteSubmodules: true,
+    sparse: true,
+    revision: true,
+    refFormat: true,
+    serverOption: true,
+    bundleUri: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Build clone command arguments from options using a data-driven approach
@@ -159,9 +202,11 @@ export async function clone(
   ctx: GitContext,
   url: string,
   path: string,
-  opts?: CloneOpts & ExecOpts,
+  options?: CloneOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
   const runner = contextRunner(ctx);
+  // Validate and build from one snapshot: see snapshotOptions.
+  const opts = snapshotOptions(options, CLONE_OPTION_KEYS);
   // Check operands before option probes can spawn Git.
   const checkedUrl = checkedOperand('clone', 'url', url);
   const checkedPath = checkedOperand('clone', 'path', path);
