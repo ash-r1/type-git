@@ -875,7 +875,8 @@ type TwoRevisionTarget =
 /**
  * The target of `diff()` or `hasDiff()` on a bare repository without `staged`: two commits
  * (`A..B`, `A...B`, an open end such as `A..`, `R^!`, `R^-<n>`, or `M^@` for a merge's two
- * parents), because there is no work tree
+ * parents; with three or more parents, Git 2.43 and later refuse it, and older Git may show a
+ * combined diff), because there is no work tree
  * to compare one revision with. A lone `..` is refused (Git reads it as a path). A `string` that
  * is not a literal is checked at run time.
  */

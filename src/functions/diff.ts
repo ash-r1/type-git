@@ -374,8 +374,9 @@ function checkedBareDiff(
   if (target === '') {
     return;
   }
-  // `M^@` names every parent: two commits for a merge; one commit, or three or more (which Git
-  // refuses with "no merge given, only parents"), are left to Git.
+  // `M^@` names every parent: two commits for a merge; one commit, or three or more, are left to
+  // Git. Git 2.43 and later (checked) refuse three or more with "no merge given, only parents";
+  // older Git may read the first parent as the merge and show a combined diff instead.
   if (typeof target !== 'string' || !(twoRevisions(target) || target.endsWith('^@'))) {
     throw new GitArgumentError(
       `${method}: a bare repository has no work tree; ` +
