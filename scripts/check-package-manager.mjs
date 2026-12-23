@@ -9,7 +9,8 @@
 // keeps its result by migrating pnpm-lock.yaml, but npm and Yarn ignore it, so their install leaves
 // tsup with TypeScript 7 and the declaration build fails.
 
-import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -19,10 +20,21 @@ const tool = userAgent.split('/', 1)[0];
 // linked into another project (`npm install ../type-git`), where INIT_CWD is that project: a
 // checkout already installed with pnpm builds fine there. `npm publish` and `npm pack` run
 // `prepare` too; the release publishes with pnpm, so they are left alone.
+// A start in a subdirectory counts too (npm walks up to this package.json), and both paths are
+// compared after resolving symlinks.
+const real = (path) => {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return resolve(path);
+  }
+};
 const initCwd = process.env.INIT_CWD;
-const startedHere = initCwd === undefined || resolve(initCwd) === repoRoot;
+const fromRoot = initCwd === undefined ? '' : relative(real(repoRoot), real(initCwd));
+const outside = fromRoot.startsWith('..') || resolve(fromRoot) === fromRoot;
+const startedHere = fromRoot === '' || !outside;
 const npmCommand = process.env.npm_command ?? 'install';
-const npmInstall = /^(install|ci|install-test|install-ci-test)$/.test(npmCommand);
+const npmInstall = /^(install|ci|install-test|install-ci-test|update)$/.test(npmCommand);
 const refused = startedHere && ((tool === 'npm' && npmInstall) || tool === 'yarn');
 
 if (refused) {

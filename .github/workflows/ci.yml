@@ -109,8 +109,8 @@ jobs:
       - name: Exclude the test repositories from real-time scanning
         # The suite starts tens of thousands of short Git processes in temporary repositories;
         # scanning each executable and every file they write is a large share of the Windows run
-        # time. Only the temporary directory and Git's own executables are excluded, so the
-        # checkout and the dependency install are still scanned.
+        # time. Only the temporary directory and Git's install directory are excluded (by path, not
+        # by process), so the checkout and the dependency install are still scanned.
         if: runner.os == 'Windows'
         shell: pwsh
         # A speed-up only: the tests must not depend on it.
@@ -118,9 +118,8 @@ jobs:
         run: |
           $gitRoot = Split-Path (Split-Path (Get-Command git).Source)
           Add-MpPreference -ExclusionPath ([IO.Path]::GetTempPath())
-          Add-MpPreference -ExclusionProcess git.exe, git-lfs.exe, sh.exe, bash.exe, perl.exe
           Add-MpPreference -ExclusionPath $gitRoot
-          Get-MpPreference | Select-Object ExclusionPath, ExclusionProcess | Format-List
+          Get-MpPreference | Select-Object ExclusionPath | Format-List
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
