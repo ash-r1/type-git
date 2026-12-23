@@ -344,7 +344,8 @@ export async function hasDiff(
  *
  * The check reads the form of the word only. A word of a two-commit form that names one commit
  * when Git resolves it (`R^!` or `R^-` on a root commit, `M^@` on a commit with one parent, a word
- * that is one object with `..` in it) passes and fails in Git with "this operation must be run in a work tree" (a `GitError`).
+ * that is one object with `..` in it) passes and fails in Git with "this operation must be run in
+ * a work tree" (a `GitError`).
  */
 function checkedBareDiff(
   method: string,
@@ -373,10 +374,12 @@ function checkedBareDiff(
   if (target === '') {
     return;
   }
-  // `M^@` names every parent: two commits for a merge, one otherwise (left to Git then).
+  // `M^@` names every parent: two commits for a merge; one commit, or three or more (which Git
+  // refuses with "no merge given, only parents"), are left to Git.
   if (typeof target !== 'string' || !(twoRevisions(target) || target.endsWith('^@'))) {
     throw new GitArgumentError(
-      `${method}: a bare repository has no work tree; pass two commits (A..B, A...B, R^!, M^@) or staged`,
+      `${method}: a bare repository has no work tree; ` +
+        'pass two commits (A..B, A...B, R^!, M^@) or staged',
     );
   }
 }

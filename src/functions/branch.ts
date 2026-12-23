@@ -397,8 +397,15 @@ async function namesHeadBranch(
   // The name resolves although no ref has exactly that name: the file system matched a loose ref
   // in another case or Unicode form, whatever core.ignorecase says, so the names share a file.
   const listed = await run(['for-each-ref', '--format=%(refname)', candidates[0] as string]);
-  const aliased =
-    listed.exitCode === 0 && !listed.stdout.split('\n').includes(candidates[0] as string);
+  // A failed listing leaves the spelling unknown: report it rather than guess either way.
+  if (listed.exitCode !== 0) {
+    runner.checkResult(
+      context,
+      ['for-each-ref', '--format=%(refname)', candidates[0] as string],
+      listed,
+    );
+  }
+  const aliased = !listed.stdout.split('\n').includes(candidates[0] as string);
   let fold = (ref: string): string => ref;
   if (aliased || values.get('core.precomposeunicode') === 'true') {
     const previous = fold;
