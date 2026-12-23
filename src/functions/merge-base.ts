@@ -201,8 +201,8 @@ export async function mergeBaseIndependent(
  * whose commit is gone (after a history rewrite and gc) are skipped, as Git skips them. Before
  * answering `undefined`, plain `merge-base` checks that `commit` and the history between `ref`
  * and `commit` can be read. Git before 2.56 reports a commit it cannot read in the walk from an
- * older reflog entry like a skipped entry, so in a damaged repository it can still answer
- * `undefined` there; Git 2.56 fails.
+ * older reflog entry, or a parent there that is not a commit, like a skipped entry, so in a
+ * damaged repository it can still answer `undefined` there; Git 2.56 fails.
  *
  * @example
  * ```typescript
