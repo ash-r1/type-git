@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated repository with main, side, a tracked file and a configured origin remote-tracking branch origin/feat; HEAD, work tree, branches and @{-1} (side) reset before every case; empty file-backed stdin; LF and NUL pathspec files outside the work tree",
+  "profile": "Git 2.56.1; isolated repository with main, side, a tracked file and a configured origin remote-tracking branch origin/feat; HEAD, work tree, branches and @{-1} (side) reset before every case; empty file-backed stdin; LF and NUL pathspec files outside the work tree",
   "cases": [
     {
       "command": "checkout",

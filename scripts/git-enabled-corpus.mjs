@@ -1,6 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const values = new Set(['', 'true', 'TRUE', 'Yes', 'on', 'false', 'NO', 'Off', 'on-demand', 'ON-DEMAND', 'invalid', ' ', '1 ', '1\n', 'false\n', '\u00a01', '08', '0x', '0b', '1.5', '1e3', '1K', '+', '-']);
 for (const base of [2, 8, 10, 16]) {
@@ -13,7 +16,7 @@ for (const base of [2, 8, 10, 16]) {
   }
 }
 const version = spawnSync('git', ['--version'], { encoding: 'utf8' });
-if (version.status !== 0 || version.stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires the pinned Git 2.55.0/C23 profile');
+if (version.status !== 0 || version.stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires the pinned Git ${baseline}/C23 profile`);
 const rows=[];
 for (const value of values) {
   const result=spawnSync('git',['-c',`typegit.value=${value}`,'config','--type=bool','--get','typegit.value'],{encoding:'utf8',env:{...nativeOracleBaseEnv(),GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_COUNT:'0'}});

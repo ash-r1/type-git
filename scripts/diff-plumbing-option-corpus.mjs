@@ -1,5 +1,5 @@
 // Independent native oracle for the --max-depth and --find-object combination rules of the
-// plumbing diffs (diff-files, diff-index, diff-tree). Outcomes come from Git 2.55.0 itself, run in
+// plumbing diffs (diff-files, diff-index, diff-tree). Outcomes come from the baseline Git itself, run in
 // a two-commit repository with a clean and a modified worktree/index; sample values are
 // hand-picked from diff.c and diffcore-pickaxe.c. No Type-Git schema or validator decides a case.
 import { closeSync, openSync } from 'node:fs';
@@ -8,6 +8,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-diff-plumbing-'));
@@ -48,9 +51,9 @@ function classify(argv, state, result) {
     if (result.signal === 'SIGABRT' && /^BUG: /m.test(result.stderr)) return false;
     throw new Error(`Git terminated: ${result.signal} ${JSON.stringify(argv)} (${state})`);
   }
-  const help = argv.at(-1) === '-h' && result.status === 129 && /^usage: /.test(result.stdout + result.stderr) && !/^(BUG|fatal|error):/m.test(result.stderr);
+  const help = argv.at(-1) === '-h' && (result.status === 0 || result.status === 129) && /^usage: /.test(result.stdout + result.stderr) && !/^(BUG|fatal|error):/m.test(result.stderr);
   const ok = help || (result.status === 0 && result.stderr === '');
-  const failed = (result.status === 129 && /^(error|usage):/m.test(result.stderr)) || (result.status === 128 && /^(fatal|error):/m.test(result.stderr));
+  const failed = ((result.status === 0 || result.status === 129) && /^(error|usage):/m.test(result.stderr)) || (result.status === 128 && /^(fatal|error):/m.test(result.stderr));
   if (!ok && !failed) throw new Error(`Unclassified ${JSON.stringify(argv)} (${state}): ${result.status}: ${result.stdout.slice(0, 200)}${result.stderr.slice(0, 200)}`);
   return ok;
 }
@@ -68,7 +71,7 @@ async function seedState(state) {
 try {
   await writeFile(join(directory, 'oracle-input'), '');
   await mkdir(join(work, 'dir'), { recursive: true });
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   setup(['init', '-q']);
   await writeFile(join(work, 'dir', 'file'), 'one\ntwo\n');
   await writeFile(join(work, 'staged'), 'staged\n');
@@ -128,7 +131,7 @@ try {
     for (const options of withHelp) await record(form, [...form.prefix, ...options, ...form.operands, ['-h']]);
   }
 
-  const profile = 'Git 2.55.0, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin; a residual -h is valid when it prints usage';
+  const profile = `Git ${baseline}, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin; a residual -h is valid when it prints usage`;
   const fixture = JSON.stringify({ profile, cases }, null, 1) + '\n';
   // Literal-type witnesses: a few accepted and refused grammar-decided rows per rule, kept small
   // for the contract type-check heap; every row is still compared with the runtime builder.

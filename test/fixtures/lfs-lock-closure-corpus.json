@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty results of a remote and a verifiable lock search for main; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1 and git-lfs 3.8.0; for every case a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty results of a remote and a verifiable lock search for main; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "lfs lock",

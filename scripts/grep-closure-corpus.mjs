@@ -12,7 +12,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-grep-closure-'));
@@ -62,7 +64,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^fatal: no pattern given$/, 'no-pattern'],
   [/^fatal: --no-index or --untracked cannot be used with revs$/, 'revs-without-index'],
@@ -151,7 +153,7 @@ try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await writeFile(join(base, 'patterns'), 'one\n');
   await writeFile(join(base, 'empty'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
@@ -159,7 +161,7 @@ try {
   }
   // The recorded outcomes assume -P works; a build without PCRE2 refuses every -P row.
   if (git(['grep', '-P', 'one']).status !== 0) {
-    throw new Error('The oracle requires Git 2.55.0 built with USE_LIBPCRE2=1 (git grep -P failed)');
+    throw new Error(`The oracle requires Git ${baseline} built with USE_LIBPCRE2=1 (git grep -P failed)`);
   }
   const cases = [];
   const unexpected = [];
@@ -231,7 +233,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository with one commit of the file "file" containing "one"; GIT_PAGER=true; empty file-backed stdin; a pattern file ("one") and an empty file outside the work tree',
+        `Git ${baseline}; isolated repository with one commit of the file "file" containing "one"; GIT_PAGER=true; empty file-backed stdin; a pattern file ("one") and an empty file outside the work tree`,
       cases,
     },
     null,

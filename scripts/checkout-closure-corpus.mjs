@@ -15,7 +15,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-checkout-closure-'));
@@ -67,7 +69,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv (and the operand's mode) in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv (and the operand's mode) in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^fatal: '--(unified|inter-hunk-context)' cannot be negative$/, 'context-negative'],
   [/^fatal: the option '--(unified|inter-hunk-context|no-auto-advance)' requires '--patch'$/, 'patch-only'],
@@ -181,7 +183,7 @@ try {
   await writeFile(join(base, 'oracle-paths'), 'file\n');
   await writeFile(join(base, 'oracle-paths-nul'), 'file\0');
   await writeFile(join(base, 'oracle-paths-empty'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   for (const args of [
@@ -295,7 +297,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository with main, side, a tracked file and a configured origin remote-tracking branch origin/feat; HEAD, work tree, branches and @{-1} (side) reset before every case; empty file-backed stdin; LF and NUL pathspec files outside the work tree',
+        `Git ${baseline}; isolated repository with main, side, a tracked file and a configured origin remote-tracking branch origin/feat; HEAD, work tree, branches and @{-1} (side) reset before every case; empty file-backed stdin; LF and NUL pathspec files outside the work tree`,
       cases,
     },
     null,

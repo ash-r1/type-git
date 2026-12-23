@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; a fresh repository with one empty commit for every case; fresh global and system configuration files; empty file-backed stdin",
+  "profile": "Git 2.56.1 and git-lfs 3.8.0; a fresh repository with one empty commit for every case; fresh global and system configuration files; empty file-backed stdin",
   "cases": [
     {
       "command": "lfs status",

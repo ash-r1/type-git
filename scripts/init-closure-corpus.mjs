@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-init-closure-'));
@@ -57,7 +59,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site or obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site or obligation. */
 const RULES = [
   [/^usage: git init /, 'arity'],
   [/^fatal: options '--separate-git-dir' and '--bare' cannot be used together$/, 'bare-separate'],
@@ -126,7 +128,7 @@ const NAMES = ['', 'main', 'a/b', 'a..b', 'HEAD', '-x', 'a.lock', 'a b', 'x~1', 
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   const cases = [];
   const unexpected = [];
   /** Run one case in a fresh working directory, optionally holding an existing repository. */
@@ -140,7 +142,7 @@ try {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // A help exit prints usage on stdout with status 129; the builder accepts it like Git's parser.
-    const help = result.status === 129 && /^usage: git init /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git init /.test(result.stdout);
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     const site = result.status !== 0 && !help ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
     if (result.status !== 0 && !help && site === undefined) {
@@ -190,7 +192,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh empty working directory for every case (state empty), or one holding the repository r (state existing); no global or system configuration; empty file-backed stdin; ../tpl does not exist',
+        `Git ${baseline}; fresh empty working directory for every case (state empty), or one holding the repository r (state existing); no global or system configuration; empty file-backed stdin; ../tpl does not exist`,
       cases,
     },
     null,

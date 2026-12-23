@@ -12,7 +12,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-blame-closure-'));
@@ -66,7 +68,7 @@ const serialize = (tokens) =>
             ? [`${token[0]}${token[1]}`]
             : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^fatal: Cannot stat '': /, 'empty-contents'],
   [/^fatal: --progress can't be used with --incremental or porcelain formats$/, 'progress'],
@@ -168,7 +170,7 @@ try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await writeFile(join(base, 'revs'), '');
   await writeFile(join(base, 'contents'), 'x\n');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
@@ -223,7 +225,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository with two commits changing the two-line file and the annotated tag v1; empty file-backed stdin; an empty revisions file and a one-line contents file outside the work tree',
+        `Git ${baseline}; isolated repository with two commits changing the two-line file and the annotated tag v1; empty file-backed stdin; an empty revisions file and a one-line contents file outside the work tree`,
       cases,
     },
     null,

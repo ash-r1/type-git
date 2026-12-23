@@ -1,4 +1,4 @@
-{"generator":"scripts/branch-format-corpus.mjs","git":"2.55.0","scope":"Git 2.55.0 git branch --format and --sort in list mode with and without refs to print, and outside list mode","cases":[
+{"generator":"scripts/branch-format-corpus.mjs","git":"2.56.1","scope":"Git 2.56.1 git branch --format and --sort in list mode with and without refs to print, and outside list mode","cases":[
 {"mode":"refs","option":"format","value":"","tokens":[["--format",""]],"valid":true,"state":false,"diagnostic":""},
 {"mode":"no-refs","option":"format","value":"","tokens":[["--format",""],["--list"],["--"],{"operand":"no-such-*"}],"valid":true,"state":false,"diagnostic":""},
 {"mode":"refs","option":"format","value":"plain","tokens":[["--format","plain"]],"valid":true,"state":false,"diagnostic":""},

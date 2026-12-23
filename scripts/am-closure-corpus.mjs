@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-am-closure-'));
@@ -59,7 +61,7 @@ const serialize = (tokens) => [
           : [token[0], token[1]],
   ),
 ];
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^error: bad action '.*' for '--quoted-cr'$/, 'quoted-cr'],
   [/^error: invalid value for '--empty': '/, 'empty'],
@@ -120,7 +122,7 @@ try {
   const session = join(base, 'session');
   await mkdir(idle);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main'], idle).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(idle, 'file'), 'one\ntwo\nthree\n');
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
@@ -151,10 +153,11 @@ try {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // Internal help prints the usage to stdout and exits 129; the call itself is accepted.
-    const help = result.status === 129 && result.stdout.startsWith('usage: ');
+    const help = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage: ');
     const failed = aborted || (result.status !== 0 && !help);
     const completion =
-      result.status === 0 && tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
+      // Since Git 2.56 a help word before the helper also exits 0, after printing the usage.
+      result.status === 0 && !result.stdout.startsWith('usage: ') && tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
     const lines = [...result.stderr.split('\n'), ...result.stdout.split('\n')];
     const diagnostic = failed ? (lines.find((line) => /^(fatal|error|usage|BUG):/.test(line)) ?? lines.find((line) => line !== '') ?? '') : '';
     const site = failed ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -202,7 +205,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy for every run of either a repository with no session and a mailbox whose patch applies, or a session stopped on a patch that does not apply; empty non-terminal stdin',
+        `Git ${baseline}; fresh copy for every run of either a repository with no session and a mailbox whose patch applies, or a session stopped on a patch that does not apply; empty non-terminal stdin`,
       cases,
     },
     null,

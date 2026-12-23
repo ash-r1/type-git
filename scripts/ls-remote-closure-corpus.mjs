@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-ls-remote-closure-'));
@@ -63,7 +65,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site or obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site or obligation. */
 const RULES = [
   [/^(fatal|error): (unknown|malformed) field name: /, 'sort-values'],
   [/^fatal: unrecognized %\(.*\) argument: /, 'sort-values'],
@@ -133,7 +135,7 @@ const SORT_KEYS = ['refname', '-refname', 'v:refname', 'version:-refname', 'obje
 try {
   await mkdir(outside);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const [args, cwd] of [
     [['init', '-q', '--bare', '-b', 'main', 'remote.git'], base],
     [['clone', '-q', 'remote.git', 'repo'], base],
@@ -156,7 +158,7 @@ try {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // A help exit prints usage on stdout with status 129; --exit-code without a match exits 2.
-    const help = result.status === 129 && /^usage: git ls-remote /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git ls-remote /.test(result.stdout);
     const ran = result.status === 0 || result.status === 2 || help;
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     const delegated = !ran && DELEGATED.some((pattern) => pattern.test(diagnostic));
@@ -204,7 +206,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, a second clone whose configuration rewrites the empty URL to that bare repository with an empty url.<base>.insteadOf (state rewrite), or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, a second clone whose configuration rewrites the empty URL to that bare repository with an empty url.<base>.insteadOf (state rewrite), or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,
