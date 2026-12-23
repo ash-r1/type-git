@@ -15,7 +15,8 @@ export default defineConfig({
     // more workers leave the spawn-heavy tests too little CPU for their timeouts.
     testTimeout: 30_000,
     hookTimeout: 30_000,
-    ...(process.platform === 'win32' ? { maxWorkers: 2 } : {}),
+    // Vitest's minimum defaults to the CPU count minus one, which must not exceed the maximum.
+    ...(process.platform === 'win32' ? { maxWorkers: 2, minWorkers: 1 } : {}),
     exclude: [
       '**/node_modules/**',
       '**/dist/**',
