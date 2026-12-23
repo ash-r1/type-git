@@ -14,17 +14,31 @@
 // OVERRIDES choose it in code instead. A script whose release cannot be read is an error, so a new
 // corpus script is never skipped silently.
 //
-// The checks run in a temporary worktree of HEAD, so they check the committed files, and no file
-// of the caller's working tree is written, restored or deleted.
+// The checks run in a temporary worktree of HEAD, so they check the committed files (the plan of a
+// run is read from that worktree too), and no file of the caller's working tree is written,
+// restored or deleted.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { gitBaseline } from './upstream-baseline.mjs';
+import { delimiter, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const scriptsDir = new URL('./', import.meta.url);
 const repoRoot = new URL('../', import.meta.url);
+
+// Variables that point Git at another repository or index (a caller running this from a Git hook
+// has them set); every git command below and in the checks must use the worktree it runs in.
+for (const name of [
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_COMMON_DIR',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_NAMESPACE',
+  'GIT_PREFIX',
+]) {
+  delete process.env[name];
+}
 
 /** Scripts whose `--check` cannot run here, with the reason. */
 const EXCLUDED = {
@@ -57,8 +71,10 @@ const single = (values, name, kind) => {
   return unique[0];
 };
 
-/** The corpus scripts with the releases they need, sorted by name. */
-async function corpusPlan() {
+/** The corpus scripts of the checkout at `root` with the releases they need, sorted by name. */
+async function corpusPlan(root) {
+  const scriptsDir = new URL('scripts/', root);
+  const { gitBaseline } = await import(new URL('upstream-baseline.mjs', scriptsDir).href);
   const names = readdirSync(scriptsDir).filter((name) => name.endsWith('-corpus.mjs')).sort();
   const checks = [];
   const skipped = [];
@@ -98,13 +114,22 @@ for (const arg of process.argv.slice(2)) {
 const option = (name) =>
   process.argv.filter((arg) => arg.startsWith(`--${name}=`)).map((arg) => arg.slice(name.length + 3));
 
-/** Parse `<release>:<directory>` pairs. */
-const binaries = (name) =>
+/**
+ * Parse `<release>:<directory>` pairs. The directory is made absolute, because the checks run in
+ * another directory, and must hold the binary, so a check never falls back to one found later on
+ * PATH.
+ */
+const binaries = (name, binary) =>
   new Map(
     option(name).map((value) => {
       const at = value.indexOf(':');
-      if (at < 1) throw new Error(`--${name} takes <release>:<directory>, got ${value}`);
-      return [value.slice(0, at), value.slice(at + 1)];
+      if (at < 1 || at === value.length - 1) {
+        throw new Error(`--${name} takes <release>:<directory>, got ${value}`);
+      }
+      const dir = resolve(value.slice(at + 1));
+      const file = join(dir, process.platform === 'win32' ? `${binary}.exe` : binary);
+      if (!existsSync(file)) throw new Error(`--${name}=${value}: ${file} does not exist`);
+      return [value.slice(0, at), dir];
     }),
   );
 
@@ -120,9 +145,8 @@ const changedFiles = () => {
   return result.stdout;
 };
 
-const plan = await corpusPlan();
 if (process.argv.includes('--plan')) {
-  console.log(JSON.stringify(plan, null, 2));
+  console.log(JSON.stringify(await corpusPlan(repoRoot), null, 2));
   process.exit(0);
 }
 
@@ -131,9 +155,8 @@ const shardArg = option('shard')[0] ?? '1/1';
 const shard = /^(\d+)\/(\d+)$/.exec(shardArg);
 if (!shard || +shard[1] < 1 || +shard[1] > +shard[2]) throw new Error(`Bad --shard ${shardArg}`);
 const [index, count] = [+shard[1], +shard[2]];
-const gits = binaries('git');
-const lfses = binaries('lfs');
-const selected = plan.checks.filter((_, i) => i % count === index - 1);
+const gits = binaries('git', 'git');
+const lfses = binaries('lfs', 'git-lfs');
 
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !STRIPPED_ENV.includes(name)),
@@ -151,6 +174,13 @@ process.on('exit', () => {
   spawnSync('git', ['worktree', 'remove', '--force', work], { cwd: repoRoot });
   rmSync(work, { recursive: true, force: true });
 });
+// An interrupted run still removes the worktree: exit through the handler above. The loop yields
+// between checks, so a signal received during a check is handled when that check ends.
+for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]]) {
+  process.on(signal, () => process.exit(code));
+}
+const plan = await corpusPlan(pathToFileURL(`${work}/`));
+const selected = plan.checks.filter((_, i) => i % count === index - 1);
 /** Put test/ and spec/ of the worktree back to HEAD after a check wrote to them. */
 function restoreFiles() {
   for (const args of [['checkout', '--', 'test', 'spec'], ['clean', '-fdq', '--', 'test', 'spec']]) {
@@ -164,13 +194,17 @@ function restoreFiles() {
  * change, so a stale fixture can be read from the log; the files are restored afterwards.
  */
 function showRegenerated(script, args, env, PATH) {
-  spawnSync(process.execPath, [join('scripts', script), ...args.slice(0, -1)], {
+  const regenerated = spawnSync(process.execPath, [join('scripts', script), ...args.slice(0, -1)], {
     cwd: work,
     env: { ...env, PATH },
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
     timeout: TIMEOUT_MS,
   });
+  if (regenerated.error || regenerated.status !== 0) {
+    const why = regenerated.error?.message ?? `exit ${regenerated.status ?? regenerated.signal}`;
+    console.log(`--- regenerating without --check failed (${why}); the diff below may be partial`);
+  }
   const diff = spawnSync('git', ['diff', '--stat', '--patch', '--', 'test', 'spec'], {
     cwd: work,
     encoding: 'utf8',
@@ -184,6 +218,7 @@ function showRegenerated(script, args, env, PATH) {
 
 const failures = [];
 for (const { script, git, lfs, args } of selected) {
+  await new Promise((done) => setImmediate(done));
   const label = `${script} ${args.join(' ')} (Git ${git}${lfs ? `, git-lfs ${lfs}` : ''})`;
   const dirs = [gits.get(git), lfs && lfses.get(lfs)];
   if (!dirs[0] || (lfs && !dirs[1])) {
