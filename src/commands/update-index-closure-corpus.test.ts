@@ -7,10 +7,13 @@ const corpus = readJsonFixture<
   typeof import('../../test/fixtures/update-index-closure-corpus.json')
 >('update-index-closure-corpus.json');
 
+// The fixture was recorded on 64-bit Linux; --cacheinfo reads its form by the C long width.
+const LINUX_64 = { longBits: 64, sizeTBits: 64 } as const;
+
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(tokens: unknown[], argv: string[]): boolean | string {
   try {
-    expect(commandArguments('update-index', tokens, true)).toEqual(argv);
+    expect(commandArguments('update-index', tokens, true, LINUX_64)).toEqual(argv);
     return true;
   } catch (error) {
     if (!(error instanceof GitArgumentError)) {
