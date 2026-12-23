@@ -1349,7 +1349,10 @@ export type TagCreateOpts = CheckedOptions<
     // New options
     /**
      * Read tag message from file. Git resolves a relative path from the work tree of a
-     * `WorktreeRepo` and from the repository directory of a `BareRepo`.
+     * `WorktreeRepo`. For a `BareRepo` it resolves it from the repository directory when the
+     * repository was opened with an absolute path, and from the caller's working directory when
+     * it was opened with a relative one (Git gets that path through `--git-dir` and does not
+     * change directory).
      */
     file?: string;
     /** Add trailers to the tag message */

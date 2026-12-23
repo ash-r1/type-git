@@ -346,7 +346,15 @@ function checkedBareDiff(
   target: string | undefined,
   opts: { staged?: boolean; mergeBase?: boolean } | undefined,
 ): void {
-  if (!bare || opts?.staged) {
+  if (!bare) {
+    return;
+  }
+  if (opts?.staged) {
+    // Git compares the index with one revision: it refuses two with its usage, and a lone `..`
+    // as a path outside the repository.
+    if (typeof target === 'string' && (target === '..' || twoRevisions(target))) {
+      throw new GitArgumentError(`${method}: staged compares the index with one revision`);
+    }
     return;
   }
   if (opts?.mergeBase) {

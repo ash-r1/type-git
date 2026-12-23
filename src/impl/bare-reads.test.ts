@@ -97,6 +97,15 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.hasDiff(bare, 'HEAD^-')).toBe(true);
     expect(await tg.hasDiff(bare, 'HEAD~1...HEAD')).toBe(true);
     expect(await tg.hasDiff(bare, 'HEAD', { staged: true })).toBe(true);
+    // Git refuses staged with two revisions (usage, exit 129); a non-literal range is refused first.
+    const stagedRange: string = 'HEAD~1..HEAD';
+    await expect(tg.diff(bare, stagedRange, { staged: true })).rejects.toThrow('one revision');
+    await expect(tg.hasDiff(bare, 'HEAD^!' as string, { staged: true })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    await expect(tg.hasDiff(bare, '..' as string, { staged: true })).rejects.toThrow(
+      'one revision',
+    );
     const lone: string = '..';
     await expect(tg.hasDiff(bare, lone)).rejects.toThrow('pass two commits');
     await expect(tg.hasDiff(bare, unchecked, { mergeBase: true } as never)).rejects.toBeInstanceOf(
