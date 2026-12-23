@@ -370,9 +370,45 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
     return result;
   }
   const unsatisfiable = new Set<string>();
+  /**
+   * Search steps for one conjunction before it is intersected instead (see below). The
+   * command and constraint reports need at most about 8,000 steps for any rule.
+   */
+  const SEARCH_BUDGET = 1 << 16;
+  /** Set once a search ran out of steps: the remaining rules are intersected directly. */
+  let intersect = false;
+  /**
+   * The lexicographically first assignment that every operand accepts, or undefined. The
+   * depth-first search walks the operands side by side and never builds their intersection,
+   * which keeps memory low; but overlapping operands can make it visit exponentially many
+   * residual tuples while the intersection itself stays small. Past the step budget the
+   * operands are intersected with `and`, whose first witness is the same assignment, and so
+   * are the operands of every later rule of the same diagram.
+   */
   function conjunctionWitness(operandIds: readonly number[]): Assignment | undefined {
+    if (!intersect) {
+      const found = searchWitness(operandIds);
+      if (found !== 'budget') {
+        return found;
+      }
+      intersect = true;
+    }
+    let conjunction = 1;
+    for (const id of operandIds) {
+      conjunction = and(conjunction, id);
+      if (conjunction === 0) {
+        break;
+      }
+    }
+    return witness(conjunction);
+  }
+  function searchWitness(operandIds: readonly number[]): Assignment | undefined | 'budget' {
     const chosen = new Map<number, number>();
+    let steps = 0;
     function search(operands: readonly number[]): boolean {
+      if (++steps > SEARCH_BUDGET) {
+        return false;
+      }
       if (operands.some((id) => id === 0)) {
         return false;
       }
@@ -391,6 +427,10 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
           return true;
         }
       }
+      // An interrupted search proved nothing about this residual tuple.
+      if (steps > SEARCH_BUDGET) {
+        return false;
+      }
       if (unsatisfiable.size >= 1 << 23) {
         unsatisfiable.clear();
       }
@@ -398,7 +438,7 @@ export function solve(rules: readonly Constraint[], domains: Domains): Explorati
       return false;
     }
     if (!search(operandIds)) {
-      return undefined;
+      return steps > SEARCH_BUDGET ? 'budget' : undefined;
     }
     const result: Record<string, unknown> = {};
     for (const [level, key] of keys.entries()) {
