@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { commandArguments, commandExecutableShapeArguments } from '../commands/build.js';
+import { GitArgumentError } from '../core/types.js';
 import { portableIndexPath, validUpdateIndexCacheinfo } from './update-index.js';
 
 const oid = '78981922613b2afb6025042ff6bd878ac1994e85';
@@ -59,5 +61,30 @@ describe('update-index --cacheinfo', () => {
     expect(validUpdateIndexCacheinfo([`100644,${oid},.git/x`])).toBe(false);
     expect(validUpdateIndexCacheinfo([`100644,${oid},`])).toBe(false);
     expect(validUpdateIndexCacheinfo(['100644', { operand: oid }, { operand: 'a/' }])).toBe(false);
+  });
+});
+
+describe('update-index --cacheinfo in the argv builders', () => {
+  it('reads the form with the profile long width', () => {
+    // A 32-bit strtoul takes "-1" as a mode that does not fit, so Git reads the one-word form and
+    // parses the next words as options.
+    const args = [
+      ['--add'],
+      ['--cacheinfo', `-1,${oid},a`],
+      { operand: '--remove' },
+      { operand: '--again' },
+    ];
+    expect(() =>
+      commandArguments('update-index', args, true, { longBits: 32, sizeTBits: 32 }),
+    ).toThrow(GitArgumentError);
+    expect(() =>
+      commandArguments('update-index', args, true, { longBits: 64, sizeTBits: 64 }),
+    ).toThrow(GitArgumentError);
+  });
+  it('lets the shape pass accept a dash-leading path in the three-word form', () => {
+    const args = [['--add'], ['--cacheinfo', '100644'], { operand: oid }, { operand: '-h' }];
+    const argv = ['update-index', '--add', '--cacheinfo', '100644', oid, '-h'];
+    expect(commandArguments('update-index', args, true)).toEqual(argv);
+    expect(commandExecutableShapeArguments('update-index', args, true)).toEqual(argv);
   });
 });

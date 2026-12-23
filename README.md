@@ -69,13 +69,16 @@ Where no probe exists, an older Git can differ from the grammar in two ways:
   strict passes the argv on, and the result carries Git's own nonzero exit and message.
 - **Older Git accepts an argv that 2.56 refuses.** strict refuses it with `GitArgumentError`
   before Git starts. Use `raw()` when you need the older behaviour. The following cases were
-  observed by running Git 2.26 to 2.55. The list is not exhaustive.
+  observed by running Git 2.26 to 2.55, except the `hash-object` and `update-ref` rows, which
+  come from the Git sources. The list is not exhaustive.
 
 | Argv | Git releases that accept it |
 |------|-----------------------------|
 | `config --no-get <key>` | before 2.46 |
 | `format-patch --rfc -k` | 2.43 to 2.45 |
 | `rebase --update-refs --whitespace=fix` | 2.38 and 2.39 |
+| `hash-object -t <type> --literally` with a type other than `blob`, `tree`, `commit` or `tag` | before 2.50 |
+| `update-ref FETCH_HEAD …` and `update-ref MERGE_HEAD …`, also with `-d` | before 2.46 |
 
 ## Installation
 

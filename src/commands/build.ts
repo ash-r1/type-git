@@ -1106,6 +1106,16 @@ function buildArguments(
         guardExited = true;
       }
     }
+    // The three-word --cacheinfo form reads the next two words raw, so they may start with a dash.
+    // Set before the exit check: a shape pass starts exited and reads only the guard state.
+    if (
+      option.nativeCacheinfo &&
+      typeof value === 'string' &&
+      !(guard ? guardExited : parserExited) &&
+      cacheinfoThreeWords(value, abi?.longBits)
+    ) {
+      rawOperands = 2;
+    }
     if (parserExited) {
       continue;
     }
@@ -1152,9 +1162,6 @@ function buildArguments(
     }
     if (option.consumesRest) {
       literalOperands = true;
-    }
-    if (option.nativeCacheinfo && typeof value === 'string' && cacheinfoThreeWords(value)) {
-      rawOperands = 2;
     }
     if (option.ignore) {
       if (option.emptyIsUnset && abi?.filenameProfile && abi.filenameProfile !== 'optional') {
