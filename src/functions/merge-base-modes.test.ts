@@ -134,7 +134,14 @@ describe('merge-base modes', () => {
     expect(await mergeBase(repo, ['main', 'topic'])).toEqual([root]);
     expect(await mergeBaseOctopus(repo, ['main', 'topic'])).toEqual([root]);
     expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(root);
+    expect(await mergeBaseIndependent(repo, ['main', 'topic', root])).toHaveLength(2);
     expect(a).not.toBe(root);
+    // Unrelated histories still answer "none".
+    await run(repo, ['checkout', '-q', '--orphan', 'orph']);
+    await run(repo, ['commit', '--allow-empty', '-m', 'orphan']);
+    expect(await mergeBase(repo, ['main', 'orph'])).toEqual([]);
+    expect(await mergeBaseOctopus(repo, ['main', 'orph'])).toEqual([]);
+    expect(await mergeBaseForkPoint(repo, 'main', 'orph')).toBeUndefined();
   });
 
   it('mergeBaseIndependent drops commits reachable from the others', async () => {

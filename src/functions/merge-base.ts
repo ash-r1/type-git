@@ -45,27 +45,40 @@ export async function isAncestor(
  * Run a merge-base mode that lists commits. Exit 1 with no output means none, unless Git also
  * reported an error: older Git exits 1 when it cannot read a commit, and a non-commit `commit`
  * of --fork-point exits 1 too, so an `error:`/`fatal:` line on stderr throws. Warnings (such as
- * an ambiguous refname, over several lines) and trace lines do not. On exit 0, Git before 2.56
- * can print `error: Could not read <commit>` and still list commits it could not walk past, so
- * that line throws; other error lines (such as a stale alternates entry) leave a correct answer
- * and do not, except with `anyErrorAtExit0`. With `skipsUnreadable` (--fork-point, which skips reflog
+ * an ambiguous refname, over several lines) and trace lines do not. An error line throws on
+ * exit 0 too: Git before 2.56 can report a commit it cannot read or parse and still list
+ * commits it could not walk past. A stale alternates entry is reported with an `error:` line
+ * that leaves the answer correct, so that line is ignored. With `skipsUnreadable` (--fork-point, which skips reflog
  * entries whose commit is gone and reports each as `error: Could not read <hash>`), such lines
  * are not errors.
  */
+/**
+ * Drop the lines Git prints for an alternates entry whose directory is gone (as left by a
+ * `--reference` clone whose reference was removed); Git goes on and answers correctly.
+ */
+function withoutStaleAlternates(stderr: string): string {
+  return stderr.replace(
+    /^error: (?:object directory .* does not exist; check .*alternates|unable to normalize alternate object path: .*)$\n?/gm,
+    '',
+  );
+}
+
 async function mergeBaseList(
   repo: Repo,
   args: string[],
   opts: ExecOpts | undefined,
-  mode: { anyErrorAtExit0?: boolean; skipsUnreadable?: boolean } = {},
+  mode: { skipsUnreadable?: boolean } = {},
 ): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.run(context, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
-  const stderr = mode.skipsUnreadable
-    ? result.stderr.replace(/^error: Could not read [0-9a-f]+$\n?/gm, '')
-    : result.stderr;
+  const stderr = withoutStaleAlternates(
+    mode.skipsUnreadable
+      ? result.stderr.replace(/^error: Could not read [0-9a-f]+$\n?/gm, '')
+      : result.stderr,
+  );
   if (
     result.exitCode === 1 &&
     !result.aborted &&
@@ -76,11 +89,7 @@ async function mergeBaseList(
     return [];
   }
   runner.checkResult(context, args, result);
-  if (
-    mode.anyErrorAtExit0
-      ? reportsGitError(stderr)
-      : /^error: Could not read [0-9a-f]+$/m.test(stderr)
-  ) {
+  if (reportsGitError(stderr)) {
     throw new GitError('NonZeroExit', `git ${args[0]} reported an error: ${result.stderr.trim()}`, {
       argv: ['git', ...args],
       exitCode: result.exitCode,
@@ -169,7 +178,6 @@ export async function mergeBaseIndependent(
     repo,
     ['merge-base', '--independent', ...checkedCommits('mergeBaseIndependent', commits, 1)],
     opts,
-    { anyErrorAtExit0: true },
   );
 }
 
@@ -222,7 +230,8 @@ export async function mergeBaseForkPoint(
     if (
       result.aborted ||
       result.signal ||
-      (result.exitCode !== 0 && !(result.exitCode === 1 && !reportsGitError(result.stderr)))
+      (result.exitCode !== 0 &&
+        !(result.exitCode === 1 && !reportsGitError(withoutStaleAlternates(result.stderr))))
     ) {
       runner.checkResult(context, check, result);
       throw new GitError('NonZeroExit', `git merge-base failed: ${result.stderr.trim()}`, {
