@@ -258,6 +258,19 @@ export async function branchDelete(
 
   args.push(checkedOperand('branch.delete', 'name', name));
 
+  // In a work tree Git refuses to delete the checked-out branch; in a bare repository it deletes
+  // the branch HEAD points to, even with -d, and leaves HEAD unborn. Refuse that here.
+  if (context.type === 'bare' && !opts?.remote) {
+    const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], {
+      signal: opts?.signal,
+    });
+    if (head.exitCode === 0 && head.stdout.trim() === `refs/heads/${name}`) {
+      throw new GitArgumentError(
+        `branch.delete: '${name}' is the branch HEAD points to; deleting it would leave HEAD unborn`,
+      );
+    }
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });

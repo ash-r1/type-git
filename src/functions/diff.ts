@@ -339,6 +339,10 @@ export async function hasDiff(
  * (`git diff <rev>` alone dies with "this operation must be run in a work tree"). With `staged`,
  * Git compares the index (empty unless something wrote one) with a revision. `mergeBase` without
  * `staged` compares with the work tree, and Git refuses it with a range.
+ *
+ * The check reads the form of the word only. A word of a two-commit form that names one commit
+ * when Git resolves it (`R^!` or `R^-` on a root commit, a word that is one object with `..` in
+ * it) passes and fails in Git with "this operation must be run in a work tree" (a `GitError`).
  */
 function checkedBareDiff(
   method: string,
@@ -352,7 +356,10 @@ function checkedBareDiff(
   if (opts?.staged) {
     // Git compares the index with one revision: it refuses two with its usage, and a lone `..`
     // as a path outside the repository.
-    if (typeof target === 'string' && (target === '..' || twoRevisions(target))) {
+    if (
+      typeof target === 'string' &&
+      (target === '..' || (twoRevisions(target) && !maybeOneObject(target)))
+    ) {
       throw new GitArgumentError(`${method}: staged compares the index with one revision`);
     }
     return;
@@ -369,6 +376,16 @@ function checkedBareDiff(
       `${method}: a bare repository has no work tree; pass two commits (A..B, A...B, R^!) or staged`,
     );
   }
+}
+
+/**
+ * A word with a `:` or `{` before its first `..` may still name one object (`:/fix..typo`,
+ * `HEAD^{/a..b}`): Git reads it as one revision when the split does not resolve, so it is left to
+ * Git.
+ */
+function maybeOneObject(target: string): boolean {
+  const dots = target.indexOf('..');
+  return dots > 0 && /[:{]/.test(target.slice(0, dots));
 }
 
 /** `A..B` and `A...B` (an end may be omitted, but not both of `..`), `R^!` and `R^-<n>`. */

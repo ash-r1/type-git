@@ -67,6 +67,9 @@ describe('bare repository reads and ref updates', () => {
       'renamed',
     ]);
     await tg.branchDelete(bare, 'renamed', { force: true });
+    // Git would delete the branch HEAD points to in a bare repository, even with -d.
+    await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
+    expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');
     expect((await tg.tagShow(bare, 'v1')).message?.trim()).toBe('release');
@@ -103,6 +106,10 @@ describe('bare repository reads and ref updates', () => {
     await expect(tg.hasDiff(bare, 'HEAD^!' as string, { staged: true })).rejects.toBeInstanceOf(
       GitArgumentError,
     );
+    // A word with ":" or "{" before its ".." may name one object, so it is left to Git.
+    await expect(
+      tg.hasDiff(bare, ':/no such subject..x' as string, { staged: true }),
+    ).rejects.not.toBeInstanceOf(GitArgumentError);
     await expect(tg.hasDiff(bare, '..' as string, { staged: true })).rejects.toThrow(
       'one revision',
     );
