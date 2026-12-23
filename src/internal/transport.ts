@@ -1,3 +1,4 @@
+import { validRefnameFormat } from '../constraints/refname.js';
 import { checkedOperand, checkedOperands } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
@@ -283,6 +284,17 @@ export async function push(
   opts?: PushOpts & ExecOpts,
 ): Promise<void> {
   validateOptions('push', opts);
+  const lease = opts?.forceWithLease;
+  // Git 2.98 refuses a lease whose ref is not a valid ref name; earlier releases silently ignore
+  // it, so the push is not forced and fails as non-fast-forward instead of naming the bad ref.
+  if (
+    typeof lease === 'object' &&
+    (typeof lease.refname !== 'string' || !validRefnameFormat(lease.refname, true))
+  ) {
+    const shown =
+      typeof lease.refname === 'string' ? JSON.stringify(lease.refname) : typeof lease.refname;
+    throw new GitArgumentError(`push: forceWithLease.refname is not a valid ref name: ${shown}`);
+  }
   const args = ['push'];
 
   // Progress tracking (git and/or LFS progress are streamed over stderr)
