@@ -1,5 +1,5 @@
 import type { ShowRefEntry, ShowRefOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import { type ExecOpts, GitError } from '../core/types.js';
 import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
@@ -45,10 +45,9 @@ function onlyUnselectedBrokenRefs(stderr: string, opts: ShowRefOpts | undefined)
  *
  * Returns the refs in Git's order (`HEAD` first, then by name), or an empty array when no ref
  * matches (Git exits with 1). A symbolic ref whose target is missing is left out. Any other
- * failure throws `GitError`, including a listed ref that points at a missing object. Git before
- * 2.43 (such as 2.25) instead reports such refs on stderr and lists the others, which this
- * returns; when a broken ref was the only match, this throws, and a broken ref the options
- * leave out does not turn "no match" into an error.
+ * failure throws `GitError`, including a ref the options select that points at a missing
+ * object. Git before 2.43 (such as 2.25) reports every broken ref on stderr, also ones the
+ * options leave out, and lists the others; this throws only for a broken ref the options select.
  *
  * @example
  * ```typescript
@@ -94,9 +93,17 @@ export async function showRef(
   ) {
     return [];
   }
-  // Exit 0 is read as is: Git before 2.43 reports every broken ref on stderr, also ones the
-  // filters leave out, and lists the others.
   runner.checkResult(context, args, result);
+  // Git before 2.43 exits 0 when other refs were listed; a broken ref the options select is
+  // still an error, as it is on newer Git.
+  if (!onlyUnselectedBrokenRefs(result.stderr, opts)) {
+    throw new GitError('NonZeroExit', `git show-ref reported an error: ${result.stderr.trim()}`, {
+      argv: ['git', ...args],
+      exitCode: result.exitCode,
+      stdout: result.stdout,
+      stderr: result.stderr,
+    });
+  }
 
   const entries: ShowRefEntry[] = [];
   const byName = new Map<string, ShowRefEntry>();

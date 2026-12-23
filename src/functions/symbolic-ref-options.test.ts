@@ -110,6 +110,11 @@ describe('symbolic-ref options', () => {
       'refs//a',
       'head',
       'refs/heads\\..\\..\\config',
+      'FETCH_HEAD',
+      'MERGE_HEAD',
+      'refs/heads/a b',
+      'refs/heads/.x',
+      'refs/heads/x.lock',
     ]) {
       await expect(symbolicRef(repo, name, 'refs/heads/main')).rejects.toBeInstanceOf(
         GitArgumentError,

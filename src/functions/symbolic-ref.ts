@@ -1,27 +1,27 @@
+import { validRefnameFormat } from '../constraints/refname.js';
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import type { SymbolicRefReadOpts, SymbolicRefSetOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
+/** Pseudorefs Git 2.56 refuses to turn into symbolic refs; older Git overwrites them. */
+const PSEUDOREFS = new Set(['FETCH_HEAD', 'MERGE_HEAD']);
+
 /**
- * refs.c:refname_is_safe, which Git 2.56 applies before writing a symbolic ref: a name below
- * `refs/` with no empty, `.` or `..` component, or a top-level name of capitals and `_` such
- * as `HEAD`. Older Git writes other names as files, even outside the repository.
+ * The names Git 2.56 writes as symbolic refs: a top-level name of capitals and `_` such as
+ * `HEAD` (refs.c:refname_is_safe), other than `FETCH_HEAD` and `MERGE_HEAD`, or a valid ref name
+ * below `refs/` (check-ref-format rules, which also keep out empty, `.` and `..` components and
+ * backslashes). Older Git writes other names as files, even outside the repository, and a
+ * malformed name below `refs/` breaks every later `show-ref`.
  */
 function checkedSymbolicRefName(name: string): string {
-  const rest = name.startsWith('refs/') ? name.slice('refs/'.length) : undefined;
-  // A backslash is a path separator on Windows, so it could step out of refs/ there; no valid
-  // ref name holds one.
-  const safe = name.includes('\\')
-    ? false
-    : rest === undefined
-      ? /^[A-Z_]+$/.test(name)
-      : rest !== '' &&
-        rest.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
+  const safe = name.startsWith('refs/')
+    ? name.length > 'refs/'.length && validRefnameFormat(name)
+    : /^[A-Z_]+$/.test(name) && !PSEUDOREFS.has(name);
   if (!safe) {
     throw new GitArgumentError(
-      `symbolicRef: name must be HEAD-like (capitals and _) or below refs/ without empty, . or .. ` +
-        `components (got ${JSON.stringify(name)})`,
+      `symbolicRef: name must be HEAD-like (capitals and _, not FETCH_HEAD or MERGE_HEAD) or a ` +
+        `valid ref name below refs/ (got ${JSON.stringify(name)})`,
     );
   }
   return name;

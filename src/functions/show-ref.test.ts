@@ -144,15 +144,7 @@ describe('showRef', () => {
     expect(await showRef(broken, { tags: true })).toEqual([]);
     expect(await showRef(broken, { patterns: ['missing'] })).toEqual([]);
     expect(await showRef(broken, { patterns: ['ad'] })).toEqual([]);
-    const version = await raw(broken, ['version']);
-    const [major = 0, minor = 0] = version.stdout.match(/\d+/g)?.map(Number) ?? [];
-    if (major === 2 && minor < 43) {
-      // Older Git reports it on stderr and lists the other refs.
-      expect((await showRef(broken, { branches: true })).map((r) => r.name)).toEqual([
-        'refs/heads/main',
-      ]);
-      return;
-    }
+    // Also when other refs are listed (older Git then exits 0).
     await expect(showRef(broken, { branches: true })).rejects.toBeInstanceOf(GitError);
   });
 });
