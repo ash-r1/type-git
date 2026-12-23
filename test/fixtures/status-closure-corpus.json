@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated seeded repository with a modified tracked file, an untracked file and an ignored file; every ordered pair of the status closure vocabulary, format/NUL and matching/untracked triples in each position; empty file-backed stdin",
+  "profile": "Git 2.56.1; isolated seeded repository with a modified tracked file, an untracked file and an ignored file; every ordered pair of the status closure vocabulary, format/NUL and matching/untracked triples in each position; empty file-backed stdin",
   "cases": [
     {
       "command": "status",
@@ -115118,7 +115118,7 @@
         "--porcelain=v3"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0, LC_ALL=C; KEEP_UNKNOWN_OPT initial parser exits; signed 32-bit boolean integers with native binary prefixes",
+  "profile": "Git 2.56.1, LC_ALL=C; KEEP_UNKNOWN_OPT initial parser exits; signed 32-bit boolean integers with native binary prefixes",
   "cases": [
     {
       "command": "log",
@@ -259,7 +259,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -288,7 +288,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -346,7 +346,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -375,7 +375,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -404,7 +404,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -433,7 +433,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -462,7 +462,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -491,7 +491,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -520,7 +520,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -636,7 +636,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -665,7 +665,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -694,7 +694,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -714,7 +714,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -734,7 +734,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -754,7 +754,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -778,7 +778,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -826,7 +826,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -854,7 +854,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -874,7 +874,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -894,7 +894,7 @@
         "--max-count=garbage"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -955,7 +955,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -976,7 +976,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -997,7 +997,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1018,7 +1018,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1039,7 +1039,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1060,7 +1060,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1123,7 +1123,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1144,7 +1144,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1165,7 +1165,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1186,7 +1186,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1207,7 +1207,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1228,7 +1228,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1291,7 +1291,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1312,7 +1312,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1333,7 +1333,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1354,7 +1354,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1375,7 +1375,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1396,7 +1396,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1413,7 +1413,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1430,7 +1430,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1456,7 +1456,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1502,7 +1502,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1522,7 +1522,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1542,7 +1542,7 @@
         "--decorate="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1562,7 +1562,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1582,7 +1582,7 @@
         "--decorate=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1602,7 +1602,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1622,7 +1622,7 @@
         "--decorate=TRUE"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1642,7 +1642,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1662,7 +1662,7 @@
         "--decorate=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1682,7 +1682,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1702,7 +1702,7 @@
         "--decorate=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1722,7 +1722,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1742,7 +1742,7 @@
         "--decorate=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1762,7 +1762,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1782,7 +1782,7 @@
         "--decorate=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1802,7 +1802,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1822,7 +1822,7 @@
         "--decorate=-1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1842,7 +1842,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1862,7 +1862,7 @@
         "--decorate=2147483647"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1902,7 +1902,7 @@
         "--decorate=2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1922,7 +1922,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1942,7 +1942,7 @@
         "--decorate=-2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -1982,7 +1982,7 @@
         "--decorate=-2147483649"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2002,7 +2002,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2022,7 +2022,7 @@
         "--decorate=0x10"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2042,7 +2042,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2062,7 +2062,7 @@
         "--decorate=0b1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2102,7 +2102,7 @@
         "--decorate=08"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2122,7 +2122,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2142,7 +2142,7 @@
         "--decorate=1k"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2182,7 +2182,7 @@
         "--decorate=2g"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2202,7 +2202,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2222,7 +2222,7 @@
         "--decorate=short"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2262,7 +2262,7 @@
         "--decorate=SHORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2282,7 +2282,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2302,7 +2302,7 @@
         "--decorate=full"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2322,7 +2322,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2342,7 +2342,7 @@
         "--decorate=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2382,7 +2382,7 @@
         "--decorate=abort"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2422,7 +2422,7 @@
         "--decorate=ABORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2462,7 +2462,7 @@
         "--decorate=stop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2502,7 +2502,7 @@
         "--decorate=drop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2542,7 +2542,7 @@
         "--decorate=keep"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2582,7 +2582,7 @@
         "--decorate= true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2622,7 +2622,7 @@
         "--decorate=true "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2662,7 +2662,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2702,7 +2702,7 @@
         "--decorate=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2963,7 +2963,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -2992,7 +2992,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3050,7 +3050,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3079,7 +3079,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3108,7 +3108,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3137,7 +3137,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3166,7 +3166,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3195,7 +3195,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3224,7 +3224,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3340,7 +3340,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3369,7 +3369,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3398,7 +3398,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3418,7 +3418,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3438,7 +3438,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3458,7 +3458,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3482,7 +3482,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3530,7 +3530,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3558,7 +3558,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3578,7 +3578,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3598,7 +3598,7 @@
         "--max-count=garbage"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3659,7 +3659,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3680,7 +3680,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3701,7 +3701,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3722,7 +3722,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3743,7 +3743,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3764,7 +3764,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3827,7 +3827,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3848,7 +3848,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3869,7 +3869,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3890,7 +3890,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3911,7 +3911,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3932,7 +3932,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -3995,7 +3995,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4016,7 +4016,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4037,7 +4037,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4058,7 +4058,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4079,7 +4079,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4100,7 +4100,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4117,7 +4117,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4134,7 +4134,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4160,7 +4160,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4206,7 +4206,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4226,7 +4226,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4246,7 +4246,7 @@
         "--decorate="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4266,7 +4266,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4286,7 +4286,7 @@
         "--decorate=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4306,7 +4306,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4326,7 +4326,7 @@
         "--decorate=TRUE"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4346,7 +4346,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4366,7 +4366,7 @@
         "--decorate=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4386,7 +4386,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4406,7 +4406,7 @@
         "--decorate=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4426,7 +4426,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4446,7 +4446,7 @@
         "--decorate=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4466,7 +4466,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4486,7 +4486,7 @@
         "--decorate=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4506,7 +4506,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4526,7 +4526,7 @@
         "--decorate=-1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4546,7 +4546,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4566,7 +4566,7 @@
         "--decorate=2147483647"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4606,7 +4606,7 @@
         "--decorate=2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4626,7 +4626,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4646,7 +4646,7 @@
         "--decorate=-2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4686,7 +4686,7 @@
         "--decorate=-2147483649"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4706,7 +4706,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4726,7 +4726,7 @@
         "--decorate=0x10"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4746,7 +4746,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4766,7 +4766,7 @@
         "--decorate=0b1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4806,7 +4806,7 @@
         "--decorate=08"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4826,7 +4826,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4846,7 +4846,7 @@
         "--decorate=1k"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4886,7 +4886,7 @@
         "--decorate=2g"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4906,7 +4906,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4926,7 +4926,7 @@
         "--decorate=short"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4966,7 +4966,7 @@
         "--decorate=SHORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -4986,7 +4986,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5006,7 +5006,7 @@
         "--decorate=full"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5026,7 +5026,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5046,7 +5046,7 @@
         "--decorate=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5086,7 +5086,7 @@
         "--decorate=abort"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5126,7 +5126,7 @@
         "--decorate=ABORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5166,7 +5166,7 @@
         "--decorate=stop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5206,7 +5206,7 @@
         "--decorate=drop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5246,7 +5246,7 @@
         "--decorate=keep"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5286,7 +5286,7 @@
         "--decorate= true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5326,7 +5326,7 @@
         "--decorate=true "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5366,7 +5366,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5406,7 +5406,7 @@
         "--decorate=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5667,7 +5667,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5696,7 +5696,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5754,7 +5754,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5783,7 +5783,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5812,7 +5812,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5841,7 +5841,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5870,7 +5870,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5899,7 +5899,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -5928,7 +5928,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6044,7 +6044,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6073,7 +6073,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6102,7 +6102,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6122,7 +6122,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6142,7 +6142,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6162,7 +6162,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6186,7 +6186,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6234,7 +6234,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6262,7 +6262,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6282,7 +6282,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6302,7 +6302,7 @@
         "--max-count=garbage"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6363,7 +6363,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6384,7 +6384,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6405,7 +6405,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6426,7 +6426,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6447,7 +6447,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6468,7 +6468,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6531,7 +6531,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6552,7 +6552,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6573,7 +6573,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6594,7 +6594,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6615,7 +6615,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6636,7 +6636,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6699,7 +6699,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6720,7 +6720,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6741,7 +6741,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6762,7 +6762,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6783,7 +6783,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6804,7 +6804,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6821,7 +6821,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6838,7 +6838,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6864,7 +6864,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6910,7 +6910,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6930,7 +6930,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6950,7 +6950,7 @@
         "--decorate="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6970,7 +6970,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -6990,7 +6990,7 @@
         "--decorate=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7010,7 +7010,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7030,7 +7030,7 @@
         "--decorate=TRUE"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7050,7 +7050,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7070,7 +7070,7 @@
         "--decorate=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7090,7 +7090,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7110,7 +7110,7 @@
         "--decorate=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7130,7 +7130,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7150,7 +7150,7 @@
         "--decorate=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7170,7 +7170,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7190,7 +7190,7 @@
         "--decorate=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7210,7 +7210,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7230,7 +7230,7 @@
         "--decorate=-1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7250,7 +7250,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7270,7 +7270,7 @@
         "--decorate=2147483647"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7310,7 +7310,7 @@
         "--decorate=2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7330,7 +7330,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7350,7 +7350,7 @@
         "--decorate=-2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7390,7 +7390,7 @@
         "--decorate=-2147483649"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7410,7 +7410,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7430,7 +7430,7 @@
         "--decorate=0x10"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7450,7 +7450,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7470,7 +7470,7 @@
         "--decorate=0b1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7510,7 +7510,7 @@
         "--decorate=08"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7530,7 +7530,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7550,7 +7550,7 @@
         "--decorate=1k"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7590,7 +7590,7 @@
         "--decorate=2g"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7610,7 +7610,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7630,7 +7630,7 @@
         "--decorate=short"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7670,7 +7670,7 @@
         "--decorate=SHORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7690,7 +7690,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7710,7 +7710,7 @@
         "--decorate=full"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7730,7 +7730,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7750,7 +7750,7 @@
         "--decorate=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7790,7 +7790,7 @@
         "--decorate=abort"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7830,7 +7830,7 @@
         "--decorate=ABORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7870,7 +7870,7 @@
         "--decorate=stop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7910,7 +7910,7 @@
         "--decorate=drop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7950,7 +7950,7 @@
         "--decorate=keep"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -7990,7 +7990,7 @@
         "--decorate= true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -8030,7 +8030,7 @@
         "--decorate=true "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -8070,7 +8070,7 @@
         "--decorate=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -8110,7 +8110,7 @@
         "--decorate=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git log [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
@@ -8371,8 +8371,8 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8400,8 +8400,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8458,8 +8458,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8487,8 +8487,8 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8516,8 +8516,8 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8545,8 +8545,8 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8574,8 +8574,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8603,8 +8603,8 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8632,8 +8632,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8748,8 +8748,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8777,8 +8777,8 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8806,8 +8806,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8826,8 +8826,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8846,8 +8846,8 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8866,8 +8866,8 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8890,8 +8890,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8938,8 +8938,8 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8966,8 +8966,8 @@
         "--progress=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -8986,8 +8986,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9006,8 +9006,8 @@
         "--max-count=garbage"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9067,8 +9067,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9088,8 +9088,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9109,8 +9109,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9130,8 +9130,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9151,8 +9151,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9172,8 +9172,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9193,8 +9193,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9214,8 +9214,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9235,8 +9235,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9256,8 +9256,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9277,8 +9277,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9298,8 +9298,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9319,8 +9319,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9340,8 +9340,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9361,8 +9361,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9382,8 +9382,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9487,8 +9487,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9508,8 +9508,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9529,8 +9529,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9550,8 +9550,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9570,8 +9570,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9590,8 +9590,8 @@
         "--reencode="
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9610,8 +9610,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9630,8 +9630,8 @@
         "--reencode=true"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9650,8 +9650,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9670,8 +9670,8 @@
         "--reencode=TRUE"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9690,8 +9690,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9710,8 +9710,8 @@
         "--reencode=yes"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9730,8 +9730,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9750,8 +9750,8 @@
         "--reencode=false"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9770,8 +9770,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9790,8 +9790,8 @@
         "--reencode=off"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9810,8 +9810,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9830,8 +9830,8 @@
         "--reencode=0"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9850,8 +9850,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9870,8 +9870,8 @@
         "--reencode=-1"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9890,8 +9890,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9910,8 +9910,8 @@
         "--reencode=2147483647"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9950,8 +9950,8 @@
         "--reencode=2147483648"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9970,8 +9970,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -9990,8 +9990,8 @@
         "--reencode=-2147483648"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10030,8 +10030,8 @@
         "--reencode=-2147483649"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10050,8 +10050,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10070,8 +10070,8 @@
         "--reencode=0x10"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10090,8 +10090,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10110,8 +10110,8 @@
         "--reencode=0b1"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10150,8 +10150,8 @@
         "--reencode=08"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10170,8 +10170,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10190,8 +10190,8 @@
         "--reencode=1k"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10230,8 +10230,8 @@
         "--reencode=2g"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10270,8 +10270,8 @@
         "--reencode=short"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10310,8 +10310,8 @@
         "--reencode=SHORT"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10350,8 +10350,8 @@
         "--reencode=full"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10390,8 +10390,8 @@
         "--reencode=auto"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10410,8 +10410,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10430,8 +10430,8 @@
         "--reencode=abort"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10450,8 +10450,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10470,8 +10470,8 @@
         "--reencode=ABORT"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10510,8 +10510,8 @@
         "--reencode=stop"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10550,8 +10550,8 @@
         "--reencode=drop"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10590,8 +10590,8 @@
         "--reencode=keep"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10630,8 +10630,8 @@
         "--reencode= true"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10670,8 +10670,8 @@
         "--reencode=true "
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10710,8 +10710,8 @@
         "--reencode=bad"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -10750,8 +10750,8 @@
         "--reencode=-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "status": 0,
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "cherry-pick",
@@ -11011,7 +11011,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11040,7 +11040,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11098,7 +11098,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11127,7 +11127,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11156,7 +11156,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11185,7 +11185,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11214,7 +11214,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11243,7 +11243,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11272,7 +11272,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11388,7 +11388,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11417,7 +11417,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11446,7 +11446,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11466,7 +11466,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11486,7 +11486,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11506,7 +11506,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11530,7 +11530,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11578,7 +11578,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11606,7 +11606,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11626,7 +11626,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11646,7 +11646,7 @@
         "--max-count=garbage"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11732,7 +11732,7 @@
         "--abort"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11781,7 +11781,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11802,7 +11802,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11823,7 +11823,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11844,7 +11844,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11865,7 +11865,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11886,7 +11886,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11907,7 +11907,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11928,7 +11928,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11949,7 +11949,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11970,7 +11970,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -11991,7 +11991,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12012,7 +12012,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12033,7 +12033,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12054,7 +12054,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12075,7 +12075,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12096,7 +12096,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12159,7 +12159,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12180,7 +12180,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12243,7 +12243,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12264,7 +12264,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12304,7 +12304,7 @@
         "--empty="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12344,7 +12344,7 @@
         "--empty=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12384,7 +12384,7 @@
         "--empty=TRUE"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12424,7 +12424,7 @@
         "--empty=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12464,7 +12464,7 @@
         "--empty=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12504,7 +12504,7 @@
         "--empty=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12544,7 +12544,7 @@
         "--empty=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12584,7 +12584,7 @@
         "--empty=-1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12624,7 +12624,7 @@
         "--empty=2147483647"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12664,7 +12664,7 @@
         "--empty=2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12704,7 +12704,7 @@
         "--empty=-2147483648"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12744,7 +12744,7 @@
         "--empty=-2147483649"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12784,7 +12784,7 @@
         "--empty=0x10"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12824,7 +12824,7 @@
         "--empty=0b1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12864,7 +12864,7 @@
         "--empty=08"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12904,7 +12904,7 @@
         "--empty=1k"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12944,7 +12944,7 @@
         "--empty=2g"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -12984,7 +12984,7 @@
         "--empty=short"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13024,7 +13024,7 @@
         "--empty=SHORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13064,7 +13064,7 @@
         "--empty=full"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13104,7 +13104,7 @@
         "--empty=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13144,7 +13144,7 @@
         "--empty=abort"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13184,7 +13184,7 @@
         "--empty=ABORT"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13204,7 +13204,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13224,7 +13224,7 @@
         "--empty=stop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13244,7 +13244,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13264,7 +13264,7 @@
         "--empty=drop"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13284,7 +13284,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13304,7 +13304,7 @@
         "--empty=keep"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13344,7 +13344,7 @@
         "--empty= true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13384,7 +13384,7 @@
         "--empty=true "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13424,7 +13424,7 @@
         "--empty=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13464,7 +13464,7 @@
         "--empty=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git cherry-pick [--edit] [-n] [-m <parent-number>] [-s] [-x] [--ff]"
     },
     {
@@ -13725,7 +13725,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13754,7 +13754,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13812,7 +13812,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13841,7 +13841,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13870,7 +13870,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13899,7 +13899,7 @@
         "missing-revision"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13928,7 +13928,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13957,7 +13957,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -13986,7 +13986,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14102,7 +14102,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14131,7 +14131,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14160,7 +14160,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14180,7 +14180,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14200,7 +14200,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14220,7 +14220,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14244,7 +14244,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14292,7 +14292,7 @@
         "--color=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14320,7 +14320,7 @@
         "--mainline=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14340,7 +14340,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14360,7 +14360,7 @@
         "--max-count=garbage"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14446,7 +14446,7 @@
         "--abort"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14495,7 +14495,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14516,7 +14516,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14537,7 +14537,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14558,7 +14558,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14579,7 +14579,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14600,7 +14600,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14621,7 +14621,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14642,7 +14642,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14663,7 +14663,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14684,7 +14684,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14705,7 +14705,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14726,7 +14726,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14747,7 +14747,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14768,7 +14768,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14789,7 +14789,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14810,7 +14810,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14873,7 +14873,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14894,7 +14894,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14957,7 +14957,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     },
     {
@@ -14978,7 +14978,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>..."
     }
   ]

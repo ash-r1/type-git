@@ -11,7 +11,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-reset-closure-'));
 const seed = join(base, 'seed');
@@ -48,7 +50,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^fatal: options '--pathspec-from-file' and '--patch' cannot be used together$/,
   /^fatal: '--pathspec-from-file' and pathspec arguments cannot be used together$/,
@@ -94,7 +96,7 @@ const OPERANDS = [
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(seed);
-  if (git(['--version'], seed).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], seed).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await writeFile(join(seed, 'f'), 'one\n');
   await writeFile(join(seed, 'g'), 'one\n');
   for (const args of [
@@ -158,7 +160,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed repository on main with two commits tracking files f and g and untracked pathspec files paths (naming f) and empty, for every case; a refused case is state-dependent when the same shape is accepted with path and revision operands swapped or with the empty pathspec file; modes crossed with modifiers and fourteen operand shapes, modifier pairs with no operand or HEAD, mode pairs with every operand shape, mode-modifier-modifier triples before f; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed repository on main with two commits tracking files f and g and untracked pathspec files paths (naming f) and empty, for every case; a refused case is state-dependent when the same shape is accepted with path and revision operands swapped or with the empty pathspec file; modes crossed with modifiers and fourteen operand shapes, modifier pairs with no operand or HEAD, mode pairs with every operand shape, mode-modifier-modifier triples before f; empty file-backed stdin`,
       cases,
     },
     null,

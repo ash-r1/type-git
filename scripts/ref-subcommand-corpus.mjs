@@ -3,6 +3,7 @@ import { oracleEnv, gitRunner, serialize } from './checkout-oracle.mjs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gitBaseline } from './upstream-baseline.mjs';
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-ref-subcommands-'));
 const env = oracleEnv(directory);
@@ -10,10 +11,11 @@ const git = gitRunner(directory, env);
 /** Keep native operand words independent of production validation. */
 const operand = value => ({ operand: value });
 
+const baseline = await gitBaseline();
 try {
   await writeFile(join(directory, 'oracle-input'), 'refs/heads/main\n');
   await writeFile(join(directory, 'oracle-input-nul'), 'refs/heads/main\0');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   if (git(['add', 'file']).status !== 0 || git(['commit', '-qm', 'seed']).status !== 0) throw new Error('Cannot seed oracle');
@@ -64,7 +66,7 @@ try {
     }
     for (const tokens of new Map(sequences.map(tokens => [JSON.stringify(tokens), tokens])).values()) record(command, tokens);
   }
-  const outputs = [['test/fixtures/ref-subcommand-corpus.json', JSON.stringify({ profile: 'Git 2.55.0; fixed dates, clean repository with known refs; refs subcommands and ref/signature parser prefixes, short clusters, help timing, consumed boundaries and selected context-free final rules; show-ref -h is a native HEAD flag; no signature results classified', cases }, null, 2) + '\n']];
+  const outputs = [['test/fixtures/ref-subcommand-corpus.json', JSON.stringify({ profile: `Git ${baseline}; fixed dates, clean repository with known refs; refs subcommands and ref/signature parser prefixes, short clusters, help timing, consumed boundaries and selected context-free final rules; show-ref -h is a native HEAD flag; no signature results classified`, cases }, null, 2) + '\n']];
   for (const command of commands) {
     const rows = cases.filter(row => row.command === command);
     for (let start = 0; start < rows.length; start += 400) {

@@ -35,7 +35,11 @@ describe('remote completion closure corpus', () => {
         row.valid &&
         result !== true &&
         isLiteralOperandRefusal(row.tokens, new GitArgumentError(result));
-      if ((result === true) !== row.valid && !literal) {
+      // Git 2.56 answers `remote update -- -h` with fetch's usage and status 0. type-git still
+      // refuses the operand, because fetch reads it as an option (see the restrictions below).
+      const fetchOption =
+        row.valid && result !== true && result.includes('runs git fetch --multiple');
+      if ((result === true) !== row.valid && !literal && !fetchOption) {
         mismatches.push(
           `${JSON.stringify(row.argv)}: native=${row.valid}, ${row.diagnostic}; builder: ${result}`,
         );

@@ -16,7 +16,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -64,7 +66,7 @@ const serialize = (tokens) =>
     if (token.length === 1) return token;
     return SEPARATE.includes(token[0]) ? [token[0], String(token[1])] : [`${token[0]}=${token[1]}`];
   });
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^fatal: Needed a single revision$/, 'verify'],
   [/^fatal: ambiguous argument '': unknown revision or path not in the working tree\.$/, 'empty-operand'],
@@ -197,7 +199,7 @@ function verifyDefaultWords(words) {
 const NONRESOLVING = ['nope', 'HEAD^-x', 'HEAD^-4294967296', 'HEAD^--1', 'HEAD^@junk', 'side^!x', 'side^-x', 'side^-0', '..'];
 
 function classify(tokens, result) {
-  const help = result.status === 129 && /^usage: git rev-parse /.test(result.stdout);
+  const help = (result.status === 0 || result.status === 129) && /^usage: git rev-parse /.test(result.stdout);
   const refused = result.status !== 0 && !help;
   // --quiet turns "Needed a single revision" into a silent exit 1.
   const diagnostic =
@@ -329,7 +331,7 @@ function restricted(tokens) {
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(join(directory, 'sub'), { recursive: true });
   await writeFile(join(directory, 'a'), 'a\n');
   await writeFile(join(directory, 'sub', 'b'), 'b\n');
@@ -541,7 +543,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one SHA-1 repository with two commits on main (the second adds a, sub/b and x..y, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one SHA-1 repository with two commits on main (the second adds a, sub/b and x..y, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

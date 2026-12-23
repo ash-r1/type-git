@@ -13,7 +13,9 @@ import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -55,7 +57,7 @@ function git(args, cwd = directory) {
 }
 const operand = (value) => ({ operand: value });
 const serialize = (tokens) => tokens.flatMap((token) => (Array.isArray(token) ? token : [token.operand]));
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^usage: git symbolic-ref /, 'arity'],
   [/^fatal: Refusing to perform update with empty message$/, 'message'],
@@ -130,7 +132,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(seed);
   for (const args of [
     ['init', '-q', '--template=', '-b', 'main'],
@@ -151,7 +153,7 @@ try {
     }
     // Help prints usage on stdout; an arity refusal prints it on stderr. Exit 1 is a quiet
     // answer unless Git reports an error.
-    const help = result.status === 129 && /^usage: git symbolic-ref /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git symbolic-ref /.test(result.stdout);
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     const refused = (result.status >= 128 && !help) || (result.status === 1 && diagnostic !== '');
     // check_symref finds no ref for a name that check-ref-format refuses; other names it cannot
@@ -203,7 +205,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; a fresh copy for every case of one repository with one commit on main, HEAD and SYM pointing at refs/heads/main, files ref storage; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; a fresh copy for every case of one repository with one commit on main, HEAD and SYM pointing at refs/heads/main, files ref storage; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated repository with one commit and the lightweight tag v1; every other tag removed and v1 restored before every case; gpg.program=false; GIT_EDITOR=true; empty file-backed stdin; a message file outside the work tree",
+  "profile": "Git 2.56.1; isolated repository with one commit and the lightweight tag v1; every other tag removed and v1 restored before every case; gpg.program=false; GIT_EDITOR=true; empty file-backed stdin; a message file outside the work tree",
   "cases": [
     {
       "command": "tag",

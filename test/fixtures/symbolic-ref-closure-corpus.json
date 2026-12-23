@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; a fresh copy for every case of one repository with one commit on main, HEAD and SYM pointing at refs/heads/main, files ref storage; no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1; a fresh copy for every case of one repository with one commit on main, HEAD and SYM pointing at refs/heads/main, files ref storage; no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "symbolic-ref",
@@ -25,7 +25,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -41,7 +41,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -350,7 +350,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -370,7 +370,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -739,7 +739,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -759,7 +759,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1127,7 +1127,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1147,7 +1147,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1525,7 +1525,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1545,7 +1545,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1932,7 +1932,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1956,7 +1956,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2402,7 +2402,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2426,7 +2426,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2882,7 +2882,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2906,7 +2906,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3362,7 +3362,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3386,7 +3386,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3841,7 +3841,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3865,7 +3865,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4310,7 +4310,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4334,7 +4334,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4780,7 +4780,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4804,7 +4804,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5260,7 +5260,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5284,7 +5284,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5739,7 +5739,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5763,7 +5763,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6219,7 +6219,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6243,7 +6243,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6699,7 +6699,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6723,7 +6723,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7187,7 +7187,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7215,7 +7215,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7731,7 +7731,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7751,7 +7751,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8131,7 +8131,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8151,7 +8151,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8529,7 +8529,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8549,7 +8549,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8929,7 +8929,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8949,7 +8949,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9336,7 +9336,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9360,7 +9360,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9806,7 +9806,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9830,7 +9830,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10286,7 +10286,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10310,7 +10310,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10766,7 +10766,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10790,7 +10790,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11245,7 +11245,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11269,7 +11269,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11715,7 +11715,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11739,7 +11739,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12195,7 +12195,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12219,7 +12219,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12674,7 +12674,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12698,7 +12698,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13144,7 +13144,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13168,7 +13168,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13623,7 +13623,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13647,7 +13647,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14093,7 +14093,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14117,7 +14117,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14573,7 +14573,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14597,7 +14597,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15033,7 +15033,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15057,7 +15057,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15081,7 +15081,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15105,7 +15105,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15129,7 +15129,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15153,7 +15153,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15177,7 +15177,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15201,7 +15201,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15225,7 +15225,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15249,7 +15249,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15273,7 +15273,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15297,7 +15297,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15321,7 +15321,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15347,7 +15347,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15373,7 +15373,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15397,7 +15397,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15421,7 +15421,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15445,7 +15445,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15469,7 +15469,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15493,7 +15493,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15517,7 +15517,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15541,7 +15541,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15565,7 +15565,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15589,7 +15589,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15613,7 +15613,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15637,7 +15637,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15661,7 +15661,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15685,7 +15685,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15711,7 +15711,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15737,7 +15737,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16125,7 +16125,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16149,7 +16149,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16478,7 +16478,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16502,7 +16502,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16831,7 +16831,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16855,7 +16855,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17184,7 +17184,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17208,7 +17208,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17537,7 +17537,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17561,7 +17561,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17890,7 +17890,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17914,7 +17914,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18243,7 +18243,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18267,7 +18267,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18596,7 +18596,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18620,7 +18620,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18949,7 +18949,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18973,7 +18973,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -19302,7 +19302,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -19326,7 +19326,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -19657,7 +19657,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -19683,7 +19683,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20038,7 +20038,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20064,7 +20064,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20431,7 +20431,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20459,7 +20459,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20487,7 +20487,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20515,7 +20515,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20543,7 +20543,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20571,7 +20571,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20599,7 +20599,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20627,7 +20627,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20655,7 +20655,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20683,7 +20683,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20711,7 +20711,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20739,7 +20739,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20767,7 +20767,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20797,7 +20797,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20827,7 +20827,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20855,7 +20855,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20883,7 +20883,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20911,7 +20911,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20939,7 +20939,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20967,7 +20967,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20995,7 +20995,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21023,7 +21023,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21051,7 +21051,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21079,7 +21079,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21107,7 +21107,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21135,7 +21135,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21163,7 +21163,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21191,7 +21191,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21221,7 +21221,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21251,7 +21251,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21703,7 +21703,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21731,7 +21731,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22118,7 +22118,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22146,7 +22146,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22533,7 +22533,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22561,7 +22561,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22948,7 +22948,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22976,7 +22976,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -23371,7 +23371,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -23399,7 +23399,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -23794,7 +23794,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -23822,7 +23822,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -24209,7 +24209,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -24237,7 +24237,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -24624,7 +24624,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -24652,7 +24652,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25039,7 +25039,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25067,7 +25067,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25454,7 +25454,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25482,7 +25482,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25871,7 +25871,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25901,7 +25901,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -26314,7 +26314,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -26344,7 +26344,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

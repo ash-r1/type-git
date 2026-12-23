@@ -15,7 +15,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -68,7 +70,7 @@ const serialize = (tokens) =>
           ? [token[0] === '-w' ? `-w${token[1]}` : `${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^error: unrecognized argument: /, 'unrecognized'],
   [/^error: too many arguments given outside repository$/, 'outside-repository'],
@@ -136,7 +138,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'a'), 'x\n');
   for (const args of [
@@ -152,7 +154,7 @@ try {
   await mkdir(outside, { recursive: true });
   const cases = [];
   const unexpected = [];
-  const isHelp = (result) => result.status === 129 && /^usage: git shortlog /.test(result.stdout);
+  const isHelp = (result) => (result.status === 0 || result.status === 129) && /^usage: git shortlog /.test(result.stdout);
   const completion = (word) => word === '--git-completion-helper' || word === '--git-completion-helper-all';
   const record = (tokens, inRepository = true) => {
     const argv = ['shortlog', ...serialize(tokens)];
@@ -272,7 +274,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository with two commits on main, and a directory outside any repository (rows with inRepository false); no global or system configuration; empty file-backed stdin that is not a terminal',
+        `Git ${baseline}; one repository with two commits on main, and a directory outside any repository (rows with inRepository false); no global or system configuration; empty file-backed stdin that is not a terminal`,
       cases,
     },
     null,

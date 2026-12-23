@@ -12,7 +12,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -53,7 +55,7 @@ function git(args, cwd = directory) {
 }
 const operand = (value) => ({ operand: value });
 const serialize = (tokens) => tokens.flatMap((token) => (Array.isArray(token) ? token : [token.operand]));
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^usage: git merge-base /, 'arity'],
   [/^fatal: --is-ancestor takes exactly two commits$/, 'ancestor-arity'],
@@ -98,7 +100,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory);
   for (const args of [
     ['init', '-q', '--template=', '-b', 'main'],
@@ -120,7 +122,7 @@ try {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // Help prints usage on stdout; an arity refusal prints it on stderr.
-    const help = result.status === 129 && /^usage: git merge-base /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git merge-base /.test(result.stdout);
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     // Exit 1 without a diagnostic is "no merge base" (or not an ancestor); --fork-point also exits 1
     // when an object is not a commit, which object resolution decides.
@@ -180,7 +182,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository whose branches main and side diverge after a shared root commit, with main checked out; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one repository whose branches main and side diverge after a shared root commit, with main checked out; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

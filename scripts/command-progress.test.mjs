@@ -20,7 +20,7 @@ describe('per-command progress report', () => {
     expect(stash.scopes.map((scope) => scope.scope)).toContain('stash push');
     const push = stash.scopes.find((scope) => scope.scope === 'stash push');
     expect(push.nativeComparison.cases).toBeGreaterThan(0);
-    expect(push.versions.native).toContain('2.55.0');
+    expect(push.versions.native).toContain('2.56.1');
     // Root-dispatch rows ("stash" with argv "stash show ...") also count toward the operation.
     const { readdir, readFile } = await import('node:fs/promises');
     const dir = new URL('../test/fixtures/', import.meta.url);

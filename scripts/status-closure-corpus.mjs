@@ -9,7 +9,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-status-closure-'));
 const directory = join(base, 'repo');
@@ -50,7 +52,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : [`${token[0]}=${token[1]}`],
   );
-/** Refusals these cases may reach in Git 2.55.0; any other failure aborts generation. */
+/** Refusals these cases may reach in the baseline Git; any other failure aborts generation. */
 const DIAGNOSTICS = [
   /^fatal: options '--long' and '-z' cannot be used together$/,
   /^fatal: unsupported porcelain version '.*'$/,
@@ -88,7 +90,7 @@ const OPERANDS = [operand('file'), operand('')];
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   await writeFile(join(directory, '.gitignore'), 'ignored\n');
@@ -104,7 +106,7 @@ try {
     const result = git(argv);
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error):/.test(line)) ?? '';
     // A help exit prints usage on stdout and is an accepted invocation, as in the other oracles.
-    const usage = result.status === 129 && result.stdout.startsWith('usage:') && !result.stderr;
+    const usage = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage:') && !result.stderr;
     const valid = result.status === 0 || usage;
     if (valid ? diagnostic : !DIAGNOSTICS.some((p) => p.test(diagnostic))) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
@@ -132,7 +134,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated seeded repository with a modified tracked file, an untracked file and an ignored file; every ordered pair of the status closure vocabulary, format/NUL and matching/untracked triples in each position; empty file-backed stdin',
+        `Git ${baseline}; isolated seeded repository with a modified tracked file, an untracked file and an ignored file; every ordered pair of the status closure vocabulary, format/NUL and matching/untracked triples in each position; empty file-backed stdin`,
       cases,
     },
     null,

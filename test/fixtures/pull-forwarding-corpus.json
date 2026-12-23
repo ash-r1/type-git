@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; fresh copy of a depth-1 file:// clone of a two-commit upstream for every case; --dry-run inserted after the options unless dryRun is false; isolated configuration",
+  "profile": "Git 2.56.1; fresh copy of a depth-1 file:// clone of a two-commit upstream for every case; --dry-run inserted after the options unless dryRun is false; isolated configuration",
   "cases": [
     {
       "command": "pull",
