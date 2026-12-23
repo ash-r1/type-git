@@ -307,12 +307,15 @@ export async function branchRename(
 }
 
 /**
- * Whether deleting the branch `name` in a bare repository would leave HEAD unborn: the name, as
- * `git branch` expands it (`check-ref-format --branch` expands `@{-N}` and `@{upstream}`), ends
- * on the same ref as HEAD's symbolic-ref chain, so the first, a middle or the last link counts.
- * A `@{...}` name that cannot be expanded is refused, as its expansion is unknown. Case folds
- * under `core.ignorecase` (a loose ref in another case is the same file there) and Unicode is
- * composed under `core.precomposeunicode`, as Git composes arguments there.
+ * Whether deleting the branch `name` in a bare repository would leave HEAD unborn. The name is
+ * expanded as `git branch` expands it (`check-ref-format --branch` handles `@{-N}` and
+ * `@{upstream}`); a `@{...}` name that cannot be expanded is refused, as its expansion is unknown.
+ * The expansion is compared with every link of HEAD's symbolic-ref chain, walked one link at a time
+ * with `symbolic-ref --no-recurse` (Git 2.38+). Older Git cannot read one link, so there the name
+ * is refused when its own chain ends where HEAD's does, which also refuses an alias of HEAD's
+ * branch that HEAD does not go through. Case folds under `core.ignorecase` (a loose ref in another
+ * case is the same file there) and Unicode is composed under `core.precomposeunicode`, as Git
+ * composes arguments there.
  */
 async function namesHeadBranch(
   runner: ReturnType<typeof repoStateOf>['runner'],
@@ -326,13 +329,34 @@ async function namesHeadBranch(
   if (expanded.exitCode !== 0) {
     return name.includes('@{');
   }
-  const full = `refs/heads/${expanded.stdout.trim()}`;
-  const end = await runner.run(context, ['rev-parse', '--quiet', '--symbolic-full-name', full], {
-    signal,
-  });
-  let left = end.exitCode === 0 && end.stdout.trim() !== '' ? end.stdout.trim() : full;
-  let right = headTarget.trim();
-  if (left === right) {
+  let candidates = [`refs/heads/${expanded.stdout.trim()}`];
+  let links: string[] = [];
+  let current = 'HEAD';
+  for (let depth = 0; depth < 10; depth++) {
+    const link = await runner.run(context, ['symbolic-ref', '--quiet', '--no-recurse', current], {
+      signal,
+    });
+    if (link.exitCode === 129) {
+      // No --no-recurse: compare the end of the name's chain with the end of HEAD's.
+      const end = await runner.run(
+        context,
+        ['rev-parse', '--quiet', '--symbolic-full-name', candidates[0] as string],
+        { signal },
+      );
+      if (end.exitCode === 0 && end.stdout.trim() !== '') {
+        candidates.push(end.stdout.trim());
+      }
+      links = [headTarget.trim()];
+      break;
+    }
+    if (link.exitCode !== 0) {
+      break;
+    }
+    current = link.stdout.trim();
+    links.push(current);
+  }
+  const matches = (): boolean => candidates.some((candidate) => links.includes(candidate));
+  if (matches()) {
     return true;
   }
   const config = await runner.run(
@@ -340,19 +364,24 @@ async function namesHeadBranch(
     ['config', '--type=bool', '--get-regexp', '^core\\.(ignorecase|precomposeunicode)$'],
     { signal },
   );
-  const enabled = new Set(
-    config.stdout
-      .split('\n')
-      .filter((line) => line.endsWith(' true'))
-      .map((line) => line.split(' ')[0]),
-  );
-  if (enabled.has('core.precomposeunicode')) {
-    left = left.normalize('NFC');
-    right = right.normalize('NFC');
+  // One line per value from every scope, in order: the last one wins, as in Git.
+  const values = new Map<string, string>();
+  for (const line of config.stdout.split('\n')) {
+    const [key, value] = line.split(' ');
+    if (key && value) {
+      values.set(key, value);
+    }
   }
-  if (enabled.has('core.ignorecase')) {
-    left = left.toLowerCase();
-    right = right.toLowerCase();
+  let fold = (ref: string): string => ref;
+  if (values.get('core.precomposeunicode') === 'true') {
+    const previous = fold;
+    fold = (ref) => previous(ref).normalize('NFC');
   }
-  return left === right;
+  if (values.get('core.ignorecase') === 'true') {
+    const previous = fold;
+    fold = (ref) => previous(ref).toLowerCase();
+  }
+  candidates = candidates.map(fold);
+  links = links.map(fold);
+  return matches();
 }

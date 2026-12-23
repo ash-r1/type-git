@@ -103,7 +103,9 @@ describe('bare repository reads and ref updates', () => {
       );
     }
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
-    await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/alias']);
+    // An alias of HEAD's branch that HEAD does not go through is deleted (Git 2.38+).
+    await tg.branchDelete(bare, 'alias', { force: true });
+    expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/middle']);
     // Git appends what follows "@{u}" to the expansion: "topic@{u}x" names "mainx".
     await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
