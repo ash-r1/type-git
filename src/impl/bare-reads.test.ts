@@ -80,8 +80,12 @@ describe('bare repository reads and ref updates', () => {
     await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/other']);
     await tg.branchDelete(bare, 'topic@{u}', { force: true });
     expect(await tg.refExists(bare, 'refs/heads/other')).toBe(false);
-    // A name that expands to nothing is left to Git's own "not found" error.
-    await expect(tg.branchDelete(bare, 'main@{0}', { force: true })).rejects.not.toThrow(
+    // A "@{...}" name that cannot be expanded is refused: its expansion is unknown.
+    await expect(tg.branchDelete(bare, 'main@{0}', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    // A name that is not a branch is left to Git's own "not found" error.
+    await expect(tg.branchDelete(bare, 'missing', { force: true })).rejects.not.toThrow(
       'HEAD points to',
     );
     // Without core.ignorecase another case is another branch.
@@ -89,13 +93,26 @@ describe('bare repository reads and ref updates', () => {
     await tg.branchCreate(bare, 'Main', { startPoint: 'HEAD~1' });
     await tg.branchDelete(bare, 'Main', { force: true });
     await tg.branchDelete(bare, 'topic', { force: true });
-    // A symbolic branch HEAD names directly is refused, as is the branch at the end of it.
-    await tg.raw(bare, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/main']);
+    // Every link of HEAD's symbolic-ref chain is refused: the first, a middle and the last.
+    await tg.raw(bare, ['symbolic-ref', 'refs/heads/middle', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/middle']);
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/alias']);
-    await expect(tg.branchDelete(bare, 'alias', { force: true })).rejects.toThrow('HEAD points to');
-    await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
+    for (const name of ['alias', 'middle', 'main']) {
+      await expect(tg.branchDelete(bare, name, { force: true }), name).rejects.toThrow(
+        'HEAD points to',
+      );
+    }
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/alias']);
+    await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/middle']);
+    // Git appends what follows "@{u}" to the expansion: "topic@{u}x" names "mainx".
+    await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
+    await tg.raw(bare, ['config', 'branch.topic.remote', '.']);
+    await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/mai']);
+    await expect(tg.branchDelete(bare, 'topic@{u}n', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await tg.branchDelete(bare, 'topic', { force: true });
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');

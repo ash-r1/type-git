@@ -264,40 +264,7 @@ export async function branchDelete(
     const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], {
       signal: opts?.signal,
     });
-    // Git expands "@{...}" forms (such as "topic@{u}") before deleting, so compare the expansion.
-    // rev-parse prints nothing for "@{-N}" when a tag shares the branch name, while Git still
-    // deletes the branch: refuse that case. Other names that resolve to nothing are left to Git.
-    let full = `refs/heads/${name}`;
-    if (head.exitCode === 0 && name.includes('@{')) {
-      const resolved = await runner.run(
-        context,
-        ['rev-parse', '--quiet', '--symbolic-full-name', name],
-        { signal: opts?.signal },
-      );
-      const expansion = resolved.exitCode === 0 ? resolved.stdout.trim() : '';
-      full = expansion === '' && name.includes('@{-') ? 'unresolved' : expansion;
-    }
-    // HEAD may name a symbolic branch that points on to another; deleting either unbirths HEAD.
-    // --no-recurse needs Git 2.38, so older Git compares only the end of the chain.
-    const direct = await runner.run(context, ['symbolic-ref', '--quiet', '--no-recurse', 'HEAD'], {
-      signal: opts?.signal,
-    });
-    const targets = [head.stdout.trim()];
-    if (direct.exitCode === 0) {
-      targets.push(direct.stdout.trim());
-    }
-    // Case folds only where the repository says its file system ignores case; there a loose ref
-    // in another case is the same file, so a distinct packed ref in another case is refused too.
-    if (head.exitCode === 0 && full !== '' && !targets.includes(full)) {
-      const ignoreCase = await runner.run(context, ['config', '--type=bool', 'core.ignorecase'], {
-        signal: opts?.signal,
-      });
-      if (ignoreCase.stdout.trim() === 'true') {
-        full = full.toLowerCase();
-        targets.splice(0, targets.length, ...targets.map((target) => target.toLowerCase()));
-      }
-    }
-    if (head.exitCode === 0 && full !== '' && (full === 'unresolved' || targets.includes(full))) {
+    if (head.exitCode === 0 && (await namesHeadBranch(runner, context, name, head.stdout, opts))) {
       throw new GitArgumentError(
         `branch.delete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
       );
@@ -337,4 +304,55 @@ export async function branchRename(
       signal: opts?.signal,
     },
   );
+}
+
+/**
+ * Whether deleting the branch `name` in a bare repository would leave HEAD unborn: the name, as
+ * `git branch` expands it (`check-ref-format --branch` expands `@{-N}` and `@{upstream}`), ends
+ * on the same ref as HEAD's symbolic-ref chain, so the first, a middle or the last link counts.
+ * A `@{...}` name that cannot be expanded is refused, as its expansion is unknown. Case folds
+ * under `core.ignorecase` (a loose ref in another case is the same file there) and Unicode is
+ * composed under `core.precomposeunicode`, as Git composes arguments there.
+ */
+async function namesHeadBranch(
+  runner: ReturnType<typeof repoStateOf>['runner'],
+  context: ReturnType<typeof repoStateOf>['context'],
+  name: string,
+  headTarget: string,
+  opts: ExecOpts | undefined,
+): Promise<boolean> {
+  const signal = opts?.signal;
+  const expanded = await runner.run(context, ['check-ref-format', '--branch', name], { signal });
+  if (expanded.exitCode !== 0) {
+    return name.includes('@{');
+  }
+  const full = `refs/heads/${expanded.stdout.trim()}`;
+  const end = await runner.run(context, ['rev-parse', '--quiet', '--symbolic-full-name', full], {
+    signal,
+  });
+  let left = end.exitCode === 0 && end.stdout.trim() !== '' ? end.stdout.trim() : full;
+  let right = headTarget.trim();
+  if (left === right) {
+    return true;
+  }
+  const config = await runner.run(
+    context,
+    ['config', '--type=bool', '--get-regexp', '^core\\.(ignorecase|precomposeunicode)$'],
+    { signal },
+  );
+  const enabled = new Set(
+    config.stdout
+      .split('\n')
+      .filter((line) => line.endsWith(' true'))
+      .map((line) => line.split(' ')[0]),
+  );
+  if (enabled.has('core.precomposeunicode')) {
+    left = left.normalize('NFC');
+    right = right.normalize('NFC');
+  }
+  if (enabled.has('core.ignorecase')) {
+    left = left.toLowerCase();
+    right = right.toLowerCase();
+  }
+  return left === right;
 }
