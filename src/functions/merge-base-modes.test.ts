@@ -213,6 +213,8 @@ describe('merge-base modes', () => {
     await expect(mergeBase(repo, ['main', 'b'])).rejects.toBeInstanceOf(GitError);
     await expect(mergeBase(repo, ['main', 'b'], { all: true })).rejects.toBeInstanceOf(GitError);
     await expect(mergeBaseOctopus(repo, ['main', 'b'])).rejects.toBeInstanceOf(GitError);
+    // Git before 2.56 exits 0 here after reporting the unreadable commit.
+    await expect(mergeBaseIndependent(repo, ['main', 'b'])).rejects.toBeInstanceOf(GitError);
   });
 
   it('throws for an already aborted signal', async () => {

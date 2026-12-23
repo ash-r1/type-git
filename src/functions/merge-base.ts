@@ -1,6 +1,6 @@
 import { checkedRevision } from '../core/operands.js';
 import type { MergeBaseOpts, WorktreeRepo } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { reportsGitError } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
@@ -45,7 +45,8 @@ export async function isAncestor(
  * Run a merge-base mode that lists commits. Exit 1 with no output means none, unless Git also
  * reported an error: older Git exits 1 when it cannot read a commit, and a non-commit `commit`
  * of --fork-point exits 1 too, so an `error:`/`fatal:` line on stderr throws. Warnings (such as
- * an ambiguous refname, over several lines) and trace lines do not.
+ * an ambiguous refname, over several lines) and trace lines do not. An error line throws on exit
+ * 0 too.
  */
 async function mergeBaseList(
   repo: WorktreeRepo,
@@ -67,6 +68,16 @@ async function mergeBaseList(
     return [];
   }
   runner.checkResult(context, args, result);
+  if (reportsGitError(result.stderr)) {
+    // Git before 2.56 can print `error: Could not read <commit>` and still exit 0 from
+    // --independent, listing commits it could not walk past.
+    throw new GitError('NonZeroExit', `git ${args[0]} reported an error: ${result.stderr.trim()}`, {
+      argv: ['git', ...args],
+      exitCode: result.exitCode,
+      stdout: result.stdout,
+      stderr: result.stderr,
+    });
+  }
   return parseLines(result.stdout);
 }
 
