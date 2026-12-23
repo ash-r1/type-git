@@ -1,0 +1,148 @@
+name: Native Corpus Check
+
+# Re-runs the native corpus scripts in --check mode with the Git and git-lfs releases their
+# fixtures were recorded with (see scripts/corpus-check.mjs). Separate from CI because the
+# checks take over an hour of real Git runs in total and need pinned releases built from source.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'spec/**'
+      - 'test/fixtures/**'
+      - 'test/types/**'
+      - '.github/workflows/corpus-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'spec/**'
+      - 'test/fixtures/**'
+      - 'test/types/**'
+      - '.github/workflows/corpus-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corpus-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SHARDS: 6
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      git: ${{ steps.plan.outputs.git }}
+      git-key: ${{ steps.plan.outputs.git-key }}
+      lfs: ${{ steps.plan.outputs.lfs }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read the releases the corpus scripts need
+        id: plan
+        run: |
+          node scripts/corpus-check.mjs --plan > "$RUNNER_TEMP/plan.json"
+          node -e "
+            const p = require(process.argv[1]);
+            for (const s of p.skipped) console.log('skipped ' + s.script + ': ' + s.reason);
+            console.log(p.checks.length + ' checks; Git ' + p.git.join(', ') + '; git-lfs ' + p.lfs.join(', '));
+          " "$RUNNER_TEMP/plan.json"
+          {
+            echo "git=$(node -p "require('$RUNNER_TEMP/plan.json').git.join(' ')")"
+            echo "git-key=$(node -p "require('$RUNNER_TEMP/plan.json').git.join('-')")"
+            echo "lfs=$(node -p "require('$RUNNER_TEMP/plan.json').lfs.join(' ')")"
+            echo "shards=$(node -p "JSON.stringify(Array.from({ length: $SHARDS }, (_, i) => i + 1))")"
+          } >> "$GITHUB_OUTPUT"
+
+  build-git:
+    name: Build pinned Git
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Cache the pinned Git builds
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/pinned-git
+          key: pinned-git-${{ runner.os }}-${{ needs.plan.outputs.git-key }}-v1
+
+      - name: Build Git from source
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          RELEASES: ${{ needs.plan.outputs.git }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev libcurl4-gnutls-dev libexpat1-dev libpcre2-dev gettext zlib1g-dev
+          # A release key is <version>[+unsigned-char]; the suffix builds with -funsigned-char.
+          for release in $RELEASES; do
+            version="${release%%+*}"
+            cflags="-g -O2"
+            if [ "$release" != "$version" ]; then cflags="$cflags -funsigned-char"; fi
+            cd "$RUNNER_TEMP"
+            if [ ! -d "git-$version" ]; then
+              curl -fsS --retry 3 "https://www.kernel.org/pub/software/scm/git/git-$version.tar.gz" -o git.tar.gz
+              tar -xzf git.tar.gz
+            fi
+            make -C "git-$version" clean >/dev/null
+            flags=(prefix="$HOME/pinned-git/$release" NO_TCLTK=YesPlease USE_LIBPCRE2=YesPlease CFLAGS="$cflags")
+            make -C "git-$version" "${flags[@]}" all -j"$(nproc)"
+            make -C "git-$version" "${flags[@]}" install
+            "$HOME/pinned-git/$release/bin/git" --version | grep -qx "git version $version"
+          done
+
+  check:
+    name: Corpus check (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: [plan, build-git]
+    # Keep the image that built the cached Git: x86_64 (signed char) and glibc 2.39, whose C23
+    # strtol accepts the 0b prefixes that the numeric corpora record.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      # The checks import only Node builtins and scripts/*.mjs, so no dependencies are installed.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore the pinned Git builds
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/pinned-git
+          key: pinned-git-${{ runner.os }}-${{ needs.plan.outputs.git-key }}-v1
+          fail-on-cache-miss: true
+
+      - name: Download the pinned git-lfs
+        env:
+          RELEASES: ${{ needs.plan.outputs.lfs }}
+        run: |
+          for release in $RELEASES; do
+            mkdir -p "$RUNNER_TEMP/lfs/$release"
+            curl -fsSL --retry 3 \
+              "https://github.com/git-lfs/git-lfs/releases/download/v$release/git-lfs-linux-amd64-v$release.tar.gz" \
+              | tar -xz -C "$RUNNER_TEMP/lfs/$release" --strip-components=1
+            "$RUNNER_TEMP/lfs/$release/git-lfs" version | grep -q "^git-lfs/$release "
+          done
+
+      - name: Run the corpus checks
+        env:
+          GIT_RELEASES: ${{ needs.plan.outputs.git }}
+          LFS_RELEASES: ${{ needs.plan.outputs.lfs }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          args=()
+          for release in $GIT_RELEASES; do args+=("--git=$release:$HOME/pinned-git/$release/bin"); done
+          for release in $LFS_RELEASES; do args+=("--lfs=$release:$RUNNER_TEMP/lfs/$release"); done
+          node scripts/corpus-check.mjs "${args[@]}" "--shard=$SHARD/$SHARDS"
