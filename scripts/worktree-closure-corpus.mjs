@@ -12,6 +12,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
@@ -69,17 +72,8 @@ const defaultBranchName = (path) => {
   const start = separator > 0 ? separator + 1 : 0;
   return path.slice(start, start + end);
 };
-/** Native successes refused by a type-git restriction: a final -b/-B name that is empty or option-like, with a commit-ish. */
-const restricted = (row) => {
-  const name = row.tokens.findLast((token) => Array.isArray(token) && ['-b', '-B'].includes(token[0]));
-  return (
-    row.tokens.filter((token) => !Array.isArray(token)).length === 2 &&
-    name !== undefined &&
-    (name[1] === '' || name[1].startsWith('-'))
-  );
-};
 const has = (tokens, ...flags) => tokens.some((token) => Array.isArray(token) && flags.includes(token[0]));
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^usage: git worktree /, 'usage'],
   [/^error: need a subcommand$/, 'subcommand'],
@@ -151,7 +145,7 @@ try {
   await mkdir(seed);
   await mkdir(area);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], area).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], area).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory);
   for (const args of [
     ['init', '-q', '--bare', '-b', 'main', '../up'],
@@ -236,9 +230,7 @@ try {
         unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
       }
     }
-    const row = { command, tokens, argv, valid: result.status === 0, delegated, status: result.status, diagnostic, ...(site ? { site } : {}) };
-    if (row.valid && restricted(row)) row.restricted = true;
-    cases.push(row);
+    cases.push({ command, tokens, argv, valid: result.status === 0, delegated, status: result.status, diagnostic, ...(site ? { site } : {}) });
   };
   for (const [sub, words] of Object.entries(WORDS)) {
     const command = sub ? `worktree ${sub}` : 'worktree';
@@ -299,7 +291,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed area: repo on main with one commit and a branch other, remote o fetched from a local bare ../up holding main and rt, a linked worktree ../wt on wtb, a locked worktree ../lk (reason r) and a worktree ../dirty with an untracked file; single words and ordered pairs of distinct words per subcommand crossed with operand shapes, branch names and default-branch paths, expiry dates; parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed area: repo on main with one commit and a branch other, remote o fetched from a local bare ../up holding main and rt, a linked worktree ../wt on wtb, a locked worktree ../lk (reason r) and a worktree ../dirty with an untracked file; single words and ordered pairs of distinct words per subcommand crossed with operand shapes, branch names and default-branch paths, expiry dates; parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin`,
       cases,
     },
     null,
@@ -310,13 +302,10 @@ try {
   // runtime only (like commit --date), so those rows are runtime-only.
   const typeRows = [];
   const taken = new Map();
-  // Rows that Git accepts only because a guessed remote-tracking branch replaces an invalid -b
-  // or -B name are refused by a type-git restriction (cli.worktree add.*-name-with-commit-ish).
   const untyped = (row) =>
     row.tokens.some((token) => Array.isArray(token) && (token[0] === '--bogus' || token[0] === '--expire')) ||
     // Expiry dates, like commit dates, are checked at run time only, also after a raw --e word.
-    /^fatal: malformed expiration date /.test(row.diagnostic) ||
-    (row.valid && restricted(row));
+    /^fatal: malformed expiration date /.test(row.diagnostic);
   for (const row of cases.filter((candidate) => !candidate.delegated && !untyped(candidate))) {
     const family = `${row.command}:${row.parser ? 'parser:' : ''}${row.site ?? ''}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}`;
     if ((taken.get(family) ?? 0) < 2) {

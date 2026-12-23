@@ -1,5 +1,5 @@
 // Independent native oracle for the git log and git show option grammar, rule combinations and
-// operand forms. Outcomes come from Git 2.55.0 itself; option spellings and value forms are read
+// operand forms. Outcomes come from the baseline Git itself; option spellings and value forms are read
 // from the upstream extraction (spec/upstream), and sample values are hand-picked from the Git
 // sources. No Type-Git schema or validator decides a case.
 import { closeSync, openSync } from 'node:fs';
@@ -8,6 +8,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-log-show-option-'));
@@ -59,7 +62,7 @@ try {
   await writeFile(join(directory, 'oracle-input'), '');
   // An untracked -O order file.
   await writeFile(join(directory, 'order'), 'b\na\n');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   for (const [path, content] of [['a', 'one\n'], ['b', 'two\n'], ['x', 'three\n'], ['d1/f', 'left\n']]) {
     await mkdir(join(directory, path, '..'), { recursive: true });
@@ -112,7 +115,7 @@ try {
   // Help, completion and --end-of-options exits are covered by the parser-exit corpora.
   for (const name of ['-h', '--help', '--help-all', '--git-completion-helper', '--git-completion-helper-all', '--end-of-options']) forms.delete(name);
 
-  // Sample values from the Git 2.55.0 callbacks; invalid samples probe each value grammar.
+  // Sample values from the baseline Git callbacks; invalid samples probe each value grammar.
   const date = ['2000-01-01', 'yesterday', 'bad', ''];
   const regex = ['x', '[', ''];
   const count = [0, 1, -1];
@@ -293,7 +296,7 @@ try {
     record('operands', tokens, extra(tokens));
   }
 
-  const profile = 'Git 2.55.0, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge); clean worktree; empty stdin; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction';
+  const profile = `Git ${baseline}, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge); clean worktree; empty stdin; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction`;
   const fixture = JSON.stringify({ profile, cases: [...groups.options, ...groups.combinations, ...groups.operands] }, null, 1) + '\n';
   // Literal-type witnesses: a few accepted and refused rows per new rule family, kept small for the
   // contract type-check heap; every row is still compared with the runtime builder.

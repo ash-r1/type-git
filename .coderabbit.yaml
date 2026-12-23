@@ -11,6 +11,7 @@ reviews:
     - "!src/constraints/*.generated.ts"
     - "!src/constraints/integer-type-tables.ts"
     - "!src/constraints/url-byte-types.ts"
+    - "!docs/design/command-exploration.json"
   pre_merge_checks:
     title:
       mode: warning
