@@ -239,9 +239,12 @@ export async function push(
 ): Promise<void> {
   validateOptions('push', opts);
   const lease = opts?.forceWithLease;
-  // Git 2.98 refuses a lease whose ref is not a valid ref name; earlier releases accept it and
-  // never match it, so the push proceeds without the protection the caller asked for.
-  if (typeof lease === 'object' && !validRefnameFormat(lease.refname, true)) {
+  // Git 2.98 refuses a lease whose ref is not a valid ref name; earlier releases silently ignore
+  // it, so the push is not forced and fails as non-fast-forward instead of naming the bad ref.
+  if (
+    typeof lease === 'object' &&
+    (typeof lease.refname !== 'string' || !validRefnameFormat(lease.refname, true))
+  ) {
     throw new GitArgumentError(
       `push: forceWithLease.refname is not a valid ref name: ${JSON.stringify(lease.refname)}`,
     );

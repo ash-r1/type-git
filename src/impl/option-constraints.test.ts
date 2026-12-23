@@ -1781,7 +1781,7 @@ describe('option constraints against independent Git executions', () => {
       repo.workdir,
     );
     spy.mockClear();
-    // Git 2.98 refuses these; earlier releases never match them and push without the lease.
+    // Git 2.98 refuses these; earlier releases silently ignore the lease and do not force.
     for (const refname of ['', 'a..b', 'refs/heads/x.lock', 'main~1', '@']) {
       await expect(
         tg.push(checked, { remote: 'origin', forceWithLease: { refname } }),
@@ -1790,6 +1790,10 @@ describe('option constraints against independent Git executions', () => {
         tg.push(checked, { remote: 'origin', forceWithLease: { refname, expect: '' } }),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
+    await expect(
+      // @ts-expect-error -- a JavaScript caller can pass a non-string ref name.
+      tg.push(checked, { remote: 'origin', forceWithLease: { refname: undefined } }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spy).not.toHaveBeenCalled();
     // A one-level name such as `main` is a valid lease ref.
     await expect(
