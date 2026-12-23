@@ -62,7 +62,7 @@ async function mergeBaseList(
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
   const stderr = mode.skipsUnreadable
-    ? result.stderr.replace(/^error: Could not read [0-9a-f]+\n?/gm, '')
+    ? result.stderr.replace(/^error: Could not read [0-9a-f]+$\n?/gm, '')
     : result.stderr;
   if (
     result.exitCode === 1 &&
@@ -177,7 +177,8 @@ export async function mergeBaseIndependent(
  * `commit` defaults to `HEAD`. Returns `undefined` when Git finds no fork point (exit 1): when
  * neither `ref` nor its reflog holds an ancestor of `commit`. A `ref` that names no ref or is
  * ambiguous, or a `commit` that does not resolve to a commit, throws `GitError`. Reflog entries
- * whose commit is gone (after a history rewrite and gc) are skipped, as Git skips them.
+ * whose commit is gone (after a history rewrite and gc) are skipped, as Git skips them. Before
+ * answering `undefined`, plain `merge-base` checks that `commit` and the history can be read.
  *
  * @example
  * ```typescript
@@ -195,5 +196,29 @@ export async function mergeBaseForkPoint(
     args.push(checkedRevision('mergeBaseForkPoint', 'commit', commit));
   }
   const [point] = await mergeBaseList(repo, args, opts, { skipsUnreadable: true });
+  if (point === undefined) {
+    // Git also answers "none" when it cannot read `commit` (with nothing on stderr) or a commit
+    // in the walk (with the line skipped above, before Git 2.56). Plain merge-base fails on both
+    // and exits 1 only for unrelated histories.
+    const { runner, context } = repoStateOf(repo, 'worktree');
+    const check = [
+      'merge-base',
+      args[2] as string,
+      commit === undefined ? 'HEAD' : (args[3] as string),
+    ];
+    const result = await runner.run(context, check, {
+      signal: opts?.signal,
+      env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
+    });
+    if (result.exitCode !== 0 && !(result.exitCode === 1 && !reportsGitError(result.stderr))) {
+      runner.checkResult(context, check, result);
+      throw new GitError('NonZeroExit', `git merge-base failed: ${result.stderr.trim()}`, {
+        argv: ['git', ...check],
+        exitCode: result.exitCode,
+        stdout: result.stdout,
+        stderr: result.stderr,
+      });
+    }
+  }
   return point;
 }

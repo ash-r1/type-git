@@ -157,6 +157,21 @@ describe('merge-base modes', () => {
     expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(fork);
   });
 
+  it('mergeBaseForkPoint throws when Git cannot read commit or a commit in the walk', async () => {
+    const repo = await repository();
+    await commitOn(repo, 'main', 'b');
+    await run(repo, ['branch', 'topic']);
+    await commitOn(repo, 'main', 'c');
+    const t1 = await commitOn(repo, 'topic', 't1');
+    const t2 = await commitOn(repo, 'topic', 't2');
+    await run(repo, ['checkout', '-q', 'main']);
+    const objects = join(repo.workdir, '.git', 'objects');
+    await unlink(join(objects, t1.slice(0, 2), t1.slice(2)));
+    await expect(mergeBaseForkPoint(repo, 'main', 'topic')).rejects.toBeInstanceOf(GitError);
+    await unlink(join(objects, t2.slice(0, 2), t2.slice(2)));
+    await expect(mergeBaseForkPoint(repo, 'main', 'topic')).rejects.toBeInstanceOf(GitError);
+  });
+
   it('mergeBaseForkPoint returns undefined without a fork point and throws for a missing ref', async () => {
     const repo = await repository();
     await run(repo, ['checkout', '-q', '--orphan', 'other']);

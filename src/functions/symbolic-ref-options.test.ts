@@ -120,6 +120,11 @@ describe('symbolic-ref options', () => {
         GitArgumentError,
       );
     }
+    for (const target of ['../../x y', 'refs/heads/a..b', 'refs/heads/a\nb']) {
+      await expect(symbolicRef(repo, 'refs/heads/alias', target)).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
     await symbolicRef(repo, 'refs/heads/alias', 'refs/heads/main');
     await symbolicRef(repo, 'MY_HEAD', 'refs/heads/main');
     expect(await symbolicRef(repo, 'MY_HEAD')).toBe('refs/heads/main');

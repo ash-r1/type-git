@@ -81,7 +81,14 @@ export async function symbolicRef(
     if (opts?.reason !== undefined) {
       args.push('-m', checkedOptionValue('symbolicRef', 'reason', opts.reason));
     }
-    args.push(checkedSymbolicRefName(name), checkedOperand('symbolicRef', 'ref', newRef));
+    const target = checkedOperand('symbolicRef', 'ref', newRef);
+    // Git 2.43+ refuses an invalid target (builtin/symbolic-ref.c); older Git writes it as is.
+    if (!validRefnameFormat(target, true)) {
+      throw new GitArgumentError(
+        `symbolicRef: ref must be a valid ref name (got ${JSON.stringify(target)})`,
+      );
+    }
+    args.push(checkedSymbolicRefName(name), target);
     await runner.runOrThrow(context, args, {
       signal: opts?.signal,
     });
