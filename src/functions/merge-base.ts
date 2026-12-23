@@ -45,9 +45,10 @@ export async function isAncestor(
  * Run a merge-base mode that lists commits. Exit 1 with no output means none, unless Git also
  * reported an error: older Git exits 1 when it cannot read a commit, and a non-commit `commit`
  * of --fork-point exits 1 too, so an `error:`/`fatal:` line on stderr throws. Warnings (such as
- * an ambiguous refname, over several lines) and trace lines do not. An error line throws on
- * exit 0 too: Git before 2.56 can print `error: Could not read <commit>` and still exit 0,
- * listing commits it could not walk past. With `skipsUnreadable` (--fork-point, which skips reflog
+ * an ambiguous refname, over several lines) and trace lines do not. On exit 0, Git before 2.56
+ * can print `error: Could not read <commit>` and still list commits it could not walk past, so
+ * that line throws; other error lines (such as a stale alternates entry) leave a correct answer
+ * and do not, except with `anyErrorAtExit0`. With `skipsUnreadable` (--fork-point, which skips reflog
  * entries whose commit is gone and reports each as `error: Could not read <hash>`), such lines
  * are not errors.
  */
@@ -55,7 +56,7 @@ async function mergeBaseList(
   repo: Repo,
   args: string[],
   opts: ExecOpts | undefined,
-  mode: { skipsUnreadable?: boolean } = {},
+  mode: { anyErrorAtExit0?: boolean; skipsUnreadable?: boolean } = {},
 ): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.run(context, args, {
@@ -75,7 +76,11 @@ async function mergeBaseList(
     return [];
   }
   runner.checkResult(context, args, result);
-  if (reportsGitError(stderr)) {
+  if (
+    mode.anyErrorAtExit0
+      ? reportsGitError(stderr)
+      : /^error: Could not read [0-9a-f]+$/m.test(stderr)
+  ) {
     throw new GitError('NonZeroExit', `git ${args[0]} reported an error: ${result.stderr.trim()}`, {
       argv: ['git', ...args],
       exitCode: result.exitCode,
@@ -164,6 +169,7 @@ export async function mergeBaseIndependent(
     repo,
     ['merge-base', '--independent', ...checkedCommits('mergeBaseIndependent', commits, 1)],
     opts,
+    { anyErrorAtExit0: true },
   );
 }
 

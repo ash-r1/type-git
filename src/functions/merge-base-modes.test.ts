@@ -121,6 +121,22 @@ describe('merge-base modes', () => {
     expect(await mergeBaseOctopus(repo, ['main'])).toEqual([a]);
   });
 
+  it('a stale alternates entry does not turn a found base into an error', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'topic']);
+    const a = await commitOn(repo, 'main', 'a');
+    await commitOn(repo, 'topic', 't');
+    await writeFile(
+      join(repo.workdir, '.git', 'objects', 'info', 'alternates'),
+      `${join(tempDir, 'gone', 'objects')}\n`,
+    );
+    expect(await mergeBase(repo, ['main', 'topic'])).toEqual([root]);
+    expect(await mergeBaseOctopus(repo, ['main', 'topic'])).toEqual([root]);
+    expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(root);
+    expect(a).not.toBe(root);
+  });
+
   it('mergeBaseIndependent drops commits reachable from the others', async () => {
     const repo = await repository();
     const root = await run(repo, ['rev-parse', 'HEAD']);
