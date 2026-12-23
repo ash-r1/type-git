@@ -10,8 +10,11 @@ import { repoStateOf } from '../internal/repo-state.js';
  */
 function checkedSymbolicRefName(name: string): string {
   const rest = name.startsWith('refs/') ? name.slice('refs/'.length) : undefined;
-  const safe =
-    rest === undefined
+  // A backslash is a path separator on Windows, so it could step out of refs/ there; no valid
+  // ref name holds one.
+  const safe = name.includes('\\')
+    ? false
+    : rest === undefined
       ? /^[A-Z_]+$/.test(name)
       : rest !== '' &&
         rest.split('/').every((part) => part !== '' && part !== '.' && part !== '..');

@@ -102,7 +102,15 @@ describe('symbolic-ref options', () => {
 
   it('refuses names Git 2.56 refuses to write, which older Git writes as files', async () => {
     const repo = await repository();
-    for (const name of ['../../escape', 'hooks/zz', 'refs/', 'refs/a/../b', 'refs//a', 'head']) {
+    for (const name of [
+      '../../escape',
+      'hooks/zz',
+      'refs/',
+      'refs/a/../b',
+      'refs//a',
+      'head',
+      'refs/heads\\..\\..\\config',
+    ]) {
       await expect(symbolicRef(repo, name, 'refs/heads/main')).rejects.toBeInstanceOf(
         GitArgumentError,
       );
