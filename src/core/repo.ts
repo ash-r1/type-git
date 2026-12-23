@@ -389,7 +389,11 @@ export type FetchOpts = CheckedOptions<
  * Force with lease options for git push
  */
 export type ForceWithLeaseOpts = {
-  /** Reference name to check (e.g., 'refs/heads/main') */
+  /**
+   * Reference name to check (e.g., 'refs/heads/main'; short forms such as 'main' and
+   * 'origin/main' are fine). It must be a valid ref name: `push()` throws `GitArgumentError`
+   * otherwise, as Git 2.98 refuses it and earlier releases silently ignore the lease.
+   */
   refname: string;
   /** Expected value of the ref (commit hash) */
   expect?: string;
