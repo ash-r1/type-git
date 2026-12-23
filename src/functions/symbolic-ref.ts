@@ -7,8 +7,8 @@ import { repoStateOf } from '../internal/repo-state.js';
 /** Pseudorefs Git 2.56 refuses to turn into symbolic refs; older Git overwrites them. */
 const PSEUDOREFS = new Set(['FETCH_HEAD', 'MERGE_HEAD']);
 /**
- * Upper-case spellings of files and directories in a Git directory, which a case-insensitive file
- * system would overwrite.
+ * Files and directories in a Git directory that are not refs, which Git before 2.56 would
+ * overwrite (also through a case-insensitive file system, as `CONFIG` for `config`).
  */
 const GIT_DIR_ENTRIES = new Set([
   'CONFIG',
@@ -25,6 +25,15 @@ const GIT_DIR_ENTRIES = new Set([
   'COMMONDIR',
   'GITDIR',
   'LFS',
+  'BRANCHES',
+  'REMOTES',
+  'SEQUENCER',
+  'REFTABLE',
+  'MERGE_MSG',
+  'MERGE_MODE',
+  'SQUASH_MSG',
+  'COMMIT_EDITMSG',
+  'TAG_EDITMSG',
 ]);
 
 /**

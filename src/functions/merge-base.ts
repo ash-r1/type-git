@@ -208,14 +208,18 @@ export async function mergeBaseForkPoint(
     const commitArg = commit === undefined ? 'HEAD' : (args[3] as string);
     const check = [
       'merge-base',
-      /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(ref) ? commitArg : (args[2] as string),
+      /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(ref) ? commitArg : (args[2] as string),
       commitArg,
     ];
     const result = await runner.run(context, check, {
       signal: opts?.signal,
       env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
     });
-    if (result.exitCode !== 0 && !(result.exitCode === 1 && !reportsGitError(result.stderr))) {
+    if (
+      result.aborted ||
+      result.signal ||
+      (result.exitCode !== 0 && !(result.exitCode === 1 && !reportsGitError(result.stderr)))
+    ) {
       runner.checkResult(context, check, result);
       throw new GitError('NonZeroExit', `git merge-base failed: ${result.stderr.trim()}`, {
         argv: ['git', ...check],

@@ -114,6 +114,8 @@ describe('symbolic-ref options', () => {
       'MERGE_HEAD',
       'CONFIG',
       'OBJECTS',
+      'MERGE_MSG',
+      'COMMIT_EDITMSG',
       'refs/heads/a b',
       'refs/heads/.x',
       'refs/heads/x.lock',
