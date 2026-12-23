@@ -150,11 +150,30 @@ describe('required native root dispatch', () => {
   });
   const modernTargets = [
     ['hook', ['run', '--ignore-missing', 'pre-commit']],
-    ['maintenance', ['run', '--task=commit-graph']],
     ['refs', ['verify']],
     ['repo', ['info', '--format=lines']],
     ['history', ['reword', '--dry-run', 'HEAD']],
   ] as const;
+  it.skipIf(!nativeCommands.has('maintenance'))(
+    'executes maintenance dispatch in an isolated repository',
+    () => {
+      // maintenance dispatches to the operation grammar, so its options are typed tuples.
+      compare(
+        'maintenance',
+        [{ operand: 'run' }, ['--task', 'commit-graph']],
+        ['run', '--task=commit-graph'],
+        true,
+      );
+      // A literal operand that Git reads as an option is refused on purpose.
+      expect(() =>
+        commandArguments(
+          'maintenance',
+          [{ operand: 'run' }, { operand: '--task=commit-graph' }] as never,
+          true,
+        ),
+      ).toThrow(GitArgumentError);
+    },
+  );
   for (const [command, words] of modernTargets) {
     it.skipIf(!nativeCommands.has(command))(
       `executes ${command} dispatch in an isolated repository`,
