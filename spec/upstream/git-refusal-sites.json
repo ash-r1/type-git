@@ -5895,6 +5895,81 @@
         }
       }
     },
+    "builtin/commit-tree.c": {
+      "sha256": "6ba4689d99c2075aaac7a55bf322a8bc8c786b5eb43b8e4024dc4f397dbd3644",
+      "functions": {
+        "cmd_commit_tree": {
+          "sites": [
+            {
+              "call": "show_usage_with_options_if_asked",
+              "text": null,
+              "line": 131
+            },
+            {
+              "call": "die",
+              "text": "must give exactly one tree",
+              "line": 137
+            },
+            {
+              "call": "die",
+              "text": "not a valid object name %s",
+              "line": 140
+            },
+            {
+              "call": "die_errno",
+              "text": "git commit-tree: failed to read",
+              "line": 144
+            }
+          ],
+          "references": [
+            "parse_file_arg_callback",
+            "parse_message_arg_callback",
+            "parse_parent_arg_callback"
+          ]
+        },
+        "new_parent": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "duplicate parent %s ignored",
+              "line": 33
+            }
+          ],
+          "references": []
+        },
+        "parse_file_arg_callback": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "git commit-tree: failed to read '%s'",
+              "line": 88
+            },
+            {
+              "call": "die_errno",
+              "text": "git commit-tree: failed to close '%s'",
+              "line": 90
+            }
+          ],
+          "references": []
+        },
+        "parse_message_arg_callback": {
+          "sites": [],
+          "references": []
+        },
+        "parse_parent_arg_callback": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "not a valid object name %s",
+              "line": 50
+            }
+          ],
+          "references": [
+            "new_parent"
+          ]
+        }
+      }
+    },
     "builtin/commit.c": {
       "sha256": "e566f2092ed52b6a1afa87ed62cd5bed7d18dd9723a990fcca9265ad46a18025",
       "functions": {
@@ -8769,6 +8844,63 @@
           "references": [
             "grep_lock",
             "grep_unlock"
+          ]
+        }
+      }
+    },
+    "builtin/hash-object.c": {
+      "sha256": "d5b371cce3ad59dc2aedda43f462ada6a0a9a50153f18b08711e58edd341bcf6",
+      "functions": {
+        "cmd_hash_object": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s",
+              "line": 133
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 134
+            }
+          ],
+          "references": [
+            "hash_fd",
+            "hash_object",
+            "hash_stdin_paths"
+          ]
+        },
+        "hash_fd": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Unable to add %s to database",
+              "line": 31
+            },
+            {
+              "call": "die",
+              "text": "Unable to hash %s",
+              "line": 31
+            }
+          ],
+          "references": []
+        },
+        "hash_object": {
+          "sites": [],
+          "references": [
+            "hash_fd"
+          ]
+        },
+        "hash_stdin_paths": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "line is badly quoted",
+              "line": 55
+            }
+          ],
+          "references": [
+            "hash_object"
           ]
         }
       }
@@ -11653,6 +11785,115 @@
             "die_push_simple",
             "get_upstream_ref"
           ]
+        }
+      }
+    },
+    "builtin/read-tree.c": {
+      "sha256": "7059e10d73c15a7de0bb75534d6a14af047a772d9c6e6302369fdbf094b97578",
+      "functions": {
+        "cmd_read_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Which one? -m, --reset, or --prefix?",
+              "line": 179
+            },
+            {
+              "call": "die",
+              "text": "Invalid prefix, prefix cannot start with '/'",
+              "line": 183
+            },
+            {
+              "call": "die",
+              "text": "You need to resolve your current index first",
+              "line": 204
+            },
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 213
+            },
+            {
+              "call": "die",
+              "text": "failed to unpack tree object %s",
+              "line": 215
+            },
+            {
+              "call": "die",
+              "text": "passing trees as arguments contradicts --empty",
+              "line": 221
+            },
+            {
+              "call": "die",
+              "text": "-u and -i at the same time makes no sense",
+              "line": 224
+            },
+            {
+              "call": "die",
+              "text": "%s is meaningless without -m, --reset, or --prefix",
+              "line": 226
+            },
+            {
+              "call": "die",
+              "text": "you must specify at least one tree to merge",
+              "line": 240
+            },
+            {
+              "call": "die",
+              "text": "unable to write new index file",
+              "line": 293
+            }
+          ],
+          "references": [
+            "debug_merge",
+            "exclude_per_directory_cb",
+            "git_read_tree_config",
+            "index_output_cb",
+            "list_tree"
+          ]
+        },
+        "debug_merge": {
+          "sites": [],
+          "references": [
+            "debug_stage"
+          ]
+        },
+        "debug_stage": {
+          "sites": [],
+          "references": []
+        },
+        "exclude_per_directory_cb": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--exclude-per-directory is meaningless unless -u",
+              "line": 67
+            },
+            {
+              "call": "die",
+              "text": "--exclude-per-directory argument must be .gitignore",
+              "line": 69
+            }
+          ],
+          "references": []
+        },
+        "git_read_tree_config": {
+          "sites": [],
+          "references": []
+        },
+        "index_output_cb": {
+          "sites": [],
+          "references": []
+        },
+        "list_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "I cannot read more than %d trees",
+              "line": 34
+            }
+          ],
+          "references": []
         }
       }
     },
@@ -16251,6 +16492,1003 @@
         }
       }
     },
+    "builtin/update-index.c": {
+      "sha256": "8fef4c8b01129acf8ac421ce9ade987b0c97d40b1e483d65a55cf99889dfabe5",
+      "functions": {
+        "add_cacheinfo": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Invalid path '%s'",
+              "line": 424
+            },
+            {
+              "call": "error",
+              "text": "%s: cannot add to the index - missing --add option?",
+              "line": 439
+            }
+          ],
+          "references": [
+            "report"
+          ]
+        },
+        "add_one_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: cannot add to the index - missing --add option?",
+              "line": 308
+            }
+          ],
+          "references": []
+        },
+        "avoid_racy": {
+          "sites": [],
+          "references": []
+        },
+        "cacheinfo_callback": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git update-index: --cacheinfo cannot add %s",
+              "line": 827
+            },
+            {
+              "call": "error",
+              "text": "option 'cacheinfo' expects <mode>,<sha1>,<path>",
+              "line": 833
+            },
+            {
+              "call": "die",
+              "text": "git update-index: --cacheinfo cannot add %s",
+              "line": 837
+            }
+          ],
+          "references": [
+            "add_cacheinfo",
+            "parse_new_style_cacheinfo"
+          ]
+        },
+        "chmod_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option 'chmod' expects \"+x\" or \"-x\"",
+              "line": 776
+            }
+          ],
+          "references": []
+        },
+        "chmod_path": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git update-index: cannot chmod %cx '%s'",
+              "line": 460
+            }
+          ],
+          "references": [
+            "report"
+          ]
+        },
+        "cmd_update_index": {
+          "sites": [
+            {
+              "call": "show_usage_with_options_if_asked",
+              "text": null,
+              "line": 1097
+            },
+            {
+              "call": "die",
+              "text": "cache corrupted",
+              "line": 1112
+            },
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 1136
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1139
+            },
+            {
+              "call": "exit",
+              "text": "exit 0",
+              "line": 1141
+            },
+            {
+              "call": "error",
+              "text": "unknown option '%s'",
+              "line": 1175
+            },
+            {
+              "call": "error",
+              "text": "unknown switch '%c'",
+              "line": 1177
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1178
+            },
+            {
+              "call": "die",
+              "text": "index-version %d not in range: %d..%d",
+              "line": 1189
+            },
+            {
+              "call": "die",
+              "text": "line is badly quoted",
+              "line": 1211
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 1289
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 1312
+            },
+            {
+              "call": "die",
+              "text": "Unable to write new index file",
+              "line": 1316
+            }
+          ],
+          "references": [
+            "cacheinfo_callback",
+            "chmod_callback",
+            "chmod_path",
+            "really_refresh_callback",
+            "refresh_callback",
+            "report",
+            "resolve_undo_clear_callback",
+            "reupdate_callback",
+            "stdin_cacheinfo_callback",
+            "stdin_callback",
+            "test_if_untracked_cache_is_supported",
+            "unresolve_callback",
+            "update_one"
+          ]
+        },
+        "create_file": {
+          "sites": [],
+          "references": [
+            "get_mtime_path"
+          ]
+        },
+        "do_reupdate": {
+          "sites": [],
+          "references": [
+            "read_one_ent",
+            "update_one"
+          ]
+        },
+        "do_unresolve": {
+          "sites": [],
+          "references": [
+            "unresolve_one"
+          ]
+        },
+        "get_mtime_path": {
+          "sites": [],
+          "references": []
+        },
+        "mark_ce_flags": {
+          "sites": [],
+          "references": []
+        },
+        "parse_new_style_cacheinfo": {
+          "sites": [],
+          "references": []
+        },
+        "process_directory": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: is a directory - add individual files instead",
+              "line": 370
+            },
+            {
+              "call": "error",
+              "text": "%s: is a directory - add files inside instead",
+              "line": 378
+            }
+          ],
+          "references": [
+            "add_one_path",
+            "remove_one_path"
+          ]
+        },
+        "process_lstat_error": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "lstat(\"%s\"): %s",
+              "line": 280
+            }
+          ],
+          "references": [
+            "remove_one_path"
+          ]
+        },
+        "process_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "'%s' is beyond a symbolic link",
+              "line": 388
+            },
+            {
+              "call": "error",
+              "text": "%s: cannot remove from the index",
+              "line": 400
+            }
+          ],
+          "references": [
+            "add_one_path",
+            "process_directory",
+            "process_lstat_error"
+          ]
+        },
+        "read_index_info": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git update-index: bad quoting of path name",
+              "line": 568
+            },
+            {
+              "call": "die",
+              "text": "git update-index: unable to remove %s",
+              "line": 581
+            },
+            {
+              "call": "die",
+              "text": "git update-index: unable to update %s",
+              "line": 591
+            },
+            {
+              "call": "die",
+              "text": "malformed index info %s",
+              "line": 597
+            }
+          ],
+          "references": [
+            "add_cacheinfo"
+          ]
+        },
+        "read_one_ent": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: not in %s branch.",
+              "line": 618
+            },
+            {
+              "call": "error",
+              "text": "%s: not a blob in %s branch.",
+              "line": 623
+            }
+          ],
+          "references": []
+        },
+        "really_refresh_callback": {
+          "sites": [],
+          "references": [
+            "refresh"
+          ]
+        },
+        "refresh": {
+          "sites": [],
+          "references": []
+        },
+        "refresh_callback": {
+          "sites": [],
+          "references": [
+            "refresh"
+          ]
+        },
+        "remove_one_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: does not exist and --remove not passed",
+              "line": 263
+            },
+            {
+              "call": "error",
+              "text": "%s: cannot remove from the index",
+              "line": 265
+            }
+          ],
+          "references": []
+        },
+        "remove_test_directory": {
+          "sites": [],
+          "references": []
+        },
+        "report": {
+          "sites": [],
+          "references": []
+        },
+        "resolve_undo_clear_callback": {
+          "sites": [],
+          "references": []
+        },
+        "reupdate_callback": {
+          "sites": [],
+          "references": [
+            "do_reupdate"
+          ]
+        },
+        "stdin_cacheinfo_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option '%s' must be the last argument",
+              "line": 852
+            }
+          ],
+          "references": [
+            "read_index_info"
+          ]
+        },
+        "stdin_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option '%s' must be the last argument",
+              "line": 868
+            }
+          ],
+          "references": []
+        },
+        "test_if_untracked_cache_is_supported": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "Could not make temporary directory",
+              "line": 149
+            },
+            {
+              "call": "die_errno",
+              "text": "failed to delete directory %s",
+              "line": 233
+            }
+          ],
+          "references": [
+            "avoid_racy",
+            "create_file",
+            "remove_test_directory",
+            "xmkdir",
+            "xrmdir",
+            "xstat_mtime_dir",
+            "xunlink"
+          ]
+        },
+        "unresolve_callback": {
+          "sites": [],
+          "references": [
+            "do_unresolve"
+          ]
+        },
+        "unresolve_one": {
+          "sites": [],
+          "references": []
+        },
+        "update_one": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Unable to mark file %s",
+              "line": 482
+            },
+            {
+              "call": "die",
+              "text": "Unable to mark file %s",
+              "line": 487
+            },
+            {
+              "call": "die",
+              "text": "Unable to mark file %s",
+              "line": 492
+            },
+            {
+              "call": "die",
+              "text": "git update-index: unable to remove %s",
+              "line": 498
+            },
+            {
+              "call": "die",
+              "text": "Unable to process path %s",
+              "line": 503
+            }
+          ],
+          "references": [
+            "mark_ce_flags",
+            "process_path",
+            "report"
+          ]
+        },
+        "xmkdir": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to create directory %s",
+              "line": 98
+            }
+          ],
+          "references": [
+            "get_mtime_path"
+          ]
+        },
+        "xrmdir": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to delete directory %s",
+              "line": 127
+            }
+          ],
+          "references": [
+            "get_mtime_path"
+          ]
+        },
+        "xstat_mtime_dir": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to stat %s",
+              "line": 104
+            }
+          ],
+          "references": []
+        },
+        "xunlink": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to delete file %s",
+              "line": 120
+            }
+          ],
+          "references": [
+            "get_mtime_path"
+          ]
+        }
+      }
+    },
+    "builtin/update-ref.c": {
+      "sha256": "c1f6ab8b75fe3a072e3138e67d8b1285d285b001a40316a32ffe1c1875374a91",
+      "functions": {
+        "cmd_update_ref": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Refusing to perform update with empty message.",
+              "line": 838
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 849
+            },
+            {
+              "call": "die",
+              "text": "--batch-updates can only be used with --stdin",
+              "line": 855
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 859
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 863
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 869
+            },
+            {
+              "call": "die",
+              "text": "%s: not a valid SHA1",
+              "line": 875
+            },
+            {
+              "call": "die",
+              "text": "%s: not a valid old SHA1",
+              "line": 887
+            }
+          ],
+          "references": [
+            "update_refs_stdin"
+          ]
+        },
+        "handle_ref_transaction_error": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 291
+            }
+          ],
+          "references": [
+            "print_rejected_refs"
+          ]
+        },
+        "parse_arg": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "badly quoted argument: %s",
+              "line": 49
+            },
+            {
+              "call": "die",
+              "text": "unexpected character after quoted argument: %s",
+              "line": 51
+            }
+          ],
+          "references": []
+        },
+        "parse_cmd_abort": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "abort: extra input: %s",
+              "line": 639
+            },
+            {
+              "call": "die",
+              "text": "abort: %s",
+              "line": 641
+            }
+          ],
+          "references": [
+            "report_ok"
+          ]
+        },
+        "parse_cmd_commit": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "commit: extra input: %s",
+              "line": 651
+            },
+            {
+              "call": "die",
+              "text": "commit: %s",
+              "line": 653
+            }
+          ],
+          "references": [
+            "print_rejected_refs",
+            "report_ok"
+          ]
+        },
+        "parse_cmd_create": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "create: missing <ref>",
+              "line": 413
+            },
+            {
+              "call": "die",
+              "text": "create %s: missing <new-oid>",
+              "line": 416
+            },
+            {
+              "call": "die",
+              "text": "create %s: zero <new-oid>",
+              "line": 419
+            },
+            {
+              "call": "die",
+              "text": "create %s: extra input: %s",
+              "line": 422
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_delete": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "delete: missing <ref>",
+              "line": 477
+            },
+            {
+              "call": "die",
+              "text": "delete %s: zero <old-oid>",
+              "line": 484
+            },
+            {
+              "call": "die",
+              "text": "delete %s: extra input: %s",
+              "line": 489
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 494
+            }
+          ],
+          "references": [
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_option": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "option unknown: %s",
+              "line": 609
+            }
+          ],
+          "references": []
+        },
+        "parse_cmd_prepare": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "prepare: extra input: %s",
+              "line": 627
+            },
+            {
+              "call": "die",
+              "text": "prepare: %s",
+              "line": 629
+            }
+          ],
+          "references": [
+            "report_ok"
+          ]
+        },
+        "parse_cmd_start": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "start: extra input: %s",
+              "line": 617
+            }
+          ],
+          "references": [
+            "report_ok"
+          ]
+        },
+        "parse_cmd_symref_create": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-create: missing <ref>",
+              "line": 445
+            },
+            {
+              "call": "die",
+              "text": "symref-create %s: missing <new-target>",
+              "line": 449
+            },
+            {
+              "call": "die",
+              "text": "symref-create %s: extra input: %s",
+              "line": 452
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_symref_delete": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-delete: cannot operate with deref mode",
+              "line": 509
+            },
+            {
+              "call": "die",
+              "text": "symref-delete: missing <ref>",
+              "line": 513
+            },
+            {
+              "call": "die",
+              "text": "symref-delete %s: extra input: %s",
+              "line": 518
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 522
+            }
+          ],
+          "references": [
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_symref_update": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-update: missing <ref>",
+              "line": 355
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: missing <new-target>",
+              "line": 359
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: expected old value",
+              "line": 365
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: invalid oid: %s",
+              "line": 370
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: invalid ref: %s",
+              "line": 375
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: invalid arg '%s' for old value",
+              "line": 377
+            },
+            {
+              "call": "die",
+              "text": "symref-update %s: extra input: %s",
+              "line": 382
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_arg",
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_symref_verify": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "symref-verify: cannot operate with deref mode",
+              "line": 567
+            },
+            {
+              "call": "die",
+              "text": "symref-verify: missing <ref>",
+              "line": 571
+            },
+            {
+              "call": "die",
+              "text": "symref-verify %s: extra input: %s",
+              "line": 582
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 587
+            }
+          ],
+          "references": [
+            "parse_next_refname",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_update": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "update: missing <ref>",
+              "line": 316
+            },
+            {
+              "call": "die",
+              "text": "update %s: missing <new-oid>",
+              "line": 320
+            },
+            {
+              "call": "die",
+              "text": "update %s: extra input: %s",
+              "line": 326
+            }
+          ],
+          "references": [
+            "handle_ref_transaction_error",
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_cmd_verify": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "verify: missing <ref>",
+              "line": 540
+            },
+            {
+              "call": "die",
+              "text": "verify %s: extra input: %s",
+              "line": 547
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 551
+            }
+          ],
+          "references": [
+            "parse_next_oid",
+            "parse_refname"
+          ]
+        },
+        "parse_next_arg": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "expected SP but got: %s",
+              "line": 126
+            }
+          ],
+          "references": [
+            "parse_arg"
+          ]
+        },
+        "parse_next_oid": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s %s: expected SP but got: %s",
+              "line": 188
+            },
+            {
+              "call": "die",
+              "text": "%s %s: expected NUL but got: %s",
+              "line": 203
+            },
+            {
+              "call": "die",
+              "text": "%s %s: invalid <old-oid>: %s",
+              "line": 234
+            },
+            {
+              "call": "die",
+              "text": "%s %s: invalid <new-oid>: %s",
+              "line": 234
+            },
+            {
+              "call": "die",
+              "text": "%s %s: unexpected end of input when reading <old-oid>",
+              "line": 240
+            },
+            {
+              "call": "die",
+              "text": "%s %s: unexpected end of input when reading <new-oid>",
+              "line": 240
+            }
+          ],
+          "references": [
+            "parse_arg"
+          ]
+        },
+        "parse_next_refname": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "expected SP but got: %s",
+              "line": 102
+            }
+          ],
+          "references": [
+            "parse_refname"
+          ]
+        },
+        "parse_refname": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "invalid ref format: %s",
+              "line": 87
+            }
+          ],
+          "references": [
+            "parse_arg"
+          ]
+        },
+        "print_rejected_refs": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s",
+              "line": 258
+            }
+          ],
+          "references": []
+        },
+        "report_ok": {
+          "sites": [],
+          "references": []
+        },
+        "update_refs_stdin": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 709
+            },
+            {
+              "call": "die",
+              "text": "empty command in input",
+              "line": 716
+            },
+            {
+              "call": "die",
+              "text": "whitespace before command: %s",
+              "line": 718
+            },
+            {
+              "call": "die",
+              "text": "unknown command: %s",
+              "line": 740
+            },
+            {
+              "call": "die",
+              "text": "cannot restart ongoing transaction",
+              "line": 755
+            },
+            {
+              "call": "die",
+              "text": "prepared transactions can only be closed",
+              "line": 762
+            },
+            {
+              "call": "die",
+              "text": "transaction is closed",
+              "line": 767
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 777
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 790
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 799
+            }
+          ],
+          "references": [
+            "print_rejected_refs"
+          ]
+        }
+      }
+    },
     "builtin/worktree.c": {
       "sha256": "af2bd523e1c89e33d5e370941321fa3c3567c50cf44104e2b502f009e298babc",
       "functions": {
@@ -16815,6 +18053,31 @@
         },
         "worktree_basename_dup": {
           "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/write-tree.c": {
+      "sha256": "76e66ec33a5e2c4c89a765a651be5d533ba7f56865c3042ed4eb7390b69c5d14",
+      "functions": {
+        "cmd_write_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s: error reading the index",
+              "line": 62
+            },
+            {
+              "call": "die",
+              "text": "%s: error building trees",
+              "line": 65
+            },
+            {
+              "call": "die",
+              "text": "%s: prefix %s not found",
+              "line": 68
+            }
+          ],
           "references": []
         }
       }

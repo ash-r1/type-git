@@ -103,6 +103,7 @@ import {
   validSubmoduleAddUnforcedPathName,
   validSubmoduleName,
 } from './submodule.js';
+import { validUpdateIndexCacheinfo } from './update-index.js';
 
 /** Unicode integer tables belong to the selected Python interpreter. */
 export const PYTHON_INTEGER_DEFERRED = Symbol('python-integer-deferred');
@@ -228,6 +229,7 @@ export type GitScalarParser =
   | 'notes-ref'
   | 'reflog-selector'
   | 'reflog-write-operands'
+  | 'update-index-cacheinfo'
   | 'config-key'
   | 'config-url'
   | 'config-section-name'
@@ -614,6 +616,9 @@ export function parseGitScalar(
   }
   if (parser === 'reflog-write-operands') {
     return { valid: validReflogWriteOperands(value), value };
+  }
+  if (parser === 'update-index-cacheinfo') {
+    return { valid: validUpdateIndexCacheinfo(value, cLongBits), value };
   }
   if (parser === 'blame-line-range') {
     return { valid: validBlameLineRange(value), value };

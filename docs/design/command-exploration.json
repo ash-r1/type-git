@@ -60,14 +60,18 @@
           }
         }
       ],
-      "rules": 3,
+      "rules": 5,
       "domains": {
         "t": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"blob\"",
+          "\"tree\"",
+          "\"commit\"",
+          "\"tag\""
         ],
         "w": [
           "undefined",
@@ -131,13 +135,15 @@
           "true"
         ]
       },
-      "total": "1620000",
-      "accepted": "483840",
-      "nodes": 52,
+      "total": "2916000",
+      "accepted": "541440",
+      "nodes": 104,
       "isolatedRuleWitnesses": {
         "cli.hash-object.stdin-count": "{\"operands\":[],\"stdin\":[true,true]}",
         "cli.hash-object.stdin-paths": "{\"operands\":[],\"stdin\":[true],\"stdin-paths\":true}",
-        "cli.hash-object.path-filters": "{\"no-filters\":true,\"operands\":[],\"path\":\"\"}"
+        "cli.hash-object.path-filters": "{\"no-filters\":true,\"operands\":[],\"path\":\"\"}",
+        "cli.hash-object.type-files": "{\"operands\":[\"value\"],\"t\":\"\"}",
+        "cli.hash-object.type-stdin": "{\"operands\":[],\"stdin\":[true],\"t\":\"\"}"
       }
     },
     {
@@ -119474,7 +119480,7 @@
           }
         }
       ],
-      "rules": 7,
+      "rules": 14,
       "domains": {
         "m": [
           "undefined",
@@ -119531,8 +119537,37 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"HEAD\"",
+          "\"FOO_BAR\"",
+          "\"foo\"",
+          "\"FETCH_HEAD\"",
+          "\"MERGE_HEAD\"",
+          "\"refs/heads/x\"",
+          "\"refs/heads/a..b\"",
+          "\"refs/\"",
+          "\"refs/a/../b\"",
+          "\"refs/heads//x\"",
+          "\"refs/heads/\"",
+          "\"main-worktree/FOO\"",
+          "\"@\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"0000000000000000000000000000000000000000\"",
+          "\"0000000000000000000000000000000000000000000000000000000000000000\""
         ],
         "inRepository": [
           "undefined",
@@ -119540,17 +119575,24 @@
           "true"
         ]
       },
-      "total": "388800",
-      "accepted": "38016",
-      "nodes": 112,
+      "total": "23328000",
+      "accepted": "1036800",
+      "nodes": 308,
       "isolatedRuleWitnesses": {
-        "cli.update-ref.message": "{\"m\":\"\",\"operands\":[],\"stdin\":true}",
-        "cli.update-ref.stdin-delete": "{\"d\":true,\"operands\":[],\"stdin\":true}",
-        "cli.update-ref.stdin-operands": "{\"operands\":[\"value\"],\"stdin\":true}",
+        "cli.update-ref.message": "{\"m\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"stdin\":true}",
+        "cli.update-ref.stdin-delete": "{\"d\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"stdin\":true}",
+        "cli.update-ref.stdin-operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"stdin\":true}",
         "cli.update-ref.batch-updates-stdin": "{\"batch-updates\":true,\"operands\":[\"value\",\"value\"]}",
         "cli.update-ref.z-stdin": "{\"operands\":[\"value\",\"value\"],\"z\":true}",
-        "cli.update-ref.delete-operands": "{\"d\":true,\"operands\":[]}",
-        "cli.update-ref.update-operands": "{\"operands\":[]}"
+        "cli.update-ref.delete-operands": "{\"d\":true,\"operand1\":\"\",\"operands\":[]}",
+        "cli.update-ref.update-operands": "{\"operands\":[]}",
+        "cli.update-ref.delete-name": "{\"d\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.update-ref.null-update-name-40": "{\"operand0\":\"\",\"operand1\":\"0000000000000000000000000000000000000000\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.null-update-name-64": "{\"operand0\":\"\",\"operand1\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.update-name": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.pseudoref-fetch-head": "{\"operand0\":\"FETCH_HEAD\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.pseudoref-merge-head": "{\"operand0\":\"MERGE_HEAD\",\"operands\":[\"value\",\"value\"]}",
+        "cli.update-ref.empty-new-value": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
@@ -119754,7 +119796,7 @@
           }
         }
       ],
-      "rules": 10,
+      "rules": 11,
       "domains": {
         "super-prefix": [
           "undefined",
@@ -119838,10 +119880,7 @@
         ],
         "recurse-submodules": [
           "undefined",
-          "\"\"",
-          "\"value\"",
-          "\"0b\"",
-          "\"1kb\"",
+          "false",
           "true"
         ],
         "quiet": [
@@ -119880,12 +119919,13 @@
           "true"
         ]
       },
-      "total": "169305292800",
-      "accepted": "16012339200",
-      "nodes": 261,
+      "total": "84652646400",
+      "accepted": "6662476800",
+      "nodes": 427,
       "isolatedRuleWitnesses": {
         "cli.read-tree.mode": "{\"operands\":[\"value\"],\"prefix\":\"\",\"reset\":true}",
         "cli.read-tree.prefix": "{\"operands\":[\"value\"],\"prefix\":\"/\"}",
+        "cli.read-tree.prefix-debug-unpack": "{\"debug-unpack\":true,\"operands\":[\"value\"],\"prefix\":\"value\"}",
         "cli.read-tree.empty-operands": "{\"empty\":true,\"operands\":[\"value\"]}",
         "cli.read-tree.tree-limit": "{\"operands\":[\"value\",\"value\",\"value\",\"value\",\"value\",\"value\",\"value\",\"value\",\"value\"]}",
         "cli.read-tree.index-worktree": "{\"i\":true,\"operands\":[\"value\"],\"reset\":true,\"u\":true}",
@@ -176550,7 +176590,40 @@
     },
     {
       "command": "update-index",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "parse_options_step's internal help exits 0 at its position, after the paths before it were processed and before later callbacks; a sole -h or --help-all is answered by show_usage_with_options_if_asked. Completion shortcuts require a sole parser word. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.56.1 builtin/update-index.c:cmd_update_index (PARSE_OPT_HELP exits 0); parse-options.c:parse_options_step/show_usage_with_options_if_asked; git.c:handle_builtin"
+      },
       "transitions": [
+        {
+          "flag": "--cacheinfo",
+          "rules": [
+            "cli.update-index.cacheinfo"
+          ],
+          "domains": {
+            "$tail": [
+              "undefined"
+            ]
+          },
+          "total": "1",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.update-index.cacheinfo": null
+          }
+        },
         {
           "flag": "--stdin",
           "rules": [
@@ -176585,6 +176658,44 @@
           "accepted": "2",
           "isolatedRuleWitnesses": {
             "cli.update-index.index-info-last": "{\"$remaining\":[\"value\"]}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.update-index.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.update-index.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.update-index.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.update-index.completion-helper-all-one-word": "{}"
           }
         }
       ],
@@ -176756,6 +176867,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -176773,8 +176892,8 @@
           "true"
         ]
       },
-      "total": "10155995666841600",
-      "accepted": "8886496208486400",
+      "total": "40623982667366400",
+      "accepted": "35545984833945600",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "cli.update-index.index-version": "{\"index-version\":1,\"operands\":[]}"
