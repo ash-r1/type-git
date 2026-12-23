@@ -3,9 +3,10 @@
  * --fork-point.
  */
 
-import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { deflateSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
@@ -142,6 +143,63 @@ describe('merge-base modes', () => {
     expect(await mergeBase(repo, ['main', 'orph'])).toEqual([]);
     expect(await mergeBaseOctopus(repo, ['main', 'orph'])).toEqual([]);
     expect(await mergeBaseForkPoint(repo, 'main', 'orph')).toBeUndefined();
+  });
+
+  it('a damaged commit-graph file does not turn a found base into an error', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'topic']);
+    await commitOn(repo, 'main', 'a');
+    await commitOn(repo, 'topic', 't');
+    await writeFile(join(repo.workdir, '.git', 'objects', 'info', 'commit-graph'), 'x');
+    expect(await mergeBase(repo, ['main', 'topic'])).toEqual([root]);
+    expect(await mergeBaseOctopus(repo, ['main', 'topic'])).toEqual([root]);
+    expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBe(root);
+  });
+
+  it('a commit Git cannot parse throws instead of listing a wrong base', async () => {
+    const repo = await repository();
+    let time = 1_700_000_000;
+    const dated = async (argv: string[]): Promise<string> => {
+      time += 100;
+      const env = { GIT_COMMITTER_DATE: `${time} +0000`, GIT_AUTHOR_DATE: `${time} +0000` };
+      const result = await raw(
+        (await openRepo({ ...git, env: { ...git.env, ...env } }, repo.workdir)) as WorktreeRepo,
+        argv,
+      );
+      if (result.exitCode !== 0) {
+        throw new Error(`git ${argv.join(' ')} failed: ${result.stderr}`);
+      }
+      return result.stdout.trim();
+    };
+    const commit = async (message: string): Promise<string> => {
+      await dated(['commit', '-q', '--allow-empty', '-m', message]);
+      return await run(repo, ['rev-parse', 'HEAD']);
+    };
+    const r = await run(repo, ['rev-parse', 'HEAD']);
+    const p = await commit('P');
+    const q = await commit('Q');
+    await commit('X1');
+    const x = await commit('X');
+    await run(repo, ['checkout', '-q', '-b', 'y', r]);
+    const y = await commit('Y');
+    await run(repo, ['checkout', '-q', '-b', 'cc', p]);
+    await commit('C');
+    const tree = await run(repo, ['rev-parse', `${r}^{tree}`]);
+    const a = await dated(['commit-tree', '-p', x, '-p', y, '-m', 'A', tree]);
+    const b = await dated(['commit-tree', '-p', y, '-p', x, '-m', 'B', tree]);
+    await run(repo, ['branch', 'a', a]);
+    await run(repo, ['branch', 'b', b]);
+    expect(await mergeBaseOctopus(repo, ['a', 'b', 'cc'])).toEqual([p]);
+    // Replace Q with an object that reads as a commit but does not parse.
+    const body = Buffer.from('nottree xxx\n');
+    const object = join(repo.workdir, '.git', 'objects', q.slice(0, 2), q.slice(2));
+    await chmod(object, 0o644);
+    await writeFile(
+      object,
+      deflateSync(Buffer.concat([Buffer.from(`commit ${body.length}\0`), body])),
+    );
+    await expect(mergeBaseOctopus(repo, ['a', 'b', 'cc'])).rejects.toBeInstanceOf(GitError);
   });
 
   it('mergeBaseIndependent drops commits reachable from the others', async () => {

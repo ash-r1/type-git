@@ -45,10 +45,11 @@ export async function isAncestor(
  * Run a merge-base mode that lists commits. Exit 1 with no output means none, unless Git also
  * reported an error: older Git exits 1 when it cannot read a commit, and a non-commit `commit`
  * of --fork-point exits 1 too, so an `error:`/`fatal:` line on stderr throws. Warnings (such as
- * an ambiguous refname, over several lines) and trace lines do not. An error line throws on
- * exit 0 too: Git before 2.56 can report a commit it cannot read or parse and still list
- * commits it could not walk past. A stale alternates entry is reported with an `error:` line
- * that leaves the answer correct, so that line is ignored. With `skipsUnreadable` (--fork-point, which skips reflog
+ * an ambiguous refname, over several lines) and trace lines do not, nor does the line for a
+ * stale alternates entry. On exit 0, Git before 2.56 can report a commit it cannot read or parse
+ * and still list commits it could not walk past, so those lines throw; other error lines there
+ * (such as a damaged commit-graph file, which Git falls back from) leave the answer correct.
+ * With `skipsUnreadable` (--fork-point, which skips reflog
  * entries whose commit is gone and reports each as `error: Could not read <hash>`), such lines
  * are not errors.
  */
@@ -58,10 +59,14 @@ export async function isAncestor(
  */
 function withoutStaleAlternates(stderr: string): string {
   return stderr.replace(
-    /^error: (?:object directory .* does not exist; check .*alternates|unable to normalize alternate object path: .*)$\n?/gm,
+    /^error: (?:object directory [\s\S]*? does not exist; check [^\n]*alternates|unable to normalize alternate object path: [^\n]*)$\n?/gm,
     '',
   );
 }
+
+/** Git's reports of a commit it cannot read or parse (commit.c), which make a listed answer wrong. */
+const DAMAGED_COMMIT =
+  /^error: (?:Could not read|could not parse commit|bogus commit object|bad parents in commit|bad tree pointer in commit|bad tree pointer [0-9a-f]+ in commit) [0-9a-f]+$/m;
 
 async function mergeBaseList(
   repo: Repo,
@@ -89,7 +94,7 @@ async function mergeBaseList(
     return [];
   }
   runner.checkResult(context, args, result);
-  if (reportsGitError(stderr)) {
+  if (DAMAGED_COMMIT.test(stderr)) {
     throw new GitError('NonZeroExit', `git ${args[0]} reported an error: ${result.stderr.trim()}`, {
       argv: ['git', ...args],
       exitCode: result.exitCode,
