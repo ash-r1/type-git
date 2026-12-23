@@ -88,7 +88,7 @@ try {
     await writeFile(observedOutput, JSON.stringify(report, null, 2) + '\n');
     console.log(`Recorded ${cases.length} native observations; ${report.summary.abnormal} abnormal terminations; no validity assertion for those results.`);
   } else {
-  const fixture = JSON.stringify({ profile: `Git ${required} (argv lifetime fix); pinned Git 2.55 option vocabulary; isolated seeded stash and valid plain/dash-prefixed refs; initial KEEP_UNKNOWN_OPT help, retained-word partition, revision/diff callbacks and end markers; stdin empty`, cases }, null, 2) + '\n';
+  const fixture = JSON.stringify({ profile: `Git ${required} (argv lifetime fix); pinned Git option vocabulary; isolated seeded stash and valid plain/dash-prefixed refs; initial KEEP_UNKNOWN_OPT help, retained-word partition, revision/diff callbacks and end markers; stdin empty`, cases }, null, 2) + '\n';
   const outputs = [['test/fixtures/stash-show-corpus.json', fixture]];
   // Group the dictionary fixtures for readability; all files compile together in the standard project.
   const chunkSize = 400;

@@ -34,7 +34,8 @@ try {
     const valid = result.status === 0 || (result.status === 129 && text.startsWith('usage:'));
     const invalid = (result.status === 129 && result.stderr.startsWith('error:')) || (result.status === 128 && /^(fatal|error):/.test(result.stderr));
     if (!valid && !invalid) throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${text}`);
-    cases.push({ command, tokens, argv, valid, status: result.status, diagnostic: (result.status === 0 ? result.stderr : text).split('\n')[0] });
+    cases.push({ command, tokens, argv, valid, status: result.status, // A help exit (status 0 since Git 2.56) keeps the usage line, which names the parser that exited.
+    diagnostic: (result.status === 0 && !result.stdout.startsWith('usage:') ? result.stderr : text).split('\n')[0] });
   };
   for (const command of ['reflog', 'reflog show']) {
     const sequences = [[], [count], [['--color', 'bad']], [['--decorate', 'bad']],

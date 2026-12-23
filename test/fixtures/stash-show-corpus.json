@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.56.1 (argv lifetime fix); pinned Git 2.55 option vocabulary; isolated seeded stash and valid plain/dash-prefixed refs; initial KEEP_UNKNOWN_OPT help, retained-word partition, revision/diff callbacks and end markers; stdin empty",
+  "profile": "Git 2.56.1 (argv lifetime fix); pinned Git option vocabulary; isolated seeded stash and valid plain/dash-prefixed refs; initial KEEP_UNKNOWN_OPT help, retained-word partition, revision/diff callbacks and end markers; stdin empty",
   "cases": [
     {
       "command": "stash show",

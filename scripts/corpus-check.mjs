@@ -4,9 +4,9 @@
 //
 //   node scripts/corpus-check.mjs --plan
 //     Print the scripts, the release each needs and the releases to provide, as JSON.
-//   node scripts/corpus-check.mjs --git=2.55.0:/opt/git-2.55.0/bin --lfs=3.8.0:/opt/lfs [--shard=1/4]
+//   node scripts/corpus-check.mjs --git=2.56.1:/opt/git-2.56.1/bin --lfs=3.8.0:/opt/lfs [--shard=1/4]
 //     Run the checks of one shard (round robin over the sorted scripts) with the given binaries.
-//     Pass one --git for each release the plan lists; '2.55.0+unsigned-char' is Git 2.55.0
+//     Pass one --git for each release the plan lists; '2.56.1+unsigned-char' is Git 2.56.1
 //     built with -funsigned-char (the default x86_64 profile has a signed char).
 //
 // The release of a script comes from the version check it makes before running ('git version X',
