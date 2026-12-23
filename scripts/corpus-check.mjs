@@ -42,7 +42,6 @@ for (const name of [
 
 /** Scripts whose `--check` cannot run here, with the reason. */
 const EXCLUDED = {
-  'branch-name-corpus.mjs': 'has no --check mode; it only writes its fixture',
   'revision-timestamp-corpus.mjs':
     'compares witnesses recorded from several Git binaries passed in order on the command line; the recorded set is not stored',
 };

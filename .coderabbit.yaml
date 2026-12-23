@@ -12,6 +12,11 @@ reviews:
     - "!src/constraints/integer-type-tables.ts"
     - "!src/constraints/url-byte-types.ts"
     - "!docs/design/command-exploration.json"
+    # Corpora generated from independent Git runs: review the generator scripts and the tests
+    # instead; each generator rebuilds its fixture from the pinned Git with --check, and CI runs
+    # those checks (scripts/corpus-check.mjs).
+    - "!test/fixtures/*-corpus*.json"
+    - "!test/fixtures/*-corpus*/**"
   pre_merge_checks:
     title:
       mode: warning
