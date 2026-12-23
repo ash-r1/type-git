@@ -29,6 +29,8 @@ describe('lock conflicts', () => {
     // Git for Windows: drive-letter paths and CRLF line ends.
     "fatal: Unable to create 'C:/Users/me/repo/.git/index.lock': File exists.\r\n\r\nAnother git process seems to be running in this repository\r\n",
     "fatal: cannot lock ref 'refs/heads/main': Unable to create 'C:/work/repo/.git/refs/heads/main.lock': File exists.\r\n",
+    // After a progress update that ends with a bare carriage return.
+    `Rebasing (1/4)\rRebasing (2/4)\rerror: Unable to create '/repo/.git/index.lock': File exists.\n${STALE_256}\n`,
     // config.c, which names the config file rather than its lock.
     'error: could not lock config file .git/config: File exists\n',
     'error: could not lock config file C:/Users/me/.gitconfig: File exists\r\n',

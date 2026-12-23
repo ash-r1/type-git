@@ -11,11 +11,11 @@
  * deleted with the same `File exists`. config.c's section rename and removal print
  * `could not lock config file <file>` without the reason, which a permission failure prints
  * too, so that line stays unclassified. Lines a remote sends (`remote: error: ...`) do not
- * count: that lock is in the remote repository.
+ * count: that lock is in the remote repository. A line may also follow a progress update
+ * that ends with a bare `\r` (`Rebasing (3/4)\r`), so `\r` ends a line too.
  */
 export function hasLockConflict(stderr: string): boolean {
-  for (const raw of stderr.split('\n')) {
-    const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+  for (const line of stderr.split(/\r\n|\r|\n/)) {
     if (!(line.startsWith('fatal: ') || line.startsWith('error: '))) {
       continue;
     }

@@ -127,6 +127,21 @@ describe('GitError.isLockConflict()', () => {
     );
   });
 
+  it('classifies a lock that rebase hits after a progress update', async () => {
+    await setUp();
+    for (const message of ['second', 'third', 'fourth']) {
+      await tg.commit(repo, { message, allowEmpty: true });
+    }
+    // The first pick runs, then `exec` leaves index.lock behind for the next one.
+    const error = await failure(
+      tg.raw(repo, ['rebase', '--force-rebase', '-x', 'touch .git/index.lock', 'HEAD~2'], {
+        throwOnNonZero: true,
+      }),
+    );
+    expect(error.context.stderr).toMatch(/\r(error|fatal): Unable to create /);
+    expectLock(error, 'index.lock');
+  });
+
   it('classifies a config lock, whose message names the config file', async () => {
     await setUp();
     await writeFile(gitPath('config.lock'), '');
