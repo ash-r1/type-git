@@ -38,6 +38,8 @@ jobs:
         run: node --test scripts/git-release-watch.node-test.mjs
       - name: Corpus shard balance regression
         run: node --test scripts/corpus-shards.node-test.mjs
+      - name: Release plan regression
+        run: node --test scripts/release-plan.node-test.mjs
 
   upstream-snapshots:
     name: Upstream snapshots
