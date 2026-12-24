@@ -107,7 +107,7 @@ async function assertDataOnlyRepoConfig(
   label: string,
   allowWorktree = false,
   depth = 0,
-  budget: ModuleWalkBudget = { left: MAX_MODULE_DIRS, gitDirsLeft: MAX_MODULE_GIT_DIRS },
+  budget: ModuleWalkBudget = newModuleWalkBudget(),
 ): Promise<void> {
   const where = context.type === 'bare' ? { gitDir: context.gitDir } : { workdir: context.workdir };
   const result = await runner.run(context, ['config', '--list', '--show-scope', '-z']);
@@ -196,9 +196,12 @@ async function assertDataOnlyRepoConfig(
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
     worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
-    // Without a `commondir` file the entry is not a linked worktree's directory, such as a
-    // leftover that `git worktree prune` would remove; its other contents are still checked.
-    if (adminEntries.includes('commondir')) {
+    // An entry without a `commondir` file that Git does not accept as a Git directory is a
+    // leftover that `git worktree prune` would remove; its other contents are still checked. One
+    // that Git accepts is a repository of its own, and the check below refuses it. Names are
+    // compared ignoring case, as a file system that ignores case opens them.
+    const hasCommonDir = adminEntries.some((entry) => entry.toLowerCase() === 'commondir');
+    if (hasCommonDir || (await isGitDirectory(runner, `${worktrees}/${id}`))) {
       await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
     }
   }
@@ -273,6 +276,28 @@ interface ModuleWalkBudget {
 /** How many submodule Git directories the check may run Git in. */
 const MAX_MODULE_GIT_DIRS = 256;
 
+/** Count one more listing below `modules`, or refuse when there are too many. */
+function spendListing(
+  budget: ModuleWalkBudget,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  budget.left -= 1;
+  if (budget.left < 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: more than ${MAX_MODULE_DIRS} directories below ` +
+        'its modules directories, so they cannot all be checked',
+      where,
+    );
+  }
+}
+
+/** A new allowance for one untrusted open, shared by every check it runs. */
+function newModuleWalkBudget(): ModuleWalkBudget {
+  return { left: MAX_MODULE_DIRS, gitDirsLeft: MAX_MODULE_GIT_DIRS };
+}
+
 /** Count one more Git directory to check, or refuse when there are too many. */
 function spendGitDir(
   budget: ModuleWalkBudget,
@@ -340,9 +365,12 @@ async function assertDataOnlyConfigFile(
   where: { gitDir: string } | { workdir: string },
   { allowWorktree, ownEntries }: { allowWorktree: boolean; ownEntries: ScopedConfigEntry[] },
 ): Promise<void> {
-  // Decided from the directory listing, which the untrusted checks already rely on.
+  // Decided from the directory listing, which the untrusted checks already rely on, ignoring
+  // case as a file system that ignores case opens the file.
   const slash = file.lastIndexOf('/');
-  if (!(await listDirectory(fs, file.slice(0, slash))).includes(file.slice(slash + 1))) {
+  const name = file.slice(slash + 1).toLowerCase();
+  const listing = await listDirectory(fs, file.slice(0, slash));
+  if (!listing.some((entry) => entry.toLowerCase() === name)) {
     return;
   }
   const result = await runner.run(context, [
@@ -393,15 +421,7 @@ async function assertDataOnlyModuleDirs(
   prefix: string,
   budget: ModuleWalkBudget,
 ): Promise<void> {
-  budget.left -= 1;
-  if (budget.left < 0) {
-    throw new GitError(
-      'UnsafeRepoConfig',
-      `Refusing untrusted repository ${label}: more than ${MAX_MODULE_DIRS} directories below ` +
-        'its modules directories, so they cannot all be checked',
-      where,
-    );
-  }
+  spendListing(budget, label, where);
   const names = await listDirectory(fs, dir);
   if (names.length > 0 && depth >= MAX_MODULE_DEPTH) {
     throw new GitError(
@@ -414,6 +434,7 @@ async function assertDataOnlyModuleDirs(
   for (const name of names) {
     refuseUndecodable(name, label, where);
     const path = `${dir}/${name}`;
+    spendListing(budget, label, where);
     const entries = await listDirectory(fs, path);
     // Git decides whether a directory with a HEAD entry is a Git directory: the entry may differ
     // in case on a file system that ignores case, be a symbolic link to a ref, or be the
@@ -653,6 +674,7 @@ async function assertDataOnlySubmoduleConfigs(
   workdir: string,
   label: string,
   expectedTop?: string,
+  budget: ModuleWalkBudget = newModuleWalkBudget(),
 ): Promise<void> {
   const context: ExecutionContext = { type: 'worktree', workdir };
   // Each path is queried on its own, because a path may itself contain a newline.
@@ -717,8 +739,8 @@ async function assertDataOnlySubmoduleConfigs(
     if (subGitDir.path === gitDir) {
       continue;
     }
-    await assertDataOnlyRepoConfig(runner, fs, subContext, sublabel, true);
-    await assertDataOnlySubmoduleConfigs(runner, fs, subdir, sublabel, subdir);
+    await assertDataOnlyRepoConfig(runner, fs, subContext, sublabel, true, 0, budget);
+    await assertDataOnlySubmoduleConfigs(runner, fs, subdir, sublabel, subdir, budget);
   }
 }
 
@@ -965,14 +987,26 @@ async function openRepository(
   }
 
   if (untrusted) {
+    // One allowance for the whole open, so each submodule does not start a new one.
+    const budget = newModuleWalkBudget();
     await assertDataOnlyRepoConfig(
       repoRunner,
       ctx.runtime.fs,
       isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
       path,
+      false,
+      0,
+      budget,
     );
     if (!isBare) {
-      await assertDataOnlySubmoduleConfigs(repoRunner, ctx.runtime.fs, path, path);
+      await assertDataOnlySubmoduleConfigs(
+        repoRunner,
+        ctx.runtime.fs,
+        path,
+        path,
+        undefined,
+        budget,
+      );
     }
   }
 

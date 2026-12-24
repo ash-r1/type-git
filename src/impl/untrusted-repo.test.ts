@@ -1,7 +1,7 @@
 /** `openRepo(ctx, path, { untrusted: true })` keeps the repository's own hooks and config from running programs. */
 
 import { execFileSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -646,6 +646,18 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('refuses a worktrees entry without commondir that is a repository of its own', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    const admin = join(work, '.git', 'worktrees', 'linked');
+    await rm(join(admin, 'commondir'));
+    await cp(join(work, '.git', 'objects'), join(admin, 'objects'), { recursive: true });
+    await cp(join(work, '.git', 'refs'), join(admin, 'refs'), { recursive: true });
+    await writeFile(join(admin, 'config'), '[filter "x"]\n\tclean = x\n');
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['common directory']);
+  });
+
   it.skipIf(process.platform === 'win32')(
     'refuses more submodule Git directories than it checks',
     async () => {
@@ -660,6 +672,8 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
         'submodule Git directories',
       ]);
     },
+    // Each Git directory runs several Git commands, which is slow on macOS runners.
+    120_000,
   );
 
   it('checks the submodule Git directories of linked worktrees', async () => {
