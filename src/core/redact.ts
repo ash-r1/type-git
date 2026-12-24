@@ -5,11 +5,12 @@
  * `http.extraHeader` usually carries an `Authorization` header. type-git reports the argv it
  * spawned; the reported copy replaces these with `***`, and the spawned argv is unchanged.
  *
- * Only the argv is redacted. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`),
- * which hides URL credentials in many but not all messages, is reported as it is, and so are
- * secrets in a URL query string, a URL password with an unencoded `/` (unless a `:` precedes
- * that `/` and is followed by something other than digits), proxy credentials written without
- * a scheme (`user:pass@proxy`) and an inline `credential.helper` script.
+ * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
+ * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
+ * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
+ * query string, a password of digits followed by an unencoded `/` (`user:123/4@host`, which reads
+ * as a port), proxy credentials written without a scheme (`user:pass@proxy`) and an inline
+ * `credential.helper` script.
  */
 
 /** The text that replaces a redacted credential. */
@@ -43,10 +44,10 @@ const HTTP_PREFIX = /http\./i;
 const CONFIG_ENV_PREFIX = /^--config-env=/i;
 
 /**
- * Replace the user information of every `<scheme>://<userinfo>@` in `word`. The user information
- * runs to the last `@` before the next `/` (or the next `://`), so a password that itself contains
- * `@` is covered; when that part holds a `:` but no `@`, a password with an unencoded `/` is
- * assumed and the search continues to a space, `?`, `#` or the next URL.
+ * Replace the user information of every `<scheme>://<userinfo>@` in `word`. User information is
+ * assumed when the part before the first `/` holds an `@`, or a `:` that is not a port. It then
+ * runs to the last `@` before white space, so a password that holds `/`, `@`, `?`, `#` or `://`
+ * is covered; an `@` later in the same URL (such as in its query) widens what is hidden.
  */
 function redactUrlUserinfo(word: string): string {
   if (!word.includes('://')) {
@@ -55,6 +56,9 @@ function redactUrlUserinfo(word: string): string {
   let result = '';
   let index = 0;
   let nextSlash = -2;
+  // The first white space after the current URL, and the last `@` before it, found once per run.
+  let segmentEnd = -2;
+  let lastAt = -1;
   let marker = word.indexOf('://');
   while (marker !== -1) {
     const authorityStart = marker + 3;
@@ -65,25 +69,27 @@ function redactUrlUserinfo(word: string): string {
     }
     const markerEnd = nextMarker === -1 ? word.length : nextMarker;
     const authorityEnd = nextSlash === -1 || nextSlash > markerEnd ? markerEnd : nextSlash;
-    let at = word.slice(authorityStart, authorityEnd).lastIndexOf('@');
     const authority = word.slice(authorityStart, authorityEnd);
-    if (at === -1 && authority.includes(':') && !HOST_PORT.test(authority)) {
-      // A password written with an unencoded `/`: the user information then runs to the last `@`
-      // before a space, `?`, `#` or the next URL.
-      const segment = word.slice(authorityStart, markerEnd);
-      let length = segment.length;
-      for (const stop of [' ', '?', '#']) {
-        const found = segment.indexOf(stop);
-        if (found !== -1 && found < length) {
-          length = found;
-        }
+    let at = -1;
+    if (authority.includes('@') || (authority.includes(':') && !HOST_PORT.test(authority))) {
+      // User information is present, and its password may itself hold `/`, `@`, `?`, `#` or
+      // `://`: it runs to the last `@` before white space. This can also cover an `@` in the query,
+      // which hides more than needed but never leaves a password.
+      if (segmentEnd !== -1 && segmentEnd < authorityStart) {
+        WHITE_SPACE.lastIndex = authorityStart;
+        const space = WHITE_SPACE.exec(word);
+        segmentEnd = space === null ? -1 : space.index;
+        lastAt = word.lastIndexOf('@', (segmentEnd === -1 ? word.length : segmentEnd) - 1);
       }
-      at = segment.slice(0, length).lastIndexOf('@');
+      at = lastAt >= authorityStart ? lastAt - authorityStart : -1;
     }
     const hasScheme = marker > 0 && SCHEME_CHARACTER.test(word[marker - 1] as string);
     if (at !== -1 && hasScheme) {
       result += `${word.slice(index, authorityStart)}${REDACTED}@`;
       index = authorityStart + at + 1;
+      // A URL inside the redacted part was redacted with it.
+      marker = word.indexOf('://', index);
+      continue;
     }
     marker = nextMarker;
   }
@@ -92,6 +98,9 @@ function redactUrlUserinfo(word: string): string {
 
 /** An authority that is a host (name or bracketed IPv6) with a port, which holds no password. */
 const HOST_PORT = /^(?:\[[^\]]*\]|[^:[\]]*)(?::\d*)?$/;
+
+/** White space, searched from a position. */
+const WHITE_SPACE = /\s/g;
 
 /** A character that can end a URL scheme. */
 const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
@@ -120,7 +129,8 @@ export function redactArgv(argv: readonly string[]): string[] {
       // can still be an assignment (`http.extraHeader=<value>.extraheader`).
       return redactArgvWord(word);
     }
-    // `git config --value=<pattern>` (or `--val=`, or `--value <pattern>`) names an old value.
+    // `git config --value=<pattern>` (or `--val=`, or `--value <pattern>`) names an old value,
+    // and `--default <value>` the value to print when the key is unset.
     if (hasKey && afterValueOption) {
       afterValueOption = false;
       return REDACTED;
@@ -137,8 +147,11 @@ export function redactArgv(argv: readonly string[]): string[] {
   });
 }
 
-/** `--value`, or an abbreviation of it down to `--v`, alone or with `=<pattern>`. */
-const VALUE_OPTION = /^--v(?:a(?:l(?:ue?)?)?)?(?:=|$)/;
+/**
+ * `--value` or `--default`, or an abbreviation of them down to `--v` or `--de`, alone or with
+ * `=<value>`.
+ */
+const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|de(?:f(?:a(?:u(?:lt?)?)?)?)?)(?:=|$)/;
 
 /** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
 function isExtraHeaderKey(word: string): boolean {

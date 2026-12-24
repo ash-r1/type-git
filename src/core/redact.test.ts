@@ -10,7 +10,7 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { redactArgv, redactArgvWord } from './redact.js';
 import type { AuditEvent } from './types.js';
-import { GitError } from './types.js';
+import { GitArgumentError, GitError } from './types.js';
 
 describe('redactArgvWord', () => {
   it('replaces the user information of a URL', () => {
@@ -167,5 +167,36 @@ describe('redactArgv with a word that ends like an extraHeader key', () => {
       'http.https://***@h.test/.extraHeader',
       '***',
     ]);
+  });
+});
+
+describe('URL passwords that hold @, /, ? or ://', () => {
+  it.each([
+    ['https://me@corp.com:pa/ss@host/r.git', 'https://***@host/r.git'],
+    ['https://user:p://x@host/r', 'https://***@host/r'],
+    ['https://u:a/b?c@host/r', 'https://***@host/r'],
+    ['https://u:pa#ss@host/r', 'https://***@host/r'],
+    ['https://host:8080/r?mail=a@b.test', 'https://host:8080/r?mail=a@b.test'],
+    ['https://host/r@x', 'https://host/r@x'],
+  ])('redacts %s', (word, expected) => {
+    expect(redactArgvWord(word)).toBe(expected);
+  });
+
+  it('redacts a --default value in a git config call that names an extraHeader key', () => {
+    expect(
+      redactArgv(['config', '--default', 'Authorization: Bearer t', '--get', 'http.extraHeader']),
+    ).toEqual(['config', '--default', '***', '--get', 'http.extraHeader']);
+    expect(redactArgv(['config', '--default=X: t', '--get', 'http.extraHeader'])).toEqual([
+      'config',
+      '--default=***',
+      '--get',
+      'http.extraHeader',
+    ]);
+  });
+
+  it('redacts URL user information quoted in a GitArgumentError message', () => {
+    expect(new GitArgumentError('bad (got "https://user:tok@host/r.git\\u0000")').message).toBe(
+      'bad (got "https://***@host/r.git\\u0000")',
+    );
   });
 });

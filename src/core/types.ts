@@ -12,7 +12,7 @@
 
 import type { EnvInheritance } from './env.js';
 import { hasLockConflict } from './lock-conflict.js';
-import { redactArgv } from './redact.js';
+import { redactArgv, redactArgvWord } from './redact.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -425,8 +425,9 @@ export class GitError extends Error {
  * ```
  */
 export class GitArgumentError extends Error {
+  /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
-    super(message);
+    super(redactArgvWord(message));
     this.name = 'GitArgumentError';
   }
 }
