@@ -14,6 +14,7 @@
  * as `http.sslVerify`, `http.proxy` and `http.extraHeader` are accepted: they cannot run a program,
  * but they do decide which server is trusted and what is sent to it.
  */
+import { redactArgvWord } from './redact.js';
 import { GitArgumentError } from './types.js';
 
 /** Value types of the data-only configuration keys that `clone` accepts. */
@@ -192,7 +193,7 @@ export function cloneConfigArgs(config: Readonly<Record<string, unknown>>): stri
     }
     if (!isCloneConfigKey(key)) {
       throw new GitArgumentError(
-        `clone: config key ${JSON.stringify(key)} is not accepted; clone only takes data-only ` +
+        `clone: config key ${JSON.stringify(redactArgvWord(key))} is not accepted; clone only takes data-only ` +
           'keys (see CloneConfigSchema). Set other keys after cloning with ' +
           'configSetRaw(repo, key, value), or use raw() or strict command() if the value is trusted.',
       );

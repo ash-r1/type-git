@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
+import { cloneConfigArgs } from './clone-config.js';
+import { checkedConfigKey } from './operands.js';
 import { redactArgv, redactArgvWord } from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
@@ -162,7 +164,7 @@ describe('redactArgv with a word that ends like an extraHeader key', () => {
   it('redacts an assignment whose value ends in .extraheader, and a URL in a bare key', () => {
     expect(
       redactArgv(['-c', 'http.extraHeader=Authorization: Bearer t.extraheader', 'fetch']),
-    ).toEqual(['-c', 'http.extraHeader=***', 'fetch']);
+    ).toEqual(['-c', 'http.extraHeader=***', '***']);
     expect(redactArgv(['config', 'http.https://u:p@h.test/.extraHeader', 'v'])).toEqual([
       'config',
       'http.https://***@h.test/.extraHeader',
@@ -228,6 +230,30 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     for (const pattern of ['http.*extraheader', '^http\\..*extraheader$', 'extraheader']) {
       expect(redactArgv(['config', '--get-regexp', pattern, 'Bearer tok'])[3]).toBe('***');
     }
+  });
+
+  it('treats a key whose URL holds = as a key, and names outside git config as data', () => {
+    expect(redactArgv(['config', '--', 'http.https://h.test/p?a=b.extraheader', 'S'])).toEqual([
+      'config',
+      '--',
+      'http.https://h.test/p?a=b.extraheader',
+      '***',
+    ]);
+    expect(redactArgv(['-C', '/srv/extraheader-demo', 'status', '-z'])).toEqual([
+      '-C',
+      '/srv/extraheader-demo',
+      'status',
+      '-z',
+    ]);
+  });
+
+  it('redacts a refused config key quoted in an argument error', () => {
+    expect(() => checkedConfigKey('config.setRaw', 'key', 'http.extraHeader=A: S')).toThrow(
+      '(got "http.extraHeader=***")',
+    );
+    expect(() => cloneConfigArgs({ 'http.extraHeader=A: S': 'x' })).toThrow(
+      'config key "http.extraHeader=***"',
+    );
   });
 
   it('finds an extraHeader assignment after another key that ends like it', () => {

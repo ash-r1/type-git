@@ -8,6 +8,7 @@
  * values before spawning Git; callers that really mean an option use the typed
  * option fields or `raw()`.
  */
+
 import { validExpiryDate } from '../constraints/commit-ident.js';
 import { canonicalConfigKey } from '../constraints/config-parameters.js';
 import { validConfigSectionName } from '../constraints/config-values.js';
@@ -19,6 +20,7 @@ import {
   validWorktreeDefaultBranch,
   worktreeDefaultBranchName,
 } from '../constraints/refname.js';
+import { redactArgvWord } from './redact.js';
 import { GitArgumentError } from './types.js';
 
 /** Describe a value's runtime type for an error message. */
@@ -73,7 +75,7 @@ export function checkedOperand(command: string, name: string, value: string): st
   requireString(command, name, value);
   if (isOptionLike(value)) {
     throw new GitArgumentError(
-      `${command}: ${name} must not start with '-' (got ${JSON.stringify(value)}); ` +
+      `${command}: ${name} must not start with '-' (got ${JSON.stringify(redactArgvWord(value))}); ` +
         'Git would parse it as an option.',
     );
   }
@@ -241,7 +243,7 @@ export function checkedConfigKey(command: string, name: string, value: string): 
   checkedOperand(command, name, value);
   if (canonicalConfigKey(value) === undefined) {
     throw new GitArgumentError(
-      `${command}: ${name} is not a valid config key (got ${JSON.stringify(value)}); ` +
+      `${command}: ${name} is not a valid config key (got ${JSON.stringify(redactArgvWord(value))}); ` +
         'use <section>[.<subsection>].<name> with alphanumerics and - in the section and name, ' +
         'and a name that starts with a letter.',
     );

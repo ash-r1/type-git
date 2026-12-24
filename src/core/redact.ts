@@ -116,14 +116,16 @@ export function redactArgvWord(word: string): string {
  * later word is replaced by `***`, and so is the pattern of a `--value=<pattern>` word.
  */
 export function redactArgv(argv: readonly string[]): string[] {
-  const hasKey = argv.some(isExtraHeaderKey);
+  const config = argv.indexOf('config');
+  const isKey = argv.map((word, index) => isExtraHeaderKey(word, config !== -1 && index > config));
+  const hasKey = isKey.includes(true);
   let afterKey = false;
   let afterValueOption = false;
-  return argv.map((word) => {
+  return argv.map((word, index) => {
     if (afterKey) {
       return REDACTED;
     }
-    if (isExtraHeaderKey(word)) {
+    if (isKey[index]) {
       afterKey = true;
       // The key itself can name a URL with user information, and a word that ends like a key
       // can still be an assignment (`http.extraHeader=<value>.extraheader`).
@@ -154,8 +156,12 @@ export function redactArgv(argv: readonly string[]): string[] {
 const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)?)?)(?:=|$)/;
 
 /** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
-function isExtraHeaderKey(word: string): boolean {
-  // Any word that names `extraheader` and is neither an option nor an assignment, so a name
-  // pattern (`git config --get-regexp '^http\..*extraheader$' <value-pattern>`) counts too.
-  return EXTRA_HEADER.test(word) && !word.startsWith('-') && !word.includes('=');
+function isExtraHeaderKey(word: string, afterConfig: boolean): boolean {
+  // A key ends in `.extraheader`, even when its URL holds `=`. After a `config` word, any word
+  // that names `extraheader` and is neither an option nor an assignment counts too, so a name
+  // pattern (`git config --get-regexp '^http\..*extraheader$' <value-pattern>`) is covered.
+  return (
+    word.toLowerCase().endsWith('.extraheader') ||
+    (afterConfig && EXTRA_HEADER.test(word) && !word.startsWith('-') && !word.includes('='))
+  );
 }
