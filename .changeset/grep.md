@@ -1,0 +1,5 @@
+---
+"type-git": patch
+---
+
+Add `grep(repo, patterns, opts)` and `grepFiles(repo, patterns, opts)` for `git grep`. `grep` returns each matching line with its path, line, column and text (or each match with `onlyMatching`), plus the binary files that matched; `grepFiles` lists the files with a match (`-l`) or, with `withoutMatch`, without one (`-L`). With `revs`, each result names its revision and the path in that tree. Options: `revs`, `paths`, `ignoreCase`, `wordRegexp`, `invertMatch`, `patternType`, `allMatch`, `cached`, `untracked`, `excludeStandard`, `recurseSubmodules`, `maxDepth`, `binary`, and for `grep` also `maxCount` and `onlyMatching`. Output is read with `--null`, paths are always from the top of the tree, and the pattern type is always sent, and submodule recursion is always stated, so `grep.fullName`, `grep.patternType`, `submodule.recurse` and color settings do not change the result. Finding nothing returns empty lists. When Git reports that it could not read an object or file, `grep` and `grepFiles` throw instead of returning a partial result or no match.

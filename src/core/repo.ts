@@ -641,6 +641,297 @@ export type BranchOpts = {
   ignoreCase?: boolean;
 };
 
+/** Options shared by `grep` and `grepFiles`. */
+export type GrepOpts = {
+  /**
+   * Search these revisions or trees instead of the working tree. As in the working tree, a handle
+   * opened at a subdirectory searches only that subdirectory, also inside a tree such as
+   * `HEAD:dir`, where it usually matches nothing; search trees from a top-level handle.
+   */
+  revs?: string | readonly string[];
+  /** Only search these pathspecs, relative to the directory the repository handle was opened at */
+  paths?: string | readonly string[];
+  /** Match without regard to case (`-i`) */
+  ignoreCase?: boolean;
+  /** Match only whole words (`-w`) */
+  wordRegexp?: boolean;
+  /** Select lines that do not match (`-v`) */
+  invertMatch?: boolean;
+  /**
+   * How patterns are read: `basic` (`-G`, the default), `extended` (`-E`), `fixed` (`-F`) or
+   * `perl` (`-P`, needs a Git built with PCRE). One is always sent, so `grep.patternType` and
+   * `grep.extendedRegexp` do not apply.
+   */
+  patternType?: 'basic' | 'extended' | 'fixed' | 'perl';
+  /** With several patterns, only report files that match every pattern (`--all-match`) */
+  allMatch?: boolean;
+  /** Search the index instead of the working tree (`--cached`) */
+  cached?: boolean;
+  /** Also search untracked files (`--untracked`) */
+  untracked?: boolean;
+  /** With `untracked`, `false` also searches ignored files (`--no-exclude-standard`) */
+  excludeStandard?: boolean;
+  /**
+   * Also search submodules (`--recurse-submodules`). Otherwise `--no-recurse-submodules` is sent,
+   * so `submodule.recurse` does not apply.
+   */
+  recurseSubmodules?: boolean;
+  /**
+   * Descend at most this many directory levels below each pathspec (`--max-depth`); -1 means no
+   * limit. Git ignores it for pathspecs with wildcards.
+   */
+  maxDepth?: number;
+  /**
+   * Binary files: `report` (Git's default) reports a binary file that matches without its lines,
+   * `skip` leaves binary files out (`-I`), `text` searches them as text (`-a`)
+   */
+  binary?: 'report' | 'skip' | 'text';
+};
+
+/** Options for `grep`. */
+export type GrepLinesOpts = GrepOpts & {
+  /** Stop after this many matching lines in each file (`-m`, Git 2.38+) */
+  maxCount?: number;
+  /** Report each match on its own instead of the whole line (`-o`); refused with `invertMatch` */
+  onlyMatching?: boolean;
+};
+
+/** Options for `grepFiles`. */
+export type GrepFilesOpts = GrepOpts & {
+  /** List the files that do not match instead (`-L`) */
+  withoutMatch?: boolean;
+};
+
+/** A file reported by `grep` or `grepFiles`. */
+export type GrepFile = {
+  /**
+   * Path from the top of the working tree, or, with `revs`, from the searched tree (`HEAD:dir`
+   * searches below `dir`). Empty for a blob given in `revs`.
+   */
+  path: string;
+  /** The entry of `revs` the file was found in */
+  rev?: string;
+};
+
+/** A line (or, with `onlyMatching`, a match) found by `grep`. */
+export type GrepMatch = GrepFile & {
+  /** Line number, from 1 */
+  line: number;
+  /**
+   * Column of the first match on the line (of this match with `onlyMatching`), from 1, in bytes;
+   * 1 with `invertMatch`.
+   * With `onlyMatching`, Git before 2.55 counts the later matches on a line from the end of the
+   * previous match.
+   */
+  column: number;
+  /**
+   * The line's text (the matched text with `onlyMatching`), decoded as UTF-8, without its line
+   * feed (a carriage return stays)
+   */
+  content: string;
+};
+
+/** The result of `grep`. */
+export type GrepResult = {
+  /** The matching lines, in Git's order */
+  matches: GrepMatch[];
+  /** Binary files that matched, reported without their lines (only with `binary: 'report'`) */
+  binaryMatches: GrepFile[];
+};
+
+/**
+ * Options for git describe
+ */
+export type DescribeOpts = {
+  /** Use any ref, not only annotated tags (`--all`). The name (`DescribeResult.name` with `long`) then has its kind, such as `heads/main` or `tags/v1.0`. */
+  all?: boolean;
+  /** Use lightweight tags too (`--tags`) */
+  tags?: boolean;
+  /**
+   * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
+   * as `v1.0~2` (`--contains`). Git ignores `long`,
+   * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
+   * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
+   * which Git before 2.56 ignores.
+   */
+  contains?: boolean;
+  /**
+   * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
+   * commit by the tag alone. Git refuses it with `long`.
+   */
+  abbrev?: number;
+  /**
+   * Consider this many most recent tags (`--candidates=<n>`, Git's default is 10). 0 means
+   * `exactMatch`, and `exactMatch` wins when both are set.
+   */
+  candidates?: number;
+  /** Only describe a commit that a tag points at; Git fails otherwise (`--exact-match`) */
+  exactMatch?: boolean;
+  /**
+   * Print the long form `<tag>-<n>-g<hash>` even when a tag points at the commit (`--long`), and
+   * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
+   */
+  long?: boolean;
+  /** Only use tags matching these shell globs (`--match`, repeated) */
+  match?: string | readonly string[];
+  /** Do not use tags matching these shell globs (`--exclude`, repeated) */
+  exclude?: string | readonly string[];
+  /** Describe by the abbreviated object name when no tag can (`--always`) */
+  always?: boolean;
+  /** Follow only the first parent of merge commits (`--first-parent`) */
+  firstParent?: boolean;
+  /**
+   * Describe the working tree and append a mark when it has changes (`--dirty[=<mark>]`, mark
+   * `-dirty` for `true`). Cannot be combined with a commit. `DescribeResult.dirty` reports the
+   * state only with `long`. A custom mark must not be empty or hold a line feed or `:` (it could
+   * not be told apart from a blob path), nor, with `long`, start with a hexadecimal digit or end
+   * like `-g<hash>` (it could not be told apart from the object name).
+   */
+  dirty?: boolean | string;
+  /**
+   * Like `dirty`, and also append a mark when the working tree cannot be checked
+   * (`--broken[=<mark>]`, mark `-broken` for `true`). Cannot be combined with a commit. The
+   * same rules as for `dirty` apply to a custom mark, and with `long` neither mark may end with
+   * the other. `DescribeResult.broken` reports the state only with `long`.
+   */
+  broken?: boolean | string;
+};
+
+/** The result of `describe` without `long`: the description as Git prints it. */
+export type DescribeOutput = {
+  /** The description as `git describe` prints it for these options, including any mark */
+  description: string;
+  /** For a blob, its path in the commit that added it (the text after the first `:`) */
+  path?: string;
+};
+
+/** The result of `describe` with `long`: the description read apart. */
+export type DescribeResult = DescribeOutput & {
+  /** The tag (or with `all`, the ref) the description is based on. Not set for an object name only (`always`). */
+  name?: string;
+  /** Number of commits from `name` to the commit. Not set for an object name only. */
+  distance?: number;
+  /** Abbreviated object name of the commit */
+  commit?: string;
+  /** The working tree has changes (only with `dirty` or `broken`, and `long`) */
+  dirty?: boolean;
+  /** The working tree could not be checked (only with `broken` and `long`) */
+  broken?: boolean;
+};
+
+/**
+ * Options for git blame
+ */
+export type BlameOpts = {
+  /** Blame the file as of this revision instead of the working tree */
+  rev?: string;
+  /**
+   * Only blame these line ranges (`-L`, repeated), in Git's form: `10,20`, `10,+5`, `/regex/,+3`
+   * or `:funcname`
+   */
+  lines?: string | readonly string[];
+  /** Pass over these commits, blaming the lines they changed on earlier commits (`--ignore-rev`) */
+  ignoreRev?: string | readonly string[];
+  /**
+   * Files listing commits to pass over (`--ignore-revs-file`). `false` sends
+   * `--no-ignore-revs-file`, which also drops the files that `blame.ignoreRevsFile` names and,
+   * from Git 2.98, the working tree's `.git-blame-ignore-revs` that Git reads by default.
+   * A relative path is read from the top of the working tree, not from the handle's directory
+   * as the blamed path is; prefer an absolute path.
+   */
+  ignoreRevsFile?: string | readonly string[] | false;
+  /**
+   * Follow lines moved within the file (`-M`, or `-M<n>` for a minimum number of alphanumeric
+   * characters; 0 means Git's default of 20)
+   */
+  detectMoves?: boolean | number;
+  /**
+   * Follow lines copied from other files (`-C`): 1 looks at files changed in the same commit, 2
+   * also at the commit that created the file, 3 at every commit (`-C` given that many times).
+   * `true` means 1.
+   */
+  detectCopies?: boolean | 1 | 2 | 3;
+  /** Follow only the first parent of merge commits (`--first-parent`) */
+  firstParent?: boolean;
+  /** Ignore whitespace changes when finding where lines came from (`-w`) */
+  ignoreWhitespace?: boolean;
+  /** Do not look at commits older than this date (`--since`) */
+  since?: string;
+  /**
+   * Treat root commits as normal commits, not boundaries (`--root`). `false` sends `--no-root`,
+   * overriding `blame.showRoot`.
+   */
+  root?: boolean;
+  /**
+   * Blame this file's contents as if they replaced the file (`--contents`). `-` (standard input) is
+   * refused because no input is given to Git. A relative path is read from the top of the
+   * working tree, not from the handle's directory as the blamed path is; prefer an absolute path.
+   */
+  contents?: string;
+};
+
+/** A person and time in a blame commit. */
+export type BlameIdentity = {
+  name: string;
+  /** Email address, without the angle brackets */
+  email: string;
+  /** Seconds since the epoch */
+  time: number;
+  /** Time zone offset as Git prints it, such as `+0900` */
+  timezone: string;
+};
+
+/** A commit that `blame` attributes lines to. */
+export type BlameCommit = {
+  /** Full object name; all zeros for lines not committed yet */
+  hash: string;
+  author: BlameIdentity;
+  committer: BlameIdentity;
+  /** First line of the commit message; Git prints `(<hash>)` for an empty message */
+  summary: string;
+  /** The commit is a boundary of the blame (a root commit without `root`, or one cut off by `since`) */
+  boundary: boolean;
+};
+
+/** One line of the blamed file. */
+export type BlameLine = {
+  commit: BlameCommit;
+  /** Line number in `commit`'s version of the file, from 1 */
+  originalLine: number;
+  /** Line number in the blamed version of the file, from 1 */
+  finalLine: number;
+  /** Path of the file in `commit` (it differs after a rename, or with `detectCopies`) */
+  path: string;
+  /**
+   * The commit and path in `commit`'s parent that Git followed the line's file into, when there is
+   * one. It belongs to the line, because one commit can be blamed under several paths.
+   */
+  previous?: { hash: string; path: string };
+  /**
+   * The line was passed over by `ignoreRev`/`ignoreRevsFile` and blamed on an earlier commit.
+   * Git reports this from 2.50; with older Git it is always false.
+   */
+  ignored: boolean;
+  /**
+   * The line was changed by an ignored commit, but Git found no earlier commit to blame it on.
+   * Git reports this from 2.50; with older Git it is always false.
+   */
+  unblamable: boolean;
+  /**
+   * The line's text, without its line feed (a carriage return stays). Bytes are decoded as UTF-8,
+   * so text in other encodings is not kept exactly.
+   */
+  content: string;
+};
+
+/** The result of `blame`. */
+export type BlameResult = {
+  /** Every blamed line, in file order */
+  lines: BlameLine[];
+  /** Each commit once, in the order it first appears; the same objects as `lines[].commit` */
+  commits: BlameCommit[];
+};
+
 /**
  * Options for creating a branch
  */
@@ -1286,6 +1577,80 @@ export type StashEntry = {
   commit: string;
 };
 
+/** Options for `stashBranch`. */
+export type StashBranchOpts = {
+  /**
+   * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
+   * larger numbers as timestamps. The latest entry by default.
+   */
+  index?: number;
+};
+
+/** Options for `stashCreate`. */
+export type StashCreateOpts = {
+  /**
+   * Message of the stash commit; Git writes `On <branch>: <message>` in place of
+   * `WIP on <branch>: ...`. An empty message is refused, because Git would treat it as none.
+   */
+  message?: string;
+};
+
+/** Options for `stashStore`. */
+export type StashStoreOpts = {
+  /**
+   * Message of the new entry (`-m`); Git writes `Created via "git stash store".` by default.
+   * An empty message gives an empty entry message, and Git joins lines and runs of spaces.
+   * Git before 2.38 reads a message starting with `-h`, or `--help`/`--help-all`, as a request
+   * for help and fails.
+   */
+  message?: string;
+};
+
+/** Options for `stashShow`. */
+export type StashShowOpts = {
+  /**
+   * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
+   * larger numbers as timestamps. The latest entry by default.
+   */
+  index?: number;
+  /** Also show the untracked files saved in the entry (`--include-untracked`, Git 2.32+) */
+  includeUntracked?: boolean;
+  /** Show only the untracked files saved in the entry (`--only-untracked`, Git 2.32+) */
+  onlyUntracked?: boolean;
+  /**
+   * Detect renames (`-M`, or `-M<n>%` with a minimum similarity percentage from 1 to 100). `false`
+   * sends `--no-renames`. Defaults to `true` (50%, Git's default), whatever `diff.renames` says;
+   * copies are never reported.
+   */
+  findRenames?: boolean | number;
+};
+
+/** A file changed by a stash entry. */
+export type StashShowEntry = {
+  /** Path after the change */
+  path: string;
+  /** Path before a rename */
+  oldPath?: string;
+  /** Added, deleted, modified, renamed, or type changed (such as a file becoming a symlink) */
+  status: 'A' | 'D' | 'M' | 'R' | 'T';
+  /** Rename similarity percentage */
+  similarity?: number;
+  /** File mode before the change, such as `100644`; `000000` for an added file */
+  oldMode: string;
+  /** File mode after the change; `000000` for a deleted file */
+  newMode: string;
+  /** Blob before the change; all zeros for an added file */
+  oldObject: string;
+  /** Blob after the change; all zeros for a deleted file */
+  newObject: string;
+  /** Lines added; undefined for a binary file */
+  additions?: number;
+  /** Lines deleted; undefined for a binary file */
+  deletions?: number;
+  /** Git treats the file as binary, so it counts no lines */
+  binary: boolean;
+};
+
 /**
  * Options for git stash push
  */
@@ -1468,6 +1833,55 @@ export type TagCreateOpts = CheckedOptions<
 // =============================================================================
 // Medium Priority Commands
 // =============================================================================
+
+/** Options for `shortlog`. */
+export type ShortlogOpts = {
+  /** Revisions or ranges to summarise (`HEAD` when not given) */
+  revs?: string | readonly string[];
+  /** Only count commits touching these pathspecs, relative to the handle's directory */
+  paths?: string | readonly string[];
+  /** Group by committer instead of author (`--committer`) */
+  committer?: boolean;
+  /** Also return each author's email (`--email`) */
+  email?: boolean;
+  /** Sort by number of commits, most first, instead of by name (`--numbered`) */
+  numbered?: boolean;
+  /** Leave out merge commits (`--no-merges`) */
+  noMerges?: boolean;
+  /** Only commits more recent than this date (`--since`) */
+  since?: string;
+  /** Only commits older than this date (`--until`) */
+  until?: string;
+};
+
+/** One author (or committer) in the result of `shortlog`, after `.mailmap` is applied. */
+export type ShortlogEntry = {
+  name: string;
+  /** Only with `email` */
+  email?: string;
+  count: number;
+};
+
+/** A commit in the result of `cherry`. */
+export type CherryEntry = {
+  /** Full object name of the commit on `head` */
+  hash: string;
+  /**
+   * The upstream already has a commit with the same change (`git patch-id`), shown as `-` by Git;
+   * `false` (`+`) when the change is not upstream yet.
+   */
+  upstreamHasEquivalent: boolean;
+};
+
+/** Options for `nameRev`. */
+export type NameRevOpts = {
+  /** Only use tags (`--tags`); the name is then the tag name without `tags/` */
+  tags?: boolean;
+  /** Only use refs matching these shell globs (`--refs`, repeated) */
+  refs?: string | readonly string[];
+  /** Do not use refs matching these shell globs (`--exclude`, repeated) */
+  exclude?: string | readonly string[];
+};
 
 /**
  * Options for git cherry-pick
