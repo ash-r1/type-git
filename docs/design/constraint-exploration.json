@@ -3659,6 +3659,12 @@
     "command": "lfsCheckout",
     "type": "LfsCheckoutOpts",
     "domains": {
+      "include": [
+        "undefined"
+      ],
+      "exclude": [
+        "undefined"
+      ],
       "base": [
         "undefined",
         "false",
@@ -3678,34 +3684,18 @@
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "include": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "[]",
-        "[\"\"]",
-        "[\"value\"]"
-      ],
-      "exclude": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "[]",
-        "[\"\"]",
-        "[\"value\"]"
       ]
     },
-    "total": "2916",
+    "total": "81",
     "accepted": "28",
-    "nodes": 52,
+    "nodes": 41,
     "isolatedRuleWitnesses": {
       "lfsCheckout.stage": "{\"ours\":true,\"theirs\":true,\"to\":\"value\"}",
       "lfsCheckout.destination-stage": "{\"to\":\"value\"}",
       "lfsCheckout.base-destination": "{\"base\":true}",
       "lfsCheckout.ours-destination": "{\"ours\":true}",
       "lfsCheckout.theirs-destination": "{\"theirs\":true}",
-      "lfsCheckout.unknown-options": "{\"include\":\"\"}"
+      "lfsCheckout.unknown-options": null
     }
   },
   {
@@ -3829,6 +3819,18 @@
     "command": "lfsMigrateImport",
     "type": "LfsMigrateImportOpts",
     "domains": {
+      "object": [
+        "undefined"
+      ],
+      "top": [
+        "undefined"
+      ],
+      "unit": [
+        "undefined"
+      ],
+      "pointers": [
+        "undefined"
+      ],
       "include": [
         "undefined",
         "\"\"",
@@ -3923,44 +3925,17 @@
       "files": [
         "undefined",
         "[\"\"]"
-      ],
-      "object": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "[]",
-        "[\"\"]",
-        "[\"value\"]"
-      ],
-      "top": [
-        "undefined",
-        "-1",
-        "0",
-        "1",
-        "2",
-        "1.5",
-        "9007199254740992"
-      ],
-      "unit": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "pointers": [
-        "undefined",
-        "\"\"",
-        "\"value\""
       ]
     },
-    "total": "347128758144",
+    "total": "918330048",
     "accepted": "84776868",
-    "nodes": 225,
+    "nodes": 182,
     "isolatedRuleWitnesses": {
       "lfsMigrateImport.above-filters": "{\"above\":1,\"include\":\"\"}",
       "lfsMigrateImport.everything-includeRef": "{\"everything\":true,\"includeRef\":\"value\"}",
       "lfsMigrateImport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\"}",
       "lfsMigrateImport.everything-refs": "{\"everything\":true,\"refs\":\"value\"}",
-      "lfsMigrateImport.unknown-options": "{\"unit\":\"\"}",
+      "lfsMigrateImport.unknown-options": null,
       "lfsMigrateImport.no-rewrite-fixup": "{\"files\":[\"\"],\"fixup\":true,\"noRewrite\":true}",
       "lfsMigrateImport.files": "{\"noRewrite\":true}",
       "lfsMigrateImport.file-mode": "{\"files\":[\"\"]}",
@@ -3981,6 +3956,21 @@
     "command": "lfsMigrateExport",
     "type": "LfsMigrateExportOpts",
     "domains": {
+      "above": [
+        "undefined"
+      ],
+      "top": [
+        "undefined"
+      ],
+      "unit": [
+        "undefined"
+      ],
+      "pointers": [
+        "undefined"
+      ],
+      "fixup": [
+        "undefined"
+      ],
       "include": [
         "undefined",
         "\"\"",
@@ -4050,52 +4040,17 @@
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "above": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "-1",
-        "0",
-        "1",
-        "2",
-        "1.5",
-        "9007199254740992"
-      ],
-      "top": [
-        "undefined",
-        "-1",
-        "0",
-        "1",
-        "2",
-        "1.5",
-        "9007199254740992"
-      ],
-      "unit": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "pointers": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "fixup": [
-        "undefined",
-        "false",
-        "true"
       ]
     },
-    "total": "9642465504",
+    "total": "5668704",
     "accepted": "892296",
-    "nodes": 69,
+    "nodes": 29,
     "isolatedRuleWitnesses": {
       "lfsMigrateExport.everything-includeRef": "{\"everything\":true,\"include\":\"value\",\"includeRef\":\"value\"}",
       "lfsMigrateExport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\",\"include\":\"value\"}",
       "lfsMigrateExport.everything-refs": "{\"everything\":true,\"include\":\"value\",\"refs\":\"value\"}",
       "lfsMigrateExport.include": "{}",
-      "lfsMigrateExport.unknown-options": "{\"include\":\"value\",\"unit\":\"\"}",
+      "lfsMigrateExport.unknown-options": null,
       "lfsMigrateExport.ref": null,
       "lfsMigrateExport.ref-word": null,
       "lfsMigrateExport.includeRef-csv": null,

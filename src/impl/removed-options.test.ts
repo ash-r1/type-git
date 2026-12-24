@@ -50,6 +50,29 @@ describe('options removed from the types', () => {
     ['lfsLsFiles debug', () => tg.lfsLsFiles(repo, untyped({ debug: true }))],
     ['lfsLsFiles nameOnly', () => tg.lfsLsFiles(repo, untyped({ nameOnly: true }))],
     ['lfsStatus', () => tg.lfsStatus(repo, untyped({ porcelain: true }))],
+    ['lfsCheckout include', () => tg.lfsCheckout(repo, undefined, untyped({ include: 'a' }))],
+    ['lfsCheckout exclude', () => tg.lfsCheckout(repo, undefined, untyped({ exclude: 'a' }))],
+    ['lfsMigrateImport object', () => tg.lfsMigrateImport(repo, untyped({ object: 'a' }))],
+    ['lfsMigrateImport top', () => tg.lfsMigrateImport(repo, untyped({ top: 1 }))],
+    ['lfsMigrateImport unit', () => tg.lfsMigrateImport(repo, untyped({ unit: 'kb' }))],
+    ['lfsMigrateImport pointers', () => tg.lfsMigrateImport(repo, untyped({ pointers: 'follow' }))],
+    [
+      'lfsMigrateExport above',
+      () => tg.lfsMigrateExport(repo, untyped({ include: 'a', above: 1 })),
+    ],
+    ['lfsMigrateExport top', () => tg.lfsMigrateExport(repo, untyped({ include: 'a', top: 1 }))],
+    [
+      'lfsMigrateExport unit',
+      () => tg.lfsMigrateExport(repo, untyped({ include: 'a', unit: 'kb' })),
+    ],
+    [
+      'lfsMigrateExport pointers',
+      () => tg.lfsMigrateExport(repo, untyped({ include: 'a', pointers: 'follow' })),
+    ],
+    [
+      'lfsMigrateExport fixup',
+      () => tg.lfsMigrateExport(repo, untyped({ include: 'a', fixup: true })),
+    ],
   ])('%s refuses the removed option', async (_name, call) => {
     await expect(call()).rejects.toBeInstanceOf(GitArgumentError);
   });

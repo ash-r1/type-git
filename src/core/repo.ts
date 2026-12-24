@@ -2803,10 +2803,6 @@ export type LfsCheckoutOpts = CheckedOptions<
     theirs?: boolean;
     /** Write to file instead of working tree */
     to?: string;
-    /** Include patterns */
-    include?: string | string[];
-    /** Exclude patterns */
-    exclude?: string | string[];
   },
   'lfsCheckout'
 >;
@@ -2867,14 +2863,6 @@ export type LfsMigrateImportOpts = CheckedOptions<
     message?: string;
     /** Files for --no-rewrite; these are positional paths, not object IDs. */
     files?: [string, ...string[]];
-    /** @deprecated Git LFS migrate has no --object option. Use files with noRewrite. */
-    object?: string | string[];
-    /** @deprecated Supported only by migrate info. */
-    top?: number;
-    /** @deprecated Supported only by migrate info. */
-    unit?: string;
-    /** @deprecated Supported only by migrate info. */
-    pointers?: string;
   },
   'lfsMigrateImport'
 >;
@@ -2900,16 +2888,6 @@ export type LfsMigrateExportOpts = CheckedOptions<
     verbose?: boolean;
     objectMap?: string;
     remote?: string;
-    /** @deprecated Supported only by migrate info/import. */
-    above?: string | number;
-    /** @deprecated Supported only by migrate info. */
-    top?: number;
-    /** @deprecated Supported only by migrate info. */
-    unit?: string;
-    /** @deprecated Supported only by migrate info. */
-    pointers?: string;
-    /** @deprecated Supported only by migrate info/import. */
-    fixup?: boolean;
   },
   'lfsMigrateExport'
 >;
