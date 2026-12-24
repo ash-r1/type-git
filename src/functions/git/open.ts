@@ -107,7 +107,7 @@ async function assertDataOnlyRepoConfig(
   label: string,
   allowWorktree = false,
   depth = 0,
-  budget: ModuleWalkBudget = { left: MAX_MODULE_DIRS },
+  budget: ModuleWalkBudget = { left: MAX_MODULE_DIRS, gitDirsLeft: MAX_MODULE_GIT_DIRS },
 ): Promise<void> {
   const where = context.type === 'bare' ? { gitDir: context.gitDir } : { workdir: context.workdir };
   const result = await runner.run(context, ['config', '--list', '--show-scope', '-z']);
@@ -187,7 +187,8 @@ async function assertDataOnlyRepoConfig(
   for (const id of await listDirectory(fs, worktrees)) {
     refuseUndecodable(id, label, where);
     // Git skips an entry that is not a worktree's directory, such as a stray file.
-    if ((await listDirectory(fs, `${worktrees}/${id}`)).length === 0) {
+    const adminEntries = await listDirectory(fs, `${worktrees}/${id}`);
+    if (adminEntries.length === 0) {
       continue;
     }
     worktreeIds.push(id);
@@ -195,7 +196,11 @@ async function assertDataOnlyRepoConfig(
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
     worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
-    await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
+    // Without a `commondir` file the entry is not a linked worktree's directory, such as a
+    // leftover that `git worktree prune` would remove; its other contents are still checked.
+    if (adminEntries.includes('commondir')) {
+      await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
+    }
   }
   for (const dir of stateDirs) {
     if ((await listDirectory(fs, dir)).length > 0) {
@@ -232,6 +237,7 @@ async function assertDataOnlyRepoConfig(
       rootEntries.some((entry) => entry.toLowerCase() === 'head') &&
       (await isGitDirectory(runner, root))
     ) {
+      spendGitDir(budget, label, where);
       await assertDataOnlyRepoConfig(
         runner.withOptions({ env: { GIT_WORK_TREE: root } }),
         fs,
@@ -260,6 +266,28 @@ async function isGitDirectory(runner: CliRunner, path: string): Promise<boolean>
 /** The directories a check of submodule Git directories may still list. */
 interface ModuleWalkBudget {
   left: number;
+  /** The Git directories it may still check, each of which runs several Git commands. */
+  gitDirsLeft: number;
+}
+
+/** How many submodule Git directories the check may run Git in. */
+const MAX_MODULE_GIT_DIRS = 256;
+
+/** Count one more Git directory to check, or refuse when there are too many. */
+function spendGitDir(
+  budget: ModuleWalkBudget,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  budget.gitDirsLeft -= 1;
+  if (budget.gitDirsLeft < 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: more than ${MAX_MODULE_GIT_DIRS} submodule Git ` +
+        'directories, so they cannot all be checked',
+      where,
+    );
+  }
 }
 
 /**
@@ -312,7 +340,9 @@ async function assertDataOnlyConfigFile(
   where: { gitDir: string } | { workdir: string },
   { allowWorktree, ownEntries }: { allowWorktree: boolean; ownEntries: ScopedConfigEntry[] },
 ): Promise<void> {
-  if (!(await fs.exists(file))) {
+  // Decided from the directory listing, which the untrusted checks already rely on.
+  const slash = file.lastIndexOf('/');
+  if (!(await listDirectory(fs, file.slice(0, slash))).includes(file.slice(slash + 1))) {
     return;
   }
   const result = await runner.run(context, [
@@ -392,6 +422,7 @@ async function assertDataOnlyModuleDirs(
       entries.some((entry) => entry.toLowerCase() === 'head') &&
       (await isGitDirectory(runner, path));
     if (isGitDir) {
+      spendGitDir(budget, label, where);
       // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
       // missing once the submodule is removed from the worktree.
       await assertDataOnlyRepoConfig(

@@ -639,6 +639,29 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('opens with a leftover directory below worktrees that has no commondir', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    await mkdir(join(work, '.git', 'worktrees', 'old', 'logs'), { recursive: true });
+    await writeFile(join(work, '.git', 'worktrees', 'old', 'logs', 'HEAD'), '');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'refuses more submodule Git directories than it checks',
+    async () => {
+      const target = join(tempDir, 'module.git');
+      execFileSync('git', ['init', '-q', '--bare', target]);
+      const ns = join(work, '.git', 'modules', 'ns');
+      await mkdir(ns, { recursive: true });
+      for (let i = 0; i < 260; i++) {
+        await symlink(target, join(ns, `m${i}`));
+      }
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+        'submodule Git directories',
+      ]);
+    },
+  );
+
   it('checks the submodule Git directories of linked worktrees', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     const linked = join(tempDir, 'linked');
