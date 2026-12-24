@@ -1,5 +1,19 @@
 # type-git
 
+## 0.11.11
+
+### Patch Changes
+
+- [#541](https://github.com/ash-r1/type-git/pull/541) [`f67a2b6`](https://github.com/ash-r1/type-git/commit/f67a2b64b67e941146b1ed9a45d4b6ee13a9f019) Thanks [@ash-r1](https://github.com/ash-r1)! - Documentation: the README and the documentation site now show the common add, commit, switch,
+  push, pull, stash and merge workflows (including merge and `stash pop` conflicts), the rules for
+  writing `type-git/strict` argument lists, that `GitArgumentError` does not extend `GitError`, and
+  the effect of `skipLibCheck` on type-check time. Stale statements are corrected: a credential
+  example used the removed `git.open()`, the `switch` JSDoc example used `git.switchBranch`, the
+  README named 0.8 as the current release line and said macOS was not in CI, and the installation
+  page asked for Deno 1.40.
+
+- [#545](https://github.com/ash-r1/type-git/pull/545) [`2265b87`](https://github.com/ash-r1/type-git/commit/2265b87dbcecd1c82d03176b8c3db54ef51ce2c5) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo`, `openBareRepo` and `openAnyRepo` refuse an `untrusted` value that is not a boolean with `GitArgumentError`, before any process starts, instead of opening the repository without the untrusted checks. With `untrusted: true` they also refuse (`UnsafeRepoConfig`) a repository, or a populated submodule, when the `rebase-merge`, `rebase-apply` or `sequencer` directory of it or of one of its linked worktrees is not empty. Remove that directory to open it again. A Git directory path or linked worktree name that contains U+FFFD (as one that is not valid UTF-8 reads), and a Git directory that the file system adapter cannot read, are refused too.
+
 ## 0.11.10
 
 ### Patch Changes

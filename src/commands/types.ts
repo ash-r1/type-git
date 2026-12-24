@@ -994,6 +994,19 @@ type OrdinaryProfiledOption<S, D extends OptionSpec> = DispatcherProfiledOption<
     >
   >
 >;
+/**
+ * ApplyOption for a derived option spec. Passing the derived spec through `infer ... extends
+ * OptionSpec` instead of as a constrained type argument spares the compiler from proving, while it
+ * checks these declarations, that every ProfiledOption result is an OptionSpec; that proof
+ * dominated the declaration check of the strict entry.
+ */
+type ApplySpec<
+  S,
+  D,
+  T extends readonly unknown[],
+  R extends readonly unknown[],
+  F extends boolean,
+> = [D] extends [infer P extends OptionSpec] ? ApplyOption<S, P, T, R, F> : never;
 /** Preserve raw old string values only inside the explicitly selected timing walk. */
 type ProfiledOption<S, D extends OptionSpec> = S extends { repackMaxPackSize: 'deferred' }
   ? OrdinaryProfiledOption<S, D> extends infer P extends OptionSpec
@@ -1010,7 +1023,7 @@ type ApplyRepackOption<
   R extends readonly unknown[],
   First extends boolean,
 > = D extends OptionSpec
-  ? ApplyOption<S, ProfiledOption<S, D>, T, R, First> extends infer Next
+  ? ApplySpec<S, ProfiledOption<S, D>, T, R, First> extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
       : Next
@@ -1026,14 +1039,14 @@ type ApplyLsTreeOption<
 > = D extends OptionSpec
   ? (
       S extends { parserExited: true }
-        ? ApplyOption<S, ProfiledOption<S, D>, T, R, F>
+        ? ApplySpec<S, ProfiledOption<S, D>, T, R, F>
         : S extends { lsTreeModes: 'bits' }
           ? D extends { nativeLsTreeModern: true }
             ? never
             : D extends { nativeLsTreeMode: true }
-              ? ApplyOption<S, Omit<ProfiledOption<S, D>, 'modeGroup'>, T, R, F>
-              : ApplyOption<S, ProfiledOption<S, D>, T, R, F>
-          : ApplyOption<S, ProfiledOption<S, D>, T, R, F>
+              ? ApplySpec<S, Omit<ProfiledOption<S, D>, 'modeGroup'>, T, R, F>
+              : ApplySpec<S, ProfiledOption<S, D>, T, R, F>
+          : ApplySpec<S, ProfiledOption<S, D>, T, R, F>
     ) extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
@@ -1053,15 +1066,15 @@ type ApplyReadTreeOption<
         ? S extends { readTreeExclude: 'legacy' }
           ? S extends { readTreeExcludeSeen: true }
             ? never
-            : ApplyOption<
+            : ApplySpec<
                 Put<S, 'readTreeExcludeSeen', true>,
                 Omit<ProfiledOption<S, D>, 'checks' | 'allowed'>,
                 T,
                 R,
                 F
               >
-          : ApplyOption<S, ProfiledOption<S, D>, T, R, F>
-        : ApplyOption<S, ProfiledOption<S, D>, T, R, F>
+          : ApplySpec<S, ProfiledOption<S, D>, T, R, F>
+        : ApplySpec<S, ProfiledOption<S, D>, T, R, F>
     ) extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
@@ -1076,7 +1089,7 @@ type ApplyLsRemoteOption<
   R extends readonly unknown[],
   F extends boolean,
 > = D extends OptionSpec
-  ? ApplyOption<S, ProfiledOption<S, D>, T, R, F> extends infer Next
+  ? ApplySpec<S, ProfiledOption<S, D>, T, R, F> extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
       : Next
@@ -1090,7 +1103,7 @@ type ApplyCherryOption<
   R extends readonly unknown[],
   F extends boolean,
 > = D extends OptionSpec
-  ? ApplyOption<S, ProfiledOption<S, D>, T, R, F> extends infer Next
+  ? ApplySpec<S, ProfiledOption<S, D>, T, R, F> extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
       : Next
@@ -1104,7 +1117,7 @@ type ApplyCommitTreeOption<
   R extends readonly unknown[],
   F extends boolean,
 > = D extends OptionSpec
-  ? ApplyOption<S, ProfiledOption<S, D>, T, R, F> extends infer Next
+  ? ApplySpec<S, ProfiledOption<S, D>, T, R, F> extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
       : Next
@@ -1118,7 +1131,7 @@ type ApplyForEachRepoOption<
   R extends readonly unknown[],
   F extends boolean,
 > = D extends OptionSpec
-  ? ApplyOption<S, ProfiledOption<S, D>, T, R, F> extends infer Next
+  ? ApplySpec<S, ProfiledOption<S, D>, T, R, F> extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
       : Next
@@ -1132,7 +1145,7 @@ type ApplyMailinfoOption<
   R extends readonly unknown[],
   F extends boolean,
 > = D extends OptionSpec
-  ? ApplyOption<S, ProfiledOption<S, D>, T, R, F> extends infer Next
+  ? ApplySpec<S, ProfiledOption<S, D>, T, R, F> extends infer Next
     ? [Next] extends [never]
       ? InvalidPass
       : Next
@@ -1255,7 +1268,7 @@ type ApplyToken<
                         ? ApplyMailinfoOption<S, D, T, Remaining, First>
                         : C extends 'repack'
                           ? ApplyRepackOption<S, D, T, Remaining, First>
-                          : ApplyOption<S, ProfiledOption<S, D>, T, Remaining, First>
+                          : ApplySpec<S, ProfiledOption<S, D>, T, Remaining, First>
           : never
         : T extends readonly [infer K]
           ? [Extract<K, DocumentationFlag>] extends [never]
