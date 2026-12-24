@@ -2,6 +2,7 @@ import { checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { RebaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
 /**
@@ -45,9 +46,8 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
   validateOptions('rebase', opts);
   checkRebaseBackend(opts);
   // --continue commits the resolved step through an editor for its message; with no terminal
-  // that fails. `:` keeps the message as prepared (a GIT_EDITOR passed in the context's env
-  // still wins over core.editor).
-  const args = opts?.continue ? ['-c', 'core.editor=:', 'rebase'] : ['rebase'];
+  // that fails. See CONTINUE_WITHOUT_EDITOR.
+  const args = opts?.continue ? [...CONTINUE_WITHOUT_EDITOR, 'rebase'] : ['rebase'];
   if (opts?.abort) {
     args.push('--abort');
   }

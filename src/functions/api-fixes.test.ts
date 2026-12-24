@@ -72,6 +72,8 @@ describe('function API fixes', () => {
   });
 
   it('merge continue concludes a resolved merge without an editor', async () => {
+    // A cleanup mode that keeps comment lines: Git's template must not end up in the commit.
+    await run(repo, ['config', 'commit.cleanup', 'whitespace']);
     const result = await merge(repo, 'topic');
     expect(result.success).toBe(false);
     await writeFile(join(repo.workdir, 'f'), 'resolved\n');
@@ -80,10 +82,12 @@ describe('function API fixes', () => {
     expect(done.success).toBe(true);
     expect(await run(repo, ['rev-list', '--parents', '-n', '1', 'HEAD'])).toMatch(/^\S+ \S+ \S+$/);
     expect(await run(repo, ['log', '-1', '--format=%s'])).toMatch(/^Merge branch 'topic'/);
+    expect(await run(repo, ['log', '-1', '--format=%B'])).not.toMatch(/^#/m);
   });
 
   it('a rebase conflict has category conflict, and continue finishes without an editor', async () => {
     await run(repo, ['checkout', '-q', 'topic']);
+    await run(repo, ['config', 'commit.cleanup', 'verbatim']);
     const error = await rebase(repo, { upstream: 'main' }).then(
       () => undefined,
       (caught: unknown) => caught,
@@ -93,7 +97,7 @@ describe('function API fixes', () => {
     await writeFile(join(repo.workdir, 'f'), 'resolved\n');
     await run(repo, ['add', 'f']);
     await rebase(repo, { continue: true });
-    expect(await run(repo, ['log', '-1', '--format=%s'])).toBe('topic change');
+    expect(await run(repo, ['log', '-1', '--format=%B'])).toBe('topic change');
     expect(await run(repo, ['rev-parse', 'HEAD~1'])).toBe(await run(repo, ['rev-parse', 'main']));
   });
 

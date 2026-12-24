@@ -1007,7 +1007,11 @@ export type MergeOpts = CheckedOptions<
     strategyOption?: string | string[];
     /** Abort merge */
     abort?: boolean;
-    /** Continue merge */
+    /**
+     * Continue the merge after the conflicts are resolved and staged. No editor runs: Git commits
+     * the message it prepared, with its comment lines (including message lines that start with
+     * the comment character) removed. A `GIT_EDITOR` passed in the environment still runs.
+     */
     continue?: boolean;
     /** Bypass pre-merge-commit hook */
     noVerify?: boolean;
@@ -1556,7 +1560,11 @@ export type RebaseOpts = CheckedOptions<
     rebaseMerges?: boolean;
     /** Abort rebase */
     abort?: boolean;
-    /** Continue rebase */
+    /**
+     * Continue the rebase after the conflicts are resolved and staged. No editor runs: Git commits
+     * the message it prepared, with its comment lines (including message lines that start with
+     * the comment character) removed. A `GIT_EDITOR` passed in the environment still runs.
+     */
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
