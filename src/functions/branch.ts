@@ -344,7 +344,7 @@ async function namesHeadBranch(
   }
   // check-ref-format refuses some names `git branch -d` still takes (such as "HEAD"): use them as
   // they are.
-  const branch = expanded.exitCode === 0 ? expanded.stdout.trim() : name;
+  const branch = expanded.exitCode === 0 ? lineOf(expanded.stdout) : name;
   let candidates = [`refs/heads/${branch}`];
   // A branch that does not resolve (HEAD unborn on it) is left to Git.
   const exists = await run(['show-ref', '--verify', '--quiet', candidates[0] as string]);
@@ -352,7 +352,7 @@ async function namesHeadBranch(
     return false;
   }
   // The end of HEAD's chain is always a link, even when walking it stops early.
-  let links: string[] = [headTarget.trim()];
+  let links: string[] = [lineOf(headTarget)];
   let current = 'HEAD';
   for (let depth = 0; depth < 10; depth++) {
     const link = await run(['symbolic-ref', '--quiet', '--no-recurse', current]);
@@ -364,16 +364,16 @@ async function namesHeadBranch(
         '--symbolic-full-name',
         candidates[0] as string,
       ]);
-      if (end.exitCode === 0 && end.stdout.trim() !== '') {
-        candidates.push(end.stdout.trim());
+      if (end.exitCode === 0 && lineOf(end.stdout) !== '') {
+        candidates.push(lineOf(end.stdout));
       }
-      links = [headTarget.trim()];
+      links = [lineOf(headTarget)];
       break;
     }
     if (link.exitCode !== 0) {
       break;
     }
-    current = link.stdout.trim();
+    current = lineOf(link.stdout);
     links.push(current);
   }
   const matches = (): boolean => candidates.some((candidate) => links.includes(candidate));
@@ -418,4 +418,9 @@ async function namesHeadBranch(
   candidates = candidates.map(fold);
   links = links.map(fold);
   return matches();
+}
+
+/** One line of Git output without its newline: a ref name may end in Unicode whitespace. */
+function lineOf(stdout: string): string {
+  return stdout.replace(/\r?\n$/, '');
 }

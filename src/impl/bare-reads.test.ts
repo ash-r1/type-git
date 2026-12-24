@@ -119,6 +119,16 @@ describe('bare repository reads and ref updates', () => {
     } else {
       await tg.branchDelete(bare, 'alias', { force: true });
     }
+    // A name ending in Unicode whitespace is compared as Git prints it, not trimmed.
+    await tg.raw(bare, ['update-ref', 'refs/heads/topic\u3000', 'refs/heads/main']);
+    await tg.raw(bare, ['update-ref', 'refs/heads/topic', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/topic\u3000']);
+    await expect(tg.branchDelete(bare, 'topic\u3000', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await tg.branchDelete(bare, 'topic', { force: true });
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    await tg.branchDelete(bare, 'topic\u3000', { force: true });
     // A branch named "HEAD" that HEAD points to is refused too.
     await tg.raw(bare, ['update-ref', 'refs/heads/HEAD', 'refs/heads/main']);
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/HEAD']);
