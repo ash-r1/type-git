@@ -64,6 +64,13 @@ describe('values that end in whitespace', () => {
     await tg.raw(repo, ['tag', '\u3000lead']);
     await tg.raw(repo, ['tag', 'trail\u3000']);
     expect(await tg.tagList(repo)).toEqual(['trail\u3000', '\u3000lead'].sort());
+    // With lines, Git's column padding and message indentation are not part of the result.
+    await tg.raw(repo, ['tag', '-a', 'msg', '-m', 'subject\n\nbody']);
+    expect(await tg.tagList(repo, { lines: 3, pattern: 'msg' })).toEqual([
+      'msg             subject',
+      'body',
+    ]);
+    await tg.raw(repo, ['tag', '-d', 'msg']);
     const remotes = await tg.remoteList(repo);
     expect(remotes.find((remote) => remote.name === 'spaced')).toMatchObject({
       fetchUrl: '../origin ',
@@ -75,9 +82,13 @@ describe('values that end in whitespace', () => {
     const origin = await tg.init(git, join(base, 'origin'), { initialBranch: 'main' });
     await tg.raw(origin, ['commit', '--allow-empty', '-m', 'o']);
     await tg.raw(origin, ['branch', 'gone\u3000']);
+    await tg.raw(origin, ['branch', 'line\u2028']);
     const clone = await tg.clone(git, join(base, 'origin'), join(base, 'clone'));
     await tg.raw(origin, ['branch', '-D', 'gone\u3000']);
-    expect(await tg.remotePrune(clone as WorktreeRepo, 'origin')).toEqual(['origin/gone\u3000']);
+    await tg.raw(origin, ['branch', '-D', 'line\u2028']);
+    expect((await tg.remotePrune(clone as WorktreeRepo, 'origin')).sort()).toEqual(
+      ['origin/gone\u3000', 'origin/line\u2028'].sort(),
+    );
   });
 
   it.runIf(trailingSpacePaths)('reads a top-level path that ends in a space', async () => {
@@ -117,7 +128,7 @@ describe('values that end in whitespace', () => {
 
   it('reads git lfs env paths untrimmed and the indented SSH endpoint', async () => {
     const runtime = createNodeAdapters();
-    const output = [
+    let output = [
       'git-lfs/3.8.0 (GitHub; linux amd64; go 1.24)',
       'git version 2.56.1',
       '',
@@ -148,5 +159,13 @@ describe('values that end in whitespace', () => {
     expect(info.localGitDir).toBe('/work/repo /.git');
     expect(info.tempDir).toBe('/work/repo /.git/lfs/tmp');
     expect(info.concurrentTransfers).toBe(8);
+    // An SSH line under another remote's endpoint is not the default endpoint's.
+    output = [
+      'Endpoint=https://example.test/a.git/info/lfs (auth=none)',
+      'Endpoint (backup)=https://backup.test/repo.git/info/lfs (auth=none)',
+      '  SSH=git@backup.test:repo.git',
+      '',
+    ].join('\n');
+    expect((await tg.lfsEnv(watched)).sshEndpoint).toBeUndefined();
   });
 });

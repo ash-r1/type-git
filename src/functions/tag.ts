@@ -10,7 +10,7 @@ import { validateOptions } from '../core/option-rules.js';
 import type { Repo, TagCreateOpts, TagInfo, TagListOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { outputLines } from '../parsers/index.js';
+import { outputLines, parseLines } from '../parsers/index.js';
 
 /**
  * List tags
@@ -66,8 +66,9 @@ export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promis
     signal: opts?.signal,
   });
 
-  // Not trimmed: a tag name may begin or end in Unicode whitespace.
-  return outputLines(result.stdout);
+  // With `lines`, Git pads each name to a column and indents message lines: trim those. Plain
+  // names are not trimmed: a tag name may begin or end in Unicode whitespace.
+  return opts?.lines === undefined ? outputLines(result.stdout) : parseLines(result.stdout);
 }
 
 /**

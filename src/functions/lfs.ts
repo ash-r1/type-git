@@ -987,7 +987,12 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
   };
 
   // Lines are not trimmed: a path may end in spaces, and the SSH endpoint line is indented.
+  // git-lfs indents an SSH line under each endpoint: only the one under the default endpoint is
+  // that endpoint's.
+  let previous = '';
   for (const line of outputLines(result.stdout)) {
+    const preceding = previous;
+    previous = line;
     if (line.startsWith('git version')) {
       info.gitVersion = line.replace('git version ', '').trim();
     } else if (line.startsWith('git-lfs/')) {
@@ -995,6 +1000,9 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     } else if (line.startsWith('Endpoint=')) {
       info.endpoint = line.replace('Endpoint=', '').trim();
     } else if (line.startsWith('  SSH=')) {
+      if (!preceding.startsWith('Endpoint=')) {
+        continue;
+      }
       info.sshEndpoint = line.replace('  SSH=', '').trim();
     } else if (line.startsWith('LocalWorkingDir=')) {
       info.localWorkingDir = line.slice('LocalWorkingDir='.length);

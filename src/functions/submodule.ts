@@ -38,7 +38,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   // spaces.
   for (const line of outputLines(result.stdout)) {
     // Format: [+-U ]<sha1> <path> (<describe>)
-    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/);
+    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/s);
     if (match) {
       const commit = match[1];
       const path = match[2];

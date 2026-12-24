@@ -63,7 +63,7 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
   // Not trimmed: a path may end in spaces.
   for (const line of outputLines(result.stdout)) {
     // Output is like "Removing file.txt" or "Would remove file.txt"
-    const match = line.match(/^(?:Removing|Would remove) (.+)$/);
+    const match = line.match(/^(?:Removing|Would remove) (.+)$/s);
     const matchedPath = match?.[1];
     if (matchedPath !== undefined) {
       cleaned.push(matchedPath);

@@ -33,7 +33,7 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
   for (const line of outputLines(result.stdout)) {
     // Format: origin	https://github.com/user/repo.git (fetch)
     // Format: origin	https://github.com/user/repo.git (push)
-    const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)$/);
+    const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)$/s);
     if (match) {
       const name = match[1];
       const url = match[2];
@@ -349,7 +349,7 @@ export async function remotePrune(
   // Not trimmed: a ref name may end in Unicode whitespace.
   for (const line of outputLines(result.stdout)) {
     // Output is like " * [pruned] origin/some-branch"
-    const match = line.match(/\* \[pruned\] (.+)/);
+    const match = line.match(/\* \[pruned\] (.+)/s);
     const ref = match?.[1];
     if (ref) {
       pruned.push(ref);
