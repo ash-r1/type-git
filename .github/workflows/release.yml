@@ -4,6 +4,13 @@ name: Release
 # typecheck/test gates live in CI rather than prepublishOnly: re-running them
 # inside `changeset publish` duplicates that work and the contract typecheck
 # (three tsc shards) would hold up the publish.
+#
+# scripts/release-plan.mjs decides per commit. A commit without pending changesets (a merged
+# Release PR, or a later commit before the next changeset) is published from that commit itself
+# when npm has neither its version nor a newer one, even if main has moved on: before, a merge that
+# landed while the Release commit's CI ran skipped its publish, and steady merges never published
+# it. A commit with pending changesets only updates the Release PR, and only while it is main's
+# tip, because changesets/action rebuilds that PR from main.
 on:
   workflow_run:
     workflows: [CI]
@@ -11,21 +18,98 @@ on:
     branches: [main]
 
 jobs:
-  release:
-    name: Release
-    # Job-level so CI completions that skip this job never enter the group and replace a pending
-    # release run.
-    concurrency: ${{ github.workflow }}-${{ github.ref }}
-    # Skip when main has moved on: changesets/action resets to github.sha (main's tip), and the newer
-    # commit's own CI run triggers the release for it.
+  plan:
+    name: Plan
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_sha == github.sha
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Choose what to release
+        id: plan
+        run: node scripts/release-plan.mjs
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
+  # Pending changesets: update the Release PR from main's tip.
+  version:
+    name: Release PR
+    needs: plan
+    if: needs.plan.outputs.mode == 'version'
+    # Job-level so CI completions that skip this job never enter the group and replace a pending
+    # run.
+    concurrency: ${{ github.workflow }}-version-${{ github.ref }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # main may have moved while this run was queued or installing; changesets/action resets to
+      # main's tip, so leave the Release PR to the newer commit's own run.
+      - name: Confirm CI-tested commit is still main's tip
+        id: tip
+        # Explicit bash enables pipefail, so a failed ls-remote fails the job instead of skipping
+        # with an empty TIP.
+        shell: bash
+        run: |
+          TIP=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [ "$TIP" = "$HEAD_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main moved to $TIP; leaving the Release PR to its run"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Create or update the Release Pull Request
+        if: steps.tip.outputs.current == 'true'
+        uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          title: 'chore: release package'
+          commit: 'chore: release package'
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+
+  # No pending changesets and a version npm lacks: publish it from the CI-tested commit.
+  publish:
+    name: Publish
+    needs: plan
+    if: needs.plan.outputs.mode == 'publish'
+    # One publish per version at a time: a second run for the same version waits, then finds it
+    # on npm and stops. Runs for different versions do not wait for each other.
+    concurrency: ${{ github.workflow }}-publish-${{ needs.plan.outputs.version }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
@@ -47,59 +131,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # main may have moved while this run was queued or installing; leave the release to the
-      # newer commit's own run.
-      - name: Confirm CI-tested commit is still main's tip
-        id: tip
-        # Explicit bash enables pipefail, so a failed ls-remote fails the job instead of skipping
-        # the release with an empty TIP.
-        shell: bash
-        run: |
-          TIP=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [ "$TIP" = "$HEAD_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "main moved to $TIP; skipping release for $HEAD_SHA"
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          fi
+      # Another run may have published this version (or a newer one) while this one waited.
+      - name: Check npm again
+        id: plan
+        run: node scripts/release-plan.mjs
         env:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
 
-      # With no changesets left, changesets/action runs `changeset publish`, which publishes
-      # package.json's version if `npm info` does not list it. npm 12 prints `npm info --json` as an
-      # array, which @changesets/cli before 2.31.1 read as "no versions", so a commit without a
-      # changeset after a release tried to publish the same version again and failed. The cli is
-      # now past that, but the check stays as a guard against another change to that output: ask
-      # npm directly, without the workflow's auth token, and skip the step when the version is
-      # already there. A failed lookup leaves the step to run, as before.
-      - name: Check whether this version is already on npm
-        id: npm
-        if: steps.tip.outputs.current == 'true'
-        shell: bash
-        run: |
-          if [ -n "$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' 2>/dev/null)" ]; then
-            echo "published=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          VERSION=$(node -p "require('./package.json').version")
-          FOUND=$(npm view "type-git@$VERSION" version --userconfig /dev/null \
-            --registry https://registry.npmjs.org 2>/dev/null || true)
-          if [ "$FOUND" = "$VERSION" ]; then
-            echo "type-git@$VERSION is already on npm and no changesets remain; nothing to release"
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Create Release Pull Request or Publish
-        id: changesets
-        if: steps.tip.outputs.current == 'true' && steps.npm.outputs.published != 'true'
+      # With no changesets, changesets/action runs `changeset publish`, which publishes
+      # package.json's version, tags this commit and creates the GitHub Release.
+      - name: Publish
+        if: steps.plan.outputs.mode == 'publish'
         uses: changesets/action@v1
         with:
-          version: pnpm version-packages
           publish: pnpm release
-          title: 'chore: release package'
-          commit: 'chore: release package'
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
