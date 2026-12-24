@@ -255,6 +255,11 @@ describe('remotePrune dry run and submodule names', () => {
     await mkdir(join(base, 'parent5', 'pkg'));
     const pkg = await tg.openRepo(git, join(base, 'parent5', 'pkg'));
     expect((await tg.submoduleList(pkg)).map((e) => e.path)).toEqual(['../lib', '../x (y)']);
+    const literal = await tg.openRepo(
+      { ...git, env: { ...env, GIT_LITERAL_PATHSPECS: '1' } },
+      join(base, 'parent5'),
+    );
+    expect((await tg.submoduleList(literal)).map((e) => e.path)).toEqual(['lib', 'x (y)']);
     expect(list[0]?.url).toBe(join(base, 'sub5'));
   });
 });

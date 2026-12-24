@@ -31,7 +31,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   if (result.aborted) {
     runner.checkResult(context, ['submodule', 'status'], result);
   }
-  if (result.exitCode !== 0) {
+  if (result.exitCode !== 0 || result.stdout.trim() === '') {
     return [];
   }
 
@@ -77,7 +77,10 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   // lines are read against the gitlink paths of the index, in the same order.
   // ":/" lists the whole index relative to the handle's directory, as `submodule status` does.
   const lsArgs = ['ls-files', '-z', '--stage', '--', ':/'];
-  const listed = await runner.run(context, lsArgs, { signal: opts?.signal });
+  const listed = await runner.run(context, lsArgs, {
+    signal: opts?.signal,
+    env: { GIT_LITERAL_PATHSPECS: '0' },
+  });
   runner.checkResult(context, lsArgs, listed);
   const gitlinks: string[] = [];
   for (const record of listed.stdout.split('\0')) {
@@ -96,6 +99,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     // Format: <state><sha1> <path>[ (<describe>)]; only the " " and "+" states carry a describe
     // part, which holds no newline.
     const head = /^([ +\-U]?)([a-f0-9]+) /.exec(stdout.slice(at));
+    const describes = head?.[1] !== '-' && head?.[1] !== 'U';
     const commit = head?.[2];
     const start = at + (head?.[0].length ?? 0);
     if (commit === undefined || !stdout.startsWith(path, start)) {
@@ -103,7 +107,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     }
     const end = stdout.indexOf('\n', start + path.length);
     const tail = stdout.slice(start + path.length, end < 0 ? undefined : end).replace(/\r$/, '');
-    if (tail !== '' && !(tail.startsWith(' (') && tail.endsWith(')'))) {
+    if (tail !== '' && !(describes && tail.startsWith(' (') && tail.endsWith(')'))) {
       continue;
     }
     at = end < 0 ? stdout.length : end + 1;
