@@ -138,7 +138,10 @@ if (!result.success) {
 A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
 rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
 Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
-a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`).
+a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`, or
+`'D'` and `'U'` when your side deleted the file).
+The paths in `conflicts` are relative to the repository root, while `add()` reads paths
+relative to `repo.workdir`, so the example assumes a handle opened at the top-level directory.
 To give up instead, `git.merge(repo, 'feature/new-feature', { abort: true })` runs
 `git merge --abort` (the branch argument is not used then).
 

@@ -126,7 +126,7 @@ if (!result.success) {
 }
 ```
 
-競合で止まったマージは、例外を投げずに `{ success: false, conflicts }` を返します。競合したファイルの一覧には `result.conflicts` を使ってください。`status()` はGitの未マージの記号で示すので、`index` と `workdir` が `'U'` と `'U'` になるのは両側で変更したファイルだけです（add/add の競合は `'A'` と `'A'`、変更と削除の競合は `'U'` と `'D'`）。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
+競合で止まったマージは、例外を投げずに `{ success: false, conflicts }` を返します。競合したファイルの一覧には `result.conflicts` を使ってください。`status()` はGitの未マージの記号で示すので、`index` と `workdir` が `'U'` と `'U'` になるのは両側で変更したファイルだけです（add/add の競合は `'A'` と `'A'`、変更と削除の競合は `'U'` と `'D'`、自分の側で削除したときは `'D'` と `'U'`）。`conflicts` のパスはリポジトリのルートからの相対パスで、`add()` は `repo.workdir` からの相対パスとして読むので、この例はトップレベルのディレクトリで開いたハンドルを前提にしています。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
 
 ## 次のステップ
 
