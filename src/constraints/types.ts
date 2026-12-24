@@ -203,6 +203,8 @@ type Appended<A, X> =
         ? [...L, X]
         : [X]
     : never;
+// Each predicate is decided over the expansions on its own. A rule that put two list predicates on
+// the same key would need them decided together; no rule in the catalogue does.
 type Decided<K, Included extends boolean> = Included extends true
   ? [K] extends [true]
     ? true
