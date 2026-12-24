@@ -126,7 +126,7 @@ describe('onLfsProgress wiring', () => {
   // `git lfs pull/push` (and the batched preUpload/preDownload helpers) do not
   // take a `--progress` flag; LFS progress is forced purely via the
   // GIT_LFS_FORCE_PROGRESS env var, so these tests assert only on that.
-  it('lfs.pull forwards onLfsProgress to the runner', async () => {
+  it('lfsPull forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
@@ -142,7 +142,7 @@ describe('onLfsProgress wiring', () => {
     );
   });
 
-  it('lfs.push forwards onLfsProgress to the runner', async () => {
+  it('lfsPush forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
@@ -158,7 +158,7 @@ describe('onLfsProgress wiring', () => {
     );
   });
 
-  it('lfs.fetch forwards onLfsProgress to the runner', async () => {
+  it('lfsFetch forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];

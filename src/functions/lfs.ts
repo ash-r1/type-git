@@ -87,7 +87,7 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
   const args = ['lfs', 'pull'];
 
   if (opts?.remote) {
-    args.push(checkedOperand('lfs.pull', 'remote', opts.remote));
+    args.push(checkedOperand('lfsPull', 'remote', opts.remote));
   }
 
   if (opts?.include !== undefined) {
@@ -119,7 +119,7 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   }
 
   if (opts?.stdin && opts.objectId === undefined && !opts.ref) {
-    throw new TypeError('lfs.push with stdin requires objectId or ref');
+    throw new TypeError('lfsPush with stdin requires objectId or ref');
   }
 
   const args = ['lfs', 'push'];
@@ -131,33 +131,33 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   const oids =
     opts?.objectId !== undefined
       ? checkedLfsObjectIds(
-          'lfs.push',
+          'lfsPush',
           'objectId',
           Array.isArray(opts.objectId) ? opts.objectId : [opts.objectId],
         )
       : undefined;
   if (oids?.length === 0 && !opts?.stdin) {
-    throw new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled');
+    throw new TypeError('lfsPush with objectId requires at least one OID unless stdin is enabled');
   }
   args.push(oids ? '--object-id' : '--all');
-  args.push(checkedOperand('lfs.push', 'remote', opts?.remote ?? 'origin'));
+  args.push(checkedOperand('lfsPush', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);
   if (opts?.stdin && oids === undefined && values.length > 0) {
     // git-lfs resolves each stdin line with git rev-parse, which reads --all as an option,
     // and a line feed inside the ref would start another line. The check reads the same value
     // that is written to stdin.
-    const ref = checkedOperand('lfs.push', 'ref', values[0] as string);
+    const ref = checkedOperand('lfsPush', 'ref', values[0] as string);
     if (ref.includes('\n')) {
       throw new GitArgumentError(
-        `lfs.push: ref must not contain a line feed with stdin (got ${JSON.stringify(ref)}).`,
+        `lfsPush: ref must not contain a line feed with stdin (got ${JSON.stringify(ref)}).`,
       );
     }
   }
   if (opts?.stdin) {
     args.push('--stdin');
   } else {
-    args.push(...checkedOperands('lfs.push', 'ref', values));
+    args.push(...checkedOperands('lfsPush', 'ref', values));
   }
 
   await runner.runOrThrow(context, args, {
@@ -237,7 +237,7 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
     const mode = WHEN_UNVERIFIED.get(opts.whenUnverified);
     if (mode === undefined) {
       throw new GitArgumentError(
-        `lfs.prune: whenUnverified must be 'halt' or 'continue' (got ${JSON.stringify(opts.whenUnverified)}).`,
+        `lfsPrune: whenUnverified must be 'halt' or 'continue' (got ${JSON.stringify(opts.whenUnverified)}).`,
       );
     }
     args.push(`--when-unverified=${mode}`);
@@ -297,12 +297,12 @@ export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpt
   }
 
   if (opts?.remote || opts?.refs) {
-    args.push(checkedOperand('lfs.fetch', 'remote', opts.remote ?? 'origin'));
+    args.push(checkedOperand('lfsFetch', 'remote', opts.remote ?? 'origin'));
   }
 
   if (opts?.refs) {
     const refList = Array.isArray(opts.refs) ? opts.refs : [opts.refs];
-    args.push(...checkedOperands('lfs.fetch', 'refs', refList));
+    args.push(...checkedOperands('lfsFetch', 'refs', refList));
   }
 
   await runner.runOrThrow(context, args, {
@@ -450,9 +450,9 @@ export async function lfsLsFiles(
     // git-lfs hands the reference to git rev-list --stdin as a line (with deleted), where a
     // line feed would start another line such as --branches.
     if (opts.ref.includes('\n')) {
-      throw new GitArgumentError('lfs.lsFiles: ref must not contain a line feed.');
+      throw new GitArgumentError('lfsLsFiles: ref must not contain a line feed.');
     }
-    args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
+    args.push(checkedRevision('lfsLsFiles', 'ref', opts.ref));
   }
 
   // `--json` arrived in Git LFS 3.2; older releases refuse it as an unknown flag, and their
@@ -510,7 +510,7 @@ export async function lfsTrack(
   }
 
   const patternList = Array.isArray(patterns) ? patterns : [patterns];
-  args.push(...checkedOperands('lfs.track', 'patterns', patternList));
+  args.push(...checkedOperands('lfsTrack', 'patterns', patternList));
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -558,7 +558,7 @@ export async function lfsUntrack(
   const args = ['lfs', 'untrack'];
 
   const patternList = Array.isArray(patterns) ? patterns : [patterns];
-  args.push(...checkedOperands('lfs.untrack', 'patterns', patternList));
+  args.push(...checkedOperands('lfsUntrack', 'patterns', patternList));
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -587,7 +587,7 @@ export async function lfsLock(
     args.push(`--remote=${opts.remote}`);
   }
 
-  args.push(checkedOperand('lfs.lock', 'path', path));
+  args.push(checkedOperand('lfsLock', 'path', path));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -607,7 +607,7 @@ export async function lfsLock(
   if (data === undefined) {
     throw new GitError(
       'ParseError',
-      `lfs.lock: git-lfs reported no lock for ${JSON.stringify(path)}`,
+      `lfsLock: git-lfs reported no lock for ${JSON.stringify(path)}`,
       {
         argv: args,
         stdout: result.stdout,
@@ -658,13 +658,13 @@ export async function lfsUnlock(
     // so the ID travels attached to the flag and no path operand follows.
     if (pathOrId !== '' && pathOrId !== id) {
       throw new GitArgumentError(
-        `lfs.unlock: pathOrId ${JSON.stringify(pathOrId)} differs from id ` +
+        `lfsUnlock: pathOrId ${JSON.stringify(pathOrId)} differs from id ` +
           `${JSON.stringify(id)}; git-lfs unlocks either one ID or a set of paths.`,
       );
     }
     args.push(`--id=${id}`);
   } else {
-    args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+    args.push(checkedOperand('lfsUnlock', 'pathOrId', pathOrId));
   }
 
   await runner.runOrThrow(context, args, {
@@ -812,7 +812,7 @@ export async function lfsCheckout(
 
   if (patterns) {
     const patternList = Array.isArray(patterns) ? patterns : [patterns];
-    args.push(...checkedOperands('lfs.checkout', 'patterns', patternList));
+    args.push(...checkedOperands('lfsCheckout', 'patterns', patternList));
   }
 
   await runner.runOrThrow(context, args, {

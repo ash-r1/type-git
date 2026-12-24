@@ -592,7 +592,7 @@ export type BranchInfo = {
   commit: string;
   upstream?: string;
   gone?: boolean;
-  /** Subject of the tip commit; present only when `branch.list` is called with `verbose`. */
+  /** Subject of the tip commit; present only when `branchList` is called with `verbose`. */
   subject?: string;
 };
 
@@ -603,7 +603,7 @@ export type BranchOpts = {
   // Existing options
   /** List all branches (including remote) */
   all?: boolean;
-  /** List remote branches only */
+  /** List remote branches only (with `all`, which includes them, `all` wins) */
   remotes?: boolean;
   /** Also return the subject of each branch's tip commit (`BranchInfo.subject`), as `-v` shows */
   verbose?: boolean;
@@ -1009,7 +1009,14 @@ export type MergeOpts = CheckedOptions<
     strategyOption?: string | string[];
     /** Abort merge */
     abort?: boolean;
-    /** Continue merge */
+    /**
+     * Continue the merge after the conflicts are resolved and staged. No editor runs: Git commits
+     * the message it prepared as if it were saved unchanged, so the configured `commit.cleanup`
+     * applies (by default, lines that start with the comment character are removed). With
+     * `whitespace` or `verbatim`, which would keep Git's comment lines, `strip` is used. With
+     * `scissors`, the conflict list stays when the merge was started with another `cleanup`. A
+     * `GIT_EDITOR` passed in the environment still runs.
+     */
     continue?: boolean;
     /** Bypass pre-merge-commit hook */
     noVerify?: boolean;
@@ -1298,7 +1305,7 @@ export type StashApplyOpts = {
 };
 
 /**
- * Conflict-marker labels for `stash.apply` (`--label-ours`, `--label-theirs`, `--label-base`,
+ * Conflict-marker labels for `stashApply` (`--label-ours`, `--label-theirs`, `--label-base`,
  * Git 2.55+). A label with a line break is refused because it would split the conflict marker.
  */
 export type StashApplyLabelOpts = {
@@ -1558,7 +1565,14 @@ export type RebaseOpts = CheckedOptions<
     rebaseMerges?: boolean;
     /** Abort rebase */
     abort?: boolean;
-    /** Continue rebase */
+    /**
+     * Continue the rebase after the conflicts are resolved and staged. No editor runs: Git
+     * commits the message it prepared as if it were saved unchanged, so the configured
+     * `commit.cleanup` applies (by default, lines that start with the comment character are
+     * removed). With `whitespace` or `verbatim`, Git's comment lines stay in that commit's
+     * message. The apply backend (`apply`, and the default before Git 2.26) commits the
+     * message unchanged instead. A `GIT_EDITOR` passed in the environment still runs.
+     */
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
