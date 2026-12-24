@@ -195,6 +195,53 @@ describe('convenience APIs reject option-like operands', () => {
     });
   });
 
+  describe('values that are not strings', () => {
+    /** Values whose text, once converted to a string, would start with '-'. */
+    const nonStrings = (word: string): unknown[] => [
+      [word],
+      { toString: () => word },
+      // biome-ignore lint/style/useConsistentBuiltinInstantiation: a String object is the case under test
+      new String(word),
+    ];
+    const as = (value: unknown): string => value as string;
+
+    it('transport operands refuse them', async () => {
+      for (const value of nonStrings(uploadPack())) {
+        await expectRejected(() => tg.fetch(repo, { remote: as(value) }));
+        await expectRejected(() => tg.fetch(repo, { remote: 'origin', refspec: as(value) }));
+        await expectRejected(() => tg.fetch(repo, { remote: 'origin', refspec: [as(value)] }));
+        await expectRejected(() => tg.pull(repo, { remote: as(value) }));
+        await expectRejected(() => tg.lsRemote(repo, as(value)));
+        await expectRejected(() => tg.lsRemote(git, as(value)));
+        await expectRejected(() => tg.clone(git, as(value), join(tempDir, 'c')));
+        await expectRejected(() => tg.fetch(bare, { remote: as(value) }));
+      }
+      for (const value of nonStrings(receivePack())) {
+        await expectRejected(() => tg.push(repo, { remote: as(value) }));
+      }
+    });
+
+    it('revision operands refuse them', async () => {
+      for (const value of nonStrings(output())) {
+        await expectRejected(() => tg.log(repo, { ref: as(value) }));
+        await expectRejected(() => tg.show(repo, as(value)));
+        await expectRejected(() => tg.diff(repo, as(value)));
+        await expectRejected(() => tg.lfsPreDownload(repo, { ref: as(value) }));
+      }
+    });
+
+    it('a list given as a string is refused instead of split into characters', async () => {
+      await expectRejected(() => tg.remoteUpdate(repo, 'origin' as unknown as string[]));
+    });
+
+    it('raw() refuses an argv word that is not a string', async () => {
+      for (const value of [...nonStrings(output()), 1, null, undefined]) {
+        await expectRejected(() => tg.raw(repo, ['log', as(value)]));
+        await expectRejected(() => tg.raw(git, ['ls-remote', as(value)]));
+      }
+    });
+  });
+
   describe('legitimate values still work', () => {
     it('config.set and config.add store a value that starts with "-"', async () => {
       await tg.configSet(repo, 'user.name', '-1');

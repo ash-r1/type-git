@@ -21,13 +21,49 @@ import {
 } from '../constraints/refname.js';
 import { GitArgumentError } from './types.js';
 
+/** Describe a value's runtime type for an error message. */
+function describeType(value: unknown): string {
+  if (value === null) {
+    return 'null';
+  }
+  return Array.isArray(value) ? 'array' : typeof value;
+}
+
+/**
+ * Throw unless `value` is a primitive string.
+ *
+ * The checks below read a string, and the process spawn converts any other argv word to one. An
+ * array or an object with its own toString would pass a check on its own shape and reach Git as
+ * different text, so a value of another type is refused before it is checked.
+ */
+function requireString(command: string, name: string, value: unknown): asserts value is string {
+  if (typeof value !== 'string') {
+    throw new GitArgumentError(
+      `${command}: ${name} must be a string (got ${describeType(value)}).`,
+    );
+  }
+}
+
+/** Throw unless `values` is an array of primitive strings. */
+function requireStrings(command: string, name: string, values: unknown): void {
+  if (!Array.isArray(values)) {
+    throw new GitArgumentError(
+      `${command}: ${name} must be an array of strings (got ${describeType(values)}).`,
+    );
+  }
+  for (const value of values) {
+    requireString(command, name, value);
+  }
+}
+
 /** Whether Git would read this argv word as an option. A lone `-` is an operand. */
 function isOptionLike(value: string): boolean {
   return value.length > 1 && value.startsWith('-');
 }
 
-/** Return `value` unchanged, or throw when Git would parse it as an option. */
+/** Return `value` unchanged, or throw when it is not a string or Git would parse it as an option. */
 export function checkedOperand(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (isOptionLike(value)) {
     throw new GitArgumentError(
       `${command}: ${name} must not start with '-' (got ${JSON.stringify(value)}); ` +
@@ -43,6 +79,7 @@ export function checkedOperands(
   name: string,
   values: readonly string[],
 ): string[] {
+  requireStrings(command, name, values);
   for (const value of values) {
     checkedOperand(command, name, value);
   }
@@ -63,6 +100,7 @@ export function checkedLfsObjectIds(
   name: string,
   values: readonly string[],
 ): string[] {
+  requireStrings(command, name, values);
   for (const value of values) {
     if (!LFS_OBJECT_ID.test(value)) {
       throw new GitArgumentError(
@@ -76,6 +114,7 @@ export function checkedLfsObjectIds(
 
 /** Return a new branch name unchanged, or throw when Git refuses it in every repository. */
 export function checkedNewBranchName(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (branchNameSyntax(value) === false) {
     throw new GitArgumentError(
       `${command}: ${name} is not a valid branch name (got ${JSON.stringify(value)}); ` +
@@ -90,6 +129,7 @@ export function checkedNewBranchName(command: string, name: string, value: strin
  * (without -b, -B, --detach or a commit-ish) is refused in every repository.
  */
 export function checkedWorktreeDefaultBranch(command: string, value: string): string {
+  requireString(command, 'path', value);
   if (!validWorktreeDefaultBranch(value)) {
     throw new GitArgumentError(
       `${command}: without branch, detach or commitish Git names the branch after the path, ` +
@@ -102,6 +142,7 @@ export function checkedWorktreeDefaultBranch(command: string, value: string): st
 
 /** Return an --expire value unchanged, or throw when parse_expiry_date refuses it. */
 export function checkedExpiryDate(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (!validExpiryDate(value)) {
     throw new GitArgumentError(
       `${command}: ${name} is not a Git expiry date (got ${JSON.stringify(value)}); use never, ` +
@@ -113,6 +154,7 @@ export function checkedExpiryDate(command: string, name: string, value: string):
 
 /** Return a new tag name unchanged, or throw when check_tag_ref refuses it. */
 export function checkedNewTagName(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (!validTagName(value)) {
     throw new GitArgumentError(
       `${command}: ${name} is not a valid tag name (got ${JSON.stringify(value)}); ` +
@@ -128,6 +170,7 @@ export function checkedNewTagName(command: string, name: string, value: string):
  * check_refname_format, so that no tag of that name can exist.
  */
 export function checkedTagName(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (!validRefnameFormat(`refs/tags/${value}`)) {
     throw new GitArgumentError(
       `${command}: ${name} cannot name a tag (got ${JSON.stringify(value)}); ` +
@@ -139,6 +182,7 @@ export function checkedTagName(command: string, name: string, value: string): st
 
 /** Return a ref-filter sort key unchanged, or throw when ref_sorting_options would die on it. */
 export function checkedRefSortKey(command: string, value: string): string {
+  requireString(command, 'sort', value);
   if (!validRefSortKey(value)) {
     throw new GitArgumentError(
       `${command}: sort is not a ref-filter sort key (got ${JSON.stringify(value)}); ` +
@@ -156,6 +200,7 @@ export function checkedRefSortKey(command: string, value: string): string {
  * index), so an empty string is refused rather than dropped.
  */
 export function checkedRevision(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (value === '') {
     throw new GitArgumentError(
       `${command}: ${name} must not be empty; Git rejects an empty revision.`,
@@ -172,6 +217,7 @@ export function checkedRevision(command: string, name: string, value: string): s
  * command.
  */
 export function checkedOptionValue(command: string, name: string, value: string): string {
+  requireString(command, name, value);
   if (value === '') {
     throw new GitArgumentError(
       `${command}: ${name} must not be empty; Git rejects an empty value here.`,
