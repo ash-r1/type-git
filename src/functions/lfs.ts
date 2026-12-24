@@ -44,7 +44,7 @@ import {
 } from '../internal/lfs-output.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { isGitContext, repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
 
 const LFS_LS_FILES_OPTION_KEYS = [
@@ -986,7 +986,8 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     endpoint: '',
   };
 
-  for (const line of parseLines(result.stdout)) {
+  // Lines are not trimmed: a path may end in spaces, and the SSH endpoint line is indented.
+  for (const line of outputLines(result.stdout)) {
     if (line.startsWith('git version')) {
       info.gitVersion = line.replace('git version ', '').trim();
     } else if (line.startsWith('git-lfs/')) {
@@ -996,17 +997,17 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     } else if (line.startsWith('  SSH=')) {
       info.sshEndpoint = line.replace('  SSH=', '').trim();
     } else if (line.startsWith('LocalWorkingDir=')) {
-      info.localWorkingDir = line.replace('LocalWorkingDir=', '').trim();
+      info.localWorkingDir = line.slice('LocalWorkingDir='.length);
     } else if (line.startsWith('LocalGitDir=')) {
-      info.localGitDir = line.replace('LocalGitDir=', '').trim();
+      info.localGitDir = line.slice('LocalGitDir='.length);
     } else if (line.startsWith('LocalGitStorageDir=')) {
-      info.localGitStorageDir = line.replace('LocalGitStorageDir=', '').trim();
+      info.localGitStorageDir = line.slice('LocalGitStorageDir='.length);
     } else if (line.startsWith('LocalMediaDir=')) {
-      info.localMediaDir = line.replace('LocalMediaDir=', '').trim();
+      info.localMediaDir = line.slice('LocalMediaDir='.length);
     } else if (line.startsWith('LocalReferenceDirs=')) {
-      info.localReferenceDirs = line.replace('LocalReferenceDirs=', '').trim();
+      info.localReferenceDirs = line.slice('LocalReferenceDirs='.length);
     } else if (line.startsWith('TempDir=')) {
-      info.tempDir = line.replace('TempDir=', '').trim();
+      info.tempDir = line.slice('TempDir='.length);
     } else if (line.startsWith('ConcurrentTransfers=')) {
       info.concurrentTransfers = Number.parseInt(
         line.replace('ConcurrentTransfers=', '').trim(),

@@ -14,7 +14,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLine, outputLines } from '../parsers/index.js';
 
 /**
  * List remotes
@@ -29,10 +29,11 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
 
   const remotes = new Map<string, RemoteInfo>();
 
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: a URL may end in spaces.
+  for (const line of outputLines(result.stdout)) {
     // Format: origin	https://github.com/user/repo.git (fetch)
     // Format: origin	https://github.com/user/repo.git (push)
-    const match = line.match(/^(\S+)\t(.+?)\s+\((fetch|push)\)$/);
+    const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)$/);
     if (match) {
       const name = match[1];
       const url = match[2];
@@ -215,7 +216,7 @@ export async function remoteGetUrl(
   }
   runner.checkResult(context, args, result);
 
-  return result.stdout.trim();
+  return outputLine(result.stdout);
 }
 
 /**
@@ -345,7 +346,8 @@ export async function remotePrune(
 
   // Parse pruned refs from output
   const pruned: string[] = [];
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: a ref name may end in Unicode whitespace.
+  for (const line of outputLines(result.stdout)) {
     // Output is like " * [pruned] origin/some-branch"
     const match = line.match(/\* \[pruned\] (.+)/);
     const ref = match?.[1];

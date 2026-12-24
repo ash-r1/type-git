@@ -16,7 +16,7 @@ import type {
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLine, parseLines } from '../parsers/index.js';
 
 const BRANCH_CREATE_OPTION_KEYS = [
   ...optionKeys<BranchCreateOpts>({
@@ -164,7 +164,7 @@ export async function branchCurrent(repo: Repo, opts?: ExecOpts): Promise<string
     return null;
   }
   runner.checkResult(context, args, result);
-  return result.stdout.trim();
+  return outputLine(result.stdout);
 }
 
 /**
@@ -344,7 +344,7 @@ async function namesHeadBranch(
   }
   // check-ref-format refuses some names `git branch -d` still takes (such as "HEAD"): use them as
   // they are.
-  const branch = expanded.exitCode === 0 ? lineOf(expanded.stdout) : name;
+  const branch = expanded.exitCode === 0 ? outputLine(expanded.stdout) : name;
   let candidates = [`refs/heads/${branch}`];
   // A branch that does not resolve (HEAD unborn on it) is left to Git.
   const exists = await run(['show-ref', '--verify', '--quiet', candidates[0] as string]);
@@ -352,7 +352,7 @@ async function namesHeadBranch(
     return false;
   }
   // The end of HEAD's chain is always a link, even when walking it stops early.
-  let links: string[] = [lineOf(headTarget)];
+  let links: string[] = [outputLine(headTarget)];
   let current = 'HEAD';
   for (let depth = 0; depth < 10; depth++) {
     const link = await run(['symbolic-ref', '--quiet', '--no-recurse', current]);
@@ -364,16 +364,16 @@ async function namesHeadBranch(
         '--symbolic-full-name',
         candidates[0] as string,
       ]);
-      if (end.exitCode === 0 && lineOf(end.stdout) !== '') {
-        candidates.push(lineOf(end.stdout));
+      if (end.exitCode === 0 && outputLine(end.stdout) !== '') {
+        candidates.push(outputLine(end.stdout));
       }
-      links = [lineOf(headTarget)];
+      links = [outputLine(headTarget)];
       break;
     }
     if (link.exitCode !== 0) {
       break;
     }
-    current = lineOf(link.stdout);
+    current = outputLine(link.stdout);
     links.push(current);
   }
   const matches = (): boolean => candidates.some((candidate) => links.includes(candidate));
@@ -418,9 +418,4 @@ async function namesHeadBranch(
   candidates = candidates.map(fold);
   links = links.map(fold);
   return matches();
-}
-
-/** One line of Git output without its newline: a ref name may end in Unicode whitespace. */
-function lineOf(stdout: string): string {
-  return stdout.replace(/\r?\n$/, '');
 }

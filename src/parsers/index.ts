@@ -25,6 +25,20 @@ const LFS_PROGRESS_REGEX =
   /(\d+)%\s*\((\d+)\/(\d+)\)(?:,\s*([\d.]+\s*(?:B|KB|MB|GB|TB|PB)?)\s*(?:\|\s*([\d.]+\s*(?:B|KB|MB|GB|TB|PB)\/s))?)?/i;
 
 /**
+ * One value Git printed on a line of its own, without the line end. Unlike `trim()`, it keeps
+ * whitespace that belongs to the value: a ref name may end in Unicode whitespace such as U+3000,
+ * and a path or URL may end in spaces.
+ */
+export function outputLine(stdout: string): string {
+  return stdout.replace(/\r?\n$/, '');
+}
+
+/** The non-empty lines of Git's output, each kept whole (see {@link outputLine}). */
+export function outputLines(stdout: string): string[] {
+  return stdout.split(/\r?\n/).filter((line) => line.length > 0);
+}
+
+/**
  * Parse newline-separated output into lines
  *
  * @param stdout - Raw stdout string
