@@ -161,7 +161,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
     return new Promise((resolve, reject) => {
       const childEnv = resolveChildEnv(env, inheritEnv);
-      const child = spawn(spawnProgram(command, args, childEnv, cwd), args, {
+      const child = spawn(spawnProgram(command, args, childEnv), args, {
         cwd,
         env: childEnv,
         stdio: [options.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
@@ -289,7 +289,7 @@ export class NodeExecAdapter implements ExecAdapter {
     const childEnv = resolveChildEnv(env, inheritEnv);
     let program: string;
     try {
-      program = spawnProgram(command, args, childEnv, cwd);
+      program = spawnProgram(command, args, childEnv);
     } catch (error) {
       // As for a program the spawn itself cannot find: the handle's wait() rejects.
       return failedHandle(error);

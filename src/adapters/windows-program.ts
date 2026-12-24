@@ -11,6 +11,9 @@ import { statSync } from 'node:fs';
 import { win32 } from 'node:path';
 import process from 'node:process';
 
+/** The host platform, read once: a test that stubs process.platform does not change the lookup. */
+const HOST_PLATFORM = process.platform;
+
 /** Whether `path` names an existing regular file. */
 function isFile(path: string): boolean {
   try {
@@ -85,7 +88,7 @@ export function searchPathEntries(path: string): string[] {
  */
 export function windowsChildEnv<T extends Record<string, string | undefined>>(
   env: T,
-  platform: string = process.platform,
+  platform: string = HOST_PLATFORM,
 ): T {
   if (platform !== 'win32') {
     return env;
@@ -118,7 +121,8 @@ function notFound(command: string, args: readonly string[]): Error {
  *
  * On Windows, a name without a directory or drive is resolved against `PATH` of the child
  * environment: each entry of {@link searchPathEntries} (a relative entry resolved against the
- * child's working directory, as libuv does), trying the name as given when it has an extension, then with
+ * host process's current directory, as the runner anchors unquoted relative entries, rather than
+ * against the child's working directory as libuv would), trying the name as given when it has an extension, then with
  * `.com` and `.exe`. The result is an absolute path. A name not found there throws an `ENOENT`
  * error instead of being looked up in the working directory. On other platforms, and for a name
  * with a directory or drive, `command` is returned unchanged.
@@ -127,8 +131,7 @@ export function spawnProgram(
   command: string,
   args: readonly string[],
   env: Record<string, string | undefined>,
-  cwd: string | undefined,
-  platform: string = process.platform,
+  platform: string = HOST_PLATFORM,
 ): string {
   if (platform !== 'win32' || /[\\/]/.test(command) || /^[A-Za-z]:/.test(command)) {
     return command;
@@ -138,9 +141,8 @@ export function spawnProgram(
     `${command}.com`,
     `${command}.exe`,
   ];
-  const base = win32.resolve(process.cwd(), cwd ?? '.');
   for (const entry of searchPathEntries(searchPathOf(env))) {
-    const directory = win32.resolve(base, entry);
+    const directory = win32.resolve(process.cwd(), entry);
     for (const name of names) {
       const candidate = win32.join(directory, name);
       if (isFile(candidate)) {

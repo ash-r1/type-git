@@ -220,7 +220,7 @@ export class BunExecAdapter implements ExecAdapter {
     }
 
     const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
-    const proc = Bun.spawn([spawnProgram(command, args, childEnv, cwd), ...args], {
+    const proc = Bun.spawn([spawnProgram(command, args, childEnv), ...args], {
       cwd,
       env: childEnv,
       stdout: 'pipe',
@@ -356,7 +356,7 @@ export class BunExecAdapter implements ExecAdapter {
     let aborted = false;
 
     const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
-    const proc = Bun.spawn([spawnProgram(command, args, childEnv, cwd), ...args], {
+    const proc = Bun.spawn([spawnProgram(command, args, childEnv), ...args], {
       cwd,
       env: childEnv,
       stdout: 'pipe',

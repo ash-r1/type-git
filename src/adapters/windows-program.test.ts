@@ -11,20 +11,20 @@ import { searchPathEntries, spawnProgram, windowsChildEnv } from './windows-prog
 
 describe('spawnProgram', () => {
   it('leaves the name unchanged on other platforms', () => {
-    expect(spawnProgram('git', [], { PATH: '' }, '/repo', 'linux')).toBe('git');
-    expect(spawnProgram('git', [], { PATH: '' }, undefined, 'darwin')).toBe('git');
+    expect(spawnProgram('git', [], { PATH: '' }, 'linux')).toBe('git');
+    expect(spawnProgram('git', [], { PATH: '' }, 'darwin')).toBe('git');
   });
 
   it('leaves a name with a directory or drive unchanged on Windows', () => {
     for (const name of ['.\\tools\\git', './tools/git', 'C:\\Git\\cmd\\git.exe', 'C:git']) {
-      expect(spawnProgram(name, [], { PATH: '' }, 'C:\\repo', 'win32')).toBe(name);
+      expect(spawnProgram(name, [], { PATH: '' }, 'win32')).toBe(name);
     }
   });
 
   it('throws ENOENT on Windows when the name is on no PATH entry', () => {
     let error: unknown;
     try {
-      spawnProgram('type-git-no-such-program', ['--version'], { PATH: ';' }, 'C:\\r', 'win32');
+      spawnProgram('type-git-no-such-program', ['--version'], { PATH: ';' }, 'win32');
     } catch (caught) {
       error = caught;
     }
@@ -90,29 +90,24 @@ describe.skipIf(process.platform !== 'win32')('spawnProgram on Windows', () => {
 
   it('takes the PATH entry, not the working directory', () => {
     const env = { PATH: `${join(dir, 'first')};${join(dir, 'second')}` };
-    expect(spawnProgram('tool', [], env, join(dir, 'cwd'))).toBe(join(dir, 'second', 'tool.exe'));
-    expect(spawnProgram('tool.exe', [], env, join(dir, 'cwd'))).toBe(
-      join(dir, 'second', 'tool.exe'),
-    );
+    expect(spawnProgram('tool', [], env)).toBe(join(dir, 'second', 'tool.exe'));
+    expect(spawnProgram('tool.exe', [], env)).toBe(join(dir, 'second', 'tool.exe'));
   });
 
-  it('reads quoted entries and resolves relative entries against the working directory', () => {
-    const env = { Path: `"${join(dir, 'second')}";rel` };
-    expect(spawnProgram('tool', [], env, join(dir, 'cwd'))).toBe(join(dir, 'second', 'tool.exe'));
-    expect(spawnProgram('other', [], env, join(dir, 'cwd'))).toBe(
-      join(dir, 'cwd', 'rel', 'other.exe'),
-    );
+  it('reads quoted entries and does not resolve relative entries against the child directory', () => {
+    const env = { Path: `"${join(dir, 'second')}";rel;"rel"` };
+    expect(spawnProgram('tool', [], env)).toBe(join(dir, 'second', 'tool.exe'));
+    // rel\\other.exe exists below the child's working directory only.
+    expect(() => spawnProgram('other', [], env)).toThrow(/ENOENT/);
   });
 
   it('uses the variant that sorts first when PATH has several', () => {
     const env = { Path: join(dir, 'first'), PATH: join(dir, 'second') };
-    expect(spawnProgram('tool', [], env, join(dir, 'cwd'))).toBe(join(dir, 'second', 'tool.exe'));
+    expect(spawnProgram('tool', [], env)).toBe(join(dir, 'second', 'tool.exe'));
   });
 
   it('throws ENOENT instead of using a file in the working directory', () => {
-    expect(() => spawnProgram('tool', [], { PATH: join(dir, 'first') }, join(dir, 'cwd'))).toThrow(
-      /ENOENT/,
-    );
+    expect(() => spawnProgram('tool', [], { PATH: join(dir, 'first') })).toThrow(/ENOENT/);
   });
 
   it('fails every Node adapter entry point when the name is not on PATH', async () => {
