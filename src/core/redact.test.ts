@@ -56,17 +56,18 @@ describe('redactArgvWord', () => {
     expect(redactArgvWord('-qchttp.extraHeader=A: s')).toBe('-qchttp.extraHeader=***');
   });
 
-  it('keeps positions when case folding changes the length, and leaves host:port URLs', () => {
+  it('keeps positions when case folding changes the length', () => {
     expect(redactArgvWord('http.https://İİİ.example/.extraHeader=SECRET')).toBe(
       'http.https://İİİ.example/.extraHeader=***',
     );
-    for (const word of [
-      'https://gerrit.example.com:8443/a/user@example.com/repo.git',
-      'https://[::1]:8080/r@x',
-      '--grep=http://localhost:3000/a@b',
-    ]) {
-      expect(redactArgvWord(word)).toBe(word);
-    }
+  });
+
+  it('hides everything up to the last @ of a URL, which can be more than its credentials', () => {
+    expect(redactArgvWord('https://gerrit.example.com:8443/a/user@example.com/repo.git')).toBe(
+      'https://***@example.com/repo.git',
+    );
+    expect(redactArgvWord('--grep=http://localhost:3000/a@b')).toBe('--grep=http://***@b');
+    expect(redactArgvWord('https://[::1]:8080/r')).toBe('https://[::1]:8080/r');
   });
 
   it('reads long words in linear time', () => {
@@ -86,7 +87,7 @@ describe('redactArgvWord', () => {
   it('leaves other words unchanged', () => {
     for (const word of [
       'git@example.com:repo.git',
-      'https://example.com/a@b',
+      'https://example.com/a',
       'user.email=a@example.com',
       '--depth=1',
     ]) {
@@ -176,10 +177,38 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     ['https://user:p://x@host/r', 'https://***@host/r'],
     ['https://u:a/b?c@host/r', 'https://***@host/r'],
     ['https://u:pa#ss@host/r', 'https://***@host/r'],
-    ['https://host:8080/r?mail=a@b.test', 'https://host:8080/r?mail=a@b.test'],
-    ['https://host/r@x', 'https://host/r@x'],
+    ['https://user:my pass@host/r.git', 'https://***@host/r.git'],
+    ['https://abc/def==@example.com/repo.git', 'https://***@example.com/repo.git'],
+    ['https:///user:pw@host/r.git', 'https://***@host/r.git'],
+    ['https://host:8080/r', 'https://host:8080/r'],
+    ['https://host/r@x', 'https://***@x'],
   ])('redacts %s', (word, expected) => {
     expect(redactArgvWord(word)).toBe(expected);
+  });
+
+  it('redacts the --d abbreviation of --default', () => {
+    expect(redactArgv(['config', '--d', 'X', '--get', 'http.extraHeader'])).toEqual([
+      'config',
+      '--d',
+      '***',
+      '--get',
+      'http.extraHeader',
+    ]);
+    expect(redactArgv(['config', '--d=X', '--get', 'http.extraHeader'])[1]).toBe('--d=***');
+  });
+
+  it('redacts an extraHeader value in a shell command word', () => {
+    expect(
+      redactArgvWord("git config --local 'http.https://h.test/.extraheader' 'AUTHORIZATION: x'"),
+    ).toBe("git config --local 'http.https://h.test/.extraheader' ***");
+  });
+
+  it('stays linear for many URLs without user information', () => {
+    const word = 'a://b:c '.repeat(200_000);
+    const start = performance.now();
+    expect(redactArgvWord(`${word}@`)).toBe(`a://***@`);
+    expect(redactArgvWord(word)).toBe(word);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it('redacts a --default value in a git config call that names an extraHeader key', () => {

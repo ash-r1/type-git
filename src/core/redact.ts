@@ -8,9 +8,8 @@
  * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
  * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
  * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
- * query string, a password of digits followed by an unencoded `/` (`user:123/4@host`, which reads
- * as a port), proxy credentials written without a scheme (`user:pass@proxy`) and an inline
- * `credential.helper` script.
+ * query string with no `@` after them, proxy credentials written without a scheme
+ * (`user:pass@proxy`) and an inline `credential.helper` script.
  */
 
 /** The text that replaces a redacted credential. */
@@ -24,14 +23,19 @@ export const REDACTED = '***';
 function redactHeaderAssignment(word: string): string {
   // Searched in the word itself, not a lowercased copy, whose length can differ.
   const suffix = EXTRA_HEADER_SUFFIX.exec(word);
-  if (
-    suffix === null ||
-    !HTTP_PREFIX.test(word.slice(0, suffix.index + 1)) ||
-    CONFIG_ENV_PREFIX.test(word)
-  ) {
+  if (CONFIG_ENV_PREFIX.test(word)) {
     return word;
   }
-  return `${word.slice(0, suffix.index + suffix[0].length)}${REDACTED}`;
+  if (suffix !== null && HTTP_PREFIX.test(word.slice(0, suffix.index + 1))) {
+    return `${word.slice(0, suffix.index + suffix[0].length)}${REDACTED}`;
+  }
+  // A shell command in one word (`git config 'http.<url>.extraheader' '<value>'`, as passed to
+  // `submodule foreach`): everything after a key followed by a quote or white space.
+  const key = EXTRA_HEADER_IN_COMMAND.exec(word);
+  if (key !== null) {
+    return `${word.slice(0, key.index + key[0].length)}${REDACTED}`;
+  }
+  return word;
 }
 
 /** The end of an `http.extraHeader` assignment, up to its value, in any case. */
@@ -40,67 +44,33 @@ const EXTRA_HEADER_SUFFIX = /\.extraheader=/i;
 /** The `http.` that starts the key, in any case. */
 const HTTP_PREFIX = /http\./i;
 
+/** An extraHeader key in a shell command, followed by an optional quote and white space. */
+const EXTRA_HEADER_IN_COMMAND = /extraheader['"]?\s/i;
+
 /** `--config-env=<key>=<variable>` names an environment variable, not a value. */
 const CONFIG_ENV_PREFIX = /^--config-env=/i;
 
 /**
- * Replace the user information of every `<scheme>://<userinfo>@` in `word`. User information is
- * assumed when the part before the first `/` holds an `@`, or a `:` that is not a port. It then
- * runs to the last `@` before white space, so a password that holds `/`, `@`, `?`, `#` or `://`
- * is covered; an `@` later in the same URL (such as in its query) widens what is hidden.
+ * Replace the user information of every `<scheme>://<userinfo>@` in `word`. The user information
+ * runs to the last `@` in the word, so a password that holds `/`, `@`, `?`, `#`, `://` or white
+ * space is covered, and so is user information after a third slash (`https:///user:pw@host`).
+ * An `@` later in the word (in a path, a query or another URL) widens what is hidden: the
+ * reported copy can hide more than the credentials, never less.
  */
 function redactUrlUserinfo(word: string): string {
-  if (!word.includes('://')) {
+  const lastAt = word.lastIndexOf('@');
+  if (lastAt === -1) {
     return word;
   }
-  let result = '';
-  let index = 0;
-  let nextSlash = -2;
-  // The first white space after the current URL, and the last `@` before it, found once per run.
-  let segmentEnd = -2;
-  let lastAt = -1;
   let marker = word.indexOf('://');
-  while (marker !== -1) {
-    const authorityStart = marker + 3;
-    const nextMarker = word.indexOf('://', authorityStart);
-    // Read forward only: a slash found earlier is reused until the scan passes it.
-    if (nextSlash !== -1 && nextSlash < authorityStart) {
-      nextSlash = word.indexOf('/', authorityStart);
+  while (marker !== -1 && marker + 3 <= lastAt) {
+    if (marker > 0 && SCHEME_CHARACTER.test(word[marker - 1] as string)) {
+      return `${word.slice(0, marker + 3)}${REDACTED}${word.slice(lastAt)}`;
     }
-    const markerEnd = nextMarker === -1 ? word.length : nextMarker;
-    const authorityEnd = nextSlash === -1 || nextSlash > markerEnd ? markerEnd : nextSlash;
-    const authority = word.slice(authorityStart, authorityEnd);
-    let at = -1;
-    if (authority.includes('@') || (authority.includes(':') && !HOST_PORT.test(authority))) {
-      // User information is present, and its password may itself hold `/`, `@`, `?`, `#` or
-      // `://`: it runs to the last `@` before white space. This can also cover an `@` in the query,
-      // which hides more than needed but never leaves a password.
-      if (segmentEnd !== -1 && segmentEnd < authorityStart) {
-        WHITE_SPACE.lastIndex = authorityStart;
-        const space = WHITE_SPACE.exec(word);
-        segmentEnd = space === null ? -1 : space.index;
-        lastAt = word.lastIndexOf('@', (segmentEnd === -1 ? word.length : segmentEnd) - 1);
-      }
-      at = lastAt >= authorityStart ? lastAt - authorityStart : -1;
-    }
-    const hasScheme = marker > 0 && SCHEME_CHARACTER.test(word[marker - 1] as string);
-    if (at !== -1 && hasScheme) {
-      result += `${word.slice(index, authorityStart)}${REDACTED}@`;
-      index = authorityStart + at + 1;
-      // A URL inside the redacted part was redacted with it.
-      marker = word.indexOf('://', index);
-      continue;
-    }
-    marker = nextMarker;
+    marker = word.indexOf('://', marker + 3);
   }
-  return result + word.slice(index);
+  return word;
 }
-
-/** An authority that is a host (name or bracketed IPv6) with a port, which holds no password. */
-const HOST_PORT = /^(?:\[[^\]]*\]|[^:[\]]*)(?::\d*)?$/;
-
-/** White space, searched from a position. */
-const WHITE_SPACE = /\s/g;
 
 /** A character that can end a URL scheme. */
 const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
@@ -148,10 +118,10 @@ export function redactArgv(argv: readonly string[]): string[] {
 }
 
 /**
- * `--value` or `--default`, or an abbreviation of them down to `--v` or `--de`, alone or with
+ * `--value` or `--default`, or an abbreviation of them down to `--v` or `--d`, alone or with
  * `=<value>`.
  */
-const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|de(?:f(?:a(?:u(?:lt?)?)?)?)?)(?:=|$)/;
+const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)?)?)(?:=|$)/;
 
 /** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
 function isExtraHeaderKey(word: string): boolean {
