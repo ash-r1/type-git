@@ -399,6 +399,21 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(
       redactText('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config a S'),
     ).toBe('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config ***');
+    // An untimed line is an echo only for a Git program, and never continues.
+    expect(redactText("start lint: don't commit\nerror: lint failed")).toBe(
+      "start lint: don't commit\nerror: lint failed",
+    );
+    // After `git-<name>`, the second word is an argument.
+    expect(redactText('12:00:00.000000 git.c:1 trace: exec: git-cfg S')).toBe(
+      '12:00:00.000000 git.c:1 trace: exec: git-cfg ***',
+    );
+    // A trace-shaped line inside an open quote is part of the echo.
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:1 trace: built-in: git commit -m 'a\n12:00:00.000000 git.c:1 trace: x\nfatal: S'\nerror: real",
+      ),
+    ).toBe('12:00:00.000000 git.c:1 trace: built-in: ***\n***\n***\nerror: real');
+    expect(redactText('=> Send header: X-Note: S1 extraheader S2')).toBe('=> Send header:***');
     // A key name without a value is kept.
     expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
       'not data-only: http.https://h.test/.extraheader, core.sshcommand',

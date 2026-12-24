@@ -168,36 +168,48 @@ interface ClassifiedLine {
 function classifyLines(text: string): ClassifiedLine[] {
   const lines = text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g) ?? [];
   // After an echo whose quote does not close on its line, the following lines belong to the same
-  // echo until the quote closes or a trace line comes.
-  let open: string | undefined;
+  // echo until the quote closes, whatever they hold.
+  let quoted = false;
   return lines.map((line): ClassifiedLine => {
     const body = line.replace(LINE_END, '');
+    if (quoted) {
+      quoted = endsQuoted(body, true);
+      return { line, kind: 'continuation', prefix: 0 };
+    }
     const echo = TRACE_ECHO.exec(body);
     if (echo) {
-      const command = body.slice(echo[0].length);
-      open = splitQuoted(command) === undefined ? command : undefined;
+      // Only a timed echo continues on the next lines: an untimed one may be any program's text.
+      quoted = TIMED.test(body) && endsQuoted(body.slice(echo[0].length), false);
       return { line, kind: 'echo', prefix: echo[0].length };
     }
-    if (TRACE_LINE.test(body)) {
-      open = undefined;
-      return { line, kind: 'trace', prefix: 0 };
-    }
-    if (open === undefined) {
-      return { line, kind: 'message', prefix: 0 };
-    }
-    open = `${open}\n${body}`;
-    if (splitQuoted(open) !== undefined) {
-      open = undefined;
-    }
-    return { line, kind: 'continuation', prefix: 0 };
+    return { line, kind: TRACE_LINE.test(body) ? 'trace' : 'message', prefix: 0 };
   });
+}
+
+/**
+ * Whether a single quote is still open at the end of `text` (quoted the way Git quotes a trace:
+ * single quotes, a backslash escaping one character outside them), starting inside one if `quoted`.
+ */
+function endsQuoted(text: string, quoted: boolean): boolean {
+  let open = quoted;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === "'") {
+      open = !open;
+    } else if (char === '\\' && !open) {
+      i += 1;
+    }
+  }
+  return open;
 }
 
 /** A line with URL user information and header values replaced by `***`. */
 function redactLine(line: string): string {
   const end = LINE_END.exec(line)?.[0] ?? '';
   const body = line.slice(0, line.length - end.length);
-  const header = EXTRA_HEADER_VALUE.exec(body) ?? CURL_HEADER.exec(body);
+  const header = [EXTRA_HEADER_VALUE.exec(body), CURL_HEADER.exec(body)]
+    .filter((match) => match !== null)
+    .sort((a, b) => a.index - b.index)[0];
   const kept = header ? body.slice(0, header.index + header[0].length) : body;
   const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
   return `${redacted}${header ? REDACTED : ''}${end}`;
@@ -214,7 +226,10 @@ function redactTraceEcho(echo: string): string | undefined {
     return undefined;
   }
   const kept: string[] = [];
-  for (const word of words.slice(0, 2)) {
+  // The command word follows only `git` itself: after `git-<name>` (an alias or an external
+  // command) or another program, the second word is already an argument.
+  const count = GIT_PROGRAM.test(words[0] ?? '') ? 2 : 1;
+  for (const word of words.slice(0, count)) {
     if (/[\s'"=]/.test(word) || (kept.length > 0 && word.startsWith('-'))) {
       break;
     }
@@ -233,11 +248,17 @@ const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
 /**
  * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
  * (`trace: built-in: `, `trace: run_command: `), a GIT_TRACE_PERFORMANCE `git command: `, or a
- * GIT_TRACE2 `start` / `child_start[N]` / alias event, with or without the time and source
- * (`GIT_TRACE2_BRIEF`).
+ * GIT_TRACE2 `start` / `child_start[N]` / alias event, or an untimed (`GIT_TRACE2_BRIEF`) `start`
+ * of a Git program.
  */
 const TRACE_ECHO =
-  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?)?(?:trace: [A-Za-z_ -]+: |performance: [\d.]+ s: git command: |(?:start|child_start\[\d+\]|alias \S+ ->) )/;
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: [A-Za-z_ -]+: |performance: [\d.]+ s: git command: |(?:start|child_start\[\d+\]|alias \S+ ->) )|start (?=\S*git(?:\.exe)? ))/;
+
+/** A line that starts with a trace time. */
+const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
+
+/** `git` itself, by name or path, as the first word of an echoed command line. */
+const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
 
 /**
  * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,

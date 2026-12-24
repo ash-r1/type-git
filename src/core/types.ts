@@ -346,6 +346,17 @@ export type GitErrorContext = {
   firstProbe?: GitProbeResult;
 };
 
+/** Standard error as Git wrote it, for the checks of a {@link GitError}; not exposed. */
+const RAW_STDERR = new WeakMap<object, string>();
+
+/**
+ * The stderr Git wrote for `error`, or its redacted copy for an object that is not the error
+ * itself (a `Proxy` around it, an object made from the prototype).
+ */
+function rawStderr(error: GitError): string {
+  return RAW_STDERR.get(error) ?? error.context.stderr ?? '';
+}
+
 /**
  * Git error with detailed context
  */
@@ -357,9 +368,6 @@ export class GitError extends Error {
    */
   public readonly context: GitErrorContext;
 
-  /** Standard error as Git wrote it, for the checks below; not exposed. */
-  readonly #stderr: string;
-
   public constructor(
     public readonly kind: GitErrorKind,
     message: string,
@@ -368,7 +376,7 @@ export class GitError extends Error {
   ) {
     super(redactText(message));
     this.name = 'GitError';
-    this.#stderr = context.stderr ?? '';
+    RAW_STDERR.set(this, context.stderr ?? '');
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
@@ -418,7 +426,7 @@ export class GitError extends Error {
    * you know another Git process is running. `category` is unchanged by this check.
    */
   public isLockConflict(): boolean {
-    return hasLockConflict(this.#stderr);
+    return hasLockConflict(rawStderr(this));
   }
 
   /**
@@ -441,7 +449,7 @@ export class GitError extends Error {
    * ```
    */
   public pushRejections(): GitPushRejection[] {
-    return parsePushRejections(this.#stderr);
+    return parsePushRejections(rawStderr(this));
   }
 
   /**

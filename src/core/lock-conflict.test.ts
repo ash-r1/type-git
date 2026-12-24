@@ -44,6 +44,12 @@ describe('lock conflicts', () => {
   ])('recognizes %j as a lock conflict', (stderr) => {
     expect(new GitError('NonZeroExit', 'failed', { stderr }).isLockConflict()).toBe(true);
   });
+  it('reads the redacted stderr through a Proxy around the error', () => {
+    const stderr = "fatal: Unable to create '/r/.git/index.lock': File exists.";
+    const error = new Proxy(new GitError('NonZeroExit', 'failed', { stderr }), {});
+    expect(error.isLockConflict()).toBe(true);
+    expect(error.pushRejections()).toEqual([]);
+  });
 
   it.each([
     // Other lock-file failures stay where they were.
