@@ -153,6 +153,20 @@ async function assertDataOnlyRepoConfig(
     stateDirs.push(await locatedGitPath(runner, context, label, where, ['--git-path', name]));
   }
   const commonDir = await locatedGitPath(runner, context, label, where, ['--git-common-dir']);
+  const commonEntries = await listDirectory(fs, commonDir);
+  // A Git directory always holds HEAD: an empty listing means the file system adapter does not
+  // see the path Git printed, and the directories below could not be checked.
+  if (commonEntries.length === 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${commonDir} cannot be read, so its contents ` +
+        'cannot be checked',
+      where,
+    );
+  }
+  for (const name of OPERATION_STATE_DIRS) {
+    stateDirs.push(`${commonDir}/${name}`);
+  }
   const worktrees = `${commonDir}/worktrees`;
   for (const id of await listDirectory(fs, worktrees)) {
     refuseUndecodable(id, label, where);
@@ -195,9 +209,9 @@ async function locatedGitPath(
 }
 
 /**
- * Refuse a path or name that did not decode as UTF-8 (it holds U+FFFD). Such a name cannot be
- * passed back to the file system unchanged, so a check of the directory it names would read a
- * different, missing directory and pass.
+ * Refuse a path or name that holds U+FFFD, as one that did not decode as UTF-8 does. Such a name
+ * cannot be passed back to the file system unchanged, so a check of the directory it names would
+ * read a different, missing directory and pass. A name that really contains U+FFFD is refused too.
  */
 function refuseUndecodable(
   name: string,
@@ -207,8 +221,8 @@ function refuseUndecodable(
   if (name.includes('\uFFFD')) {
     throw new GitError(
       'UnsafeRepoConfig',
-      `Refusing untrusted repository ${label}: ${JSON.stringify(name)} is not valid UTF-8, ` +
-        'so its contents cannot be checked',
+      `Refusing untrusted repository ${label}: ${JSON.stringify(name)} contains U+FFFD (a name ` +
+        'that is not valid UTF-8 reads that way), so its contents cannot be checked',
       where,
     );
   }
