@@ -159,88 +159,64 @@ export async function tagDelete(repo: Repo, name: string, opts?: ExecOpts): Prom
   );
 }
 
+const TAG_FIELDS = [
+  'refname',
+  'objecttype',
+  'objectname',
+  'object',
+  'taggername',
+  'taggeremail',
+  'taggerdate:unix',
+  'contents',
+] as const;
+
 /**
  * Get tag info
  *
- * Wraps: `git cat-file -t <name>`, then `git cat-file tag <name>` for an annotated tag or
- * `git rev-parse <name>` for a lightweight tag. Signatures are not verified.
+ * Wraps: `git for-each-ref --format=... refs/tags/<name>` (one call). `commit` is the object the
+ * tag names (for an annotated tag, the object its tag object points to). `message` is the tag
+ * object's message as Git stores it, signature included; signatures are not verified.
+ *
+ * Resolves to `undefined` when `refs/tags/<name>` does not exist.
  */
-export async function tagShow(repo: Repo, name: string, opts?: ExecOpts): Promise<TagInfo> {
+export async function tagShow(
+  repo: Repo,
+  name: string,
+  opts?: ExecOpts,
+): Promise<TagInfo | undefined> {
   const { runner, context } = repoStateOf(repo);
-  // Try to get tag info using cat-file
-  const typeResult = await runner.runOrThrow(
-    context,
-    ['cat-file', '-t', checkedOperand('tagShow', 'name', name)],
-    {
-      signal: opts?.signal,
-    },
-  );
-
-  const isAnnotated = typeResult.stdout.trim() === 'tag';
-
-  if (isAnnotated) {
-    const result = await runner.runOrThrow(context, ['cat-file', 'tag', name], {
-      signal: opts?.signal,
-    });
-
-    const lines = result.stdout.split('\n');
-    let commit = '';
-    let taggerName = '';
-    let taggerEmail = '';
-    let taggerDate: Date | undefined;
-    const messageLines: string[] = [];
-    let inMessage = false;
-
-    for (const line of lines) {
-      if (line.startsWith('object ')) {
-        commit = line.slice(7);
-      } else if (line.startsWith('tagger ')) {
-        const match = line.match(/^tagger (.+?) <(.+?)> (\d+)/);
-        if (match) {
-          const matchedName = match[1];
-          const matchedEmail = match[2];
-          const matchedTimestamp = match[3];
-          if (
-            matchedName !== undefined &&
-            matchedEmail !== undefined &&
-            matchedTimestamp !== undefined
-          ) {
-            taggerName = matchedName;
-            taggerEmail = matchedEmail;
-            taggerDate = new Date(Number.parseInt(matchedTimestamp, 10) * 1000);
-          }
-        }
-      } else if (line === '') {
-        inMessage = true;
-      } else if (inMessage) {
-        messageLines.push(line);
-      }
+  const ref = `refs/tags/${checkedTagName('tagShow', 'name', checkedOperand('tagShow', 'name', name))}`;
+  // Each field ends with NUL, which no ref name or message can hold; Git adds a newline after
+  // each ref. A pattern also matches refs below it (refs/tags/rel matches refs/tags/rel/1).
+  const format = TAG_FIELDS.map((field) => `%(${field})%00`).join('');
+  const args = ['for-each-ref', `--format=${format}`, ref];
+  const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
+  const fields = result.stdout.split('\0');
+  for (let i = 0; i + TAG_FIELDS.length <= fields.length; i += TAG_FIELDS.length) {
+    const [refname, type, object, target, tagger, email, date, contents] = fields
+      .slice(i, i + TAG_FIELDS.length)
+      .map((field, index) => (index === 0 ? field.replace(/^\n/, '') : field));
+    if (refname !== ref) {
+      continue;
     }
-
+    if (type !== 'tag') {
+      return { name, commit: object ?? '', annotated: false };
+    }
+    const seconds = Number.parseInt(date ?? '', 10);
     return {
       name,
-      commit,
+      commit: target ?? '',
       annotated: true,
-      message: messageLines.join('\n').trim() || undefined,
+      message: contents?.trim() || undefined,
       tagger:
-        taggerName && taggerDate
+        tagger && Number.isFinite(seconds)
           ? {
-              name: taggerName,
-              email: taggerEmail,
-              date: taggerDate,
+              name: tagger,
+              email: (email ?? '').replace(/^<(.*)>$/s, '$1'),
+              date: new Date(seconds * 1000),
             }
           : undefined,
     };
-  } else {
-    // Lightweight tag - get the commit it points to
-    const result = await runner.runOrThrow(context, ['rev-parse', name], {
-      signal: opts?.signal,
-    });
-
-    return {
-      name,
-      commit: result.stdout.trim(),
-      annotated: false,
-    };
   }
+  return undefined;
 }
