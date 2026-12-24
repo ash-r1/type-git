@@ -3622,6 +3622,92 @@
       "help": true
     },
     {
+      "command": "merge",
+      "tokens": [
+        [
+          "-m",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-m",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: No remote for the current branch.",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-s",
+          "ort"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-s",
+        "ort",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-X",
+          "ours"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-X",
+        "ours",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
       "command": "rebase",
       "tokens": [
         [
@@ -3933,6 +4019,95 @@
         "rebase",
         "-q",
         "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--onto",
+          "HEAD"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--onto=HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-s",
+          "ort"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-s",
+        "ort",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-X",
+          "ours"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-X",
+        "ours",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "HEAD",
         "--help-all"
       ],
       "valid": true,

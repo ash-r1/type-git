@@ -104,6 +104,8 @@ const VALUE_SHAPES = {
   restore: [[['--source', 'HEAD'], H]],
   reset: [[operand('HEAD'), H]],
   stash: [[['-m', '--help-all']]],
+  merge: [[['-m', '--help-all']], [['-s', 'ort'], H], [['-X', 'ours'], H], [operand('HEAD'), H]],
+  rebase: [[['--onto', 'HEAD'], H], [['-s', 'ort'], H], [['-X', 'ours'], H], [operand('HEAD'), H]],
   'stash push': [[['-m', '--help-all']], [operand('zz'), H]],
 };
 /**
@@ -130,6 +132,7 @@ const DELEGATED = [
   /^No stash entries found\.$/,
   /^fatal: clean\.requireForce is true and -f not given: refusing to clean$/,
   /^On branch main$/,
+  /^fatal: No remote for the current branch\.$/,
 ];
 const unexpected = [];
 const RULES = [

@@ -74,8 +74,10 @@ type GitDisabledMatch<V, Included extends boolean> = V extends unknown
       : V
   : never;
 // A repeatable flag (OPT_COUNTUP) reset by its negation holds an empty list: inactive, as Git's 0.
-type Inactive<T, K extends keyof T> = { [P in K]?: Extract<T[P], false | undefined | readonly []> };
-type Active<T, K extends keyof T> = { [P in K]-?: Exclude<T[P], false | undefined | readonly []> };
+// `readonly never[]` is how an inferred `[]` reads.
+type ResetCount = readonly [] | readonly never[];
+type Inactive<T, K extends keyof T> = { [P in K]?: Extract<T[P], false | undefined | ResetCount> };
+type Active<T, K extends keyof T> = { [P in K]-?: Exclude<T[P], false | undefined | ResetCount> };
 type Nonempty<V> = V extends readonly unknown[]
   ? V extends readonly []
     ? never
@@ -267,7 +269,14 @@ type RefnameControl =
   | '\x1e'
   | '\x1f'
   | '\x7f';
-type UnresolvableDashMember<H> = H extends `-${infer Rest}`
+// A template member (such as `-${string} y`) can name a word with revision syntax, so only a
+// literal member counts.
+type UnresolvableDashMember<H> = H extends string
+  ? {} extends Record<H, never>
+    ? false
+    : UnresolvableDashLiteral<H>
+  : false;
+type UnresolvableDashLiteral<H> = H extends `-${infer Rest}`
   ? Rest extends ''
     ? false
     : H extends `${string}${':' | '{' | '^' | '~' | '..'}${string}`
@@ -278,7 +287,7 @@ type UnresolvableDashMember<H> = H extends `-${infer Rest}`
         ? true
         : false
   : false;
-// A union counts when any member is such a word; a template or string member never matches.
+// A union counts when any literal member is such a word; a template or string member never matches.
 type KnownUnresolvableDash<V> = V extends readonly [infer H, ...infer R]
   ? true extends UnresolvableDashMember<H>
     ? true

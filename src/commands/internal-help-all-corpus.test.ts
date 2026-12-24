@@ -12,6 +12,7 @@ type Corpus = {
     valid: boolean;
     delegated: boolean;
     diagnostic: string;
+    help: boolean;
   }[];
 };
 
@@ -61,5 +62,26 @@ describe('internal --help-all corpus', () => {
       }
     }
     expect(refused).toEqual([]);
+  });
+
+  it('records a usage exit for help after an option value and none for --help-all as a value', () => {
+    const valueRows = corpus.cases.filter((row) =>
+      row.tokens.some(
+        (token) => Array.isArray(token) && token.length === 2 && token[1] === '--help-all',
+      ),
+    );
+    expect(valueRows.length).toBeGreaterThan(0);
+    expect(valueRows.filter((row) => row.help).map((row) => row.argv)).toEqual([]);
+    const afterValue = corpus.cases.filter(
+      (row) =>
+        ['merge', 'rebase'].includes(row.command) &&
+        row.tokens.length === 2 &&
+        Array.isArray(row.tokens[0]) &&
+        row.tokens[0].length === 2 &&
+        Array.isArray(row.tokens[1]) &&
+        row.tokens[1][0] === '--help-all',
+    );
+    expect(afterValue.length).toBeGreaterThan(0);
+    expect(afterValue.filter((row) => !row.help).map((row) => row.argv)).toEqual([]);
   });
 });

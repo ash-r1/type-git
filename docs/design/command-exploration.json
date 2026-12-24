@@ -112330,7 +112330,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 5,
+      "rules": 4,
       "domains": {
         "tags": [
           "undefined",
@@ -112393,8 +112393,7 @@
           "undefined",
           "[]",
           "[true]",
-          "[true,true]",
-          "[\"value\"]"
+          "[true,true]"
         ],
         "exclude-existing": [
           "undefined",
@@ -112445,15 +112444,14 @@
           "true"
         ]
       },
-      "total": "1928934000",
-      "accepted": "934461360",
-      "nodes": 45,
+      "total": "1543147200",
+      "accepted": "742996800",
+      "nodes": 40,
       "isolatedRuleWitnesses": {
         "cli.show-ref.modes": "{\"exists\":true,\"operands\":[\"value\"],\"quiet\":[true],\"verify\":true}",
         "cli.show-ref.verify": "{\"operands\":[],\"verify\":true}",
         "cli.show-ref.exists": "{\"exists\":true,\"operands\":[]}",
-        "cli.show-ref.verify-name": "{\"operands\":[\"value\"],\"verify\":true}",
-        "cli.show-ref.verify-name-quiet-reset": null
+        "cli.show-ref.verify-name": "{\"operands\":[\"value\"],\"verify\":true}"
       }
     },
     {
