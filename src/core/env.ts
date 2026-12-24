@@ -12,8 +12,6 @@
  * inherited. Callers can widen or replace this behavior via the `inheritEnv` option.
  */
 
-import { GitArgumentError } from './types.js';
-
 /**
  * Fine-grained adjustment of the default allowlist.
  *
@@ -198,44 +196,6 @@ function makeNameMatcher(names: Set<string>, isWindows: boolean): (name: string)
   }
   const lower = new Set([...names].map((name) => name.toLowerCase()));
   return (name: string): boolean => lower.has(name.toLowerCase());
-}
-
-/** The names in `value`, which must be an array of strings, as a new array. */
-export function checkedNames(value: unknown, what: string): string[] {
-  if (!(Array.isArray(value) && value.every((name) => typeof name === 'string'))) {
-    throw new GitArgumentError(`${what} must be an array of strings`);
-  }
-  return [...value];
-}
-
-/**
- * Check an `inheritEnv` value and return a copy of it, so that a later change to the caller's
- * array or object has no effect. A value of another shape is refused with `GitArgumentError`
- * rather than read as the default allowlist.
- */
-export function checkedEnvInheritance(value: unknown): EnvInheritance | undefined {
-  if (value === undefined || typeof value === 'boolean' || typeof value === 'function') {
-    return value as EnvInheritance | undefined;
-  }
-  if (Array.isArray(value)) {
-    return checkedNames(value, 'inheritEnv');
-  }
-  // Any other object is read for add and remove, including a class instance or a plain object
-  // made in another realm (a vm context), whose prototype is not this realm's Object.prototype.
-  if (typeof value !== 'object' || value === null) {
-    throw new GitArgumentError(
-      'inheritEnv must be a boolean, an array of names, { add, remove } or a function',
-    );
-  }
-  const unknown = Object.keys(value as object).find((name) => name !== 'add' && name !== 'remove');
-  if (unknown !== undefined) {
-    throw new GitArgumentError(`inheritEnv has an unknown key: ${unknown} (use add or remove)`);
-  }
-  const { add, remove } = value as Record<string, unknown>;
-  return {
-    ...(add === undefined ? {} : { add: checkedNames(add, 'inheritEnv.add') }),
-    ...(remove === undefined ? {} : { remove: checkedNames(remove, 'inheritEnv.remove') }),
-  };
 }
 
 /**

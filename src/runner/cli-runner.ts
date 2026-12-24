@@ -28,12 +28,7 @@ import type {
   SpawnResult,
   StreamHandler,
 } from '../core/adapters.js';
-import {
-  checkedEnvInheritance,
-  checkedNames,
-  type EnvInheritance,
-  resolveInheritedEnv,
-} from '../core/env.js';
+import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
 import { redactArgv } from '../core/redact.js';
 import type {
   AuditConfig,
@@ -54,6 +49,7 @@ import {
   createCredentialResponder,
   planCredential,
 } from '../internal/credential-plan.js';
+import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
 import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
 
 /**
@@ -535,14 +531,17 @@ export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
   return internalsOf!(runner);
 }
 
-/** `value` as a new array of strings, or `[]` when it is undefined; another shape is refused. */
+/**
+ * `value` as a new array of strings, or `[]` when it is undefined or null (as `??` read it before
+ * these checks); another shape is refused.
+ */
 function optionalNames(value: unknown, what: string): string[] {
-  return value === undefined ? [] : checkedNames(value, what);
+  return value === undefined || value === null ? [] : checkedNames(value, what);
 }
 
-/** `value` when it is a boolean, `false` when it is undefined; another value is refused. */
+/** `value` when it is a boolean, `false` when it is undefined or null; another value is refused. */
 function checkedOptionalBoolean(value: unknown, what: string): boolean {
-  if (value === undefined) {
+  if (value === undefined || value === null) {
     return false;
   }
   if (typeof value !== 'boolean') {
@@ -658,7 +657,7 @@ export class CliRunner {
         env: mergedEnv,
         inheritEnv,
         localizedMessages:
-          options.localizedMessages === undefined
+          options.localizedMessages === undefined || options.localizedMessages === null
             ? this.localizedMessages
             : checkedOptionalBoolean(options.localizedMessages, 'localizedMessages'),
         pathPrefix: mergedPathPrefix,
