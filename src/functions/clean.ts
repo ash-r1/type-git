@@ -9,6 +9,9 @@ import { decodePath, outputLines } from '../parsers/index.js';
  *
  * Wraps: `git clean`
  *
+ * Returns the removed (or, with `dryRun`, the would-be removed) paths. A name that is not valid
+ * UTF-8 comes back as Git's C-quoted text, such as `"caf\\351"`.
+ *
  * @example
  * ```typescript
  * const removed = await git.clean(repo, { force: true, directories: true });
@@ -77,7 +80,10 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
   return cleaned;
 }
 
-/** The decoded path, or the quoted text when it does not decode to valid UTF-8. */
+/**
+ * The decoded path, or Git's quoted text when it does not decode to valid UTF-8. A valid name that
+ * is literally such quoted text returns the same string.
+ */
 function decodedOrQuoted(path: string): string {
   try {
     return decodePath(path, true);

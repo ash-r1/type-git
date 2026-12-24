@@ -15,5 +15,6 @@ Display settings no longer change what some functions return:
 
 `clean()` returns the paths Git C-quotes in its messages, such as a name with a tab, a double quote
 or non-ASCII characters, decoded, whatever `core.quotePath` says. A name that is not valid UTF-8
-keeps its quoted form, so two such names stay apart. Decoding a C-quoted path (also in `status()`)
-keeps a leading U+FEFF in the name.
+is returned as Git's C-quoted text (starting with `"`), so two such names stay apart; a valid name
+that is literally that quoted text cannot be told apart from it. Decoding a C-quoted path (also in
+`status()`) keeps a leading U+FEFF in the name.
