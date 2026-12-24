@@ -22,6 +22,13 @@ export type LfsListingScope = {
  * - Before 3.2, `checkout` was a stat of the path relative to the current directory, not the
  *   repository root, so the listing runs from the top-level directory.
  */
+/**
+ * `git log` with the settings that would hide paths from the listing pinned: log.showRoot=false
+ * leaves out the root commit's paths and log.diffMerges=off (Git 2.31+) a merge's own paths.
+ * `--root` and the config override work on every supported Git; `--diff-merges` needs 2.31.
+ */
+const LOG_LISTING = ['-c', 'log.diffMerges=separate', 'log', '--root'];
+
 export async function lfsLsFilesDebug(
   runner: CliRunner,
   context: ExecutionContext,
@@ -40,9 +47,9 @@ export async function lfsLsFilesDebug(
   if (scope.all || scope.deleted) {
     listings.push(
       scope.all
-        ? ['log', '--all', '-m', '-z', '--name-only', '--no-show-signature', '--format=']
+        ? [...LOG_LISTING, '--all', '-m', '-z', '--name-only', '--no-show-signature', '--format=']
         : [
-            'log',
+            ...LOG_LISTING,
             '-m',
             '-z',
             '--name-only',

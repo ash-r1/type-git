@@ -18,7 +18,8 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
   const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('clean', opts);
   validatePathInput('clean', opts?.paths ?? []);
-  const args = ['clean'];
+  // core.quotePath: the bytes of a name that is not valid UTF-8 arrive quoted, not as U+FFFD.
+  const args = ['-c', 'core.quotePath=true', 'clean'];
 
   if (opts?.force) {
     args.push('-f');
@@ -66,14 +67,24 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
     const match = line.match(/^(?:Removing|Would remove) (.+)$/s);
     const matchedPath = match?.[1];
     if (matchedPath !== undefined) {
-      // Git C-quotes a path with special characters (and, with core.quotePath, non-ASCII ones).
-      // A name that is not valid UTF-8 keeps its quoted form, which tells such names apart.
-      const decoded = decodePath(matchedPath);
-      cleaned.push(
-        decoded.includes('\uFFFD') && !matchedPath.includes('\uFFFD') ? matchedPath : decoded,
-      );
+      // Git C-quotes a path with special characters and, with core.quotePath (set below),
+      // non-ASCII ones. A name that is not valid UTF-8 keeps its quoted form, which tells such
+      // names apart.
+      cleaned.push(decodedOrQuoted(matchedPath));
     }
   }
 
   return cleaned;
+}
+
+/** The decoded path, or the quoted text when it does not decode to valid UTF-8. */
+function decodedOrQuoted(path: string): string {
+  try {
+    return decodePath(path, true);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return path;
+    }
+    throw error;
+  }
 }

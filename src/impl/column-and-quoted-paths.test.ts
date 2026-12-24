@@ -4,7 +4,7 @@
  */
 
 import { writeFileSync } from 'node:fs';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -84,23 +84,49 @@ describe('column configuration and quoted paths', () => {
         ]);
         writeFileSync(name, 'x');
       }
-      expect(await tg.clean(repo, { dryRun: true })).toEqual(['"caf\\350"', '"caf\\351"']);
+      // Valid names that hold U+FFFD or begin with U+FEFF are decoded.
+      writeFileSync(join(base, 'latin1', 'a\uFFFDb'), 'x');
+      writeFileSync(join(base, 'latin1', '\uFEFFreadme'), 'x');
+      const expected = ['"caf\\350"', '"caf\\351"', 'a\uFFFDb', '\uFEFFreadme'];
+      expect((await tg.clean(repo, { dryRun: true })).sort()).toEqual(expected.sort());
+      // The same when core.quotePath is off, which prints the bytes unquoted.
+      await tg.raw(repo, ['config', 'core.quotePath', 'false']);
+      expect((await tg.clean(repo, { dryRun: true })).sort()).toEqual(expected.sort());
     },
   );
 
-  it('reads the commit subject when log.showSignature is set', async () => {
-    const work = join(base, 'signed');
-    const repo = await tg.init(git, work, { initialBranch: 'main' });
-    // With SSH signatures (Git 2.34 and later) Git prints "No signature" even for an unsigned
-    // commit, above the subject.
-    if (compareVersions(await tg.version(git), '2.34.0') < 0) {
-      return;
-    }
-    await tg.raw(repo, ['config', 'gpg.format', 'ssh']);
-    await tg.raw(repo, ['config', 'log.showSignature', 'true']);
-    await writeFile(join(work, 'f'), 'x');
-    await tg.add(repo, ['f']);
-    const result = await tg.commit(repo, { message: 'plain subject' });
-    expect(result.summary).toBe('plain subject');
-  });
+  it.skipIf(process.platform === 'win32')(
+    'reads the commit subject when log.showSignature is set',
+    async () => {
+      const work = join(base, 'signed');
+      const repo = await tg.init(git, work, { initialBranch: 'main' });
+      // SSH signatures need Git 2.34. A stub signer gives the commit a gpgsig header, so Git
+      // prints the result of checking it ("No signature" here) above the subject.
+      if (compareVersions(await tg.version(git), '2.34.0') < 0) {
+        return;
+      }
+      const signer = join(base, 'stub-signer.sh');
+      await writeFile(
+        signer,
+        '#!/bin/sh\nfor last; do :; done\n' +
+          'printf -- \'-----BEGIN SSH SIGNATURE-----\\nAAAA\\n-----END SSH SIGNATURE-----\\n\' > "$last.sig"\n',
+      );
+      await chmod(signer, 0o755);
+      for (const [name, value] of [
+        ['gpg.format', 'ssh'],
+        ['gpg.ssh.program', signer],
+        ['user.signingkey', 'key::ssh-ed25519 AAAA'],
+        ['commit.gpgSign', 'true'],
+        ['log.showSignature', 'true'],
+      ] as const) {
+        await tg.raw(repo, ['config', name, value]);
+      }
+      await writeFile(join(work, 'f'), 'x');
+      await tg.add(repo, ['f']);
+      const result = await tg.commit(repo, { message: 'signed subject' });
+      expect(result.summary).toBe('signed subject');
+      const listed = await tg.raw(repo, ['log', '-1', '--format=%s']);
+      expect(listed.stdout).not.toBe('signed subject\n');
+    },
+  );
 });
