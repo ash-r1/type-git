@@ -414,6 +414,19 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       ),
     ).toBe('12:00:00.000000 git.c:1 trace: built-in: ***\n***\n***\nerror: real');
     expect(redactText('=> Send header: X-Note: S1 extraheader S2')).toBe('=> Send header:***');
+    expect(redactText('12:00:00.000000 git.c:1 trace: alias expansion: cfg => config a.b S')).toBe(
+      '12:00:00.000000 git.c:1 trace: alias expansion: cfg => config ***',
+    );
+    // Other trace labels echo no command line: an apostrophe there opens nothing.
+    expect(
+      redactText("12:00:00.000000 git.c:1 trace: resolved executable dir: C:/D'Arcy/bin\nfatal: x"),
+    ).toBe("12:00:00.000000 git.c:1 trace: resolved executable dir: C:/D'Arcy/bin\nfatal: x");
+    expect(redactText('12:00:00.000000 run-command.c:1 exec[0] git config a.b S')).toBe(
+      '12:00:00.000000 run-command.c:1 exec[0] git config ***',
+    );
+    expect(redactText('12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key: S]')).toBe(
+      '12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key:***',
+    );
     // A key name without a value is kept.
     expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
       'not data-only: http.https://h.test/.extraheader, core.sshcommand',

@@ -192,12 +192,14 @@ function classifyLines(text: string): ClassifiedLine[] {
  */
 function endsQuoted(text: string, quoted: boolean): boolean {
   let open = quoted;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    if (char === "'") {
+  let escaped = false;
+  for (const char of text) {
+    if (escaped) {
+      escaped = false;
+    } else if (char === "'") {
       open = !open;
     } else if (char === '\\' && !open) {
-      i += 1;
+      escaped = true;
     }
   }
   return open;
@@ -247,12 +249,12 @@ const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
 
 /**
  * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
- * (`trace: built-in: `, `trace: run_command: `), a GIT_TRACE_PERFORMANCE `git command: `, or a
+ * (`trace: built-in: `, `exec: `, `run_command: `, `alias expansion: <name> => `), a GIT_TRACE_PERFORMANCE `git command: `, or a
  * GIT_TRACE2 `start` / `child_start[N]` / alias event, or an untimed (`GIT_TRACE2_BRIEF`) `start`
  * of a Git program.
  */
 const TRACE_ECHO =
-  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: [A-Za-z_ -]+: |performance: [\d.]+ s: git command: |(?:start|child_start\[\d+\]|alias \S+ ->) )|start (?=\S*git(?:\.exe)? ))/;
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=\S*git(?:\.exe)? ))/;
 
 /** A line that starts with a trace time. */
 const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
@@ -262,9 +264,11 @@ const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
 
 /**
  * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
- * or a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE.
+ * a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE, or the
+ * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request.
  */
-const CURL_HEADER = /Send header:|^\s*> [\w-]+:/i;
+const CURL_HEADER =
+  /Send header:|^\s*> [\w-]+:|== Info: (?:\[HTTP\/[23]\] \[\d+\]|h2h3) \[[\w-]+:/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
