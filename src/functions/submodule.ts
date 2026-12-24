@@ -183,7 +183,7 @@ export async function submoduleUpdate(
   }
 
   if (opts?.filter !== undefined) {
-    args.push(`--filter=${checkedOptionValue('submodule.update', 'filter', opts.filter)}`);
+    args.push(`--filter=${checkedOptionValue('submoduleUpdate', 'filter', opts.filter)}`);
   }
 
   if (opts?.requireInit) {
@@ -203,9 +203,7 @@ export async function submoduleUpdate(
   }
 
   if (opts?.refFormat !== undefined) {
-    args.push(
-      `--ref-format=${checkedOptionValue('submodule.update', 'refFormat', opts.refFormat)}`,
-    );
+    args.push(`--ref-format=${checkedOptionValue('submoduleUpdate', 'refFormat', opts.refFormat)}`);
   }
 
   await runner.runOrThrow(context, args, {
@@ -228,7 +226,7 @@ export async function submoduleAdd(
   const args = ['submodule', 'add'];
 
   if (opts?.branch !== undefined) {
-    args.push('-b', checkedOptionValue('submodule.add', 'branch', opts.branch));
+    args.push('-b', checkedOptionValue('submoduleAdd', 'branch', opts.branch));
   }
 
   if (opts?.force) {
@@ -236,11 +234,11 @@ export async function submoduleAdd(
   }
 
   if (opts?.name !== undefined) {
-    args.push('--name', checkedOptionValue('submodule.add', 'name', opts.name));
+    args.push('--name', checkedOptionValue('submoduleAdd', 'name', opts.name));
   }
 
   if (opts?.reference !== undefined) {
-    args.push('--reference', checkedOptionValue('submodule.add', 'reference', opts.reference));
+    args.push('--reference', checkedOptionValue('submoduleAdd', 'reference', opts.reference));
   }
 
   if (opts?.depth !== undefined) {
@@ -254,15 +252,15 @@ export async function submoduleAdd(
   if (opts?.refFormat !== undefined) {
     if (opts.refFormat !== 'files' && opts.refFormat !== 'reftable') {
       throw new GitArgumentError(
-        `submodule.add: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
+        `submoduleAdd: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
       );
     }
     args.push(`--ref-format=${opts.refFormat}`);
   }
 
   args.push(
-    checkedOperand('submodule.add', 'url', url),
-    checkedOperand('submodule.add', 'path', path),
+    checkedOperand('submoduleAdd', 'url', url),
+    checkedOperand('submoduleAdd', 'path', path),
   );
 
   await runner.runOrThrow(context, args, {
@@ -290,7 +288,7 @@ export async function submoduleDeinit(
   if (opts?.all) {
     args.push('--all');
   } else {
-    args.push(checkedOperand('submodule.deinit', 'path', path));
+    args.push(checkedOperand('submoduleDeinit', 'path', path));
   }
 
   await runner.runOrThrow(context, args, {
@@ -342,7 +340,7 @@ export async function submoduleSummary(
   const { runner, context } = repoStateOf(repo, 'worktree');
   if (opts?.cached && opts.files) {
     throw new GitArgumentError(
-      'submodule.summary: cached and files cannot be combined; Git refuses --cached with --files.',
+      'submoduleSummary: cached and files cannot be combined; Git refuses --cached with --files.',
     );
   }
   const args = ['submodule', 'summary'];
@@ -387,7 +385,7 @@ export async function submoduleForeach(
     args.push('--recursive');
   }
 
-  args.push(checkedOperand('submodule.foreach', 'command', command));
+  args.push(checkedOperand('submoduleForeach', 'command', command));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,

@@ -50,7 +50,7 @@ function createMockAdapters(spawnResults?: Partial<SpawnResult>[]): RuntimeAdapt
   };
 }
 
-describe('lfs.push', () => {
+describe('lfsPush', () => {
   it.each([false, true])('pushes OIDs with stdin=%s', async (stdin) => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
@@ -106,7 +106,7 @@ describe('lfs.push', () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     await expect(tg.lfsPush(repo, { objectId: [], stdin })).rejects.toThrow(
-      new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled'),
+      new TypeError('lfsPush with objectId requires at least one OID unless stdin is enabled'),
     );
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
@@ -150,7 +150,7 @@ describe('lfs.push', () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     await expect(tg.lfsPush(repo, { stdin: true })).rejects.toThrow(
-      'lfs.push with stdin requires objectId or ref',
+      'lfsPush with stdin requires objectId or ref',
     );
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
@@ -757,7 +757,7 @@ describe('LFS Extra Operations', () => {
   });
 });
 
-describe('lfs.trackList', () => {
+describe('lfsTrackList', () => {
   const argvOf = (adapters: RuntimeAdapters) =>
     vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
 
@@ -1027,7 +1027,7 @@ describe('lfs migrate values', () => {
   });
 });
 
-describe('lfs.prune', () => {
+describe('lfsPrune', () => {
   it('refuses a whenUnverified value git-lfs does not know before spawning', async () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
@@ -1088,7 +1088,7 @@ describe('lfs.prune', () => {
   });
 });
 
-describe('lfs.fetch', () => {
+describe('lfsFetch', () => {
   it('refuses --json with --prune, which git lfs fetch rejects, before spawning', async () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');

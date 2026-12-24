@@ -2,6 +2,7 @@ import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { MergeOpts, MergeResult, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { mergeContinueOptions } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parsePorcelainV2 } from '../parsers/index.js';
 
@@ -31,7 +32,10 @@ export async function merge(
   }
 
   if (opts?.continue) {
-    await runner.runOrThrow(context, ['merge', '--continue'], {
+    // Git concludes the merge with `git commit`, which opens an editor for the prepared message;
+    // with no terminal that fails. See mergeContinueOptions.
+    const leading = await mergeContinueOptions(runner, context, opts?.signal);
+    await runner.runOrThrow(context, [...leading, 'merge', '--continue'], {
       signal: opts?.signal,
     });
     const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'])).stdout.trim();

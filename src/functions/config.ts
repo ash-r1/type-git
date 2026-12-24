@@ -61,9 +61,9 @@ export async function configSet<K extends ConfigKey>(
     context,
     [
       'config',
-      ...configLocationArgs('config.set', context, opts, true),
+      ...configLocationArgs('configSet', context, opts, true),
       '--',
-      checkedConfigKey('config.set', 'key', key),
+      checkedConfigKey('configSet', 'key', key),
       String(value),
     ],
     {
@@ -88,10 +88,10 @@ export async function configAdd<K extends ConfigKey>(
     context,
     [
       'config',
-      ...configLocationArgs('config.add', context, opts, true),
+      ...configLocationArgs('configAdd', context, opts, true),
       '--add',
       '--',
-      checkedConfigKey('config.add', 'key', key),
+      checkedConfigKey('configAdd', 'key', key),
       String(value),
     ],
     {
@@ -115,9 +115,9 @@ export async function configUnset<K extends ConfigKey>(
     context,
     [
       'config',
-      ...configLocationArgs('config.unset', context, opts, true),
+      ...configLocationArgs('configUnset', context, opts, true),
       '--unset',
-      checkedConfigKey('config.unset', 'key', key),
+      checkedConfigKey('configUnset', 'key', key),
     ],
     {
       signal: opts?.signal,
@@ -171,13 +171,13 @@ export async function configSetRaw(
   opts?: ConfigSetOpts & ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
-  const args = ['config', ...configLocationArgs('config.setRaw', context, opts, true)];
+  const args = ['config', ...configLocationArgs('configSetRaw', context, opts, true)];
 
   if (opts?.add) {
     args.push('--add');
   }
 
-  args.push('--', checkedConfigKey('config.setRaw', 'key', key), value);
+  args.push('--', checkedConfigKey('configSetRaw', 'key', key), value);
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -199,9 +199,9 @@ export async function configUnsetRaw(
     context,
     [
       'config',
-      ...configLocationArgs('config.unsetRaw', context, opts, true),
+      ...configLocationArgs('configUnsetRaw', context, opts, true),
       '--unset',
-      checkedConfigKey('config.unsetRaw', 'key', key),
+      checkedConfigKey('configUnsetRaw', 'key', key),
     ],
     {
       signal: opts?.signal,
@@ -238,10 +238,10 @@ export async function configRenameSection(
     context,
     [
       'config',
-      ...configLocationArgs('config.renameSection', context, opts, true),
+      ...configLocationArgs('configRenameSection', context, opts, true),
       '--rename-section',
-      checkedOperand('config.renameSection', 'oldName', oldName),
-      checkedConfigSectionName('config.renameSection', 'newName', newName),
+      checkedOperand('configRenameSection', 'oldName', oldName),
+      checkedConfigSectionName('configRenameSection', 'newName', newName),
     ],
     {
       signal: opts?.signal,
@@ -264,9 +264,9 @@ export async function configRemoveSection(
     context,
     [
       'config',
-      ...configLocationArgs('config.removeSection', context, opts, true),
+      ...configLocationArgs('configRemoveSection', context, opts, true),
       '--remove-section',
-      checkedOperand('config.removeSection', 'name', name),
+      checkedOperand('configRemoveSection', 'name', name),
     ],
     {
       signal: opts?.signal,
