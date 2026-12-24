@@ -357,6 +357,9 @@ export class GitError extends Error {
    */
   public readonly context: GitErrorContext;
 
+  /** Standard error as Git wrote it, for the checks below; not exposed. */
+  readonly #stderr: string;
+
   public constructor(
     public readonly kind: GitErrorKind,
     message: string,
@@ -365,6 +368,7 @@ export class GitError extends Error {
   ) {
     super(redactText(message));
     this.name = 'GitError';
+    this.#stderr = context.stderr ?? '';
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
@@ -414,7 +418,7 @@ export class GitError extends Error {
    * you know another Git process is running. `category` is unchanged by this check.
    */
   public isLockConflict(): boolean {
-    return hasLockConflict(this.context.stderr ?? '');
+    return hasLockConflict(this.#stderr);
   }
 
   /**
@@ -437,7 +441,7 @@ export class GitError extends Error {
    * ```
    */
   public pushRejections(): GitPushRejection[] {
-    return parsePushRejections(this.context.stderr ?? '');
+    return parsePushRejections(this.#stderr);
   }
 
   /**

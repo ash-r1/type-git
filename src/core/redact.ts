@@ -8,7 +8,8 @@
  * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
  * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
  * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
- * word, and the rest of a line after an `extraHeader` mention. `stdout`, the results of `raw()`
+ * word, and the rest of a line after an `extraHeader` mention; the command line a GIT_TRACE line
+ * echoes gets the argv rules. `stdout`, the results of `raw()`
  * and other commands, and the streams passed to progress callbacks are reported as they are, and
  * so are secrets in a URL query string with no `@` after them, proxy credentials written without
  * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
@@ -131,12 +132,71 @@ export function redactText(text: string): string {
   return text
     .split('\n')
     .map((line) => {
+      // A trace line echoes a command line: its words get the argv rules, and an echo that does
+      // not split into words is hidden as a whole.
+      const trace = TRACE_LINE.exec(line);
+      if (trace) {
+        const words = splitQuoted(line.slice(trace[0].length));
+        return `${trace[0]}${words ? redactArgv(words).map(quoteWord).join(' ') : REDACTED}`;
+      }
       const header = EXTRA_HEADER_MENTION.exec(line);
       const kept = header ? line.slice(0, header.index + header[0].length) : line;
       const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
       return header ? `${redacted}${REDACTED}` : redacted;
     })
     .join('\n');
+}
+
+/** The start of a GIT_TRACE line up to its label, such as `12:00:00.000000 git.c:460 trace: built-in: `. */
+const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:\S+\s+)?trace: (?:[A-Za-z_ -]+: )?/;
+
+/**
+ * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
+ * where needed, `'\\''` for a quote inside), or return undefined when it does not split.
+ */
+function splitQuoted(text: string): string[] | undefined {
+  const words: string[] = [];
+  let word = '';
+  let inWord = false;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i] as string;
+    if (quoted) {
+      if (char === "'") {
+        quoted = false;
+      } else {
+        word += char;
+      }
+    } else if (char === "'") {
+      quoted = true;
+      inWord = true;
+    } else if (char === '\\' && i + 1 < text.length) {
+      i += 1;
+      word += text[i];
+      inWord = true;
+    } else if (char === ' ' || char === '\t') {
+      if (inWord) {
+        words.push(word);
+        word = '';
+        inWord = false;
+      }
+    } else {
+      word += char;
+      inWord = true;
+    }
+  }
+  if (quoted) {
+    return undefined;
+  }
+  if (inWord) {
+    words.push(word);
+  }
+  return words;
+}
+
+/** A word as a trace shows it: single-quoted unless it holds only plain characters. */
+function quoteWord(word: string): string {
+  return /^[A-Za-z0-9_/.,:=@+%*-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
 /** The first `extraheader` on a line, whatever its case. */

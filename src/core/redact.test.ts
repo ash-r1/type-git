@@ -359,7 +359,13 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       redactText(
         "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' fetch\nnext",
       ),
-    ).toBe("12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader***\nnext");
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: git -c http.extraHeader=*** fetch\nnext');
+    expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git config user.token S')).toBe(
+      '12:00:00.000000 git.c:460 trace: built-in: git config user.token ***',
+    );
+    expect(redactText("12:00:00.000000 run-command.c:1 trace: run_command: 'unclosed")).toBe(
+      '12:00:00.000000 run-command.c:1 trace: run_command: ***',
+    );
     expect(redactText('error: no URL here, a@b')).toBe('error: no URL here, a@b');
   });
 

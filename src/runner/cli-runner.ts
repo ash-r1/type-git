@@ -29,7 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
-import { redactArgv, redactText } from '../core/redact.js';
+import { redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -528,6 +528,17 @@ let internalsOf: ((runner: CliRunner) => CliRunnerInternals) | undefined;
 export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
   // biome-ignore lint/style/noNonNullAssertion: assigned by CliRunner's static block at load.
   return internalsOf!(runner);
+}
+
+/** A copy of an execution context for audit events, with URL user information in its path hidden. */
+function redactedTarget(target: ExecutionContext): ExecutionContext {
+  if (target.type === 'worktree') {
+    return { ...target, workdir: redactMessageUrls(target.workdir) };
+  }
+  if (target.type === 'bare') {
+    return { ...target, gitDir: redactMessageUrls(target.gitDir) };
+  }
+  return { ...target };
 }
 
 /**
@@ -1196,7 +1207,7 @@ export class CliRunner {
         // validated argv that is spawned.
         argv: redactArgv(argv),
         // A copy: a callback that edits the event must not redirect later commands.
-        context: { ...target },
+        context: redactedTarget(target),
       });
     }
 
@@ -1313,7 +1324,7 @@ export class CliRunner {
           type: 'end',
           timestamp: endTimestamp,
           argv: redactArgv(argv),
-          context: { ...target },
+          context: redactedTarget(target),
           stdout: '',
           stderr: redactText(error instanceof Error ? error.message : String(error)),
           exitCode: -1,
@@ -1348,7 +1359,7 @@ export class CliRunner {
         type: 'end',
         timestamp: endTimestamp,
         argv: redactArgv(argv),
-        context: { ...target },
+        context: redactedTarget(target),
         // `git credential fill` prints the credential: the caller gets it, the audit log does not.
         ...(redactsStdout
           ? { stdout: '' }
