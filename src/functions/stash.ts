@@ -100,6 +100,14 @@ export async function stashPush(
   }
 
   if (opts?.pathspecFromFile !== undefined) {
+    // The file's entries would be read under GIT_LITERAL_PATHSPECS, which `git stash push` run in
+    // a subdirectory resolves from the top level instead; pass them as `paths` there.
+    if (literalPathspecs) {
+      throw new GitArgumentError(
+        'stashPush: pathspecFromFile cannot be used on a repository opened with literalPathspecs; ' +
+          'pass the paths in paths instead',
+      );
+    }
     args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
     if (opts.pathspecFileNul) {
       args.push('--pathspec-file-nul');
@@ -111,7 +119,7 @@ export async function stashPush(
     validatePathInput('stashPush', opts.paths, opts);
     // With GIT_LITERAL_PATHSPECS, `git stash push` run in a subdirectory resolves the paths it
     // hands to its own commands from the top level instead. `:(literal)` keeps the paths literal
-    // without that setting.
+    // without that setting, which is turned off below.
     args.push(
       '--',
       ...(literalPathspecs ? opts.paths.map((path) => `:(literal)${path}`) : opts.paths),
@@ -120,9 +128,9 @@ export async function stashPush(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    ...(literalPathspecs && opts?.paths && opts.paths.length > 0
-      ? { env: { GIT_LITERAL_PATHSPECS: '0' } }
-      : {}),
+    // `git stash push` also hands `:/` to its own `clean` and `checkout`, which the setting would
+    // read as a file named `:/`.
+    ...(literalPathspecs ? { env: { GIT_LITERAL_PATHSPECS: '0' } } : {}),
   });
 }
 

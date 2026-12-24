@@ -93,6 +93,29 @@ describe('openRepo with literalPathspecs', () => {
     expect(stashed.trim()).toBe('sub/a.txt');
   });
 
+  it('stashes untracked files and keeps the index', async () => {
+    gitIn(work, ['add', '.']);
+    gitIn(work, ['-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'i']);
+    await writeFile(join(work, 'new.txt'), 'new');
+    const repo = await tg.openRepo(git, work, { literalPathspecs: true });
+    await tg.stashPush(repo, { includeUntracked: true });
+    expect(execFileSync('git', ['-C', work, 'status', '--porcelain'], { encoding: 'utf8' })).toBe(
+      '',
+    );
+    await tg.stashPop(repo);
+    await writeFile(join(work, 'a.txt'), 'staged');
+    gitIn(work, ['add', 'a.txt']);
+    await tg.stashPush(repo, { keepIndex: true });
+    expect(staged(work)).toEqual(['a.txt']);
+  });
+
+  it('refuses pathspecFromFile for stashPush', async () => {
+    const repo = await tg.openRepo(git, work, { literalPathspecs: true });
+    await expect(tg.stashPush(repo, { pathspecFromFile: 'list' })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+
   it('checks out LFS files', async () => {
     const remote = join(tempDir, 'remote');
     execFileSync('git', ['init', '-q', remote]);
@@ -114,6 +137,7 @@ describe('openRepo with literalPathspecs', () => {
     execFileSync('git', ['clone', '-q', remote, clone], {
       env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' },
     });
+    gitIn(clone, ['lfs', 'install', '--local']);
     const repo = await tg.openRepo(git, clone, { literalPathspecs: true });
     await tg.lfsPull(repo);
     expect((await readFile(join(clone, 'a.bin'), 'utf8')).length).toBe(2000);
