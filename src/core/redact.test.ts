@@ -320,6 +320,18 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactArgv(['-c', 'a.b=1', 'status'])).toEqual(['-c', 'a.b=1', 'status']);
   });
 
+  it('hides every word after submodule foreach', () => {
+    expect(
+      redactArgv(['git', '-C', '/r', 'submodule', 'foreach', 'git', 'config', '--default', 'S']),
+    ).toEqual(['git', '-C', '/r', 'submodule', 'foreach', '***', '***', '***', '***']);
+    expect(redactArgv(['git', 'submodule', 'status', 'a'])).toEqual([
+      'git',
+      'submodule',
+      'status',
+      'a',
+    ]);
+  });
+
   it('finds a git config call after --config-env, and hides words after -- or a pattern', () => {
     expect(
       redactArgv(['git', '--config-env', 'a.b=V', 'config', '--default', 'S', '--get', 'x']),

@@ -147,7 +147,12 @@ const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
  * naming one. Elsewhere, every word after a bare `http.<url>.extraHeader` key is replaced.
  */
 export function redactArgv(argv: readonly string[]): string[] {
-  const config = configIndex(argv);
+  const command = commandIndex(argv);
+  const config = command !== -1 && argv[command] === 'config' ? command : -1;
+  // `git submodule foreach <command>` runs a command of its own, which can be `git config` with a
+  // header value: every word after `foreach` is hidden.
+  const foreach =
+    command !== -1 && argv[command] === 'submodule' ? argv.indexOf('foreach', command + 1) : -1;
   const result: string[] = [];
   let afterKey = false;
   let afterName = false;
@@ -155,7 +160,7 @@ export function redactArgv(argv: readonly string[]): string[] {
   let valueNext = false;
   let afterSeparator = false;
   for (const [index, word] of argv.entries()) {
-    if (afterKey || afterName || valueNext) {
+    if (afterKey || afterName || valueNext || (foreach !== -1 && index > foreach)) {
       valueNext = false;
       result.push(REDACTED);
       continue;
@@ -194,12 +199,12 @@ export function redactArgv(argv: readonly string[]): string[] {
 }
 
 /**
- * The index of the command word when it is `config`, or -1. Git's global options before it (and
- * the arguments of `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`,
- * `--attr-source`, `--config-env` and `--shallow-file`) are skipped, and so is a first word that
- * names the program.
+ * The index of the command word, or -1. Git's global options before it (and the arguments of
+ * `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`, `--attr-source`,
+ * `--config-env` and `--shallow-file`) are skipped, and so is a first word that names the program
+ * (any first word other than `config` or `submodule`).
  */
-function configIndex(argv: readonly string[]): number {
+function commandIndex(argv: readonly string[]): number {
   let index = 0;
   let program = true;
   while (index < argv.length) {
@@ -208,12 +213,12 @@ function configIndex(argv: readonly string[]): number {
       index += 2;
     } else if (word.startsWith('-')) {
       index += 1;
-    } else if (word === 'config') {
+    } else if (word === 'config' || word === 'submodule') {
       return index;
     } else if (program && index === 0) {
       index += 1;
     } else {
-      return -1;
+      return index;
     }
     program = false;
   }
