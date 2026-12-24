@@ -523,6 +523,23 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     }
   });
 
+  // Linux file names are bytes; other platforms refuse a name that is not valid UTF-8.
+  it.runIf(process.platform === 'linux')(
+    'refuses a linked worktree whose name is not valid UTF-8',
+    async () => {
+      const name = Buffer.concat([
+        Buffer.from(join(work, '.git', 'worktrees', 'x')),
+        Buffer.from([0xff]),
+      ]);
+      await mkdir(name, { recursive: true });
+      const error = await tg.openRepo(git, work, { untrusted: true }).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+    },
+  );
+
   // Windows does not allow a newline or carriage return in a file name.
   it.skipIf(process.platform === 'win32').each([
     ['a newline inside', join('name\nsuffix', 'work')],

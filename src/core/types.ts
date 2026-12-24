@@ -596,8 +596,9 @@ export type GitOpenOptions = {
    * - opening also fails with `'UnsafeRepoConfig'` when the `rebase-merge`, `rebase-apply` or
    *   `sequencer` directory of the repository, of any of its linked worktrees or of a populated
    *   submodule is not empty, since `--continue` would carry out the instructions kept there.
-   *   Finish or abort that operation (for example with `git rebase --abort`) without
-   *   `untrusted`, or remove the directory, before opening it again.
+   *   Remove that directory to open the repository again; finishing or aborting the operation
+   *   without `untrusted` would run Git with the repository's own configuration and hooks.
+   *   It also fails when the Git directory or a linked worktree's name is not valid UTF-8.
    *
    * A value other than `true`, `false` or `undefined` throws `GitArgumentError`.
    *

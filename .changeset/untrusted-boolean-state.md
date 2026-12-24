@@ -2,4 +2,4 @@
 "type-git": patch
 ---
 
-`openRepo`, `openBareRepo` and `openAnyRepo` refuse an `untrusted` value that is not a boolean with `GitArgumentError`, before any process starts, instead of opening the repository without the untrusted checks. With `untrusted: true` they also refuse (`UnsafeRepoConfig`) a repository, or a populated submodule, when the `rebase-merge`, `rebase-apply` or `sequencer` directory of it or of one of its linked worktrees is not empty. Finish or abort that operation without `untrusted` (or remove the directory) before opening it again.
+`openRepo`, `openBareRepo` and `openAnyRepo` refuse an `untrusted` value that is not a boolean with `GitArgumentError`, before any process starts, instead of opening the repository without the untrusted checks. With `untrusted: true` they also refuse (`UnsafeRepoConfig`) a repository, or a populated submodule, when the `rebase-merge`, `rebase-apply` or `sequencer` directory of it or of one of its linked worktrees is not empty. Remove that directory to open it again. A Git directory or linked worktree name that is not valid UTF-8 is refused too.

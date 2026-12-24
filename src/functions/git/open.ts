@@ -155,6 +155,7 @@ async function assertDataOnlyRepoConfig(
   const commonDir = await locatedGitPath(runner, context, label, where, ['--git-common-dir']);
   const worktrees = `${commonDir}/worktrees`;
   for (const id of await listDirectory(fs, worktrees)) {
+    refuseUndecodable(id, label, where);
     for (const name of OPERATION_STATE_DIRS) {
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
@@ -189,7 +190,28 @@ async function locatedGitPath(
       { ...where, exitCode: located.exitCode, stderr: located.stderr },
     );
   }
+  refuseUndecodable(located.path, label, where);
   return located.path;
+}
+
+/**
+ * Refuse a path or name that did not decode as UTF-8 (it holds U+FFFD). Such a name cannot be
+ * passed back to the file system unchanged, so a check of the directory it names would read a
+ * different, missing directory and pass.
+ */
+function refuseUndecodable(
+  name: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  if (name.includes('\uFFFD')) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${JSON.stringify(name)} is not valid UTF-8, ` +
+        'so its contents cannot be checked',
+      where,
+    );
+  }
 }
 
 /** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
