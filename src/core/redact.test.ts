@@ -427,6 +427,12 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactText('12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key: S]')).toBe(
       '12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key:***',
     );
+    expect(redactText('12:00:00.000000 http.c:1 == Info: h2 [x-api-key: S]')).toBe(
+      '12:00:00.000000 http.c:1 == Info: h2 [x-api-key:***',
+    );
+    expect(redactText('child_start[0] git-cf S\nalias cf -> config a.b S')).toBe(
+      'child_start[0] git-cf ***\nalias cf -> config ***',
+    );
     // A key name without a value is kept.
     expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
       'not data-only: http.https://h.test/.extraheader, core.sshcommand',

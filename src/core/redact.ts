@@ -250,11 +250,11 @@ const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
 /**
  * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
  * (`trace: built-in: `, `exec: `, `run_command: `, `alias expansion: <name> => `), a GIT_TRACE_PERFORMANCE `git command: `, or a
- * GIT_TRACE2 `start` / `child_start[N]` / alias event, or an untimed (`GIT_TRACE2_BRIEF`) `start`
- * of a Git program.
+ * GIT_TRACE2 `start` / `child_start[N]` / `exec[N]` / alias event, with or without the time
+ * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program.
  */
 const TRACE_ECHO =
-  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=\S*git(?:\.exe)? ))/;
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=\S*git(?:\.exe)? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
 
 /** A line that starts with a trace time. */
 const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
@@ -268,7 +268,7 @@ const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
  * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request.
  */
 const CURL_HEADER =
-  /Send header:|^\s*> [\w-]+:|== Info: (?:\[HTTP\/[23]\] \[\d+\]|h2h3) \[[\w-]+:/i;
+  /Send header:|^\s*> [\w-]+:|== Info: (?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
