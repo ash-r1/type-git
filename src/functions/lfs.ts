@@ -43,7 +43,7 @@ import {
   parseLfsVersion,
 } from '../internal/lfs-output.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
-import { isGitContext, repoStateOf } from '../internal/repo-state.js';
+import { checkedLfsMode, isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
 
@@ -68,7 +68,7 @@ const LFS_LS_FILES_OPTION_KEYS = [
  */
 export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
   const state = repoStateOf(repo, 'worktree');
-  state.lfsMode = mode;
+  state.lfsMode = checkedLfsMode('setLfsMode', mode);
 }
 
 /**

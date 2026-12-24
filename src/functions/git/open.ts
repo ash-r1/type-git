@@ -17,7 +17,12 @@ import {
 } from '../../core/untrusted-repo.js';
 import { snapshotCredential } from '../../internal/credential-plan.js';
 import { optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
-import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
+import {
+  checkedLfsMode,
+  contextRunner,
+  createBareRepo,
+  createWorktreeRepo,
+} from '../../internal/repo-state.js';
 import { compareVersions } from '../../internal/version.js';
 import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
 import { version } from './version.js';
@@ -930,6 +935,7 @@ async function openRepository(
   if (opts?.untrusted !== undefined && typeof opts.untrusted !== 'boolean') {
     throw new GitArgumentError(`${fn}: untrusted must be a boolean`);
   }
+  const lfsMode = opts?.lfs === undefined ? undefined : checkedLfsMode(fn, opts.lfs);
   // Validates the options before any process starts.
   const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
   // Creating the runner checks the credential configuration, also before any process starts.
@@ -1031,5 +1037,5 @@ async function openRepository(
     return createBareRepo(repoRunner, path);
   }
 
-  return createWorktreeRepo(repoRunner, path, opts?.lfs);
+  return createWorktreeRepo(repoRunner, path, lfsMode);
 }

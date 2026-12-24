@@ -220,6 +220,13 @@ describe('open option errors', () => {
       { credentialHelper: 'store', credential: { helper: 'cache' } },
       'openRepo: credentialHelper and credential.helper name different helpers; set only one.',
     ],
+    ['openRepo', { lfs: 'on' }, "openRepo: lfs must be 'enabled', 'disabled' or an object"],
+    ['openRepo', { lfs: { skipSmudge: 'yes' } }, 'openRepo: lfs.skipSmudge must be a boolean'],
+    [
+      'openAnyRepo',
+      { lfs: { skipDownload: 1 } },
+      'openAnyRepo: lfs.skipDownload must be a boolean',
+    ],
   ] as const)('%s names itself: %j', async (fn, opts, message) => {
     const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
     const git = { runtime: adapters };
@@ -230,6 +237,39 @@ describe('open option errors', () => {
     }[fn];
 
     await expect(open(git, '/srv/repo.git', opts as never)).rejects.toThrow(
+      new GitArgumentError(message),
+    );
+    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+  });
+});
+
+describe('inheritEnv validation when opening', () => {
+  it.each([
+    [{ remove: 'SSH_AUTH_SOCK' }, 'inheritEnv.remove must be an array of strings'],
+    [['PATH', 1], 'inheritEnv must be an array of strings'],
+    ['all', 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
+    [null, 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
+  ])('rejects %j before running Git', async (inheritEnv, message) => {
+    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+    const git = { runtime: adapters };
+
+    await expect(tg.openRepo(git, '/srv/repo', { inheritEnv } as never)).rejects.toThrow(
+      new GitArgumentError(message),
+    );
+    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+  });
+});
+
+describe('runner option shapes when opening', () => {
+  it.each([
+    [{ pathPrefix: '/opt/git/bin' }, 'pathPrefix must be an array of strings'],
+    [{ pathPrefix: ['/opt/git/bin', 1] }, 'pathPrefix must be an array of strings'],
+    [{ localizedMessages: 'false' }, 'localizedMessages must be a boolean'],
+  ])('rejects %j before running Git', async (opts, message) => {
+    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+    const git = { runtime: adapters };
+
+    await expect(tg.openRepo(git, '/srv/repo', opts as never)).rejects.toThrow(
       new GitArgumentError(message),
     );
     expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
