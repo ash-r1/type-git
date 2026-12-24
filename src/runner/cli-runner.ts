@@ -29,6 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
+import { redactArgv } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -1183,8 +1184,9 @@ export class CliRunner {
       audit.onAudit({
         type: 'start',
         timestamp: startTimestamp,
-        // A copy: a callback that edits the event must not change the validated argv that is spawned.
-        argv: [...argv],
+        // A copy (with credentials redacted): a callback that edits the event must not change the
+        // validated argv that is spawned.
+        argv: redactArgv(argv),
         // A copy: a callback that edits the event must not redirect later commands.
         context: { ...target },
       });
@@ -1302,7 +1304,7 @@ export class CliRunner {
         audit.onAudit({
           type: 'end',
           timestamp: endTimestamp,
-          argv: [...argv],
+          argv: redactArgv(argv),
           context: { ...target },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
@@ -1337,7 +1339,7 @@ export class CliRunner {
       audit.onAudit({
         type: 'end',
         timestamp: endTimestamp,
-        argv: [...argv],
+        argv: redactArgv(argv),
         context: { ...target },
         // `git credential fill` prints the credential: the caller gets it, the audit log does not.
         ...(redactsStdout
