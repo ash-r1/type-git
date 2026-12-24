@@ -444,11 +444,12 @@ export class GitError extends Error {
 /**
  * Error thrown when an argument is invalid (e.g., empty string where non-empty is required)
  *
- * This error is thrown at the API boundary before the git command is executed,
- * providing early feedback for invalid arguments.
+ * This error is thrown at the API boundary before the requested Git command runs, providing
+ * early feedback for invalid arguments. A few checks first ask Git itself (for example whether
+ * it accepts a `clone` filter); the requested command still does not run.
  *
  * It extends {@link GitError} with kind `InvalidArgument`, so a `catch` that checks
- * `instanceof GitError` sees it too. No Git command ran, so its context is empty.
+ * `instanceof GitError` sees it too. Its context is empty.
  *
  * @example
  * ```typescript
