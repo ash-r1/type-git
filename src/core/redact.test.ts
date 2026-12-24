@@ -10,7 +10,7 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { cloneConfigArgs } from './clone-config.js';
 import { checkedConfigKey } from './operands.js';
-import { redactArgv, redactArgvWord } from './redact.js';
+import { redactArgv, redactArgvWord, redactText } from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
 
@@ -330,6 +330,53 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       'status',
       'a',
     ]);
+  });
+
+  it('hides every word after bisect run and for-each-repo', () => {
+    expect(redactArgv(['git', 'bisect', 'run', 'git', 'config', 'a.b', 'S'])).toEqual([
+      'git',
+      'bisect',
+      'run',
+      '***',
+      '***',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['for-each-repo', '--config=maintenance.repo', 'config', 'S'])).toEqual([
+      'for-each-repo',
+      '***',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'bisect', 'start', 'v1'])).toEqual(['git', 'bisect', 'start', 'v1']);
+  });
+
+  it('redacts URL user information and header values in text', () => {
+    expect(redactText("fatal: unable to access 'https://u:pw@h.test/r.git/': 403")).toBe(
+      "fatal: unable to access 'https://***@h.test/r.git/': 403",
+    );
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' fetch\nnext",
+      ),
+    ).toBe("12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader***\nnext");
+    expect(redactText('error: no URL here, a@b')).toBe('error: no URL here, a@b');
+  });
+
+  it('redacts the message, stderr and paths of a GitError', () => {
+    const error = new GitError('NonZeroExit', 'failed for https://u:pw@h.test/r', {
+      workdir: 'https://u:pw@h.test/w',
+      gitDir: 'ssh://u:pw@h.test/g',
+      stderr: 'fatal: https://u:pw@h.test/r',
+      stdout: 'https://u:pw@h.test/kept',
+    });
+    expect(error.message).toBe('failed for https://***@h.test/r');
+    expect(error.context).toMatchObject({
+      workdir: 'https://***@h.test/w',
+      gitDir: 'ssh://***@h.test/g',
+      stderr: 'fatal: https://***@h.test/r',
+      stdout: 'https://u:pw@h.test/kept',
+    });
   });
 
   it('finds a git config call after --config-env, and hides words after -- or a pattern', () => {

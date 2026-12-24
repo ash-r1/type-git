@@ -29,7 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
-import { redactArgv } from '../core/redact.js';
+import { redactArgv, redactText } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -1315,7 +1315,7 @@ export class CliRunner {
           argv: redactArgv(argv),
           context: { ...target },
           stdout: '',
-          stderr: error instanceof Error ? error.message : String(error),
+          stderr: redactText(error instanceof Error ? error.message : String(error)),
           exitCode: -1,
           aborted: signal?.aborted ?? false,
           duration: endTimestamp - startTimestamp,
@@ -1358,7 +1358,7 @@ export class CliRunner {
                 ? {}
                 : { stdoutBytes: new Uint8Array(result.stdout) }),
             }),
-        stderr: result.stderr,
+        stderr: redactText(result.stderr),
         exitCode: result.exitCode,
         ...(result.signal ? { signal: result.signal } : {}),
         aborted: result.aborted,
@@ -1427,7 +1427,7 @@ export class CliRunner {
     if (onTrace && GIT_TRACE_PATTERN.test(trimmed)) {
       onTrace({
         timestamp: Date.now(),
-        line: trimmed,
+        line: redactText(trimmed),
       });
       return;
     }
@@ -1517,8 +1517,10 @@ export class CliRunner {
       return errorMessage;
     }
 
-    // Return first line or generic message
-    const firstLine = stderr.split('\n')[0];
+    // Return the first line that is not a GIT_TRACE line, or a generic message
+    const firstLine = stderr
+      .split('\n')
+      .find((line) => line.trim() !== '' && !GIT_TRACE_PATTERN.test(line.trim()));
     if (firstLine) {
       return firstLine;
     }

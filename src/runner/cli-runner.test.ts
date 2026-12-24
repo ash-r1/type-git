@@ -1677,3 +1677,18 @@ describe('convenience filter validation failure guard', () => {
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('error message from standard error', () => {
+  it('skips GIT_TRACE lines and redacts URL user information', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr:
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' x\n" +
+        'Could not reach https://u:pw@h.test/r\n',
+    });
+    const runner = new CliRunner(adapters);
+    await expect(runner.runOrThrow({ type: 'global' }, ['x'])).rejects.toThrow(
+      'Could not reach https://***@h.test/r',
+    );
+  });
+});

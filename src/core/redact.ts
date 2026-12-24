@@ -6,11 +6,14 @@
  * spawned; the reported copy replaces these with `***`, and the spawned argv is unchanged.
  *
  * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
- * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
- * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
- * query string with no `@` after them, proxy credentials written without a scheme
- * (`user:pass@proxy`), an inline `credential.helper` script and a password given to
- * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden.
+ * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
+ * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
+ * word, and the rest of a line after an `extraHeader` mention. `stdout`, the results of `raw()`
+ * and other commands, and the streams passed to progress callbacks are reported as they are, and
+ * so are secrets in a URL query string with no `@` after them, proxy credentials written without
+ * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
+ * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
+ * every word of the command that `submodule foreach`, `bisect run` or `for-each-repo` runs.
  */
 
 /** The text that replaces a redacted credential. */
@@ -118,6 +121,27 @@ export function redactMessageUrls(message: string): string {
   return redactUrlUserinfo(message);
 }
 
+/**
+ * Return `text` (Git's standard error, a trace line or an error message) with URL user
+ * information replaced by `***` in each white-space-separated word, by the rule of
+ * {@link redactArgvWord}, and everything after an `extraHeader` mention on a line replaced too: a
+ * trace line echoes the argv, header value included.
+ */
+export function redactText(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      const header = EXTRA_HEADER_MENTION.exec(line);
+      const kept = header ? line.slice(0, header.index + header[0].length) : line;
+      const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
+      return header ? `${redacted}${REDACTED}` : redacted;
+    })
+    .join('\n');
+}
+
+/** The first `extraheader` on a line, whatever its case. */
+const EXTRA_HEADER_MENTION = /extraheader/i;
+
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {
   const redacted = redactHeaderAssignment(word);
@@ -149,10 +173,10 @@ const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
 export function redactArgv(argv: readonly string[]): string[] {
   const command = commandIndex(argv);
   const config = command !== -1 && argv[command] === 'config' ? command : -1;
-  // `git submodule foreach <command>` runs a command of its own, which can be `git config` with a
-  // header value: every word after `foreach` is hidden.
-  const foreach =
-    command !== -1 && argv[command] === 'submodule' ? argv.indexOf('foreach', command + 1) : -1;
+  // `git submodule foreach <command>`, `git bisect run <command>` and `git for-each-repo` run a
+  // command of their own, which can be `git config` with a header value: every word after
+  // `foreach`, `run` or `for-each-repo` is hidden.
+  const foreach = nestedCommandIndex(argv, command);
   const result: string[] = [];
   let afterKey = false;
   let afterName = false;
@@ -198,11 +222,28 @@ export function redactArgv(argv: readonly string[]): string[] {
   return result;
 }
 
+/** The index after which a command that runs another command passes that command, or -1. */
+function nestedCommandIndex(argv: readonly string[], command: number): number {
+  switch (command === -1 ? undefined : argv[command]) {
+    case 'submodule':
+      return argv.indexOf('foreach', command + 1);
+    case 'bisect':
+      return argv.indexOf('run', command + 1);
+    case 'for-each-repo':
+      return command;
+    default:
+      return -1;
+  }
+}
+
+/** Commands that the argv rules look for even as the first word. */
+const RECOGNIZED_COMMAND = new Set(['config', 'submodule', 'bisect', 'for-each-repo']);
+
 /**
  * The index of the command word, or -1. Git's global options before it (and the arguments of
  * `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`, `--attr-source`,
  * `--config-env` and `--shallow-file`) are skipped, and so is a first word that names the program
- * (any first word other than `config` or `submodule`).
+ * (any first word other than `config`, `submodule`, `bisect` or `for-each-repo`).
  */
 function commandIndex(argv: readonly string[]): number {
   let index = 0;
@@ -213,7 +254,7 @@ function commandIndex(argv: readonly string[]): number {
       index += 2;
     } else if (word.startsWith('-')) {
       index += 1;
-    } else if (word === 'config' || word === 'submodule') {
+    } else if (RECOGNIZED_COMMAND.has(word)) {
       return index;
     } else if (program && index === 0) {
       index += 1;
