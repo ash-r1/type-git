@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GitError } from '../../src/core/types.js';
@@ -100,5 +100,15 @@ describe('Bun on this platform', () => {
       `[platform-probe] bun ${process.platform} abort: signal=${result.signal} exit=${result.exitCode} lock left=${existsSync(lock)}`,
     );
     expect(existsSync(lock)).toBe(isWindows);
+  });
+  test.skipIf(!isWindows)('runs Git from PATH when the repository directory holds git.exe', async () => {
+    const repoPath = join(base, 'repo');
+    const repo = await tg.init({ runtime: createBunAdapters() }, repoPath);
+    // A stand-in that only prints the host name.
+    const standIn = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'hostname.exe');
+    await copyFile(standIn, join(repoPath, 'git.exe'));
+    const result = await tg.raw(repo, ['--version']);
+    console.log(`[platform-probe] bun repository git.exe: ${JSON.stringify(result.stdout)}`);
+    expect(result.stdout).toMatch(/^git version /);
   });
 });
