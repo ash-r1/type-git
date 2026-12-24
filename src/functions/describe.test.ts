@@ -1,6 +1,6 @@
 /**
- * Real-Git tests for describe: the parsed tag, distance and object name, the description in the
- * form Git prints for the options, the marks of dirty and broken, contains and abbrev 0.
+ * Real-Git tests for describe: the description as Git prints it for the options, and with long
+ * the tag, distance, object name and the marks of dirty and broken read apart.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -63,27 +63,31 @@ group('describe', () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  it('parses the tag, distance and object name', async () => {
-    const result = await describe(repo);
-    expect(result).toEqual({ description: gitDescribe([]), name: 'v1', distance: 2, commit: head });
-    expect(result.description).toBe(`v1-2-g${head}`);
+  it('returns what Git prints, running Git once without adding --long', async () => {
+    expect(await describe(repo)).toEqual({ description: gitDescribe([]) });
+    expect(await describe(repo, 'HEAD~2')).toEqual({ description: 'v1' });
+    expect(await describe(repo, 'HEAD~2')).toEqual({ description: gitDescribe(['HEAD~2']) });
   });
 
-  it('reads a tag name that itself looks like -<n>-g<hash>', async () => {
-    const result = await describe(repo, undefined, { tags: true });
+  it('reads the tag, distance and object name apart with long', async () => {
+    const result = await describe(repo, undefined, { long: true });
+    expect(result).toEqual({
+      description: gitDescribe(['--long']),
+      name: 'v1',
+      distance: 2,
+      commit: head,
+    });
+    const tagged = await describe(repo, 'HEAD~2', { long: true });
+    expect(tagged.description).toBe(gitDescribe(['--long', 'HEAD~2']));
+    expect(tagged).toMatchObject({ name: 'v1', distance: 0 });
+  });
+
+  it('reads a tag name that itself looks like -<n>-g<hash> with long', async () => {
+    const result = await describe(repo, undefined, { tags: true, long: true });
     expect(result).toMatchObject({ name: 'light-1-gabc', distance: 1, commit: head });
-    expect(result.description).toBe(gitDescribe(['--tags']));
-  });
-
-  it('gives the short form for a tagged commit, and the long form with long', async () => {
-    const tagged = await describe(repo, 'HEAD~2');
-    expect(tagged).toMatchObject({ description: 'v1', name: 'v1', distance: 0 });
-    expect(tagged.description).toBe(gitDescribe(['HEAD~2']));
-    const long = await describe(repo, 'HEAD~2', { long: true });
-    expect(long.description).toBe(gitDescribe(['--long', 'HEAD~2']));
-    expect(long.description).toMatch(/^v1-0-g[0-9a-f]+$/);
-    const tags = await describe(repo, 'HEAD~1', { tags: true });
-    expect(tags).toMatchObject({ description: 'light-1-gabc', distance: 0 });
+    expect(result.description).toBe(gitDescribe(['--tags', '--long']));
+    const tagged = await describe(repo, 'HEAD~1', { tags: true });
+    expect(tagged).toEqual({ description: 'light-1-gabc' });
   });
 
   it('matches Git for the other filters', async () => {
@@ -94,41 +98,45 @@ group('describe', () => {
       [{ tags: true, match: 'v*' }, ['--tags', '--match=v*']],
       [{ tags: true, exclude: ['light*'] }, ['--tags', '--exclude=light*']],
       [{ firstParent: true }, ['--first-parent']],
+      [{ abbrev: 0 }, ['--abbrev=0']],
+      [{ abbrev: 0, always: true, match: 'none*' }, ['--abbrev=0', '--always', '--match=none*']],
     ];
     for (const [opts, args] of cases) {
-      expect((await describe(repo, undefined, opts)).description).toBe(gitDescribe(args));
+      expect(await describe(repo, undefined, opts)).toEqual({ description: gitDescribe(args) });
     }
-    expect((await describe(repo, undefined, { all: true })).name).toBe('heads/main');
+    expect((await describe(repo, undefined, { all: true, long: true })).name).toBe('heads/main');
   });
 
   it('describes by object name with always when no tag matches', async () => {
-    const result = await describe(repo, undefined, { always: true, match: 'none*' });
-    expect(result).toEqual({ description: head, commit: head });
+    expect(await describe(repo, undefined, { always: true, match: 'none*' })).toEqual({
+      description: head,
+    });
+    const long = await describe(repo, undefined, { always: true, match: 'none*', long: true });
+    expect(long).toEqual({ description: head, commit: head });
   });
 
   it('fails when no tag can describe the commit, or none points at it with exactMatch', async () => {
     await expect(describe(repo, undefined, { match: 'none*' })).rejects.toBeInstanceOf(GitError);
     await expect(describe(repo, undefined, { exactMatch: true })).rejects.toBeInstanceOf(GitError);
-    expect((await describe(repo, 'HEAD~2', { exactMatch: true })).name).toBe('v1');
+    expect(await describe(repo, 'HEAD~2', { exactMatch: true })).toEqual({ description: 'v1' });
   });
 
-  it('returns the tag alone with abbrev 0, and a name-rev expression with contains', async () => {
-    expect(await describe(repo, undefined, { abbrev: 0 })).toEqual({
-      description: 'v1',
-      name: 'v1',
-    });
+  it('returns a name-rev expression with contains', async () => {
     const contains = await describe(repo, 'HEAD~2', { contains: true });
     expect(contains).toEqual({ description: gitDescribe(['--contains', 'HEAD~2']) });
   });
 
   it('reports a changed working tree with dirty, keeping the mark in the description', async () => {
-    expect(await describe(repo, undefined, { dirty: true })).toMatchObject({
+    expect(await describe(repo, undefined, { dirty: true, long: true })).toMatchObject({
       description: `v1-2-g${head}`,
       dirty: false,
     });
     await writeFile(join(repo.workdir, 'file'), 'changed\n');
     try {
       expect(await describe(repo, undefined, { dirty: true })).toEqual({
+        description: `v1-2-g${head}-dirty`,
+      });
+      expect(await describe(repo, undefined, { dirty: true, long: true })).toEqual({
         description: `v1-2-g${head}-dirty`,
         name: 'v1',
         distance: 2,
@@ -139,7 +147,7 @@ group('describe', () => {
         description: `v1-2-g${head}+`,
         dirty: true,
       });
-      expect(await describe(repo, undefined, { broken: true })).toMatchObject({
+      expect(await describe(repo, undefined, { broken: true, long: true })).toMatchObject({
         description: `v1-2-g${head}-dirty`,
         dirty: true,
       });
@@ -150,46 +158,28 @@ group('describe', () => {
 
   it('describes a blob by the commit that added it, with its path', async () => {
     const blob = await run(['rev-parse', 'HEAD:file']);
-    const result = await describe(repo, blob);
-    expect(result.description).toBe(gitDescribe([blob]));
-    expect(result).toMatchObject({ name: 'v1', distance: 0, path: 'file' });
-    expect(result.description).toBe('v1:file');
-    const tagOnly = await describe(repo, blob, { abbrev: 0 });
-    expect(tagOnly).toEqual({ description: 'v1:file', name: 'v1', path: 'file' });
-    expect(tagOnly.description).toBe(gitDescribe(['--abbrev=0', blob]));
+    expect(await describe(repo, blob)).toEqual({ description: 'v1:file', path: 'file' });
+    expect((await describe(repo, blob)).description).toBe(gitDescribe([blob]));
+    const long = await describe(repo, blob, { long: true });
+    expect(long.description).toBe(gitDescribe(['--long', blob]));
+    expect(long).toMatchObject({ name: 'v1', distance: 0, path: 'file' });
+    expect(await describe(repo, blob, { abbrev: 0 })).toEqual({
+      description: gitDescribe(['--abbrev=0', blob]),
+      path: 'file',
+    });
   });
 
   it('keeps the long form Git prints for a tag known under another name', async () => {
     await run(['tag', 'renamed', 'v1']);
     await run(['tag', '-d', 'v1']);
     try {
-      const result = await describe(repo, 'HEAD~2');
-      expect(result.description).toBe(gitDescribe(['HEAD~2']));
-      expect(result).toMatchObject({ distance: 0 });
+      expect(await describe(repo, 'HEAD~2')).toEqual({ description: gitDescribe(['HEAD~2']) });
+      const long = await describe(repo, 'HEAD~2', { long: true });
+      expect(long.description).toBe(gitDescribe(['--long', 'HEAD~2']));
+      expect(long).toMatchObject({ distance: 0 });
     } finally {
       await run(['tag', 'v1', 'renamed']);
       await run(['tag', '-d', 'renamed']);
-    }
-  });
-
-  it('leaves name unset with abbrev 0 when the output ends like the long form', async () => {
-    const odd = `v1-7-g${'a'.repeat(40)}`;
-    await run(['tag', '-a', '-m', 'odd', odd, 'HEAD~2']);
-    await run(['tag', 'renamed', 'v1']);
-    await run(['tag', '-d', 'v1']);
-    try {
-      expect(await describe(repo, 'HEAD~2', { abbrev: 0, match: 'v1-*' })).toEqual({
-        description: odd,
-      });
-      const forced = await describe(repo, 'HEAD~2', { abbrev: 0, match: 'renamed' });
-      expect(forced.description).toBe(gitDescribe(['--abbrev=0', '--match=renamed', 'HEAD~2']));
-      // Older Git (2.25, for one) prints the tag's own name alone here, without the long form.
-      if (/-g[0-9a-f]{40}$/.test(forced.description)) {
-        expect(forced.name).toBeUndefined();
-      }
-    } finally {
-      await run(['tag', 'v1', 'renamed']);
-      await run(['tag', '-d', 'renamed', odd]);
     }
   });
 
@@ -200,10 +190,11 @@ group('describe', () => {
     await run(['commit', '-m', 'newline path']);
     try {
       const blob = await run(['rev-parse', 'HEAD:a\nb']);
-      const result = await describe(repo, blob);
-      expect(result).toMatchObject({ name: 'v1', path: 'a\nb' });
-      expect(await describe(repo, blob, { abbrev: 0 })).toEqual({
-        description: 'v1:a\nb',
+      expect(await describe(repo, blob)).toEqual({
+        description: gitDescribe([blob]),
+        path: 'a\nb',
+      });
+      expect(await describe(repo, blob, { long: true })).toMatchObject({
         name: 'v1',
         path: 'a\nb',
       });
@@ -212,14 +203,8 @@ group('describe', () => {
     }
   });
 
-  it('leaves name unset with abbrev 0 and always, where it may be an object name', async () => {
-    const result = await describe(repo, undefined, { abbrev: 0, always: true, match: 'none*' });
-    expect(result.name).toBeUndefined();
-    expect(result.description).toBe(gitDescribe(['--abbrev=0', '--always', '--match=none*']));
-  });
-
   it('reports broken as false on a working tree that could be checked', async () => {
-    expect(await describe(repo, undefined, { broken: true })).toMatchObject({
+    expect(await describe(repo, undefined, { broken: true, long: true })).toMatchObject({
       dirty: false,
       broken: false,
     });

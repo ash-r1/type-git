@@ -64,10 +64,11 @@ describe('read functions with a stale alternates entry', () => {
     expect(await nameRev(repo, loose)).toBeUndefined();
   });
 
-  it('stashCreate returns undefined when only timestamps changed', async () => {
+  it('stashCreate tells a silent exit 1 apart from an error Git reports', async () => {
+    expect(await stashCreate(repo)).toBeUndefined();
     const future = new Date(Date.now() + 60_000);
     await utimes(join(repo.workdir, 'a.txt'), future, future);
-    expect(await stashCreate(repo)).toBeUndefined();
+    await expect(stashCreate(repo)).rejects.toThrow('without a message');
   });
 
   it('grepFiles names itself in its errors', async () => {

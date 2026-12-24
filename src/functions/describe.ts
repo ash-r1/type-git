@@ -1,5 +1,5 @@
 import { checkedOptionValue, checkedRevision } from '../core/operands.js';
-import type { DescribeOpts, DescribeResult, Repo } from '../core/repo.js';
+import type { DescribeOpts, DescribeOutput, DescribeResult, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -49,11 +49,11 @@ function list(value: string | readonly string[] | undefined): readonly string[] 
  *
  * Wraps: `git describe [<commit-ish>]`
  *
- * Without `contains` or `abbrev: 0`, Git is asked for the long form so that the tag, the distance
- * and the object name can be read apart even when the tag name contains `-<n>-g`. When a tag
- * points at the commit and `long` is not set, Git runs a second time for `description` in the
- * form it prints without `--long`; if the working tree or the refs change between the two runs,
- * `description` can disagree with the other fields.
+ * One `git describe` runs with the options given, and `description` is what it prints. Only with
+ * `long` (`--long`, which Git cannot mix with `contains` or `abbrev: 0`) is the description also
+ * read apart into the tag, the distance and the object name, and the `dirty` / `broken` state:
+ * in the long form these stay apart even when a tag name itself contains `-<n>-g`, while the
+ * short form of a commit a tag points at is the tag alone and could not be told from one.
  *
  * @param commitish - The commit to describe, or a blob, which Git describes as
  *   `<commit description>:<path>` by the commit that first added it (`DescribeResult.path` is then
@@ -64,10 +64,27 @@ function list(value: string | readonly string[] | undefined): readonly string[] 
  *
  * @example
  * ```ts
- * const { description, name, distance } = await describe(repo, undefined, { tags: true });
- * // description: 'v1.2.0-3-g1a2b3c4', name: 'v1.2.0', distance: 3
+ * const { description } = await describe(repo, undefined, { tags: true });
+ * // description: 'v1.2.0-3-g1a2b3c4' (or 'v1.2.0' when the tag points at HEAD)
+ * const { name, distance } = await describe(repo, undefined, { tags: true, long: true });
+ * // name: 'v1.2.0', distance: 3
  * ```
  */
+export function describe(
+  repo: Repo,
+  commitish: string | undefined,
+  opts: DescribeOpts & { long: true } & ExecOpts,
+): Promise<DescribeResult>;
+export function describe(
+  repo: Repo,
+  commitish?: string,
+  opts?: DescribeOpts & { long?: false } & ExecOpts,
+): Promise<DescribeOutput>;
+export function describe(
+  repo: Repo,
+  commitish?: string,
+  opts?: DescribeOpts & ExecOpts,
+): Promise<DescribeResult>;
 export async function describe(
   repo: Repo,
   commitish?: string,
@@ -134,8 +151,7 @@ export async function describe(
   if (opts?.exactMatch) {
     args.push('--exact-match');
   }
-  const parsed = !opts?.contains && opts?.abbrev !== 0;
-  if (parsed) {
+  if (opts?.long) {
     args.push('--long');
   }
   for (const pattern of list(opts?.match)) {
@@ -169,37 +185,17 @@ export async function describe(
       stderr: result.stderr,
     });
   };
-  // A blob path is printed as is and may hold a newline; ref names and object names hold none.
-  const descriptionEnd = output.indexOf(':');
-  if (
-    output === '' ||
-    output.slice(0, descriptionEnd < 0 ? undefined : descriptionEnd).includes('\n')
-  ) {
+  // A blob is described as `<commit description>:<path>`; ref names, object names and marks hold
+  // no `:` or line feed, while the path is printed as is and may hold either.
+  const colon = output.indexOf(':');
+  if (output === '' || output.slice(0, colon < 0 ? undefined : colon).includes('\n')) {
     fail();
   }
-  if (!parsed) {
-    if (opts?.contains) {
-      // A name-rev expression such as `v1.0~2`.
-      return { description: output };
-    }
-    // `abbrev: 0` prints the tag alone (`<tag>:<path>` for a blob). Git forces the long form
-    // for a tag known under another name, but a tag can also be named like the long form, so
-    // such output is not read apart; an `always` object name could not be told apart from a tag
-    // name either.
-    const colon = output.indexOf(':');
-    const located = colon < 0 ? {} : { path: output.slice(colon + 1) };
-    const tag = colon < 0 ? output : output.slice(0, colon);
-    if (/-\d+-g(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(tag)) {
-      return { description: output, ...located };
-    }
-    return opts?.always
-      ? { description: output, ...located }
-      : { description: output, name: tag, ...located };
-  }
-
-  // A blob is described as `<commit description>:<path>`; ref names and object names hold no `:`.
-  const colon = output.indexOf(':');
   const path = colon < 0 ? undefined : output.slice(colon + 1);
+  const located = path === undefined ? {} : { path };
+  if (!opts?.long) {
+    return { description: output, ...located };
+  }
   let rest = colon < 0 ? output : output.slice(0, colon);
   const state: Pick<DescribeResult, 'dirty' | 'broken'> = {};
   if (brokenMark !== undefined && rest.endsWith(brokenMark)) {
@@ -219,25 +215,13 @@ export async function describe(
       state.broken = false;
     }
   }
-  const located = path === undefined ? {} : { path };
 
   const described = /^(.+)-(\d+)-g([0-9a-f]+)$/.exec(rest);
   if (described) {
     const name = described[1] as string;
     const distance = Number(described[2]);
     const commit = described[3] as string;
-    let description = output;
-    if (distance === 0 && !opts?.long) {
-      // Git prints the tag alone here, except for a tag known under another name, where it keeps
-      // the long form: ask Git for the description as it prints it without --long.
-      const plain = await runner.runOrThrow(
-        context,
-        args.filter((arg) => arg !== '--long'),
-        { signal: opts?.signal },
-      );
-      description = plain.stdout.replace(/\n$/, '');
-    }
-    return { description, name, distance, commit, ...located, ...state };
+    return { description: output, name, distance, commit, ...located, ...state };
   }
   if (opts?.always && /^[0-9a-f]+$/.test(rest)) {
     return { description: output, commit: rest, ...located, ...state };

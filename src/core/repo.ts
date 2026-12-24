@@ -743,13 +743,13 @@ export type GrepResult = {
  * Options for git describe
  */
 export type DescribeOpts = {
-  /** Use any ref, not only annotated tags (`--all`). `DescribeResult.name` then has its kind, such as `heads/main` or `tags/v1.0`. */
+  /** Use any ref, not only annotated tags (`--all`). The name (`DescribeResult.name` with `long`) then has its kind, such as `heads/main` or `tags/v1.0`. */
   all?: boolean;
   /** Use lightweight tags too (`--tags`) */
   tags?: boolean;
   /**
    * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
-   * as `v1.0~2` (`--contains`). Only `DescribeResult.description` is set. Git ignores `long`,
+   * as `v1.0~2` (`--contains`). Git ignores `long`,
    * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
    * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
    * which Git before 2.56 ignores.
@@ -757,11 +757,8 @@ export type DescribeOpts = {
   contains?: boolean;
   /**
    * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
-   * commit by the tag alone, so `distance` and `commit` are not returned, and with `always`
-   * neither is `name` (an object name could not be told apart from a tag name). Nor is `name`
-   * when the output ends like the long form (`-<n>-g<full object name>`): Git prints that for a
-   * tag known under another name, and a tag can also be named so. It cannot be
-   * combined with `long`, `dirty` or `broken` (a mark could not be told apart from a tag name).
+   * commit by the tag alone. It cannot be combined with `long` (Git refuses it), `dirty` or
+   * `broken` (a mark could not be told apart from a tag name).
    */
   abbrev?: number;
   /**
@@ -771,7 +768,10 @@ export type DescribeOpts = {
   candidates?: number;
   /** Only describe a commit that a tag points at; Git fails otherwise (`--exact-match`) */
   exactMatch?: boolean;
-  /** Print the long form `<tag>-0-g<hash>` in `description` even when a tag points at the commit (`--long`) */
+  /**
+   * Print the long form `<tag>-<n>-g<hash>` even when a tag points at the commit (`--long`), and
+   * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
+   */
   long?: boolean;
   /** Only use tags matching these shell globs (`--match`, repeated) */
   match?: string | readonly string[];
@@ -796,22 +796,26 @@ export type DescribeOpts = {
   broken?: boolean | string;
 };
 
-/** The result of `describe`. */
-export type DescribeResult = {
+/** The result of `describe` without `long`: the description as Git prints it. */
+export type DescribeOutput = {
   /** The description as `git describe` prints it for these options, including any mark */
   description: string;
-  /** The tag (or with `all`, the ref) the description is based on. Not set for `contains` or an object name only. */
+  /** For a blob, its path in the commit that added it (the text after the first `:`) */
+  path?: string;
+};
+
+/** The result of `describe` with `long`: the description read apart. */
+export type DescribeResult = DescribeOutput & {
+  /** The tag (or with `all`, the ref) the description is based on. Not set for an object name only (`always`). */
   name?: string;
-  /** Number of commits from `name` to the commit. Not set for `contains`, `abbrev: 0` or an object name only. */
+  /** Number of commits from `name` to the commit. Not set for an object name only. */
   distance?: number;
-  /** Abbreviated object name of the commit. Not set for `contains` or `abbrev: 0`. */
+  /** Abbreviated object name of the commit */
   commit?: string;
   /** The working tree has changes (only with `dirty` or `broken`) */
   dirty?: boolean;
   /** The working tree could not be checked (only with `broken`) */
   broken?: boolean;
-  /** For a blob, its path in `commit` */
-  path?: string;
 };
 
 /**

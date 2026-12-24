@@ -52,22 +52,30 @@ describe('stashCreate, stashStore and stashBranch', () => {
 
   it('returns undefined when there is nothing to stash', async () => {
     expect(await stashCreate(repo)).toBeUndefined();
-    // Only the timestamp changes, so Git exits 1 with no output.
-    await utimes(join(repo.workdir, 'f'), new Date(2000, 0, 1), new Date(2000, 0, 1));
-    expect(await stashCreate(repo)).toBeUndefined();
-    // Trace lines on stderr do not turn it into an error.
-    await utimes(join(repo.workdir, 'f'), new Date(2001, 0, 1), new Date(2001, 0, 1));
-    const traced = (await openRepo(
-      { ...git, env: { ...git.env, GIT_TRACE: '1' } },
-      repo.workdir,
-    )) as WorktreeRepo;
-    expect(await stashCreate(traced)).toBeUndefined();
     await writeFile(join(repo.workdir, 'untracked'), 'u\n');
     try {
       expect(await stashCreate(repo)).toBeUndefined();
     } finally {
       await rm(join(repo.workdir, 'untracked'));
     }
+  });
+
+  it('passes on the silent exit 1 Git gives when only timestamps changed', async () => {
+    await utimes(join(repo.workdir, 'f'), new Date(2000, 0, 1), new Date(2000, 0, 1));
+    const error = await stashCreate(repo).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).toMatchObject({ kind: 'NonZeroExit', context: { exitCode: 1 } });
+    expect((error as GitError).message).toContain('without a message');
+    // Trace lines on stderr: still Git's exit 1.
+    await utimes(join(repo.workdir, 'f'), new Date(2001, 0, 1), new Date(2001, 0, 1));
+    const traced = (await openRepo(
+      { ...git, env: { ...git.env, GIT_TRACE: '1' } },
+      repo.workdir,
+    )) as WorktreeRepo;
+    await expect(stashCreate(traced)).rejects.toMatchObject({ context: { exitCode: 1 } });
+    // Once the index is refreshed, Git answers that there is nothing to stash.
+    await run(['status', '--porcelain']);
+    expect(await stashCreate(repo)).toBeUndefined();
   });
 
   it('throws instead of reporting nothing to stash when the index is locked', async () => {
@@ -115,7 +123,6 @@ describe('stashCreate, stashStore and stashBranch', () => {
     await raw(sup, ['add', 'g']);
     await raw(sup, ['commit', '-m', 'sup']);
     await writeFile(join(sup.workdir, 'm', 's'), 'dirty\n');
-    await utimes(join(sup.workdir, 'g'), new Date(2000, 0, 1), new Date(2000, 0, 1));
     expect(await stashCreate(sup)).toBeUndefined();
   });
 

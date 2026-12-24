@@ -398,9 +398,14 @@ export async function stashBranch(
  *
  * Wraps: `git stash create [<message>]`
  *
- * Returns the commit's object name, or `undefined` when there is nothing to stash: Git prints
- * nothing and exits 0 for a clean tree, and exits 1 when only file timestamps changed (later Git
- * exits 0 there too). Untracked files are never included. Store the commit with `stashStore`.
+ * Returns the commit's object name, or `undefined` when Git prints nothing and exits 0 (nothing
+ * to stash). Untracked files are never included. Store the commit with `stashStore`.
+ *
+ * Any other exit throws `GitError` with Git's exit code and stderr. Git exits 1 without a message
+ * when it finds only changed file timestamps (there is nothing to stash; once the index is
+ * refreshed, for example by `status`, a call answers `undefined`),
+ * and Git before 2.56 also when it cannot lock the index (`index.lock` held by another
+ * process), so such an error does not say which of the two happened.
  *
  * Git before 2.38 reads a message starting with `-h`, or `--help`/`--help-all`, as a request
  * for help and fails; later Git keeps any text as the message.
@@ -420,36 +425,24 @@ export async function stashCreate(
     args.push(opts.message);
   }
   const result = await runner.run(context, args, { signal: opts?.signal });
-  // Exit 1 with no output means only timestamps changed. Before 2.56 Git also exits 1 for real
-  // failures (such as an unborn HEAD), which say why on stderr without an `error:` prefix, so
-  // only trace lines and one-line warnings or hints may be on stderr.
   if (
     result.exitCode === 1 &&
     !result.aborted &&
     !result.signal &&
     result.stdout === '' &&
-    withoutStaleAlternates(result.stderr)
-      .split('\n')
-      .every((line) => line === '' || /^(?:\d\d:\d\d:\d\d\.\d{6} |warning: |hint: )/.test(line))
+    withoutStaleAlternates(result.stderr).trim() === ''
   ) {
-    // Git before 2.56 also exits 1 silently when it cannot lock the index: confirm that neither
-    // the index nor the tracked files differ from HEAD (status refreshes timestamps in memory)
-    // before saying so. Submodules are left out, as `git stash create` leaves them out by default
-    // (a `submodule.<name>.ignore` setting makes Git count one, which this check cannot follow).
-    const check = ['status', '--porcelain', '-z', '--untracked-files=no', '--ignore-submodules'];
-    const clean = await runner.run(context, check, { signal: opts?.signal });
-    if (clean.exitCode === 0 && !clean.aborted && !clean.signal && clean.stdout === '') {
-      return undefined;
-    }
-    if (clean.exitCode === 0 && !clean.aborted && !clean.signal) {
-      throw new GitError('NonZeroExit', 'stashCreate: Git made no stash of the local changes', {
+    throw new GitError(
+      'NonZeroExit',
+      'stashCreate: git stash create exited 1 without a message (only file timestamps changed, ' +
+        'or, before Git 2.56, the index could not be locked)',
+      {
         argv: ['git', ...args],
         exitCode: result.exitCode,
         stdout: result.stdout,
         stderr: result.stderr,
-      });
-    }
-    runner.checkResult(context, check, clean);
+      },
+    );
   }
   runner.checkResult(context, args, result);
   const commit = result.stdout.trim();
