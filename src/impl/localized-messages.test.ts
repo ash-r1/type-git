@@ -73,6 +73,10 @@ const GETTEXT = (() => {
     encoding: 'utf8',
     timeout: 10000,
   });
+  if (result.status !== 0) {
+    // The failing expect stops the module before the suite's afterAll is registered.
+    rmSync(LOCALES, { recursive: true, force: true });
+  }
   expect(result.status, result.stderr).toBe(0);
   const lines = result.stdout.split('\n');
   if (lines.includes('gettext: enabled')) {
