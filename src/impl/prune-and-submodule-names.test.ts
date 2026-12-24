@@ -54,6 +54,7 @@ describe('remotePrune dry run and submodule names', () => {
     for (const [name, path] of [
       ['lib.core', 'vendor/core'],
       ['plain', 'plain'],
+      ['paren', 'p (x)'],
     ] as const) {
       const added = await tg.raw(parent, [
         '-c',
@@ -77,9 +78,29 @@ describe('remotePrune dry run and submodule names', () => {
     const list = await tg.submoduleList(parent);
     expect(list.map((e) => ({ name: e.name, path: e.path, url: e.url, branch: e.branch }))).toEqual(
       [
+        { name: 'paren', path: 'p (x)', url, branch: 'main' },
         { name: 'plain', path: 'plain', url, branch: 'main' },
         { name: 'lib.core', path: 'vendor/core', url, branch: 'main' },
       ],
     );
+    // A deinitialised submodule is listed without a describe part.
+    const deinit = await tg.raw(parent, ['submodule', 'deinit', '-q', '-f', '--', 'p (x)']);
+    expect(deinit.exitCode, deinit.stderr).toBe(0);
+    const paren = (await tg.submoduleList(parent)).find((entry) => entry.name === 'paren');
+    expect(paren).toMatchObject({ path: 'p (x)', url });
+  });
+
+  it('reads the fetch URL of a promisor remote, whose fetch line ends in its filter', async () => {
+    const repo = await tg.init(git, join(base, 'promisor'), { initialBranch: 'main' });
+    await tg.raw(repo, ['remote', 'add', 'c', 'https://fetch.example.test/c']);
+    await tg.raw(repo, ['config', 'remote.c.pushurl', 'https://push.example.test/c']);
+    await tg.raw(repo, ['config', 'remote.c.promisor', 'true']);
+    await tg.raw(repo, ['config', 'remote.c.partialclonefilter', 'blob:none']);
+    const [remote] = await tg.remoteList(repo);
+    expect(remote).toMatchObject({
+      name: 'c',
+      fetchUrl: 'https://fetch.example.test/c',
+      pushUrl: 'https://push.example.test/c',
+    });
   });
 });

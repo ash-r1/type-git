@@ -34,7 +34,8 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
   for (const line of outputLines(result.stdout)) {
     // Format: origin	https://github.com/user/repo.git (fetch)
     // Format: origin	https://github.com/user/repo.git (push)
-    const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)$/s);
+    // A promisor remote's fetch line ends in its filter, such as " [blob:none]".
+    const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)(?: \[[^\]\n]*\])?$/s);
     if (match) {
       const name = match[1];
       const url = match[2];

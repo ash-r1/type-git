@@ -70,13 +70,15 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   // Not trimmed: the first column is a space for an up-to-date submodule, and a path may end in
   // spaces.
   for (const line of outputLines(result.stdout)) {
-    // Format: [+-U ]<sha1> <path> (<describe>)
-    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/s);
+    // Format: [ +-U]<sha1> <path>[ (<describe>)]. A path may itself contain " (...)", so a
+    // path that .gitmodules names is matched whole before the describe part is split off.
+    const match = line.match(/^[ +\-U]?([a-f0-9]+) (.+)$/s);
     const commit = match?.[1];
-    const path = match?.[2];
-    if (commit === undefined || path === undefined) {
+    const rest = match?.[2];
+    if (commit === undefined || rest === undefined) {
       continue;
     }
+    const path = statusPath(rest, nameOfPath);
     const name = nameOfPath.get(path) ?? path;
     const entry = entries.get(name);
     submodules.push({
@@ -498,4 +500,22 @@ export async function submoduleSetUrl(
   await runner.runOrThrow(context, ['submodule', 'set-url', '--', path, url], {
     signal: opts?.signal,
   });
+}
+
+/** The path of a `submodule status` line after its hash: known paths first, longest first. */
+function statusPath(rest: string, known: ReadonlyMap<string, string>): string {
+  if (known.has(rest)) {
+    return rest;
+  }
+  let best: string | undefined;
+  for (const path of known.keys()) {
+    if (
+      rest.startsWith(`${path} (`) &&
+      rest.endsWith(')') &&
+      (best === undefined || path.length > best.length)
+    ) {
+      best = path;
+    }
+  }
+  return best ?? rest.replace(/ \([^()]*\)$/s, '');
 }
