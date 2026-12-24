@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 /**
  * Tests for environment variable inheritance control (traversal prevention)
  */
@@ -264,6 +265,15 @@ describe('checkedEnvInheritance', () => {
     expect(checkedEnvInheritance({})).toEqual({});
   });
 
+  it('reads add and remove from a class instance and from an object of another realm', () => {
+    class Policy {
+      remove = ['SSH_AUTH_SOCK'];
+    }
+    expect(checkedEnvInheritance(new Policy())).toEqual({ remove: ['SSH_AUTH_SOCK'] });
+    const foreign = runInNewContext("({ add: ['A'], remove: ['B'] })");
+    expect(checkedEnvInheritance(foreign)).toEqual({ add: ['A'], remove: ['B'] });
+  });
+
   it.each([
     [null, 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
     [1, 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
@@ -272,10 +282,7 @@ describe('checkedEnvInheritance', () => {
     [{ add: 'X' }, 'inheritEnv.add must be an array of strings'],
     [{ remove: 'SSH_AUTH_SOCK' }, 'inheritEnv.remove must be an array of strings'],
     [{ adds: ['X'] }, 'inheritEnv has an unknown key: adds (use add or remove)'],
-    [
-      new Set(['PATH']),
-      'inheritEnv must be a boolean, an array of names, { add, remove } or a function',
-    ],
+    [new Set(['PATH']), 'inheritEnv.add must be an array of strings'],
   ])('refuses %j', (value, message) => {
     expect(() => checkedEnvInheritance(value)).toThrow(new GitArgumentError(message));
   });

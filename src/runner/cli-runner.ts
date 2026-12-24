@@ -28,7 +28,12 @@ import type {
   SpawnResult,
   StreamHandler,
 } from '../core/adapters.js';
-import { checkedEnvInheritance, type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
+import {
+  checkedEnvInheritance,
+  checkedNames,
+  type EnvInheritance,
+  resolveInheritedEnv,
+} from '../core/env.js';
 import { redactArgv } from '../core/redact.js';
 import type {
   AuditConfig,
@@ -530,6 +535,22 @@ export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
   return internalsOf!(runner);
 }
 
+/** `value` as a new array of strings, or `[]` when it is undefined; another shape is refused. */
+function optionalNames(value: unknown, what: string): string[] {
+  return value === undefined ? [] : checkedNames(value, what);
+}
+
+/** `value` when it is a boolean, `false` when it is undefined; another value is refused. */
+function checkedOptionalBoolean(value: unknown, what: string): boolean {
+  if (value === undefined) {
+    return false;
+  }
+  if (typeof value !== 'boolean') {
+    throw new GitArgumentError(`${what} must be a boolean`);
+  }
+  return value;
+}
+
 /**
  * CLI Runner for executing Git commands
  *
@@ -586,13 +607,16 @@ export class CliRunner {
     };
     this.baseEnv = options?.env ?? {};
     this.inheritEnv = checkedEnvInheritance(options?.inheritEnv);
-    this.localizedMessages = options?.localizedMessages ?? false;
-    this.pathPrefix = options?.pathPrefix ?? [];
+    this.localizedMessages = checkedOptionalBoolean(
+      options?.localizedMessages,
+      'localizedMessages',
+    );
+    this.pathPrefix = optionalNames(options?.pathPrefix, 'pathPrefix');
     this.home = options?.home;
     this.credential = options?.credential;
     this.credentialPlan = planCredential(this.credential, this.credentialBridge);
     this.audit = options?.audit;
-    this.configOverrides = options?.configOverrides ?? [];
+    this.configOverrides = optionalNames(options?.configOverrides, 'configOverrides');
   }
 
   /**
@@ -602,7 +626,11 @@ export class CliRunner {
    */
   public withOptions(options: CliRunnerOptions): CliRunner {
     const mergedEnv = { ...this.baseEnv, ...options.env };
-    const mergedPathPrefix = [...this.pathPrefix, ...(options.pathPrefix ?? [])];
+    // A string would be spread into single characters, so the shapes are checked first.
+    const mergedPathPrefix = [
+      ...this.pathPrefix,
+      ...optionalNames(options.pathPrefix, 'pathPrefix'),
+    ];
     // A value given here is checked even when it is null, which `??` would replace.
     const inheritEnv =
       options.inheritEnv === undefined
@@ -629,12 +657,18 @@ export class CliRunner {
         },
         env: mergedEnv,
         inheritEnv,
-        localizedMessages: options.localizedMessages ?? this.localizedMessages,
+        localizedMessages:
+          options.localizedMessages === undefined
+            ? this.localizedMessages
+            : checkedOptionalBoolean(options.localizedMessages, 'localizedMessages'),
         pathPrefix: mergedPathPrefix,
         home,
         credential,
         audit,
-        configOverrides: [...this.configOverrides, ...(options.configOverrides ?? [])],
+        configOverrides: [
+          ...this.configOverrides,
+          ...optionalNames(options.configOverrides, 'configOverrides'),
+        ],
       },
     );
   }

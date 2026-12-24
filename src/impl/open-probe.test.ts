@@ -260,6 +260,22 @@ describe('inheritEnv validation when opening', () => {
   });
 });
 
+describe('runner option shapes when opening', () => {
+  it.each([
+    [{ pathPrefix: '/opt/git/bin' }, 'pathPrefix must be an array of strings'],
+    [{ pathPrefix: ['/opt/git/bin', 1] }, 'pathPrefix must be an array of strings'],
+    [{ localizedMessages: 'false' }, 'localizedMessages must be a boolean'],
+  ])('rejects %j before running Git', async (opts, message) => {
+    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+    const git = { runtime: adapters };
+
+    await expect(tg.openRepo(git, '/srv/repo', opts as never)).rejects.toThrow(
+      new GitArgumentError(message),
+    );
+    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+  });
+});
+
 describe('open of a Git directory that Git refuses from inside', () => {
   it('reports the same error from openBareRepo instead of NotBareRepo', async () => {
     const adapters = fakeAdapters((options) =>
