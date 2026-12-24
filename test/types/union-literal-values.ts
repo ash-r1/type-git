@@ -59,3 +59,8 @@ declare const dashThousands: `ref-${Digit}${Digit}${Digit}` | '-x';
 command(git, 'describe', [['--contains'], { operand: dashThousands }]);
 declare const twoNames: 'a' | 'b';
 command(git, 'describe', [['--contains'], { operand: twoNames }, { operand: thousands }]);
+
+// A union of 1,024 object IDs is read one ID at a time.
+type Hex = Digit | 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
+declare const objectIds: `${'0' | '1' | '2' | '3'}${Hex}${Hex}0000000000000000000000000000000000000000000000000000000000000`;
+command(git, 'lfs push', [['--object-id'], { operand: 'origin' }, { operand: objectIds }]);

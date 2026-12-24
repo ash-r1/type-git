@@ -400,8 +400,11 @@ type UnresolvableDashMatch<V, Included extends boolean> = KnownUnresolvableDash<
   ? V
   : never;
 
+// The tail is taken from each expanded tuple on its own: inferring it from all of them at once
+// builds one union of every tail, which overflows for a large union.
+type TailNonObjectId<E> = E extends readonly [unknown, ...infer R] ? KnownNonObjectId<R> : false;
 type TailObjectIdMatch<V, Included extends boolean> = Decided<
-  ExpandFew<V> extends readonly [unknown, ...infer R] ? KnownNonObjectId<R> : false,
+  TailNonObjectId<ExpandFew<V>>,
   Included
 > extends Included
   ? V
