@@ -44,16 +44,23 @@ function requireString(command: string, name: string, value: unknown): asserts v
   }
 }
 
-/** Throw unless `values` is an array of primitive strings. */
-function requireStrings(command: string, name: string, values: unknown): void {
+/**
+ * Return a copy of `values`, or throw unless it is an array of primitive strings.
+ *
+ * The caller checks and returns the copy, so that every check reads the same strings that reach
+ * Git.
+ */
+function stringsCopy(command: string, name: string, values: unknown): string[] {
   if (!Array.isArray(values)) {
     throw new GitArgumentError(
       `${command}: ${name} must be an array of strings (got ${describeType(values)}).`,
     );
   }
-  for (const value of values) {
+  const copy: unknown[] = [...values];
+  for (const value of copy) {
     requireString(command, name, value);
   }
+  return copy as string[];
 }
 
 /** Whether Git would read this argv word as an option. A lone `-` is an operand. */
@@ -79,11 +86,11 @@ export function checkedOperands(
   name: string,
   values: readonly string[],
 ): string[] {
-  requireStrings(command, name, values);
-  for (const value of values) {
+  const copy = stringsCopy(command, name, values);
+  for (const value of copy) {
     checkedOperand(command, name, value);
   }
-  return [...values];
+  return copy;
 }
 
 /** A Git LFS object ID: the SHA-256 of the content, as a pointer file spells it. */
@@ -100,8 +107,8 @@ export function checkedLfsObjectIds(
   name: string,
   values: readonly string[],
 ): string[] {
-  requireStrings(command, name, values);
-  for (const value of values) {
+  const copy = stringsCopy(command, name, values);
+  for (const value of copy) {
     if (!LFS_OBJECT_ID.test(value)) {
       throw new GitArgumentError(
         `${command}: ${name} must be a SHA-256 object ID of 64 lowercase hexadecimal digits ` +
@@ -109,7 +116,7 @@ export function checkedLfsObjectIds(
       );
     }
   }
-  return [...values];
+  return copy;
 }
 
 /** Return a new branch name unchanged, or throw when Git refuses it in every repository. */

@@ -434,6 +434,7 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
 function validateArgv(argv: readonly unknown[]): void {
   for (const word of argv) {
     if (typeof word !== 'string') {
+      // Kept local: the runner does not import the operand checks and their constraint tables.
       const got = word === null ? 'null' : Array.isArray(word) ? 'array' : typeof word;
       throw new GitArgumentError(`an argument must be a string (got ${got})`);
     }

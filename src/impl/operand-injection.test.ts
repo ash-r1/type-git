@@ -18,6 +18,7 @@ import type { GitContext } from '../core/context.js';
 import { checkedOperands } from '../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
+import { checkedPathList } from '../functions/shared.js';
 
 describe('convenience APIs reject option-like operands', () => {
   let git: GitContext;
@@ -200,7 +201,6 @@ describe('convenience APIs reject option-like operands', () => {
     const nonStrings = (word: string): unknown[] => [
       [word],
       { toString: () => word },
-      // biome-ignore lint/style/useConsistentBuiltinInstantiation: a String object is the case under test
       new String(word),
     ];
     const as = (value: unknown): string => value as string;
@@ -232,6 +232,21 @@ describe('convenience APIs reject option-like operands', () => {
 
     it('a list given as a string is refused instead of split into characters', async () => {
       await expectRejected(() => tg.remoteUpdate(repo, 'origin' as unknown as string[]));
+    });
+
+    it('list checks return the strings they checked', () => {
+      /** A one-element list whose element reads `first`, then `later` on every other read. */
+      const changing = (first: string, later: string): string[] => {
+        let reads = 0;
+        const list: string[] = [];
+        Object.defineProperty(list, 0, {
+          enumerable: true,
+          get: () => (reads++ === 0 ? first : later),
+        });
+        return list;
+      };
+      expect(checkedOperands('fetch', 'refspec', changing('main', output()))).toEqual(['main']);
+      expect(checkedPathList('add', 'paths', changing('a.txt', 'b\0'))).toEqual(['a.txt']);
     });
 
     it('raw() refuses an argv word that is not a string', async () => {
