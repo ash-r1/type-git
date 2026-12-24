@@ -419,6 +419,9 @@ async function assertDataOnlyConfigFile(
 /**
  * Apply {@link assertDataOnlyRepoConfig} to every Git directory below `dir` (a `modules`
  * directory). A submodule name may contain `/`, so a directory without `HEAD` is searched too.
+ * The inside of a Git directory is not searched (only its own `modules`): a Git directory placed
+ * there under another submodule's name, such as `<name>/hooks/x`, is not checked, since walking
+ * every file of every submodule's objects and refs would refuse ordinary repositories.
  */
 async function assertDataOnlyModuleDirs(
   runner: CliRunner,
@@ -429,21 +432,9 @@ async function assertDataOnlyModuleDirs(
   depth: number,
   prefix: string,
   budget: ModuleWalkBudget,
-  inside: 'modules' | 'gitDir' | 'objects' = 'modules',
 ): Promise<void> {
   spendListing(budget, label, where);
-  const names = (await listDirectory(fs, dir)).filter((name) => {
-    const lower = name.toLowerCase();
-    // Inside a Git directory its own `modules` is walked by its own check, and the standard
-    // object directories hold no Git directories.
-    if (inside === 'gitDir') {
-      return lower !== 'modules';
-    }
-    if (inside === 'objects') {
-      return !(/^[0-9a-f]{2}$/.test(lower) || lower === 'pack' || lower === 'info');
-    }
-    return true;
-  });
+  const names = await listDirectory(fs, dir);
   if (names.length > 0 && depth >= MAX_MODULE_DEPTH) {
     throw new GitError(
       'UnsafeRepoConfig',
@@ -479,18 +470,6 @@ async function assertDataOnlyModuleDirs(
           budget,
         );
       }
-      // A submodule named `<name>/hooks/x` keeps its Git directory inside this one.
-      await assertDataOnlyModuleDirs(
-        runner,
-        fs,
-        path,
-        label,
-        where,
-        depth + 1,
-        `${prefix}${name}/`,
-        budget,
-        'gitDir',
-      );
     } else if (entries.length > 0) {
       await assertDataOnlyModuleDirs(
         runner,
@@ -501,7 +480,6 @@ async function assertDataOnlyModuleDirs(
         depth + 1,
         `${prefix}${name}/`,
         budget,
-        inside === 'gitDir' && name.toLowerCase() === 'objects' ? 'objects' : 'modules',
       );
     }
   }
