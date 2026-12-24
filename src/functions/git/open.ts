@@ -107,6 +107,7 @@ async function assertDataOnlyRepoConfig(
   label: string,
   allowWorktree = false,
   depth = 0,
+  budget: ModuleWalkBudget = { left: MAX_MODULE_DIRS },
 ): Promise<void> {
   const where = context.type === 'bare' ? { gitDir: context.gitDir } : { workdir: context.workdir };
   const result = await runner.run(context, ['config', '--list', '--show-scope', '-z']);
@@ -182,8 +183,14 @@ async function assertDataOnlyRepoConfig(
   // With `extensions.worktreeConfig`, each worktree also reads its own `config.worktree`, which
   // `config --list` shows only for this worktree.
   const worktreeConfigs = [`${commonDir}/config.worktree`];
+  const worktreeIds: string[] = [];
   for (const id of await listDirectory(fs, worktrees)) {
     refuseUndecodable(id, label, where);
+    // Git skips an entry that is not a worktree's directory, such as a stray file.
+    if ((await listDirectory(fs, `${worktrees}/${id}`)).length === 0) {
+      continue;
+    }
+    worktreeIds.push(id);
     for (const name of OPERATION_STATE_DIRS) {
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
@@ -207,8 +214,27 @@ async function assertDataOnlyRepoConfig(
   }
   // The Git directories of submodules, checked out or not: `submodule update` checks a submodule
   // out with the configuration of its Git directory.
-  await assertDataOnlyModuleDirs(runner, fs, `${commonDir}/modules`, label, where, depth, '');
+  // A linked worktree keeps the Git directories of its own submodules below its administrative
+  // directory.
+  const moduleRoots = [
+    `${commonDir}/modules`,
+    ...worktreeIds.map((id) => `${worktrees}/${id}/modules`),
+  ];
+  for (const root of moduleRoots) {
+    await assertDataOnlyModuleDirs(runner, fs, root, label, where, depth, '', budget);
+  }
 }
+
+/** The directories a check of submodule Git directories may still list. */
+interface ModuleWalkBudget {
+  left: number;
+}
+
+/**
+ * How many directories the walk below `modules` may list in all. Symbolic links can make a few
+ * directories reach each other many times over, so the depth limit alone does not bound the walk.
+ */
+const MAX_MODULE_DIRS = 10_000;
 
 /** How deep submodule Git directories may nest below `modules` (names with `/` count each part). */
 const MAX_MODULE_DEPTH = 32;
@@ -303,7 +329,17 @@ async function assertDataOnlyModuleDirs(
   where: { gitDir: string } | { workdir: string },
   depth: number,
   prefix: string,
+  budget: ModuleWalkBudget,
 ): Promise<void> {
+  budget.left -= 1;
+  if (budget.left < 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: more than ${MAX_MODULE_DIRS} directories below ` +
+        'its modules directories, so they cannot all be checked',
+      where,
+    );
+  }
   const names = await listDirectory(fs, dir);
   if (names.length > 0 && depth >= MAX_MODULE_DEPTH) {
     throw new GitError(
@@ -317,7 +353,11 @@ async function assertDataOnlyModuleDirs(
     refuseUndecodable(name, label, where);
     const path = `${dir}/${name}`;
     const entries = await listDirectory(fs, path);
-    if (entries.includes('HEAD')) {
+    // Git opens HEAD through the file system, which may ignore case; a directory named HEAD (a
+    // submodule named `<dir>/HEAD`) does not make `path` a Git directory.
+    const isGitDir =
+      (await fs.exists(`${path}/HEAD`)) && (await listDirectory(fs, `${path}/HEAD`)).length === 0;
+    if (isGitDir) {
       // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
       // missing once the submodule is removed from the worktree.
       await assertDataOnlyRepoConfig(
@@ -327,6 +367,7 @@ async function assertDataOnlyModuleDirs(
         `${label} (submodule ${prefix}${name})`,
         true,
         depth + 1,
+        budget,
       );
     } else if (entries.length > 0) {
       await assertDataOnlyModuleDirs(
@@ -337,6 +378,7 @@ async function assertDataOnlyModuleDirs(
         where,
         depth + 1,
         `${prefix}${name}/`,
+        budget,
       );
     }
   }
