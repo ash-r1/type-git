@@ -26,7 +26,12 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
   adapter, because a process argument cannot hold one. When a Git
   command also gets `cwd` (see below) and `gitBinary` is a relative path such as `./tools/git`,
   the runner prefixes the host process's current directory, so the program is the same one a
-  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup.
+  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup, except on
+  Windows when the spawn gets `cwd`: Windows would look the name up in that directory (the
+  repository) before `PATH`, so the runner sends the absolute path of the program it finds on
+  `PATH` (trying the name as given when it has an extension, then `.com` and `.exe`). If the
+  name is not on `PATH`, the runner sends the bare name with `cwd: undefined` instead. Errors and
+  audit events still report the configured name.
 - `env`: the **complete** environment for the child. The runner has already resolved the
   inherited variables (see `inheritEnv` on the context), layered `env`, `home` and
   `pathPrefix` on top, and applied any per-call overrides. When the spawn also gets `cwd`, every

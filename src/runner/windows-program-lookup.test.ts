@@ -5,7 +5,7 @@
  * Git from PATH still runs.
  */
 
-import { copyFile, mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,6 +13,7 @@ import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
+import { GitError } from '../core/types.js';
 
 describe.skipIf(process.platform !== 'win32')('program lookup on Windows', () => {
   let dir: string;
@@ -45,5 +46,14 @@ describe.skipIf(process.platform !== 'win32')('program lookup on Windows', () =>
   it('runs Git from PATH for a bare repository', async () => {
     const result = await tg.raw(bare, ['--version']);
     expect(result.stdout).toMatch(/^git version /);
+  });
+
+  it('does not look Git up in the repository directory when PATH has none', async () => {
+    const empty = join(dir, 'empty');
+    await mkdir(empty, { recursive: true });
+    // Without a Git on PATH the spawn fails instead of starting the repository's git.exe.
+    await expect(tg.raw(repo, ['--version'], { env: { PATH: empty } })).rejects.toBeInstanceOf(
+      GitError,
+    );
   });
 });

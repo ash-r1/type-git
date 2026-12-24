@@ -16,6 +16,7 @@ import { validateOptions as checkOptions } from '../core/option-rules.js';
  * - Error mapping from Git exit codes
  */
 
+import { statSync } from 'node:fs';
 import process from 'node:process';
 import { reachedHelp } from '../constraints/help-probe.js';
 import type {
@@ -155,6 +156,59 @@ function callerRelativeProgram(program: string, cwd: string | undefined): string
   const windows = process.platform === 'win32';
   const hasSeparator = windows ? WINDOWS_SEPARATOR_PATTERN.test(program) : program.includes('/');
   return cwd === undefined || !hasSeparator ? program : anchorToCaller(program);
+}
+
+/** Whether `path` names an existing regular file. */
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The program to spawn for `program` with working directory `cwd`.
+ *
+ * Windows looks a program name without a directory up in the child's working directory before
+ * `PATH` (libuv, which Node and Bun use, does so), and that directory is the repository. A bare
+ * name is therefore resolved here against `PATH` alone, the way libuv tries names (as given when
+ * it has an extension, then with `.com` and `.exe`). `undefined` means it is not on `PATH`: the
+ * caller then spawns without a working directory, so that the name is not looked up in the
+ * repository. Other platforms, names with a directory, and spawns without `cwd` are unchanged.
+ */
+function windowsSpawnProgram(
+  program: string,
+  cwd: string | undefined,
+  env: Record<string, string>,
+): string | undefined {
+  if (
+    process.platform !== 'win32' ||
+    cwd === undefined ||
+    WINDOWS_SEPARATOR_PATTERN.test(program) ||
+    WINDOWS_DRIVE_PATTERN.test(program)
+  ) {
+    return program;
+  }
+  const names = [
+    ...(/\.[^.]+$/.test(program) ? [program] : []),
+    `${program}.com`,
+    `${program}.exe`,
+  ];
+  for (const raw of (env[pathKeyOf(env)] ?? '').split(';')) {
+    const entry = WINDOWS_QUOTED_PATTERN.test(raw) ? raw.slice(1, -1) : raw;
+    if (entry === '') {
+      continue;
+    }
+    const directory = anchorToCaller(entry).replace(/[\\/]+$/, '');
+    for (const name of names) {
+      const candidate = `${directory}\\${name}`;
+      if (isFile(candidate)) {
+        return candidate;
+      }
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -1241,16 +1295,18 @@ export class CliRunner {
           'The selected execution adapter does not support binary stdout',
         );
       }
+      // Errors and audit events keep reporting the program as configured.
+      const program = windowsSpawnProgram(argv[0] as string, cwd, env);
       result = await spawnProcess.call(
         this.exec,
         {
-          argv,
+          argv: program === undefined ? argv : [program, ...argv.slice(1)],
           stdin: opts?.stdin,
           env,
           // The env above is already fully resolved (including any inherited variables),
           // so the adapter must not merge the parent environment on top of it.
           inheritEnv: false,
-          cwd,
+          ...(program === undefined ? {} : { cwd }),
           signal,
         },
         needsStderrStreaming
