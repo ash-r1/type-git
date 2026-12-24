@@ -102,6 +102,14 @@ import { command } from 'type-git/strict';
 await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
 ```
 
+引数リストの各要素は、オプションのタプル（`['--oneline']`、値をとるオプションは `['--max-count', '5']`）、オペランドのオブジェクト（`{ operand: 'main' }`）、区切りの `['--']` のどれかです。値は必ず別の要素にします。`['--max-count=5']` や、`'--oneline'` のようなタプルでない文字列は拒否されます。オプション名は省略形ではなく正式な名前だけを受け付けます。フラグを打ち消すには否定形（`['--no-verify']`）を使います。
+
+```typescript
+await command(repo, 'log', [['--oneline'], ['--max-count', '5'], { operand: 'main' }, ['--'], { operand: 'src/' }]);
+```
+
+リテラルのリストが文法に合わないと、コンパイラーは `No overload matches this call` を報告し、その詳細に無関係なオプション名が出ることがあります。まずタプルの形を確かめるか、実行してみてください。実行時の検査は、`log: unknown option --max-count=5` のように、オプションや規則の名前を含む `GitArgumentError` を投げます。
+
 ## リポジトリを開く
 
 type-gitには、型の保証が異なる**3つのリポジトリの開き方**があります。
