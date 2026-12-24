@@ -1048,5 +1048,5 @@ async function openRepository(
     return createBareRepo(repoRunner, path);
   }
 
-  return createWorktreeRepo(repoRunner, path, opts?.lfs);
+  return createWorktreeRepo(repoRunner, path, opts?.lfs, opts?.literalPathspecs === true);
 }

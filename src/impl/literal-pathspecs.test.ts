@@ -3,13 +3,17 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
+
+function gitIn(dir: string, args: string[]): void {
+  execFileSync('git', ['-C', dir, ...args]);
+}
 
 function staged(work: string): string[] {
   return execFileSync('git', ['-C', work, 'diff', '--cached', '--name-only', '-z'], {
@@ -64,6 +68,55 @@ describe('openRepo with literalPathspecs', () => {
     });
     await tg.add(repo, ['a.txt']);
     expect(staged(work)).toEqual(['a.txt']);
+  });
+
+  it('runs checkIgnore, which Git refuses under the setting', async () => {
+    await writeFile(join(work, '.gitignore'), '*.log\n');
+    const repo = await tg.openRepo(git, work, { literalPathspecs: true });
+    expect(await tg.checkIgnore(repo, ['a.log', 'a.txt'])).toEqual(['a.log']);
+  });
+
+  it('stashes the named path of a handle opened on a subdirectory', async () => {
+    await mkdir(join(work, 'sub'));
+    await writeFile(join(work, 'sub', 'a.txt'), 'sub');
+    gitIn(work, ['add', '.']);
+    gitIn(work, ['-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'i']);
+    await writeFile(join(work, 'a.txt'), 'changed');
+    await writeFile(join(work, 'sub', 'a.txt'), 'changed');
+    const repo = await tg.openRepo(git, join(work, 'sub'), { literalPathspecs: true });
+    await tg.stashPush(repo, { paths: ['a.txt'] });
+    const changed = execFileSync('git', ['-C', work, 'diff', '--name-only'], { encoding: 'utf8' });
+    expect(changed.trim()).toBe('a.txt');
+    const stashed = execFileSync('git', ['-C', work, 'stash', 'show', '--name-only'], {
+      encoding: 'utf8',
+    });
+    expect(stashed.trim()).toBe('sub/a.txt');
+  });
+
+  it('checks out LFS files', async () => {
+    const remote = join(tempDir, 'remote');
+    execFileSync('git', ['init', '-q', remote]);
+    gitIn(remote, ['lfs', 'install', '--local']);
+    gitIn(remote, ['lfs', 'track', '*.bin']);
+    await writeFile(join(remote, 'a.bin'), 'x'.repeat(2000));
+    gitIn(remote, ['add', '.']);
+    gitIn(remote, [
+      '-c',
+      'user.name=a',
+      '-c',
+      'user.email=a@example.com',
+      'commit',
+      '-q',
+      '-m',
+      'i',
+    ]);
+    const clone = join(tempDir, 'clone');
+    execFileSync('git', ['clone', '-q', remote, clone], {
+      env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' },
+    });
+    const repo = await tg.openRepo(git, clone, { literalPathspecs: true });
+    await tg.lfsPull(repo);
+    expect((await readFile(join(clone, 'a.bin'), 'utf8')).length).toBe(2000);
   });
 
   it('refuses a value that is not a boolean', async () => {

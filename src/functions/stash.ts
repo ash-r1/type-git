@@ -69,7 +69,7 @@ export async function stashPush(
   repo: WorktreeRepo,
   opts?: StashPushOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context, literalPathspecs } = repoStateOf(repo, 'worktree');
   validateOptions('stashPush', opts);
   const args = ['stash', 'push'];
 
@@ -109,11 +109,20 @@ export async function stashPush(
   if (opts?.paths && opts.paths.length > 0) {
     // Every listed path reaches parse_pathspec, which refuses an empty one.
     validatePathInput('stashPush', opts.paths, opts);
-    args.push('--', ...opts.paths);
+    // With GIT_LITERAL_PATHSPECS, `git stash push` run in a subdirectory resolves the paths it
+    // hands to its own commands from the top level instead. `:(literal)` keeps the paths literal
+    // without that setting.
+    args.push(
+      '--',
+      ...(literalPathspecs ? opts.paths.map((path) => `:(literal)${path}`) : opts.paths),
+    );
   }
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    ...(literalPathspecs && opts?.paths && opts.paths.length > 0
+      ? { env: { GIT_LITERAL_PATHSPECS: '0' } }
+      : {}),
   });
 }
 

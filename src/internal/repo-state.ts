@@ -16,6 +16,8 @@ export type RepoState = {
   readonly context: ExecutionContext;
   /** Mutable: `setLfsMode()` changes it for every later command on the same repository. */
   lfsMode: LfsMode;
+  /** Whether the repository was opened with `literalPathspecs: true`. */
+  readonly literalPathspecs?: boolean;
 };
 
 // A registry symbol rather than a module-local one, so the ESM and CJS builds (and separate entry
@@ -143,9 +145,15 @@ export function createWorktreeRepo(
   runner: CliRunner,
   workdir: string,
   lfsMode: LfsMode = 'enabled',
+  literalPathspecs = false,
 ): WorktreeRepo {
   const repo = { kind: 'worktree', workdir } as WorktreeRepo;
-  registerRepoState(repo, { runner, context: { type: 'worktree', workdir }, lfsMode });
+  registerRepoState(repo, {
+    runner,
+    context: { type: 'worktree', workdir },
+    lfsMode,
+    literalPathspecs,
+  });
   return Object.freeze(repo);
 }
 
