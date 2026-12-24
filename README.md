@@ -351,10 +351,10 @@ give up instead, `git.merge(repo, 'feature/notes', { abort: true })` runs `git m
 
 ### Errors
 
-Command functions reject with one of two error classes. `GitArgumentError` means type-git
-refused the input before Git started, for example a branch name that starts with `-`.
-`GitError` means Git ran and failed (or could not start, or was aborted). `GitArgumentError`
-does not extend `GitError`, so check for both:
+Command functions reject with `GitError`. Its subclass `GitArgumentError` (kind
+`'InvalidArgument'`) means type-git refused the input before Git started, for example a branch
+name that starts with `-`; any other `GitError` means Git ran and failed (or could not start, or
+was aborted). Check for the subclass first:
 
 ```typescript
 import { GitArgumentError, GitError } from 'type-git';

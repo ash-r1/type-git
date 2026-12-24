@@ -294,7 +294,9 @@ export type GitErrorKind =
   /** A repository opened with `untrusted: true` has configuration that can run a program */
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
-  | 'StdinWriteFailed';
+  | 'StdinWriteFailed'
+  /** An argument was refused before Git ran ({@link GitArgumentError}) */
+  | 'InvalidArgument';
 
 /**
  * Git error category for error handling (§13.2)
@@ -445,8 +447,8 @@ export class GitError extends Error {
  * This error is thrown at the API boundary before the git command is executed,
  * providing early feedback for invalid arguments.
  *
- * It does not extend {@link GitError}: a `catch` that only checks `instanceof GitError` does not
- * see it, so check for both classes.
+ * It extends {@link GitError} with kind `InvalidArgument`, so a `catch` that checks
+ * `instanceof GitError` sees it too. No Git command ran, so its context is empty.
  *
  * @example
  * ```typescript
@@ -459,10 +461,10 @@ export class GitError extends Error {
  * }
  * ```
  */
-export class GitArgumentError extends Error {
+export class GitArgumentError extends GitError {
   /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
-    super(redactMessageUrls(message));
+    super('InvalidArgument', redactMessageUrls(message));
     this.name = 'GitArgumentError';
   }
 }
