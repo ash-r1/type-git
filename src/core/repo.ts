@@ -17,12 +17,8 @@ export type RepoLsRemoteOpts = CheckedOptions<
     tags?: boolean;
     /** Show only actual refs (not peeled tags) */
     refsOnly?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    getUrl?: boolean;
     /** Sort refs by the given key (e.g., 'version:refname') */
     sort?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    symref?: boolean;
     /** Specific refs to query (branch names, tag names, or full ref paths) */
     refs?: string[];
   },
@@ -185,8 +181,6 @@ export type StatusOpts = CheckedOptions<
     untracked?: 'no' | 'normal' | 'all';
 
     // New options
-    /** @deprecated Use raw() for this operation or output format. */
-    verbose?: boolean;
     /** Show stash information */
     showStash?: boolean;
     /** Compute ahead/behind counts for the branch */
@@ -315,14 +309,6 @@ export type LogOpts = CheckedOptions<
      * `decorateRefs` is given.
      */
     decorate?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    stat?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    shortstat?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    nameOnly?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    nameStatus?: boolean;
     /** Show only merge commits */
     merges?: boolean;
     /** Do not show merge commits */
@@ -378,8 +364,6 @@ export type FetchOpts = CheckedOptions<
     atomic?: boolean;
     /** Force update of local branches */
     force?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    multiple?: boolean;
     /** Do not fetch any tags */
     noTags?: boolean;
     /**
@@ -556,10 +540,6 @@ export type AddOpts = CheckedOptions<
     update?: boolean;
     /** Force add of ignored files */
     force?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    interactive?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    patch?: boolean;
 
     // New options
     /** Be verbose */
@@ -1076,8 +1056,6 @@ export type CommitOpts = CheckedOptions<
     author?: string;
     /** Override commit date */
     date?: string | Date;
-    /** @deprecated Use raw() for this operation or output format. */
-    dryRun?: boolean;
     /** Bypass pre-commit and commit-msg hooks */
     noVerify?: boolean;
     /** GPG-sign the commit with the default key */
@@ -1092,8 +1070,6 @@ export type CommitOpts = CheckedOptions<
     verbose?: boolean;
     /** Read commit message from file */
     file?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    reeditMessage?: string;
     /** Take existing commit message and reuse it */
     reuseMessage?: string;
     /** Create a fixup commit for the specified commit */
@@ -1206,8 +1182,6 @@ export type DiffOpts = CheckedOptions<
      * revision or `staged`; Git rejects it alone, and rejects a range target (`A..B`).
      */
     mergeBase?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    noIndex?: boolean;
     /** Show word diff */
     wordDiff?: 'color' | 'plain' | 'porcelain' | 'none';
   },
@@ -1913,8 +1887,6 @@ export type CherryPickOpts = CheckedOptions<
      * A no-op when nothing is in progress.
      */
     quit?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    noVerify?: boolean;
 
     // New options
     /** How to clean up the commit message */
@@ -2004,8 +1976,6 @@ export type RebaseOpts = CheckedOptions<
     upstream?: string;
     /** Onto target */
     onto?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    interactive?: boolean;
     /** Preserve merges */
     rebaseMerges?: boolean;
     /** Abort rebase */
@@ -2156,8 +2126,6 @@ export type RevertOpts = CheckedOptions<
      * A no-op when nothing is in progress.
      */
     quit?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    noVerify?: boolean;
 
     // New options
     /** How to clean up the commit message */
@@ -2556,8 +2524,6 @@ export type LfsStatusOpts = CheckedOptions<
     json?: boolean;
 
     // New options
-    /** @deprecated Use raw() for this operation or output format. */
-    porcelain?: boolean;
   },
   'lfsStatus'
 >;
@@ -2701,8 +2667,6 @@ export type LfsLsFilesOpts = CheckedOptions<
     long?: boolean;
     /** Show file sizes */
     size?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    debug?: boolean;
     /** Show all LFS files (not just current ref) */
     all?: boolean;
     /** Show deleted files */
@@ -2711,8 +2675,6 @@ export type LfsLsFilesOpts = CheckedOptions<
     include?: string | string[];
     /** Exclude patterns */
     exclude?: string | string[];
-    /** @deprecated Use raw() for this operation or output format. */
-    nameOnly?: boolean;
     /** Output in JSON format */
     json?: boolean;
     /** Ref to list files for */
@@ -3450,8 +3412,6 @@ export type ConfigListOpts = CheckedOptions<
     // New options
     /** Respect include directives */
     includes?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    nameOnly?: boolean;
   },
   'configList'
 >;

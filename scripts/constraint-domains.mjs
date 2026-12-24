@@ -46,14 +46,17 @@ export function representatives(type, aliases, seen = new Set()) {
 
 /** Combine public option representatives with scalar rule boundaries of matching types. */
 export function optionDomains(options, aliases, rules = []) {
-  return Object.fromEntries(options.members.map((member) => {
+  const declared = new Set(options.members.map((member) => member.name?.getText()));
+  // An unsupported key left out of the option type can only be absent.
+  const undeclared = rules.flatMap((rule) => rule.kind === 'unsupported' ? rule.keys.filter((key) => !declared.has(key)) : []);
+  return Object.fromEntries([...undeclared.map((key) => [key, [undefined]]), ...options.members.map((member) => {
     if (!ts.isPropertySignature(member)) throw new Error(`Unsupported option declaration: ${member.getText()}`);
     const values = [...(member.questionToken ? [undefined] : []), ...representatives(member.type, aliases)];
     const kinds = new Set(values.filter(value => value !== undefined).map(value => typeof value));
     for (const rule of rules) if (rule.kind === 'scalar' && rule.key === member.name.getText()) values.push(...scalarRepresentatives(rule.parser).filter(value => kinds.has(typeof value)));
     const unique = [...new Map(values.map((value) => [literal(value), value])).values()];
     return [member.name.getText(), unique];
-  }));
+  })]);
 }
 
 /** Serialize a representative as a reproducible TypeScript fixture expression. */

@@ -160,12 +160,8 @@ export type LsRemoteOpts = CheckedOptions<
     refs?: boolean;
 
     // New options
-    /** @deprecated Use raw() for this operation or output format. */
-    getUrl?: boolean;
     /** Sort refs by the given key (e.g., 'version:refname') */
     sort?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    symref?: boolean;
   },
   'lsRemote'
 >;

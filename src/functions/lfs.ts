@@ -42,7 +42,12 @@ import {
   parseLfsTrackListJson,
   parseLfsVersion,
 } from '../internal/lfs-output.js';
-import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
+import {
+  EXEC_OPTION_KEYS,
+  optionKeys,
+  refusedKeys,
+  snapshotOptions,
+} from '../internal/options-snapshot.js';
 import { checkedLfsMode, isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
@@ -51,15 +56,14 @@ const LFS_LS_FILES_OPTION_KEYS = [
   ...optionKeys<LfsLsFilesOpts>({
     long: true,
     size: true,
-    debug: true,
     all: true,
     deleted: true,
     include: true,
     exclude: true,
-    nameOnly: true,
     json: true,
     ref: true,
   }),
+  ...refusedKeys<LfsLsFilesOpts>('debug', 'nameOnly'),
   ...EXEC_OPTION_KEYS,
 ];
 

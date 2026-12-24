@@ -13,7 +13,6 @@ export const rebaseConstraints = [
       [
         { key: 'upstream', test: 'nonempty' },
         { key: 'onto', test: 'nonempty' },
-        active('interactive'),
         active('rebaseMerges'),
         active('noVerify'),
         active('keepBase'),

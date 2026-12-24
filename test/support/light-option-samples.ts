@@ -61,7 +61,6 @@ type SampleFor<V> = V | WithOptions<V> | Skip | typeof FORBIDDEN;
 type Samples<T> = { [K in AllKeys<T>]-?: SampleFor<ValueOf<T, K>> };
 
 export const STATUS = {
-  verbose: FORBIDDEN,
   porcelain: skip('status always reads porcelain v2; porcelain: 1 is refused because the parser needs v2'),
   nullTerminated: skip('status always uses -z; false is refused because the parser needs NUL delimiters'),
   ignored: 'no',
@@ -76,14 +75,10 @@ export const STATUS = {
 export const LOG = {
   all: true,
   merges: true,
-  nameOnly: FORBIDDEN,
   source: true,
   decorate: true,
   decorateRefs: withOptions(['refs/heads/*', 'refs/tags/'], { decorate: true }),
   decorateRefsExclude: withOptions('refs/tags/*', { decorate: true }),
-  stat: FORBIDDEN,
-  shortstat: FORBIDDEN,
-  nameStatus: FORBIDDEN,
   maxCount: 1,
   skip: 1,
   author: 'A U Thor <a@example.com>',
@@ -112,7 +107,6 @@ export const DIFF = {
   stat: true,
   nameStatus: true,
   patch: true,
-  noIndex: FORBIDDEN,
   renameLimit: 1,
   ignoreWhitespace: true,
   reverse: true,
@@ -147,14 +141,12 @@ export const ADD = {
   intentToAdd: true,
   all: true,
   pathspecFromFile: 'paths.txt',
-  interactive: FORBIDDEN,
   verbose: true,
   update: true,
   ignoreRemoval: true,
   ignoreMissing: withOptions(true, { dryRun: true }),
   dryRun: true,
   chmod: '+x',
-  patch: FORBIDDEN,
   force: true,
   renormalize: true,
   refresh: true,
@@ -175,10 +167,8 @@ export const COMMIT = {
   allowEmpty: true,
   verbose: true,
   quiet: true,
-  dryRun: FORBIDDEN,
   reuseMessage: withOptions('HEAD', { message: undefined }),
   squash: 'HEAD',
-  reeditMessage: FORBIDDEN,
   author: 'A U Thor <a@example.com>',
   resetAuthor: true,
   noVerify: true,
@@ -315,7 +305,6 @@ export const FETCH = {
   deepen: 1,
   remote: 'origin',
   refspec: withOptions('main', { remote: 'origin' }),
-  multiple: FORBIDDEN,
   tags: true,
   dryRun: true,
   force: true,
@@ -448,7 +437,6 @@ export const MERGE = {
 } satisfies Samples<MergeOpts>;
 
 export const REBASE = {
-  interactive: FORBIDDEN,
   abort: true,
   verbose: true,
   skip: true,

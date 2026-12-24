@@ -2,7 +2,12 @@ import { checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
 import type { RevertOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
+import {
+  EXEC_OPTION_KEYS,
+  optionKeys,
+  refusedKeys,
+  snapshotOptions,
+} from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
 const REVERT_OPTION_KEYS = [
@@ -14,7 +19,6 @@ const REVERT_OPTION_KEYS = [
     continue: true,
     skip: true,
     quit: true,
-    noVerify: true,
     cleanup: true,
     signoff: true,
     rerereAutoupdate: true,
@@ -23,6 +27,7 @@ const REVERT_OPTION_KEYS = [
     gpgSign: true,
     reference: true,
   }),
+  ...refusedKeys<RevertOpts>('noVerify'),
   ...EXEC_OPTION_KEYS,
 ];
 

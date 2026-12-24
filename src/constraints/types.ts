@@ -1296,7 +1296,8 @@ type ApplyBody<T, R extends Constraint> = R extends {
                                   kind: 'unsupported';
                                   keys: infer K extends readonly string[];
                                 }
-                              ? { [P in K[number]]?: never }
+                              ? // A key the option type does not declare stays out of it (still refused at run time).
+                                { [P in K[number] & keyof T]?: never }
                               : R extends {
                                     kind: 'value';
                                     key: infer K extends keyof T;
