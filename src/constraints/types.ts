@@ -1184,7 +1184,12 @@ type ActiveSets<
   ? [H] extends [S]
     ? ActiveSets<Rest, Bad, All, S>
     : CanJoin<H, S, Bad> extends true
-      ? ActiveSets<Rest, Bad, All, S | H> | ActiveSets<Rest, Bad, All, S>
+      ? // Leaving H out can only end in a maximal set when H conflicts with a key that is
+        // already in the set or still undecided; otherwise H must be added. Without this cut,
+        // k independent exclusive pairs would explore 3^k leaves for their 2^k sets.
+        CanJoin<H, S | Rest[number], Bad> extends true
+        ? ActiveSets<Rest, Bad, All, S | H>
+        : ActiveSets<Rest, Bad, All, S | H> | ActiveSets<Rest, Bad, All, S>
       : ActiveSets<Rest, Bad, All, S>
   : Maximal<S, Bad, All> extends true
     ? [S]
@@ -1198,18 +1203,56 @@ type Maximal<S extends string, Bad extends string, All extends string> = true ex
 )
   ? false
   : true;
-type CombinedExclusive<
-  T,
+// Keys of exclusive rules that share no key with each other never interact, so each group of
+// connected rules is expanded on its own and the groups are intersected, as single rules were.
+type ExclusiveComponents<
   R extends readonly Constraint[],
-> = ExclusiveKeys<R> extends infer Keys extends readonly string[]
-  ? Keys extends readonly []
-    ? unknown
-    : ActiveSets<Keys, ConflictPairs<R>, Keys[number]> extends infer Set
-      ? Set extends [infer S extends string]
-        ? Pick<T, Extract<S, keyof T>> & Inactive<T, Extract<Exclude<Keys[number], S>, keyof T>>
-        : never
-      : never
+  Groups extends readonly string[] = [],
+> = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
+  ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? ExclusiveComponents<Rest, JoinGroup<Groups, K[number]>>
+    : ExclusiveComponents<Rest, Groups>
+  : Groups;
+type JoinGroup<
+  Groups extends readonly string[],
+  K extends string,
+  Kept extends readonly string[] = [],
+> = Groups extends readonly [infer G extends string, ...infer Rest extends readonly string[]]
+  ? [Extract<G, K>] extends [never]
+    ? JoinGroup<Rest, K, [...Kept, G]>
+    : JoinGroup<Rest, K | G, Kept>
+  : [...Kept, K];
+type KeysIn<Keys extends readonly string[], G extends string> = Keys extends readonly [
+  infer H extends string,
+  ...infer Rest extends readonly string[],
+]
+  ? [H] extends [G]
+    ? [H, ...KeysIn<Rest, G>]
+    : KeysIn<Rest, G>
+  : [];
+type GroupExclusive<T, Keys extends readonly string[], Bad extends string> = ActiveSets<
+  Keys,
+  Bad,
+  Keys[number]
+> extends infer Set
+  ? Set extends [infer S extends string]
+    ? Pick<T, Extract<S, keyof T>> & Inactive<T, Extract<Exclude<Keys[number], S>, keyof T>>
+    : never
   : never;
+type GroupsExclusive<
+  T,
+  Groups extends readonly string[],
+  Keys extends readonly string[],
+  Bad extends string,
+> = Groups extends readonly [infer G extends string, ...infer Rest extends readonly string[]]
+  ? GroupExclusive<T, KeysIn<Keys, G>, Bad> & GroupsExclusive<T, Rest, Keys, Bad>
+  : unknown;
+type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
+  T,
+  ExclusiveComponents<R>,
+  ExclusiveKeys<R>,
+  ConflictPairs<R>
+>;
 export type Constrained<T, R extends readonly Constraint[]> = T &
   CombinedExclusive<T, R> &
   CombinedForbids<T, UnguardedForbids<R>> &
