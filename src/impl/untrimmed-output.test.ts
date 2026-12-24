@@ -64,6 +64,7 @@ describe('values that end in whitespace', () => {
     await tg.raw(repo, ['tag', '\u3000lead']);
     await tg.raw(repo, ['tag', 'trail\u3000']);
     expect(await tg.tagList(repo)).toEqual(['trail\u3000', '\u3000lead'].sort());
+    expect(await tg.tagList(repo, { lines: 0 })).toEqual(['trail\u3000', '\u3000lead'].sort());
     // With lines, Git's column padding and message indentation are not part of the result.
     await tg.raw(repo, ['tag', '-a', 'msg', '-m', 'subject\n\nbody']);
     expect(await tg.tagList(repo, { lines: 3, pattern: 'msg' })).toEqual([

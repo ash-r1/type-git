@@ -66,9 +66,9 @@ export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promis
     signal: opts?.signal,
   });
 
-  // With `lines`, Git pads each name to a column and indents message lines: trim those. Plain
-  // names are not trimmed: a tag name may begin or end in Unicode whitespace.
-  return opts?.lines === undefined ? outputLines(result.stdout) : parseLines(result.stdout);
+  // With `lines` above 0, Git pads each name to a column and indents message lines: trim those.
+  // Plain names (also `-n0`) are not trimmed: a tag name may begin or end in Unicode whitespace.
+  return opts?.lines ? parseLines(result.stdout) : outputLines(result.stdout);
 }
 
 /**
