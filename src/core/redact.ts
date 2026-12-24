@@ -120,8 +120,13 @@ export function redactArgvWord(word: string): string {
   // are read apart, so an `@` in a user name or a helper path does not hide the key.
   const credential = redacted.search(CREDENTIAL_PREFIX);
   if (credential !== -1) {
+    // The last match: a password can itself hold `.helper=`.
     CREDENTIAL_NAME.lastIndex = credential;
-    const name = CREDENTIAL_NAME.exec(redacted);
+    let name: RegExpExecArray | null = null;
+    for (let match = CREDENTIAL_NAME.exec(redacted); match !== null; ) {
+      name = match;
+      match = CREDENTIAL_NAME.exec(redacted);
+    }
     if (name !== null) {
       const end = name.index + name[0].length;
       return redactUrlUserinfo(redacted.slice(0, end)) + redactUrlUserinfo(redacted.slice(end));
@@ -143,15 +148,15 @@ const CREDENTIAL_NAME = /\.(?:username|helper|usehttppath)=/gi;
  * naming one. Elsewhere, every word after a bare `http.<url>.extraHeader` key is replaced.
  */
 export function redactArgv(argv: readonly string[]): string[] {
-  const config = argv.indexOf('config');
+  const config = configIndex(argv);
   const result: string[] = [];
   let afterKey = false;
   let afterName = false;
   let subcommand = true;
-  let next: 'value' | 'argument' | undefined;
+  let valueNext = false;
   for (const [index, word] of argv.entries()) {
-    if (afterKey || afterName || next === 'value') {
-      next = undefined;
+    if (afterKey || afterName || valueNext) {
+      valueNext = false;
       result.push(REDACTED);
       continue;
     }
@@ -160,27 +165,21 @@ export function redactArgv(argv: readonly string[]): string[] {
       result.push(redactArgvWord(word));
       continue;
     }
-    if (next === 'argument') {
-      next = undefined;
-    } else if (word.startsWith('-') && word !== '-') {
+    if (word.startsWith('-') && word !== '-') {
       if (VALUE_OPTION.test(word)) {
         const equals = word.indexOf('=');
-        if (equals === -1) {
-          next = 'value';
-        } else {
+        if (equals !== -1) {
           result.push(`${word.slice(0, equals + 1)}${REDACTED}`);
           continue;
         }
-      } else if (ARGUMENT_OPTION.test(word)) {
-        next = 'argument';
+        valueNext = true;
       }
     } else if (subcommand && CONFIG_SUBCOMMAND.test(word)) {
       subcommand = false;
     } else {
+      // The first other word is the name, or the argument of an option such as `--file`: either
+      // way, what follows is hidden, so a name taken for an argument is hidden rather than shown.
       afterName = true;
-    }
-    if (!word.startsWith('-')) {
-      subcommand = false;
     }
     result.push(redactArgvWord(word));
   }
@@ -188,18 +187,40 @@ export function redactArgv(argv: readonly string[]): string[] {
 }
 
 /**
+ * The index of the command word when it is `config`, or -1. Git's global options before it (and
+ * the arguments of `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix` and
+ * `--attr-source`) are skipped, and so is a first word that names the program.
+ */
+function configIndex(argv: readonly string[]): number {
+  let index = 0;
+  let program = true;
+  while (index < argv.length) {
+    const word = argv[index] as string;
+    if (GLOBAL_ARGUMENT_OPTION.test(word)) {
+      index += 2;
+    } else if (word.startsWith('-')) {
+      index += 1;
+    } else if (word === 'config') {
+      return index;
+    } else if (program && index === 0) {
+      index += 1;
+    } else {
+      return -1;
+    }
+    program = false;
+  }
+  return -1;
+}
+
+/** A Git global option that takes the next word as its argument. */
+const GLOBAL_ARGUMENT_OPTION =
+  /^(?:-c|-C|--git-dir|--work-tree|--namespace|--super-prefix|--attr-source)$/;
+
+/**
  * `--value` or `--default`, or an abbreviation of them down to `--v` or `--d`, alone or with
  * `=<value>`.
  */
 const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)?)?)(?:=|$)/;
-
-/**
- * A `git config` option that takes the next word as its argument (`-f`, `--file`, `--blob`,
- * `--type`, `--comment`, `--url`, or an abbreviation of them). Missing one here hides more, never
- * less: its argument is taken as the name.
- */
-const ARGUMENT_OPTION =
-  /^(?:-f|--(?:fi(?:le?)?|b(?:l(?:ob?)?)?|t(?:y(?:pe?)?)?|co(?:m(?:m(?:e(?:nt?)?)?)?)?|u(?:rl?)?))$/;
 
 /** A `git config` subcommand (Git 2.46 and later), which precedes the name. */
 const CONFIG_SUBCOMMAND = /^(?:list|get|set|unset|rename-section|remove-section|edit)$/;

@@ -280,14 +280,37 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       '^http\\.',
     ]);
     expect(redactArgv(['config', '--get-regex', '^http\\.', 'Bearer tok'])[3]).toBe('***');
-    expect(redactArgv(['config', '--file', 'f.cfg', 'user.name', 'A', 'B'])).toEqual([
+    expect(redactArgv(['config', '--file', 'f.cfg', 'user.name', 'A'])).toEqual([
       'config',
       '--file',
       'f.cfg',
-      'user.name',
       '***',
       '***',
     ]);
+    expect(redactArgv(['git', '-C', '/r', 'config', '--b', 'http.extraHeader', 'A: t'])).toEqual([
+      'git',
+      '-C',
+      '/r',
+      'config',
+      '--b',
+      'http.extraHeader',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'add', 'config', 'a.ts', 'b.ts'])).toEqual([
+      'git',
+      'add',
+      'config',
+      'a.ts',
+      'b.ts',
+    ]);
+    expect(redactArgv(['-C', 'config', 'status', 'a', 'b'])).toEqual([
+      '-C',
+      'config',
+      'status',
+      'a',
+      'b',
+    ]);
+    expect(redactArgv(['-c', 'x.y=1', '--git-dir', '/g', 'config', 'k', 'v'])[6]).toBe('***');
     expect(redactArgv(['config', 'set', 'core.x', 'v'])).toEqual([
       'config',
       'set',
@@ -298,6 +321,9 @@ describe('URL passwords that hold @, /, ? or ://', () => {
   });
 
   it('reads a credential key apart only at the start of a word', () => {
+    expect(redactArgvWord('credential.https://u:pa.helper=ss@h.helper=store')).toBe(
+      'credential.https://***@h.helper=store',
+    );
     expect(redactArgvWord('https://bob:credential.helper=pw@h/r')).toBe('https://***@h/r');
     expect(redactArgvWord('-ccredential.https://h.test.username=a@b')).toBe(
       '-ccredential.https://h.test.username=a@b',
