@@ -605,8 +605,9 @@ export type GitOpenOptions = {
    * Path arguments are pathspecs: without this, Git reads pathspec magic such as `:(exclude)x`,
    * `:!x` or `:/` and wildcards such as `*` in them, so a path from an untrusted source can select
    * other files than the one it names. With it, `add(repo, ['*.txt'])` names a file called
-   * `*.txt`, and globs and magic stop working for this handle. A value other than a boolean
-   * throws `GitArgumentError`.
+   * `*.txt`, and globs and magic stop working for this handle, also in the hooks and other
+   * programs Git runs, which inherit the setting. A value other than a boolean throws
+   * `GitArgumentError`.
    */
   literalPathspecs?: boolean;
   /**
