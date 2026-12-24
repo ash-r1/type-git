@@ -216,13 +216,29 @@ async function assertDataOnlyRepoConfig(
   // out with the configuration of its Git directory.
   // A linked worktree keeps the Git directories of its own submodules below its administrative
   // directory.
+  // The opened worktree's own Git directory is included even when it is not registered there.
+  const ownModules = await locatedGitPath(runner, context, label, where, ['--git-path', 'modules']);
   const moduleRoots = [
-    `${commonDir}/modules`,
-    ...worktreeIds.map((id) => `${worktrees}/${id}/modules`),
+    ...new Set([
+      `${commonDir}/modules`,
+      ownModules,
+      ...worktreeIds.map((id) => `${worktrees}/${id}/modules`),
+    ]),
   ];
   for (const root of moduleRoots) {
     await assertDataOnlyModuleDirs(runner, fs, root, label, where, depth, '', budget);
   }
+}
+
+/** Whether Git accepts `path` as a Git directory. */
+async function isGitDirectory(runner: CliRunner, path: string): Promise<boolean> {
+  // GIT_WORK_TREE keeps Git from changing into a `core.worktree` that may no longer exist.
+  const result = await revParsePath(
+    runner.withOptions({ env: { GIT_WORK_TREE: path } }),
+    { type: 'bare', gitDir: path },
+    ['--git-dir'],
+  );
+  return result.exitCode === 0;
 }
 
 /** The directories a check of submodule Git directories may still list. */
@@ -353,10 +369,12 @@ async function assertDataOnlyModuleDirs(
     refuseUndecodable(name, label, where);
     const path = `${dir}/${name}`;
     const entries = await listDirectory(fs, path);
-    // Git opens HEAD through the file system, which may ignore case; a directory named HEAD (a
-    // submodule named `<dir>/HEAD`) does not make `path` a Git directory.
+    // Git decides whether a directory with a HEAD entry is a Git directory: the entry may differ
+    // in case on a file system that ignores case, be a symbolic link to a ref, or be the
+    // directory of a submodule named `<dir>/HEAD`.
     const isGitDir =
-      (await fs.exists(`${path}/HEAD`)) && (await listDirectory(fs, `${path}/HEAD`)).length === 0;
+      entries.some((entry) => entry.toLowerCase() === 'head') &&
+      (await isGitDirectory(runner, path));
     if (isGitDir) {
       // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
       // missing once the submodule is removed from the worktree.

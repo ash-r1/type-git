@@ -666,6 +666,38 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
   });
 
   it.skipIf(process.platform === 'win32')(
+    'checks a submodule Git directory whose HEAD links to a ref',
+    async () => {
+      const moduleDir = join(work, '.git', 'modules', 'lib');
+      execFileSync('git', ['init', '-q', '--bare', moduleDir]);
+      await rm(join(moduleDir, 'HEAD'));
+      await symlink('refs/heads/main', join(moduleDir, 'HEAD'));
+      execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.smudge', 'x']);
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+        'submodule lib',
+        'filter.x.smudge',
+      ]);
+    },
+  );
+
+  it('checks the modules of a Git directory that is not registered below worktrees', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const other = join(tempDir, 'other');
+    await mkdir(join(other, '.git'), { recursive: true });
+    const head = execFileSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+    await writeFile(join(other, '.git', 'HEAD'), head);
+    await writeFile(join(other, '.git', 'commondir'), `${join(work, '.git')}\n`);
+    await expect(tg.openRepo(git, other, { untrusted: true })).resolves.toBeDefined();
+    const moduleDir = join(other, '.git', 'modules', 'lib');
+    execFileSync('git', ['init', '-q', '--bare', moduleDir]);
+    execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.smudge', 'x']);
+    await expectRefused(tg.openRepo(git, other, { untrusted: true }), [
+      'submodule lib',
+      'filter.x.smudge',
+    ]);
+  });
+
+  it.skipIf(process.platform === 'win32')(
     'refuses modules directories that reach more directories than it lists',
     async () => {
       // Each level links twice to the next, so the walk would list 2^16 directories.
