@@ -169,13 +169,59 @@ export function redactText(text: string): string {
   if (!(text.includes('://') || /extraheader=/i.test(text))) {
     return text;
   }
-  return text
-    .replace(TEXT_HEADER_ASSIGNMENT, (_match, key: string) => `${key}${REDACTED}`)
-    .replace(TEXT_URL_TOKEN, (token) => redactUrlUserinfo(token));
+  // Each step scans the text once, so a long line cannot make it slow.
+  return redactTextUrls(redactTextHeaders(text));
 }
 
-/** An `http.extraHeader` or `http.<url>.extraHeader` assignment in a text, with its value. */
-const TEXT_HEADER_ASSIGNMENT = /(http\.(?:[^\s'"=]*\.)?extraheader=)[^'"\r\n]*/gi;
+/** Replace the value of each `http.[<url>.]extraHeader=` in `text`, to a quote or line end. */
+function redactTextHeaders(text: string): string {
+  const key = /extraheader=/gi;
+  const value = /[^'"\r\n]*/y;
+  let result = '';
+  let index = 0;
+  // A key cannot start before the end of the previous match, whose `=` would be part of it.
+  let scanFrom = 0;
+  for (let match = key.exec(text); match !== null; match = key.exec(text)) {
+    const keyEnd = match.index + match[0].length;
+    // The key starts after the last white space or quote before it.
+    let start = match.index;
+    while (start > scanFrom && !TEXT_BOUNDARY.test(text[start - 1] as string)) {
+      start -= 1;
+    }
+    scanFrom = keyEnd;
+    const prefix = asciiLower(text.slice(start, match.index));
+    const http = prefix.lastIndexOf('http.');
+    if (http === -1 || !prefix.endsWith('.') || prefix.includes('=', http)) {
+      continue;
+    }
+    value.lastIndex = keyEnd;
+    value.exec(text);
+    result += `${text.slice(index, keyEnd)}${REDACTED}`;
+    index = value.lastIndex;
+    scanFrom = index;
+    key.lastIndex = index;
+  }
+  return result + text.slice(index);
+}
 
-/** A run of characters that can be part of a URL in a text: up to white space or a quote. */
-const TEXT_URL_TOKEN = /[^\s'"`<>]*:\/\/[^\s'"`<>]*/g;
+/** Apply {@link redactUrlUserinfo} to each run of `text` between white space and quotes. */
+function redactTextUrls(text: string): string {
+  if (!text.includes('://')) {
+    return text;
+  }
+  return text
+    .split(TEXT_SEPARATORS)
+    .map((token) => (token.includes('://') ? redactUrlUserinfo(token) : token))
+    .join('');
+}
+
+/** A character that ends a URL or key in a text. */
+const TEXT_BOUNDARY = /[\s'"`<>]/;
+
+/** Runs of {@link TEXT_BOUNDARY} characters, captured so that `split` keeps them. */
+const TEXT_SEPARATORS = /([\s'"`<>]+)/;
+
+/** `text` with ASCII letters in lower case; unlike toLowerCase, it keeps the length. */
+function asciiLower(text: string): string {
+  return text.replace(/[A-Z]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + 32));
+}

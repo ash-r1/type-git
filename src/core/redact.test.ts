@@ -203,6 +203,13 @@ describe('redactText', () => {
     );
   });
 
+  it('takes time linear in the length of a long line', () => {
+    const line = `remote: ${'x'.repeat(200_000)} ${'y'.repeat(200_000)}extraheader=://`;
+    const start = performance.now();
+    expect(redactText(`${line} https://u:p@h/r`)).toBe(`${line} https://***@h/r`);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('returns text without a URL or header unchanged', () => {
     const text = 'error: cannot lock ref refs/heads/main';
     expect(redactText(text)).toBe(text);
