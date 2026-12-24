@@ -28,7 +28,7 @@ import type {
   SpawnResult,
   StreamHandler,
 } from '../core/adapters.js';
-import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
+import { checkedEnvInheritance, type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
 import { redactArgv } from '../core/redact.js';
 import type {
   AuditConfig,
@@ -585,7 +585,7 @@ export class CliRunner {
       gitweb: options?.companionBinaries?.gitweb ?? 'gitweb.cgi',
     };
     this.baseEnv = options?.env ?? {};
-    this.inheritEnv = options?.inheritEnv;
+    this.inheritEnv = checkedEnvInheritance(options?.inheritEnv);
     this.localizedMessages = options?.localizedMessages ?? false;
     this.pathPrefix = options?.pathPrefix ?? [];
     this.home = options?.home;
