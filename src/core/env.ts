@@ -220,10 +220,15 @@ export function checkedEnvInheritance(value: unknown): EnvInheritance | undefine
   if (Array.isArray(value)) {
     return checkedNames(value, 'inheritEnv');
   }
-  if (typeof value !== 'object' || value === null) {
+  const prototype = typeof value === 'object' && value !== null && Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) {
     throw new GitArgumentError(
       'inheritEnv must be a boolean, an array of names, { add, remove } or a function',
     );
+  }
+  const unknown = Object.keys(value as object).find((name) => name !== 'add' && name !== 'remove');
+  if (unknown !== undefined) {
+    throw new GitArgumentError(`inheritEnv has an unknown key: ${unknown} (use add or remove)`);
   }
   const { add, remove } = value as Record<string, unknown>;
   return {

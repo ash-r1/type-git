@@ -248,6 +248,7 @@ describe('inheritEnv validation when opening', () => {
     [{ remove: 'SSH_AUTH_SOCK' }, 'inheritEnv.remove must be an array of strings'],
     [['PATH', 1], 'inheritEnv must be an array of strings'],
     ['all', 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
+    [null, 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
   ])('rejects %j before running Git', async (inheritEnv, message) => {
     const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
     const git = { runtime: adapters };

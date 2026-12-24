@@ -603,7 +603,11 @@ export class CliRunner {
   public withOptions(options: CliRunnerOptions): CliRunner {
     const mergedEnv = { ...this.baseEnv, ...options.env };
     const mergedPathPrefix = [...this.pathPrefix, ...(options.pathPrefix ?? [])];
-    const inheritEnv = options.inheritEnv ?? this.inheritEnv;
+    // A value given here is checked even when it is null, which `??` would replace.
+    const inheritEnv =
+      options.inheritEnv === undefined
+        ? this.inheritEnv
+        : checkedEnvInheritance(options.inheritEnv);
     const home = options.home ?? this.home;
     // A credential configuration given for this runner replaces the parent's as a whole, so a
     // secret meant for one remote is not sent to the remotes of another repository.
