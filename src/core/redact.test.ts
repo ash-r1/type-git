@@ -198,6 +198,41 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     );
   });
 
+  it('redacts a quoted URL password with white space or quotes in a GitArgumentError message', () => {
+    expect(new GitArgumentError('bad (got "https://user:my pass@host/r.git")').message).toBe(
+      'bad (got "https://***@host/r.git")',
+    );
+    expect(
+      new GitArgumentError(`bad (got ${JSON.stringify('https://user:pa"ss@host/r.git')}) a@b`)
+        .message,
+    ).toBe('bad (got "https://***@host/r.git") a@b');
+  });
+
+  it('reads a message with an unclosed quote in linear time', () => {
+    const message = `x:// "${'\\"'.repeat(200_000)}`;
+    const start = performance.now();
+    expect(new GitArgumentError(message).message).toBe(message);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('redacts a quoted extraHeader key followed by =', () => {
+    expect(redactArgvWord("git -c 'http.https://h/.extraheader'='AUTH: x' fetch")).toBe(
+      "git -c 'http.https://h/.extraheader'=***",
+    );
+    expect(redactArgvWord('git -c "http.extraheader"="AUTH: x" fetch')).toBe(
+      'git -c "http.extraheader"=***',
+    );
+  });
+
+  it('redacts the value pattern after a --get-regexp name pattern', () => {
+    expect(redactArgv(['config', '--get-regexp', 'http\\..*\\.extraheader', 'Bearer tok'])).toEqual(
+      ['config', '--get-regexp', 'http\\..*\\.extraheader', '***'],
+    );
+    expect(redactArgv(['config', '--get-regexp', 'http.*extraheader', 'Bearer tok'])[3]).toBe(
+      '***',
+    );
+  });
+
   it('finds an extraHeader assignment after another key that ends like it', () => {
     expect(redactArgvWord('git config core.extraheader=a; git config http.extraheader=S')).toBe(
       'git config core.extraheader=a; git config http.extraheader=***',

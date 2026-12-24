@@ -49,8 +49,11 @@ const EXTRA_HEADER_SUFFIX = /\.extraheader=/gi;
 /** The `http.` that starts the key, in any case. */
 const HTTP_PREFIX = /http\./i;
 
-/** An extraHeader key in a shell command, followed by an optional quote and white space. */
-const EXTRA_HEADER_IN_COMMAND = /extraheader['"]?\s/i;
+/**
+ * An extraHeader key in a shell command, followed by an optional quote and white space, or by a
+ * quote and `=` (`'http.<url>.extraheader'='<value>'`).
+ */
+const EXTRA_HEADER_IN_COMMAND = /extraheader(?:['"]?\s|['"]=)/i;
 
 /** `--config-env=<key>=<variable>` names an environment variable, not a value. */
 const CONFIG_ENV_PREFIX = /^--config-env=/i;
@@ -81,14 +84,38 @@ function redactUrlUserinfo(word: string): string {
 const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
 
 /**
- * Return `message` with the user information of each URL replaced by `***`. A URL ends at white
- * space or a quote, so an `@` later in the message does not widen what is hidden.
+ * Return `message` with the user information of each URL replaced by `***`. A double-quoted
+ * string (as `JSON.stringify` writes a refused value) is one token, so a password with white space
+ * or an escaped quote is covered; elsewhere a URL ends at white space or a quote, so an `@` later
+ * in the message does not widen what is hidden.
  */
 export function redactMessageUrls(message: string): string {
   if (!message.includes('://')) {
     return message;
   }
-  return message
+  let result = '';
+  let index = 0;
+  QUOTED_STRING.lastIndex = 0;
+  for (let quoted = QUOTED_STRING.exec(message); quoted !== null; ) {
+    result += redactProse(message.slice(index, quoted.index)) + redactUrlUserinfo(quoted[0]);
+    index = quoted.index + quoted[0].length;
+    quoted = QUOTED_STRING.exec(message);
+  }
+  return result + redactProse(message.slice(index));
+}
+
+/**
+ * A double-quoted string with backslash escapes. An unclosed one runs to the end, so the search
+ * never rescans the rest of the message.
+ */
+const QUOTED_STRING = /"(?:[^"\\]|\\.)*(?:"|\\?$)/g;
+
+/** Redact URL user information in text outside quotes, one token at a time. */
+function redactProse(text: string): string {
+  if (!text.includes('://')) {
+    return text;
+  }
+  return text
     .split(MESSAGE_TOKEN_BOUNDARY)
     .map((token) => redactUrlUserinfo(token))
     .join('');
@@ -147,6 +174,8 @@ const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)
 
 /** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
 function isExtraHeaderKey(word: string): boolean {
+  // `http` and `extraheader` at the ends also cover a name pattern (`git config --get-regexp
+  // 'http\..*\.extraheader' <value-pattern>`).
   const lower = word.toLowerCase();
-  return lower.startsWith('http.') && lower.endsWith('.extraheader');
+  return lower.startsWith('http') && lower.endsWith('extraheader');
 }
