@@ -49,6 +49,7 @@ import {
   createCredentialResponder,
   planCredential,
 } from '../internal/credential-plan.js';
+import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
 import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
 
 /**
@@ -533,6 +534,25 @@ export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
 }
 
 /**
+ * `value` as a new array of strings, or `[]` when it is undefined or null (as `??` read it before
+ * these checks); another shape is refused.
+ */
+function optionalNames(value: unknown, what: string): string[] {
+  return value === undefined || value === null ? [] : checkedNames(value, what);
+}
+
+/** `value` when it is a boolean, `false` when it is undefined or null; another value is refused. */
+function checkedOptionalBoolean(value: unknown, what: string): boolean {
+  if (value === undefined || value === null) {
+    return false;
+  }
+  if (typeof value !== 'boolean') {
+    throw new GitArgumentError(`${what} must be a boolean`);
+  }
+  return value;
+}
+
+/**
  * CLI Runner for executing Git commands
  *
  * Handles:
@@ -588,14 +608,17 @@ export class CliRunner {
       gitweb: options?.companionBinaries?.gitweb ?? 'gitweb.cgi',
     };
     this.baseEnv = options?.env ?? {};
-    this.inheritEnv = options?.inheritEnv;
-    this.localizedMessages = options?.localizedMessages ?? false;
-    this.pathPrefix = options?.pathPrefix ?? [];
+    this.inheritEnv = checkedEnvInheritance(options?.inheritEnv);
+    this.localizedMessages = checkedOptionalBoolean(
+      options?.localizedMessages,
+      'localizedMessages',
+    );
+    this.pathPrefix = optionalNames(options?.pathPrefix, 'pathPrefix');
     this.home = options?.home;
     this.credential = options?.credential;
     this.credentialPlan = planCredential(this.credential, this.credentialBridge);
     this.audit = options?.audit;
-    this.configOverrides = options?.configOverrides ?? [];
+    this.configOverrides = optionalNames(options?.configOverrides, 'configOverrides');
   }
 
   /**
@@ -605,8 +628,16 @@ export class CliRunner {
    */
   public withOptions(options: CliRunnerOptions): CliRunner {
     const mergedEnv = { ...this.baseEnv, ...options.env };
-    const mergedPathPrefix = [...this.pathPrefix, ...(options.pathPrefix ?? [])];
-    const inheritEnv = options.inheritEnv ?? this.inheritEnv;
+    // A string would be spread into single characters, so the shapes are checked first.
+    const mergedPathPrefix = [
+      ...this.pathPrefix,
+      ...optionalNames(options.pathPrefix, 'pathPrefix'),
+    ];
+    // A value given here is checked even when it is null, which `??` would replace.
+    const inheritEnv =
+      options.inheritEnv === undefined
+        ? this.inheritEnv
+        : checkedEnvInheritance(options.inheritEnv);
     const home = options.home ?? this.home;
     // A credential configuration given for this runner replaces the parent's as a whole, so a
     // secret meant for one remote is not sent to the remotes of another repository.
@@ -628,12 +659,18 @@ export class CliRunner {
         },
         env: mergedEnv,
         inheritEnv,
-        localizedMessages: options.localizedMessages ?? this.localizedMessages,
+        localizedMessages:
+          options.localizedMessages === undefined || options.localizedMessages === null
+            ? this.localizedMessages
+            : checkedOptionalBoolean(options.localizedMessages, 'localizedMessages'),
         pathPrefix: mergedPathPrefix,
         home,
         credential,
         audit,
-        configOverrides: [...this.configOverrides, ...(options.configOverrides ?? [])],
+        configOverrides: [
+          ...this.configOverrides,
+          ...optionalNames(options.configOverrides, 'configOverrides'),
+        ],
       },
     );
   }

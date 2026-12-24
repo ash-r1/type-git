@@ -11,7 +11,7 @@ import type {
   LfsProgress,
   TraceEvent,
 } from '../core/types.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { StrictCommandRunner } from '../strict/command-runner.js';
 import { CliRunner, isRootedPath } from './cli-runner.js';
 
@@ -1675,5 +1675,19 @@ describe('convenience filter validation failure guard', () => {
       new CliRunner(adapters).validateFilterOptions({ type: 'global' }, 'clone', options),
     ).rejects.toThrow('supported Git filter grammar');
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CliRunner option shapes', () => {
+  it('reads null pathPrefix, localizedMessages and configOverrides as unset', () => {
+    const options = { pathPrefix: null, localizedMessages: null, configOverrides: null };
+    const runner = new CliRunner(createMockAdapters(), options as never);
+    expect(() => runner.withOptions(options as never)).not.toThrow();
+  });
+
+  it('refuses a configOverrides string', () => {
+    expect(() => new CliRunner(createMockAdapters(), { configOverrides: 'a=b' } as never)).toThrow(
+      new GitArgumentError('configOverrides must be an array of strings'),
+    );
   });
 });
