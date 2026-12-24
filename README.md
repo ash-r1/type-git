@@ -38,6 +38,11 @@ This library wraps Git CLI with a focus on:
   `type-git/strict` declarations fail with TS2589 (type instantiation is excessively deep);
   5.0 and 5.4 to 5.8 were checked. The packaged declarations pass with TypeScript 5.9, 6.0
   and 7.1.
+- **`skipLibCheck: true` is recommended.** The declarations are large, and without it the
+  compiler checks all of them. For a four-line application measured with TypeScript 5.9, it cut
+  the type check from about 5.6 s and 640 MB to 0.7 s and 115 MB with the main entry, and from
+  about 19 s and 1.3 GB to 5 s and 660 MB when the application also imports `type-git/strict`.
+  Your own code is still checked against the declarations with it on.
 
 ### Git Version Compatibility
 
@@ -175,6 +180,27 @@ const hash = await command(ctx, 'hash-object', [['--stdin']], { stdin: 'hello' }
 await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
 ```
 
+Each element of the argument list is one of these:
+
+- an option tuple: `['--oneline']` for a flag, `['--max-count', '5']` (or `['--max-count', 5]`)
+  for an option with a value. The value is always its own element: `['--max-count=5']` is
+  refused as an unknown option, and so is a bare string such as `'--oneline'`.
+- an operand object, such as `{ operand: 'main' }` for a revision or `{ operand: 'src/' }` for a
+  path.
+- `['--']`, the separator before paths.
+
+```typescript
+await command(repo, 'log', [['--oneline'], ['--max-count', '5'], { operand: 'main' }, ['--'], { operand: 'src/' }]);
+await command(repo, 'commit', [['-m', 'message'], ['--no-verify']]);
+```
+
+Only Git's canonical option names are accepted, not abbreviations such as `--max-cnt`; use
+the negated spelling (`['--no-verify']`) to turn a flag off. When a literal list does not fit
+the grammar, the compiler reports `No overload matches this call`, and the detail it prints can
+name an unrelated option. Check the tuple shape first, or run the call: the runtime check throws
+a `GitArgumentError` whose message names the option or rule, such as
+`log: unknown option --max-count=5`.
+
 Option tuples and operand objects retain ordering and repeated flags. Literal combinations are
 checked against Git's option grammar at compile time; dynamic input is validated at runtime,
 including probes of the selected Git executable where its parser behavior differs between
@@ -251,6 +277,93 @@ const { stdout: blobId } = await git.raw(repo, ['hash-object', '-w', '--stdin'],
 // raw() returns a non-zero exit in exitCode; throwOnNonZero throws the typed GitError instead
 const { stdout: head } = await git.raw(repo, ['rev-parse', 'HEAD'], { throwOnNonZero: true });
 ```
+
+### Common workflows
+
+Stage, commit and push:
+
+```typescript
+const status = await git.status(repo);
+for (const entry of status.entries) {
+  console.log(entry.path, entry.index, entry.workdir); // '?' '?' for an untracked file
+}
+
+await git.add(repo, ['notes.txt']); // a path or a list of paths
+const { hash, summary } = await git.commit(repo, { message: 'docs: add notes' });
+await git.commit(repo, { all: true, message: 'fix: typo' }); // like `git commit -a`
+await git.push(repo); // to the upstream of the current branch
+```
+
+Work on a branch:
+
+```typescript
+await git.switch(repo, 'feature/notes', { create: true }); // git switch -c
+await git.commit(repo, { all: true, message: 'feat: change notes' });
+await git.push(repo, { remote: 'origin', refspec: 'feature/notes', setUpstream: true });
+await git.switch(repo, 'main');
+```
+
+`switch` is a reserved word, so call it as `git.switch(...)` with a namespace import, or import
+it under another name: `import { switch as switchBranch } from 'type-git'`.
+
+Set local changes aside while you update the branch:
+
+```typescript
+await git.stashPush(repo, { message: 'WIP' }); // add includeUntracked: true for new files
+console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
+await git.pull(repo, { ff: 'only' });
+await git.stashPop(repo);
+```
+
+If the stashed changes conflict with the new commits, `stashPop()` rejects with a `GitError`,
+leaves the conflicted files in the work tree and keeps the stash entry. Git prints the
+conflict report on standard output, so read `error.context.stdout`; `error.message` is only
+`Git exited with code 1`.
+
+Merge a branch and handle conflicts:
+
+```typescript
+const result = await git.merge(repo, 'feature/notes');
+if (!result.success) {
+  console.log(result.conflicts); // ['notes.txt']
+  // Edit the files to resolve the conflicts, then stage them and commit
+  await git.add(repo, result.conflicts ?? []);
+  await git.commit(repo, { message: 'Merge feature/notes' });
+}
+```
+
+A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
+rejecting, and `status()` shows the conflicted files with `index` and `workdir` set to `'U'`. To
+give up instead, `git.merge(repo, 'feature/notes', { abort: true })` runs `git merge --abort`
+(the branch argument is not used then).
+
+### Errors
+
+Command functions reject with one of two error classes. `GitArgumentError` means type-git
+refused the input before Git started, for example a branch name that starts with `-`.
+`GitError` means Git ran and failed (or could not start, or was aborted). `GitArgumentError`
+does not extend `GitError`, so check for both:
+
+```typescript
+import { GitArgumentError, GitError } from 'type-git';
+
+try {
+  await git.switch(repo, branchName);
+} catch (error) {
+  if (error instanceof GitArgumentError) {
+    console.log('Invalid argument:', error.message);
+  } else if (error instanceof GitError) {
+    console.log(error.kind, error.category, error.context.exitCode); // 'NonZeroExit' 'unknown' 128
+    console.log(error.context.stderr || error.context.stdout);
+  } else {
+    throw error;
+  }
+}
+```
+
+`error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
+usual decisions. `category` is read from Git's English messages and is `'unknown'` when none
+matches.
 
 ### Audit Mode
 
@@ -374,7 +487,7 @@ await git.clone(ci, 'https://example.com/org/repo.git', '/tmp/repo');
   the command with `GitArgumentError`.
 
 ```typescript
-const repo = await git.open('/path/to/repo', {
+const repo = await git.openRepo(ctx, '/path/to/repo', {
   credential: {
     url: 'https://git.example.com',
     provider: async (request) => {
@@ -526,12 +639,14 @@ src/
 
 ## Development Status
 
-The current release line is 0.8. The main entry point (`type-git`, `type-git/node`,
-`type-git/bun`, `type-git/deno`) holds `raw()`, the high-level API and the checks against
-argument injection; the grammar-checked `command()` is opt-in through `type-git/strict` (since
-0.7.0). Since 0.8 it checks the most used commands against the pinned Git release (now 2.56.1)
-and refuses, before Git starts, option combinations and values that Git refuses. A few calls
-changed meaning; see the [0.8 migration guide](docs/migrations/0.8.0.md) before upgrading.
+type-git is still before 1.0, and a minor release can change the API. Since 0.11 the API is
+plain functions only; the classes of 0.10 and earlier are gone (see the
+[0.11 migration guide](docs/migrations/0.11.0.md)). The main entry point (`type-git`,
+`type-git/node`, `type-git/bun`, `type-git/deno`) holds `raw()`, the command functions and the
+checks against argument injection; the grammar-checked `command()` is opt-in through
+`type-git/strict` (since 0.7.0). Since 0.8 the command functions and `command()` check the most
+used commands against the pinned Git release (now 2.56.1) and refuse, before Git starts,
+option combinations and values that Git refuses.
 
 The public API is still evolving; pin an exact version for controlled upgrades.
 Some flags require newer Git versions; LFS JSON queries require a compatible Git LFS installation.
@@ -587,17 +702,17 @@ and typed API exceptions separately.
 
 ### Validation scope
 
-- **Node.js**: Unit and real-Git integration tests run in CI on Linux and Windows
+- **Node.js**: Unit and real-Git integration tests run in CI on Linux, Windows and macOS
   with Node.js 20, 22, and 24. A separate job checks legacy Git 2.25 compatibility.
-- **Bun and Deno**: Adapter smoke tests and a shared repository contract suite run on Linux.
-  Their test coverage is narrower than Node.js; cross-runtime behavior still needs
-  more real-application feedback.
+- **Bun and Deno**: Adapter smoke tests and a shared repository contract suite run on Linux,
+  and Windows-specific platform tests (working directory errors, lock files left by an abort)
+  run on Windows. Their test coverage is narrower than Node.js; cross-runtime behavior still
+  needs more real-application feedback.
 - **Package distribution**: CI installs the npm tarball and checks ESM, CommonJS,
   and TypeScript consumers. Repository API type assertions are also compiled in CI.
 - **LFS**: Automated tests cover command construction, progress callback wiring,
   and smudge-mode handling, primarily with mocked adapters. Remote-service
   authentication, interrupted transfers, and large transfers need further validation.
-- **macOS**: Not currently included in the CI matrix.
 
 ### Toward 1.0
 

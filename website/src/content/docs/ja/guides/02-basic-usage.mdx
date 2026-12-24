@@ -84,6 +84,45 @@ await git.branchCreate(repo, 'feature/new-feature');
 await git.switch(repo, 'feature/new-feature');
 ```
 
+`switch` は予約語なので、名前空間インポートで `git.switch(...)` として呼ぶか、別名でインポートしてください（`import { switch as switchBranch } from 'type-git'`）。`{ create: true }` を渡すと、`git switch -c` のようにブランチを作って切り替えます。
+
+### プッシュとプル
+
+```typescript
+// 新しいブランチをプッシュし、上流を設定する
+await git.push(repo, { remote: 'origin', refspec: 'feature/new-feature', setUpstream: true });
+
+// 以降は現在のブランチの上流にプッシュする
+await git.push(repo);
+
+// マージコミットを作らずに現在のブランチを更新する
+await git.pull(repo, { ff: 'only' });
+```
+
+### 変更の一時退避（stash）
+
+```typescript
+await git.stashPush(repo, { message: 'WIP' }); // 新しいファイルも退避するには includeUntracked: true
+console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
+await git.stashPop(repo);
+```
+
+退避した変更が競合すると、`stashPop()` は `GitError` で失敗し、競合したファイルを作業ツリーに残したまま、stash のエントリーも残します。Git は競合の報告を標準出力に書くので、`error.context.stdout` を読んでください。
+
+### マージと競合
+
+```typescript
+const result = await git.merge(repo, 'feature/new-feature');
+if (!result.success) {
+  console.log(result.conflicts); // ['src/app.ts']
+  // ファイルを編集して競合を解消し、ステージしてコミットする
+  await git.add(repo, result.conflicts ?? []);
+  await git.commit(repo, { message: 'Merge feature/new-feature' });
+}
+```
+
+競合で止まったマージは、例外を投げずに `{ success: false, conflicts }` を返します。`status()` では、競合したファイルの `index` と `workdir` が `'U'` になります。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
+
 ## 次のステップ
 
 [実践パターン](/type-git/ja/guides/03-practical-patterns/)では以下を解説します：

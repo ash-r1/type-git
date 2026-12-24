@@ -88,6 +88,52 @@ await git.branchCreate(repo, 'feature/new-feature');
 await git.switch(repo, 'feature/new-feature');
 ```
 
+`switch` is a reserved word, so call it as `git.switch(...)` with a namespace import, or import
+it under another name: `import { switch as switchBranch } from 'type-git'`. Pass
+`{ create: true }` to create the branch as you switch, like `git switch -c`.
+
+### Pushing and Pulling
+
+```typescript
+// Push a new branch and set its upstream
+await git.push(repo, { remote: 'origin', refspec: 'feature/new-feature', setUpstream: true });
+
+// Later pushes go to the upstream of the current branch
+await git.push(repo);
+
+// Update the current branch, refusing to create a merge commit
+await git.pull(repo, { ff: 'only' });
+```
+
+### Stashing Changes
+
+```typescript
+await git.stashPush(repo, { message: 'WIP' }); // add includeUntracked: true for new files
+console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
+await git.stashPop(repo);
+```
+
+If the stashed changes conflict, `stashPop()` rejects with a `GitError`, leaves the conflicted
+files in the work tree and keeps the stash entry. Git prints the conflict report on standard
+output, so read `error.context.stdout`.
+
+### Merging and Conflicts
+
+```typescript
+const result = await git.merge(repo, 'feature/new-feature');
+if (!result.success) {
+  console.log(result.conflicts); // ['src/app.ts']
+  // Edit the files to resolve the conflicts, then stage them and commit
+  await git.add(repo, result.conflicts ?? []);
+  await git.commit(repo, { message: 'Merge feature/new-feature' });
+}
+```
+
+A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
+rejecting, and `status()` shows the conflicted files with `index` and `workdir` set to `'U'`.
+To give up instead, `git.merge(repo, 'feature/new-feature', { abort: true })` runs
+`git merge --abort` (the branch argument is not used then).
+
 ## Next Steps
 
 See [Practical Patterns](/type-git/guides/03-practical-patterns/) for:

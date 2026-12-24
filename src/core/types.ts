@@ -396,6 +396,9 @@ export class GitError extends Error {
  * This error is thrown at the API boundary before the git command is executed,
  * providing early feedback for invalid arguments.
  *
+ * It does not extend {@link GitError}: a `catch` that only checks `instanceof GitError` does not
+ * see it, so check for both classes.
+ *
  * @example
  * ```typescript
  * try {
