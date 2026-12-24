@@ -2896,12 +2896,12 @@ export type LfsMigrateExportOpts = CheckedOptions<
  * LFS environment info
  */
 export type LfsEnvInfo = {
-  /** LFS version */
-  lfsVersion: string;
-  /** Git version */
-  gitVersion: string;
-  /** Endpoint URL */
-  endpoint: string;
+  /** LFS version; absent when Git LFS printed none */
+  lfsVersion?: string;
+  /** Git version; absent when Git LFS printed none */
+  gitVersion?: string;
+  /** Endpoint URL; absent when Git LFS printed none (a repository with no remote) */
+  endpoint?: string;
   /** SSH endpoint */
   sshEndpoint?: string;
   /** Local working directory */

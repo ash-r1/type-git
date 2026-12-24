@@ -991,11 +991,8 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     signal: opts?.signal,
   });
 
-  const info: LfsEnvInfo = {
-    gitVersion: '',
-    lfsVersion: '',
-    endpoint: '',
-  };
+  // A field Git LFS did not print is left out (no remote, for example, prints no endpoint).
+  const info: LfsEnvInfo = {};
 
   // Lines are not trimmed: a path may end in spaces, and the SSH endpoint line is indented.
   // git-lfs indents an SSH line under each endpoint: only the one under the default endpoint is
@@ -1007,7 +1004,10 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     if (line.startsWith('git version')) {
       info.gitVersion = line.replace('git version ', '').trim();
     } else if (line.startsWith('git-lfs/')) {
-      info.lfsVersion = line.split(' ')[0]?.replace('git-lfs/', '') ?? '';
+      const version = line.split(' ')[0]?.replace('git-lfs/', '');
+      if (version) {
+        info.lfsVersion = version;
+      }
     } else if (line.startsWith('Endpoint=')) {
       info.endpoint = line.replace('Endpoint=', '').trim();
     } else if (line.startsWith('  SSH=')) {

@@ -170,5 +170,8 @@ describe('values that end in whitespace', () => {
       '',
     ].join('\n');
     expect((await tg.lfsEnv(watched)).sshEndpoint).toBeUndefined();
+    // Fields Git LFS did not print (no remote: no endpoint) are left out, not ''.
+    output = ['LocalWorkingDir=/work/repo', ''].join('\n');
+    expect(await tg.lfsEnv(watched)).toEqual({ localWorkingDir: '/work/repo' });
   });
 });
