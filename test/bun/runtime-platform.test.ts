@@ -107,6 +107,8 @@ describe('Bun on this platform', () => {
     // A stand-in that only prints the host name.
     const standIn = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'hostname.exe');
     await copyFile(standIn, join(repoPath, 'git.exe'));
+    const direct = await adapter.spawn({ argv: ['git', '--version'], cwd: repoPath });
+    console.log(`[platform-probe] bun adapter, git.exe in cwd: ${JSON.stringify(direct.stdout)}`);
     const result = await tg.raw(repo, ['--version']);
     console.log(`[platform-probe] bun repository git.exe: ${JSON.stringify(result.stdout)}`);
     expect(result.stdout).toMatch(/^git version /);

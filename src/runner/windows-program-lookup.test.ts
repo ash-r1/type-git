@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { NodeExecAdapter } from '../adapters/node/exec.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
@@ -35,6 +36,15 @@ describe.skipIf(process.platform !== 'win32')('program lookup on Windows', () =>
     if (dir) {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it('records which program the Node adapter itself starts for a bare name', async () => {
+    // The adapter alone, without the runner's lookup: logged for the record, not asserted.
+    const result = await new NodeExecAdapter().spawn({
+      argv: ['git', '--version'],
+      cwd: join(dir, 'repo'),
+    });
+    console.log(`[platform-probe] node adapter, git.exe in cwd: ${JSON.stringify(result.stdout)}`);
   });
 
   it('runs Git from PATH for a worktree repository', async () => {
