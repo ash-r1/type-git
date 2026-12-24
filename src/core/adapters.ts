@@ -60,7 +60,8 @@ export type SpawnResult<Output = string> = {
   aborted: boolean;
   /**
    * Set when writing `stdin` failed because the child closed its standard input before reading
-   * all of it (for example `EPIPE`, `ENOTCONN` on macOS, `EOF` on Windows, or `BrokenPipe`): the error code or name.
+   * all of it (for example `EPIPE`, `ENOTCONN` on macOS, `EOF` on Windows, or `BrokenPipe`): the
+   * error code or name.
    * The exit result is still the child's own. Leave it unset when the write succeeded, when there
    * was no input, or when the runtime cannot observe the failure.
    */

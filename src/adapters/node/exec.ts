@@ -17,7 +17,8 @@ import type { Capabilities } from '../../core/types.js';
 
 /**
  * Error codes of a write to a child's standard input that the child closed before reading it all:
- * EPIPE on Unix, ENOTCONN where the pipe is a socket pair (macOS), EOF on Windows.
+ * EPIPE on Unix, ENOTCONN on macOS (where a write that races the child's close can report it),
+ * EOF on Windows.
  */
 const EARLY_STDIN_CLOSE_CODES: ReadonlySet<string> = new Set(['EPIPE', 'ENOTCONN', 'EOF']);
 
