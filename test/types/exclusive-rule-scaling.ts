@@ -108,3 +108,19 @@ takeOverlap({ v1: true, v49: true });
 // @ts-expect-error The extra pair conflicts.
 takeOverlap({ v0: true, z: true });
 
+// Chains of four-key rules that share one key with the next: 19 keys are walked.
+type Linked19Opts = { l0?: boolean; l1?: boolean; l2?: boolean; l3?: boolean; l4?: boolean; l5?: boolean; l6?: boolean; l7?: boolean; l8?: boolean; l9?: boolean; l10?: boolean; l11?: boolean; l12?: boolean; l13?: boolean; l14?: boolean; l15?: boolean; l16?: boolean; l17?: boolean; l18?: boolean; };
+type Linked19Rules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['l0', 'l1', 'l2', 'l3'] },
+  { id: 'r1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['l3', 'l4', 'l5', 'l6'] },
+  { id: 'r2'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['l6', 'l7', 'l8', 'l9'] },
+  { id: 'r3'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['l9', 'l10', 'l11', 'l12'] },
+  { id: 'r4'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['l12', 'l13', 'l14', 'l15'] },
+  { id: 'r5'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['l15', 'l16', 'l17', 'l18'] },
+];
+declare function takeLinked19(o: Constrained<Linked19Opts, Linked19Rules>): void;
+takeLinked19({  });
+takeLinked19({ l1: true, l4: true });
+// @ts-expect-error Keys of the last rule conflict.
+takeLinked19({ l17: true, l18: true });
+

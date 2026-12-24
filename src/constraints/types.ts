@@ -1239,8 +1239,9 @@ type KeysIn<
   : Acc;
 // When every two keys of a group conflict (one rule, or rules that pair them all), at most one key
 // is active, which the per-key union of Exclusive states without walking the subsets.
-// Walking the subsets of a larger group would reach the depth limit, so its rules are expanded one
-// by one there, as before. No group in the catalogue comes close.
+// Walking the subsets of a larger group can reach the instantiation limit (a chain of four-key
+// rules does at 25 keys), so its rules are expanded one by one there, as before. The largest
+// group in the catalogue has 6 keys.
 type SmallGroup =
   | 0
   | 1
@@ -1263,18 +1264,7 @@ type SmallGroup =
   | 18
   | 19
   | 20
-  | 21
-  | 22
-  | 23
-  | 24
-  | 25
-  | 26
-  | 27
-  | 28
-  | 29
-  | 30
-  | 31
-  | 32;
+  | 21;
 type RulesInGroup<T, R extends readonly Constraint[], G extends string> = R extends readonly [
   infer H,
   ...infer Rest extends readonly Constraint[],
@@ -1339,10 +1329,8 @@ type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
   ExclusiveKeys<R>,
   ConflictPairs<R>
 >;
-export type Constrained<T, R extends readonly Constraint[]> = UnsatisfiableRule<T, R> extends true
-  ? never
-  : ConstrainedRules<T, R>;
-type ConstrainedRules<T, R extends readonly Constraint[]> = T &
+export type Constrained<T, R extends readonly Constraint[]> = T &
+  (UnsatisfiableRule<T, R> extends true ? never : unknown) &
   CombinedExclusive<T, R> &
   CombinedForbids<T, UnguardedForbids<R>> &
   Rules<T, R>;
