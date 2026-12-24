@@ -32,6 +32,8 @@ jobs:
         run: node --test scripts/native-oracle-env.node-test.mjs
       - name: Git release watch regression
         run: node --test scripts/git-release-watch.node-test.mjs
+      - name: Corpus shard balance regression
+        run: node --test scripts/corpus-shards.node-test.mjs
 
   upstream-snapshots:
     name: Upstream snapshots
@@ -103,20 +105,6 @@ jobs:
       - name: Configure Git line endings
         if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
-      - name: Exclude the test repositories from real-time scanning
-        # The suite starts tens of thousands of short Git processes in temporary repositories;
-        # scanning each executable and every file they write is a large share of the Windows run
-        # time. Only the temporary directory and Git's install directory are excluded (by path, not
-        # by process), so the checkout and the dependency install are still scanned.
-        if: runner.os == 'Windows'
-        shell: pwsh
-        # A speed-up only: the tests must not depend on it.
-        continue-on-error: true
-        run: |
-          $gitRoot = Split-Path (Split-Path (Get-Command git).Source)
-          Add-MpPreference -ExclusionPath ([IO.Path]::GetTempPath())
-          Add-MpPreference -ExclusionPath $gitRoot
-          Get-MpPreference | Select-Object ExclusionPath | Format-List
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
