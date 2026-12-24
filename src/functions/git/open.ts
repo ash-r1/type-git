@@ -90,8 +90,8 @@ async function revParsePath(
  *
  * Git also reads a remote that the configuration does not define from the legacy
  * `$GIT_COMMON_DIR/remotes/<name>` and `branches/<name>` files, whose URLs this check cannot see,
- * so a repository with any entry there is refused too, as is one with a rebase, cherry-pick or
- * revert in progress (`rebase-merge`, `rebase-apply` or `sequencer` is not empty).
+ * so a repository with any entry there is refused too, as is one whose `rebase-merge`,
+ * `rebase-apply` or `sequencer` directory (of any of its worktrees) is not empty.
  */
 async function assertDataOnlyRepoConfig(
   runner: CliRunner,
@@ -145,28 +145,51 @@ async function assertDataOnlyRepoConfig(
   }
 
   // An operation in progress keeps its instructions in these directories, and `--continue` runs
-  // them: a rebase todo list can hold `exec` lines, which run commands.
-  for (const name of ['rebase-merge', 'rebase-apply', 'sequencer']) {
-    const located = await revParsePath(runner, context, [
-      '--path-format=absolute',
-      '--git-path',
-      name,
-    ]);
-    if (located.exitCode !== 0) {
-      throw new GitError(
-        'UnsafeRepoConfig',
-        `Could not locate the Git directory of untrusted repository ${label}`,
-        { ...where, exitCode: located.exitCode, stderr: located.stderr },
-      );
+  // them: a rebase todo list can hold `exec` lines, which run commands. The directories of this
+  // worktree are checked, and those of every linked worktree below the common directory, since
+  // a handle can reach a linked worktree without opening it (worktreeMove).
+  const stateDirs: string[] = [];
+  for (const name of OPERATION_STATE_DIRS) {
+    stateDirs.push(await locatedGitPath(runner, context, label, where, ['--git-path', name]));
+  }
+  const commonDir = await locatedGitPath(runner, context, label, where, ['--git-common-dir']);
+  const worktrees = `${commonDir}/worktrees`;
+  for (const id of await listDirectory(fs, worktrees)) {
+    for (const name of OPERATION_STATE_DIRS) {
+      stateDirs.push(`${worktrees}/${id}/${name}`);
     }
-    if ((await listDirectory(fs, located.path)).length > 0) {
+  }
+  for (const dir of stateDirs) {
+    if ((await listDirectory(fs, dir)).length > 0) {
       throw new GitError(
         'UnsafeRepoConfig',
-        `Refusing untrusted repository ${label}: ${located.path} holds an operation in progress`,
+        `Refusing untrusted repository ${label}: ${dir} is not empty (an operation is in progress)`,
         where,
       );
     }
   }
+}
+
+/** The directories in which a rebase, `am`, cherry-pick or revert keeps its state. */
+const OPERATION_STATE_DIRS = ['rebase-merge', 'rebase-apply', 'sequencer'] as const;
+
+/** An absolute path that `git rev-parse --path-format=absolute <query>` prints, or throw. */
+async function locatedGitPath(
+  runner: CliRunner,
+  context: Exclude<ExecutionContext, { type: 'global' }>,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  query: string[],
+): Promise<string> {
+  const located = await revParsePath(runner, context, ['--path-format=absolute', ...query]);
+  if (located.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not locate the Git directory of untrusted repository ${label}`,
+      { ...where, exitCode: located.exitCode, stderr: located.stderr },
+    );
+  }
+  return located.path;
 }
 
 /** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */

@@ -502,6 +502,27 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('checks the operation state of linked worktrees and accepts empty state directories', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    for (const dir of ['rebase-merge', 'rebase-apply', 'sequencer']) {
+      await mkdir(join(work, '.git', dir), { recursive: true });
+    }
+    // Empty directories hold no operation.
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    const state = join(work, '.git', 'worktrees', 'linked', 'rebase-merge');
+    await mkdir(state, { recursive: true });
+    await writeFile(join(state, 'git-rebase-todo'), 'noop\n');
+    for (const path of [work, linked]) {
+      const error = await tg.openRepo(git, path, { untrusted: true }).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+    }
+  });
+
   // Windows does not allow a newline or carriage return in a file name.
   it.skipIf(process.platform === 'win32').each([
     ['a newline inside', join('name\nsuffix', 'work')],

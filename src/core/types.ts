@@ -592,7 +592,14 @@ export type GitOpenOptions = {
    *   `branch.<name>.merge` and the `filter.lfs.*` values that `git lfs install` writes. Remote
    *   and submodule URLs must be `https`, `http`, `ssh`, `git` or scp-style URLs: a local path
    *   would point Git at another repository whose hooks and configuration are not checked.
-   *   Every populated submodule's configuration is checked the same way.
+   *   Every populated submodule's configuration is checked the same way;
+   * - opening also fails with `'UnsafeRepoConfig'` when the `rebase-merge`, `rebase-apply` or
+   *   `sequencer` directory of the repository, of any of its linked worktrees or of a populated
+   *   submodule is not empty, since `--continue` would carry out the instructions kept there.
+   *   Finish or abort that operation (for example with `git rebase --abort`) without
+   *   `untrusted`, or remove the directory, before opening it again.
+   *
+   * A value other than `true`, `false` or `undefined` throws `GitArgumentError`.
    *
    * The configuration is checked once, when the repository is opened, so the directory must not
    * be changed by anyone else while it is in use. Your own global and system configuration and
