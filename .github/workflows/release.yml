@@ -162,17 +162,23 @@ jobs:
         run: |
           # A tag for this version on another commit means that commit's publish is under way (two
           # commits without changesets share the version); its run publishes the version.
-          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null || true)
+          # matching-refs answers [] for a missing tag, so any failed lookup fails the step.
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq "[.[] | select(.ref == \"refs/tags/$TAG\") | .object.sha][0] // \"\"")
           if [ -n "$EXISTING" ] && [ "$EXISTING" != "$SHA" ]; then
             echo "$TAG already points at $EXISTING; leaving the publish of this version to it"
             exit 0
           fi
+          CREATED=false
           if [ -z "$EXISTING" ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null
+            CREATED=true
           fi
-          # Without a dispatched run nothing would remove the tag, so remove it here.
+          # Without a dispatched run nothing would remove a tag this step created, so remove it.
           if ! gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"; then
-            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" || true
+            if [ "$CREATED" = true ]; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null
+            fi
             exit 1
           fi
 
@@ -246,5 +252,12 @@ jobs:
       - name: Delete the tag
         env:
           GH_TOKEN: ${{ github.token }}
-        # A re-run of this run finds the tag already gone.
-        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/${GITHUB_REF#refs/tags/}" || true
+        # A re-run of this run finds the tag already gone; any other failure fails the job.
+        shell: bash
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          FOUND=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq "[.[] | select(.ref == \"refs/tags/$TAG\")] | length")
+          if [ "$FOUND" -gt 0 ]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null
+          fi
