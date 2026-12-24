@@ -1,5 +1,6 @@
 import { joinBytes } from '../../internal/bytes.js';
 import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
+import { spawnProgram } from '../windows-program.js';
 /**
  * Node.js ExecAdapter implementation
  */
@@ -29,6 +30,22 @@ function resolveChildEnv(
     return env ?? {};
   }
   return env ? { ...process.env, ...env } : process.env;
+}
+
+/** A handle for a process that could not be started: no output, and wait() rejects. */
+function failedHandle(error: unknown): SpawnHandle {
+  const empty: AsyncIterable<string> = {
+    async *[Symbol.asyncIterator]() {
+      // No output.
+    },
+  };
+  return {
+    stdout: empty,
+    stderr: empty,
+    wait: () => Promise.reject(error),
+    kill: () => undefined,
+    [Symbol.asyncDispose]: async () => undefined,
+  };
 }
 
 /**
@@ -143,9 +160,10 @@ export class NodeExecAdapter implements ExecAdapter {
     }
 
     return new Promise((resolve, reject) => {
-      const child = spawn(command, args, {
+      const childEnv = resolveChildEnv(env, inheritEnv);
+      const child = spawn(spawnProgram(command, args, childEnv), args, {
         cwd,
-        env: resolveChildEnv(env, inheritEnv),
+        env: childEnv,
         stdio: [options.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
         ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
       });
@@ -268,9 +286,17 @@ export class NodeExecAdapter implements ExecAdapter {
     }
     const args = argv.slice(1);
 
-    const child = spawn(command, args, {
+    const childEnv = resolveChildEnv(env, inheritEnv);
+    let program: string;
+    try {
+      program = spawnProgram(command, args, childEnv);
+    } catch (error) {
+      // As for a program the spawn itself cannot find: the handle's wait() rejects.
+      return failedHandle(error);
+    }
+    const child = spawn(program, args, {
       cwd,
-      env: resolveChildEnv(env, inheritEnv),
+      env: childEnv,
       stdio: [options.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
       ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
     });

@@ -192,6 +192,20 @@ describe('probeBare validation', () => {
   });
 });
 
+describe('untrusted validation', () => {
+  it.each([1, 'true', 'false', {}, null])('rejects %j before running Git', async (value) => {
+    for (const fn of ['openRepo', 'openBareRepo', 'openAnyRepo'] as const) {
+      const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+      const git = { runtime: adapters };
+
+      await expect(
+        tg[fn](git, '/srv/repo', { untrusted: value as unknown as boolean }),
+      ).rejects.toThrow(new GitArgumentError(`${fn}: untrusted must be a boolean`));
+      expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+    }
+  });
+});
+
 describe('open option errors', () => {
   it.each([
     ['openRepo', { ignoreSystemConfig: 'yes' }, 'openRepo: ignoreSystemConfig must be a boolean'],

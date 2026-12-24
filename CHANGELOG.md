@@ -1,5 +1,82 @@
 # type-git
 
+## 0.11.10
+
+### Patch Changes
+
+- [#542](https://github.com/ash-r1/type-git/pull/542) [`d77d466`](https://github.com/ash-r1/type-git/commit/d77d4669e009cd2ea9b17ed93e17edce68717237) Thanks [@ash-r1](https://github.com/ash-r1)! - On Windows, the Node and Bun adapters resolve a program given by name only (such as the default `git`) against the `PATH` of the child environment before spawning it, and pass the absolute path to the spawn. The working directory, which is the repository directory for most repository commands, is no longer searched: relative `PATH` entries, quoted ones included, resolve against the host process's current directory. A name not found on `PATH` fails with `ENOENT` (`SpawnFailed`). `PATH` entries are split and unquoted as libuv does, except that an entry left empty by its quotes is skipped. The Bun adapter also passes one key of each case-insensitive group of environment variables on Windows (the one Node passes), and the Node adapter's `spawnStreaming` reports a program it cannot find through `wait()`. The Deno adapter already looked names up on `PATH` only and is unchanged, as are other platforms and program paths that contain a directory.
+
+## 0.11.9
+
+### Patch Changes
+
+- [#530](https://github.com/ash-r1/type-git/pull/530) [`4bb7ad5`](https://github.com/ash-r1/type-git/commit/4bb7ad585d0de7147db2e81764723960c8907d48) Thanks [@ash-r1](https://github.com/ash-r1)! - `log()`, `show()`, `branchList()`, `branchCurrent()`, `branchCreate()`, `branchDelete()`,
+  `branchRename()`, `tagList()`, `tagCreate()`, `tagDelete()`, `tagShow()`, `revListCount()`,
+  `symbolicRef()`, `refExists()` and `isAncestor()` now accept a `BareRepo` as well as a
+  `WorktreeRepo`, since Git runs them without a work tree. `diff()` and `hasDiff()` accept a
+  `BareRepo` for two commits (`'A..B'`, `'A...B'`, `'R^!'`, `'R^-<n>'`) or with `staged` and one
+  revision; a single revision without `staged`, no target, or `mergeBase` without `staged` is a type
+  error there (and a `GitArgumentError` for a target that is not a literal), because Git would
+  compare with the missing work tree. A `Repo` handle of either kind takes the same forms. With `staged`, two commits are a type error (and a
+  `GitArgumentError` for a target that is not a literal), as Git refuses them with its usage.
+  On a `BareRepo`, `branchDelete()` refuses the branch that `HEAD` points to, also through any link of
+  HEAD's symbolic-ref chain or a name such as `topic@{u}` that expands to it, which Git would delete there (even with `-d`) and leave
+  `HEAD` unborn.
+
+- [#534](https://github.com/ash-r1/type-git/pull/534) [`ce67bbb`](https://github.com/ash-r1/type-git/commit/ce67bbb9540293294b0239aa3f5c43172169293f) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `branch` grammar now refuses `--forked`, `--delete-merged` and `--set-upstream-to` values that no ref can name, such as an empty value, `a..b` or `x.lock` (and, for `--set-upstream-to`, revisions such as `main~1`); Git 2.56 refuses them whatever the repository holds, `--forked` while parsing and the others after it, so a help word still wins where Git lets it. With this check `branch` is fully audited against Git 2.56.1. The strict `worktree add` grammar likewise refuses an empty commit-ish, which never resolves. Refusals and behavior that the audit leaves to Git for `mv`, `apply`, `config edit`, `worktree add` and `maintenance run` now have Git 2.56.1 witnesses that run the same argv in two prepared states and reach different outcomes.
+
+- [#531](https://github.com/ash-r1/type-git/pull/531) [`4d266fd`](https://github.com/ash-r1/type-git/commit/4d266fd095b8768dc1be1f6ae5b7528db1dc5a5d) Thanks [@ash-r1](https://github.com/ash-r1)! - Record the `commit-tree` audit against Git 2.56.1: every refusal site of `builtin/commit-tree.c`
+  is classified, and a native corpus of 557 outcomes confirms that the strict grammar accepts
+  exactly what Git accepts from argv. Object names, message files and signing are left to Git.
+
+- [#531](https://github.com/ash-r1/type-git/pull/531) [`4d266fd`](https://github.com/ash-r1/type-git/commit/4d266fd095b8768dc1be1f6ae5b7528db1dc5a5d) Thanks [@ash-r1](https://github.com/ash-r1)! - `command(repo, 'hash-object', ...)` now refuses a `-t` value other than `blob`, `tree`, `commit`
+  or `tag` when a file or `--stdin` is hashed, as Git does. The `hash-object` audit against Git
+  2.56.1 classifies every refusal site of `builtin/hash-object.c`, and a native corpus of 730
+  outcomes confirms the strict grammar; missing files and content that fails the type's format
+  check are left to Git.
+
+- [#535](https://github.com/ash-r1/type-git/pull/535) [`702dc2d`](https://github.com/ash-r1/type-git/commit/702dc2d52ab83c125805aecdb6166db55ae38b6e) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `GitError.isLockConflict()`. It returns `true` when Git failed because a lock file it needs already exists: `Unable to create '<path>.lock': File exists.` (the index, refs, `packed-refs`, `shallow` and the other files Git locks the same way, also after `cannot lock ref '<ref>': `), `could not lock config file <file>: File exists`, `could not lock '<file>': File exists` (cherry-pick, revert and rebase), and the reftable backend's `cannot lock references`. Only lines that start with Git's own `fatal:` / `error:` count, so a lock in the remote repository that Git relays as `remote: error: ...` does not. `category` is unchanged.
+
+  `isRetryable()` stays `false` for these errors. The lock may belong to a Git process that will release it, but it may also have been left by an aborted or crashed Git (on Windows an abort always force-terminates Git), and then no retry succeeds until it is removed; Git already waits a little for some locks itself. docs/adapters.md now has a "Lock files left by an abort" section on which locks an abort can leave and how to recover.
+
+- [#533](https://github.com/ash-r1/type-git/pull/533) [`edaa821`](https://github.com/ash-r1/type-git/commit/edaa821f3b040edcfce2795a702b1ddceb579667) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the merge-base modes to `type-git/plumbing`. `mergeBase` returns the best common ancestor of two or more commits, or all of them with `all` (`--all`). `mergeBaseOctopus` (`--octopus`), `mergeBaseIndependent` (`--independent`) and `mergeBaseForkPoint` (`--fork-point`) cover the other modes. The list modes return an empty array when there is no answer, and `mergeBaseForkPoint` returns `undefined` when Git finds no fork point.
+
+- [#540](https://github.com/ash-r1/type-git/pull/540) [`a0da027`](https://github.com/ash-r1/type-git/commit/a0da02794cda1fa4d6a78f8c7f0c272c3ba25286) Thanks [@ash-r1](https://github.com/ash-r1)! - Reject values that are not strings where a string is expected. The operand checks of the convenience APIs (remotes, URLs, refs, revisions, refspecs, tag and branch names, LFS object IDs and the like) and every argv word passed to the Git process, including `raw()`, now throw `GitArgumentError` for an array, a number, `null`, a `String` object or any other non-string value, instead of converting it to text. A list option given as a single string is also refused instead of being read character by character.
+
+  List checks (`checkedOperands`, LFS object IDs and path lists) now check and return one copy of the caller's array, so the strings passed to Git are the strings that were checked. `lfs.push` with `stdin` checks the same ref it writes to stdin.
+
+- [#531](https://github.com/ash-r1/type-git/pull/531) [`4d266fd`](https://github.com/ash-r1/type-git/commit/4d266fd095b8768dc1be1f6ae5b7528db1dc5a5d) Thanks [@ash-r1](https://github.com/ash-r1)! - `command(repo, 'read-tree', ...)` now checks the `--recurse-submodules` value as a Git boolean, as
+  Git does while it parses the options, and refuses a nonempty `--prefix` together with
+  `--debug-unpack`, which makes Git 2.55.0 through 2.56.1 crash and leave `index.lock` behind. The
+  `read-tree` audit against Git 2.56.1 classifies every refusal site of `builtin/read-tree.c`, and a
+  native corpus of 960 outcomes confirms the strict grammar; tree objects and the index state are
+  left to Git.
+
+- [#533](https://github.com/ash-r1/type-git/pull/533) [`edaa821`](https://github.com/ash-r1/type-git/commit/edaa821f3b040edcfce2795a702b1ddceb579667) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining ref plumbing operations to `type-git/plumbing`. `symbolicRef` accepts `short` (`--short`) and `recurse` (`false` sends `--no-recurse`, Git 2.39+) when reading, and `reason` (`-m`, an empty reason is refused as Git refuses it) when setting. The new `symbolicRefDelete` deletes a symbolic ref (`--delete`). The new `showRef` lists refs as `{ name, hash, peeled? }`, with `branches`, `tags`, `head`, `dereference` and `patterns`, and returns an empty array when nothing matches. When setting, `symbolicRef` now refuses a name that Git 2.56 refuses to write (anything but a `HEAD`-like name of capitals and `_` other than `FETCH_HEAD`, `MERGE_HEAD` and Git state files such as `CONFIG` or `BISECT_LOG`, or a valid ref name below `refs/`), because older Git writes such names as files, even outside the repository, and a target that is not a valid ref name, which Git before 2.43 writes as is. The merge-base list modes throw when Git reports an error on stderr (`mergeBaseIndependent` also when Git before 2.56 still exits 0); `mergeBaseForkPoint` skips reflog entries whose commit is gone, as Git does. On Git before 2.43, which reports every broken ref on stderr, also ones the options leave out, `showRef` throws only for a broken ref the options select, as newer Git does.
+
+- [#531](https://github.com/ash-r1/type-git/pull/531) [`4d266fd`](https://github.com/ash-r1/type-git/commit/4d266fd095b8768dc1be1f6ae5b7528db1dc5a5d) Thanks [@ash-r1](https://github.com/ash-r1)! - `command(repo, 'update-index', ...)` now checks `--cacheinfo` as Git reads it: one
+  `<mode>,<object>,<path>` word, or else three words (a mode, an object ID and a path, the last two
+  written as operands, which Git reads raw, so they may start with a dash), and refuses the entry
+  paths that Git refuses whatever the settings (empty, `.`, `..` and `.git` components, and
+  `.gitmodules` for a symbolic link); a malformed form is refused before Git runs. `--help-all` and
+  the completion helpers are accepted, and `-h` after other words exits at its position as in Git,
+  so later checks no longer refuse it. The `update-index` audit against Git 2.56.1 classifies every
+  refusal site of `builtin/update-index.c`, and a native corpus of 1,030 outcomes confirms the
+  strict grammar; paths, index entries, stdin input and the NTFS and HFS path checks are left to
+  Git.
+
+- [#531](https://github.com/ash-r1/type-git/pull/531) [`4d266fd`](https://github.com/ash-r1/type-git/commit/4d266fd095b8768dc1be1f6ae5b7528db1dc5a5d) Thanks [@ash-r1](https://github.com/ash-r1)! - `command(repo, 'update-ref', ...)` now refuses the ref names that Git refuses before it touches a
+  ref: the pseudorefs `FETCH_HEAD` and `MERGE_HEAD`, a name that fails `check_refname_format` for
+  an update, and, for a delete or an update to the null object ID, a name that is not safe (such as
+  a lower-case one-level name). An empty new value is refused too. The `update-ref` audit against
+  Git 2.56.1 classifies every refusal site of `builtin/update-ref.c`, and a native corpus of 819
+  outcomes confirms the strict grammar; object names, ref locks and the `--stdin` protocol are left
+  to Git.
+
+- [#531](https://github.com/ash-r1/type-git/pull/531) [`4d266fd`](https://github.com/ash-r1/type-git/commit/4d266fd095b8768dc1be1f6ae5b7528db1dc5a5d) Thanks [@ash-r1](https://github.com/ash-r1)! - Record the `write-tree` audit against Git 2.56.1: every refusal site of `builtin/write-tree.c` is
+  classified, and a native corpus of 229 outcomes confirms that the strict grammar accepts exactly
+  what Git accepts from argv. A `--prefix` that names no directory of the index is left to Git.
+
 ## 0.11.8
 
 ### Patch Changes
