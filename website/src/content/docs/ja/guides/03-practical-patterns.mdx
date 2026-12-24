@@ -146,7 +146,26 @@ await git.clone(ctx, url, './repo', {
 
 ## エラーハンドリング
 
-type-gitは `GitError` クラスで構造化されたエラー情報を提供します。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
+type-gitは `GitError` クラスで構造化されたエラー情報を提供します。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。`GitArgumentError` は `GitError` を継承していないので、両方を扱う `catch` では両方を確かめてください。
+
+```typescript
+import { GitArgumentError, GitError } from 'type-git';
+
+try {
+  await git.switch(repo, branchName);
+} catch (error) {
+  if (error instanceof GitArgumentError) {
+    // Gitを起動する前に拒否された（たとえば '-' で始まるブランチ名）
+    console.log('不正な引数:', error.message);
+  } else if (error instanceof GitError) {
+    console.log(error.kind, error.category, error.context.exitCode);
+  } else {
+    throw error;
+  }
+}
+```
+
+Gitが標準エラーに何も書かないと、`error.message` は `Git exited with code <n>` だけになります。競合したときの `stash pop` のように理由を標準出力に書くコマンドもあるので、`error.context.stdout` も確かめてください。
 
 ### GitErrorの構造
 

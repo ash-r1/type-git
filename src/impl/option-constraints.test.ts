@@ -689,10 +689,13 @@ describe('option constraints against independent Git executions', () => {
       '+refs/heads/*:refs/remotes/origin/*',
     ]);
     raw(['-C', repo.workdir, 'update-ref', 'refs/remotes/origin/feat', 'HEAD']);
-    // Only an accepted checkout changes HEAD or creates a branch.
+    // Only an accepted checkout changes HEAD or creates a branch, so the repository is reset
+    // after a run that succeeded and not before each case (two native runs per case otherwise).
+    let dirty = true;
     const reset = () => {
       raw(['-C', repo.workdir, 'checkout', '-qf', 'main']);
       raw(['-C', repo.workdir, 'branch', '-qD', 'neu', 'feat', 'a..b']);
+      dirty = false;
     };
     for (const options of assignments({
       createBranch: [undefined, true],
@@ -747,8 +750,11 @@ describe('option constraints against independent Git executions', () => {
         if (options.startPoint) {
           args.push(String(options.startPoint));
         }
-        reset();
+        if (dirty) {
+          reset();
+        }
         const result = raw(args);
+        dirty ||= result.status === 0;
         const rejected = [
           ...violations(COMMAND_CONSTRAINTS.checkoutBranch, options),
           ...violations(INPUT_CONSTRAINTS.checkoutTarget, { ...options, target }),
@@ -772,6 +778,7 @@ describe('option constraints against independent Git executions', () => {
           expect(startsAt(target), label).toBe(startCommit);
           reset();
           await expect(tg.checkout(repo, target, options as never), label).resolves.toBeUndefined();
+          dirty = true;
           expect(startsAt(target), label).toBe(startCommit);
         }
       }
