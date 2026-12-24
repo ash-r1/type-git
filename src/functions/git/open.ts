@@ -175,7 +175,15 @@ async function unopenablePath(
   // The message names the program too (Node: `spawn <program> <code>`), which may contain these
   // words: remove that one mention and match the rest.
   const program = error.context.argv?.[0];
-  const message = program ? error.message.replace(program, '') : error.message;
+  let message = error.message;
+  if (program && !/[\\/]/.test(program)) {
+    // On Windows the Node and Bun adapters spawn the absolute path they found on PATH, which the
+    // message names instead (`spawn C:\...\git.exe ENOENT`): remove that path first.
+    const name = program.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const resolved = new RegExp(`[A-Za-z]:\\\\[^'"]*\\\\${name}(?:\\.(?:com|exe))?`, 'i');
+    message = message.replace(resolved, '');
+  }
+  message = program ? message.replace(program, '') : message;
   const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
   if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
     return undefined;

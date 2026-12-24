@@ -1,6 +1,6 @@
 import { readBytes } from '../../internal/bytes.js';
 import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
-import { spawnProgram } from '../windows-program.js';
+import { spawnProgram, windowsChildEnv } from '../windows-program.js';
 /**
  * Bun ExecAdapter implementation
  *
@@ -219,7 +219,7 @@ export class BunExecAdapter implements ExecAdapter {
       };
     }
 
-    const childEnv = resolveChildEnv(env, inheritEnv);
+    const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
     const proc = Bun.spawn([spawnProgram(command, args, childEnv, cwd), ...args], {
       cwd,
       env: childEnv,
@@ -355,7 +355,7 @@ export class BunExecAdapter implements ExecAdapter {
     const args = argv.slice(1);
     let aborted = false;
 
-    const childEnv = resolveChildEnv(env, inheritEnv);
+    const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
     const proc = Bun.spawn([spawnProgram(command, args, childEnv, cwd), ...args], {
       cwd,
       env: childEnv,

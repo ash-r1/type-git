@@ -52,8 +52,8 @@ describe.skipIf(process.platform !== 'win32')('program lookup on Windows', () =>
     const empty = join(dir, 'empty');
     await mkdir(empty, { recursive: true });
     // Without a Git on PATH the spawn fails instead of starting the repository's git.exe.
-    await expect(tg.raw(repo, ['--version'], { env: { PATH: empty } })).rejects.toBeInstanceOf(
-      GitError,
-    );
+    const error = await tg.raw(repo, ['--version'], { env: { PATH: empty } }).catch((e) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).kind).toBe('SpawnFailed');
   });
 });

@@ -6,7 +6,8 @@ import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { spawnProgram } from './windows-program.js';
+import { NodeExecAdapter } from './node/exec.js';
+import { searchPathEntries, spawnProgram, windowsChildEnv } from './windows-program.js';
 
 describe('spawnProgram', () => {
   it('leaves the name unchanged on other platforms', () => {
@@ -29,6 +30,40 @@ describe('spawnProgram', () => {
     }
     expect(error).toBeInstanceOf(Error);
     expect(error).toMatchObject({ code: 'ENOENT', path: 'type-git-no-such-program' });
+  });
+});
+
+describe('searchPathEntries', () => {
+  it('splits on semicolons outside quotes and removes one quote at each end', () => {
+    expect(searchPathEntries('C:\\a;;"C:\\b;c";\'C:\\d\';rel;')).toEqual([
+      'C:\\a',
+      'C:\\b;c',
+      'C:\\d',
+      'rel',
+    ]);
+  });
+
+  it('leaves out entries that are empty, also once their quotes are removed', () => {
+    expect(searchPathEntries('')).toEqual([]);
+    expect(searchPathEntries(';"";\'\';C:\\x')).toEqual(['C:\\x']);
+  });
+
+  it('reads an unterminated quote to the end', () => {
+    expect(searchPathEntries('"C:\\a;b')).toEqual(['C:\\a;b']);
+  });
+});
+
+describe('windowsChildEnv', () => {
+  it('keeps the first key in sorting order of each case-insensitive group on Windows', () => {
+    expect(windowsChildEnv({ Path: 'a', PATH: 'b', HOME: 'h' }, 'win32')).toEqual({
+      HOME: 'h',
+      PATH: 'b',
+    });
+  });
+
+  it('leaves the environment unchanged on other platforms', () => {
+    const env = { Path: 'a', PATH: 'b' };
+    expect(windowsChildEnv(env, 'linux')).toBe(env);
   });
 });
 
@@ -78,5 +113,18 @@ describe.skipIf(process.platform !== 'win32')('spawnProgram on Windows', () => {
     expect(() => spawnProgram('tool', [], { PATH: join(dir, 'first') }, join(dir, 'cwd'))).toThrow(
       /ENOENT/,
     );
+  });
+
+  it('fails every Node adapter entry point when the name is not on PATH', async () => {
+    const adapter = new NodeExecAdapter();
+    const options = {
+      argv: ['tool', '--version'],
+      env: { PATH: join(dir, 'first') },
+      inheritEnv: false,
+      cwd: join(dir, 'cwd'),
+    };
+    await expect(adapter.spawn(options)).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(adapter.spawnBytes(options)).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(adapter.spawnStreaming(options).wait()).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });

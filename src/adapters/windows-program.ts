@@ -21,21 +21,85 @@ function isFile(path: string): boolean {
 }
 
 /**
- * The `PATH` value the child searches: the variant Node passes on (the first key in sorting
- * order among the case variants), or the parent's `PATH` when the child environment has none, as
- * libuv falls back to it.
+ * The key among the case variants of `name` in `env` that Node passes on to the child: Node sorts
+ * the keys and keeps the first of each case-insensitive group, before it drops undefined values.
+ */
+function firstVariant(env: Record<string, string | undefined>, name: string): string | undefined {
+  return Object.keys(env)
+    .filter((key) => key.toUpperCase() === name)
+    .sort()[0];
+}
+
+/**
+ * The `PATH` value the child searches: the variant the child receives, or the parent's `PATH`
+ * when the child receives none, as libuv falls back to it.
  */
 function searchPathOf(env: Record<string, string | undefined>): string {
-  const key = Object.keys(env)
-    .filter((name) => name.toUpperCase() === 'PATH' && env[name] !== undefined)
-    .sort()[0];
-  if (key !== undefined) {
-    return env[key] as string;
+  const key = firstVariant(env, 'PATH');
+  const value = key === undefined ? undefined : env[key];
+  if (value !== undefined) {
+    return value;
   }
-  const parentKey = Object.keys(process.env)
-    .filter((name) => name.toUpperCase() === 'PATH' && process.env[name] !== undefined)
-    .sort()[0];
-  return parentKey === undefined ? '' : (process.env[parentKey] as string);
+  const parentKey = firstVariant(process.env, 'PATH');
+  return (parentKey === undefined ? undefined : process.env[parentKey]) ?? '';
+}
+
+/**
+ * The directories of a Windows `PATH` value, split the way libuv's search_path does: an entry
+ * that starts with `"` or `'` runs to the matching quote before the next `;` is looked for, and
+ * one leading and one trailing quote character are removed. Empty entries are left out; libuv
+ * skips a zero-length entry, and an entry that is empty only once its quotes are removed (which
+ * libuv would read as the working directory) is left out too.
+ */
+export function searchPathEntries(path: string): string[] {
+  const entries: string[] = [];
+  let start = 0;
+  while (start <= path.length) {
+    let end = start;
+    const quote = path[start];
+    if (quote === '"' || quote === "'") {
+      const close = path.indexOf(quote, start + 1);
+      end = close === -1 ? path.length : close;
+    }
+    const separator = path.indexOf(';', end);
+    end = separator === -1 ? path.length : separator;
+    let entry = path.slice(start, end);
+    if (entry.startsWith('"') || entry.startsWith("'")) {
+      entry = entry.slice(1);
+    }
+    if (entry.endsWith('"') || entry.endsWith("'")) {
+      entry = entry.slice(0, -1);
+    }
+    if (entry !== '') {
+      entries.push(entry);
+    }
+    start = end + 1;
+  }
+  return entries;
+}
+
+/**
+ * On Windows, keep one key of each case-insensitive group of `env`, the one Node keeps (the first
+ * in sorting order), so that a runtime that passes every key (Bun) gives the child the same `PATH`
+ * that {@link spawnProgram} searched. Other platforms get `env` unchanged.
+ */
+export function windowsChildEnv<T extends Record<string, string | undefined>>(
+  env: T,
+  platform: string = process.platform,
+): T {
+  if (platform !== 'win32') {
+    return env;
+  }
+  const seen = new Set<string>();
+  const result: Record<string, string | undefined> = {};
+  for (const key of Object.keys(env).sort()) {
+    const upper = key.toUpperCase();
+    if (!seen.has(upper)) {
+      seen.add(upper);
+      result[key] = env[key];
+    }
+  }
+  return result as T;
 }
 
 /** An error shaped like the one a spawn reports for a program it cannot find. */
@@ -53,8 +117,8 @@ function notFound(command: string, args: readonly string[]): Error {
  * The program to spawn for `command`.
  *
  * On Windows, a name without a directory or drive is resolved against `PATH` of the child
- * environment: each nonempty entry (quotes removed, a relative entry resolved against the child's
- * working directory, as libuv does), trying the name as given when it has an extension, then with
+ * environment: each entry of {@link searchPathEntries} (a relative entry resolved against the
+ * child's working directory, as libuv does), trying the name as given when it has an extension, then with
  * `.com` and `.exe`. The result is an absolute path. A name not found there throws an `ENOENT`
  * error instead of being looked up in the working directory. On other platforms, and for a name
  * with a directory or drive, `command` is returned unchanged.
@@ -75,12 +139,7 @@ export function spawnProgram(
     `${command}.exe`,
   ];
   const base = win32.resolve(process.cwd(), cwd ?? '.');
-  for (const raw of searchPathOf(env).split(';')) {
-    const entry =
-      raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw;
-    if (entry === '') {
-      continue;
-    }
+  for (const entry of searchPathEntries(searchPathOf(env))) {
     const directory = win32.resolve(base, entry);
     for (const name of names) {
       const candidate = win32.join(directory, name);
