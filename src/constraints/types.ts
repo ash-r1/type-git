@@ -1155,23 +1155,31 @@ type CombinedForbids<
 // active together. Intersecting each rule's union separately would multiply the members (several
 // thousand for push) before TypeScript could discard the redundant ones.
 // Every key once, in rule order; accumulated so that long rule lists stay within the depth limit.
+// Only keys the option type declares take part: the rule-by-rule form never constrained the
+// others, and an undeclared key must not join otherwise independent rules into one group.
 type ExclusiveKeys<
+  T,
   R extends readonly Constraint[],
   Acc extends readonly string[] = [],
 > = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
   ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
-    ? ExclusiveKeys<Rest, AddKeys<Acc, K>>
-    : ExclusiveKeys<Rest, Acc>
+    ? ExclusiveKeys<T, Rest, AddKeys<Acc, K, Extract<keyof T, string>>>
+    : ExclusiveKeys<T, Rest, Acc>
   : Acc;
-type AddKeys<Acc extends readonly string[], K extends readonly string[]> = K extends readonly [
-  infer H extends string,
-  ...infer Rest extends readonly string[],
-]
-  ? AddKeys<[H] extends [Acc[number]] ? Acc : [...Acc, H], Rest>
+type AddKeys<
+  Acc extends readonly string[],
+  K extends readonly string[],
+  Declared extends string,
+> = K extends readonly [infer H extends string, ...infer Rest extends readonly string[]]
+  ? AddKeys<
+      [H] extends [Acc[number]] ? Acc : [H] extends [Declared] ? [...Acc, H] : Acc,
+      Rest,
+      Declared
+    >
   : Acc;
-type ConflictPairs<R extends readonly Constraint[]> = R[number] extends infer H
+type ConflictPairs<T, R extends readonly Constraint[]> = R[number] extends infer H
   ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
-    ? PairsOf<K[number]>
+    ? PairsOf<Extract<K[number], keyof T>>
     : never
   : never;
 type PairsOf<K extends string, All extends string = K> = K extends unknown
@@ -1214,12 +1222,15 @@ type Maximal<S extends string, Bad extends string, All extends string> = true ex
 // Keys of exclusive rules that share no key with each other never interact, so each group of
 // connected rules is expanded on its own and the groups are intersected, as single rules were.
 type ExclusiveComponents<
+  T,
   R extends readonly Constraint[],
   Groups extends readonly string[] = [],
 > = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
   ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
-    ? ExclusiveComponents<Rest, JoinGroup<Groups, K[number]>>
-    : ExclusiveComponents<Rest, Groups>
+    ? [Extract<K[number], keyof T>] extends [never]
+      ? ExclusiveComponents<T, Rest, Groups> // UnsatisfiableRule handles a rule with no declared key.
+      : ExclusiveComponents<T, Rest, JoinGroup<Groups, Extract<K[number], keyof T>>>
+    : ExclusiveComponents<T, Rest, Groups>
   : Groups;
 type JoinGroup<
   Groups extends readonly string[],
@@ -1239,32 +1250,10 @@ type KeysIn<
   : Acc;
 // When every two keys of a group conflict (one rule, or rules that pair them all), at most one key
 // is active, which the per-key union of Exclusive states without walking the subsets.
-// Walking the subsets of a larger group can reach the instantiation limit (a chain of four-key
-// rules does at 25 keys), so its rules are expanded one by one there, as before. The largest
-// group in the catalogue has 6 keys.
-type SmallGroup =
-  | 0
-  | 1
-  | 2
-  | 3
-  | 4
-  | 5
-  | 6
-  | 7
-  | 8
-  | 9
-  | 10
-  | 11
-  | 12
-  | 13
-  | 14
-  | 15
-  | 16
-  | 17
-  | 18
-  | 19
-  | 20
-  | 21;
+// Walking the subsets of a larger group can reach the instantiation limit (some 21-key groups do,
+// depending on how their rules overlap), so its rules are expanded one by one there, as before.
+// The largest group in the catalogue has 6 keys.
+type SmallGroup = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 type RulesInGroup<T, R extends readonly Constraint[], G extends string> = R extends readonly [
   infer H,
   ...infer Rest extends readonly Constraint[],
@@ -1325,9 +1314,9 @@ type GroupsExclusive<
 type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
   T,
   R,
-  ExclusiveComponents<R>,
-  ExclusiveKeys<R>,
-  ConflictPairs<R>
+  ExclusiveComponents<T, R>,
+  ExclusiveKeys<T, R>,
+  ConflictPairs<T, R>
 >;
 export type Constrained<T, R extends readonly Constraint[]> = T &
   (UnsatisfiableRule<T, R> extends true ? never : unknown) &
