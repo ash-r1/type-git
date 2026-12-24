@@ -85,9 +85,24 @@ describe('function API fixes', () => {
     expect(await run(repo, ['log', '-1', '--format=%B'])).not.toMatch(/^#/m);
   });
 
+  it('merge continue leaves the scissors cleanup as configured', async () => {
+    await run(repo, ['config', 'commit.cleanup', 'scissors']);
+    const result = await merge(repo, 'topic', { message: 'Merge topic\n\n#42 tracked here' });
+    expect(result.success).toBe(false);
+    await writeFile(join(repo.workdir, 'f'), 'resolved\n');
+    await run(repo, ['add', 'f']);
+    await merge(repo, '', { continue: true });
+    expect(await run(repo, ['log', '-1', '--format=%B'])).toMatch(
+      /^Merge topic\n\n#42 tracked here/,
+    );
+  });
+
   it('a rebase conflict has category conflict, and continue finishes without an editor', async () => {
     await run(repo, ['checkout', '-q', 'topic']);
-    await run(repo, ['config', 'commit.cleanup', 'verbatim']);
+    // A later pick whose message starts with the comment character must keep its message.
+    await writeFile(join(repo.workdir, 'g'), 'g\n');
+    await run(repo, ['add', 'g']);
+    await run(repo, ['commit', '-q', '-m', '#456 add g\n\nDetails of g']);
     const error = await rebase(repo, { upstream: 'main' }).then(
       () => undefined,
       (caught: unknown) => caught,
@@ -97,8 +112,9 @@ describe('function API fixes', () => {
     await writeFile(join(repo.workdir, 'f'), 'resolved\n');
     await run(repo, ['add', 'f']);
     await rebase(repo, { continue: true });
-    expect(await run(repo, ['log', '-1', '--format=%B'])).toBe('topic change');
-    expect(await run(repo, ['rev-parse', 'HEAD~1'])).toBe(await run(repo, ['rev-parse', 'main']));
+    expect(await run(repo, ['log', '-1', '--format=%B'])).toBe('#456 add g\n\nDetails of g');
+    expect(await run(repo, ['log', '-1', '--format=%B', 'HEAD~1'])).toBe('topic change');
+    expect(await run(repo, ['rev-parse', 'HEAD~2'])).toBe(await run(repo, ['rev-parse', 'main']));
   });
 
   it('show returns plain text under color.ui=always', async () => {

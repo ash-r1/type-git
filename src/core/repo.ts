@@ -1009,8 +1009,10 @@ export type MergeOpts = CheckedOptions<
     abort?: boolean;
     /**
      * Continue the merge after the conflicts are resolved and staged. No editor runs: Git commits
-     * the message it prepared, with its comment lines (including message lines that start with
-     * the comment character) removed. A `GIT_EDITOR` passed in the environment still runs.
+     * the message it prepared as if it were saved unchanged, so the configured `commit.cleanup`
+     * applies (by default, lines that start with the comment character are removed). With
+     * `whitespace` or `verbatim`, which would keep Git's comment lines, `strip` is used. A
+     * `GIT_EDITOR` passed in the environment still runs.
      */
     continue?: boolean;
     /** Bypass pre-merge-commit hook */
@@ -1561,9 +1563,11 @@ export type RebaseOpts = CheckedOptions<
     /** Abort rebase */
     abort?: boolean;
     /**
-     * Continue the rebase after the conflicts are resolved and staged. No editor runs: Git commits
-     * the message it prepared, with its comment lines (including message lines that start with
-     * the comment character) removed. A `GIT_EDITOR` passed in the environment still runs.
+     * Continue the rebase after the conflicts are resolved and staged. No editor runs: Git
+     * commits the message it prepared as if it were saved unchanged, so the configured
+     * `commit.cleanup` applies (by default, lines that start with the comment character are
+     * removed). With `whitespace` or `verbatim`, Git's comment lines stay in that commit's
+     * message. A `GIT_EDITOR` passed in the environment still runs.
      */
     continue?: boolean;
     /** Skip current commit */
