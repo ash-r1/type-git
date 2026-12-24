@@ -119,6 +119,22 @@ describe('LFS skip-smudge mode', () => {
     expect(envForSubcommand(spawn, 'checkout')).toMatchObject({ GIT_LFS_SKIP_SMUDGE: '1' });
   });
 
+  it('refuses a mode whose flags are not booleans, and keeps a copy of the mode', async () => {
+    const { repo, spawn } = makeRepo('enabled');
+    expect(() => tg.setLfsMode(repo, { skipSmudge: 'true' } as unknown as LfsMode)).toThrow(
+      'setLfsMode: lfs.skipSmudge must be a boolean',
+    );
+    expect(() => tg.setLfsMode(repo, 'off' as unknown as LfsMode)).toThrow(
+      "setLfsMode: lfs must be 'enabled', 'disabled' or an object",
+    );
+
+    const mode = { skipSmudge: true };
+    tg.setLfsMode(repo, mode);
+    mode.skipSmudge = false;
+    await tg.checkout(repo, 'b');
+    expect(envForSubcommand(spawn, 'checkout')).toMatchObject({ GIT_LFS_SKIP_SMUDGE: '1' });
+  });
+
   it('does not inject GIT_LFS_SKIP_SMUDGE into non-smudge operations like status', async () => {
     const { repo, spawn } = makeRepo({ skipSmudge: true });
     await tg.status(repo);

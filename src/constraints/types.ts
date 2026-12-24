@@ -116,14 +116,15 @@ type IsUnknownScalar<V> = string extends V
           : V extends object
             ? true
             : false;
+// A member of V whose literal value is not known at compile time.
+type IsBroadScalar<V> = V extends unknown ? IsUnknownScalar<V> : never;
 type EqualKeys<T, K extends keyof T, V extends string, Included extends boolean> = V extends keyof T
   ? Included extends true
     ? { [P in K]?: T[P] & T[V] }
-    : IsUnknownScalar<T[K]> extends true
+    : // Two unions of literals may be equal when they share a member; broad values stay runtime.
+      true extends IsBroadScalar<T[K]> | IsBroadScalar<T[V]>
       ? unknown
-      : IsUnknownScalar<T[V]> extends true
-        ? unknown
-        : { [P in K]?: Exclude<T[P], T[V]> }
+      : { [P in K]?: Exclude<T[P], T[V]> }
   : unknown;
 type InvalidElement<E, Allowed> = E extends unknown
   ? unknown extends E
@@ -156,7 +157,102 @@ type KnownRepeat<V> = V extends readonly [infer H, ...infer R]
     ? true
     : KnownRepeat<R>
   : false;
-type RepeatMatch<V, Included extends boolean> = KnownRepeat<V> extends Included ? V : never;
+// A tuple element typed as a union of literals is checked member by member: a refusal applies when
+// any member completes it, and a requirement holds only when every member meets it.
+// Only word values expand: a union of argument tokens can set several keys together, and checking
+// those keys one at a time would refuse combinations that no single token produces.
+type UnionElements<V, C extends unknown[] = []> = V extends readonly [infer H, ...infer R]
+  ? UnionElements<R, [H] extends [string | number] ? (IsUnion<H> extends true ? [...C, 0] : C) : C>
+  : C['length'];
+type ExpandUnions<V> = V extends readonly [infer H, ...infer R]
+  ? [H] extends [string | number]
+    ? SpreadMembers<H, ExpandUnions<R>>
+    : [H, ...ExpandUnions<R>]
+  : V;
+type SpreadMembers<H, R extends readonly unknown[]> = H extends unknown ? [H, ...R] : never;
+// One union word expands to one tuple per member, whatever its size. Inputs with more than one
+// union word keep the runtime check: the expansion would multiply their members, and bounding that
+// product would need a member count, which is itself costly for a large union.
+type ExpandFew<V> = UnionElements<V> extends 1 ? ExpandUnions<V> : V;
+// True when the element has a known literal member outside Allowed. Each element of a list picks
+// its member on its own, so counting such elements decides every combination without expanding.
+type KnownOutsideMember<H, Allowed> = H extends unknown
+  ? IsUnknownScalar<H> extends true
+    ? false
+    : [H] extends [Allowed]
+      ? false
+      : true
+  : never;
+// True when more than N elements can be known literals outside Allowed, counting from C. Broad
+// elements are not counted: the runtime check decides them. A list that is itself a union (one per
+// combination of earlier union values) is read position by position, each position taking the
+// members of every list, so the lists are not walked one at a time. Lists of one length hold the
+// same callbacks at each position.
+// Members from different lists may add up across positions, so the count is exact only while N is
+// 1, as in every maxOutside rule of the catalogue: one earlier outside position already exceeds it.
+type OverOutside<
+  V extends readonly unknown[],
+  Allowed,
+  N extends number,
+  C extends unknown[] = [],
+  I extends unknown[] = [],
+> = I['length'] extends V['length']
+  ? false
+  : true extends KnownOutsideMember<V[I['length']], Allowed>
+    ? C['length'] extends N
+      ? true
+      : OverOutside<V, Allowed, N, [...C, 0], [...I, 0]>
+    : OverOutside<V, Allowed, N, C, [...I, 0]>;
+// Lists of different lengths, or of unknown length, stay a runtime check: their positions need not
+// hold the same callbacks.
+type OverOutsideList<V, Allowed, N extends number, C extends unknown[]> = [V] extends [never]
+  ? false
+  : [V] extends [readonly unknown[]]
+    ? number extends V['length']
+      ? false
+      : IsUnion<V['length']> extends true
+        ? false
+        : OverOutside<V, Allowed, N, C>
+    : false;
+// Only a rule with a withKey is checked here, at each option callback: W holds that callback's
+// value, X. The callback adds X to the earlier values, so the earlier list is read only when X can
+// be outside; otherwise the count is the one the previous callback already checked. A state without
+// a callback value (W is [never]) was checked by the callbacks that built it.
+// A rule without a withKey stays a runtime check. The one such rule, for merge -s, repeats the
+// callback rule over the final list, and reading that list for every combination of earlier union
+// values could exceed the instantiation limit for valid calls.
+type MaxOutside<
+  T,
+  K extends keyof T,
+  W extends readonly unknown[],
+  Allowed,
+  N extends number,
+> = W extends readonly [infer X]
+  ? [X] extends [never]
+    ? unknown
+    : true extends KnownOutsideMember<X, Allowed>
+      ? N extends 0
+        ? never
+        : OverOutsideList<Exclude<T[K], undefined>, Allowed, N, [0]> extends true
+          ? never
+          : unknown
+      : unknown
+  : unknown;
+// Each predicate is decided over the expansions on its own. A rule that put two list predicates on
+// the same key would need them decided together; no rule in the catalogue does.
+type Decided<K, Included extends boolean> = Included extends true
+  ? [K] extends [true]
+    ? true
+    : false
+  : [K] extends [false]
+    ? false
+    : true;
+type RepeatMatch<V, Included extends boolean> = Decided<
+  KnownRepeat<ExpandFew<V>>,
+  Included
+> extends Included
+  ? V
+  : never;
 // Only a known literal word that starts with '-' (not a lone '-') counts; broad words are checked
 // at runtime. A union or template counts when any member is such a word, because that value is
 // refused.
@@ -166,7 +262,12 @@ type KnownOptionWord<V> = V extends readonly [infer H, ...infer R]
     : KnownOptionWord<R>
   : false;
 type OptionWordMember<H> = H extends `-${infer Rest}` ? (Rest extends '' ? false : true) : false;
-type OptionWordMatch<V, Included extends boolean> = KnownOptionWord<V> extends Included ? V : never;
+type OptionWordMatch<V, Included extends boolean> = Decided<
+  KnownOptionWord<ExpandFew<V>>,
+  Included
+> extends Included
+  ? V
+  : never;
 // A ["--"] separator token in a known argument tuple; a wide list counts as having none, so a
 // check guarded on it stays a runtime check.
 type KnownSeparator<V> = V extends readonly [infer H, ...infer R]
@@ -174,7 +275,12 @@ type KnownSeparator<V> = V extends readonly [infer H, ...infer R]
     ? true
     : KnownSeparator<R>
   : false;
-type SeparatorMatch<V, Included extends boolean> = KnownSeparator<V> extends Included ? V : never;
+type SeparatorMatch<V, Included extends boolean> = Decided<
+  KnownSeparator<ExpandFew<V>>,
+  Included
+> extends Included
+  ? V
+  : never;
 // A known failing revision word (or a bare "..", a path without "--") followed by a known option
 // word; broad words stay runtime checks.
 type FailBeforeOptionWord<V, P> = V extends readonly [infer H, ...infer R]
@@ -186,9 +292,9 @@ type FailBeforeOptionWord<V, P> = V extends readonly [infer H, ...infer R]
         : FailBeforeOptionWord<R, P>
       : FailBeforeOptionWord<R, P>
   : false;
-type FailBeforeOptionMatch<V, P, Included extends boolean> = FailBeforeOptionWord<
-  V,
-  P
+type FailBeforeOptionMatch<V, P, Included extends boolean> = Decided<
+  FailBeforeOptionWord<ExpandFew<V>, P>,
+  Included
 > extends Included
   ? V
   : never;
@@ -294,11 +400,13 @@ type UnresolvableDashMatch<V, Included extends boolean> = KnownUnresolvableDash<
   ? V
   : never;
 
-type TailObjectIdMatch<V, Included extends boolean> = (
-  V extends readonly [unknown, ...infer R]
-    ? KnownNonObjectId<R>
-    : false
-) extends Included
+// The tail is taken from each expanded tuple on its own: inferring it from all of them at once
+// builds one union of every tail, which overflows for a large union.
+type TailNonObjectId<E> = E extends readonly [unknown, ...infer R] ? KnownNonObjectId<R> : false;
+type TailObjectIdMatch<V, Included extends boolean> = Decided<
+  TailNonObjectId<ExpandFew<V>>,
+  Included
+> extends Included
   ? V
   : never;
 // Only known literal words that do not end with the suffix (or are the suffix alone) count; broad
@@ -353,9 +461,9 @@ type KnownUntoggled<V, Flag extends string, Odd extends boolean = false> = V ext
               : KnownUntoggled<R, Flag, Odd>
         : false
     : false;
-type UntoggledMatch<V, Flag extends string, Included extends boolean> = KnownUntoggled<
-  V,
-  Flag
+type UntoggledMatch<V, Flag extends string, Included extends boolean> = Decided<
+  KnownUntoggled<ExpandFew<V>, Flag>,
+  Included
 > extends Included
   ? V
   : never;
@@ -364,13 +472,15 @@ type UnmarkedMatch<
   Prefix extends string,
   Infix extends string,
   Included extends boolean,
-> = KnownUnmarked<V, Prefix, Infix> extends Included ? V : never;
+> = Decided<KnownUnmarked<ExpandFew<V>, Prefix, Infix>, Included> extends Included ? V : never;
 type SuffixCountMatch<
   V,
   Suffix extends string,
   N extends number,
   Included extends boolean,
-> = KnownCountWithoutSuffix<V, Suffix, N> extends Included ? V : never;
+> = Decided<KnownCountWithoutSuffix<ExpandFew<V>, Suffix, N>, Included> extends Included
+  ? V
+  : never;
 type LengthMatch<V, N extends number, Included extends boolean> = V extends readonly unknown[]
   ? number extends V['length']
     ? V
@@ -1159,8 +1269,23 @@ type ApplyBody<T, R extends Constraint> = R extends {
                       ? Reject<T, P> | None<T, Q>
                       : R extends { kind: 'forbid'; when: infer P extends readonly Predicate[] }
                         ? NotEvery<T, P>
-                        : R extends { kind: 'elements'; maxOutside: number }
-                          ? unknown // Counting items outside the allowed set stays a runtime check.
+                        : R extends {
+                              kind: 'elements';
+                              key: infer K extends keyof T;
+                              allowed: infer V extends readonly unknown[];
+                              maxOutside: infer N extends number;
+                            }
+                          ? MaxOutside<
+                              T,
+                              K,
+                              R extends { withKey: infer W }
+                                ? W extends keyof T
+                                  ? [T[W]]
+                                  : [never]
+                                : [],
+                              V[number],
+                              N
+                            >
                           : R extends {
                                 kind: 'elements';
                                 key: infer K extends keyof T;

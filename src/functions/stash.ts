@@ -1,13 +1,20 @@
+import { checkedNewBranchName, checkedRevision } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type {
   StashApplyLabelOpts,
   StashApplyOpts,
+  StashBranchOpts,
+  StashCreateOpts,
   StashEntry,
   StashPushOpts,
+  StashShowEntry,
+  StashShowOpts,
+  StashStoreOpts,
   WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
-import { repoStateOf } from '../internal/repo-state.js';
+import { withoutStaleAlternates } from '../internal/git-stderr.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 
 /**
@@ -232,4 +239,261 @@ export async function stashClear(repo: WorktreeRepo, opts?: ExecOpts): Promise<v
   await runner.runOrThrow(context, ['stash', 'clear'], {
     signal: opts?.signal,
   });
+}
+
+const RAW = /^:(\d{6}) (\d{6}) ([0-9a-f]+) ([0-9a-f]+) ([ADMRT])(\d*)$/;
+const NUMSTAT = /^(\d+|-)\t(\d+|-)\t/;
+
+/** Parse `git stash show --raw --numstat -z` output: every raw record, then every numstat one. */
+export function parseStashShow(stdout: string): StashShowEntry[] {
+  const fail = (message: string): never => {
+    throw new GitError('ParseError', `stashShow: ${message}`, { stdout });
+  };
+  const words = stdout.split('\0');
+  if (words.pop() !== '') {
+    fail('output does not end with NUL');
+  }
+  const entries: StashShowEntry[] = [];
+  let i = 0;
+  while (i < words.length && (words[i] as string).startsWith(':')) {
+    const raw = RAW.exec(words[i] as string) ?? fail(`unexpected raw record ${words[i]}`);
+    const status = raw[5] as StashShowEntry['status'];
+    const renamed = status === 'R';
+    const first = words[i + 1];
+    const second = renamed ? words[i + 2] : first;
+    if (first === undefined || second === undefined) {
+      fail('missing path');
+    }
+    entries.push({
+      path: second as string,
+      ...(renamed ? { oldPath: first as string, similarity: Number(raw[6]) } : {}),
+      status,
+      oldMode: raw[1] as string,
+      newMode: raw[2] as string,
+      oldObject: raw[3] as string,
+      newObject: raw[4] as string,
+      binary: false,
+    });
+    i += renamed ? 3 : 2;
+  }
+  for (const entry of entries) {
+    const word = words[i] ?? fail(`missing line counts for ${entry.path}`);
+    const counts = NUMSTAT.exec(word) ?? fail(`unexpected line counts ${word}`);
+    const rest = word.slice(counts[0].length);
+    // A rename gives an empty path here, then the old and new paths as two more words.
+    const path = rest === '' ? words[i + 2] : rest;
+    const oldPath = rest === '' ? words[i + 1] : undefined;
+    if (path !== entry.path || oldPath !== entry.oldPath) {
+      fail(`line counts for ${String(path)} do not follow the file list`);
+    }
+    if (counts[1] === '-') {
+      entry.binary = true;
+    } else {
+      entry.additions = Number(counts[1]);
+      entry.deletions = Number(counts[2]);
+    }
+    i += rest === '' ? 3 : 1;
+  }
+  if (i !== words.length) {
+    fail('unexpected trailing output');
+  }
+  return entries;
+}
+
+/**
+ * List the files a stash entry changes, with their status, modes, blobs and line counts
+ *
+ * Wraps: `git -c stash.showIncludeUntracked=false -c diff.relative=false stash show --raw
+ * --numstat -z --no-abbrev --ignore-submodules=none -M[<n>%]|--no-renames
+ * [--include-untracked|--only-untracked] [stash@{<index>}]`
+ *
+ * Like `git stash show`, this compares the commit the entry was made on with the working tree
+ * state it saved; changes that were only staged in the index are not listed.
+ *
+ * Paths are from the top of the working tree. `stash.showIncludeUntracked`, `diff.relative`,
+ * `diff.renames`, `diff.ignoreSubmodules` and `submodule.<name>.ignore` are overridden. Other
+ * settings still apply: `diff.orderFile` changes the order, `diff.renameLimit` can turn rename
+ * detection off for large entries, `diff.algorithm` can change the line counts, and attributes
+ * and `core.bigFileThreshold` decide which files are binary.
+ *
+ * @example
+ * ```ts
+ * for (const file of await stashShow(repo, { index: 0 })) {
+ *   console.log(file.status, file.path, file.additions, file.deletions);
+ * }
+ * ```
+ */
+export async function stashShow(
+  repo: WorktreeRepo,
+  opts?: StashShowOpts & ExecOpts,
+): Promise<StashShowEntry[]> {
+  const { runner, context } = repoStateOf(repo, 'worktree');
+  if (opts?.includeUntracked && opts.onlyUntracked) {
+    throw new GitArgumentError(
+      'stashShow: includeUntracked and onlyUntracked cannot be used together',
+    );
+  }
+  const args = [
+    '-c',
+    'stash.showIncludeUntracked=false',
+    '-c',
+    'diff.relative=false',
+    'stash',
+    'show',
+    '--raw',
+    '--numstat',
+    '-z',
+    '--no-abbrev',
+    '--ignore-submodules=none',
+  ];
+  const renames = opts?.findRenames ?? true;
+  if (renames === false) {
+    args.push('--no-renames');
+  } else if (renames === true) {
+    args.push('-M');
+  } else {
+    // Git reads 0% as its default score (50%), so 0 is refused rather than misread.
+    if (!Number.isInteger(renames) || renames < 1 || renames > 100) {
+      throw new GitArgumentError(
+        `stashShow: findRenames must be a boolean or an integer from 1 to 100 (got ${renames})`,
+      );
+    }
+    args.push(`-M${renames}%`);
+  }
+  if (opts?.includeUntracked) {
+    args.push('--include-untracked');
+  }
+  if (opts?.onlyUntracked) {
+    args.push('--only-untracked');
+  }
+  if (opts?.index !== undefined) {
+    args.push(stashEntry(opts.index, 'stashShow'));
+  }
+  const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
+  try {
+    return parseStashShow(result.stdout);
+  } catch (error) {
+    if (error instanceof GitError) {
+      throw new GitError(error.kind, error.message, {
+        argv: ['git', ...args],
+        stdout: result.stdout,
+        stderr: result.stderr,
+      });
+    }
+    throw error;
+  }
+}
+
+/**
+ * Create a branch from the commit a stash entry was made on, apply the entry there and drop it
+ * when it applies cleanly
+ *
+ * Wraps: `git stash branch <branch> [stash@{<index>}]`
+ *
+ * Git checks the new branch out, so the working tree changes. When the entry does not apply
+ * (local changes in the way, or conflicts), Git keeps the entry and this throws, leaving the new
+ * branch checked out.
+ */
+export async function stashBranch(
+  repo: WorktreeRepo,
+  branch: string,
+  opts?: StashBranchOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo, 'worktree');
+  const { runner, context } = state;
+  const args = ['stash', 'branch', checkedNewBranchName('stashBranch', 'branch', branch)];
+  if (opts?.index !== undefined) {
+    args.push(stashEntry(opts.index, 'stashBranch'));
+  }
+  // It checks out the entry's base commit, so the handle's LFS mode applies.
+  await runner.runOrThrow(context, args, { signal: opts?.signal, env: lfsModeEnv(state) });
+}
+
+/**
+ * Make a stash commit of the local changes without storing it in the stash list or touching
+ * the working tree
+ *
+ * Wraps: `git stash create [<message>]`
+ *
+ * Returns the commit's object name, or `undefined` when Git prints nothing and exits 0 (nothing
+ * to stash). Untracked files are never included. Store the commit with `stashStore`.
+ *
+ * Any other exit throws `GitError` with Git's exit code and stderr. Git exits 1 without a message
+ * when it finds only changed file timestamps (there is nothing to stash; once the index is
+ * refreshed, for example by `status`, a call answers `undefined`),
+ * and Git before 2.56 also when it cannot lock the index (`index.lock` held by another
+ * process), so such an error does not say which of the two happened.
+ *
+ * Git before 2.38 reads a message starting with `-h`, or `--help`/`--help-all`, as a request
+ * for help and fails; later Git keeps any text as the message.
+ */
+export async function stashCreate(
+  repo: WorktreeRepo,
+  opts?: StashCreateOpts & ExecOpts,
+): Promise<string | undefined> {
+  const { runner, context } = repoStateOf(repo, 'worktree');
+  const args = ['stash', 'create'];
+  if (opts?.message !== undefined) {
+    if (opts.message === '') {
+      throw new GitArgumentError('stashCreate: message must not be empty');
+    }
+    // Git joins every word after `create` into the message and (from 2.38) parses no options
+    // there, so a message starting with '-' is still a message.
+    args.push(opts.message);
+  }
+  const result = await runner.run(context, args, { signal: opts?.signal });
+  if (
+    result.exitCode === 1 &&
+    !result.aborted &&
+    !result.signal &&
+    result.stdout === '' &&
+    withoutStaleAlternates(result.stderr).trim() === ''
+  ) {
+    throw new GitError(
+      'NonZeroExit',
+      'stashCreate: git stash create exited 1 without a message (only file timestamps changed, ' +
+        'or, before Git 2.56, the index could not be locked)',
+      {
+        argv: ['git', ...args],
+        exitCode: result.exitCode,
+        stdout: result.stdout,
+        stderr: result.stderr,
+      },
+    );
+  }
+  runner.checkResult(context, args, result);
+  const commit = result.stdout.trim();
+  if (commit === '') {
+    return undefined;
+  }
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(commit)) {
+    throw new GitError('ParseError', `stashCreate: unexpected output ${commit}`, {
+      argv: ['git', ...args],
+      stdout: result.stdout,
+      stderr: result.stderr,
+    });
+  }
+  return commit;
+}
+
+/**
+ * Store a stash commit (such as one from `stashCreate`) as the newest stash entry
+ *
+ * Wraps: `git stash store [-m <message>] <commit>`
+ *
+ * Git 2.43 and later refuse a commit that is not shaped like a stash commit; older Git stores any
+ * commit. Storing the commit that is already the newest entry adds nothing.
+ */
+export async function stashStore(
+  repo: WorktreeRepo,
+  commit: string,
+  opts?: StashStoreOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo, 'worktree');
+  const args = ['stash', 'store'];
+  if (opts?.message !== undefined) {
+    args.push('-m', opts.message);
+  }
+  args.push(checkedRevision('stashStore', 'commit', commit));
+  await runner.runOrThrow(context, args, { signal: opts?.signal });
 }

@@ -157,6 +157,30 @@ export function createWorktreeRepo(
   return Object.freeze(repo);
 }
 
+/**
+ * A checked copy of an LFS mode: `'enabled'`, `'disabled'`, or an object whose `skipSmudge` and
+ * `skipDownload` are booleans when given. A later change to the caller's object has no effect.
+ */
+export function checkedLfsMode(fn: string, mode: unknown): LfsMode {
+  if (mode === 'enabled' || mode === 'disabled') {
+    return mode;
+  }
+  if (typeof mode !== 'object' || mode === null || Array.isArray(mode)) {
+    throw new GitArgumentError(`${fn}: lfs must be 'enabled', 'disabled' or an object`);
+  }
+  const { skipSmudge, skipDownload } = mode as Record<string, unknown>;
+  if (skipSmudge !== undefined && typeof skipSmudge !== 'boolean') {
+    throw new GitArgumentError(`${fn}: lfs.skipSmudge must be a boolean`);
+  }
+  if (skipDownload !== undefined && typeof skipDownload !== 'boolean') {
+    throw new GitArgumentError(`${fn}: lfs.skipDownload must be a boolean`);
+  }
+  return Object.freeze({
+    ...(skipSmudge === undefined ? {} : { skipSmudge }),
+    ...(skipDownload === undefined ? {} : { skipDownload }),
+  });
+}
+
 /** Create a bare repository value whose commands run through `runner`. */
 export function createBareRepo(runner: CliRunner, gitDir: string): BareRepo {
   const repo = { kind: 'bare', gitDir } as BareRepo;

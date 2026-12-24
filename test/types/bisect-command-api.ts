@@ -5,6 +5,7 @@ declare const term: string;
 declare const choice: 'fixed' | 'broken';
 command(git, 'bisect start', [['--no-checkout'], ['--term-good', 'fixed'], ['--term-bad', 'broken']]);
 command(git, 'bisect start', [['--term-good', term], ['--term-bad', 'broken']]);
+// @ts-expect-error Two values of one union type may be the same term.
 command(git, 'bisect start', [['--term-good', choice], ['--term-bad', choice]]);
 command(git, 'bisect start', [['--term-good', 'start'], ['--term-old', 'fixed']]);
 command(git, 'bisect start', [['--term-good', 'same'], ['--term-bad', 'same'], ['--term-new', 'other']]);
