@@ -82,6 +82,22 @@ describe('finite constraint exploration', () => {
     expect(violations([rule], { tokens: 'a' })).toEqual([]);
   });
 
+  it('treats a repeatable flag reset by its negation (an empty list) as inactive', () => {
+    const rule: Constraint = {
+      ...evidence,
+      id: 'verbose-needs-patch',
+      kind: 'forbid',
+      when: [
+        { key: 'verbose', test: 'active' },
+        { key: 'patch', test: 'inactive' },
+      ],
+    };
+    expect(violations([rule], { verbose: [true] })).toHaveLength(1);
+    expect(violations([rule], { verbose: [] })).toEqual([]);
+    expect(violations([rule], { verbose: [true], patch: [] })).toHaveLength(1);
+    expect(violations([rule], { verbose: [true], patch: [true] })).toEqual([]);
+  });
+
   it('checks that no word starts with a prefix or holds an infix', () => {
     const rule: Constraint = {
       ...evidence,
