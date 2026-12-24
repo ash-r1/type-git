@@ -29,6 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
+import { redactArgv } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -432,7 +433,7 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
  * instead of running Git on different words.
  */
 function validateArgv(argv: readonly unknown[]): void {
-  for (const word of argv) {
+  for (const [index, word] of argv.entries()) {
     if (typeof word !== 'string') {
       // Kept local: the runner does not import the operand checks and their constraint tables.
       const got = word === null ? 'null' : Array.isArray(word) ? 'array' : typeof word;
@@ -440,10 +441,18 @@ function validateArgv(argv: readonly unknown[]): void {
     }
     if (word.includes('\0')) {
       throw new GitArgumentError(
-        `an argument must not contain a NUL character (got ${JSON.stringify(word)})`,
+        `an argument must not contain a NUL character (got ${JSON.stringify(redactedWord(argv, index))})`,
       );
     }
   }
+}
+
+/**
+ * The word at `index` of the redacted argv: a word after a bare extraHeader key is a header value,
+ * which the word alone does not show. Words that are not strings count as empty.
+ */
+function redactedWord(argv: readonly unknown[], index: number): string {
+  return redactArgv(argv.map((word) => (typeof word === 'string' ? word : '')))[index] as string;
 }
 
 /** Validate per-call stdin and env before any process starts. */
@@ -1183,8 +1192,9 @@ export class CliRunner {
       audit.onAudit({
         type: 'start',
         timestamp: startTimestamp,
-        // A copy: a callback that edits the event must not change the validated argv that is spawned.
-        argv: [...argv],
+        // A copy (with credentials redacted): a callback that edits the event must not change the
+        // validated argv that is spawned.
+        argv: redactArgv(argv),
         // A copy: a callback that edits the event must not redirect later commands.
         context: { ...target },
       });
@@ -1302,7 +1312,7 @@ export class CliRunner {
         audit.onAudit({
           type: 'end',
           timestamp: endTimestamp,
-          argv: [...argv],
+          argv: redactArgv(argv),
           context: { ...target },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
@@ -1337,7 +1347,7 @@ export class CliRunner {
       audit.onAudit({
         type: 'end',
         timestamp: endTimestamp,
-        argv: [...argv],
+        argv: redactArgv(argv),
         context: { ...target },
         // `git credential fill` prints the credential: the caller gets it, the audit log does not.
         ...(redactsStdout

@@ -13,6 +13,7 @@
 import type { EnvInheritance } from './env.js';
 import { hasLockConflict } from './lock-conflict.js';
 import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
+import { redactArgv, redactMessageUrls } from './redact.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -325,35 +326,51 @@ export type GitProbeResult = {
   stderr: string;
 };
 
+/** The command and outcome a {@link GitError} reports. */
+export type GitErrorContext = {
+  argv?: string[];
+  workdir?: string;
+  gitDir?: string;
+  exitCode?: number;
+  /** Native termination signal, distinct from AbortSignal cancellation. */
+  signal?: string;
+  stdout?: string;
+  stderr?: string;
+  /**
+   * Set when `openRepo` / `openAnyRepo` / `openBareRepo` fail: the result of the first probe
+   * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
+   * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
+   * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
+   * (`probeBare: false`, or `Not an openable repository`) the first probe's.
+   */
+  firstProbe?: GitProbeResult;
+};
+
 /**
  * Git error with detailed context
  */
 export class GitError extends Error {
+  /**
+   * The command and its outcome. `argv` (and `firstProbe.argv`) is a copy in which URL user
+   * information and `http.extraHeader` values are replaced by `***`.
+   */
+  public readonly context: GitErrorContext;
+
   public constructor(
     public readonly kind: GitErrorKind,
     message: string,
-    public readonly context: {
-      argv?: string[];
-      workdir?: string;
-      gitDir?: string;
-      exitCode?: number;
-      /** Native termination signal, distinct from AbortSignal cancellation. */
-      signal?: string;
-      stdout?: string;
-      stderr?: string;
-      /**
-       * Set when `openRepo` / `openAnyRepo` / `openBareRepo` fail: the result of the first probe
-       * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
-       * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
-       * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
-       * (`probeBare: false`, or `Not an openable repository`) the first probe's.
-       */
-      firstProbe?: GitProbeResult;
-    } = {},
+    context: GitErrorContext = {},
     public readonly category: GitErrorCategory = 'unknown',
   ) {
     super(message);
     this.name = 'GitError';
+    this.context = {
+      ...context,
+      ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
+      ...(context.firstProbe
+        ? { firstProbe: { ...context.firstProbe, argv: redactArgv(context.firstProbe.argv) } }
+        : {}),
+    };
   }
 
   /**
@@ -443,8 +460,9 @@ export class GitError extends Error {
  * ```
  */
 export class GitArgumentError extends Error {
+  /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
-    super(message);
+    super(redactMessageUrls(message));
     this.name = 'GitArgumentError';
   }
 }
@@ -854,7 +872,10 @@ export type AuditEventStart = {
   type: 'start';
   /** Timestamp in milliseconds since epoch */
   timestamp: number;
-  /** Command arguments (e.g., ['git', '-C', '/path', 'status']) */
+  /**
+   * Command arguments (e.g., ['git', '-C', '/path', 'status']), with URL user information and
+   * `http.extraHeader` values replaced by `***`
+   */
   argv: string[];
   /** Execution context (global, worktree, or bare) */
   context: ExecutionContext;
@@ -868,7 +889,7 @@ export type AuditEventEnd = {
   type: 'end';
   /** Timestamp in milliseconds since epoch */
   timestamp: number;
-  /** Command arguments (same as start event) */
+  /** Command arguments (same as start event, credentials replaced by `***`) */
   argv: string[];
   /** Execution context (same as start event) */
   context: ExecutionContext;
