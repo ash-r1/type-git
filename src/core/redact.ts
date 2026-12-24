@@ -2,51 +2,41 @@
  * Redaction of credentials from the argv that errors and audit events report.
  *
  * A URL may carry a user name and password or token (`https://user:token@host/repo.git`), and
- * `http.extraHeader` usually carries an `Authorization` header. Git hides the URL credentials in
- * its own messages, but type-git reports the argv it spawned. The reported copy replaces them
- * with `***`; the spawned argv is unchanged.
+ * `http.extraHeader` usually carries an `Authorization` header. type-git reports the argv it
+ * spawned; the reported copy replaces these with `***`, and the spawned argv is unchanged.
  *
- * Only the argv is redacted. Git's own output (`stderr`, trace lines from `onTrace`), proxy
- * credentials written without a scheme (`user:pass@proxy`) and an inline `credential.helper`
- * script are reported as they are.
+ * Only the argv is redacted. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`),
+ * which hides URL credentials in many but not all messages, is reported as it is, and so are
+ * secrets in a URL query string, proxy credentials written without a scheme (`user:pass@proxy`)
+ * and an inline `credential.helper` script.
  */
 
 /** The text that replaces a redacted credential. */
 export const REDACTED = '***';
 
-/** A config key that holds an HTTP header: `http.extraHeader` or `http.<url>.extraHeader`. */
-function isExtraHeaderKey(key: string): boolean {
-  const lower = key.toLowerCase();
-  return lower.startsWith('http.') && lower.endsWith('.extraheader');
-}
-
-/** The `-c` / `--config` prefix of a joined config word, or `''`. */
-function configPrefix(word: string): string {
-  if (word.startsWith('--config=')) {
-    return '--config=';
-  }
-  if (word.startsWith('-c') && !word.startsWith('--')) {
-    return '-c';
-  }
-  return '';
-}
-
-/** Replace the value of a `<key>=<value>` word (optionally after `-c` / `--config=`). */
+/**
+ * Replace the value of a word that sets `http.extraHeader` or `http.<url>.extraHeader`: whatever
+ * precedes the key (`-c`, `--config=`, an abbreviation such as `--conf=`, or a cluster of short
+ * options such as `-qc`), everything after `.extraheader=` is replaced.
+ */
 function redactHeaderAssignment(word: string): string {
-  for (const prefix of new Set([configPrefix(word), ''])) {
-    const rest = word.slice(prefix.length);
-    const equals = rest.indexOf('=');
-    if (equals > 0 && isExtraHeaderKey(rest.slice(0, equals))) {
-      return `${word.slice(0, prefix.length + equals + 1)}${REDACTED}`;
-    }
+  const lower = word.toLowerCase();
+  const key = lower.indexOf(EXTRA_HEADER_SUFFIX);
+  // `--config-env=<key>=<variable>` names an environment variable, not a value.
+  if (key === -1 || lower.lastIndexOf('http.', key) === -1 || lower.startsWith('--config-env=')) {
+    return word;
   }
-  return word;
+  return `${word.slice(0, key + EXTRA_HEADER_SUFFIX.length)}${REDACTED}`;
 }
+
+/** The end of an `http.extraHeader` assignment, up to its value. */
+const EXTRA_HEADER_SUFFIX = '.extraheader=';
 
 /**
  * Replace the user information of every `<scheme>://<userinfo>@` in `word`. The user information
  * runs to the last `@` before the next `/` (or the next `://`), so a password that itself contains
- * `@` is covered.
+ * `@` is covered; when that part holds a `:` but no `@`, a password with an unencoded `/` is
+ * assumed and the search continues to a space, `?`, `#` or the next URL.
  */
 function redactUrlUserinfo(word: string): string {
   if (!word.includes('://')) {
@@ -63,11 +53,22 @@ function redactUrlUserinfo(word: string): string {
     if (nextSlash !== -1 && nextSlash < authorityStart) {
       nextSlash = word.indexOf('/', authorityStart);
     }
-    let authorityEnd = nextSlash === -1 ? word.length : nextSlash;
-    if (nextMarker !== -1 && nextMarker < authorityEnd) {
-      authorityEnd = nextMarker;
+    const markerEnd = nextMarker === -1 ? word.length : nextMarker;
+    const authorityEnd = nextSlash === -1 || nextSlash > markerEnd ? markerEnd : nextSlash;
+    let at = word.slice(authorityStart, authorityEnd).lastIndexOf('@');
+    if (at === -1 && word.slice(authorityStart, authorityEnd).includes(':')) {
+      // A password written with an unencoded `/`: the user information then runs to the last `@`
+      // before a space, `?`, `#` or the next URL.
+      const segment = word.slice(authorityStart, markerEnd);
+      let length = segment.length;
+      for (const stop of [' ', '?', '#']) {
+        const found = segment.indexOf(stop);
+        if (found !== -1 && found < length) {
+          length = found;
+        }
+      }
+      at = segment.slice(0, length).lastIndexOf('@');
     }
-    const at = word.slice(authorityStart, authorityEnd).lastIndexOf('@');
     const hasScheme = marker > 0 && SCHEME_CHARACTER.test(word[marker - 1] as string);
     if (at !== -1 && hasScheme) {
       result += `${word.slice(index, authorityStart)}${REDACTED}@`;
@@ -87,15 +88,31 @@ export function redactArgvWord(word: string): string {
 }
 
 /**
- * Return a copy of `argv` with {@link redactArgvWord} applied to every word, and the word after a
- * bare `http.extraHeader` key (as `git config <key> <value>` takes it) replaced by `***`.
+ * Return a copy of `argv` with {@link redactArgvWord} applied to every word. After a word that is
+ * a bare `http.extraHeader` key (as `git config <key> <value> [<value-pattern>]` takes it), every
+ * later word is replaced by `***`, and so is the pattern of a `--value=<pattern>` word.
  */
 export function redactArgv(argv: readonly string[]): string[] {
-  return argv.map((word, index) => {
-    const previous = index > 0 ? (argv[index - 1] as string) : undefined;
-    if (previous !== undefined && isExtraHeaderKey(previous)) {
+  const hasKey = argv.some(isExtraHeaderKey);
+  let afterKey = false;
+  return argv.map((word) => {
+    if (afterKey) {
       return REDACTED;
+    }
+    if (isExtraHeaderKey(word)) {
+      afterKey = true;
+      return word;
+    }
+    // `git config --value=<pattern>` names an old value of the key.
+    if (hasKey && word.startsWith('--value=')) {
+      return `--value=${REDACTED}`;
     }
     return redactArgvWord(word);
   });
+}
+
+/** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
+function isExtraHeaderKey(word: string): boolean {
+  const lower = word.toLowerCase();
+  return lower.startsWith('http.') && lower.endsWith('.extraheader');
 }

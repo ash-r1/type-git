@@ -45,8 +45,24 @@ describe('redactArgvWord', () => {
     );
   });
 
+  it('covers a password with an unencoded slash and abbreviated or clustered options', () => {
+    expect(redactArgvWord('https://ci:abc/def==@example.com/repo.git')).toBe(
+      'https://***@example.com/repo.git',
+    );
+    expect(redactArgvWord('https://example.com:8443/repo.git')).toBe(
+      'https://example.com:8443/repo.git',
+    );
+    expect(redactArgvWord('--confi=http.extraHeader=A: s')).toBe('--confi=http.extraHeader=***');
+    expect(redactArgvWord('-qchttp.extraHeader=A: s')).toBe('-qchttp.extraHeader=***');
+  });
+
   it('reads long words in linear time', () => {
-    for (const word of ['a'.repeat(200_000), 'http.'.repeat(40_000), 'a://'.repeat(50_000)]) {
+    for (const word of [
+      'a'.repeat(200_000),
+      'http.'.repeat(40_000),
+      'a://'.repeat(50_000),
+      'a://b:'.repeat(40_000),
+    ]) {
       const start = performance.now();
       redactArgvWord(word);
       expect(performance.now() - start).toBeLessThan(500);
@@ -64,10 +80,16 @@ describe('redactArgvWord', () => {
     }
   });
 
-  it('replaces the value word after a separate http.extraHeader key', () => {
+  it('replaces every word after a separate http.extraHeader key, and --value patterns', () => {
     expect(
-      redactArgv(['config', '--', 'http.extraHeader', 'Authorization: Bearer x', 'next']),
-    ).toEqual(['config', '--', 'http.extraHeader', '***', 'next']);
+      redactArgv(['config', '--replace-all', 'http.extraHeader', 'Authorization: new', 'old']),
+    ).toEqual(['config', '--replace-all', 'http.extraHeader', '***', '***']);
+    expect(redactArgv(['config', '--value=old', '--unset', 'http.extraHeader'])).toEqual([
+      'config',
+      '--value=***',
+      '--unset',
+      'http.extraHeader',
+    ]);
   });
 
   it('returns a copy', () => {
