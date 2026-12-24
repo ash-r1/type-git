@@ -167,6 +167,8 @@ describe('redactArgv with a word that ends like an extraHeader key', () => {
       'http.https://***@h.test/.extraHeader',
       '***',
     ]);
+  });
+});
 
 describe('redactText', () => {
   it('replaces URL user information in quoted and unquoted URLs of a message', () => {
