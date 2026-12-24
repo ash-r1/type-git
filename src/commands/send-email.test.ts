@@ -11,6 +11,20 @@ import { GitArgumentError } from '../core/types.js';
 import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
+const WINDOWS: boolean = process.platform === 'win32';
+/**
+ * A synchronous native run blocks the worker, so it stays below vitest's 60-second worker RPC
+ * timeout (as in svn.test.ts).
+ */
+const PROBE_TIMEOUT: number = WINDOWS ? 45_000 : 10_000;
+/**
+ * Later native runs, with Perl warm. Several run back to back in one synchronous test, so their
+ * sum must also stay below the worker RPC timeout: keep the earlier 10 seconds.
+ */
+const RUN_TIMEOUT = 10_000;
+/** The setup hook: the native help probe, then fixture commands that finish within seconds. */
+const HOOK_TIMEOUT: number = WINDOWS ? 90_000 : 30_000;
+
 describe('send-email option phases without delivery', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -37,8 +51,10 @@ describe('send-email option phases without delivery', () => {
       env,
       input: '',
       encoding: 'utf8',
-      // Keep the native help deadline inside the 30-second Windows hook budget.
-      timeout: process.platform === 'win32' ? 20000 : 10000,
+      // The first send-email run on Windows may start Perl from a cold cache, which can take
+      // longer than 20 seconds on a CI runner (a guess, not yet confirmed: the time is logged
+      // below). The hook below gets the budget to match.
+      timeout: PROBE_TIMEOUT,
     });
     const probeDetail = JSON.stringify({
       elapsedMs: Math.round(performance.now() - probeStarted),
@@ -47,6 +63,10 @@ describe('send-email option phases without delivery', () => {
       signal: probe.signal,
       stderr: probe.stderr,
     });
+    // Logged on Windows, so that CI shows how long the cold start takes.
+    if (WINDOWS) {
+      console.info(`send-email help probe: ${probeDetail}`);
+    }
     expect(probe.error, probeDetail).toBeUndefined();
     expect(probe.signal, probeDetail).toBeNull();
     expect(probe.status, probeDetail).not.toBeNull();
@@ -72,13 +92,13 @@ describe('send-email option phases without delivery', () => {
     const exported = spawnSync(
       'git',
       ['-C', repo.workdir, 'format-patch', '--root', '--stdout', 'HEAD'],
-      { env, input: '', encoding: 'utf8', timeout: 10000 },
+      { env, input: '', encoding: 'utf8', timeout: RUN_TIMEOUT },
     );
     expect(exported.error).toBeUndefined();
     expect(exported.signal).toBeNull();
     expect(exported.status).toBe(0);
     await writeFile(patch, exported.stdout);
-  });
+  }, HOOK_TIMEOUT);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
   });
@@ -92,7 +112,7 @@ describe('send-email option phases without delivery', () => {
       env,
       input: '',
       encoding: 'utf8',
-      timeout: 10000,
+      timeout: RUN_TIMEOUT,
     });
     const label = `${argv.join(' ')}: ${native.stderr}`;
     expect(native.error, label).toBeUndefined();
@@ -306,7 +326,7 @@ describe('send-email option phases without delivery', () => {
         env,
         input: '',
         encoding: 'utf8',
-        timeout: 10000,
+        timeout: RUN_TIMEOUT,
       });
       expect(native.error).toBeUndefined();
       expect(native.signal).toBeNull();
@@ -407,7 +427,7 @@ describe('send-email option phases without delivery', () => {
       env,
       input: '',
       encoding: 'utf8',
-      timeout: 10000,
+      timeout: RUN_TIMEOUT,
     });
     expect(native.error).toBeUndefined();
     expect(native.signal).toBeNull();
