@@ -186,6 +186,28 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactArgvWord(word)).toBe(expected);
   });
 
+  it('keeps the text of a GitArgumentError message other than URL user information', () => {
+    for (const message of [
+      'clone: config value for "http.extraHeader" must not contain NUL, CR or LF',
+      'url must not start with "-" (got "-https://x/y"); mail a@b',
+    ]) {
+      expect(new GitArgumentError(message).message).toBe(message);
+    }
+    expect(new GitArgumentError('bad (got "https://u:p@h/r"); mail a@b').message).toBe(
+      'bad (got "https://***@h/r"); mail a@b',
+    );
+  });
+
+  it('finds an extraHeader assignment after another key that ends like it', () => {
+    expect(redactArgvWord('git config core.extraheader=a; git config http.extraheader=S')).toBe(
+      'git config core.extraheader=a; git config http.extraheader=***',
+    );
+    expect(redactArgvWord('x.extraheader=a http.extraheader=S')).toBe(
+      'x.extraheader=a http.extraheader=***',
+    );
+    expect(redactArgvWord('http.extraheader=S')).toBe('http.extraheader=***');
+  });
+
   it('redacts the --d abbreviation of --default', () => {
     expect(redactArgv(['config', '--d', 'X', '--get', 'http.extraHeader'])).toEqual([
       'config',

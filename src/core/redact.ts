@@ -21,13 +21,18 @@ export const REDACTED = '***';
  * options such as `-qc`), everything after `.extraheader=` is replaced.
  */
 function redactHeaderAssignment(word: string): string {
-  // Searched in the word itself, not a lowercased copy, whose length can differ.
-  const suffix = EXTRA_HEADER_SUFFIX.exec(word);
   if (CONFIG_ENV_PREFIX.test(word)) {
     return word;
   }
-  if (suffix !== null && HTTP_PREFIX.test(word.slice(0, suffix.index + 1))) {
-    return `${word.slice(0, suffix.index + suffix[0].length)}${REDACTED}`;
+  // Searched in the word itself, not a lowercased copy, whose length can differ. The first
+  // `.extraheader=` that an `http.` precedes (the `.` may be the one that ends `http.`).
+  const http = word.search(HTTP_PREFIX);
+  if (http !== -1) {
+    EXTRA_HEADER_SUFFIX.lastIndex = http + 4;
+    const suffix = EXTRA_HEADER_SUFFIX.exec(word);
+    if (suffix !== null) {
+      return `${word.slice(0, suffix.index + suffix[0].length)}${REDACTED}`;
+    }
   }
   // A shell command in one word (`git config 'http.<url>.extraheader' '<value>'`, as passed to
   // `submodule foreach`): everything after a key followed by a quote or white space.
@@ -39,7 +44,7 @@ function redactHeaderAssignment(word: string): string {
 }
 
 /** The end of an `http.extraHeader` assignment, up to its value, in any case. */
-const EXTRA_HEADER_SUFFIX = /\.extraheader=/i;
+const EXTRA_HEADER_SUFFIX = /\.extraheader=/gi;
 
 /** The `http.` that starts the key, in any case. */
 const HTTP_PREFIX = /http\./i;
@@ -74,6 +79,23 @@ function redactUrlUserinfo(word: string): string {
 
 /** A character that can end a URL scheme. */
 const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
+
+/**
+ * Return `message` with the user information of each URL replaced by `***`. A URL ends at white
+ * space or a quote, so an `@` later in the message does not widen what is hidden.
+ */
+export function redactMessageUrls(message: string): string {
+  if (!message.includes('://')) {
+    return message;
+  }
+  return message
+    .split(MESSAGE_TOKEN_BOUNDARY)
+    .map((token) => redactUrlUserinfo(token))
+    .join('');
+}
+
+/** White space and quotes, kept as tokens of their own by `split`. */
+const MESSAGE_TOKEN_BOUNDARY = /([\s'"`]+)/;
 
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {
