@@ -1,4 +1,4 @@
-import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -226,6 +226,17 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
 
   if (opts?.branch !== undefined) {
     args.push(checkedOperand('pull', 'branch', opts.branch));
+  }
+
+  // As for fetch, an empty string adds no refspec.
+  if (opts?.refspec) {
+    args.push(
+      ...checkedOperands(
+        'pull',
+        'refspec',
+        Array.isArray(opts.refspec) ? opts.refspec : [opts.refspec],
+      ),
+    );
   }
 
   await runner.runOrThrow(context, args, {

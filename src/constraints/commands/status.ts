@@ -29,6 +29,24 @@ export const statusConstraints = [
     source: contract,
   },
   {
+    id: 'status.untracked-value',
+    kind: 'value',
+    key: 'untracked',
+    allowed: ['no', 'normal', 'all'],
+    origin: 'git',
+    reason: 'Git shows untracked files as no, normal or all.',
+    source: git('builtin/commit.c'),
+  },
+  {
+    id: 'status.ignored-value',
+    kind: 'value',
+    key: 'ignored',
+    allowed: ['traditional', 'no', 'matching'],
+    origin: 'git',
+    reason: 'Git shows ignored files as traditional, no or matching.',
+    source: git('builtin/commit.c'),
+  },
+  {
     id: 'status.ignored-untracked',
     kind: 'forbid',
     when: [
