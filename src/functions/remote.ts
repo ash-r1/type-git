@@ -15,6 +15,7 @@ import type {
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine, outputLines } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
 /**
  * List remotes
@@ -340,16 +341,18 @@ export async function remotePrune(
 
   args.push(checkedOperand('remotePrune', 'remote', remote));
 
+  // Untranslated, so that the lines below can be recognised.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
 
   // Parse pruned refs from output
   const pruned: string[] = [];
   // Not trimmed: a ref name may end in Unicode whitespace.
   for (const line of outputLines(result.stdout)) {
-    // Output is like " * [pruned] origin/some-branch"
-    const match = line.match(/\* \[pruned\] (.+)/s);
+    // " * [pruned] origin/some-branch", or " * [would prune] origin/some-branch" with --dry-run
+    const match = line.match(/^ \* \[(?:pruned|would prune)\] (.+)$/s);
     const ref = match?.[1];
     if (ref) {
       pruned.push(ref);

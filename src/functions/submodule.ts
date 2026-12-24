@@ -16,7 +16,7 @@ import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { outputLine, outputLines } from '../parsers/index.js';
+import { outputLines } from '../parsers/index.js';
 
 /**
  * List submodules
@@ -29,8 +29,41 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     signal: opts?.signal,
   });
 
+  if (result.aborted) {
+    runner.checkResult(context, ['submodule', 'status'], result);
+  }
   if (result.exitCode !== 0) {
     return [];
+  }
+
+  // .gitmodules keys its entries by submodule name, which can differ from the path: read every
+  // entry once and look each listed path up by its `path` value.
+  const configArgs = ['config', '-z', '-f', '.gitmodules', '--get-regexp', '^submodule\\.'];
+  const config = await runner.run(context, configArgs, { signal: opts?.signal });
+  // Exit 1 means no .gitmodules entries; other failures leave every URL unknown, as before.
+  if (config.aborted) {
+    runner.checkResult(context, configArgs, config);
+  }
+  const entries = new Map<string, { path?: string; url?: string; branch?: string }>();
+  for (const record of config.exitCode === 0 ? config.stdout.split('\0') : []) {
+    const newline = record.indexOf('\n');
+    const key = newline < 0 ? record : record.slice(0, newline);
+    const value = newline < 0 ? '' : record.slice(newline + 1);
+    const match = key.match(/^submodule\.(.+)\.(path|url|branch)$/s);
+    const name = match?.[1];
+    const field = match?.[2] as 'path' | 'url' | 'branch' | undefined;
+    if (name === undefined || field === undefined) {
+      continue;
+    }
+    const entry = entries.get(name) ?? {};
+    entry[field] = value;
+    entries.set(name, entry);
+  }
+  const nameOfPath = new Map<string, string>();
+  for (const [name, entry] of entries) {
+    if (entry.path !== undefined && !nameOfPath.has(entry.path)) {
+      nameOfPath.set(entry.path, name);
+    }
   }
 
   const submodules: SubmoduleInfo[] = [];
@@ -39,36 +72,20 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   for (const line of outputLines(result.stdout)) {
     // Format: [+-U ]<sha1> <path> (<describe>)
     const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/s);
-    if (match) {
-      const commit = match[1];
-      const path = match[2];
-      if (commit === undefined || path === undefined) {
-        continue;
-      }
-      // Get URL from .gitmodules
-      const urlResult = await runner.run(
-        context,
-        ['config', '-f', '.gitmodules', '--get', `submodule.${path}.url`],
-        { signal: opts?.signal },
-      );
-      const url = urlResult.exitCode === 0 ? outputLine(urlResult.stdout) : '';
-
-      // Get branch if configured
-      const branchResult = await runner.run(
-        context,
-        ['config', '-f', '.gitmodules', '--get', `submodule.${path}.branch`],
-        { signal: opts?.signal },
-      );
-      const branch = branchResult.exitCode === 0 ? outputLine(branchResult.stdout) : undefined;
-
-      submodules.push({
-        name: path,
-        path: path,
-        url,
-        branch,
-        commit: commit,
-      });
+    const commit = match?.[1];
+    const path = match?.[2];
+    if (commit === undefined || path === undefined) {
+      continue;
     }
+    const name = nameOfPath.get(path) ?? path;
+    const entry = entries.get(name);
+    submodules.push({
+      name,
+      path,
+      url: entry?.url ?? '',
+      branch: entry?.branch,
+      commit,
+    });
   }
 
   return submodules;
