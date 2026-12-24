@@ -100,10 +100,13 @@ await writeFile(join(seed, 'a'), 'a\n');
 git(['add', 'a'], seed);
 git(['commit', '-q', '-m', 'one'], seed);
 const head = git(['rev-parse', 'HEAD'], seed).stdout.trim();
-// Describe-shaped words (<name>-g<abbrev of HEAD>): Git 2.56.1 does not resolve a refname-invalid
-// <name> through get_describe_name after --end-of-options, so they are refused like the others.
+// Describe-shaped words (<name>-<n>-g<abbrev of HEAD>, the shape get_describe_name resolves):
+// Git 2.56.1 resolves one whose <name> a ref may hold, without a ref of that name, but refuses one
+// whose <name> check_refname_format refuses, as type-git does.
 const abbrev = git(['rev-parse', '--short', 'HEAD'], seed).stdout.trim();
-REFUSED.push(`-x y-g${abbrev}`, `-a/.b-g${abbrev}`, `-x.lock/y-g${abbrev}`);
+REFUSED.push(`-x y-1-g${abbrev}`, `-a/.b-1-g${abbrev}`, `-x.lock/y-1-g${abbrev}`);
+/** A describe-shaped word that Git resolves although no ref has its name (a positive control). */
+const DESCRIBED = [`-x-1-g${abbrev}`];
 /** The names repo_dwim_ref tries for a word (refs.c ref_rev_parse_rules). */
 const dwim = (word) => [word, `refs/${word}`, `refs/tags/${word}`, `refs/heads/${word}`, `refs/remotes/${word}`, `refs/remotes/${word}/HEAD`];
 for (const word of ALLOWED) {
@@ -130,7 +133,7 @@ await writeFile(packed, `${[header, ...lines].join('\n')}\n`);
 const cases = [];
 const unexpected = [];
 for (const [command, shapes] of Object.entries(SHAPES)) {
-  for (const word of [...REFUSED, ...ALLOWED, ...SYNTAX]) {
+  for (const word of [...REFUSED, ...ALLOWED, ...DESCRIBED, ...SYNTAX]) {
     for (const tokens of shapes(word)) {
       const argv = [...command.split(' '), ...serialize(tokens)];
       rmSync(directory, { recursive: true, force: true });
