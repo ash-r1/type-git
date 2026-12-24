@@ -59,9 +59,10 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     entry[field] = value;
     entries.set(name, entry);
   }
+  // Two sections with one path: the later one wins, as in Git.
   const nameOfPath = new Map<string, string>();
   for (const [name, entry] of entries) {
-    if (entry.path !== undefined && !nameOfPath.has(entry.path)) {
+    if (entry.path !== undefined) {
       nameOfPath.set(entry.path, name);
     }
   }
@@ -70,15 +71,16 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   // Not trimmed: the first column is a space for an up-to-date submodule, and a path may end in
   // spaces.
   for (const line of outputLines(result.stdout)) {
-    // Format: [ +-U]<sha1> <path>[ (<describe>)]. A path may itself contain " (...)", so a
-    // path that .gitmodules names is matched whole before the describe part is split off.
-    const match = line.match(/^[ +\-U]?([a-f0-9]+) (.+)$/s);
-    const commit = match?.[1];
-    const rest = match?.[2];
-    if (commit === undefined || rest === undefined) {
+    // Format: <state><sha1> <path>[ (<describe>)], where only the " " and "+" states can carry
+    // a describe part. A path may itself contain " (...)": see statusPath.
+    const match = line.match(/^([ +\-U]?)([a-f0-9]+) (.+)$/s);
+    const state = match?.[1];
+    const commit = match?.[2];
+    const rest = match?.[3];
+    if (state === undefined || commit === undefined || rest === undefined) {
       continue;
     }
-    const path = statusPath(rest, nameOfPath);
+    const path = state === '-' || state === 'U' ? rest : statusPath(rest, nameOfPath);
     const name = nameOfPath.get(path) ?? path;
     const entry = entries.get(name);
     submodules.push({
@@ -502,20 +504,27 @@ export async function submoduleSetUrl(
   });
 }
 
-/** The path of a `submodule status` line after its hash: known paths first, longest first. */
+/**
+ * The path of a ` ` or `+` `submodule status` line after its hash, where Git may append
+ * ` (<describe>)` (it leaves it out when nothing describes the commit). A known path followed by a
+ * describe part wins, the longest such path first; then a known path alone; otherwise the describe
+ * part starts at the first ` (`.
+ */
 function statusPath(rest: string, known: ReadonlyMap<string, string>): string {
+  if (rest.endsWith(')')) {
+    let best: string | undefined;
+    for (const path of known.keys()) {
+      if (rest.startsWith(`${path} (`) && (best === undefined || path.length > best.length)) {
+        best = path;
+      }
+    }
+    if (best !== undefined) {
+      return best;
+    }
+  }
   if (known.has(rest)) {
     return rest;
   }
-  let best: string | undefined;
-  for (const path of known.keys()) {
-    if (
-      rest.startsWith(`${path} (`) &&
-      rest.endsWith(')') &&
-      (best === undefined || path.length > best.length)
-    ) {
-      best = path;
-    }
-  }
-  return best ?? rest.replace(/ \([^()]*\)$/s, '');
+  const open = rest.indexOf(' (');
+  return open > 0 && rest.endsWith(')') ? rest.slice(0, open) : rest;
 }
