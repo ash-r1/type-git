@@ -1,6 +1,6 @@
 // Constrained combines unguarded exclusive and forbid rules before expanding them. These fixtures
 // compare the combined form with the rule-by-rule intersection it replaced, in both directions.
-import type { Constraint } from '../../src/constraints/model.js';
+import type { Constraint, Predicate } from '../../src/constraints/model.js';
 import type { ConstraintRequirement, Constrained } from '../../src/constraints/types.js';
 
 type RuleByRule<T, R extends readonly Constraint[]> = R extends readonly [
@@ -66,4 +66,6 @@ export type Cases = [
   Check<Equivalent<Opts, readonly [Ex<['missing', 'other']>, Ex<['a', 'b']>]>>,
   Check<Equivalent<Opts, readonly [Ex<[]>]>>,
   Check<Equivalent<Opts, readonly [Fb<[]>, Ex<['a', 'b']>]>>,
+  Check<Equivalent<Opts, readonly [Fb<readonly Predicate[]>, Ex<['a', 'b']>]>>,
+  Check<Equivalent<Opts, readonly [Fb<[]>, ...Constraint[]]>>,
 ];

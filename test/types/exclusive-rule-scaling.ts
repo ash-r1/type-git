@@ -93,3 +93,18 @@ takeChain({ c1: true, c4: true, c7: true, c10: true, c13: true });
 // @ts-expect-error Neighbours conflict.
 takeChain({ c0: true, c2: true, c14: true, c15: true });
 
+// A wide rule with one more pair on one of its keys, a group too large to walk.
+type OverlapOpts = { v0?: boolean; v1?: boolean; v2?: boolean; v3?: boolean; v4?: boolean; v5?: boolean; v6?: boolean; v7?: boolean; v8?: boolean; v9?: boolean; v10?: boolean; v11?: boolean; v12?: boolean; v13?: boolean; v14?: boolean; v15?: boolean; v16?: boolean; v17?: boolean; v18?: boolean; v19?: boolean; v20?: boolean; v21?: boolean; v22?: boolean; v23?: boolean; v24?: boolean; v25?: boolean; v26?: boolean; v27?: boolean; v28?: boolean; v29?: boolean; v30?: boolean; v31?: boolean; v32?: boolean; v33?: boolean; v34?: boolean; v35?: boolean; v36?: boolean; v37?: boolean; v38?: boolean; v39?: boolean; v40?: boolean; v41?: boolean; v42?: boolean; v43?: boolean; v44?: boolean; v45?: boolean; v46?: boolean; v47?: boolean; v48?: boolean; v49?: boolean; z?: boolean; };
+type OverlapRules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'v18', 'v19', 'v20', 'v21', 'v22', 'v23', 'v24', 'v25', 'v26', 'v27', 'v28', 'v29', 'v30', 'v31', 'v32', 'v33', 'v34', 'v35', 'v36', 'v37', 'v38', 'v39', 'v40', 'v41', 'v42', 'v43', 'v44', 'v45', 'v46', 'v47', 'v48', 'v49'] },
+  { id: 'r1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['v0', 'z'] },
+];
+declare function takeOverlap(o: Constrained<OverlapOpts, OverlapRules>): void;
+takeOverlap({  });
+takeOverlap({ v49: true, z: true });
+takeOverlap({ v0: true });
+// @ts-expect-error Two keys of the wide rule conflict.
+takeOverlap({ v1: true, v49: true });
+// @ts-expect-error The extra pair conflicts.
+takeOverlap({ v0: true, z: true });
+

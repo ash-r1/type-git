@@ -1148,8 +1148,9 @@ type CombinedForbids<
       ? CombinedForbids<T, Rest, All, Seen>
       : (NotEvery<T, I> | None<T, LastPredicates<All, I>>) &
           CombinedForbids<T, Rest, All, [...Seen, I]>
-    : CombinedForbids<T, Rest, All, Seen>
+    : never // A forbid with no predicates, or with an open list of them, always applied.
   : unknown;
+// Each element of a rule tuple is one rule; a union of rules in one element is not supported here.
 // Unguarded exclusive rules are combined into one union over the largest sets of keys that may be
 // active together. Intersecting each rule's union separately would multiply the members (several
 // thousand for push) before TypeScript could discard the redundant ones.
@@ -1238,18 +1239,73 @@ type KeysIn<
   : Acc;
 // When every two keys of a group conflict (one rule, or rules that pair them all), at most one key
 // is active, which the per-key union of Exclusive states without walking the subsets.
-type GroupExclusive<T, Keys extends readonly string[], Bad extends string> = [
-  PairsOf<Keys[number]>,
-] extends [Bad]
+// Walking the subsets of a larger group would reach the depth limit, so its rules are expanded one
+// by one there, as before. No group in the catalogue comes close.
+type SmallGroup =
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18
+  | 19
+  | 20
+  | 21
+  | 22
+  | 23
+  | 24
+  | 25
+  | 26
+  | 27
+  | 28
+  | 29
+  | 30
+  | 31
+  | 32;
+type RulesInGroup<T, R extends readonly Constraint[], G extends string> = R extends readonly [
+  infer H,
+  ...infer Rest extends readonly Constraint[],
+]
+  ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? [Extract<K[number], G>] extends [never]
+      ? RulesInGroup<T, Rest, G>
+      : Exclusive<T, Extract<K[number], keyof T>> & RulesInGroup<T, Rest, G>
+    : RulesInGroup<T, Rest, G>
+  : unknown;
+type GroupExclusive<
+  T,
+  R extends readonly Constraint[],
+  Keys extends readonly string[],
+  Bad extends string,
+> = [PairsOf<Keys[number]>] extends [Bad]
   ? Exclusive<T, Extract<Keys[number], keyof T>>
-  : ActiveSets<Keys, Bad, Keys[number]> extends infer Set
-    ? Set extends [infer S extends string]
-      ? Pick<T, Extract<S, keyof T>> & Inactive<T, Extract<Exclude<Keys[number], S>, keyof T>>
-      : never
-    : never;
-// A rule that can never be satisfied made the whole option type never when each rule was expanded
-// on its own: an exclusive rule none of whose keys the type declares, or a forbid with no
-// predicates. The combined expansion keeps that result.
+  : Keys['length'] extends SmallGroup
+    ? GroupSets<T, Keys, Bad>
+    : RulesInGroup<T, R, Keys[number]>;
+type GroupSets<T, Keys extends readonly string[], Bad extends string> = ActiveSets<
+  Keys,
+  Bad,
+  Keys[number]
+> extends infer Set
+  ? Set extends [infer S extends string]
+    ? Pick<T, Extract<S, keyof T>> & Inactive<T, Extract<Exclude<Keys[number], S>, keyof T>>
+    : never
+  : never;
+// An exclusive rule none of whose keys the type declares made the whole option type never when
+// each rule was expanded on its own. The combined expansion keeps that result.
 type UnsatisfiableRule<T, R extends readonly Constraint[]> = number extends R['length']
   ? false
   : true extends (
@@ -1262,23 +1318,23 @@ type UnsatisfiableRule<T, R extends readonly Constraint[]> = number extends R['l
             ? [Extract<K[number], keyof T>] extends [never]
               ? true
               : false
-            : H extends { kind: 'forbid'; guard?: undefined; when: readonly [] }
-              ? true
-              : false
+            : false
           : false
       )
     ? true
     : false;
 type GroupsExclusive<
   T,
+  R extends readonly Constraint[],
   Groups extends readonly string[],
   Keys extends readonly string[],
   Bad extends string,
 > = Groups extends readonly [infer G extends string, ...infer Rest extends readonly string[]]
-  ? GroupExclusive<T, KeysIn<Keys, G>, Bad> & GroupsExclusive<T, Rest, Keys, Bad>
+  ? GroupExclusive<T, R, KeysIn<Keys, G>, Bad> & GroupsExclusive<T, R, Rest, Keys, Bad>
   : unknown;
 type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
   T,
+  R,
   ExclusiveComponents<R>,
   ExclusiveKeys<R>,
   ConflictPairs<R>
