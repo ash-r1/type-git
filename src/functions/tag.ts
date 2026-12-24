@@ -177,7 +177,8 @@ const TAG_FIELDS = [
  * tag names (for an annotated tag, the object its tag object points to). `message` is the tag
  * object's message as Git stores it, signature included; signatures are not verified.
  *
- * Resolves to `undefined` when `refs/tags/<name>` does not exist.
+ * Resolves to `undefined` when `refs/tags/<name>` does not exist. Git reads the refs below the
+ * name too (`refs/tags/<name>/...`), so a broken one there makes the call throw.
  */
 export async function tagShow(
   repo: Repo,
@@ -186,7 +187,8 @@ export async function tagShow(
 ): Promise<TagInfo | undefined> {
   const { runner, context } = repoStateOf(repo);
   const ref = `refs/tags/${checkedTagName('tagShow', 'name', checkedOperand('tagShow', 'name', name))}`;
-  // Each field ends with NUL, which no ref name or message can hold; Git adds a newline after
+  // Each field ends with NUL, which no ref name holds; Git cuts a message at a NUL itself (only a
+  // hand-written tag object can hold one), so the fields stay aligned. Git adds a newline after
   // each ref. A pattern also matches refs below it (refs/tags/rel matches refs/tags/rel/1).
   const format = TAG_FIELDS.map((field) => `%(${field})%00`).join('');
   const args = ['for-each-ref', `--format=${format}`, ref];
