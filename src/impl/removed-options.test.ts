@@ -46,6 +46,14 @@ describe('options removed from the types', () => {
     ['revert', () => tg.revert(repo, 'HEAD', untyped({ noVerify: true }))],
     ['lsRemote getUrl', () => tg.lsRemote(repo, untyped({ remote: 'origin', getUrl: true }))],
     ['lsRemote symref', () => tg.lsRemote(repo, untyped({ remote: 'origin', symref: true }))],
+    [
+      'lsRemote getUrl by URL',
+      () => tg.lsRemote(git, 'https://example.invalid/r.git', untyped({ getUrl: true })),
+    ],
+    [
+      'lsRemote symref by URL',
+      () => tg.lsRemote(git, 'https://example.invalid/r.git', untyped({ symref: true })),
+    ],
     ['configList', () => tg.configList(repo, untyped({ nameOnly: true }))],
     ['lfsLsFiles debug', () => tg.lfsLsFiles(repo, untyped({ debug: true }))],
     ['lfsLsFiles nameOnly', () => tg.lfsLsFiles(repo, untyped({ nameOnly: true }))],
@@ -75,5 +83,12 @@ describe('options removed from the types', () => {
     ],
   ])('%s refuses the removed option', async (_name, call) => {
     await expect(call()).rejects.toBeInstanceOf(GitArgumentError);
+  });
+
+  it('lfsCheckout refuses a removed option with Git LFS disabled too', async () => {
+    const noLfs = await tg.openRepo(git, repo.workdir, { lfs: 'disabled' });
+    await expect(
+      tg.lfsCheckout(noLfs as WorktreeRepo, undefined, untyped({ include: 'a' })),
+    ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

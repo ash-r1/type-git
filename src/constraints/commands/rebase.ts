@@ -88,6 +88,7 @@ export const rebaseConstraints = [
     id: 'rebase.unsupported',
     kind: 'unsupported',
     keys: ['interactive'],
+    removed: true,
     origin: 'type-git',
     reason: 'Interactive todo editing requires an editor protocol absent from this API.',
     source: contract,

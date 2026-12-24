@@ -47,8 +47,8 @@ export function representatives(type, aliases, seen = new Set()) {
 /** Combine public option representatives with scalar rule boundaries of matching types. */
 export function optionDomains(options, aliases, rules = []) {
   const declared = new Set(options.members.map((member) => member.name?.getText()));
-  // An unsupported key left out of the option type can only be absent.
-  const undeclared = rules.flatMap((rule) => rule.kind === 'unsupported' ? rule.keys.filter((key) => !declared.has(key)) : []);
+  // A key removed from the option type can only be absent.
+  const undeclared = rules.flatMap((rule) => rule.kind === 'unsupported' && rule.removed ? rule.keys.filter((key) => !declared.has(key)) : []);
   return Object.fromEntries([...undeclared.map((key) => [key, [undefined]]), ...options.members.map((member) => {
     if (!ts.isPropertySignature(member)) throw new Error(`Unsupported option declaration: ${member.getText()}`);
     const values = [...(member.questionToken ? [undefined] : []), ...representatives(member.type, aliases)];

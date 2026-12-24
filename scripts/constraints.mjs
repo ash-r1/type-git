@@ -50,8 +50,14 @@ try {
       const keys = new Set(options.members.map((member) => member.name?.getText(source)));
       if (!(command in COMMAND_CONSTRAINTS)) throw new Error(`Missing command schema: ${command}`);
       for (const rule of COMMAND_CONSTRAINTS[command]) {
-        // An unsupported key may be left out of the option type; it is still refused at run time.
-        if (rule.kind === 'unsupported') continue;
+        // A key removed from the option type is still refused at run time: its unsupported rule
+        // says so with `removed`, and names no key the type still declares.
+        if (rule.kind === 'unsupported' && rule.removed) {
+          for (const key of rule.keys) {
+            if (keys.has(key)) throw new Error(`${rule.id}: removed ${declaration.name.text} key ${key} is still declared`);
+          }
+          continue;
+        }
         for (const key of referencedKeys(rule)) {
           if (!keys.has(key)) throw new Error(`${rule.id}: unknown ${declaration.name.text} key ${key}`);
         }

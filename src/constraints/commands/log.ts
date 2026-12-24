@@ -6,6 +6,7 @@ export const logConstraints = [
     id: 'log.unsupported',
     kind: 'unsupported',
     keys: ['stat', 'shortstat', 'nameOnly', 'nameStatus'],
+    removed: true,
     origin: 'type-git',
     reason: 'The commit result has no fields for patches or file statistics.',
     source: contract,

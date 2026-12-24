@@ -800,14 +800,14 @@ export async function lfsCheckout(
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
+  // Options are refused the same way whether or not Git LFS is enabled.
+  validateOptions('lfsCheckout', opts);
+  validateInput('lfsCheckout', { ...opts, patterns });
   if (state.lfsMode === 'disabled') {
     return;
   }
 
   const args = ['lfs', 'checkout'];
-
-  validateOptions('lfsCheckout', opts);
-  validateInput('lfsCheckout', { ...opts, patterns });
   for (const stage of ['base', 'ours', 'theirs'] as const) {
     if (opts?.[stage]) {
       args.push(`--${stage}`);

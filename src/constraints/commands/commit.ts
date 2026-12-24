@@ -30,6 +30,7 @@ export const commitConstraints = [
     id: 'commit.unsupported',
     kind: 'unsupported',
     keys: ['dryRun', 'reeditMessage'],
+    removed: true,
     origin: 'type-git',
     reason: 'The commit result requires a completed commit; editor interaction is not supported.',
     source: contract,

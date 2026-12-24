@@ -1292,19 +1292,21 @@ type ApplyBody<T, R extends Constraint> = R extends {
                                 allowed: infer V extends readonly unknown[];
                               }
                             ? { [P in K]?: AllowedElements<Exclude<T[P], undefined>, V[number]> }
-                            : R extends {
-                                  kind: 'unsupported';
-                                  keys: infer K extends readonly string[];
-                                }
-                              ? // A key the option type does not declare stays out of it (still refused at run time).
-                                { [P in K[number] & keyof T]?: never }
+                            : R extends { kind: 'unsupported'; removed: true }
+                              ? // Keys removed from the option type stay out of it (still refused at run time).
+                                unknown
                               : R extends {
-                                    kind: 'value';
-                                    key: infer K extends keyof T;
-                                    allowed: infer V extends readonly unknown[];
+                                    kind: 'unsupported';
+                                    keys: infer K extends readonly string[];
                                   }
-                                ? { [P in K]?: Extract<V[number], T[P]> }
-                                : unknown; // Unmodeled scalar languages remain runtime checks.
+                                ? { [P in K[number]]?: never }
+                                : R extends {
+                                      kind: 'value';
+                                      key: infer K extends keyof T;
+                                      allowed: infer V extends readonly unknown[];
+                                    }
+                                  ? { [P in K]?: Extract<V[number], T[P]> }
+                                  : unknown; // Unmodeled scalar languages remain runtime checks.
 
 type Rules<T, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,

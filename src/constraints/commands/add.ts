@@ -43,6 +43,7 @@ export const addConstraints = [
     id: 'add.unsupported',
     kind: 'unsupported',
     keys: ['interactive', 'patch'],
+    removed: true,
     origin: 'type-git',
     reason: 'Interactive patch selection requires a terminal protocol absent from this API.',
     source: contract,
