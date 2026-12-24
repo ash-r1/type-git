@@ -3,7 +3,7 @@
  * .gitmodules entry by its name, which can differ from its path.
  */
 
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -154,10 +154,65 @@ describe('remotePrune dry run and submodule names', () => {
       'sub',
     ]);
     expect(added.exitCode, added.stderr).toBe(0);
+    for (const path of [' (x)', 'x (y)']) {
+      const more = await tg.raw(parent, [
+        '-c',
+        'protocol.file.allow=always',
+        'submodule',
+        'add',
+        '-q',
+        join(base, 'sub3'),
+        path,
+      ]);
+      expect(more.exitCode, more.stderr).toBe(0);
+    }
     await tg.raw(parent, ['commit', '-q', '-m', 'add']);
     // Git still reads .gitmodules from the index, as in a sparse checkout.
     await rm(join(base, 'parent3', '.gitmodules'));
     const list = await tg.submoduleList(parent);
-    expect(list.map((e) => e.path)).toEqual(['sub']);
+    expect(list.map((e) => e.path)).toEqual([' (x)', 'sub', 'x (y)']);
+  });
+
+  it('reads .gitmodules as Git does: path order, ignored names and option-like values', async () => {
+    const sub = await tg.init(git, join(base, 'sub4'), { initialBranch: 'main' });
+    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
+    const parent = await tg.init(git, join(base, 'parent4'), { initialBranch: 'main' });
+    const added = await tg.raw(parent, [
+      '-c',
+      'protocol.file.allow=always',
+      'submodule',
+      'add',
+      '-q',
+      join(base, 'sub4'),
+      'p',
+    ]);
+    expect(added.exitCode, added.stderr).toBe(0);
+    const gitmodules = join(base, 'parent4', '.gitmodules');
+    const nameOf = async () => {
+      const foreach = await tg.raw(parent, ['submodule', 'foreach', '-q', 'echo "$name"']);
+      return foreach.stdout.split('\n')[0];
+    };
+    const cases: [string, { name: string; url: string }][] = [
+      // Section "p" starts first, but section "b" sets the last path.
+      [
+        '[submodule "p"]\n\turl = https://p.test/x\n[submodule "b"]\n\tpath = p\n\turl = https://b.test/x\n[submodule "p"]\n\tpath = p\n',
+        { name: 'p', url: 'https://p.test/x' },
+      ],
+      [
+        '[submodule "b"]\n\turl = https://b.test/x\n[submodule "p"]\n\tpath = p\n\turl = https://p.test/x\n[submodule "b"]\n\tpath = p\n',
+        { name: 'b', url: 'https://b.test/x' },
+      ],
+      [
+        '[submodule "p"]\n\tpath = p\n\turl = https://p.test/x\n[submodule "../x"]\n\tpath = p\n\turl = https://x.test/x\n',
+        { name: 'p', url: 'https://p.test/x' },
+      ],
+      ['[submodule "z"]\n\tpath = p\n\turl = -u\n', { name: 'z', url: '' }],
+    ];
+    for (const [text, expected] of cases) {
+      await writeFile(gitmodules, text);
+      expect(await nameOf()).toBe(expected.name);
+      const [entry] = await tg.submoduleList(parent);
+      expect(entry).toMatchObject({ path: 'p', ...expected });
+    }
   });
 });

@@ -45,6 +45,8 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     runner.checkResult(context, configArgs, config);
   }
   const entries = new Map<string, { path?: string; url?: string; branch?: string }>();
+  // The section whose `path` comes last in the file wins, as in Git.
+  const nameOfPath = new Map<string, string>();
   for (const record of config.exitCode === 0 ? config.stdout.split('\0') : []) {
     const newline = record.indexOf('\n');
     const key = newline < 0 ? record : record.slice(0, newline);
@@ -52,27 +54,32 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     const match = key.match(/^submodule\.(.+)\.(path|url|branch)$/s);
     const name = match?.[1];
     const field = match?.[2] as 'path' | 'url' | 'branch' | undefined;
-    if (name === undefined || field === undefined) {
+    // Git ignores a name with a ".." component and a path or URL that reads as an option.
+    if (
+      name === undefined ||
+      field === undefined ||
+      name.split(/[/\\]/).includes('..') ||
+      (field !== 'branch' && value.startsWith('-'))
+    ) {
       continue;
     }
     const entry = entries.get(name) ?? {};
+    if (field === 'path') {
+      if (entry.path !== undefined && nameOfPath.get(entry.path) === name) {
+        nameOfPath.delete(entry.path);
+      }
+      nameOfPath.set(value, name);
+    }
     entry[field] = value;
     entries.set(name, entry);
-  }
-  // Two sections with one path: the later one wins, as in Git.
-  const nameOfPath = new Map<string, string>();
-  for (const [name, entry] of entries) {
-    if (entry.path !== undefined) {
-      nameOfPath.set(entry.path, name);
-    }
   }
 
   const submodules: SubmoduleInfo[] = [];
   // Not trimmed: the first column is a space for an up-to-date submodule, and a path may end in
   // spaces.
   for (const line of outputLines(result.stdout)) {
-    // Format: <state><sha1> <path>[ (<describe>)], where only the " " and "+" states can carry
-    // a describe part. A path may itself contain " (...)": see statusPath.
+    // Format: <state><sha1> <path>[ (<describe>)], where only the " " and "+" states carry a
+    // describe part (empty when nothing describes the commit). A path may contain " (...)".
     const match = line.match(/^([ +\-U]?)([a-f0-9]+) (.+)$/s);
     const state = match?.[1];
     const commit = match?.[2];
@@ -80,7 +87,9 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     if (state === undefined || commit === undefined || rest === undefined) {
       continue;
     }
-    const path = state === '-' || state === 'U' ? rest : statusPath(rest, nameOfPath);
+    // A describe part never contains a space (no ref name does), so it starts at the last " (".
+    const described = state === '-' || state === 'U' ? undefined : rest.match(/^(.*) \([^ ]*\)$/s);
+    const path = described?.[1] ?? rest;
     const name = nameOfPath.get(path) ?? path;
     const entry = entries.get(name);
     submodules.push({
@@ -502,29 +511,4 @@ export async function submoduleSetUrl(
   await runner.runOrThrow(context, ['submodule', 'set-url', '--', path, url], {
     signal: opts?.signal,
   });
-}
-
-/**
- * The path of a ` ` or `+` `submodule status` line after its hash, where Git may append
- * ` (<describe>)` (it leaves it out when nothing describes the commit). A known path followed by a
- * describe part wins, the longest such path first; then a known path alone; otherwise the describe
- * part starts at the first ` (`.
- */
-function statusPath(rest: string, known: ReadonlyMap<string, string>): string {
-  if (rest.endsWith(')')) {
-    let best: string | undefined;
-    for (const path of known.keys()) {
-      if (rest.startsWith(`${path} (`) && (best === undefined || path.length > best.length)) {
-        best = path;
-      }
-    }
-    if (best !== undefined) {
-      return best;
-    }
-  }
-  if (known.has(rest)) {
-    return rest;
-  }
-  const open = rest.indexOf(' (');
-  return open > 0 && rest.endsWith(')') ? rest.slice(0, open) : rest;
 }

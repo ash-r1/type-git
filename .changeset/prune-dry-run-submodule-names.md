@@ -11,4 +11,7 @@ submodule's name instead of its path. An aborted `submoduleList()` now reports t
 returning an empty list.
 `submoduleList()` also reads a submodule path that contains ` (...)`, and `remoteList()` reads the
 fetch URL of a promisor remote, whose fetch line ends in its filter (such as ` [blob:none]`).
-When `.gitmodules` names one path in two sections, the later section is used, as in Git.
+When `.gitmodules` names one path in two sections, the section that sets it last is used, as in
+Git.
+Like Git, it ignores a `.gitmodules` section whose name has a `..` component and a path or URL
+that starts with `-`.
