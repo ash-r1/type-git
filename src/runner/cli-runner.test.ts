@@ -1160,7 +1160,7 @@ describe('CliRunner', () => {
       // Only the actual trace lines should be captured (not the random message)
       expect(traceEvents.length).toBe(2);
       const [firstTrace, secondTrace] = traceEvents;
-      expect(firstTrace?.line).toContain('trace: actual trace output');
+      expect(firstTrace?.line).toContain('trace: actual trace');
       expect(secondTrace?.line).toContain('git.c:123');
     });
   });

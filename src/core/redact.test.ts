@@ -359,13 +359,20 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       redactText(
         "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' fetch\nnext",
       ),
-    ).toBe('12:00:00.000000 git.c:460 trace: built-in: git -c http.extraHeader=*** fetch\nnext');
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: git ***\nnext');
     expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git config user.token S')).toBe(
-      '12:00:00.000000 git.c:460 trace: built-in: git config user.token ***',
+      '12:00:00.000000 git.c:460 trace: built-in: git config ***',
     );
-    expect(redactText("12:00:00.000000 run-command.c:1 trace: run_command: 'unclosed")).toBe(
-      '12:00:00.000000 run-command.c:1 trace: run_command: ***',
+    expect(
+      redactText("12:00:00.000000 run-command.c:1 trace: run_command: 'unclosed\nS2\nerror: x"),
+    ).toBe('12:00:00.000000 run-command.c:1 trace: run_command: ***\n***\n***');
+    expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git status')).toBe(
+      '12:00:00.000000 git.c:460 trace: built-in: git status',
     );
+    expect(redactText('12:00:00.000000 common-main.c:58 start git config a.b S')).toBe(
+      '12:00:00.000000 common-main.c:58 start git ***',
+    );
+    expect(redactText('=> Send header: X-Api-Key: S')).toBe('=> Send header:***');
     expect(redactText('error: no URL here, a@b')).toBe('error: no URL here, a@b');
   });
 

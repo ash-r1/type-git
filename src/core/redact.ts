@@ -8,8 +8,8 @@
  * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
  * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
  * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
- * word, and the rest of a line after an `extraHeader` mention; the command line a GIT_TRACE line
- * echoes gets the argv rules. `stdout`, the results of `raw()`
+ * word, and the rest of a line after an `extraHeader` or curl `Send header:` mention; a GIT_TRACE
+ * line keeps only the program and command of what it echoes. `stdout`, the results of `raw()`
  * and other commands, and the streams passed to progress callbacks are reported as they are, and
  * so are secrets in a URL query string with no `@` after them, proxy credentials written without
  * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
@@ -129,17 +129,22 @@ export function redactMessageUrls(message: string): string {
  * trace line echoes the argv, header value included.
  */
 export function redactText(text: string): string {
+  // After a trace echo whose quote does not close on its line, the following lines are part of
+  // the same echo until the next trace line.
+  let inEcho = false;
   return text
     .split('\n')
     .map((line) => {
-      // A trace line echoes a command line: its words get the argv rules, and an echo that does
-      // not split into words is hidden as a whole.
       const trace = TRACE_LINE.exec(line);
       if (trace) {
-        const words = splitQuoted(line.slice(trace[0].length));
-        return `${trace[0]}${words ? redactArgv(words).map(quoteWord).join(' ') : REDACTED}`;
+        const echo = redactTraceEcho(line.slice(trace[0].length));
+        inEcho = echo === undefined;
+        return `${trace[0]}${echo ?? REDACTED}`;
       }
-      const header = EXTRA_HEADER_MENTION.exec(line);
+      if (inEcho) {
+        return REDACTED;
+      }
+      const header = EXTRA_HEADER_MENTION.exec(line) ?? SEND_HEADER.exec(line);
       const kept = header ? line.slice(0, header.index + header[0].length) : line;
       const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
       return header ? `${redacted}${REDACTED}` : redacted;
@@ -147,8 +152,33 @@ export function redactText(text: string): string {
     .join('\n');
 }
 
-/** The start of a GIT_TRACE line up to its label, such as `12:00:00.000000 git.c:460 trace: built-in: `. */
-const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:\S+\s+)?trace: (?:[A-Za-z_ -]+: )?/;
+/**
+ * The part of a trace line after its time, source and label (`trace: built-in: `), with every word
+ * after the program and its command replaced by one `***`: the words of an echoed command line,
+ * however nested or quoted, are not judged one by one. Undefined when a quote does not close.
+ */
+function redactTraceEcho(echo: string): string | undefined {
+  const words = splitQuoted(echo);
+  if (words === undefined) {
+    return undefined;
+  }
+  const kept = words.slice(0, 1);
+  if (words.length > 1 && !(words[1] as string).startsWith('-')) {
+    kept.push(words[1] as string);
+  }
+  const shown = kept.map((word) => quoteWord(redactUrlUserinfo(word)));
+  return words.length > kept.length ? [...shown, REDACTED].join(' ') : shown.join(' ');
+}
+
+/**
+ * The start of a GIT_TRACE (or GIT_TRACE2, GIT_TRACE_PERFORMANCE) line up to its label, such as
+ * `12:00:00.000000 git.c:460 trace: built-in: `: a time followed by `trace:` or a source file.
+ */
+const TRACE_LINE =
+  /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[A-Za-z0-9_.-]+\.c:\d*\s+(?:trace: (?:[A-Za-z_ -]+: )?)?|trace: (?:[A-Za-z_ -]+: )?)/;
+
+/** A header that curl tracing (`GIT_TRACE_CURL`, `GIT_CURL_VERBOSE`) prints with its value. */
+const SEND_HEADER = /Send header:/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
