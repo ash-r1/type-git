@@ -26,12 +26,17 @@ function redactHeaderAssignment(word: string): string {
     return word;
   }
   // Searched in the word itself, not a lowercased copy, whose length can differ.
-  const mention = EXTRA_HEADER.exec(word);
+  // The last mention: a shell command in one word (as passed to `submodule foreach`) can place a
+  // header value anywhere around a key, and a `--default` value or `--value` pattern before it.
+  let mention: RegExpExecArray | null = null;
+  EXTRA_HEADERS.lastIndex = 0;
+  for (let match = EXTRA_HEADERS.exec(word); match !== null; ) {
+    mention = match;
+    match = EXTRA_HEADERS.exec(word);
+  }
   if (mention === null) {
     return word;
   }
-  // A shell command in one word (as passed to `submodule foreach`) can place a header value
-  // anywhere around the key, and a `--default` value or `--value` pattern before it.
   if (WHITE_SPACE.test(word.slice(0, mention.index))) {
     return REDACTED;
   }
@@ -58,8 +63,8 @@ const EXTRA_HEADER_SUFFIX = /\.extraheader=/gi;
 /** The `http.` that starts the key, in any case. */
 const HTTP_PREFIX = /http\./i;
 
-/** `extraheader`, anywhere in a word. */
-const EXTRA_HEADER = /extraheader/i;
+/** Every `extraheader` in a word. */
+const EXTRA_HEADERS = /extraheader/gi;
 
 /** White space. */
 const WHITE_SPACE = /\s/;
@@ -136,8 +141,8 @@ export function redactArgvWord(word: string): string {
 }
 
 /**
- * Whether the URL in a credential key (`credential.<url>`) is a host with an optional port and
- * path, so that no part of a password can sit in it.
+ * Whether the URL in a credential key (`credential.<url>`) is a host with an optional path, so
+ * that no part of a password can sit in it.
  */
 function hostOnly(key: string): boolean {
   const marker = key.indexOf('://');
@@ -149,8 +154,11 @@ function hostOnly(key: string): boolean {
   return HOST_ONLY.test(slash === -1 ? rest : rest.slice(0, slash));
 }
 
-/** A host name or bracketed IPv6 address with an optional port, with no user information. */
-const HOST_ONLY = /^(?:\[[^\]@]*\]|[^:@[\]]*)(?::\d*)?$/;
+/**
+ * A host name or bracketed IPv6 address. A port is not accepted: `user:<digits>` would read as
+ * one, and a password that starts with digits could then be split.
+ */
+const HOST_ONLY = /^(?:\[[^\]@]*\]|[^:@[\]]*)$/;
 
 /** `credential.` at the start of a word, after `-c` or `--config=` if any. */
 const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;

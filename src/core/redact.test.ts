@@ -164,7 +164,7 @@ describe('redactArgv with a word that ends like an extraHeader key', () => {
   it('redacts an assignment whose value ends in .extraheader, and a URL in a bare key', () => {
     expect(
       redactArgv(['-c', 'http.extraHeader=Authorization: Bearer t.extraheader', 'fetch']),
-    ).toEqual(['-c', 'http.extraHeader=***', '***']);
+    ).toEqual(['-c', '***', '***']);
     expect(redactArgv(['config', 'http.https://u:p@h.test/.extraHeader', 'v'])).toEqual([
       'config',
       'http.https://***@h.test/.extraHeader',
@@ -349,9 +349,19 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactArgvWord('credential.https://u:p.helper=w@host.helper')).toBe(
       'credential.https://***@host.helper',
     );
-    expect(redactArgvWord('credential.https://h:8443/p.username=a@b')).toBe(
-      'credential.https://h:8443/p.username=a@b',
+    expect(redactArgvWord('credential.https://h.test/p.username=a@b')).toBe(
+      'credential.https://h.test/p.username=a@b',
     );
+    expect(redactArgvWord('credential.https://u:12345.helper=ss@h.interactive=false')).toBe(
+      'credential.https://***@h.interactive=false',
+    );
+    expect(
+      redactArgv([
+        'submodule',
+        'foreach',
+        './extraheader-setup.sh && git config http.extraheader "A: S" && git -c http.extraheader=x fetch',
+      ])[2],
+    ).toBe('***');
     expect(redactArgvWord('credential.https://u:pa.helper=ss@h.helper=store')).toBe(
       'credential.https://***@h.helper=store',
     );
