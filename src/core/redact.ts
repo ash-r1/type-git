@@ -126,56 +126,19 @@ export function redactArgvWord(word: string): string {
   if (redacted !== word && redactUrlUserinfo(word) !== word) {
     return REDACTED;
   }
-  // `credential.<url>.<name>=<value>` (as a credential plan adds with `-c`): the URL and the value
-  // are read apart, so an `@` in a user name or a helper path does not hide the key.
-  const credential = redacted.search(CREDENTIAL_PREFIX);
-  if (credential !== -1) {
-    // The first match, when the URL before it is a bare host: a password cannot sit in a host,
-    // and a later match can sit in the value (a helper command with its own URL).
-    CREDENTIAL_NAME.lastIndex = credential;
-    const name = CREDENTIAL_NAME.exec(redacted);
-    if (
-      name !== null &&
-      hostOnly(redacted.slice(0, name.index)) &&
-      !nameAfterAt(redacted, name.index + name[0].length)
-    ) {
-      const end = name.index + name[0].length;
-      return redactUrlUserinfo(redacted.slice(0, end)) + redactUrlUserinfo(redacted.slice(end));
-    }
+  // `credential.<url>.<name>=<value>` (as a credential plan adds with `-c`) with an `@` after a
+  // URL: a user name, a password or a helper path can each hold the `@`, and no rule tells them
+  // apart reliably, so everything after `credential.` is hidden.
+  const credential = CREDENTIAL_PREFIX.exec(redacted);
+  if (credential !== null) {
+    const url = redactUrlUserinfo(redacted);
+    return url === redacted ? redacted : `${credential[0]}${REDACTED}`;
   }
   return redactUrlUserinfo(redacted);
 }
 
-/**
- * Whether the URL in a credential key (`credential.<url>`) holds neither `:` nor `@`, so that no
- * part of a password can sit in it. A port is not accepted: `user:<digits>` would read as one.
- */
-function hostOnly(key: string): boolean {
-  const marker = key.indexOf('://');
-  return marker === -1 || !USER_INFO_CHARACTER.test(key.slice(marker + 3));
-}
-
-/** `:` or `@`, which a bare host and path do not hold. */
-const USER_INFO_CHARACTER = /[:@]/;
-
-/**
- * Whether another credential name follows an `@` after `from`: the URL's user information then
- * ran past the first name (`credential.https://<token>.helper=x@host.helper=store`).
- */
-function nameAfterAt(word: string, from: number): boolean {
-  const at = word.indexOf('@', from);
-  if (at === -1) {
-    return false;
-  }
-  CREDENTIAL_NAME.lastIndex = at;
-  return CREDENTIAL_NAME.test(word);
-}
-
 /** `credential.` at the start of a word, after `-c` or `--config=` if any. */
 const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
-
-/** The variable of a `credential.<url>.<name>=` assignment. */
-const CREDENTIAL_NAME = /\.(?:username|helper|usehttppath)=/gi;
 
 /**
  * Return a copy of `argv` with {@link redactArgvWord} applied to every word. In a `git config`

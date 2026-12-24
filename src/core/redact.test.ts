@@ -247,12 +247,12 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     ]);
   });
 
-  it('keeps credential keys, file URLs and keys before an @ in a value', () => {
+  it('hides credential words with an @, and keeps file URLs', () => {
     expect(redactArgvWord('credential.https://example.com.username=dev@example.com')).toBe(
-      'credential.https://example.com.username=dev@example.com',
+      'credential.***',
     );
     expect(redactArgvWord('credential.https://u:p@h.test.helper=!/opt/node@22/bin/node x')).toBe(
-      'credential.https://***@22/bin/node x',
+      'credential.***',
     );
     expect(redactArgvWord('file:///home/u/pkg@1.0.git')).toBe('file:///home/u/pkg@1.0.git');
     expect(redactArgvWord('ext::https://u:p@h/r')).toBe('ext::https://***@h/r');
@@ -346,30 +346,30 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactArgvWord('https://u:secret-http.extraheader=x@h/r')).toBe('***');
     expect(
       redactArgvWord('credential.https://example.com/repo.helper=!curl https://u:p.helper=s@r/x'),
-    ).toBe('credential.https://example.com/repo.helper=!curl https://***@r/x');
+    ).toBe('credential.***');
   });
 
-  it('reads a credential key apart only when no user information can span the name', () => {
+  it('hides everything after credential. when a URL in the word is followed by an @', () => {
     expect(redactArgvWord('credential.https://ghpT.helper=x@github.com.helper=store')).toBe(
-      'credential.https://***@github.com.helper=store',
+      'credential.***',
     );
-    expect(redactArgvWord('credential.https://u/x:S.helper=@h.helper=cmd')).toBe(
-      'credential.https://***@h.helper=cmd',
-    );
+    expect(redactArgvWord('credential.https://u/x:S.helper=@h.helper=cmd')).toBe('credential.***');
   });
 
-  it('reads a credential key apart only at the start of a word', () => {
+  it('hides credential words after -c too, and leaves other words to the URL rule', () => {
     expect(redactArgvWord('credential.https://u:p.helper=w@host.interactive=false')).toBe(
-      'credential.https://***@host.interactive=false',
+      'credential.***',
     );
-    expect(redactArgvWord('credential.https://u:p.helper=w@host.helper')).toBe(
-      'credential.https://***@host.helper',
+    expect(redactArgvWord('credential.https://u:p.helper=w@host.helper')).toBe('credential.***');
+    expect(redactArgvWord('credential.https://secret.helper=x@h.test.interactive=false')).toBe(
+      'credential.***',
     );
-    expect(redactArgvWord('credential.https://h.test/p.username=a@b')).toBe(
-      'credential.https://h.test/p.username=a@b',
+    expect(redactArgvWord('credential.https://h.test.helper=store')).toBe(
+      'credential.https://h.test.helper=store',
     );
+    expect(redactArgvWord('credential.https://h.test/p.username=a@b')).toBe('credential.***');
     expect(redactArgvWord('credential.https://u:12345.helper=ss@h.interactive=false')).toBe(
-      'credential.https://***@h.interactive=false',
+      'credential.***',
     );
     expect(
       redactArgv([
@@ -379,12 +379,10 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       ])[2],
     ).toBe('***');
     expect(redactArgvWord('credential.https://u:pa.helper=ss@h.helper=store')).toBe(
-      'credential.https://***@h.helper=store',
+      'credential.***',
     );
     expect(redactArgvWord('https://bob:credential.helper=pw@h/r')).toBe('https://***@h/r');
-    expect(redactArgvWord('-ccredential.https://h.test.username=a@b')).toBe(
-      '-ccredential.https://h.test.username=a@b',
-    );
+    expect(redactArgvWord('-ccredential.https://h.test.username=a@b')).toBe('-ccredential.***');
   });
 
   it('redacts a refused config key quoted in an argument error', () => {
