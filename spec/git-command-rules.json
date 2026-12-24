@@ -654,6 +654,43 @@
       "origin": "git",
       "reason": "Unknown reference storage format.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c"
+    },
+    {
+      "id": "cli.init-db.empty-separate-git-dir",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty --separate-git-dir is not a valid path (real_pathdup dies before any directory is created).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c",
+      "when": [
+        {
+          "key": "separate-git-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.init-db.empty-directory",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty directory operand cannot be created (cannot mkdir).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.init-db.initial-branch",
+      "kind": "scalar",
+      "key": "initial-branch",
+      "parser": "initial-branch",
+      "origin": "type-git",
+      "reason": "type-git restriction: Git checks refs/heads/<name> with check_refname_format only after it has created the repository files, so an invalid name leaves a partial repository behind; when it reinitializes an existing repository Git ignores the name with a warning. type-git refuses such a name in both cases.",
+      "source": "https://github.com/git/git/blob/v2.55.0/setup.c"
     }
   ],
   "remote add": [
@@ -11507,6 +11544,27 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
       "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
+    },
+    {
+      "id": "log.end-of-options-unresolvable-dash-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includesUnresolvableDashWord"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; handle_revision_arg, verify_filename); refs.c:check_refname_format",
+      "reason": "After --end-of-options every word before \"--\" is a revision. A word that starts with \"-\" and has no \":\", \"{\", \"^\", \"~\" or \"..\" can name only a ref, and check_refname_format refuses a name with a space, \"\\\\\", \"*\", \"?\" or \"[\", with \"//\", a component that starts with \".\", or an end in \"/\" or \".lock\" (also before a \"/\"), so no ref (loose or packed) has it under any rule of repo_dwim_ref, refs/remotes/<word>/HEAD included (which is why a final \".\" is left to Git). Without \"--\" Git then dies with \"option must come before non-option arguments\", and with \"--\" with \"bad revision\". Only an --ignore-missing skips it."
     }
   ],
   "show": [
@@ -15908,6 +15966,27 @@
           "valueKey": "expanded-stash-reference"
         }
       ]
+    },
+    {
+      "id": "stash.show-end-of-options-unresolvable-dash-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includesUnresolvableDashWord"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; handle_revision_arg, verify_filename); refs.c:check_refname_format",
+      "reason": "After --end-of-options every word before \"--\" is a revision. A word that starts with \"-\" and has no \":\", \"{\", \"^\", \"~\" or \"..\" can name only a ref, and check_refname_format refuses a name with a space, \"\\\\\", \"*\", \"?\" or \"[\", with \"//\", a component that starts with \".\", or an end in \"/\" or \".lock\" (also before a \"/\"), so no ref (loose or packed) has it under any rule of repo_dwim_ref, refs/remotes/<word>/HEAD included (which is why a final \".\" is left to Git). Without \"--\" Git then dies with \"option must come before non-option arguments\", and with \"--\" with \"bad revision\". Only an --ignore-missing skips it."
     }
   ],
   "merge": [
@@ -19335,7 +19414,8 @@
       "kind": "exclusive",
       "keys": [
         "all",
-        "update"
+        "update",
+        "resolved"
       ],
       "guard": [
         {
@@ -19352,8 +19432,8 @@
         }
       ],
       "origin": "git",
-      "reason": "Explicit all and update modes cannot be combined.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/add.c"
+      "reason": "Explicit all, update and resolved modes are pairwise incompatible.",
+      "source": "https://github.com/git/git/blob/v2.56.1/builtin/add.c"
     },
     {
       "id": "cli.stage.ignore-missing",
@@ -19576,6 +19656,32 @@
       "origin": "git",
       "reason": "An explicit context other than -1 requires interactive mode.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/add.c"
+    },
+    {
+      "id": "cli.stage.empty-pathspec",
+      "kind": "conflicts",
+      "when": {
+        "key": "operands",
+        "test": "includes",
+        "valueKey": "empty-pathspec"
+      },
+      "others": [
+        {
+          "key": "edit",
+          "test": "inactive"
+        },
+        {
+          "key": "interactive",
+          "test": "active"
+        },
+        {
+          "key": "patch",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "parse_pathspec rejects an empty pathspec after the final add checks and in interactive add; edit mode passes operands to setup_revisions instead.",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642"
     }
   ],
   "update-ref": [

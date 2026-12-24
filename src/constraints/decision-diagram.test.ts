@@ -254,6 +254,7 @@ describe('reduced ordered decision diagrams', () => {
       'includesOptionWord',
       'includesSeparator',
       'tailIncludesNonObjectId',
+      'includesUnresolvableDashWord',
     ] as const) {
       const rules: Constraint[] = [
         { ...evidence, id: test, kind: 'forbid', when: [{ key: 'value', test }] },
