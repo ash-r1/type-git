@@ -4,7 +4,7 @@ Type-safe Git wrapper library with LFS support, progress tracking, and abort con
 
 Typed inputs are checked against supported output contracts, with runtime validation for JavaScript callers.
 
-**Upgrading:** [0.11 migration guide](docs/migrations/0.11.0.md) · [0.8.0](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
+**Upgrading:** [0.12 migration guide](docs/migrations/0.12.0.md) · [0.11](docs/migrations/0.11.0.md) · [0.8.0](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
 [0.4.0](docs/migrations/0.4.0.md).
 
 **[Documentation](https://ash-r1.github.io/type-git/)** | **[API Reference](https://ash-r1.github.io/type-git/api/readme/)**
