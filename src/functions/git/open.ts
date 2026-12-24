@@ -96,7 +96,8 @@ async function revParsePath(
  *
  * Git also reads a remote that the configuration does not define from the legacy
  * `$GIT_COMMON_DIR/remotes/<name>` and `branches/<name>` files, whose URLs this check cannot see,
- * so a repository with any entry there is refused too.
+ * so a repository with any entry there is refused too, as is one whose `rebase-merge`,
+ * `rebase-apply` or `sequencer` directory (of any of its worktrees) is not empty.
  */
 async function assertDataOnlyRepoConfig(
   runner: CliRunner,
@@ -147,6 +148,89 @@ async function assertDataOnlyRepoConfig(
         where,
       );
     }
+  }
+
+  // An operation in progress keeps its instructions in these directories, and `--continue` runs
+  // them: a rebase todo list can hold `exec` lines, which run commands. The directories of this
+  // worktree are checked, and those of every linked worktree below the common directory, since
+  // a handle can reach a linked worktree without opening it (worktreeMove).
+  const stateDirs: string[] = [];
+  for (const name of OPERATION_STATE_DIRS) {
+    stateDirs.push(await locatedGitPath(runner, context, label, where, ['--git-path', name]));
+  }
+  const commonDir = await locatedGitPath(runner, context, label, where, ['--git-common-dir']);
+  const commonEntries = await listDirectory(fs, commonDir);
+  // A Git directory always holds HEAD: an empty listing means the file system adapter does not
+  // see the path Git printed, and the directories below could not be checked.
+  if (commonEntries.length === 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${commonDir} cannot be read, so its contents ` +
+        'cannot be checked',
+      where,
+    );
+  }
+  for (const name of OPERATION_STATE_DIRS) {
+    stateDirs.push(`${commonDir}/${name}`);
+  }
+  const worktrees = `${commonDir}/worktrees`;
+  for (const id of await listDirectory(fs, worktrees)) {
+    refuseUndecodable(id, label, where);
+    for (const name of OPERATION_STATE_DIRS) {
+      stateDirs.push(`${worktrees}/${id}/${name}`);
+    }
+  }
+  for (const dir of stateDirs) {
+    if ((await listDirectory(fs, dir)).length > 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Refusing untrusted repository ${label}: ${dir} is not empty (an operation is in progress)`,
+        where,
+      );
+    }
+  }
+}
+
+/** The directories in which a rebase, `am`, cherry-pick or revert keeps its state. */
+const OPERATION_STATE_DIRS = ['rebase-merge', 'rebase-apply', 'sequencer'] as const;
+
+/** An absolute path that `git rev-parse --path-format=absolute <query>` prints, or throw. */
+async function locatedGitPath(
+  runner: CliRunner,
+  context: Exclude<ExecutionContext, { type: 'global' }>,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  query: string[],
+): Promise<string> {
+  const located = await revParsePath(runner, context, ['--path-format=absolute', ...query]);
+  if (located.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not locate the Git directory of untrusted repository ${label}`,
+      { ...where, exitCode: located.exitCode, stderr: located.stderr },
+    );
+  }
+  refuseUndecodable(located.path, label, where);
+  return located.path;
+}
+
+/**
+ * Refuse a path or name that holds U+FFFD, as one that did not decode as UTF-8 does. Such a name
+ * cannot be passed back to the file system unchanged, so a check of the directory it names would
+ * read a different, missing directory and pass. A name that really contains U+FFFD is refused too.
+ */
+function refuseUndecodable(
+  name: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  if (name.includes('\uFFFD')) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${JSON.stringify(name)} contains U+FFFD (a name ` +
+        'that is not valid UTF-8 reads that way), so its contents cannot be checked',
+      where,
+    );
   }
 }
 
@@ -531,6 +615,10 @@ async function openRepository(
   // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
     throw new GitArgumentError(`${fn}: probeBare must be a boolean`);
+  }
+  // A non-boolean value must not silently open the repository without the untrusted checks.
+  if (opts?.untrusted !== undefined && typeof opts.untrusted !== 'boolean') {
+    throw new GitArgumentError(`${fn}: untrusted must be a boolean`);
   }
   // Validates the options before any process starts.
   const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;

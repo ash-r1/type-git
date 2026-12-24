@@ -1,7 +1,7 @@
 import { checkedRevision } from '../core/operands.js';
 import type { MergeBaseOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
-import { reportsGitError } from '../internal/git-stderr.js';
+import { reportsGitError, withoutStaleAlternates } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
@@ -54,17 +54,6 @@ export async function isAncestor(
  * each as `error: Could not read <hash>` or `error: Object <hash> not a commit`), such lines
  * are not errors.
  */
-/**
- * Drop the lines Git prints for an alternates entry whose directory is gone (as left by a
- * `--reference` clone whose reference was removed); Git goes on and answers correctly.
- */
-function withoutStaleAlternates(stderr: string): string {
-  return stderr.replace(
-    /^error: (?:object directory [\s\S]*? does not exist; check [^\n]*alternates|unable to normalize alternate object path: [^\n]*)$\n?/gm,
-    '',
-  );
-}
-
 /** Git's reports of a commit it cannot read or parse (commit.c), which make a listed answer wrong. */
 const DAMAGED_COMMIT =
   /^error: (?:(?:Could not read|could not parse commit|bogus commit object|bad parents in commit|bad tree pointer(?: [0-9a-f]+)? in commit) [0-9a-f]+|Object [0-9a-f]+ not a commit)$/m;
