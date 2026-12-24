@@ -598,6 +598,18 @@ export type GitOpenOptions = {
    */
   ignoreSystemConfig?: boolean;
   /**
+   * Have Git read every path argument of the repository's commands literally: sets
+   * `GIT_LITERAL_PATHSPECS=1` (and `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
+   * `GIT_ICASE_PATHSPECS` to `0`, which Git refuses alongside it).
+   *
+   * Path arguments are pathspecs: without this, Git reads pathspec magic such as `:(exclude)x`,
+   * `:!x` or `:/` and wildcards such as `*` in them, so a path from an untrusted source can select
+   * other files than the one it names. With it, `add(repo, ['*.txt'])` names a file called
+   * `*.txt`, and globs and magic stop working for this handle. A value other than a boolean
+   * throws `GitArgumentError`.
+   */
+  literalPathspecs?: boolean;
+  /**
    * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
    * `credential.helper` (so it also replaces the context's credential configuration). Setting
    * both to different values throws `GitArgumentError`.
