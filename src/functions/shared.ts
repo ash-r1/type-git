@@ -1,4 +1,4 @@
-import type { WorktreeRepo } from '../core/repo.js';
+import type { Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -7,12 +7,12 @@ import { repoStateOf } from '../internal/repo-state.js';
  * Any other exit, an abort, or a native signal throws the usual `GitError`.
  */
 export async function exitCodeAnswer(
-  repo: WorktreeRepo,
+  repo: Repo,
   args: string[],
   whenZero: boolean,
   opts?: ExecOpts,
 ): Promise<boolean> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const result = await runner.run(context, args, { signal: opts?.signal });
   if (!(result.aborted || result.signal)) {
     if (result.exitCode === 0) {

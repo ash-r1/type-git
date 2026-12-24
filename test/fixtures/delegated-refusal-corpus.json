@@ -1,0 +1,312 @@
+{
+  "profile": "Git 2.56.1; each witness runs in a fresh repository on main with one commit tracking file, prepared per state; HOME and XDG_CONFIG_HOME in a temporary directory, no system or global configuration; empty file-backed stdin",
+  "cases": [
+    {
+      "obligation": "mv#bad-move",
+      "note": "A destination below a symbolic link is refused; the same destination below a directory is moved.",
+      "command": "mv",
+      "tokens": [
+        {
+          "operand": "file"
+        },
+        {
+          "operand": "link/file"
+        }
+      ],
+      "argv": [
+        "mv",
+        "file",
+        "link/file"
+      ],
+      "outcomes": [
+        {
+          "state": "link is a symbolic link to a directory",
+          "status": 128,
+          "diagnostic": "fatal: destination is beyond a symbolic link, source=file, destination=link/file"
+        },
+        {
+          "state": "link is a directory",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "apply#patch-content",
+      "note": "A patch file of 1023 MiB or more is refused while it is read; the same path naming a small patch applies.",
+      "command": "apply",
+      "tokens": [
+        [
+          "--check"
+        ],
+        {
+          "operand": "change.patch"
+        }
+      ],
+      "argv": [
+        "apply",
+        "--check",
+        "change.patch"
+      ],
+      "outcomes": [
+        {
+          "state": "change.patch is a sparse file of 1023 MiB",
+          "status": 128,
+          "diagnostic": "error: patch too large"
+        },
+        {
+          "state": "change.patch changes file",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "config edit#editor",
+      "note": "The editor is launched on the configuration file; a failing editor is refused and a succeeding one is not.",
+      "command": "config edit",
+      "tokens": [],
+      "argv": [
+        "config",
+        "edit"
+      ],
+      "outcomes": [
+        {
+          "state": "GIT_EDITOR=false",
+          "status": 255,
+          "diagnostic": "error: there was a problem with the editor 'false'"
+        },
+        {
+          "state": "GIT_EDITOR=true",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "config edit#editor",
+      "note": "The editor is launched on the configuration file; a failing editor is refused and a succeeding one is not.",
+      "command": "config",
+      "tokens": [
+        [
+          "-e"
+        ]
+      ],
+      "argv": [
+        "config",
+        "-e"
+      ],
+      "outcomes": [
+        {
+          "state": "GIT_EDITOR=false",
+          "status": 255,
+          "diagnostic": "error: there was a problem with the editor 'false'"
+        },
+        {
+          "state": "GIT_EDITOR=true",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "config edit#editor",
+      "note": "The editor is launched on the configuration file; a failing editor is refused and a succeeding one is not.",
+      "command": "config edit",
+      "tokens": [
+        [
+          "--local"
+        ]
+      ],
+      "argv": [
+        "config",
+        "edit",
+        "--local"
+      ],
+      "outcomes": [
+        {
+          "state": "GIT_EDITOR=false",
+          "status": 255,
+          "diagnostic": "error: there was a problem with the editor 'false'"
+        },
+        {
+          "state": "GIT_EDITOR=true",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "config edit#editor",
+      "note": "The editor is launched on the configuration file; a failing editor is refused and a succeeding one is not.",
+      "command": "config",
+      "tokens": [
+        [
+          "-e"
+        ],
+        [
+          "--local"
+        ]
+      ],
+      "argv": [
+        "config",
+        "-e",
+        "--local"
+      ],
+      "outcomes": [
+        {
+          "state": "GIT_EDITOR=false",
+          "status": 255,
+          "diagnostic": "error: there was a problem with the editor 'false'"
+        },
+        {
+          "state": "GIT_EDITOR=true",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "worktree add#ambiguous-remote",
+      "note": "A branch name guessed from remote-tracking branches is refused when two remotes have it, and checked out when one has it.",
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--guess-remote"
+        ],
+        {
+          "operand": "../topic"
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--guess-remote",
+        "../topic"
+      ],
+      "outcomes": [
+        {
+          "state": "remotes one and two both have topic",
+          "status": 128,
+          "diagnostic": "fatal: 'topic' matched multiple (2) remote tracking branches"
+        },
+        {
+          "state": "only remote one has topic",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "worktree add#ambiguous-remote",
+      "note": "A branch name guessed from remote-tracking branches is refused when two remotes have it, and checked out when one has it.",
+      "command": "worktree add",
+      "tokens": [
+        {
+          "operand": "../tree"
+        },
+        {
+          "operand": "topic"
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "../tree",
+        "topic"
+      ],
+      "outcomes": [
+        {
+          "state": "remotes one and two both have topic",
+          "status": 128,
+          "diagnostic": "fatal: 'topic' matched multiple (2) remote tracking branches"
+        },
+        {
+          "state": "only remote one has topic",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "worktree add#candidate-path",
+      "note": "An empty path is refused at the top level, where it has no last component; Git prefixes it with the current subdirectory, so in an empty subdirectory it adds the worktree there.",
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--detach"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--detach",
+        ""
+      ],
+      "outcomes": [
+        {
+          "state": "run at the top level",
+          "status": 128,
+          "diagnostic": "fatal: invalid path ''"
+        },
+        {
+          "state": "run in an empty subdirectory",
+          "status": 0,
+          "diagnostic": ""
+        }
+      ]
+    },
+    {
+      "obligation": "maintenance run#task-config",
+      "note": "Under --auto the pre-auto-gc hook runs once, before the first task that needs to run; when it fails every task is skipped and the run still succeeds.",
+      "command": "maintenance run",
+      "tokens": [
+        [
+          "--auto"
+        ],
+        [
+          "--task",
+          "commit-graph"
+        ],
+        [
+          "--task",
+          "loose-objects"
+        ]
+      ],
+      "argv": [
+        "maintenance",
+        "run",
+        "--auto",
+        "--task=commit-graph",
+        "--task=loose-objects"
+      ],
+      "config": {
+        "maintenance.commit-graph.auto": "1",
+        "maintenance.loose-objects.auto": "1"
+      },
+      "outcomes": [
+        {
+          "state": "pre-auto-gc exits 0",
+          "status": 0,
+          "diagnostic": "",
+          "observed": {
+            "hookRuns": 1,
+            "commitGraph": true
+          }
+        },
+        {
+          "state": "pre-auto-gc exits 1",
+          "status": 0,
+          "diagnostic": "",
+          "observed": {
+            "hookRuns": 1,
+            "commitGraph": false
+          }
+        }
+      ]
+    }
+  ]
+}

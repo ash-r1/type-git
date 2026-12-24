@@ -11,6 +11,7 @@
  */
 
 import type { EnvInheritance } from './env.js';
+import { hasLockConflict } from './lock-conflict.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -357,7 +358,8 @@ export class GitError extends Error {
   /**
    * Check if the error is retryable (§13.2)
    *
-   * Network errors and some LFS errors are typically retryable.
+   * Network errors and some LFS errors are typically retryable. Lock conflicts
+   * ({@link GitError.isLockConflict}) are not.
    */
   public isRetryable(): boolean {
     return this.category === 'network' || (this.category === 'lfs' && this.kind === 'NonZeroExit');
@@ -368,6 +370,23 @@ export class GitError extends Error {
    */
   public needsAuthentication(): boolean {
     return this.category === 'auth';
+  }
+
+  /**
+   * Whether Git failed because a lock file it needs already exists:
+   * `Unable to create '<path>.lock': File exists.` (the index, refs, `packed-refs`, `shallow`
+   * and the other files Git locks the same way), `could not lock config file <file>: File exists`,
+   * `could not lock '<file>': File exists` (cherry-pick, revert, rebase) or the reftable
+   * `cannot lock references`, on one of Git's own `fatal:` / `error:` lines of `stderr`.
+   *
+   * Another Git process may hold the lock, or an aborted or crashed one may have left it; see
+   * "Lock files left by an abort" in docs/adapters.md. {@link GitError.isRetryable} is `false`
+   * for these errors: no retry succeeds while a left-over lock stays, and Git already waits a
+   * little for some locks itself (such as `core.filesRefLockTimeout` for refs). Retry only when
+   * you know another Git process is running. `category` is unchanged by this check.
+   */
+  public isLockConflict(): boolean {
+    return hasLockConflict(this.context.stderr ?? '');
   }
 }
 
