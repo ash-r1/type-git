@@ -1,5 +1,61 @@
 # type-git
 
+## 0.11.13
+
+### Patch Changes
+
+- [#557](https://github.com/ash-r1/type-git/pull/557) [`9210d0d`](https://github.com/ash-r1/type-git/commit/9210d0d69009abb167e07792503d5ed4cb8b0f72) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` now treats the built-in aliases `stage` and `init-db` exactly like `add` and
+  `init`, which Git runs with the same functions: they gain the parser exit, `--help-all`, the
+  completion helpers and the rules they lacked. `stash show` now accepts `--end-of-options`, which
+  Git passes to the revision parser as log does. Note that Git then skips the `stash.showStat` and
+  `stash.showPatch` defaults, because any word it passes to the revision parser counts as an
+  explicit diff option, so `stash show --end-of-options` prints the patch.
+
+  `stage` and `init-db` are now audited against Git 2.56.1 with the closures of `add` and `init`.
+
+- [#557](https://github.com/ash-r1/type-git/pull/557) [`9210d0d`](https://github.com/ash-r1/type-git/commit/9210d0d69009abb167e07792503d5ed4cb8b0f72) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` now refuses, in `log` and `stash show`, a dash word after `--end-of-options` and before `--` that no ref can hold: a word without revision syntax (`:`, `{`, `^`, `~`, `..`) whose name `check_refname_format` refuses (a control character, a space, `\`, `*`, `?`, `[`, `//`, a component starting with `.`, or an end in `/` or `.lock`; a final `.` stays with Git, because `refs/remotes/<word>/HEAD` may hold it). Git 2.56.1 dies on such a word with "option must come before non-option arguments" (or "bad revision" before `--`), even when a hand-written packed-refs entry has that name. `--ignore-missing` still skips it, and dash words a ref may hold stay with Git. Describe-shaped words such as `-x y-1-g<abbrev>` are refused too, as Git 2.56.1 does; an older Git can differ, as the README section on `type-git/strict` on older Git describes.
+
+- [#559](https://github.com/ash-r1/type-git/pull/559) [`5d06ff8`](https://github.com/ash-r1/type-git/commit/5d06ff877a9714c55871b4eef4fce971bf17accf) Thanks [@ash-r1](https://github.com/ash-r1)! - Usability fixes for the function API.
+
+  - `merge(repo, { abort: true })`, `merge(repo, { continue: true })` and `merge(repo, { quit: true })` conclude a merge in progress without a branch argument. The form with a branch keeps working.
+  - `log(repo, { paths: [...] })` shows only the commits that change those paths.
+  - `status()` refuses an `untracked` or `ignored` value other than the documented ones with a `GitArgumentError`; it used to ignore it.
+  - When Git reports a failure only on standard output, as `stashPop` and `stashApply` do for a conflict, the `GitError` message is the `CONFLICT (...)` line instead of `Git exited with code 1`.
+  - The strict API explains a string passed where an option tuple or an operand object is expected (`['--max-count', '5']`, `{ operand: 'main' }`) instead of reporting `Expected a string operand without NUL`.
+  - `GitError.pushRejections()` lists the refs a failed `push` reports as rejected, with Git's reason (`non-fast-forward`, `fetch first`, `stale info`, `pre-receive hook declined`, ...), and `isPushRejected()` says whether there is one. `category` is unchanged.
+  - `pull(repo, { remote, refspec })` takes refspecs as `fetch` and `push` do. `branch` keeps working and cannot be combined with `refspec`.
+  - The paths of `MergeResult.conflicts` and `StatusEntry` are documented as relative to the top of the working tree, with `:(top,literal)` to pass them to `add()` from a handle opened in a subdirectory.
+
+- [#557](https://github.com/ash-r1/type-git/pull/557) [`9210d0d`](https://github.com/ash-r1/type-git/commit/9210d0d69009abb167e07792503d5ed4cb8b0f72) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` now accepts parse-options' internal `--help-all` in `add`, `rm`, `mv`, `clean`,
+  `commit`, `status`, `checkout`, `switch`, `restore`, `reset`, `merge`, `rebase` and `stash` with its
+  subcommands. Git prints the full usage for it at its position, also as the first word, and ignores
+  the words after it, as it does for `-h`; these scopes refused it as an unknown option.
+
+- [#549](https://github.com/ash-r1/type-git/pull/549) [`c01d915`](https://github.com/ash-r1/type-git/commit/c01d9155e2d9fd00eaed2e6e67c61812b02edf9b) Thanks [@ash-r1](https://github.com/ash-r1)! - Type-checking code that uses the option types is lighter. Mutually exclusive options and
+  forbidden combinations are now expanded together instead of one rule at a time, so option types
+  such as `PushOpts` and `LfsMigrateImportOpts` produce far fewer intermediate types (about a third
+  of the types and half of the memory for a small program on TypeScript 5.9). The accepted and
+  refused option objects are unchanged.
+
+- [#560](https://github.com/ash-r1/type-git/pull/560) [`0547061`](https://github.com/ash-r1/type-git/commit/0547061c6c3653c96e42bb8dd8397ff8b75fa7e3) Thanks [@ash-r1](https://github.com/ash-r1)! - `remotePrune()` with `dryRun` now returns the remote-tracking branches that would be pruned; it
+  used to return an empty list, because Git words those lines differently. It also reads Git's
+  untranslated output, so a translated locale no longer hides the pruned branches.
+  `submoduleList()` now reads each submodule's `.gitmodules` entry by its name, so the `url` and
+  `branch` of a submodule whose name differs from its path are no longer empty, and `name` is the
+  submodule's name instead of its path. An aborted `submoduleList()` now reports the abort instead of
+  returning an empty list.
+  `submoduleList()` also reads a submodule path that contains ` (...)`, or whose commit is described
+  by a tag name with spaces, and `remoteList()` reads the
+  fetch URL of a promisor remote, whose fetch line ends in its filter (such as ` [blob:none]`).
+  When `.gitmodules` names one path in two sections, the section that sets it last is used, as in
+  Git.
+  Like Git, it ignores a `.gitmodules` section whose name has a `..` component and a path or URL
+  that starts with `-`.
+  `submoduleList()` throws a `ParseError` instead of dropping entries when the index changes while
+  it reads the list.
+
+- [#546](https://github.com/ash-r1/type-git/pull/546) [`a46e9a6`](https://github.com/ash-r1/type-git/commit/a46e9a675cc2a71f09d1369505d8d74511da0d6a) Thanks [@ash-r1](https://github.com/ash-r1)! - `GitError.context.argv`, `GitError.context.firstProbe.argv` and the `argv` of audit events replace credentials with `***`; the argv passed to Git is unchanged. A URL hides everything from `://` to the last `@` of the word (`https://user:token@host/...` becomes `https://***@host/...`), which can be more than the credentials. An `http.extraHeader` or `http.<url>.extraHeader` assignment hides its value, whatever option precedes it, and a word that holds white space before its last `extraheader` (a shell command passed as one word, as `submodule foreach` takes it) is replaced as a whole. In a `git config` call, every word after its first operand (the key, a name pattern, or an option argument such as a `--file` path) is replaced, as are `--value` and `--default` values. Every word after `git submodule foreach` is replaced. A `credential.<url>.<name>=` word with an `@` after the URL is replaced after `credential.`. The message of a `GitArgumentError` has URL user information replaced, and a refused config key quoted in it has its header value replaced. Git's own output (`stderr`, `stdout`, `onTrace` lines), secrets in a URL query string with no `@` after them, proxy credentials written without a scheme, inline `credential.helper` scripts and a password given to `send-email --smtp-pass` are reported as they are.
+
 ## 0.11.12
 
 ### Patch Changes
