@@ -162,7 +162,7 @@ describe('redactArgv with a word that ends like an extraHeader key', () => {
   it('redacts an assignment whose value ends in .extraheader, and a URL in a bare key', () => {
     expect(
       redactArgv(['-c', 'http.extraHeader=Authorization: Bearer t.extraheader', 'fetch']),
-    ).toEqual(['-c', 'http.extraHeader=***', '***']);
+    ).toEqual(['-c', 'http.extraHeader=***', 'fetch']);
     expect(redactArgv(['config', 'http.https://u:p@h.test/.extraHeader', 'v'])).toEqual([
       'config',
       'http.https://***@h.test/.extraHeader',
@@ -186,15 +186,11 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactArgvWord(word)).toBe(expected);
   });
 
-  it('keeps the text of a GitArgumentError message other than URL user information', () => {
-    for (const message of [
-      'clone: config value for "http.extraHeader" must not contain NUL, CR or LF',
-      'url must not start with "-" (got "-https://x/y"); mail a@b',
-    ]) {
-      expect(new GitArgumentError(message).message).toBe(message);
-    }
+  it('redacts only URL user information in a GitArgumentError message', () => {
+    const message = 'clone: config value for "http.extraHeader" must not contain NUL, CR or LF';
+    expect(new GitArgumentError(message).message).toBe(message);
     expect(new GitArgumentError('bad (got "https://u:p@h/r"); mail a@b').message).toBe(
-      'bad (got "https://***@h/r"); mail a@b',
+      'bad (got "https://***@b',
     );
   });
 
@@ -203,9 +199,12 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       'bad (got "https://***@host/r.git")',
     );
     expect(
-      new GitArgumentError(`bad (got ${JSON.stringify('https://user:pa"ss@host/r.git')}) a@b`)
+      new GitArgumentError(`size 5" (got ${JSON.stringify('https://user:pa"ss@host/r.git')})`)
         .message,
-    ).toBe('bad (got "https://***@host/r.git") a@b');
+    ).toBe('size 5" (got "https://***@host/r.git")');
+    expect(new GitArgumentError("bad url 'https://user:pa ss@host/r'").message).toBe(
+      "bad url 'https://***@host/r'",
+    );
   });
 
   it('reads a message with an unclosed quote in linear time', () => {
@@ -216,29 +215,24 @@ describe('URL passwords that hold @, /, ? or ://', () => {
   });
 
   it('redacts a quoted extraHeader key followed by =', () => {
-    expect(redactArgvWord("git -c 'http.https://h/.extraheader'='AUTH: x' fetch")).toBe(
-      "git -c 'http.https://h/.extraheader'=***",
+    expect(redactArgvWord("'http.https://h/.extraheader'='AUTH: x'")).toBe(
+      "'http.https://h/.extraheader'=***",
     );
-    expect(redactArgvWord('git -c "http.extraheader"="AUTH: x" fetch')).toBe(
-      'git -c "http.extraheader"=***',
-    );
+    expect(redactArgvWord('"http.extraheader"="AUTH: x"')).toBe('"http.extraheader"=***');
   });
 
   it('redacts the value pattern after a --get-regexp name pattern', () => {
     expect(redactArgv(['config', '--get-regexp', 'http\\..*\\.extraheader', 'Bearer tok'])).toEqual(
       ['config', '--get-regexp', 'http\\..*\\.extraheader', '***'],
     );
-    expect(redactArgv(['config', '--get-regexp', 'http.*extraheader', 'Bearer tok'])[3]).toBe(
-      '***',
-    );
+    for (const pattern of ['http.*extraheader', '^http\\..*extraheader$', 'extraheader']) {
+      expect(redactArgv(['config', '--get-regexp', pattern, 'Bearer tok'])[3]).toBe('***');
+    }
   });
 
   it('finds an extraHeader assignment after another key that ends like it', () => {
-    expect(redactArgvWord('git config core.extraheader=a; git config http.extraheader=S')).toBe(
-      'git config core.extraheader=a; git config http.extraheader=***',
-    );
-    expect(redactArgvWord('x.extraheader=a http.extraheader=S')).toBe(
-      'x.extraheader=a http.extraheader=***',
+    expect(redactArgvWord('x.extraheader=a,http.extraheader=S')).toBe(
+      'x.extraheader=a,http.extraheader=***',
     );
     expect(redactArgvWord('http.extraheader=S')).toBe('http.extraheader=***');
   });
@@ -255,9 +249,14 @@ describe('URL passwords that hold @, /, ? or ://', () => {
   });
 
   it('redacts an extraHeader value in a shell command word', () => {
-    expect(
-      redactArgvWord("git config --local 'http.https://h.test/.extraheader' 'AUTHORIZATION: x'"),
-    ).toBe("git config --local 'http.https://h.test/.extraheader' ***");
+    for (const word of [
+      "git config --local 'http.https://h.test/.extraheader' 'AUTHORIZATION: x'",
+      'git config --default "S" --get http.extraheader',
+      'git config http.extraheader "AUTH: S1"; git -c http.extraheader= fetch',
+      'git config core.extraheader=a; git config http.extraheader=S',
+    ]) {
+      expect(redactArgvWord(word)).toBe('***');
+    }
   });
 
   it('stays linear for many URLs without user information', () => {

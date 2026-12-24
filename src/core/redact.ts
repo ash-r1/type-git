@@ -24,8 +24,17 @@ function redactHeaderAssignment(word: string): string {
   if (CONFIG_ENV_PREFIX.test(word)) {
     return word;
   }
-  // Searched in the word itself, not a lowercased copy, whose length can differ. The first
-  // `.extraheader=` that an `http.` precedes (the `.` may be the one that ends `http.`).
+  // Searched in the word itself, not a lowercased copy, whose length can differ.
+  const mention = EXTRA_HEADER.exec(word);
+  if (mention === null) {
+    return word;
+  }
+  // A shell command in one word (as passed to `submodule foreach`) can place a header value
+  // anywhere around the key, and a `--default` value or `--value` pattern before it.
+  if (WHITE_SPACE.test(word.slice(0, mention.index))) {
+    return REDACTED;
+  }
+  // The first `.extraheader=` that an `http.` precedes (the `.` may be the one that ends `http.`).
   const http = word.search(HTTP_PREFIX);
   if (http !== -1) {
     EXTRA_HEADER_SUFFIX.lastIndex = http + 4;
@@ -34,8 +43,7 @@ function redactHeaderAssignment(word: string): string {
       return `${word.slice(0, suffix.index + suffix[0].length)}${REDACTED}`;
     }
   }
-  // A shell command in one word (`git config 'http.<url>.extraheader' '<value>'`, as passed to
-  // `submodule foreach`): everything after a key followed by a quote or white space.
+  // A key followed by a quote, white space or `=` (`'http.<url>.extraheader'='<value>'`).
   const key = EXTRA_HEADER_IN_COMMAND.exec(word);
   if (key !== null) {
     return `${word.slice(0, key.index + key[0].length)}${REDACTED}`;
@@ -49,9 +57,14 @@ const EXTRA_HEADER_SUFFIX = /\.extraheader=/gi;
 /** The `http.` that starts the key, in any case. */
 const HTTP_PREFIX = /http\./i;
 
+/** `extraheader`, anywhere in a word. */
+const EXTRA_HEADER = /extraheader/i;
+
+/** White space. */
+const WHITE_SPACE = /\s/;
+
 /**
- * An extraHeader key in a shell command, followed by an optional quote and white space, or by a
- * quote and `=` (`'http.<url>.extraheader'='<value>'`).
+ * An extraHeader key followed by an optional quote and white space, or by a quote and `=`.
  */
 const EXTRA_HEADER_IN_COMMAND = /extraheader(?:['"]?\s|['"]=)/i;
 
@@ -84,45 +97,13 @@ function redactUrlUserinfo(word: string): string {
 const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
 
 /**
- * Return `message` with the user information of each URL replaced by `***`. A double-quoted
- * string (as `JSON.stringify` writes a refused value) is one token, so a password with white space
- * or an escaped quote is covered; elsewhere a URL ends at white space or a quote, so an `@` later
- * in the message does not widen what is hidden.
+ * Return `message` with URL user information replaced by `***`, by the rule of
+ * {@link redactArgvWord}: from a scheme's `://` to the last `@` of the message. Text between a URL
+ * and a later `@` is hidden with it.
  */
 export function redactMessageUrls(message: string): string {
-  if (!message.includes('://')) {
-    return message;
-  }
-  let result = '';
-  let index = 0;
-  QUOTED_STRING.lastIndex = 0;
-  for (let quoted = QUOTED_STRING.exec(message); quoted !== null; ) {
-    result += redactProse(message.slice(index, quoted.index)) + redactUrlUserinfo(quoted[0]);
-    index = quoted.index + quoted[0].length;
-    quoted = QUOTED_STRING.exec(message);
-  }
-  return result + redactProse(message.slice(index));
+  return redactUrlUserinfo(message);
 }
-
-/**
- * A double-quoted string with backslash escapes. An unclosed one runs to the end, so the search
- * never rescans the rest of the message.
- */
-const QUOTED_STRING = /"(?:[^"\\]|\\.)*(?:"|\\?$)/g;
-
-/** Redact URL user information in text outside quotes, one token at a time. */
-function redactProse(text: string): string {
-  if (!text.includes('://')) {
-    return text;
-  }
-  return text
-    .split(MESSAGE_TOKEN_BOUNDARY)
-    .map((token) => redactUrlUserinfo(token))
-    .join('');
-}
-
-/** White space and quotes, kept as tokens of their own by `split`. */
-const MESSAGE_TOKEN_BOUNDARY = /([\s'"`]+)/;
 
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {
@@ -174,8 +155,7 @@ const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)
 
 /** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
 function isExtraHeaderKey(word: string): boolean {
-  // `http` and `extraheader` at the ends also cover a name pattern (`git config --get-regexp
-  // 'http\..*\.extraheader' <value-pattern>`).
-  const lower = word.toLowerCase();
-  return lower.startsWith('http') && lower.endsWith('extraheader');
+  // Any word that names `extraheader` and is neither an option nor an assignment, so a name
+  // pattern (`git config --get-regexp '^http\..*extraheader$' <value-pattern>`) counts too.
+  return EXTRA_HEADER.test(word) && !word.startsWith('-') && !word.includes('=');
 }
