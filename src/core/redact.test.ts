@@ -34,6 +34,25 @@ describe('redactArgvWord', () => {
     );
   });
 
+  it('covers a password that contains @ and a joined -c or --config word', () => {
+    expect(redactArgvWord('https://user:p@ss@example.com/r')).toBe('https://***@example.com/r');
+    expect(redactArgvWord('--config=http.extraHeader=Authorization: x')).toBe(
+      '--config=http.extraHeader=***',
+    );
+    expect(redactArgvWord('-chttp.extraheader=Authorization: x')).toBe('-chttp.extraheader=***');
+    expect(redactArgvWord('--config-env=http.extraheader=VAR')).toBe(
+      '--config-env=http.extraheader=VAR',
+    );
+  });
+
+  it('reads long words in linear time', () => {
+    for (const word of ['a'.repeat(200_000), 'http.'.repeat(40_000), 'a://'.repeat(50_000)]) {
+      const start = performance.now();
+      redactArgvWord(word);
+      expect(performance.now() - start).toBeLessThan(500);
+    }
+  });
+
   it('leaves other words unchanged', () => {
     for (const word of [
       'git@example.com:repo.git',
@@ -43,6 +62,12 @@ describe('redactArgvWord', () => {
     ]) {
       expect(redactArgvWord(word)).toBe(word);
     }
+  });
+
+  it('replaces the value word after a separate http.extraHeader key', () => {
+    expect(
+      redactArgv(['config', '--', 'http.extraHeader', 'Authorization: Bearer x', 'next']),
+    ).toEqual(['config', '--', 'http.extraHeader', '***', 'next']);
   });
 
   it('returns a copy', () => {
