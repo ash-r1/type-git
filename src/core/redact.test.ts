@@ -247,6 +247,29 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     ]);
   });
 
+  it('keeps credential keys, file URLs and keys before an @ in a value', () => {
+    expect(redactArgvWord('credential.https://example.com.username=dev@example.com')).toBe(
+      'credential.https://example.com.username=dev@example.com',
+    );
+    expect(redactArgvWord('credential.https://u:p@h.test.helper=!/opt/node@22/bin/node x')).toBe(
+      'credential.https://***@h.test.helper=!/opt/node@22/bin/node x',
+    );
+    expect(redactArgvWord('file:///home/u/pkg@1.0.git')).toBe('file:///home/u/pkg@1.0.git');
+    expect(redactArgvWord('ext::https://u:p@h/r')).toBe('ext::https://***@h/r');
+  });
+
+  it('redacts the value pattern after any --get-regexp name pattern', () => {
+    expect(redactArgv(['config', '--get-regexp', '^http\\.', 'Bearer tok'])).toEqual([
+      'config',
+      '--get-regexp',
+      '^http\\.',
+      '***',
+    ]);
+    expect(
+      redactArgv(['config', '--default', 'S', '--get-regexp', 'extraheader=']).includes('S'),
+    ).toBe(false);
+  });
+
   it('redacts a refused config key quoted in an argument error', () => {
     expect(() => checkedConfigKey('config.setRaw', 'key', 'http.extraHeader=A: S')).toThrow(
       '(got "http.extraHeader=***")',

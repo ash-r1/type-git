@@ -9,7 +9,8 @@
  * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
  * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
  * query string with no `@` after them, proxy credentials written without a scheme
- * (`user:pass@proxy`) and an inline `credential.helper` script.
+ * (`user:pass@proxy`), an inline `credential.helper` script and passwords that Git takes as
+ * plain values (`send-email --smtp-pass`, `sendemail.smtpPass`, `imap.pass`).
  */
 
 /** The text that replaces a redacted credential. */
@@ -85,13 +86,20 @@ function redactUrlUserinfo(word: string): string {
   }
   let marker = word.indexOf('://');
   while (marker !== -1 && marker + 3 <= lastAt) {
-    if (marker > 0 && SCHEME_CHARACTER.test(word[marker - 1] as string)) {
+    if (
+      marker > 0 &&
+      SCHEME_CHARACTER.test(word[marker - 1] as string) &&
+      !FILE_SCHEME.test(word.slice(Math.max(0, marker - 5), marker))
+    ) {
       return `${word.slice(0, marker + 3)}${REDACTED}${word.slice(lastAt)}`;
     }
     marker = word.indexOf('://', marker + 3);
   }
   return word;
 }
+
+/** The end of a `file:` scheme, which carries no user information. */
+const FILE_SCHEME = /(?:^|[^a-z0-9+.-])file$/i;
 
 /** A character that can end a URL scheme. */
 const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
@@ -107,8 +115,26 @@ export function redactMessageUrls(message: string): string {
 
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {
-  return redactUrlUserinfo(redactHeaderAssignment(word));
+  const redacted = redactHeaderAssignment(word);
+  // `credential.<url>.<name>=<value>` (as a credential plan adds with `-c`): the URL and the value
+  // are read apart, so an `@` in a user name or a helper path does not hide the key.
+  const credential = redacted.search(CREDENTIAL_PREFIX);
+  if (credential !== -1) {
+    CREDENTIAL_NAME.lastIndex = credential;
+    const name = CREDENTIAL_NAME.exec(redacted);
+    if (name !== null) {
+      const end = name.index + name[0].length;
+      return redactUrlUserinfo(redacted.slice(0, end)) + redactUrlUserinfo(redacted.slice(end));
+    }
+  }
+  return redactUrlUserinfo(redacted);
 }
+
+/** `credential.`, which starts a credential key. */
+const CREDENTIAL_PREFIX = /credential\./i;
+
+/** The variable of a `credential.<url>.<name>=` assignment. */
+const CREDENTIAL_NAME = /\.(?:username|helper|usehttppath)=/gi;
 
 /**
  * Return a copy of `argv` with {@link redactArgvWord} applied to every word. After a word that is
@@ -117,7 +143,21 @@ export function redactArgvWord(word: string): string {
  */
 export function redactArgv(argv: readonly string[]): string[] {
   const config = argv.indexOf('config');
-  const isKey = argv.map((word, index) => isExtraHeaderKey(word, config !== -1 && index > config));
+  // In a `git config` call with a name pattern, the pattern counts as a key: it can match an
+  // extraHeader key without spelling it, and the words after it are a value pattern.
+  let afterPatternOption = false;
+  const isKey = argv.map((word, index) => {
+    const afterConfig = config !== -1 && index > config;
+    if (afterConfig && NAME_PATTERN_OPTION.test(word)) {
+      afterPatternOption = true;
+      return false;
+    }
+    if (afterPatternOption && !word.startsWith('-')) {
+      afterPatternOption = false;
+      return true;
+    }
+    return isExtraHeaderKey(word, afterConfig);
+  });
   const hasKey = isKey.includes(true);
   let afterKey = false;
   let afterValueOption = false;
@@ -165,3 +205,6 @@ function isExtraHeaderKey(word: string, afterConfig: boolean): boolean {
     (afterConfig && EXTRA_HEADER.test(word) && !word.startsWith('-') && !word.includes('='))
   );
 }
+
+/** `--get-regexp` or `--regexp` (with `git config get`), whose name pattern can match any key. */
+const NAME_PATTERN_OPTION = /^--(?:get-)?regexp$/;
