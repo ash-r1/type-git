@@ -295,7 +295,7 @@ export type GitErrorKind =
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
   | 'StdinWriteFailed'
-  /** An argument was refused before Git ran ({@link GitArgumentError}) */
+  /** An argument was refused before the requested Git command ran ({@link GitArgumentError}) */
   | 'InvalidArgument';
 
 /**
