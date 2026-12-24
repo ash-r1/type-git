@@ -35,6 +35,8 @@ describe('checkedEnvInheritance', () => {
     [1, 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
     ['PATH', 'inheritEnv must be a boolean, an array of names, { add, remove } or a function'],
     [[1], 'inheritEnv must be an array of strings'],
+    // biome-ignore lint/suspicious/noSparseArray: a hole must be refused like undefined
+    [['PATH', , 'HOME'], 'inheritEnv must be an array of strings'],
     [{ add: 'X' }, 'inheritEnv.add must be an array of strings'],
     [{ remove: 'SSH_AUTH_SOCK' }, 'inheritEnv.remove must be an array of strings'],
     [{ adds: ['X'] }, 'inheritEnv has an unknown key: adds (use add or remove)'],

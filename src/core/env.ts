@@ -219,7 +219,9 @@ export function resolveInheritedEnv(
 
   // Predicate form: the caller decides each variable individually.
   if (typeof inheritEnv === 'function') {
-    return pickEnv(parentEnv, inheritEnv);
+    // Only `true` keeps a variable: a predicate that returns a Promise or another truthy value
+    // (an async function) must not forward the whole environment.
+    return pickEnv(parentEnv, (name) => inheritEnv(name) === true);
   }
 
   // Allowlist forms (`false`, `string[]`, `{ add?, remove? }`).

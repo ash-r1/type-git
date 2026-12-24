@@ -134,6 +134,15 @@ describe('resolveInheritedEnv', () => {
       expect(result.AWS_SECRET_ACCESS_KEY).toBeUndefined();
     });
 
+    it('keeps no variable for a predicate that returns a Promise or another non-boolean', () => {
+      const asyncPredicate = (async (name: string) => name === 'PATH') as unknown as (
+        name: string,
+      ) => boolean;
+      expect(resolveInheritedEnv(parentEnv, asyncPredicate)).toEqual({});
+      const truthy = (() => 'yes') as unknown as (name: string) => boolean;
+      expect(resolveInheritedEnv(parentEnv, truthy)).toEqual({});
+    });
+
     it('can build on top of the default allowlist', () => {
       const allow = new Set(DEFAULT_ENV_ALLOWLIST);
       const result = resolveInheritedEnv(

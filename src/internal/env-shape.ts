@@ -8,10 +8,12 @@ import { GitArgumentError } from '../core/types.js';
 
 /** The names in `value`, which must be an array of strings, as a new array. */
 export function checkedNames(value: unknown, what: string): string[] {
-  if (!(Array.isArray(value) && value.every((name) => typeof name === 'string'))) {
+  // The copy is checked, since `every` skips the holes of a sparse array that a copy fills.
+  const names: unknown[] = Array.isArray(value) ? [...value] : [];
+  if (!(Array.isArray(value) && names.every((name) => typeof name === 'string'))) {
     throw new GitArgumentError(`${what} must be an array of strings`);
   }
-  return [...value];
+  return names as string[];
 }
 
 /**

@@ -8,4 +8,6 @@
 process starts instead of being read as a default. `pathPrefix` (and the runner's `configOverrides`) must
 be an array of strings and `localizedMessages` a boolean (`null` is still read as unset), so a single string is no longer split into characters. An
 `inheritEnv` object is read for `add` and `remove` whatever its prototype. The arrays and objects are copied, so a later
-change to them has no effect.
+change to them has no effect. An `inheritEnv`
+predicate keeps a variable only when it returns `true`, so an async predicate no longer forwards
+the whole environment.
