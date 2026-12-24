@@ -2461,7 +2461,9 @@ export type SubmoduleSetBranchOpts = {
 export type SubmoduleInfo = {
   name: string;
   path: string;
-  url: string;
+  /** `submodule.<name>.url` from `.gitmodules`; absent when it has none */
+  url?: string;
+  /** `submodule.<name>.branch` from `.gitmodules`; absent when it has none */
   branch?: string;
   commit: string;
 };

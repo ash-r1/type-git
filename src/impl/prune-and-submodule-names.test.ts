@@ -192,7 +192,7 @@ describe('remotePrune dry run and submodule names', () => {
       const foreach = await tg.raw(parent, ['submodule', 'foreach', '-q', 'echo "$name"']);
       return foreach.stdout.split('\n')[0];
     };
-    const cases: [string, { name: string; url: string }][] = [
+    const cases: [string, { name: string; url?: string }][] = [
       // Section "p" starts first, but section "b" sets the last path.
       [
         '[submodule "p"]\n\turl = https://p.test/x\n[submodule "b"]\n\tpath = p\n\turl = https://b.test/x\n[submodule "p"]\n\tpath = p\n',
@@ -206,13 +206,17 @@ describe('remotePrune dry run and submodule names', () => {
         '[submodule "p"]\n\tpath = p\n\turl = https://p.test/x\n[submodule "../x"]\n\tpath = p\n\turl = https://x.test/x\n',
         { name: 'p', url: 'https://p.test/x' },
       ],
-      ['[submodule "z"]\n\tpath = p\n\turl = -u\n', { name: 'z', url: '' }],
+      // Git ignores a URL that reads as an option: the entry has no url.
+      ['[submodule "z"]\n\tpath = p\n\turl = -u\n', { name: 'z' }],
     ];
     for (const [text, expected] of cases) {
       await writeFile(gitmodules, text);
       expect(await nameOf()).toBe(expected.name);
       const [entry] = await tg.submoduleList(parent);
       expect(entry).toMatchObject({ path: 'p', ...expected });
+      if (expected.url === undefined) {
+        expect(entry).not.toHaveProperty('url');
+      }
     }
   });
 

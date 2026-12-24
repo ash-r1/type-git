@@ -116,8 +116,9 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     submodules.push({
       name,
       path,
-      url: entry?.url ?? '',
-      branch: entry?.branch,
+      // Left out when .gitmodules has no URL for the submodule (or could not be read).
+      ...(entry?.url !== undefined ? { url: entry.url } : {}),
+      ...(entry?.branch !== undefined ? { branch: entry.branch } : {}),
       commit,
     });
   }
