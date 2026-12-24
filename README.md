@@ -184,7 +184,7 @@ Each element of the argument list is one of these:
 
 - an option tuple: `['--oneline']` for a flag, `['--max-count', '5']` (or `['--max-count', 5]`)
   for an option with a value. The value is always its own element: `['--max-count=5']` is
-  refused as an unknown option, and so is a bare string such as `'--oneline'`.
+  refused as an unknown option. A bare string such as `'--oneline'` is refused too.
 - an operand object, such as `{ operand: 'main' }` for a revision or `{ operand: 'src/' }` for a
   path.
 - `['--']`, the separator before paths.
@@ -309,11 +309,18 @@ it under another name: `import { switch as switchBranch } from 'type-git'`.
 Set local changes aside while you update the branch:
 
 ```typescript
+const before = (await git.stashList(repo)).length;
 await git.stashPush(repo, { message: 'WIP' }); // add includeUntracked: true for new files
-console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
+const stashed = (await git.stashList(repo)).length > before;
 await git.pull(repo, { ff: 'only' });
-await git.stashPop(repo);
+if (stashed) {
+  await git.stashPop(repo);
+}
 ```
+
+With no local changes, `stashPush()` resolves without creating an entry, like `git stash push`.
+Popping anyway would fail with `No stash entries found`, or pop an older, unrelated entry, so
+check `stashList()` as above.
 
 If the stashed changes conflict with the new commits, `stashPop()` rejects with a `GitError`,
 leaves the conflicted files in the work tree and keeps the stash entry. Git prints the
@@ -333,7 +340,9 @@ if (!result.success) {
 ```
 
 A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
-rejecting, and `status()` shows the conflicted files with `index` and `workdir` set to `'U'`. To
+rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
+a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`). To
 give up instead, `git.merge(repo, 'feature/notes', { abort: true })` runs `git merge --abort`
 (the branch argument is not used then).
 

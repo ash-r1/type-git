@@ -102,10 +102,15 @@ await git.pull(repo, { ff: 'only' });
 ### 変更の一時退避（stash）
 
 ```typescript
+const before = (await git.stashList(repo)).length;
 await git.stashPush(repo, { message: 'WIP' }); // 新しいファイルも退避するには includeUntracked: true
 console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
-await git.stashPop(repo);
+if ((await git.stashList(repo)).length > before) {
+  await git.stashPop(repo);
+}
 ```
+
+ローカルの変更がないと、`stashPush()` は `git stash push` と同じくエントリーを作らずに終わります。取り出す前に `stashList()` を確かめてください。確かめないと、`stashPop()` が失敗するか、以前の無関係なエントリーを取り出します。
 
 退避した変更が競合すると、`stashPop()` は `GitError` で失敗し、競合したファイルを作業ツリーに残したまま、stash のエントリーも残します。Git は競合の報告を標準出力に書くので、`error.context.stdout` を読んでください。
 
@@ -121,7 +126,7 @@ if (!result.success) {
 }
 ```
 
-競合で止まったマージは、例外を投げずに `{ success: false, conflicts }` を返します。`status()` では、競合したファイルの `index` と `workdir` が `'U'` になります。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
+競合で止まったマージは、例外を投げずに `{ success: false, conflicts }` を返します。競合したファイルの一覧には `result.conflicts` を使ってください。`status()` はGitの未マージの記号で示すので、`index` と `workdir` が `'U'` と `'U'` になるのは両側で変更したファイルだけです（add/add の競合は `'A'` と `'A'`、変更と削除の競合は `'U'` と `'D'`）。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
 
 ## 次のステップ
 

@@ -108,10 +108,16 @@ await git.pull(repo, { ff: 'only' });
 ### Stashing Changes
 
 ```typescript
+const before = (await git.stashList(repo)).length;
 await git.stashPush(repo, { message: 'WIP' }); // add includeUntracked: true for new files
 console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
-await git.stashPop(repo);
+if ((await git.stashList(repo)).length > before) {
+  await git.stashPop(repo);
+}
 ```
+
+With no local changes, `stashPush()` resolves without creating an entry, like `git stash push`,
+so check `stashList()` before you pop: otherwise `stashPop()` fails or pops an older entry.
 
 If the stashed changes conflict, `stashPop()` rejects with a `GitError`, leaves the conflicted
 files in the work tree and keeps the stash entry. Git prints the conflict report on standard
@@ -130,7 +136,9 @@ if (!result.success) {
 ```
 
 A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
-rejecting, and `status()` shows the conflicted files with `index` and `workdir` set to `'U'`.
+rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
+a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`).
 To give up instead, `git.merge(repo, 'feature/new-feature', { abort: true })` runs
 `git merge --abort` (the branch argument is not used then).
 
