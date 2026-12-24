@@ -3,7 +3,7 @@
  * .gitmodules entry by its name, which can differ from its path.
  */
 
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -251,6 +251,10 @@ describe('remotePrune dry run and submodule names', () => {
     expect(status.stdout).toContain(' lib (rel (1');
     const list = await tg.submoduleList(parent);
     expect(list.map((e) => e.path)).toEqual(['lib', 'x (y)']);
+    // A handle on a subdirectory lists every submodule, relative to that directory.
+    await mkdir(join(base, 'parent5', 'pkg'));
+    const pkg = await tg.openRepo(git, join(base, 'parent5', 'pkg'));
+    expect((await tg.submoduleList(pkg)).map((e) => e.path)).toEqual(['../lib', '../x (y)']);
     expect(list[0]?.url).toBe(join(base, 'sub5'));
   });
 });

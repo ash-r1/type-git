@@ -13,7 +13,7 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -75,7 +75,8 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
 
   // `submodule status` prints paths unquoted and a describe part can hold any tag name, so its
   // lines are read against the gitlink paths of the index, in the same order.
-  const lsArgs = ['ls-files', '-z', '--stage'];
+  // ":/" lists the whole index relative to the handle's directory, as `submodule status` does.
+  const lsArgs = ['ls-files', '-z', '--stage', '--', ':/'];
   const listed = await runner.run(context, lsArgs, { signal: opts?.signal });
   runner.checkResult(context, lsArgs, listed);
   const gitlinks: string[] = [];
@@ -115,6 +116,11 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
       branch: entry?.branch,
       commit,
     });
+  }
+
+  if (stdout.slice(at).trim() !== '') {
+    // The index changed between the two reads, or a line has a form this reader does not know.
+    throw new GitError('ParseError', 'git submodule status output does not match the index');
   }
 
   return submodules;

@@ -16,3 +16,5 @@ When `.gitmodules` names one path in two sections, the section that sets it last
 Git.
 Like Git, it ignores a `.gitmodules` section whose name has a `..` component and a path or URL
 that starts with `-`.
+`submoduleList()` throws a `ParseError` instead of dropping entries when the index changes while
+it reads the list.
