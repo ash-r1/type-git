@@ -1519,7 +1519,12 @@ export class CliRunner {
 
     // Return first line or generic message
     const firstLine = stderr.split('\n')[0];
-    return firstLine || `Git exited with code ${result.exitCode}`;
+    if (firstLine) {
+      return firstLine;
+    }
+    // `stash pop`/`stash apply` report a conflict only on stdout.
+    const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
+    return conflict ?? `Git exited with code ${result.exitCode}`;
   }
 
   /**
