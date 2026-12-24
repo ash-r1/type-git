@@ -88,6 +88,63 @@ await git.branchCreate(repo, 'feature/new-feature');
 await git.switch(repo, 'feature/new-feature');
 ```
 
+`switch` is a reserved word, so call it as `git.switch(...)` with a namespace import, or import
+it under another name: `import { switch as switchBranch } from 'type-git'`. Pass
+`{ create: true }` to create the branch as you switch, like `git switch -c`.
+
+### Pushing and Pulling
+
+```typescript
+// Push a new branch and set its upstream
+await git.push(repo, { remote: 'origin', refspec: 'feature/new-feature', setUpstream: true });
+
+// Later pushes go to the upstream of the current branch
+await git.push(repo);
+
+// Update the current branch, refusing to create a merge commit
+await git.pull(repo, { ff: 'only' });
+```
+
+### Stashing Changes
+
+```typescript
+const before = (await git.stashList(repo)).length;
+await git.stashPush(repo, { message: 'WIP' }); // add includeUntracked: true for new files
+console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
+if ((await git.stashList(repo)).length > before) {
+  await git.stashPop(repo);
+}
+```
+
+With no local changes, `stashPush()` resolves without creating an entry, like `git stash push`,
+so check `stashList()` before you pop: otherwise `stashPop()` fails or pops an older entry.
+
+If the stashed changes conflict, `stashPop()` rejects with a `GitError`, leaves the conflicted
+files in the work tree and keeps the stash entry. Git prints the conflict report on standard
+output, so read `error.context.stdout`.
+
+### Merging and Conflicts
+
+```typescript
+const result = await git.merge(repo, 'feature/new-feature');
+if (!result.success) {
+  console.log(result.conflicts); // ['src/app.ts']
+  // Edit the files to resolve the conflicts, then stage them and commit
+  await git.add(repo, result.conflicts ?? []);
+  await git.commit(repo, { message: 'Merge feature/new-feature' });
+}
+```
+
+A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
+rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
+a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`, or
+`'D'` and `'U'` when your side deleted the file).
+The paths in `conflicts` are relative to the repository root, while `add()` reads paths
+relative to `repo.workdir`, so the example assumes a handle opened at the top-level directory.
+To give up instead, `git.merge(repo, 'feature/new-feature', { abort: true })` runs
+`git merge --abort` (the branch argument is not used then).
+
 ## Next Steps
 
 See [Practical Patterns](/type-git/guides/03-practical-patterns/) for:
