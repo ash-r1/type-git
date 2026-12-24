@@ -484,6 +484,86 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('refuses a repository with a rebase, cherry-pick or revert in progress', async () => {
+    for (const dir of ['rebase-merge', 'rebase-apply', 'sequencer']) {
+      const state = join(work, '.git', dir);
+      await mkdir(state, { recursive: true });
+      await writeFile(join(state, 'git-rebase-todo'), `exec ${script.replace(/\\/g, '/')}\n`);
+      const error = await tg.openRepo(git, work, { untrusted: true }).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(GitError);
+      expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+      expect((error as GitError).message).toContain(dir);
+      expect(await exists(marker)).toBe(false);
+      await rm(state, { recursive: true, force: true });
+    }
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('checks the operation state of linked worktrees and accepts empty state directories', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    for (const dir of ['rebase-merge', 'rebase-apply', 'sequencer']) {
+      await mkdir(join(work, '.git', dir), { recursive: true });
+    }
+    // Empty directories hold no operation.
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    const state = join(work, '.git', 'worktrees', 'linked', 'rebase-merge');
+    await mkdir(state, { recursive: true });
+    await writeFile(join(state, 'git-rebase-todo'), 'noop\n');
+    for (const path of [work, linked]) {
+      const error = await tg.openRepo(git, path, { untrusted: true }).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+    }
+    // The main worktree's state is checked from a linked worktree as well.
+    await rm(state, { recursive: true, force: true });
+    const mainState = join(work, '.git', 'rebase-merge');
+    await writeFile(join(mainState, 'git-rebase-todo'), 'noop\n');
+    const error = await tg.openRepo(git, linked, { untrusted: true }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+  });
+
+  it('refuses when the file system adapter lists the Git directory as empty', async () => {
+    const runtime = createNodeAdapters();
+    // The adapter's other methods stay on its prototype.
+    const fs = Object.assign(Object.create(runtime.fs) as RuntimeAdapters['fs'], {
+      readDirectory: async (): Promise<string[]> => [],
+    });
+    const blind = { runtime: { ...runtime, fs } };
+    const error = await tg.openRepo(blind, work, { untrusted: true }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+    expect((error as GitError).message).toContain('cannot be read');
+  });
+
+  // Linux file names are bytes; other platforms refuse a name that is not valid UTF-8.
+  it.runIf(process.platform === 'linux')(
+    'refuses a linked worktree whose name is not valid UTF-8',
+    async () => {
+      const name = Buffer.concat([
+        Buffer.from(join(work, '.git', 'worktrees', 'x')),
+        Buffer.from([0xff]),
+      ]);
+      await mkdir(name, { recursive: true });
+      const error = await tg.openRepo(git, work, { untrusted: true }).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+    },
+  );
+
   // Windows does not allow a newline or carriage return in a file name.
   it.skipIf(process.platform === 'win32').each([
     ['a newline inside', join('name\nsuffix', 'work')],
