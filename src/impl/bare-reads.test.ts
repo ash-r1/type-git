@@ -1,0 +1,192 @@
+/**
+ * Commands that read or update refs and objects only, run on a bare repository: Git needs no work
+ * tree for them, so they accept a BareRepo handle. A diff needs a range or the index there.
+ */
+
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
+import type { BareRepo } from '../core/repo.js';
+import { GitArgumentError } from '../core/types.js';
+
+const env = {
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.test',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.test',
+};
+
+describe('bare repository reads and ref updates', () => {
+  let base: string;
+  let git: GitContext;
+  let bare: BareRepo;
+
+  beforeAll(async () => {
+    base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-bare-reads-')));
+    git = { runtime: createNodeAdapters(), env };
+    const work = await tg.init(git, join(base, 'work'), { initialBranch: 'main' });
+    await writeFile(join(base, 'work', 'a'), 'a\n');
+    await tg.add(work, ['a']);
+    await tg.commit(work, { message: 'first' });
+    await writeFile(join(base, 'work', 'a'), 'a\nb\n');
+    await tg.add(work, ['a']);
+    await tg.commit(work, { message: 'second' });
+    bare = await tg.clone(git, join(base, 'work'), join(base, 'bare.git'), { bare: true });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('reads history, objects and refs', async () => {
+    const commits = await tg.log(bare);
+    expect(commits.map((commit) => commit.subject)).toEqual(['second', 'first']);
+    expect(await tg.show(bare, 'HEAD:a')).toBe('a\nb\n');
+    expect(await tg.revListCount(bare, 'HEAD')).toBe(2);
+    expect(await tg.branchCurrent(bare)).toBe('main');
+    expect((await tg.branchList(bare)).map((branch) => branch.name)).toEqual(['main']);
+    expect(await tg.symbolicRef(bare, 'HEAD')).toBe('refs/heads/main');
+  });
+
+  it('answers ref and ancestry questions', async () => {
+    expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
+    expect(await tg.refExists(bare, 'refs/heads/missing')).toBe(false);
+    expect(await tg.isAncestor(bare, 'HEAD~1', 'HEAD')).toBe(true);
+    expect(await tg.isAncestor(bare, 'HEAD', 'HEAD~1')).toBe(false);
+  });
+
+  it('creates, renames and deletes branches and tags', async () => {
+    await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
+    await tg.branchRename(bare, 'topic', 'renamed');
+    expect((await tg.branchList(bare)).map((branch) => branch.name).sort()).toEqual([
+      'main',
+      'renamed',
+    ]);
+    await tg.branchDelete(bare, 'renamed', { force: true });
+    // Git would delete the branch HEAD points to in a bare repository, even with -d.
+    await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
+    // "topic@{u}" expands to the upstream; Git deletes HEAD's branch when that is the upstream.
+    await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
+    await tg.branchCreate(bare, 'other', { startPoint: 'HEAD~1' });
+    await tg.raw(bare, ['config', 'branch.topic.remote', '.']);
+    await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/main']);
+    await expect(tg.branchDelete(bare, 'topic@{u}', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/other']);
+    await tg.branchDelete(bare, 'topic@{u}', { force: true });
+    expect(await tg.refExists(bare, 'refs/heads/other')).toBe(false);
+    // A "@{...}" name that cannot be expanded is refused: its expansion is unknown.
+    await expect(tg.branchDelete(bare, 'main@{0}', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    // A name that is not a branch is left to Git's own "not found" error.
+    await expect(tg.branchDelete(bare, 'missing', { force: true })).rejects.not.toThrow(
+      'HEAD points to',
+    );
+    // Without core.ignorecase another case is another branch.
+    await tg.raw(bare, ['config', 'core.ignorecase', 'false']);
+    await tg.branchCreate(bare, 'Main', { startPoint: 'HEAD~1' });
+    await tg.branchDelete(bare, 'Main', { force: true });
+    await tg.branchDelete(bare, 'topic', { force: true });
+    // Every link of HEAD's symbolic-ref chain is refused: the first, a middle and the last.
+    await tg.raw(bare, ['symbolic-ref', 'refs/heads/middle', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/middle']);
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/alias']);
+    for (const name of ['alias', 'middle', 'main']) {
+      await expect(tg.branchDelete(bare, name, { force: true }), name).rejects.toThrow(
+        'HEAD points to',
+      );
+    }
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    // With HEAD unborn on a missing branch, Git's own "not found" error stands.
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/ghost']);
+    await expect(tg.branchDelete(bare, 'ghost', { force: true })).rejects.not.toThrow(
+      'HEAD points to',
+    );
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    // An alias of HEAD's branch that HEAD does not go through is deleted on Git 2.38+, which can
+    // walk HEAD's chain link by link; older Git refuses it conservatively.
+    if (process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true') {
+      await expect(tg.branchDelete(bare, 'alias', { force: true })).rejects.toThrow(
+        'HEAD points to',
+      );
+      await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/alias']);
+    } else {
+      await tg.branchDelete(bare, 'alias', { force: true });
+    }
+    // A branch named "HEAD" that HEAD points to is refused too.
+    await tg.raw(bare, ['update-ref', 'refs/heads/HEAD', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/HEAD']);
+    await expect(tg.branchDelete(bare, 'HEAD', { force: true })).rejects.toThrow('HEAD points to');
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    await tg.raw(bare, ['update-ref', '-d', 'refs/heads/HEAD']);
+    expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
+    await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/middle']);
+    // Git appends what follows "@{u}" to the expansion: "topic@{u}x" names "mainx".
+    await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
+    await tg.raw(bare, ['config', 'branch.topic.remote', '.']);
+    await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/mai']);
+    await expect(tg.branchDelete(bare, 'topic@{u}n', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await tg.branchDelete(bare, 'topic', { force: true });
+    expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
+    await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
+    expect(await tg.tagList(bare)).toContain('v1');
+    expect((await tg.tagShow(bare, 'v1')).message?.trim()).toBe('release');
+    await tg.tagDelete(bare, 'v1');
+    // A relative message file is read from the repository directory.
+    await writeFile(join(base, 'bare.git', 'message'), 'from the repository directory\n');
+    await tg.tagCreate(bare, 'v2', { file: 'message' });
+    expect((await tg.tagShow(bare, 'v2')).message?.trim()).toBe('from the repository directory');
+    expect(await tg.tagList(bare)).not.toContain('v1');
+  });
+
+  it('diffs a range or the index, never the missing work tree', async () => {
+    const range = await tg.diff(bare, 'HEAD~1..HEAD', { nameOnly: true });
+    expect(range).toEqual(['a']);
+    expect(await tg.hasDiff(bare, 'HEAD~1..HEAD')).toBe(true);
+    expect(await tg.hasDiff(bare, 'HEAD..HEAD')).toBe(false);
+    // A bare repository has no index file, so the index is empty against HEAD.
+    expect(await tg.diff(bare, undefined, { staged: true, nameOnly: true })).toEqual(['a']);
+    const unchecked: string = 'HEAD~1';
+    await expect(tg.diff(bare, unchecked)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.hasDiff(bare, unchecked)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.diff(bare, unchecked, { mergeBase: true } as never)).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    // Two-commit forms in a string that is not a literal pass the run-time check.
+    const dynamicRange: string = 'HEAD^!';
+    expect(await tg.diff(bare, dynamicRange, { nameOnly: true })).toEqual(['a']);
+    expect(await tg.hasDiff(bare, 'HEAD^-')).toBe(true);
+    expect(await tg.hasDiff(bare, 'HEAD~1...HEAD')).toBe(true);
+    expect(await tg.hasDiff(bare, 'HEAD', { staged: true })).toBe(true);
+    // Git refuses staged with two revisions (usage, exit 129); a non-literal range is refused first.
+    const stagedRange: string = 'HEAD~1..HEAD';
+    await expect(tg.diff(bare, stagedRange, { staged: true })).rejects.toThrow('one revision');
+    await expect(tg.hasDiff(bare, 'HEAD^!' as string, { staged: true })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    // A word with ":" or "{" before its ".." may name one object, so it is left to Git.
+    await expect(
+      tg.hasDiff(bare, ':/no such subject..x' as string, { staged: true }),
+    ).rejects.not.toBeInstanceOf(GitArgumentError);
+    await expect(tg.hasDiff(bare, '..' as string, { staged: true })).rejects.toThrow(
+      'one revision',
+    );
+    const lone: string = '..';
+    await expect(tg.hasDiff(bare, lone)).rejects.toThrow('pass two commits');
+    await expect(tg.hasDiff(bare, unchecked, { mergeBase: true } as never)).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    // An empty target or path keeps its own refusal.
+    const empty: string = '';
+    await expect(tg.diff(bare, empty as never)).rejects.toThrow(/target/);
+    await expect(tg.hasDiff(bare, 'HEAD~1..HEAD', { paths: [''] })).rejects.toThrow(/paths/);
+  });
+});

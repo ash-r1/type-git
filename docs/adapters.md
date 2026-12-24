@@ -227,7 +227,7 @@ command's output. Empty input is never written, so it is never reported.
   is ended forcefully whichever signal is sent, so an aborted Git leaves its lock files there
   (checked in CI for Bun and Deno with `git commit`; Node documents the same for `kill()`). A `killSignal`
   other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
-  handle do not use `killSignal`.
+  handle do not use `killSignal`. See [Lock files left by an abort](#lock-files-left-by-an-abort).
 - The signal reaches the spawned process only, not its descendants. An aborted `git fetch`
   over HTTP, for example, leaves `git-remote-http` and `fetch-pack` running until the server
   answers or closes the connection, and they keep the output pipes open. So that the call does
@@ -242,6 +242,58 @@ command's output. Empty input is never written, so it is never reported.
   - Deno, in all three methods, also stops waiting for a write to standard input that a
     descendant holds open without reading it: 100 ms after the abort, or after the output wait
     when the abort came earlier, the call resolves without the write's outcome.
+
+### Lock files left by an abort
+
+An aborted Git can leave its lock files behind when the abort comes while it holds them and it
+cannot remove them: on Windows, and elsewhere when `killSignal` is `SIGKILL`. (A descendant
+that keeps running after the abort holds its own locks until it exits.) Which files depend on
+the command, for example `index.lock`, `HEAD.lock`, `config.lock`, `packed-refs.lock`,
+`shallow.lock` or `refs/heads/<branch>.lock`, in the repository's Git directory (for a linked
+worktree, `index.lock` and `HEAD.lock` are under `worktrees/<name>/` of the common Git
+directory). type-git does not remove them and does not report them with the `Aborted` error: a
+lock file of the same name may belong to another Git process that is still running in the
+repository, and removing that one would let two processes write the same file.
+
+The next command that needs the same lock fails with `NonZeroExit` and Git's own message, and
+`isLockConflict()` on the `GitError` returns `true` (its `category` is whatever it was before,
+usually `unknown`). `isRetryable()` is `false` for it: the lock may belong to a Git process that is
+about to release it, but a left-over one stays until someone removes it, and Git already waits
+a little for some locks (such as `core.filesRefLockTimeout` for refs). For most locks the
+message names the lock file:
+
+```text
+fatal: Unable to create '/path/to/repo/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+```
+
+The prefix can be `error:` as well as `fatal:`, depending on the command. A left-over
+`config.lock` is reported as `error: could not lock config file <file>: File exists`, which
+names the configuration file; the lock is that path with `.lock` appended. `cherry-pick`,
+`revert` and `rebase` report their own files as `error: could not lock '<file>': File exists`
+(for example `.git/MERGE_MSG`). The reftable backend says only `cannot lock references` (the
+lock is `reftable/tables.list.lock`).
+
+For some failures `isLockConflict()` is `false`, because their message does not show that a
+lock file exists: renaming or removing a config section (`git branch -m`, `git remote rename`)
+prints `error: could not lock config file <file>` without a reason, the same as when the file
+cannot be written; `git stash` before Git 2.56 and `git pack-refs` on a reftable repository
+fail without any message. A lock taken in a remote repository does not count when Git relays its
+message as `remote: error: ...`; a push to a local path can print the other repository's lock
+message without that prefix, and that one counts. Other kinds of contention, such as
+`gc is already running`, are not lock files and do not count.
+
+To recover, make sure no Git process is still running in the repository (including the
+descendants of the aborted one, such as an editor started by `git commit`), then delete the
+lock file and run the command again. A lock file holds only the new content Git had not yet
+committed, so deleting it does not lose the file it locks. The aborted operation itself may
+have stopped half way (a commit object written but the branch not moved, or a checkout that
+updated part of the worktree), so check the state with `git status` before going on.
 
 ## Without `spawnBytes`
 

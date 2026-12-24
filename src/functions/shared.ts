@@ -1,4 +1,4 @@
-import type { WorktreeRepo } from '../core/repo.js';
+import type { Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
@@ -7,12 +7,12 @@ import { repoStateOf } from '../internal/repo-state.js';
  * Any other exit, an abort, or a native signal throws the usual `GitError`.
  */
 export async function exitCodeAnswer(
-  repo: WorktreeRepo,
+  repo: Repo,
   args: string[],
   whenZero: boolean,
   opts?: ExecOpts,
 ): Promise<boolean> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const result = await runner.run(context, args, { signal: opts?.signal });
   if (!(result.aborted || result.signal)) {
     if (result.exitCode === 0) {
@@ -35,15 +35,20 @@ export function checkedPathList(
   name: string,
   paths: readonly string[],
 ): readonly string[] {
-  if (!Array.isArray(paths) || paths.some((path) => typeof path !== 'string')) {
+  if (!Array.isArray(paths)) {
     throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
   }
-  for (const path of paths) {
+  // Check and return one copy, so that the check reads the same strings that reach Git.
+  const copy: unknown[] = [...paths];
+  if (copy.some((path) => typeof path !== 'string')) {
+    throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
+  }
+  for (const path of copy as string[]) {
     if (path.includes('\0')) {
       throw new GitArgumentError(
         `${method}: a path must not contain a NUL character (got ${JSON.stringify(path)})`,
       );
     }
   }
-  return paths;
+  return copy as string[];
 }
