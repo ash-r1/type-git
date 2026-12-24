@@ -532,6 +532,96 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     expect((error as GitError).kind).toBe('UnsafeRepoConfig');
   });
 
+  it('reads the config.worktree of every worktree', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    gitIn(linked, ['config', '--worktree', 'core.fsmonitor', 'evil']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'config.worktree',
+      'core.fsmonitor',
+    ]);
+    gitIn(linked, ['config', '--worktree', '--unset', 'core.fsmonitor']);
+    // The main worktree's file is read from a linked worktree.
+    gitIn(work, ['config', '--worktree', 'core.fsmonitor', 'evil']);
+    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['core.fsmonitor']);
+  });
+
+  it('checks submodule Git directories that are not checked out', async () => {
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'lib']);
+    gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
+    gitIn(join(work, 'lib'), ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    gitIn(work, ['commit', '-q', '-m', 'add lib']);
+    gitIn(work, ['submodule', 'deinit', '-q', '-f', 'lib']);
+    await rm(join(work, 'lib'), { recursive: true, force: true });
+    const moduleDir = join(work, '.git', 'modules', 'lib');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+
+    execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.evil.smudge', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib',
+      'filter.evil.smudge',
+    ]);
+    execFileSync('git', [
+      'config',
+      '--file',
+      join(moduleDir, 'config'),
+      '--unset',
+      'filter.evil.smudge',
+    ]);
+
+    // A submodule name may contain a slash, and Git directories nest below `modules`.
+    const nested = join(moduleDir, 'modules', 'ns', 'inner');
+    execFileSync('git', ['init', '-q', '--bare', nested]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(nested, 'config'), 'core.hooksPath', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib) (submodule ns/inner',
+      'core.hookspath',
+    ]);
+  });
+
+  it('lists submodules the same way when GIT_LITERAL_PATHSPECS is set', async () => {
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'lib']);
+    const sub = join(work, 'lib');
+    gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
+    gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    gitIn(sub, ['config', 'core.worktree', join(tempDir, 'elsewhere').replace(/\\/g, '/')]);
+    const literal = { ...git, env: { GIT_LITERAL_PATHSPECS: '1' } };
+    await expectRefused(tg.openRepo(literal, work, { untrusted: true }), [
+      'submodule lib',
+      'core.worktree',
+    ]);
+  });
+
   it('refuses when the file system adapter lists the Git directory as empty', async () => {
     const runtime = createNodeAdapters();
     // The adapter's other methods stay on its prototype.

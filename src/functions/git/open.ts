@@ -105,6 +105,7 @@ async function assertDataOnlyRepoConfig(
   context: Exclude<ExecutionContext, { type: 'global' }>,
   label: string,
   allowWorktree = false,
+  depth = 0,
 ): Promise<void> {
   const where = context.type === 'bare' ? { gitDir: context.gitDir } : { workdir: context.workdir };
   const result = await runner.run(context, ['config', '--list', '--show-scope', '-z']);
@@ -174,11 +175,15 @@ async function assertDataOnlyRepoConfig(
     stateDirs.push(`${commonDir}/${name}`);
   }
   const worktrees = `${commonDir}/worktrees`;
+  // With `extensions.worktreeConfig`, each worktree also reads its own `config.worktree`, which
+  // `config --list` shows only for this worktree.
+  const worktreeConfigs = [`${commonDir}/config.worktree`];
   for (const id of await listDirectory(fs, worktrees)) {
     refuseUndecodable(id, label, where);
     for (const name of OPERATION_STATE_DIRS) {
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
+    worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
   }
   for (const dir of stateDirs) {
     if ((await listDirectory(fs, dir)).length > 0) {
@@ -186,6 +191,110 @@ async function assertDataOnlyRepoConfig(
         'UnsafeRepoConfig',
         `Refusing untrusted repository ${label}: ${dir} is not empty (an operation is in progress)`,
         where,
+      );
+    }
+  }
+  for (const file of worktreeConfigs) {
+    await assertDataOnlyConfigFile(runner, fs, context, file, label, where, allowWorktree);
+  }
+  // The Git directories of submodules, checked out or not: `submodule update` checks a submodule
+  // out with the configuration of its Git directory.
+  await assertDataOnlyModuleDirs(runner, fs, `${commonDir}/modules`, label, where, depth, '');
+}
+
+/** How deep submodule Git directories may nest below `modules` (names with `/` count each part). */
+const MAX_MODULE_DEPTH = 32;
+
+/** Refuse a configuration file, read on its own, that sets keys that are not data-only. */
+async function assertDataOnlyConfigFile(
+  runner: CliRunner,
+  fs: RuntimeAdapters['fs'],
+  context: Exclude<ExecutionContext, { type: 'global' }>,
+  file: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  allowWorktree: boolean,
+): Promise<void> {
+  if (!(await fs.exists(file))) {
+    return;
+  }
+  const result = await runner.run(context, [
+    'config',
+    '--file',
+    file,
+    '--list',
+    '-z',
+    '--show-scope',
+  ]);
+  if (result.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not read the configuration of untrusted repository ${label}: ${file}`,
+      { ...where, exitCode: result.exitCode, stderr: result.stderr },
+    );
+  }
+  // Git reports a file named by --file as scope `command`; it is a worktree's own configuration.
+  const entries = parseScopedConfigList(result.stdout).map((entry) => ({
+    ...entry,
+    scope: 'worktree',
+  }));
+  const unsafe = unsafeRepoConfigKeys(entries).filter(
+    (key) => !(allowWorktree && key.toLowerCase() === 'core.worktree'),
+  );
+  if (unsafe.length > 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${file} sets keys that are not data-only: ` +
+        unsafe.join(', '),
+      where,
+    );
+  }
+}
+
+/**
+ * Apply {@link assertDataOnlyRepoConfig} to every Git directory below `dir` (a `modules`
+ * directory). A submodule name may contain `/`, so a directory without `HEAD` is searched too.
+ */
+async function assertDataOnlyModuleDirs(
+  runner: CliRunner,
+  fs: RuntimeAdapters['fs'],
+  dir: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  depth: number,
+  prefix: string,
+): Promise<void> {
+  const names = await listDirectory(fs, dir);
+  if (names.length > 0 && depth >= MAX_MODULE_DEPTH) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: submodule Git directories nest deeper than ` +
+        `${MAX_MODULE_DEPTH} levels below ${dir}`,
+      where,
+    );
+  }
+  for (const name of names) {
+    refuseUndecodable(name, label, where);
+    const path = `${dir}/${name}`;
+    const entries = await listDirectory(fs, path);
+    if (entries.includes('HEAD')) {
+      await assertDataOnlyRepoConfig(
+        runner,
+        fs,
+        { type: 'bare', gitDir: path },
+        `${label} (submodule ${prefix}${name})`,
+        true,
+        depth + 1,
+      );
+    } else if (entries.length > 0) {
+      await assertDataOnlyModuleDirs(
+        runner,
+        fs,
+        path,
+        label,
+        where,
+        depth + 1,
+        `${prefix}${name}/`,
       );
     }
   }
@@ -400,8 +509,7 @@ async function assertDataOnlySubmoduleConfigs(
   // Each path is queried on its own, because a path may itself contain a newline.
   const topResult = await revParsePath(runner, context, ['--show-toplevel']);
   const gitDirResult = await revParsePath(runner, context, ['--absolute-git-dir']);
-  const index = await runner.run(context, ['ls-files', '--stage', '-z', '--full-name', '--', ':/']);
-  const failed = [topResult, gitDirResult, index].find((result) => result.exitCode !== 0);
+  const failed = [topResult, gitDirResult].find((result) => result.exitCode !== 0);
   if (failed !== undefined) {
     throw new GitError(
       'UnsafeRepoConfig',
@@ -418,6 +526,21 @@ async function assertDataOnlySubmoduleConfigs(
       { workdir },
     );
   }
+  // The index is listed from the top-level directory without a pathspec, so that
+  // `GIT_LITERAL_PATHSPECS` in the environment does not change what is listed.
+  const index = await runner.run({ type: 'worktree', workdir: top }, [
+    'ls-files',
+    '--stage',
+    '-z',
+    '--full-name',
+  ]);
+  if (index.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not list the submodules of untrusted repository ${label}`,
+      { workdir, exitCode: index.exitCode, stderr: index.stderr },
+    );
+  }
   for (const entry of index.stdout.split('\0')) {
     // `<mode> <object> <stage>\t<path>`; mode 160000 is a gitlink (submodule).
     const tab = entry.indexOf('\t');
@@ -425,6 +548,7 @@ async function assertDataOnlySubmoduleConfigs(
       continue;
     }
     const subpath = entry.slice(tab + 1);
+    refuseUndecodable(subpath, label, { workdir });
     const subdir = `${top}/${subpath}`;
     // A submodule that is not checked out is a missing or empty directory.
     if ((await listDirectory(fs, subdir)).length === 0) {
