@@ -94,6 +94,7 @@ export const LOG = {
   reverse: true,
   after: '2020-01-01',
   before: '2020-01-01',
+  paths: ['file.txt'],
 } satisfies Samples<LogOpts>;
 
 export const DIFF = {
@@ -366,6 +367,7 @@ export const PULL = {
   autostash: true,
   signoff: true,
   branch: withOptions('main', { remote: 'origin' }),
+  refspec: withOptions(['main', 'next'], { remote: 'origin' }),
   force: true,
   rebase: true,
   shallowSince: '2020-01-01',

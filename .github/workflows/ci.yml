@@ -13,6 +13,10 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Lint
@@ -34,6 +38,8 @@ jobs:
         run: node --test scripts/git-release-watch.node-test.mjs
       - name: Corpus shard balance regression
         run: node --test scripts/corpus-shards.node-test.mjs
+      - name: Release plan regression
+        run: node --test scripts/release-plan.node-test.mjs
 
   upstream-snapshots:
     name: Upstream snapshots
@@ -119,17 +125,18 @@ jobs:
           TYPE_GIT_REQUIRE_LOCALEDEF: 'true'
 
   # The Windows suite runs on two workers (vitest.config.ts) and took 20-25 minutes in one job,
-  # the longest in CI, so each Node.js version splits its test files over two jobs.
+  # the longest in CI, so each Node.js version splits its test files over three jobs (vitest
+  # assigns files to shards by path, not by time: with two, one shard took 14 minutes, the other 8).
   test-windows:
-    name: Test shard ${{ matrix.shard }}/2 (Node.js ${{ matrix.node-version }} on windows-latest)
+    name: Test shard ${{ matrix.shard }}/3 (Node.js ${{ matrix.node-version }} on windows-latest)
     runs-on: windows-latest
-    # A shard usually takes 10-15 minutes; slower runners have taken twice as long.
+    # A shard usually takes under 10 minutes; slower runners have taken twice as long.
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         node-version: [20, 22, 24]
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - name: Configure Git line endings
         run: git config --global core.autocrlf false
@@ -142,7 +149,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Run tests
-        run: pnpm test:ci --shard=${{ matrix.shard }}/2
+        run: pnpm test:ci --shard=${{ matrix.shard }}/3
         env:
           TYPE_GIT_REQUIRE_LFS: 'true'
           TYPE_GIT_REQUIRE_LOCALEDEF: 'true'

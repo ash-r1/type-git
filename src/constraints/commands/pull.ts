@@ -14,6 +14,34 @@ export const pullConstraints = [
     source: git('builtin/pull.c'),
   },
   {
+    id: 'pull.refspec-remote',
+    kind: 'requires',
+    when: { key: 'refspec', test: 'nonempty' },
+    required: [{ key: 'remote', test: 'nonempty' }],
+    origin: 'git',
+    reason:
+      'Git reads the first positional word as the repository, so refspecs need an explicit remote.',
+    source: git('builtin/pull.c'),
+  },
+  {
+    id: 'pull.branch-refspec',
+    kind: 'exclusive',
+    keys: ['branch', 'refspec'],
+    origin: 'type-git',
+    reason: 'branch is a single refspec; pass all refspecs in refspec instead.',
+    source: contract,
+  },
+  {
+    id: 'pull.refspec-tag-shorthand',
+    kind: 'scalar',
+    key: 'refspec',
+    parser: 'fetch-refspec-words',
+    origin: 'git',
+    reason:
+      "Refspec words must parse as refspecs, and a word 'tag' must be followed by a tag name that forms one.",
+    source: git('builtin/fetch.c'),
+  },
+  {
     id: 'pull.all-remote',
     kind: 'forbid',
     when: [active('all'), { key: 'remote', test: 'nonempty' }],
@@ -124,9 +152,9 @@ export const pullConstraints = [
   },
   {
     id: 'pull.refmap-branch',
-    kind: 'requires',
+    kind: 'requiresAny',
     when: present('refmap'),
-    required: [present('branch')],
+    choices: [present('branch'), { key: 'refspec', test: 'nonempty' }],
     origin: 'git',
     reason: 'Git refuses --refmap without command-line refspecs.',
     source: git('builtin/fetch.c'),

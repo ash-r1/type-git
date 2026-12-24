@@ -4,7 +4,7 @@ import type { CheckedOptions, ExclusiveQuery } from './option-rules.js';
  */
 
 import type { LsRemoteRef } from '../parsers/index.js';
-import type { GitProgress, NonEmptyOperand } from './types.js';
+import type { ExecOpts, GitProgress, NonEmptyOperand } from './types.js';
 
 /**
  * Options for repository-scoped git ls-remote
@@ -148,7 +148,10 @@ export type LsTreeOpts = CheckedOptions<
 >;
 
 /**
- * Status file entry
+ * Status file entry. Paths are relative to the top of the working tree, while paths passed to
+ * `add()` and the other functions are read from `repo.workdir`, which can be a subdirectory.
+ * Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:
+ * `add(repo, paths.map((p) => `:(top,literal)${p}`))`.
  */
 export type StatusEntry = {
   path: string;
@@ -334,6 +337,11 @@ export type LogOpts = CheckedOptions<
     before?: string | Date;
     /** Revision or revision range to show (e.g., 'main', 'HEAD~5..HEAD', 'v1.0.0') */
     ref?: string;
+    /**
+     * Show only commits that change these paths (pathspecs after `--`). Git reads a relative
+     * pathspec from `repo.workdir`, the directory the repository was opened at.
+     */
+    paths?: string[];
   },
   'log'
 >;
@@ -592,7 +600,7 @@ export type BranchInfo = {
   commit: string;
   upstream?: string;
   gone?: boolean;
-  /** Subject of the tip commit; present only when `branch.list` is called with `verbose`. */
+  /** Subject of the tip commit; present only when `branchList` is called with `verbose`. */
   subject?: string;
 };
 
@@ -603,7 +611,7 @@ export type BranchOpts = {
   // Existing options
   /** List all branches (including remote) */
   all?: boolean;
-  /** List remote branches only */
+  /** List remote branches only (with `all`, which includes them, `all` wins) */
   remotes?: boolean;
   /** Also return the subject of each branch's tip commit (`BranchInfo.subject`), as `-v` shows */
   verbose?: boolean;
@@ -935,7 +943,9 @@ type TwoRevisionTarget =
 
 /**
  * The target of `diff()` or `hasDiff()` on a bare repository without `staged`: two commits
- * (`A..B`, `A...B`, an open end such as `A..`, `R^!` or `R^-<n>`), because there is no work tree
+ * (`A..B`, `A...B`, an open end such as `A..`, `R^!`, `R^-<n>`, or `M^@` for a merge's two
+ * parents; with three or more parents, Git 2.43 and later refuse it, and older Git may show a
+ * combined diff), because there is no work tree
  * to compare one revision with. A lone `..` is refused (Git reads it as a path). A `string` that
  * is not a literal is checked at run time.
  */
@@ -943,7 +953,7 @@ export type BareDiffRange<T extends string> = string extends T
   ? T
   : T extends '..'
     ? never
-    : T extends TwoRevisionTarget
+    : T extends TwoRevisionTarget | `${string}^@`
       ? T
       : never;
 
@@ -981,6 +991,12 @@ export type DiffResult = {
 };
 
 /**
+ * Options for concluding a merge in progress, which needs no branch: one of `abort`,
+ * `continue` or `quit`.
+ */
+export type MergeControlOpts = ExecOpts & ({ abort: true } | { continue: true } | { quit: true });
+
+/**
  * Options for git merge
  */
 export type MergeOpts = CheckedOptions<
@@ -1007,7 +1023,14 @@ export type MergeOpts = CheckedOptions<
     strategyOption?: string | string[];
     /** Abort merge */
     abort?: boolean;
-    /** Continue merge */
+    /**
+     * Continue the merge after the conflicts are resolved and staged. No editor runs: Git commits
+     * the message it prepared as if it were saved unchanged, so the configured `commit.cleanup`
+     * applies (by default, lines that start with the comment character are removed). With
+     * `whitespace` or `verbatim`, which would keep Git's comment lines, `strip` is used. With
+     * `scissors`, the conflict list stays when the merge was started with another `cleanup`. A
+     * `GIT_EDITOR` passed in the environment still runs.
+     */
     continue?: boolean;
     /** Bypass pre-merge-commit hook */
     noVerify?: boolean;
@@ -1055,6 +1078,12 @@ export type MergeOpts = CheckedOptions<
 export type MergeResult = {
   success: boolean;
   hash?: string;
+  /**
+   * Files with conflicts. Paths are relative to the top of the working tree, while paths passed
+   * to `add()` and the other functions are read from `repo.workdir`, which can be a
+   * subdirectory. Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:
+   * `add(repo, paths.map((p) => `:(top,literal)${p}`))`.
+   */
   conflicts?: string[];
   fastForward?: boolean;
 };
@@ -1067,8 +1096,16 @@ export type PullOpts = CheckedOptions<
     // Existing options
     /** Remote name */
     remote?: string;
-    /** Branch to pull */
+    /**
+     * Branch to pull: one refspec word, as `refspec` with a single string. Kept for existing code;
+     * prefer `refspec`, which matches `fetch` and `push`. Cannot be combined with `refspec`.
+     */
     branch?: string;
+    /**
+     * Refspecs to fetch and merge or rebase (`git pull <remote> <refspec>...`), as for `fetch`.
+     * Git needs `remote` with them.
+     */
+    refspec?: string | string[];
     /** Rebase instead of merge */
     rebase?: boolean | 'merges' | 'interactive';
     /** Fast-forward behavior */
@@ -1296,7 +1333,7 @@ export type StashApplyOpts = {
 };
 
 /**
- * Conflict-marker labels for `stash.apply` (`--label-ours`, `--label-theirs`, `--label-base`,
+ * Conflict-marker labels for `stashApply` (`--label-ours`, `--label-theirs`, `--label-base`,
  * Git 2.55+). A label with a line break is refused because it would split the conflict marker.
  */
 export type StashApplyLabelOpts = {
@@ -1556,7 +1593,14 @@ export type RebaseOpts = CheckedOptions<
     rebaseMerges?: boolean;
     /** Abort rebase */
     abort?: boolean;
-    /** Continue rebase */
+    /**
+     * Continue the rebase after the conflicts are resolved and staged. No editor runs: Git
+     * commits the message it prepared as if it were saved unchanged, so the configured
+     * `commit.cleanup` applies (by default, lines that start with the comment character are
+     * removed). With `whitespace` or `verbatim`, Git's comment lines stay in that commit's
+     * message. The apply backend (`apply`, and the default before Git 2.26) commits the
+     * message unchanged instead. A `GIT_EDITOR` passed in the environment still runs.
+     */
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;

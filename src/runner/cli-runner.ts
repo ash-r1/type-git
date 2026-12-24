@@ -1445,7 +1445,11 @@ export class CliRunner {
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
       const message = this.extractErrorMessage(result);
-      const category = detectErrorCategory(result.stderr);
+      // rebase, cherry-pick and revert report a conflict on stdout (`CONFLICT (content): ...`)
+      // and only `error: could not apply ...` on stderr.
+      const fromStderr = detectErrorCategory(result.stderr);
+      const category =
+        fromStderr === 'unknown' && /^CONFLICT \(/m.test(result.stdout) ? 'conflict' : fromStderr;
 
       return new GitError(
         kind,
@@ -1505,7 +1509,12 @@ export class CliRunner {
 
     // Return first line or generic message
     const firstLine = stderr.split('\n')[0];
-    return firstLine || `Git exited with code ${result.exitCode}`;
+    if (firstLine) {
+      return firstLine;
+    }
+    // `stash pop`/`stash apply` report a conflict only on stdout.
+    const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
+    return conflict ?? `Git exited with code ${result.exitCode}`;
   }
 
   /**

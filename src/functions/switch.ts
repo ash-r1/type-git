@@ -9,10 +9,14 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
  *
  * Wraps: `git switch`
  *
+ * Exported from `type-git` as `switch`. `switch` is a reserved word, so call it through a
+ * namespace import (`git.switch(...)`) or import it under another name
+ * (`import { switch as switchBranch } from 'type-git'`).
+ *
  * @example
  * ```typescript
- * await git.switchBranch(repo, 'main');
- * await git.switchBranch(repo, 'new-branch', { create: true });
+ * await git.switch(repo, 'main');
+ * await git.switch(repo, 'new-branch', { create: true });
  * ```
  */
 export async function switchBranch(
