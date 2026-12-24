@@ -66,7 +66,7 @@ describe('reported argv', () => {
       }),
       spawn: async (options) => {
         spawned.push(options);
-        return { stdout: '', stderr: 'fatal: failed\n', exitCode: 128 };
+        return { stdout: '', stderr: 'fatal: failed\n', exitCode: 128, aborted: false };
       },
     };
     const events: AuditEvent[] = [];
