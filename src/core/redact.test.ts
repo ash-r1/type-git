@@ -270,6 +270,40 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     ).toBe(false);
   });
 
+  it('hides every word after the name of a git config call', () => {
+    expect(redactArgv(['config', 'get', '--regexp', '--value', 'Bearer tok', '^http\\.'])).toEqual([
+      'config',
+      'get',
+      '--regexp',
+      '--value',
+      '***',
+      '^http\\.',
+    ]);
+    expect(redactArgv(['config', '--get-regex', '^http\\.', 'Bearer tok'])[3]).toBe('***');
+    expect(redactArgv(['config', '--file', 'f.cfg', 'user.name', 'A', 'B'])).toEqual([
+      'config',
+      '--file',
+      'f.cfg',
+      'user.name',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['config', 'set', 'core.x', 'v'])).toEqual([
+      'config',
+      'set',
+      'core.x',
+      '***',
+    ]);
+    expect(redactArgv(['-c', 'a.b=1', 'status'])).toEqual(['-c', 'a.b=1', 'status']);
+  });
+
+  it('reads a credential key apart only at the start of a word', () => {
+    expect(redactArgvWord('https://bob:credential.helper=pw@h/r')).toBe('https://***@h/r');
+    expect(redactArgvWord('-ccredential.https://h.test.username=a@b')).toBe(
+      '-ccredential.https://h.test.username=a@b',
+    );
+  });
+
   it('redacts a refused config key quoted in an argument error', () => {
     expect(() => checkedConfigKey('config.setRaw', 'key', 'http.extraHeader=A: S')).toThrow(
       '(got "http.extraHeader=***")',

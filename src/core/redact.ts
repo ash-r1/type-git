@@ -9,8 +9,8 @@
  * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
  * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
  * query string with no `@` after them, proxy credentials written without a scheme
- * (`user:pass@proxy`), an inline `credential.helper` script and passwords that Git takes as
- * plain values (`send-email --smtp-pass`, `sendemail.smtpPass`, `imap.pass`).
+ * (`user:pass@proxy`), an inline `credential.helper` script and a password given to
+ * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden.
  */
 
 /** The text that replaces a redacted credential. */
@@ -130,63 +130,61 @@ export function redactArgvWord(word: string): string {
   return redactUrlUserinfo(redacted);
 }
 
-/** `credential.`, which starts a credential key. */
-const CREDENTIAL_PREFIX = /credential\./i;
+/** `credential.` at the start of a word, after `-c` or `--config=` if any. */
+const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
 
 /** The variable of a `credential.<url>.<name>=` assignment. */
 const CREDENTIAL_NAME = /\.(?:username|helper|usehttppath)=/gi;
 
 /**
- * Return a copy of `argv` with {@link redactArgvWord} applied to every word. After a word that is
- * a bare `http.extraHeader` key (as `git config <key> <value> [<value-pattern>]` takes it), every
- * later word is replaced by `***`, and so is the pattern of a `--value=<pattern>` word.
+ * Return a copy of `argv` with {@link redactArgvWord} applied to every word. In a `git config`
+ * call, every word after the name (the key or name pattern) is replaced by `***`, whatever the key,
+ * and so is a `--value` or `--default` value before it: a value pattern can match a header without
+ * naming one. Elsewhere, every word after a bare `http.<url>.extraHeader` key is replaced.
  */
 export function redactArgv(argv: readonly string[]): string[] {
   const config = argv.indexOf('config');
-  // In a `git config` call with a name pattern, the pattern counts as a key: it can match an
-  // extraHeader key without spelling it, and the words after it are a value pattern.
-  let afterPatternOption = false;
-  const isKey = argv.map((word, index) => {
-    const afterConfig = config !== -1 && index > config;
-    if (afterConfig && NAME_PATTERN_OPTION.test(word)) {
-      afterPatternOption = true;
-      return false;
-    }
-    if (afterPatternOption && !word.startsWith('-')) {
-      afterPatternOption = false;
-      return true;
-    }
-    return isExtraHeaderKey(word, afterConfig);
-  });
-  const hasKey = isKey.includes(true);
+  const result: string[] = [];
   let afterKey = false;
-  let afterValueOption = false;
-  return argv.map((word, index) => {
-    if (afterKey) {
-      return REDACTED;
+  let afterName = false;
+  let subcommand = true;
+  let next: 'value' | 'argument' | undefined;
+  for (const [index, word] of argv.entries()) {
+    if (afterKey || afterName || next === 'value') {
+      next = undefined;
+      result.push(REDACTED);
+      continue;
     }
-    if (isKey[index]) {
-      afterKey = true;
-      // The key itself can name a URL with user information, and a word that ends like a key
-      // can still be an assignment (`http.extraHeader=<value>.extraheader`).
-      return redactArgvWord(word);
+    if (config === -1 || index <= config) {
+      afterKey = word.toLowerCase().endsWith('.extraheader');
+      result.push(redactArgvWord(word));
+      continue;
     }
-    // `git config --value=<pattern>` (or `--val=`, or `--value <pattern>`) names an old value,
-    // and `--default <value>` the value to print when the key is unset.
-    if (hasKey && afterValueOption) {
-      afterValueOption = false;
-      return REDACTED;
-    }
-    if (hasKey && VALUE_OPTION.test(word)) {
-      const equals = word.indexOf('=');
-      if (equals === -1) {
-        afterValueOption = true;
-        return word;
+    if (next === 'argument') {
+      next = undefined;
+    } else if (word.startsWith('-') && word !== '-') {
+      if (VALUE_OPTION.test(word)) {
+        const equals = word.indexOf('=');
+        if (equals === -1) {
+          next = 'value';
+        } else {
+          result.push(`${word.slice(0, equals + 1)}${REDACTED}`);
+          continue;
+        }
+      } else if (ARGUMENT_OPTION.test(word)) {
+        next = 'argument';
       }
-      return `${word.slice(0, equals + 1)}${REDACTED}`;
+    } else if (subcommand && CONFIG_SUBCOMMAND.test(word)) {
+      subcommand = false;
+    } else {
+      afterName = true;
     }
-    return redactArgvWord(word);
-  });
+    if (!word.startsWith('-')) {
+      subcommand = false;
+    }
+    result.push(redactArgvWord(word));
+  }
+  return result;
 }
 
 /**
@@ -195,16 +193,13 @@ export function redactArgv(argv: readonly string[]): string[] {
  */
 const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)?)?)(?:=|$)/;
 
-/** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
-function isExtraHeaderKey(word: string, afterConfig: boolean): boolean {
-  // A key ends in `.extraheader`, even when its URL holds `=`. After a `config` word, any word
-  // that names `extraheader` and is neither an option nor an assignment counts too, so a name
-  // pattern (`git config --get-regexp '^http\..*extraheader$' <value-pattern>`) is covered.
-  return (
-    word.toLowerCase().endsWith('.extraheader') ||
-    (afterConfig && EXTRA_HEADER.test(word) && !word.startsWith('-') && !word.includes('='))
-  );
-}
+/**
+ * A `git config` option that takes the next word as its argument (`-f`, `--file`, `--blob`,
+ * `--type`, `--comment`, `--url`, or an abbreviation of them). Missing one here hides more, never
+ * less: its argument is taken as the name.
+ */
+const ARGUMENT_OPTION =
+  /^(?:-f|--(?:fi(?:le?)?|b(?:l(?:ob?)?)?|t(?:y(?:pe?)?)?|co(?:m(?:m(?:e(?:nt?)?)?)?)?|u(?:rl?)?))$/;
 
-/** `--get-regexp` or `--regexp` (with `git config get`), whose name pattern can match any key. */
-const NAME_PATTERN_OPTION = /^--(?:get-)?regexp$/;
+/** A `git config` subcommand (Git 2.46 and later), which precedes the name. */
+const CONFIG_SUBCOMMAND = /^(?:list|get|set|unset|rename-section|remove-section|edit)$/;
