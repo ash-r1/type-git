@@ -160,15 +160,21 @@ jobs:
           SHA: ${{ needs.plan.outputs.sha }}
           TAG: release-candidate/${{ needs.plan.outputs.version }}
         run: |
-          # An existing tag for this version must point at the same commit.
+          # A tag for this version on another commit means that commit's publish is under way (two
+          # commits without changesets share the version); its run publishes the version.
           EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null || true)
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "$SHA" ]; then
+            echo "$TAG already points at $EXISTING; leaving the publish of this version to it"
+            exit 0
+          fi
           if [ -z "$EXISTING" ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null
-          elif [ "$EXISTING" != "$SHA" ]; then
-            echo "$TAG already points at $EXISTING, not $SHA"
+          fi
+          # Without a dispatched run nothing would remove the tag, so remove it here.
+          if ! gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" || true
             exit 1
           fi
-          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
 
   # No pending changesets and a version npm lacks: publish it from the CI-tested commit.
   publish:
@@ -227,7 +233,8 @@ jobs:
 
 
   # The release-candidate tag only carried the commit to a dispatched run; the release tag that
-  # changeset publish pushes replaces it.
+  # changeset publish pushes replaces it. It is removed even when the publish failed: to retry,
+  # re-run the original Release run (after CI), whose handoff tags the commit again.
   cleanup:
     name: Remove the release-candidate tag
     needs: [plan, publish]
@@ -239,4 +246,5 @@ jobs:
       - name: Delete the tag
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/${GITHUB_REF#refs/tags/}"
+        # A re-run of this run finds the tag already gone.
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/${GITHUB_REF#refs/tags/}" || true
