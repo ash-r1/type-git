@@ -193,7 +193,8 @@ group('describe', () => {
     }
   });
 
-  it('keeps a newline in the path of a blob', async () => {
+  // Windows file names cannot hold a newline.
+  it.skipIf(process.platform === 'win32')('keeps a newline in the path of a blob', async () => {
     await writeFile(join(repo.workdir, 'a\nb'), 'newline path\n');
     await run(['add', 'a\nb']);
     await run(['commit', '-m', 'newline path']);

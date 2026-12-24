@@ -324,6 +324,13 @@ describe('grep', () => {
     });
   });
 
+  it('parses many paths that start like a binary report quickly', () => {
+    const output = 'Binary file x/f\x001\x001\0t\n'.repeat(40_000);
+    const started = performance.now();
+    expect(parseGrepOutput(output).matches).toHaveLength(40_000);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it('parses many binary reports quickly', () => {
     const output = 'Binary file b matches\n'.repeat(200_000);
     const started = performance.now();

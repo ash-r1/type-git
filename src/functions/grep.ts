@@ -144,8 +144,10 @@ export function parseGrepOutput(
       nul = stdout.indexOf('\0', i);
     }
     if (binaryReports && stdout.startsWith('Binary file ', i)) {
-      const binaryEnd = stdout.indexOf(' matches\n', i);
-      if (binaryEnd >= 0 && (nul < 0 || binaryEnd < nul)) {
+      // Only an end before the next NUL counts, so the search stops there.
+      const window = nul < 0 ? stdout : stdout.slice(0, nul);
+      const binaryEnd = window.indexOf(' matches\n', i);
+      if (binaryEnd >= 0) {
         const report = BINARY.exec(stdout.slice(i, binaryEnd + ' matches'.length));
         const reported = (report ?? fail('unexpected binary report'))[1] as string;
         if (reported.includes('\n')) {
