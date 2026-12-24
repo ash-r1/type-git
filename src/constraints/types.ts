@@ -229,6 +229,71 @@ type KnownNonObjectId<V> = V extends readonly [infer H, ...infer R]
         : true
       : true
   : false;
+// A literal dash word that no ref or object can name (the includesUnresolvableDashWord test);
+// broad words stay runtime checks.
+// The control characters check_refname_format refuses.
+type RefnameControl =
+  | '\x00'
+  | '\x01'
+  | '\x02'
+  | '\x03'
+  | '\x04'
+  | '\x05'
+  | '\x06'
+  | '\x07'
+  | '\x08'
+  | '\x09'
+  | '\x0a'
+  | '\x0b'
+  | '\x0c'
+  | '\x0d'
+  | '\x0e'
+  | '\x0f'
+  | '\x10'
+  | '\x11'
+  | '\x12'
+  | '\x13'
+  | '\x14'
+  | '\x15'
+  | '\x16'
+  | '\x17'
+  | '\x18'
+  | '\x19'
+  | '\x1a'
+  | '\x1b'
+  | '\x1c'
+  | '\x1d'
+  | '\x1e'
+  | '\x1f'
+  | '\x7f';
+// A template member (such as `-${string} y`) can name a word with revision syntax, so only a
+// literal member counts.
+type UnresolvableDashMember<H> = H extends string
+  ? {} extends Record<H, never>
+    ? false
+    : UnresolvableDashLiteral<H>
+  : false;
+type UnresolvableDashLiteral<H> = H extends `-${infer Rest}`
+  ? Rest extends ''
+    ? false
+    : H extends `${string}${':' | '{' | '^' | '~' | '..'}${string}`
+      ? false
+      : H extends
+            | `${string}${RefnameControl | ' ' | '\\' | '*' | '?' | '[' | '//' | '/.' | '.lock/'}${string}`
+            | `${string}${'/' | '.lock'}`
+        ? true
+        : false
+  : false;
+// A union counts when any literal member is such a word; a template or string member never matches.
+type KnownUnresolvableDash<V> = V extends readonly [infer H, ...infer R]
+  ? true extends UnresolvableDashMember<H>
+    ? true
+    : KnownUnresolvableDash<R>
+  : false;
+type UnresolvableDashMatch<V, Included extends boolean> = KnownUnresolvableDash<V> extends Included
+  ? V
+  : never;
+
 type TailObjectIdMatch<V, Included extends boolean> = (
   V extends readonly [unknown, ...infer R]
     ? KnownNonObjectId<R>
@@ -469,61 +534,71 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
                       ? { [K in P['key']]-?: SeparatorMatch<T[K], true> }
                       : P['test'] extends 'tailIncludesNonObjectId'
                         ? { [K in P['key']]-?: TailObjectIdMatch<T[K], true> }
-                        : P extends {
-                              test: 'countWithoutSuffix';
-                              suffix: infer X extends string;
-                              atLeast: infer N extends number;
-                            }
-                          ? { [K in P['key']]-?: SuffixCountMatch<T[K], X, N, true> }
+                        : P['test'] extends 'includesUnresolvableDashWord'
+                          ? { [K in P['key']]-?: UnresolvableDashMatch<T[K], true> }
                           : P extends {
-                                test: 'noneMarked';
-                                prefixes: readonly (infer X extends string)[];
-                                infixes: readonly (infer Y extends string)[];
+                                test: 'countWithoutSuffix';
+                                suffix: infer X extends string;
+                                atLeast: infer N extends number;
                               }
-                            ? { [K in P['key']]-?: UnmarkedMatch<T[K], X, Y, true> }
+                            ? { [K in P['key']]-?: SuffixCountMatch<T[K], X, N, true> }
                             : P extends {
-                                  test: 'noOperandAfterOddFlag';
-                                  flag: infer F extends string;
+                                  test: 'noneMarked';
+                                  prefixes: readonly (infer X extends string)[];
+                                  infixes: readonly (infer Y extends string)[];
                                 }
-                              ? { [K in P['key']]-?: UntoggledMatch<T[K], F, true> }
-                              : P extends { test: 'includes'; valueKey: infer V extends string }
-                                ? Membership<T, P['key'], V, true>
-                                : P extends { test: 'equals'; value: infer V }
-                                  ? { [K in P['key']]-?: Extract<V, T[K]> }
-                                  : P extends { test: 'startsWith'; value: infer V extends string }
-                                    ? {
-                                        [K in P['key']]-?:
-                                          | Extract<`${V}${string}`, T[K]>
-                                          | Extract<T[K], `${V}${string}`>;
-                                      }
-                                    : P extends { test: 'contains'; value: infer V extends string }
+                              ? { [K in P['key']]-?: UnmarkedMatch<T[K], X, Y, true> }
+                              : P extends {
+                                    test: 'noOperandAfterOddFlag';
+                                    flag: infer F extends string;
+                                  }
+                                ? { [K in P['key']]-?: UntoggledMatch<T[K], F, true> }
+                                : P extends { test: 'includes'; valueKey: infer V extends string }
+                                  ? Membership<T, P['key'], V, true>
+                                  : P extends { test: 'equals'; value: infer V }
+                                    ? { [K in P['key']]-?: Extract<V, T[K]> }
+                                    : P extends {
+                                          test: 'startsWith';
+                                          value: infer V extends string;
+                                        }
                                       ? {
                                           [K in P['key']]-?:
-                                            | Extract<`${string}${V}${string}`, T[K]>
-                                            | Extract<T[K], `${string}${V}${string}`>;
+                                            | Extract<`${V}${string}`, T[K]>
+                                            | Extract<T[K], `${V}${string}`>;
                                         }
-                                      : P extends { test: 'notEquals'; value: infer V }
-                                        ? { [K in P['key']]?: Exclude<T[K], V> }
-                                        : P['test'] extends 'positive'
-                                          ? { [K in P['key']]-?: PositiveNumberMatch<T[K], true> }
-                                          : P['test'] extends 'bytesPositive'
-                                            ? { [K in P['key']]-?: BytesPositiveMatch<T[K], true> }
-                                            : P['test'] extends 'nonblank'
-                                              ? { [K in P['key']]-?: NonblankMatch<T[K], true> }
-                                              : P['test'] extends 'gitEnabled'
-                                                ? { [K in P['key']]-?: MaybeGitEnabled<T[K]> }
-                                                : P['test'] extends 'inactive'
-                                                  ? Inactive<T, P['key']>
-                                                  : P['test'] extends 'nonempty'
-                                                    ? { [K in P['key']]-?: Nonempty<T[K]> }
-                                                    : P['test'] extends 'present'
-                                                      ? {
-                                                          [K in P['key']]-?: Exclude<
-                                                            T[K],
-                                                            undefined
-                                                          >;
-                                                        }
-                                                      : Active<T, P['key']>
+                                      : P extends {
+                                            test: 'contains';
+                                            value: infer V extends string;
+                                          }
+                                        ? {
+                                            [K in P['key']]-?:
+                                              | Extract<`${string}${V}${string}`, T[K]>
+                                              | Extract<T[K], `${string}${V}${string}`>;
+                                          }
+                                        : P extends { test: 'notEquals'; value: infer V }
+                                          ? { [K in P['key']]?: Exclude<T[K], V> }
+                                          : P['test'] extends 'positive'
+                                            ? { [K in P['key']]-?: PositiveNumberMatch<T[K], true> }
+                                            : P['test'] extends 'bytesPositive'
+                                              ? {
+                                                  [K in P['key']]-?: BytesPositiveMatch<T[K], true>;
+                                                }
+                                              : P['test'] extends 'nonblank'
+                                                ? { [K in P['key']]-?: NonblankMatch<T[K], true> }
+                                                : P['test'] extends 'gitEnabled'
+                                                  ? { [K in P['key']]-?: MaybeGitEnabled<T[K]> }
+                                                  : P['test'] extends 'inactive'
+                                                    ? Inactive<T, P['key']>
+                                                    : P['test'] extends 'nonempty'
+                                                      ? { [K in P['key']]-?: Nonempty<T[K]> }
+                                                      : P['test'] extends 'present'
+                                                        ? {
+                                                            [K in P['key']]-?: Exclude<
+                                                              T[K],
+                                                              undefined
+                                                            >;
+                                                          }
+                                                        : Active<T, P['key']>
   : never;
 type Reject<T, P extends Predicate> = P['key'] extends keyof T
   ? P extends { test: 'timestampNotDefault' }
@@ -548,77 +623,88 @@ type Reject<T, P extends Predicate> = P['key'] extends keyof T
                       ? { [K in P['key']]?: SeparatorMatch<T[K], false> }
                       : P['test'] extends 'tailIncludesNonObjectId'
                         ? { [K in P['key']]?: TailObjectIdMatch<T[K], false> }
-                        : P extends {
-                              test: 'countWithoutSuffix';
-                              suffix: infer X extends string;
-                              atLeast: infer N extends number;
-                            }
-                          ? { [K in P['key']]?: SuffixCountMatch<T[K], X, N, false> }
+                        : P['test'] extends 'includesUnresolvableDashWord'
+                          ? { [K in P['key']]?: UnresolvableDashMatch<T[K], false> }
                           : P extends {
-                                test: 'noneMarked';
-                                prefixes: readonly (infer X extends string)[];
-                                infixes: readonly (infer Y extends string)[];
+                                test: 'countWithoutSuffix';
+                                suffix: infer X extends string;
+                                atLeast: infer N extends number;
                               }
-                            ? { [K in P['key']]?: UnmarkedMatch<T[K], X, Y, false> }
+                            ? { [K in P['key']]?: SuffixCountMatch<T[K], X, N, false> }
                             : P extends {
-                                  test: 'noOperandAfterOddFlag';
-                                  flag: infer F extends string;
+                                  test: 'noneMarked';
+                                  prefixes: readonly (infer X extends string)[];
+                                  infixes: readonly (infer Y extends string)[];
                                 }
-                              ? { [K in P['key']]?: UntoggledMatch<T[K], F, false> }
-                              : P extends { test: 'includes'; valueKey: infer V extends string }
-                                ? Membership<T, P['key'], V, false>
-                                : P extends { test: 'equals'; value: infer V }
-                                  ? { [K in P['key']]?: Exclude<T[K], V> }
-                                  : P extends { test: 'startsWith'; value: infer V extends string }
-                                    ? { [K in P['key']]?: Exclude<T[K], `${V}${string}`> }
-                                    : P extends { test: 'contains'; value: infer V extends string }
-                                      ? {
-                                          [K in P['key']]?: Exclude<T[K], `${string}${V}${string}`>;
+                              ? { [K in P['key']]?: UnmarkedMatch<T[K], X, Y, false> }
+                              : P extends {
+                                    test: 'noOperandAfterOddFlag';
+                                    flag: infer F extends string;
+                                  }
+                                ? { [K in P['key']]?: UntoggledMatch<T[K], F, false> }
+                                : P extends { test: 'includes'; valueKey: infer V extends string }
+                                  ? Membership<T, P['key'], V, false>
+                                  : P extends { test: 'equals'; value: infer V }
+                                    ? { [K in P['key']]?: Exclude<T[K], V> }
+                                    : P extends {
+                                          test: 'startsWith';
+                                          value: infer V extends string;
                                         }
-                                      : P extends { test: 'notEquals'; value: infer V }
-                                        ? { [K in P['key']]-?: Extract<V, T[K]> }
-                                        : P['test'] extends 'gitEnabled'
-                                          ? { [K in P['key']]?: MaybeGitDisabled<T[K]> }
-                                          : P['test'] extends 'inactive'
-                                            ? Active<T, P['key']>
-                                            : P['test'] extends 'present'
-                                              ? { [K in P['key']]?: never }
-                                              : P['test'] extends 'nonzero'
-                                                ? {
-                                                    [K in P['key']]?: Extract<
-                                                      0 | false | undefined,
-                                                      T[K]
-                                                    >;
-                                                  }
-                                                : P['test'] extends 'nonempty'
+                                      ? { [K in P['key']]?: Exclude<T[K], `${V}${string}`> }
+                                      : P extends {
+                                            test: 'contains';
+                                            value: infer V extends string;
+                                          }
+                                        ? {
+                                            [K in P['key']]?: Exclude<
+                                              T[K],
+                                              `${string}${V}${string}`
+                                            >;
+                                          }
+                                        : P extends { test: 'notEquals'; value: infer V }
+                                          ? { [K in P['key']]-?: Extract<V, T[K]> }
+                                          : P['test'] extends 'gitEnabled'
+                                            ? { [K in P['key']]?: MaybeGitDisabled<T[K]> }
+                                            : P['test'] extends 'inactive'
+                                              ? Active<T, P['key']>
+                                              : P['test'] extends 'present'
+                                                ? { [K in P['key']]?: never }
+                                                : P['test'] extends 'nonzero'
                                                   ? {
                                                       [K in P['key']]?: Extract<
-                                                        '' | [] | readonly [] | undefined,
+                                                        0 | false | undefined,
                                                         T[K]
                                                       >;
                                                     }
-                                                  : P['test'] extends 'positive'
+                                                  : P['test'] extends 'nonempty'
                                                     ? {
-                                                        [K in P['key']]?: PositiveNumberMatch<
-                                                          T[K],
-                                                          false
+                                                        [K in P['key']]?: Extract<
+                                                          '' | [] | readonly [] | undefined,
+                                                          T[K]
                                                         >;
                                                       }
-                                                    : P['test'] extends 'bytesPositive'
+                                                    : P['test'] extends 'positive'
                                                       ? {
-                                                          [K in P['key']]?: BytesPositiveMatch<
+                                                          [K in P['key']]?: PositiveNumberMatch<
                                                             T[K],
                                                             false
                                                           >;
                                                         }
-                                                      : P['test'] extends 'nonblank'
+                                                      : P['test'] extends 'bytesPositive'
                                                         ? {
-                                                            [K in P['key']]?: NonblankMatch<
+                                                            [K in P['key']]?: BytesPositiveMatch<
                                                               T[K],
                                                               false
                                                             >;
                                                           }
-                                                        : Inactive<T, P['key']>
+                                                        : P['test'] extends 'nonblank'
+                                                          ? {
+                                                              [K in P['key']]?: NonblankMatch<
+                                                                T[K],
+                                                                false
+                                                              >;
+                                                            }
+                                                          : Inactive<T, P['key']>
   : unknown;
 type Every<T, P extends readonly Predicate[]> = P extends readonly [
   infer H extends Predicate,

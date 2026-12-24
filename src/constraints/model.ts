@@ -46,7 +46,16 @@ export type Predicate =
          * An array holds, after its first element, a value that is not a SHA-256 object ID
          * (64 lowercase hexadecimal digits).
          */
-        | 'tailIncludesNonObjectId';
+        | 'tailIncludesNonObjectId'
+        /**
+         * An array holds a word that starts with '-' (other than a lone '-') and can never name a
+         * revision: it has no ':', '{', '^', '~' or '..' (whose syntax Git reads first), and its
+         * name breaks check_refname_format with a control character, a space, '\\', '*', '?' or
+         * '[', with '//', a
+         * component that starts with '.', or an end in '/' or '.lock' (also inside a path). A final '.' is not refused: the
+         * word may sit inside a longer name (refs/remotes/<word>/HEAD).
+         */
+        | 'includesUnresolvableDashWord';
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
@@ -87,6 +96,27 @@ export type RevisionBaseParser =
   | 'revision-base-separated'
   | 'revision-exclude-parent'
   | 'revision-exclude-parent-separated';
+
+/**
+ * A dash word that no ref or object can name (see the includesUnresolvableDashWord test). Words
+ * with revision syntax (':', '{', '^', '~', '..') are left to the revision rules and to Git.
+ */
+function unresolvableDashWord(item: unknown): boolean {
+  if (typeof item !== 'string' || !item.startsWith('-') || item === '-') {
+    return false;
+  }
+  if (/[:{^~]/.test(item) || item.includes('..')) {
+    return false;
+  }
+  return (
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: check_refname_format refuses them.
+    /[\x00-\x1f\x7f \\*?[]/.test(item) ||
+    item.includes('//') ||
+    item.includes('/.') ||
+    item.includes('.lock/') ||
+    /(?:\/|\.lock)$/.test(item)
+  );
+}
 
 function revisionWordValid(item: unknown, parser: RevisionBaseParser): boolean {
   return parser === 'revision-exclude-parent' || parser === 'revision-exclude-parent-separated'
@@ -270,6 +300,8 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
         Array.isArray(value) &&
         value.slice(1).some((item) => typeof item !== 'string' || !SHA256_OBJECT_ID.test(item))
       );
+    case 'includesUnresolvableDashWord':
+      return Array.isArray(value) && value.some(unresolvableDashWord);
     case 'equals':
       return value === predicate.value;
     case 'notEquals':

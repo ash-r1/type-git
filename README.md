@@ -671,40 +671,40 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (182 of 433 scopes):** `status`, `add`, `branch`, `diff`, `diff --no-index`, `log`,
-  `show`, `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`,
-  `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
-  `describe`, `blame`, `grep`, `archive`, `am`, `apply`, `format-patch`, `remote` with its 11
-  subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`, `remote rename`,
-  `remote rm`, `remote set-branches`, `remote set-head`, `remote set-url`, `remote show`, `remote
-  update`, `worktree` and the subcommands `worktree add`, `worktree list`, `worktree lock`,
-  `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`, `worktree unlock`,
-  `reflog` and the subcommands `reflog show`, `reflog list`, `reflog exists`, `reflog write`,
-  `reflog delete`, `reflog drop`, `reflog expire`, `notes` and the subcommands `notes add`, `notes
-  append`, `notes copy`, `notes edit`, `notes get-ref`, `notes list`, `notes merge`, `notes prune`,
-  `notes remove`, `notes show`, `gc`, `maintenance` and the subcommands `maintenance run`,
-  `maintenance is-needed`, `maintenance start`, `maintenance stop`, `maintenance register`,
-  `maintenance unregister`, `sparse-checkout` and the subcommands `sparse-checkout add`,
-  `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout disable`,
-  `sparse-checkout init`, `sparse-checkout list`, `sparse-checkout reapply`, `sparse-checkout set`,
-  `bisect` and the subcommands `bisect start`, `bisect good`, `bisect bad`, `bisect old`, `bisect
-  new`, `bisect skip`, `bisect next`, `bisect reset`, `bisect terms`, `bisect log`, `bisect replay`,
-  `bisect run`, `bisect view`, `bisect visualize`, `stash` and the subcommands `stash push`, `stash
-  save`, `stash apply`, `stash pop`, `stash branch`, `stash list`, `stash show`, `stash drop`,
-  `stash clear`, `stash store`, `stash create`, `stash import`, `stash export`, `rev-list`, `config`
-  with the subcommands `config edit`, `config list`, `config get`, `config set`, `config unset`,
-  `config rename-section`, `config remove-section`, `check-ignore`, `merge-base`, `symbolic-ref`,
-  `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`, `cat-file`, `name-rev`,
-  `diff-tree`, `shortlog`, `update-ref`, `hash-object`, `commit-tree`, `write-tree`, `read-tree`,
-  `update-index`, `rev-parse` with `rev-parse --parseopt` and `rev-parse --sq-quote`, `submodule`
-  and the subcommands `submodule add`, `submodule foreach`, `submodule init`, `submodule deinit`,
-  `submodule set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule
-  update`, `submodule sync`, `submodule absorbgitdirs`, and, checked against git-lfs 3.8.0, `lfs
-  track`, `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs
-  uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs
-  prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import`, `lfs
-  migrate export`, `lfs env` and `lfs version`.
-- **Typed but not yet audited:** the other 251 scopes, including plumbing and the rest of Git LFS.
+- **Audited (184 of 433 scopes):** `status`, `add` with its alias `stage`, `branch`, `diff`, `diff
+  --no-index`, `log`, `show`, `commit`, `init` with its alias `init-db`, `switch`, `restore`,
+  `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `push`, `merge`, `rebase`, `reset`,
+  `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `describe`, `blame`, `grep`, `archive`, `am`,
+  `apply`, `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote
+  prune`, `remote remove`, `remote rename`, `remote rm`, `remote set-branches`, `remote set-head`,
+  `remote set-url`, `remote show`, `remote update`, `worktree` and the subcommands `worktree add`,
+  `worktree list`, `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree
+  repair`, `worktree unlock`, `reflog` and the subcommands `reflog show`, `reflog list`, `reflog
+  exists`, `reflog write`, `reflog delete`, `reflog drop`, `reflog expire`, `notes` and the
+  subcommands `notes add`, `notes append`, `notes copy`, `notes edit`, `notes get-ref`, `notes
+  list`, `notes merge`, `notes prune`, `notes remove`, `notes show`, `gc`, `maintenance` and the
+  subcommands `maintenance run`, `maintenance is-needed`, `maintenance start`, `maintenance stop`,
+  `maintenance register`, `maintenance unregister`, `sparse-checkout` and the subcommands
+  `sparse-checkout add`, `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout
+  disable`, `sparse-checkout init`, `sparse-checkout list`, `sparse-checkout reapply`,
+  `sparse-checkout set`, `bisect` and the subcommands `bisect start`, `bisect good`, `bisect bad`,
+  `bisect old`, `bisect new`, `bisect skip`, `bisect next`, `bisect reset`, `bisect terms`, `bisect
+  log`, `bisect replay`, `bisect run`, `bisect view`, `bisect visualize`, `stash` and the
+  subcommands `stash push`, `stash save`, `stash apply`, `stash pop`, `stash branch`, `stash list`,
+  `stash show`, `stash drop`, `stash clear`, `stash store`, `stash create`, `stash import`, `stash
+  export`, `rev-list`, `config` with the subcommands `config edit`, `config list`, `config get`,
+  `config set`, `config unset`, `config rename-section`, `config remove-section`, `check-ignore`,
+  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`,
+  `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `update-ref`, `hash-object`, `commit-tree`,
+  `write-tree`, `read-tree`, `update-index`, `rev-parse` with `rev-parse --parseopt` and `rev-parse
+  --sq-quote`, `submodule` and the subcommands `submodule add`, `submodule foreach`, `submodule
+  init`, `submodule deinit`, `submodule set-branch`, `submodule set-url`, `submodule summary`,
+  `submodule status`, `submodule update`, `submodule sync`, `submodule absorbgitdirs`, and, checked
+  against git-lfs 3.8.0, `lfs track`, `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs install`,
+  `lfs install hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`,
+  `lfs checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs
+  migrate import`, `lfs migrate export`, `lfs env` and `lfs version`.
+- **Typed but not yet audited:** the other 249 scopes, including plumbing and the rest of Git LFS.
   Their strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 
