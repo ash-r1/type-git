@@ -169,7 +169,12 @@ export async function describe(
       stderr: result.stderr,
     });
   };
-  if (output === '' || output.includes('\n')) {
+  // A blob path is printed as is and may hold a newline; ref names and object names hold none.
+  const descriptionEnd = output.indexOf(':');
+  if (
+    output === '' ||
+    output.slice(0, descriptionEnd < 0 ? undefined : descriptionEnd).includes('\n')
+  ) {
     fail();
   }
   if (!parsed) {
@@ -177,21 +182,15 @@ export async function describe(
       // A name-rev expression such as `v1.0~2`.
       return { description: output };
     }
-    // `abbrev: 0` prints the tag alone (`<tag>:<path>` for a blob), unless Git forces the long
-    // form for a tag known under another name; an `always` object name could not be told apart
-    // from a tag name.
+    // `abbrev: 0` prints the tag alone (`<tag>:<path>` for a blob). Git forces the long form
+    // for a tag known under another name, but a tag can also be named like the long form, so
+    // such output is not read apart; an `always` object name could not be told apart from a tag
+    // name either.
     const colon = output.indexOf(':');
     const located = colon < 0 ? {} : { path: output.slice(colon + 1) };
     const tag = colon < 0 ? output : output.slice(0, colon);
-    const long = /^(.+)-(\d+)-g([0-9a-f]{40}|[0-9a-f]{64})$/.exec(tag);
-    if (long) {
-      return {
-        description: output,
-        name: long[1] as string,
-        distance: Number(long[2]),
-        commit: long[3] as string,
-        ...located,
-      };
+    if (/-\d+-g(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(tag)) {
+      return { description: output, ...located };
     }
     return opts?.always
       ? { description: output, ...located }

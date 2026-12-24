@@ -172,6 +172,45 @@ group('describe', () => {
     }
   });
 
+  it('leaves name unset with abbrev 0 when the output ends like the long form', async () => {
+    const odd = `v1-7-g${'a'.repeat(40)}`;
+    await run(['tag', '-a', '-m', 'odd', odd, 'HEAD~2']);
+    await run(['tag', 'renamed', 'v1']);
+    await run(['tag', '-d', 'v1']);
+    try {
+      expect(await describe(repo, 'HEAD~2', { abbrev: 0, match: 'v1-*' })).toEqual({
+        description: odd,
+      });
+      const forced = await describe(repo, 'HEAD~2', { abbrev: 0, match: 'renamed' });
+      expect(forced.description).toBe(gitDescribe(['--abbrev=0', '--match=renamed', 'HEAD~2']));
+      // Older Git (2.25, for one) prints the tag's own name alone here, without the long form.
+      if (/-g[0-9a-f]{40}$/.test(forced.description)) {
+        expect(forced.name).toBeUndefined();
+      }
+    } finally {
+      await run(['tag', 'v1', 'renamed']);
+      await run(['tag', '-d', 'renamed', odd]);
+    }
+  });
+
+  it('keeps a newline in the path of a blob', async () => {
+    await writeFile(join(repo.workdir, 'a\nb'), 'newline path\n');
+    await run(['add', 'a\nb']);
+    await run(['commit', '-m', 'newline path']);
+    try {
+      const blob = await run(['rev-parse', 'HEAD:a\nb']);
+      const result = await describe(repo, blob);
+      expect(result).toMatchObject({ name: 'v1', path: 'a\nb' });
+      expect(await describe(repo, blob, { abbrev: 0 })).toEqual({
+        description: 'v1:a\nb',
+        name: 'v1',
+        path: 'a\nb',
+      });
+    } finally {
+      await run(['reset', '--hard', 'HEAD~1']);
+    }
+  });
+
   it('leaves name unset with abbrev 0 and always, where it may be an object name', async () => {
     const result = await describe(repo, undefined, { abbrev: 0, always: true, match: 'none*' });
     expect(result.name).toBeUndefined();

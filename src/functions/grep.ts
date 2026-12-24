@@ -123,19 +123,27 @@ function fileOf(name: string, revs: readonly string[], label = 'grep'): GrepFile
 const BINARY = /^Binary file (.*) matches$/s;
 
 /** Parse `git grep --null -n --column` output. */
-export function parseGrepOutput(stdout: string, revs: readonly string[] = []): GrepResult {
+export function parseGrepOutput(
+  stdout: string,
+  revs: readonly string[] = [],
+  binaryReports = true,
+): GrepResult {
   const matches: GrepMatch[] = [];
   const binaryMatches: GrepFile[] = [];
   const fail = (message: string): never => {
     throw new GitError('ParseError', `grep: ${message}`, { stdout });
   };
   let i = 0;
+  let nul = stdout.indexOf('\0');
+  let afterBinaryReport = false;
   while (i < stdout.length) {
     // A record is `<name>\0<line>\0<column>\0<text>\n`; a binary file that matches is reported
     // as `Binary file <name> matches\n`, with no NUL. A name cannot hold a NUL, so a record whose
     // next newline comes before its next NUL is a binary report.
-    const nul = stdout.indexOf('\0', i);
-    if (stdout.startsWith('Binary file ', i)) {
+    if (nul >= 0 && nul < i) {
+      nul = stdout.indexOf('\0', i);
+    }
+    if (binaryReports && stdout.startsWith('Binary file ', i)) {
       const binaryEnd = stdout.indexOf(' matches\n', i);
       if (binaryEnd >= 0 && (nul < 0 || binaryEnd < nul)) {
         const report = BINARY.exec(stdout.slice(i, binaryEnd + ' matches'.length));
@@ -145,6 +153,7 @@ export function parseGrepOutput(stdout: string, revs: readonly string[] = []): G
         }
         binaryMatches.push(fileOf(reported, revs));
         i = binaryEnd + ' matches\n'.length;
+        afterBinaryReport = true;
         continue;
       }
     }
@@ -163,8 +172,8 @@ export function parseGrepOutput(stdout: string, revs: readonly string[] = []): G
       fail(`unexpected line or column in ${stdout.slice(i, textEnd)}`);
     }
     const name = stdout.slice(i, nul);
-    if (name.includes(' matches\nBinary file ') || name.includes('\nBinary file ')) {
-      // A binary report for a name with a newline ran into this record.
+    if (afterBinaryReport && name.includes(' matches\n')) {
+      // A binary report for a name with a newline may have run into this record.
       fail(`cannot tell a binary report from a path in ${name}`);
     }
     matches.push({
@@ -174,6 +183,7 @@ export function parseGrepOutput(stdout: string, revs: readonly string[] = []): G
       content: stdout.slice(columnEnd + 1, textEnd),
     });
     i = textEnd + 1;
+    afterBinaryReport = false;
   }
   return { matches, binaryMatches };
 }
@@ -258,7 +268,7 @@ export async function grep(
   runner.checkResult(context, args, result);
   throwOnReportedError(args, result);
   try {
-    return parseGrepOutput(result.stdout, revs);
+    return parseGrepOutput(result.stdout, revs, (opts?.binary ?? 'report') === 'report');
   } catch (error) {
     throw withArgv(error, args, result.stdout, result.stderr);
   }

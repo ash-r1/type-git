@@ -203,7 +203,8 @@ export type DiffNoIndexEntry = {
   status: 'A' | 'D' | 'M' | 'T' | 'R';
   /**
    * When two directories are compared, the path below them (the new side for `A` and `R`);
-   * when two files are compared, the first path as given.
+   * when two files are compared, the first path as given, or the second for `A` (a file
+   * compared with `/dev/null`).
    */
   path: string;
   /** For `R`, the path below the first directory */

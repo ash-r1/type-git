@@ -758,7 +758,9 @@ export type DescribeOpts = {
   /**
    * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
    * commit by the tag alone, so `distance` and `commit` are not returned, and with `always`
-   * neither is `name` (an object name could not be told apart from a tag name). It cannot be
+   * neither is `name` (an object name could not be told apart from a tag name). Nor is `name`
+   * when the output ends like the long form (`-<n>-g<full object name>`): Git prints that for a
+   * tag known under another name, and a tag can also be named so. It cannot be
    * combined with `long`, `dirty` or `broken` (a mark could not be told apart from a tag name).
    */
   abbrev?: number;

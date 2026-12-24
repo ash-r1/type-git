@@ -309,7 +309,26 @@ describe('grep', () => {
     expect(() =>
       parseGrepOutput('Binary file b matches\ny matches\nBinary file c matches\nd\x001\x001\0t\n'),
     ).toThrow(GitError);
-    expect(() => parseGrepOutput('x\nBinary file c matches\nd\x001\x001\0t\n')).toThrow(GitError);
+  });
+
+  it('reads a path with a newline that no binary report precedes', () => {
+    expect(parseGrepOutput('x\nBinary file c matches\nd\x001\x001\0t\n').matches).toEqual([
+      { path: 'x\nBinary file c matches\nd', line: 1, column: 1, content: 't' },
+    ]);
+  });
+
+  it('reads no binary reports when Git prints none', () => {
+    expect(parseGrepOutput('Binary file b matches\nx\x001\x001\0t\n', [], false)).toEqual({
+      matches: [{ path: 'Binary file b matches\nx', line: 1, column: 1, content: 't' }],
+      binaryMatches: [],
+    });
+  });
+
+  it('parses many binary reports quickly', () => {
+    const output = 'Binary file b matches\n'.repeat(200_000);
+    const started = performance.now();
+    expect(parseGrepOutput(output).binaryMatches).toHaveLength(200_000);
+    expect(performance.now() - started).toBeLessThan(2000);
   });
 
   it('parses a long output quickly, with a binary report at the end', () => {
