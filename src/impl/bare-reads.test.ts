@@ -9,9 +9,10 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import type { ExecAdapter } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { BareRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 
 const env = {
   GIT_AUTHOR_NAME: 'Test',
@@ -211,5 +212,48 @@ describe('bare repository reads and ref updates', () => {
     const empty: string = '';
     await expect(tg.diff(bare, empty as never)).rejects.toThrow(/target/);
     await expect(tg.hasDiff(bare, 'HEAD~1..HEAD', { paths: [''] })).rejects.toThrow(/paths/);
+  });
+
+  it('a guard run aborted or failing after HEAD was read is reported as such', async () => {
+    const runtime = createNodeAdapters();
+    const controller = new AbortController();
+    let abortOn: string | undefined;
+    let failOn: string | undefined;
+    const exec: ExecAdapter = {
+      getCapabilities: () => runtime.exec.getCapabilities(),
+      spawn: (options, handlers) => {
+        if (failOn !== undefined && options.argv.includes(failOn)) {
+          return Promise.resolve({
+            stdout: '',
+            stderr: 'fatal: listing failed\n',
+            exitCode: 128,
+            aborted: false,
+          });
+        }
+        if (abortOn !== undefined && options.argv.includes(abortOn)) {
+          controller.abort();
+        }
+        return runtime.exec.spawn(options, handlers);
+      },
+    };
+    const watched = await tg.openBareRepo({ runtime: { ...runtime, exec }, env }, bare.gitDir);
+    // Aborted while expanding an "@{" name: the abort, not "cannot tell which branch".
+    abortOn = 'check-ref-format';
+    const aborted = tg.branchDelete(watched, 'main@{0}', {
+      force: true,
+      signal: controller.signal,
+    });
+    await expect(aborted).rejects.toBeInstanceOf(GitError);
+    await expect(aborted).rejects.toMatchObject({ kind: 'Aborted' });
+    abortOn = undefined;
+    // A failed listing of the branch's ref is Git's error, not a guess.
+    await tg.branchCreate(bare, 'other');
+    failOn = 'for-each-ref';
+    await expect(tg.branchDelete(watched, 'other', { force: true })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+    });
+    failOn = undefined;
+    expect(await tg.refExists(bare, 'refs/heads/other')).toBe(true);
+    await tg.branchDelete(watched, 'other', { force: true });
   });
 });
