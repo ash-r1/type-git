@@ -100,6 +100,10 @@ await writeFile(join(seed, 'a'), 'a\n');
 git(['add', 'a'], seed);
 git(['commit', '-q', '-m', 'one'], seed);
 const head = git(['rev-parse', 'HEAD'], seed).stdout.trim();
+// Describe-shaped words (<name>-g<abbrev of HEAD>): Git 2.56.1 does not resolve a refname-invalid
+// <name> through get_describe_name after --end-of-options, so they are refused like the others.
+const abbrev = git(['rev-parse', '--short', 'HEAD'], seed).stdout.trim();
+REFUSED.push(`-x y-g${abbrev}`, `-a/.b-g${abbrev}`, `-x.lock/y-g${abbrev}`);
 /** The names repo_dwim_ref tries for a word (refs.c ref_rev_parse_rules). */
 const dwim = (word) => [word, `refs/${word}`, `refs/tags/${word}`, `refs/heads/${word}`, `refs/remotes/${word}`, `refs/remotes/${word}/HEAD`];
 for (const word of ALLOWED) {

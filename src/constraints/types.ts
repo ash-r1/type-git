@@ -73,11 +73,8 @@ type GitDisabledMatch<V, Included extends boolean> = V extends unknown
       ? never
       : V
   : never;
-// A repeatable flag (OPT_COUNTUP) reset by its negation holds an empty list: inactive, as Git's 0.
-// `readonly never[]` is how an inferred `[]` reads.
-type ResetCount = readonly [] | readonly never[];
-type Inactive<T, K extends keyof T> = { [P in K]?: Extract<T[P], false | undefined | ResetCount> };
-type Active<T, K extends keyof T> = { [P in K]-?: Exclude<T[P], false | undefined | ResetCount> };
+type Inactive<T, K extends keyof T> = { [P in K]?: Extract<T[P], false | undefined> };
+type Active<T, K extends keyof T> = { [P in K]-?: Exclude<T[P], false | undefined> };
 type Nonempty<V> = V extends readonly unknown[]
   ? V extends readonly []
     ? never

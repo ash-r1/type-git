@@ -82,35 +82,6 @@ describe('finite constraint exploration', () => {
     expect(violations([rule], { tokens: 'a' })).toEqual([]);
   });
 
-  it('treats a repeatable flag reset by its negation (an empty list) as inactive', () => {
-    const rule: Constraint = {
-      ...evidence,
-      id: 'verbose-needs-patch',
-      kind: 'forbid',
-      when: [
-        { key: 'verbose', test: 'active' },
-        { key: 'patch', test: 'inactive' },
-      ],
-    };
-    expect(violations([rule], { verbose: [true] })).toHaveLength(1);
-    expect(violations([rule], { verbose: [] })).toEqual([]);
-    expect(violations([rule], { verbose: [true], patch: [] })).toHaveLength(1);
-    expect(violations([rule], { verbose: [true], patch: [true] })).toEqual([]);
-  });
-
-  it('reads an empty refspec list as no refspec in the light push and fetch rules', () => {
-    const ids = (rules: readonly Constraint[], options: Record<string, unknown>) =>
-      violations(rules, options).map((violation) => violation.id);
-    expect(ids(COMMAND_CONSTRAINTS.push, { deleteRefs: true, refspec: [] })).toContain(
-      'push.delete-refs',
-    );
-    expect(ids(COMMAND_CONSTRAINTS.push, { all: true, refspec: [] })).toEqual([]);
-    expect(ids(COMMAND_CONSTRAINTS.push, { mirror: true, refspec: [] })).toEqual([]);
-    expect(ids(COMMAND_CONSTRAINTS.fetch, { all: true, refspec: [] })).not.toContain(
-      'fetch.all-refspec',
-    );
-  });
-
   it('checks that no word starts with a prefix or holds an infix', () => {
     const rule: Constraint = {
       ...evidence,

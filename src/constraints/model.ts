@@ -241,13 +241,10 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return gitBoolean(value) === false;
     case 'gitEnabled':
       return gitBoolean(value) === true || value === 'on-demand';
-    // A repeatable flag (OPT_COUNTUP) reset by its negation holds an empty list, like Git's 0.
     case 'inactive':
-      return value === undefined || value === false || (Array.isArray(value) && value.length === 0);
+      return value === undefined || value === false;
     case 'active':
-      return (
-        value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0)
-      );
+      return value !== undefined && value !== false;
     case 'nonzero':
       return value !== undefined && value !== false && value !== 0 && value !== 0n;
     case 'nonblank':
