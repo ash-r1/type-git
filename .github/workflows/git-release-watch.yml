@@ -23,7 +23,11 @@ jobs:
     name: Compare with the audit baseline
     runs-on: ubuntu-latest
     steps:
+      # A manual run from another branch still reads the default branch's baseline, since the
+      # issue is repository-wide.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -46,9 +50,9 @@ jobs:
           NEWER: ${{ steps.release.outputs.newer }}
           TITLE: 'Git release newer than the audit baseline'
         run: |
-          # The marker records the release the body names, so the body is rewritten (and a
-          # comment posted) only when the newest release changes, not when the text differs.
-          marker="<!-- git-release-watch latest: ${LATEST} -->"
+          # The marker records the release and the baseline the body names, so the body is
+          # rewritten (and a comment posted) only when either changes, not when the text differs.
+          marker="<!-- git-release-watch latest: ${LATEST} baseline: ${BASELINE} -->"
           body=$(printf '%s\n' \
             "$marker" \
             "Git ${LATEST} is newer than the audit baseline Git ${BASELINE} (spec/upstream/command-inventory.json)." \
@@ -65,14 +69,15 @@ jobs:
               and .user.login == \"github-actions[bot]\") | .number")
           number=${numbers%%$'\n'*}
           if [ "$NEWER" != 'true' ]; then
-            # The baseline caught up: close the issue this workflow opened, if any.
+            # The baseline caught up: close the issue this workflow opened, if any. Closing comes
+            # first, so a failed close cannot repeat the comment on the next run.
             if [ -n "$number" ]; then
-              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" \
-                -f body="The audit baseline Git ${BASELINE} is the newest release." > /dev/null
               gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f state=closed > /dev/null
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" \
+                -f body="The audit baseline Git ${BASELINE} is no longer behind the newest release Git ${LATEST}." > /dev/null
               echo "Closed issue #${number}"
             else
-              echo "The baseline Git ${BASELINE} is the newest release"
+              echo "The baseline Git ${BASELINE} is not behind the newest release Git ${LATEST}"
             fi
           elif [ -n "$number" ]; then
             current=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${number}" --jq '.body')
@@ -82,7 +87,7 @@ jobs:
               # A body edit notifies nobody, so the new release is also announced in a comment.
               gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f body="$body" > /dev/null
               gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" \
-                -f body="Git ${LATEST} is now the newest release." > /dev/null
+                -f body="Git ${LATEST} is the newest release; the audit baseline is Git ${BASELINE}." > /dev/null
               echo "Updated issue #${number}"
             fi
           else
