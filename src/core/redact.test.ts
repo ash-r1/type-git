@@ -56,12 +56,26 @@ describe('redactArgvWord', () => {
     expect(redactArgvWord('-qchttp.extraHeader=A: s')).toBe('-qchttp.extraHeader=***');
   });
 
+  it('keeps positions when case folding changes the length, and leaves host:port URLs', () => {
+    expect(redactArgvWord('http.https://İİİ.example/.extraHeader=SECRET')).toBe(
+      'http.https://İİİ.example/.extraHeader=***',
+    );
+    for (const word of [
+      'https://gerrit.example.com:8443/a/user@example.com/repo.git',
+      'https://[::1]:8080/r@x',
+      '--grep=http://localhost:3000/a@b',
+    ]) {
+      expect(redactArgvWord(word)).toBe(word);
+    }
+  });
+
   it('reads long words in linear time', () => {
     for (const word of [
       'a'.repeat(200_000),
       'http.'.repeat(40_000),
       'a://'.repeat(50_000),
       'a://b:'.repeat(40_000),
+      `http.${'x.'.repeat(100_000)}`,
     ]) {
       const start = performance.now();
       redactArgvWord(word);
@@ -89,6 +103,14 @@ describe('redactArgvWord', () => {
       '--value=***',
       '--unset',
       'http.extraHeader',
+    ]);
+    expect(redactArgv(['config', '--val=old', '--value', 'old', 'http.extraHeader', 'n'])).toEqual([
+      'config',
+      '--val=***',
+      '--value',
+      '***',
+      'http.extraHeader',
+      '***',
     ]);
   });
 
