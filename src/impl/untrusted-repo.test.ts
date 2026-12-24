@@ -484,6 +484,24 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('refuses a repository with a rebase, cherry-pick or revert in progress', async () => {
+    for (const dir of ['rebase-merge', 'rebase-apply', 'sequencer']) {
+      const state = join(work, '.git', dir);
+      await mkdir(state, { recursive: true });
+      await writeFile(join(state, 'git-rebase-todo'), `exec ${script.replace(/\\/g, '/')}\n`);
+      const error = await tg.openRepo(git, work, { untrusted: true }).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(GitError);
+      expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+      expect((error as GitError).message).toContain(dir);
+      expect(await exists(marker)).toBe(false);
+      await rm(state, { recursive: true, force: true });
+    }
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
   // Windows does not allow a newline or carriage return in a file name.
   it.skipIf(process.platform === 'win32').each([
     ['a newline inside', join('name\nsuffix', 'work')],

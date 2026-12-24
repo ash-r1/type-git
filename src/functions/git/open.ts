@@ -90,7 +90,8 @@ async function revParsePath(
  *
  * Git also reads a remote that the configuration does not define from the legacy
  * `$GIT_COMMON_DIR/remotes/<name>` and `branches/<name>` files, whose URLs this check cannot see,
- * so a repository with any entry there is refused too.
+ * so a repository with any entry there is refused too, as is one with a rebase, cherry-pick or
+ * revert in progress (`rebase-merge`, `rebase-apply` or `sequencer` is not empty).
  */
 async function assertDataOnlyRepoConfig(
   runner: CliRunner,
@@ -138,6 +139,30 @@ async function assertDataOnlyRepoConfig(
         'UnsafeRepoConfig',
         `Refusing untrusted repository ${label}: ${located.path} defines remotes outside its ` +
           'configuration',
+        where,
+      );
+    }
+  }
+
+  // An operation in progress keeps its instructions in these directories, and `--continue` runs
+  // them: a rebase todo list can hold `exec` lines, which run commands.
+  for (const name of ['rebase-merge', 'rebase-apply', 'sequencer']) {
+    const located = await revParsePath(runner, context, [
+      '--path-format=absolute',
+      '--git-path',
+      name,
+    ]);
+    if (located.exitCode !== 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Could not locate the Git directory of untrusted repository ${label}`,
+        { ...where, exitCode: located.exitCode, stderr: located.stderr },
+      );
+    }
+    if ((await listDirectory(fs, located.path)).length > 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Refusing untrusted repository ${label}: ${located.path} holds an operation in progress`,
         where,
       );
     }
@@ -517,6 +542,10 @@ async function openRepository(
   // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
     throw new GitArgumentError(`${fn}: probeBare must be a boolean`);
+  }
+  // A non-boolean value must not silently open the repository without the untrusted checks.
+  if (opts?.untrusted !== undefined && typeof opts.untrusted !== 'boolean') {
+    throw new GitArgumentError(`${fn}: untrusted must be a boolean`);
   }
   // Validates the options before any process starts.
   const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
