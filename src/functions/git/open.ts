@@ -10,6 +10,7 @@ import {
 } from '../../core/types.js';
 import {
   parseScopedConfigList,
+  type ScopedConfigEntry,
   UNTRUSTED_REPO_MIN_GIT_VERSION,
   unsafeRepoConfigKeys,
   untrustedRepoConfigOverrides,
@@ -116,7 +117,10 @@ async function assertDataOnlyRepoConfig(
       { ...where, exitCode: result.exitCode, stderr: result.stderr },
     );
   }
-  const unsafe = unsafeRepoConfigKeys(parseScopedConfigList(result.stdout)).filter(
+  const ownEntries = parseScopedConfigList(result.stdout).filter(
+    (entry) => entry.scope === 'local' || entry.scope === 'worktree',
+  );
+  const unsafe = unsafeRepoConfigKeys(ownEntries).filter(
     (key) => !(allowWorktree && key.toLowerCase() === 'core.worktree'),
   );
   if (unsafe.length > 0) {
@@ -184,6 +188,7 @@ async function assertDataOnlyRepoConfig(
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
     worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
+    await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
   }
   for (const dir of stateDirs) {
     if ((await listDirectory(fs, dir)).length > 0) {
@@ -195,7 +200,10 @@ async function assertDataOnlyRepoConfig(
     }
   }
   for (const file of worktreeConfigs) {
-    await assertDataOnlyConfigFile(runner, fs, context, file, label, where, allowWorktree);
+    await assertDataOnlyConfigFile(runner, fs, context, file, label, where, {
+      allowWorktree,
+      ownEntries,
+    });
   }
   // The Git directories of submodules, checked out or not: `submodule update` checks a submodule
   // out with the configuration of its Git directory.
@@ -205,7 +213,38 @@ async function assertDataOnlyRepoConfig(
 /** How deep submodule Git directories may nest below `modules` (names with `/` count each part). */
 const MAX_MODULE_DEPTH = 32;
 
-/** Refuse a configuration file, read on its own, that sets keys that are not data-only. */
+/**
+ * Refuse a linked worktree whose administrative directory names another common directory in its
+ * `commondir` file: commands run in that worktree would read that repository's configuration.
+ */
+async function assertSharedCommonDir(
+  runner: CliRunner,
+  adminDir: string,
+  commonDir: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): Promise<void> {
+  // GIT_WORK_TREE keeps Git from changing into a `core.worktree` that may no longer exist.
+  const located = await revParsePath(
+    runner.withOptions({ env: { GIT_WORK_TREE: adminDir } }),
+    { type: 'bare', gitDir: adminDir },
+    ['--path-format=absolute', '--git-common-dir'],
+  );
+  if (located.exitCode !== 0 || located.path !== commonDir) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: the linked worktree ${adminDir} does not use ` +
+        `${commonDir} as its common directory`,
+      { ...where, exitCode: located.exitCode, stderr: located.stderr },
+    );
+  }
+}
+
+/**
+ * Refuse a configuration file, read on its own, that sets keys that are not data-only. The
+ * repository's own entries are read with it, so a key that names a remote defined there is
+ * accepted; only the keys of `file` are reported.
+ */
 async function assertDataOnlyConfigFile(
   runner: CliRunner,
   fs: RuntimeAdapters['fs'],
@@ -213,7 +252,7 @@ async function assertDataOnlyConfigFile(
   file: string,
   label: string,
   where: { gitDir: string } | { workdir: string },
-  allowWorktree: boolean,
+  { allowWorktree, ownEntries }: { allowWorktree: boolean; ownEntries: ScopedConfigEntry[] },
 ): Promise<void> {
   if (!(await fs.exists(file))) {
     return;
@@ -238,8 +277,9 @@ async function assertDataOnlyConfigFile(
     ...entry,
     scope: 'worktree',
   }));
-  const unsafe = unsafeRepoConfigKeys(entries).filter(
-    (key) => !(allowWorktree && key.toLowerCase() === 'core.worktree'),
+  const fileKeys = new Set(entries.map((entry) => entry.key));
+  const unsafe = unsafeRepoConfigKeys([...ownEntries, ...entries]).filter(
+    (key) => fileKeys.has(key) && !(allowWorktree && key.toLowerCase() === 'core.worktree'),
   );
   if (unsafe.length > 0) {
     throw new GitError(
@@ -278,8 +318,10 @@ async function assertDataOnlyModuleDirs(
     const path = `${dir}/${name}`;
     const entries = await listDirectory(fs, path);
     if (entries.includes('HEAD')) {
+      // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
+      // missing once the submodule is removed from the worktree.
       await assertDataOnlyRepoConfig(
-        runner,
+        runner.withOptions({ env: { GIT_WORK_TREE: path } }),
         fs,
         { type: 'bare', gitDir: path },
         `${label} (submodule ${prefix}${name})`,

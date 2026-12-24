@@ -596,6 +596,51 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     ]);
   });
 
+  it('opens a repository whose submodule was removed with git rm', async () => {
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'a/lib']);
+    gitIn(work, ['config', 'submodule.a/lib.url', 'https://example.com/lib.git']);
+    gitIn(join(work, 'a', 'lib'), ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    gitIn(work, ['commit', '-q', '-m', 'add lib']);
+    // `git rm` keeps the Git directory, whose core.worktree then names a missing directory.
+    gitIn(work, ['rm', '-q', 'a/lib']);
+    gitIn(work, ['commit', '-q', '-m', 'remove lib']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('refuses a linked worktree that names another common directory', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    const other = join(tempDir, 'other');
+    execFileSync('git', ['init', '-q', '--bare', other]);
+    await writeFile(join(work, '.git', 'worktrees', 'linked', 'commondir'), `${other}\n`);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['common directory']);
+  });
+
+  it('accepts a branch in config.worktree that names a remote of the repository', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    gitIn(work, ['remote', 'add', 'origin', 'https://example.com/r.git']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    gitIn(linked, ['config', '--worktree', 'branch.x.remote', 'origin']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
   it('lists submodules the same way when GIT_LITERAL_PATHSPECS is set', async () => {
     const upstream = join(tempDir, 'upstream');
     execFileSync('git', ['init', '-q', upstream]);
