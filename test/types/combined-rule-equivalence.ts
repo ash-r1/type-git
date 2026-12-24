@@ -24,6 +24,7 @@ type Fb<P extends readonly unknown[]> = E & { kind: 'forbid'; when: P };
 type On<K extends string> = { key: K; test: 'active' };
 
 type Opts = { a?: boolean; b?: boolean; c?: boolean; d?: boolean; e?: string; f?: string[] };
+type Guarded<R> = R & { guard: readonly [On<'d'>] };
 
 export type Cases = [
   // Overlapping exclusive groups, a key shared by two rules, and a separate group.
@@ -56,4 +57,13 @@ export type Cases = [
       ]
     >
   >,
+  // Groups joined through a later rule, an undeclared key bridging two rules, and a chain.
+  Check<Equivalent<Opts, readonly [Ex<['a', 'b']>, Ex<['d', 'e']>, Ex<['b', 'c']>, Ex<['c', 'd']>]>>,
+  Check<Equivalent<Opts, readonly [Ex<['a', 'missing']>, Ex<['missing', 'b']>]>>,
+  // Guarded rules keep the rule-by-rule expansion next to combined ones.
+  Check<Equivalent<Opts, readonly [Guarded<Ex<['a', 'b']>>, Ex<['b', 'c']>, Guarded<Fb<[On<'c'>]>>]>>,
+  // Rules that can never hold still make the option type never.
+  Check<Equivalent<Opts, readonly [Ex<['missing', 'other']>, Ex<['a', 'b']>]>>,
+  Check<Equivalent<Opts, readonly [Ex<[]>]>>,
+  Check<Equivalent<Opts, readonly [Fb<[]>, Ex<['a', 'b']>]>>,
 ];

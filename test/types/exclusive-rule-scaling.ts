@@ -1,29 +1,95 @@
-// Independent exclusive pairs must stay cheap to expand: each pair doubles the accepted
-// shapes, and the expansion must not fall back to TS2589 (which would accept conflicts).
+// Exclusive rules must stay cheap to expand as they grow, and must not reach TS2589 or the depth
+// limit, either of which would silently accept conflicting options.
 import type { Constrained } from '../../src/constraints/types.js';
 
-type Opts = { a0?: boolean; b0?: boolean; a1?: boolean; b1?: boolean; a2?: boolean; b2?: boolean; a3?: boolean; b3?: boolean; a4?: boolean; b4?: boolean; a5?: boolean; b5?: boolean; a6?: boolean; b6?: boolean; a7?: boolean; b7?: boolean; a8?: boolean; b8?: boolean; a9?: boolean; b9?: boolean; a10?: boolean; b10?: boolean; a11?: boolean; b11?: boolean; };
-type Rules = readonly [
-  { id: 'pair0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a0', 'b0'] },
-  { id: 'pair1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a1', 'b1'] },
-  { id: 'pair2'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a2', 'b2'] },
-  { id: 'pair3'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a3', 'b3'] },
-  { id: 'pair4'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a4', 'b4'] },
-  { id: 'pair5'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a5', 'b5'] },
-  { id: 'pair6'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a6', 'b6'] },
-  { id: 'pair7'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a7', 'b7'] },
-  { id: 'pair8'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a8', 'b8'] },
-  { id: 'pair9'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a9', 'b9'] },
-  { id: 'pair10'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a10', 'b10'] },
-  { id: 'pair11'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a11', 'b11'] },
+// Independent pairs: each pair doubles the accepted shapes.
+type PairsOpts = { a0?: boolean; b0?: boolean; a1?: boolean; b1?: boolean; a2?: boolean; b2?: boolean; a3?: boolean; b3?: boolean; a4?: boolean; b4?: boolean; a5?: boolean; b5?: boolean; a6?: boolean; b6?: boolean; a7?: boolean; b7?: boolean; a8?: boolean; b8?: boolean; a9?: boolean; b9?: boolean; a10?: boolean; b10?: boolean; a11?: boolean; b11?: boolean; };
+type PairsRules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a0', 'b0'] },
+  { id: 'r1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a1', 'b1'] },
+  { id: 'r2'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a2', 'b2'] },
+  { id: 'r3'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a3', 'b3'] },
+  { id: 'r4'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a4', 'b4'] },
+  { id: 'r5'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a5', 'b5'] },
+  { id: 'r6'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a6', 'b6'] },
+  { id: 'r7'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a7', 'b7'] },
+  { id: 'r8'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a8', 'b8'] },
+  { id: 'r9'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a9', 'b9'] },
+  { id: 'r10'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a10', 'b10'] },
+  { id: 'r11'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['a11', 'b11'] },
 ];
-declare function take(o: Constrained<Opts, Rules>): void;
-
-take({});
-take({ a0: true, a1: true, a2: true, a3: true, a4: true, a5: true, a6: true, a7: true, a8: true, a9: true, a10: true, a11: true });
-take({ b0: true, b1: true, b2: true, b3: true, b4: true, b5: true, b6: true, b7: true, b8: true, b9: true, b10: true, b11: true });
+declare function takePairs(o: Constrained<PairsOpts, PairsRules>): void;
+takePairs({  });
+takePairs({ a0: true, a1: true, a2: true, a3: true, a4: true, a5: true, a6: true, a7: true, a8: true, a9: true, a10: true, a11: true });
+takePairs({ b0: true, b1: true, b2: true, b3: true, b4: true, b5: true, b6: true, b7: true, b8: true, b9: true, b10: true, b11: true });
 // @ts-expect-error The first pair conflicts.
-take({ a0: true, b0: true });
+takePairs({ a0: true, b0: true });
 // @ts-expect-error The last pair conflicts.
-take({ a0: true, a1: true, a2: true, a3: true, a4: true, a5: true, a6: true, a7: true, a8: true, a9: true, a10: true, b11: true, a11: true });
+takePairs({ a0: true, a1: true, a2: true, a3: true, a4: true, a5: true, a6: true, a7: true, a8: true, a9: true, a10: true, a11: true, b11: true });
+
+// One key shared by many pairs, as when one option conflicts with each of several others.
+type HubOpts = { hub?: boolean; k0?: boolean; k1?: boolean; k2?: boolean; k3?: boolean; k4?: boolean; k5?: boolean; k6?: boolean; k7?: boolean; k8?: boolean; k9?: boolean; k10?: boolean; k11?: boolean; k12?: boolean; k13?: boolean; k14?: boolean; k15?: boolean; k16?: boolean; k17?: boolean; k18?: boolean; k19?: boolean; };
+type HubRules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k0'] },
+  { id: 'r1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k1'] },
+  { id: 'r2'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k2'] },
+  { id: 'r3'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k3'] },
+  { id: 'r4'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k4'] },
+  { id: 'r5'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k5'] },
+  { id: 'r6'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k6'] },
+  { id: 'r7'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k7'] },
+  { id: 'r8'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k8'] },
+  { id: 'r9'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k9'] },
+  { id: 'r10'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k10'] },
+  { id: 'r11'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k11'] },
+  { id: 'r12'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k12'] },
+  { id: 'r13'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k13'] },
+  { id: 'r14'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k14'] },
+  { id: 'r15'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k15'] },
+  { id: 'r16'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k16'] },
+  { id: 'r17'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k17'] },
+  { id: 'r18'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k18'] },
+  { id: 'r19'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['hub', 'k19'] },
+];
+declare function takeHub(o: Constrained<HubOpts, HubRules>): void;
+takeHub({ hub: true });
+takeHub({ k0: true, k1: true, k2: true, k3: true, k4: true, k5: true, k6: true, k7: true, k8: true, k9: true, k10: true, k11: true, k12: true, k13: true, k14: true, k15: true, k16: true, k17: true, k18: true, k19: true });
+// @ts-expect-error The shared key conflicts with the last pair.
+takeHub({ hub: true, k19: true });
+
+// One wide rule.
+type WideOpts = { w0?: boolean; w1?: boolean; w2?: boolean; w3?: boolean; w4?: boolean; w5?: boolean; w6?: boolean; w7?: boolean; w8?: boolean; w9?: boolean; w10?: boolean; w11?: boolean; w12?: boolean; w13?: boolean; w14?: boolean; w15?: boolean; w16?: boolean; w17?: boolean; w18?: boolean; w19?: boolean; w20?: boolean; w21?: boolean; w22?: boolean; w23?: boolean; w24?: boolean; w25?: boolean; w26?: boolean; w27?: boolean; w28?: boolean; w29?: boolean; w30?: boolean; w31?: boolean; w32?: boolean; w33?: boolean; w34?: boolean; w35?: boolean; w36?: boolean; w37?: boolean; w38?: boolean; w39?: boolean; w40?: boolean; w41?: boolean; w42?: boolean; w43?: boolean; w44?: boolean; w45?: boolean; w46?: boolean; w47?: boolean; w48?: boolean; w49?: boolean; w50?: boolean; w51?: boolean; w52?: boolean; w53?: boolean; w54?: boolean; w55?: boolean; w56?: boolean; w57?: boolean; w58?: boolean; w59?: boolean; };
+type WideRules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15', 'w16', 'w17', 'w18', 'w19', 'w20', 'w21', 'w22', 'w23', 'w24', 'w25', 'w26', 'w27', 'w28', 'w29', 'w30', 'w31', 'w32', 'w33', 'w34', 'w35', 'w36', 'w37', 'w38', 'w39', 'w40', 'w41', 'w42', 'w43', 'w44', 'w45', 'w46', 'w47', 'w48', 'w49', 'w50', 'w51', 'w52', 'w53', 'w54', 'w55', 'w56', 'w57', 'w58', 'w59'] },
+];
+declare function takeWide(o: Constrained<WideOpts, WideRules>): void;
+takeWide({  });
+takeWide({ w59: true });
+// @ts-expect-error Any two keys of the rule conflict.
+takeWide({ w0: true, w59: true });
+
+// A chain of overlapping pairs: neighbours conflict, keys two apart do not.
+type ChainOpts = { c0?: boolean; c1?: boolean; c2?: boolean; c3?: boolean; c4?: boolean; c5?: boolean; c6?: boolean; c7?: boolean; c8?: boolean; c9?: boolean; c10?: boolean; c11?: boolean; c12?: boolean; c13?: boolean; c14?: boolean; c15?: boolean; };
+type ChainRules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c0', 'c1'] },
+  { id: 'r1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c1', 'c2'] },
+  { id: 'r2'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c2', 'c3'] },
+  { id: 'r3'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c3', 'c4'] },
+  { id: 'r4'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c4', 'c5'] },
+  { id: 'r5'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c5', 'c6'] },
+  { id: 'r6'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c6', 'c7'] },
+  { id: 'r7'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c7', 'c8'] },
+  { id: 'r8'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c8', 'c9'] },
+  { id: 'r9'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c9', 'c10'] },
+  { id: 'r10'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c10', 'c11'] },
+  { id: 'r11'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c11', 'c12'] },
+  { id: 'r12'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c12', 'c13'] },
+  { id: 'r13'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c13', 'c14'] },
+  { id: 'r14'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['c14', 'c15'] },
+];
+declare function takeChain(o: Constrained<ChainOpts, ChainRules>): void;
+takeChain({ c0: true, c2: true, c4: true, c6: true, c8: true, c10: true, c12: true, c14: true });
+takeChain({ c1: true, c4: true, c7: true, c10: true, c13: true });
+// @ts-expect-error Neighbours conflict.
+takeChain({ c0: true, c2: true, c14: true, c15: true });
 
