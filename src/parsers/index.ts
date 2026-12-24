@@ -190,7 +190,7 @@ export type PorcelainV2Entry =
     };
 
 /** Decode Git's C-quoted paths for callers parsing non-NUL output. */
-function decodePath(path: string): string {
+export function decodePath(path: string): string {
   if (!path.startsWith('"')) {
     return path;
   }

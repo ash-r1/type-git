@@ -69,7 +69,8 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
   ];
   // A closing NUL ends each record, so a CR that Git prints in the subject (Git 2.25 keeps one at
   // its end) stays apart from a CRLF line ending.
-  const args = ['branch', '--list', `--format=${fields.join('%00')}%00`];
+  // --no-column: column.branch or column.ui would join the records into rows, dropping the NULs.
+  const args = ['branch', '--list', '--no-column', `--format=${fields.join('%00')}%00`];
 
   // Existing options
   if (opts?.all) {

@@ -2,7 +2,7 @@ import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CleanOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { outputLines } from '../parsers/index.js';
+import { decodePath, outputLines } from '../parsers/index.js';
 
 /**
  * Remove untracked files from the working tree
@@ -66,7 +66,8 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
     const match = line.match(/^(?:Removing|Would remove) (.+)$/s);
     const matchedPath = match?.[1];
     if (matchedPath !== undefined) {
-      cleaned.push(matchedPath);
+      // Git C-quotes a path with special characters (and, with core.quotePath, non-ASCII ones).
+      cleaned.push(decodePath(matchedPath));
     }
   }
 
