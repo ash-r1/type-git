@@ -521,6 +521,30 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       );
       expect((error as GitError).kind).toBe('UnsafeRepoConfig');
     }
+    // The main worktree's state is checked from a linked worktree as well.
+    await rm(state, { recursive: true, force: true });
+    const mainState = join(work, '.git', 'rebase-merge');
+    await writeFile(join(mainState, 'git-rebase-todo'), 'noop\n');
+    const error = await tg.openRepo(git, linked, { untrusted: true }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+  });
+
+  it('refuses when the file system adapter lists the Git directory as empty', async () => {
+    const runtime = createNodeAdapters();
+    // The adapter's other methods stay on its prototype.
+    const fs = Object.assign(Object.create(runtime.fs) as RuntimeAdapters['fs'], {
+      readDirectory: async (): Promise<string[]> => [],
+    });
+    const blind = { runtime: { ...runtime, fs } };
+    const error = await tg.openRepo(blind, work, { untrusted: true }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+    expect((error as GitError).message).toContain('cannot be read');
   });
 
   // Linux file names are bytes; other platforms refuse a name that is not valid UTF-8.
