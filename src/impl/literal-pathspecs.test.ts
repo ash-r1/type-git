@@ -109,6 +109,22 @@ describe('openRepo with literalPathspecs', () => {
     expect(staged(work)).toEqual(['a.txt']);
   });
 
+  it('keeps the setting on a worktree added from the handle', async () => {
+    gitIn(work, ['add', '.']);
+    gitIn(work, ['-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'i']);
+    const repo = await tg.openRepo(git, work, { literalPathspecs: true });
+    const path = join(tempDir, 'wt');
+    const wt = await tg.worktreeAdd(repo, path, { branch: 'wt' });
+    await writeFile(join(path, 'new.txt'), 'new');
+    await tg.stashPush(wt, { includeUntracked: true });
+    expect(execFileSync('git', ['-C', path, 'status', '--porcelain'], { encoding: 'utf8' })).toBe(
+      '',
+    );
+    await expect(tg.stashPush(wt, { pathspecFromFile: 'list' })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+
   it('refuses pathspecFromFile for stashPush', async () => {
     const repo = await tg.openRepo(git, work, { literalPathspecs: true });
     await expect(tg.stashPush(repo, { pathspecFromFile: 'list' })).rejects.toBeInstanceOf(
