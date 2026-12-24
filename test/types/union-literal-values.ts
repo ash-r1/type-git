@@ -45,3 +45,8 @@ command(git, 'log', [['--max-count-oldest', oldestCounts]]);
 declare const oldestOrNegative: 1 | -1;
 // @ts-expect-error The member -1 is a negative count in oldest-first mode.
 command(git, 'log', [['--max-count-oldest', oldestOrNegative]]);
+
+// Large unions of valid words still compile: a union word with more than eight members is not
+// expanded across other words.
+declare const manyNames: 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9' | 'v10';
+command(git, 'describe', [['--contains'], { operand: manyNames }, { operand: manyNames }]);

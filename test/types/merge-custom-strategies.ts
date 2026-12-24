@@ -31,3 +31,15 @@ command(git, 'merge', [['-s', 'custom'], ['-s', 'other'], ['-h']]);
 command(git, 'merge', [['-s', 'custom'], ['-h'], ['-s', 'other']]);
 // @ts-expect-error --no-strategy clears the list but not the loaded command lists.
 command(git, 'merge', [['-s', 'custom'], ['--no-strategy'], ['-s', 'other'], { operand: 'b' }]);
+
+// Six -s values of a union type give 6^6 combinations; they stay a runtime check and compile.
+declare const builtin: 'ort' | 'recursive' | 'resolve' | 'octopus' | 'ours' | 'subtree';
+command(git, 'merge', [
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  { operand: 'b' },
+]);

@@ -161,9 +161,30 @@ type KnownRepeat<V> = V extends readonly [infer H, ...infer R]
 // any member completes it, and a requirement holds only when every member meets it.
 // Only word values expand: a union of argument tokens can set several keys together, and checking
 // those keys one at a time would refuse combinations that no single token produces.
+// A union word with more than eight members counts as three, so it is never expanded: the
+// expansion multiplies the members of every union word it takes.
 type UnionElements<V, C extends unknown[] = []> = V extends readonly [infer H, ...infer R]
-  ? UnionElements<R, [H] extends [string | number] ? (IsUnion<H> extends true ? [...C, 0] : C) : C>
+  ? UnionElements<
+      R,
+      [H] extends [string | number]
+        ? IsUnion<H> extends true
+          ? AtMostMembers<H> extends true
+            ? [...C, 0]
+            : [...C, 0, 0, 0]
+          : C
+        : C
+    >
   : C['length'];
+type LastMember<U> = (U extends unknown ? (x: () => U) => void : never) extends (x: infer I) => void
+  ? I extends () => infer L
+    ? L
+    : never
+  : never;
+type AtMostMembers<U, C extends unknown[] = []> = [U] extends [never]
+  ? true
+  : C['length'] extends 8
+    ? false
+    : AtMostMembers<Exclude<U, LastMember<U>>, [...C, 0]>;
 type ExpandUnions<V> = V extends readonly [infer H, ...infer R]
   ? [H] extends [string | number]
     ? SpreadMembers<H, ExpandUnions<R>>
@@ -187,12 +208,12 @@ type OverOutside<V, Allowed, N extends number, C extends unknown[] = []> = V ext
         : OverOutside<R, Allowed, N, [...C, 0]>
       : OverOutside<R, Allowed, N, C>
   : false;
-type MaxOutside<V, Allowed, N extends number> = true extends OverOutside<
-  ExpandFew<Exclude<V, undefined>>,
-  Allowed,
-  N
->
-  ? never
+// A list that is itself a union (one per combination of earlier union values) stays a runtime
+// check: walking every combination could exceed the instantiation limit for valid calls.
+type MaxOutside<V, Allowed, N extends number> = IsUnion<Exclude<V, undefined>> extends false
+  ? true extends OverOutside<ExpandFew<Exclude<V, undefined>>, Allowed, N>
+    ? never
+    : unknown
   : unknown;
 // The elements an option callback sees: the earlier values and the current one.
 type Appended<A, X> =
