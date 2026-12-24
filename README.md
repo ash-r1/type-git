@@ -619,6 +619,12 @@ lists what each API level checks and what stays the caller's responsibility.
   `receive-pack` in another repository without the overrides, so its hooks and configuration
   would run unchecked. The same holds for a local path you pass yourself as a remote, so pass
   one only when you trust that repository.
+- Opening is refused when the environment (set on the context or the open options, or inherited)
+  sets a variable that `git rev-parse --local-env-vars` lists (such as `GIT_DIR`, `GIT_INDEX_FILE`,
+  `GIT_CONFIG` or `GIT_NO_REPLACE_OBJECTS`), other than `GIT_CONFIG_PARAMETERS`,
+  `GIT_CONFIG_COUNT` and `GIT_PREFIX`: Git clears them inside a
+  submodule, so the checks would read other files than the commands that follow. A per-call `env`
+  and later changes to `process.env` are not checked, so do not set these variables there.
 - The check runs once, when the repository is opened, so nobody else may change the directory
   while you use it. Your own global and system configuration is still trusted. Open a worktree
   by its top-level directory, not its `.git` directory. Untrusted mode needs Git 2.38 or later.
