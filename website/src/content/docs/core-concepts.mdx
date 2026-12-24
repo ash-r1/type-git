@@ -109,6 +109,21 @@ import { command } from 'type-git/strict';
 await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
 ```
 
+Each element of the argument list is an option tuple (`['--oneline']`, or `['--max-count', '5']`
+for an option with a value), an operand object (`{ operand: 'main' }`), or the separator
+`['--']`. The value is always its own element: `['--max-count=5']` and a bare string such as
+`'--oneline'` are refused. Only canonical option names are accepted, not abbreviations; use the
+negated spelling (`['--no-verify']`) to turn a flag off.
+
+```typescript
+await command(repo, 'log', [['--oneline'], ['--max-count', '5'], { operand: 'main' }, ['--'], { operand: 'src/' }]);
+```
+
+When a literal list does not fit the grammar, the compiler reports `No overload matches this
+call`, and the detail can name an unrelated option. Check the tuple shape first, or run the
+call: the runtime check throws a `GitArgumentError` that names the option or rule, such as
+`log: unknown option --max-count=5`.
+
 ## Repository Opening
 
 type-git provides **three ways to open repositories** with different type guarantees:
