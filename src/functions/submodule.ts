@@ -16,7 +16,7 @@ import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLine, outputLines } from '../parsers/index.js';
 
 /**
  * List submodules
@@ -34,9 +34,11 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   }
 
   const submodules: SubmoduleInfo[] = [];
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: the first column is a space for an up-to-date submodule, and a path may end in
+  // spaces.
+  for (const line of outputLines(result.stdout)) {
     // Format: [+-U ]<sha1> <path> (<describe>)
-    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/);
+    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/s);
     if (match) {
       const commit = match[1];
       const path = match[2];
@@ -49,7 +51,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
         ['config', '-f', '.gitmodules', '--get', `submodule.${path}.url`],
         { signal: opts?.signal },
       );
-      const url = urlResult.exitCode === 0 ? urlResult.stdout.trim() : '';
+      const url = urlResult.exitCode === 0 ? outputLine(urlResult.stdout) : '';
 
       // Get branch if configured
       const branchResult = await runner.run(
@@ -57,7 +59,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
         ['config', '-f', '.gitmodules', '--get', `submodule.${path}.branch`],
         { signal: opts?.signal },
       );
-      const branch = branchResult.exitCode === 0 ? branchResult.stdout.trim() : undefined;
+      const branch = branchResult.exitCode === 0 ? outputLine(branchResult.stdout) : undefined;
 
       submodules.push({
         name: path,
@@ -181,7 +183,7 @@ export async function submoduleUpdate(
   }
 
   if (opts?.filter !== undefined) {
-    args.push(`--filter=${checkedOptionValue('submodule.update', 'filter', opts.filter)}`);
+    args.push(`--filter=${checkedOptionValue('submoduleUpdate', 'filter', opts.filter)}`);
   }
 
   if (opts?.requireInit) {
@@ -201,9 +203,7 @@ export async function submoduleUpdate(
   }
 
   if (opts?.refFormat !== undefined) {
-    args.push(
-      `--ref-format=${checkedOptionValue('submodule.update', 'refFormat', opts.refFormat)}`,
-    );
+    args.push(`--ref-format=${checkedOptionValue('submoduleUpdate', 'refFormat', opts.refFormat)}`);
   }
 
   await runner.runOrThrow(context, args, {
@@ -226,7 +226,7 @@ export async function submoduleAdd(
   const args = ['submodule', 'add'];
 
   if (opts?.branch !== undefined) {
-    args.push('-b', checkedOptionValue('submodule.add', 'branch', opts.branch));
+    args.push('-b', checkedOptionValue('submoduleAdd', 'branch', opts.branch));
   }
 
   if (opts?.force) {
@@ -234,11 +234,11 @@ export async function submoduleAdd(
   }
 
   if (opts?.name !== undefined) {
-    args.push('--name', checkedOptionValue('submodule.add', 'name', opts.name));
+    args.push('--name', checkedOptionValue('submoduleAdd', 'name', opts.name));
   }
 
   if (opts?.reference !== undefined) {
-    args.push('--reference', checkedOptionValue('submodule.add', 'reference', opts.reference));
+    args.push('--reference', checkedOptionValue('submoduleAdd', 'reference', opts.reference));
   }
 
   if (opts?.depth !== undefined) {
@@ -252,15 +252,15 @@ export async function submoduleAdd(
   if (opts?.refFormat !== undefined) {
     if (opts.refFormat !== 'files' && opts.refFormat !== 'reftable') {
       throw new GitArgumentError(
-        `submodule.add: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
+        `submoduleAdd: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
       );
     }
     args.push(`--ref-format=${opts.refFormat}`);
   }
 
   args.push(
-    checkedOperand('submodule.add', 'url', url),
-    checkedOperand('submodule.add', 'path', path),
+    checkedOperand('submoduleAdd', 'url', url),
+    checkedOperand('submoduleAdd', 'path', path),
   );
 
   await runner.runOrThrow(context, args, {
@@ -288,7 +288,7 @@ export async function submoduleDeinit(
   if (opts?.all) {
     args.push('--all');
   } else {
-    args.push(checkedOperand('submodule.deinit', 'path', path));
+    args.push(checkedOperand('submoduleDeinit', 'path', path));
   }
 
   await runner.runOrThrow(context, args, {
@@ -340,7 +340,7 @@ export async function submoduleSummary(
   const { runner, context } = repoStateOf(repo, 'worktree');
   if (opts?.cached && opts.files) {
     throw new GitArgumentError(
-      'submodule.summary: cached and files cannot be combined; Git refuses --cached with --files.',
+      'submoduleSummary: cached and files cannot be combined; Git refuses --cached with --files.',
     );
   }
   const args = ['submodule', 'summary'];
@@ -385,7 +385,7 @@ export async function submoduleForeach(
     args.push('--recursive');
   }
 
-  args.push(checkedOperand('submodule.foreach', 'command', command));
+  args.push(checkedOperand('submoduleForeach', 'command', command));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,

@@ -26,7 +26,11 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
   adapter, because a process argument cannot hold one. When a Git
   command also gets `cwd` (see below) and `gitBinary` is a relative path such as `./tools/git`,
   the runner prefixes the host process's current directory, so the program is the same one a
-  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup.
+  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup. On Windows,
+  libuv (used by Node and Bun) would look such a name up in the child's working directory, usually
+  the repository, before `PATH`, so the bundled Node and Bun adapters resolve it against the
+  child's `PATH` themselves (relative entries against the host process's current directory)
+  and spawn the absolute path; a name not on `PATH` fails with `ENOENT`. An adapter of your own that spawns through libuv on Windows should do the same.
 - `env`: the **complete** environment for the child. The runner has already resolved the
   inherited variables (see `inheritEnv` on the context), layered `env`, `home` and
   `pathPrefix` on top, and applied any per-call overrides. When the spawn also gets `cwd`, every

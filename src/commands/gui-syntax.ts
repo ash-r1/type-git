@@ -5,6 +5,28 @@ import type { GitIntegerProfile } from '../constraints/git-integer.js';
 import { GitArgumentError } from '../core/types.js';
 import type { CommandSpec } from './spec.js';
 
+/**
+ * Error message for a strict argument that is neither an option tuple nor an operand object
+ * with a string free of NUL.
+ */
+export function strictArgumentMessage(arg: unknown): string {
+  if (typeof arg === 'string') {
+    return (
+      `Expected an option tuple such as ['--max-count', '5'] or an operand such as ` +
+      `{ operand: 'main' }, got the string ${JSON.stringify(arg)}`
+    );
+  }
+  if (arg === null || typeof arg !== 'object' || !('operand' in arg)) {
+    return `Expected an option tuple or an operand object { operand: string }, got ${
+      arg === null ? 'null' : typeof arg
+    }`;
+  }
+  if (typeof arg.operand !== 'string') {
+    return `Expected a string operand, got ${typeof arg.operand}`;
+  }
+  return 'Expected a string operand without NUL';
+}
+
 export type GuiGrammar = 'path-loop' | 'positional';
 export type GuiLaunch = 'shell-prelude' | 'direct-tcl';
 export type CommandGrammarContext = {
@@ -79,7 +101,7 @@ export function guiArguments(
         typeof arg.operand !== 'string' ||
         arg.operand.includes('\0')
       ) {
-        throw new GitArgumentError('Expected a string operand without NUL');
+        throw new GitArgumentError(strictArgumentMessage(arg));
       }
       words.push(arg.operand);
       continue;

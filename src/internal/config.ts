@@ -210,21 +210,21 @@ export async function readConfig(
   opts?: ConfigGetOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
   validateOptions('configGet', opts);
-  const args = ['config', ...configLocationArgs('config.get', context, opts, false), '--null'];
+  const args = ['config', ...configLocationArgs('configGet', context, opts, false), '--null'];
   if (opts?.type) {
     args.push(`--type=${opts.type}`);
   }
   if (opts?.default !== undefined) {
     args.push('--default', opts.default);
   }
-  args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key));
+  args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('configGet', 'key', key));
   const result = await runner.run(context, args, readRunOpts(opts));
   // Exit 1 means no matching key. Cancellation and all other failures must propagate.
   if (isMissingKey(result, opts)) {
     return opts?.all ? [] : undefined;
   }
   runner.checkResult(context, args, result);
-  checkSourceRead('config.get', args, result, opts);
+  checkSourceRead('configGet', args, result, opts);
   const values = parseRecords(result.stdout);
   return opts?.all ? values : values[0];
 }
@@ -237,7 +237,7 @@ export async function listConfig(
   validateOptions('configList', opts);
   const args = [
     'config',
-    ...configLocationArgs('config.list', context, opts, false),
+    ...configLocationArgs('configList', context, opts, false),
     '--null',
     '--list',
   ];
@@ -282,7 +282,7 @@ export async function readTypedConfig<K extends ConfigKey>(
   const pattern = `^${key.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`;
   const args = [
     'config',
-    ...configLocationArgs('config.get', context, opts, false),
+    ...configLocationArgs('configGet', context, opts, false),
     '--null',
     '--get-regexp',
     pattern,
@@ -292,7 +292,7 @@ export async function readTypedConfig<K extends ConfigKey>(
     return [];
   }
   runner.checkResult(context, args, result);
-  checkSourceRead('config.get', args, result, opts);
+  checkSourceRead('configGet', args, result, opts);
   const records = parseRecords(result.stdout);
   return (all ? records : records.slice(-1)).map((record) => {
     const separator = record.indexOf('\n');

@@ -22,7 +22,8 @@ export async function show(
 ): Promise<string> {
   const { runner, context } = repoStateOf(repo);
   validateOptions('show', opts);
-  const args = ['show'];
+  // --no-color: color.ui=always (or color.diff) in the user's config would add escape codes.
+  const args = ['show', '--no-color'];
 
   if (opts?.stat) {
     args.push('--stat');

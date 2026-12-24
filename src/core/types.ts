@@ -12,6 +12,7 @@
 
 import type { EnvInheritance } from './env.js';
 import { hasLockConflict } from './lock-conflict.js';
+import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -388,6 +389,37 @@ export class GitError extends Error {
   public isLockConflict(): boolean {
     return hasLockConflict(this.context.stderr ?? '');
   }
+
+  /**
+   * The refs that a failed `push` reports as rejected (` ! [rejected] main -> main
+   * (non-fast-forward)`, ` ! [remote rejected] ...`), read from `stderr`; empty for any other
+   * error. `category` is unchanged by this check: a non-fast-forward rejection stays `unknown`.
+   * The remote's messages are copied into these lines, so a remote can also make up entries:
+   * treat them as data the remote controls.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await push(repo);
+   * } catch (e) {
+   *   const rejected = e instanceof GitError ? e.pushRejections() : [];
+   *   if (rejected.some((r) => r.reason === 'fetch first' || r.reason === 'non-fast-forward')) {
+   *     await pull(repo);
+   *   }
+   * }
+   * ```
+   */
+  public pushRejections(): GitPushRejection[] {
+    return parsePushRejections(this.context.stderr ?? '');
+  }
+
+  /**
+   * Whether a failed `push` reports at least one rejected ref; see
+   * {@link GitError.pushRejections}.
+   */
+  public isPushRejected(): boolean {
+    return this.pushRejections().length > 0;
+  }
 }
 
 /**
@@ -395,6 +427,9 @@ export class GitError extends Error {
  *
  * This error is thrown at the API boundary before the git command is executed,
  * providing early feedback for invalid arguments.
+ *
+ * It does not extend {@link GitError}: a `catch` that only checks `instanceof GitError` does not
+ * see it, so check for both classes.
  *
  * @example
  * ```typescript
@@ -592,7 +627,16 @@ export type GitOpenOptions = {
    *   `branch.<name>.merge` and the `filter.lfs.*` values that `git lfs install` writes. Remote
    *   and submodule URLs must be `https`, `http`, `ssh`, `git` or scp-style URLs: a local path
    *   would point Git at another repository whose hooks and configuration are not checked.
-   *   Every populated submodule's configuration is checked the same way.
+   *   Every populated submodule's configuration is checked the same way;
+   * - opening also fails with `'UnsafeRepoConfig'` when the `rebase-merge`, `rebase-apply` or
+   *   `sequencer` directory of the repository, of any of its linked worktrees or of a populated
+   *   submodule is not empty, since `--continue` would carry out the instructions kept there.
+   *   Remove that directory to open the repository again; finishing or aborting the operation
+   *   without `untrusted` would run Git with the repository's own configuration and hooks.
+   *   It also fails when the path of the Git directory or a linked worktree's name contains
+   *   U+FFFD (as a name that is not valid UTF-8 reads), or the Git directory cannot be read.
+   *
+   * A value other than `true`, `false` or `undefined` throws `GitArgumentError`.
    *
    * The configuration is checked once, when the repository is opened, so the directory must not
    * be changed by anyone else while it is in use. Your own global and system configuration and
