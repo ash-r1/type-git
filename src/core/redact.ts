@@ -116,8 +116,9 @@ export function redactArgv(argv: readonly string[]): string[] {
     }
     if (isExtraHeaderKey(word)) {
       afterKey = true;
-      // The key itself can name a URL with user information.
-      return redactUrlUserinfo(word);
+      // The key itself can name a URL with user information, and a word that ends like a key
+      // can still be an assignment (`http.extraHeader=<value>.extraheader`).
+      return redactArgvWord(word);
     }
     // `git config --value=<pattern>` (or `--val=`, or `--value <pattern>`) names an old value.
     if (hasKey && afterValueOption) {

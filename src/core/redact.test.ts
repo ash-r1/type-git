@@ -156,3 +156,16 @@ describe('reported argv', () => {
     expect(spawned.some((options) => options.argv.includes(url))).toBe(true);
   });
 });
+
+describe('redactArgv with a word that ends like an extraHeader key', () => {
+  it('redacts an assignment whose value ends in .extraheader, and a URL in a bare key', () => {
+    expect(
+      redactArgv(['-c', 'http.extraHeader=Authorization: Bearer t.extraheader', 'fetch']),
+    ).toEqual(['-c', 'http.extraHeader=***', '***']);
+    expect(redactArgv(['config', 'http.https://u:p@h.test/.extraHeader', 'v'])).toEqual([
+      'config',
+      'http.https://***@h.test/.extraHeader',
+      '***',
+    ]);
+  });
+});
