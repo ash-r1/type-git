@@ -1,6 +1,7 @@
 import { checkedOptionValue, checkedRevision } from '../core/operands.js';
 import type { NameRevOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitError } from '../core/types.js';
+import { withoutStaleAlternates } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
@@ -51,7 +52,7 @@ export async function nameRev(
     !result.signal &&
     result.stdout === '' &&
     // The only error line (trace lines may be around it).
-    result.stderr
+    withoutStaleAlternates(result.stderr)
       .split('\n')
       .filter((line) => /^(?:error|fatal): /.test(line))
       .join('\n')

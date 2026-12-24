@@ -1,7 +1,7 @@
 import type { GitContext } from '../../core/context.js';
 import type { DiffNoIndexEntry, DiffNoIndexOpts, DiffNoIndexResult } from '../../core/git.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
-import { reportsGitError } from '../../internal/git-stderr.js';
+import { reportsGitError, withoutStaleAlternates } from '../../internal/git-stderr.js';
 import { contextRunner } from '../../internal/repo-state.js';
 import { isRootedPath, untranslatedTextDomainDir } from '../../runner/cli-runner.js';
 
@@ -176,7 +176,7 @@ export async function diffNoIndex(
     !(result.exitCode === 0 || result.exitCode === 1) ||
     result.aborted ||
     result.signal ||
-    reportsGitError(result.stderr)
+    reportsGitError(withoutStaleAlternates(result.stderr))
   ) {
     runner.checkResult({ type: 'global' }, args, result);
     throw new GitError('NonZeroExit', `git diff --no-index failed: ${result.stderr.trim()}`, {

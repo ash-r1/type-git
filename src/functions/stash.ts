@@ -13,6 +13,7 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
+import { withoutStaleAlternates } from '../internal/git-stderr.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 
@@ -427,13 +428,14 @@ export async function stashCreate(
     !result.aborted &&
     !result.signal &&
     result.stdout === '' &&
-    result.stderr
+    withoutStaleAlternates(result.stderr)
       .split('\n')
       .every((line) => line === '' || /^(?:\d\d:\d\d:\d\d\.\d{6} |warning: |hint: )/.test(line))
   ) {
     // Git before 2.56 also exits 1 silently when it cannot lock the index: confirm that neither
     // the index nor the tracked files differ from HEAD (status refreshes timestamps in memory)
-    // before saying so. Submodules are left out, as `git stash create` leaves them out.
+    // before saying so. Submodules are left out, as `git stash create` leaves them out by default
+    // (a `submodule.<name>.ignore` setting makes Git count one, which this check cannot follow).
     const check = ['status', '--porcelain', '-z', '--untracked-files=no', '--ignore-submodules'];
     const clean = await runner.run(context, check, { signal: opts?.signal });
     if (clean.exitCode === 0 && !clean.aborted && !clean.signal && clean.stdout === '') {

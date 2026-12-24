@@ -9,7 +9,7 @@ import type {
   Repo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError, type RawResult } from '../core/types.js';
-import { reportsGitError } from '../internal/git-stderr.js';
+import { reportsGitError, withoutStaleAlternates } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
@@ -19,10 +19,10 @@ function list(value: string | readonly string[] | undefined): readonly string[] 
 
 const PATTERN_TYPE = { basic: '-G', extended: '-E', fixed: '-F', perl: '-P' } as const;
 
-function count(name: string, value: number, min: number): string {
+function count(label: string, name: string, value: number, min: number): string {
   if (!Number.isInteger(value) || value < min || value >= 2 ** 31) {
     throw new GitArgumentError(
-      `grep: ${name} must be an integer from ${min} to 2147483647 (got ${value})`,
+      `${label}: ${name} must be an integer from ${min} to 2147483647 (got ${value})`,
     );
   }
   return String(value);
@@ -81,7 +81,7 @@ function grepArgs(
   // Sent either way, so that `submodule.recurse` does not apply.
   args.push(opts?.recurseSubmodules ? '--recurse-submodules' : '--no-recurse-submodules');
   if (opts?.maxDepth !== undefined) {
-    args.push(`--max-depth=${count('maxDepth', opts.maxDepth, -1)}`);
+    args.push(`--max-depth=${count(name, 'maxDepth', opts.maxDepth, -1)}`);
   }
   const binary = opts?.binary ?? 'report';
   if (binary === 'skip') {
@@ -104,7 +104,7 @@ function grepArgs(
  * Split `<rev>:<path>` by the longest entry of `revs` it starts with. A blob given in `revs` is
  * named alone, so it gets an empty path.
  */
-function fileOf(name: string, revs: readonly string[]): GrepFile {
+function fileOf(name: string, revs: readonly string[], label = 'grep'): GrepFile {
   if (revs.includes(name)) {
     return { path: '', rev: name };
   }
@@ -115,7 +115,7 @@ function fileOf(name: string, revs: readonly string[]): GrepFile {
     }
   }
   if (revs.length > 0 && rev === undefined) {
-    throw new GitError('ParseError', `grep: ${name} does not start with a searched revision`);
+    throw new GitError('ParseError', `${label}: ${name} does not start with a searched revision`);
   }
   return rev === undefined ? { path: name } : { path: name.slice(rev.length + 1), rev };
 }
@@ -191,13 +191,13 @@ function noMatch(result: RawResult): boolean {
     !result.aborted &&
     !result.signal &&
     result.stdout === '' &&
-    !reportsGitError(result.stderr)
+    !reportsGitError(withoutStaleAlternates(result.stderr))
   );
 }
 
 /** Git could not read an object or file, so the result would be silently partial: throw. */
 function throwOnReportedError(args: string[], result: RawResult): void {
-  if (reportsGitError(result.stderr)) {
+  if (reportsGitError(withoutStaleAlternates(result.stderr))) {
     throw new GitError('NonZeroExit', `git grep reported an error: ${result.stderr.trim()}`, {
       argv: ['git', ...args],
       exitCode: result.exitCode,
@@ -237,7 +237,7 @@ export async function grep(
 ): Promise<GrepResult> {
   const mode = ['-n', '--column'];
   if (opts?.maxCount !== undefined) {
-    mode.push(`--max-count=${count('maxCount', opts.maxCount, 0)}`);
+    mode.push(`--max-count=${count('grep', 'maxCount', opts.maxCount, 0)}`);
   }
   if (opts?.onlyMatching) {
     if (opts.invertMatch) {
@@ -301,7 +301,7 @@ export async function grepFiles(
     });
   }
   try {
-    return names.map((name) => fileOf(name, revs));
+    return names.map((name) => fileOf(name, revs, 'grepFiles'));
   } catch (error) {
     throw withArgv(error, args, result.stdout, result.stderr);
   }
