@@ -3,6 +3,7 @@ import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import type { Repo, SymbolicRefReadOpts, SymbolicRefSetOpts } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+import { outputLine } from '../parsers/index.js';
 
 /** Pseudorefs Git 2.56 refuses to turn into symbolic refs; older Git overwrites them. */
 const PSEUDOREFS = new Set(['FETCH_HEAD', 'MERGE_HEAD']);
@@ -162,7 +163,7 @@ export async function symbolicRef(
   }
   runner.checkResult(context, args, result);
 
-  return result.stdout.trim();
+  return outputLine(result.stdout);
 }
 
 /**

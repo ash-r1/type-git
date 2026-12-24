@@ -12,6 +12,7 @@
 
 import type { EnvInheritance } from './env.js';
 import { hasLockConflict } from './lock-conflict.js';
+import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -387,6 +388,37 @@ export class GitError extends Error {
    */
   public isLockConflict(): boolean {
     return hasLockConflict(this.context.stderr ?? '');
+  }
+
+  /**
+   * The refs that a failed `push` reports as rejected (` ! [rejected] main -> main
+   * (non-fast-forward)`, ` ! [remote rejected] ...`), read from `stderr`; empty for any other
+   * error. `category` is unchanged by this check: a non-fast-forward rejection stays `unknown`.
+   * The remote's messages are copied into these lines, so a remote can also make up entries:
+   * treat them as data the remote controls.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await push(repo);
+   * } catch (e) {
+   *   const rejected = e instanceof GitError ? e.pushRejections() : [];
+   *   if (rejected.some((r) => r.reason === 'fetch first' || r.reason === 'non-fast-forward')) {
+   *     await pull(repo);
+   *   }
+   * }
+   * ```
+   */
+  public pushRejections(): GitPushRejection[] {
+    return parsePushRejections(this.context.stderr ?? '');
+  }
+
+  /**
+   * Whether a failed `push` reports at least one rejected ref; see
+   * {@link GitError.pushRejections}.
+   */
+  public isPushRejected(): boolean {
+    return this.pushRejections().length > 0;
   }
 }
 

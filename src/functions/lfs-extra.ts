@@ -112,7 +112,7 @@ export async function lfsPreUpload(
     return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
   }
 
-  const remote = checkedOperand('lfs.preUpload', 'remote', opts?.remote ?? 'origin');
+  const remote = checkedOperand('lfsPreUpload', 'remote', opts?.remote ?? 'origin');
   const batchSize = opts?.batchSize ?? PRE_UPLOAD_DEFAULT_BATCH_SIZE;
   const concurrency = opts?.concurrency ?? PRE_UPLOAD_DEFAULT_CONCURRENCY;
   if (!Number.isInteger(batchSize) || batchSize < 1) {
@@ -125,7 +125,7 @@ export async function lfsPreUpload(
   // Get OIDs to upload
   let oids: string[];
   if (opts?.oids && opts.oids.length > 0) {
-    oids = checkedLfsObjectIds('lfs.preUpload', 'oids', opts.oids);
+    oids = checkedLfsObjectIds('lfsPreUpload', 'oids', opts.oids);
   } else {
     // Get all LFS objects that need to be pushed
     const lsFilesResult = await runner.run(context, ['lfs', 'ls-files', '--all', '--long'], {
@@ -221,7 +221,7 @@ export async function lfsPreDownload(
   const { runner, context } = state;
   const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
   // Arguments are checked before anything else, whatever the LFS mode or the oids list.
-  const remote = checkedOperand('lfs.preDownload', 'remote', opts?.remote ?? 'origin');
+  const remote = checkedOperand('lfsPreDownload', 'remote', opts?.remote ?? 'origin');
   const batchSize = opts?.batchSize ?? 50;
   if (!Number.isInteger(batchSize) || batchSize < 1) {
     throw new RangeError(`batchSize must be a positive integer, got: ${batchSize}`);
@@ -229,11 +229,11 @@ export async function lfsPreDownload(
   const requested = opts?.oids === undefined ? undefined : [...new Set(opts.oids)];
   if (opts?.ref === undefined && requested !== undefined) {
     throw new GitArgumentError(
-      'lfs.preDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
+      'lfsPreDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
     );
   }
   const refName =
-    opts?.ref === undefined ? undefined : checkedRevision('lfs.preDownload', 'ref', opts.ref);
+    opts?.ref === undefined ? undefined : checkedRevision('lfsPreDownload', 'ref', opts.ref);
   if (state.lfsMode === 'disabled' || refName === undefined || requested?.length === 0) {
     return none;
   }
@@ -312,7 +312,7 @@ export async function lfsPreDownload(
       const size = quotedLength(pattern);
       if (size > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH) {
         throw new GitArgumentError(
-          `lfs.preDownload: the path of object ${oid} is too long for a git lfs fetch command line (${size} characters in --include once quoted)`,
+          `lfsPreDownload: the path of object ${oid} is too long for a git lfs fetch command line (${size} characters in --include once quoted)`,
         );
       }
       if (

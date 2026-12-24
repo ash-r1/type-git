@@ -108,7 +108,7 @@ export async function stashPush(
 
   if (opts?.paths && opts.paths.length > 0) {
     // Every listed path reaches parse_pathspec, which refuses an empty one.
-    validatePathInput('stash.push', opts.paths, opts);
+    validatePathInput('stashPush', opts.paths, opts);
     args.push('--', ...opts.paths);
   }
 
@@ -134,7 +134,7 @@ export async function stashPop(
   }
 
   if (opts?.index !== undefined) {
-    args.push(stashEntry(opts.index, 'stash.pop'));
+    args.push(stashEntry(opts.index, 'stashPop'));
   }
 
   await runner.runOrThrow(context, args, {
@@ -169,13 +169,13 @@ export async function stashApply(
     }
     if (/[\r\n]/.test(label)) {
       // Git does not check this; a line break would split the conflict marker line.
-      throw new GitArgumentError(`stash.apply: ${key} must not contain a line break`);
+      throw new GitArgumentError(`stashApply: ${key} must not contain a line break`);
     }
     args.push(`${flag}=${label}`);
   }
 
   if (opts?.index !== undefined) {
-    args.push(stashEntry(opts.index, 'stash.apply'));
+    args.push(stashEntry(opts.index, 'stashApply'));
   }
 
   await runner.runOrThrow(context, args, {
@@ -197,7 +197,7 @@ export async function stashDrop(
   const args = ['stash', 'drop'];
 
   if (index !== undefined) {
-    args.push(stashEntry(index, 'stash.drop'));
+    args.push(stashEntry(index, 'stashDrop'));
   }
 
   await runner.runOrThrow(context, args, {

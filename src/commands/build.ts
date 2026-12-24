@@ -29,6 +29,7 @@ import {
   type GuiGrammar,
   type GuiLaunch,
   guiArguments,
+  strictArgumentMessage,
   validateGuiArguments,
 } from './gui-syntax.js';
 import { initialParserInputs } from './initial-parser-inputs.js';
@@ -728,7 +729,7 @@ function buildArguments(
         typeof operand !== 'string' ||
         operand.includes(ARGV_STRING_CONSTRAINT.forbiddenCharacter)
       ) {
-        throw new GitArgumentError('Expected a string operand without NUL');
+        throw new GitArgumentError(strictArgumentMessage(arg));
       }
       if (
         rawOperands === 0 &&

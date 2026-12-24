@@ -118,7 +118,7 @@ function adapters(results: Partial<SpawnResult>[]): RuntimeAdapters {
 const argvOf = (a: RuntimeAdapters, call: number): string[] =>
   (a.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[call]?.[0].argv;
 
-describe('lfs.lsFiles on Git LFS before 3.2', () => {
+describe('lfsLsFiles on Git LFS before 3.2', () => {
   const rejected = { exitCode: 127, stderr: UNKNOWN_JSON };
   const top = { stdout: '/repo\n' };
   const names = { stdout: 'a b.bin\0sub/c.bin\0' };

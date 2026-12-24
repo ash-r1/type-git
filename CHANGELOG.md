@@ -1,5 +1,55 @@
 # type-git
 
+## 0.11.12
+
+### Patch Changes
+
+- [#554](https://github.com/ash-r1/type-git/pull/554) [`fd407f3`](https://github.com/ash-r1/type-git/commit/fd407f379a7780bb6586f21973854c46fe281dd5) Thanks [@ash-r1](https://github.com/ash-r1)! - On a `BareRepo`, `diff()` and `hasDiff()` accept `M^@`, a merge's two parents, as a two-commit
+  target. `branchDelete()` on a `BareRepo` reports an aborted run as the abort instead of refusing
+  the name, and reports a failed branch listing as a `GitError` instead of guessing.
+  It also compares branch names exactly as Git prints them, so a name that ends in Unicode
+  whitespace (such as U+3000) is no longer mistaken for another branch when it checks whether HEAD
+  points to the branch.
+
+- [#556](https://github.com/ash-r1/type-git/pull/556) [`a01345e`](https://github.com/ash-r1/type-git/commit/a01345e840675bb7eef0aafaf8e2fd7da5bf0b26) Thanks [@ash-r1](https://github.com/ash-r1)! - Fix function API defects found in a review.
+
+  - `merge(repo, '', { continue: true })` and `rebase(repo, { continue: true })` no longer stop at an editor that cannot start without a terminal: Git commits the message it prepared, as if saved unchanged (the rebase apply backend commits it unchanged). For a merge with `commit.cleanup` set to `whitespace` or `verbatim`, the commit uses `strip` so that Git's comment lines are not kept. A `GIT_EDITOR` passed in the context's `env` still runs; `core.editor`, `VISUAL` and `EDITOR` are not used.
+  - A conflict reported by `rebase` (and `cherryPick` and `revert`), which Git prints on standard output, now gives `GitError.category` `conflict` instead of `unknown`.
+  - `show()` passes `--no-color`, so `color.ui=always` in the user's configuration no longer puts escape codes in the result.
+  - `branchList` with both `all` and `remotes` lists local and remote branches; it used to list only the remote ones.
+  - Error messages name the functions (`branchList: ...`, `lfsPush: ...`) instead of method names from before the function API (`branch.list: ...`).
+
+- [#554](https://github.com/ash-r1/type-git/pull/554) [`fd407f3`](https://github.com/ash-r1/type-git/commit/fd407f379a7780bb6586f21973854c46fe281dd5) Thanks [@ash-r1](https://github.com/ash-r1)! - `showRef()` no longer throws in a repository whose alternates entry points at a directory that is
+  gone (as left by a `--reference` clone whose reference was removed). Git lists the refs and only
+  warns about the entry; the warning is now ignored, as `mergeBase()` already did.
+
+- [#552](https://github.com/ash-r1/type-git/pull/552) [`a45e687`](https://github.com/ash-r1/type-git/commit/a45e6870c5e42d3498cf1cf57a9d3909a3118e38) Thanks [@ash-r1](https://github.com/ash-r1)! - Type-checking a project that imports `type-git/strict` is lighter when `skipLibCheck` is off. The
+  declaration check no longer has to prove that every derived option spec satisfies the option spec
+  type (about 12.6 s and 1.5 GB down to 8.5 s and 1.1 GB for a small program on TypeScript 5.9).
+  What `command()` accepts and refuses is unchanged.
+
+- [#554](https://github.com/ash-r1/type-git/pull/554) [`fd407f3`](https://github.com/ash-r1/type-git/commit/fd407f379a7780bb6586f21973854c46fe281dd5) Thanks [@ash-r1](https://github.com/ash-r1)! - Functions that return a ref name, path or URL from Git's output no longer trim whitespace that
+  belongs to the value; only the line end is removed. A branch or tag name may end (or begin) in
+  Unicode whitespace such as U+3000, and a path or URL may end in spaces. This affects
+  `branchCurrent()`, `symbolicRef()`, `revParse()`, `remoteGetUrl()`, `remoteList()`,
+  `remotePrune()`, `tagList()`, `clean()`, `submoduleList()` and the path fields of `lfsEnv()`.
+  `lfsEnv()` now also reads the indented `SSH=` line under the default endpoint into `sshEndpoint`,
+  which it always left unset. Names that hold U+2028 or U+2029 are no longer cut or dropped either.
+
+## 0.11.11
+
+### Patch Changes
+
+- [#541](https://github.com/ash-r1/type-git/pull/541) [`f67a2b6`](https://github.com/ash-r1/type-git/commit/f67a2b64b67e941146b1ed9a45d4b6ee13a9f019) Thanks [@ash-r1](https://github.com/ash-r1)! - Documentation: the README and the documentation site now show the common add, commit, switch,
+  push, pull, stash and merge workflows (including merge and `stash pop` conflicts), the rules for
+  writing `type-git/strict` argument lists, that `GitArgumentError` does not extend `GitError`, and
+  the effect of `skipLibCheck` on type-check time. Stale statements are corrected: a credential
+  example used the removed `git.open()`, the `switch` JSDoc example used `git.switchBranch`, the
+  README named 0.8 as the current release line and said macOS was not in CI, and the installation
+  page asked for Deno 1.40.
+
+- [#545](https://github.com/ash-r1/type-git/pull/545) [`2265b87`](https://github.com/ash-r1/type-git/commit/2265b87dbcecd1c82d03176b8c3db54ef51ce2c5) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo`, `openBareRepo` and `openAnyRepo` refuse an `untrusted` value that is not a boolean with `GitArgumentError`, before any process starts, instead of opening the repository without the untrusted checks. With `untrusted: true` they also refuse (`UnsafeRepoConfig`) a repository, or a populated submodule, when the `rebase-merge`, `rebase-apply` or `sequencer` directory of it or of one of its linked worktrees is not empty. Remove that directory to open it again. A Git directory path or linked worktree name that contains U+FFFD (as one that is not valid UTF-8 reads), and a Git directory that the file system adapter cannot read, are refused too.
+
 ## 0.11.10
 
 ### Patch Changes

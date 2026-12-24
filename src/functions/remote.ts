@@ -14,7 +14,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLine, outputLines } from '../parsers/index.js';
 
 /**
  * List remotes
@@ -29,10 +29,11 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
 
   const remotes = new Map<string, RemoteInfo>();
 
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: a URL may end in spaces.
+  for (const line of outputLines(result.stdout)) {
     // Format: origin	https://github.com/user/repo.git (fetch)
     // Format: origin	https://github.com/user/repo.git (push)
-    const match = line.match(/^(\S+)\t(.+?)\s+\((fetch|push)\)$/);
+    const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)$/s);
     if (match) {
       const name = match[1];
       const url = match[2];
@@ -82,7 +83,7 @@ export async function remoteAdd(
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   validateOptions('remoteAdd', opts);
-  validateInput('remoteAdd', { name, track: opts?.track, fetch: opts?.fetch }, 'remote.add');
+  validateInput('remoteAdd', { name, track: opts?.track, fetch: opts?.fetch }, 'remoteAdd');
   const args = ['remote', 'add'];
 
   if (opts?.track !== undefined) {
@@ -106,7 +107,7 @@ export async function remoteAdd(
     args.push('--no-tags');
   }
 
-  args.push(checkedOperand('remote.add', 'name', name), checkedOperand('remote.add', 'url', url));
+  args.push(checkedOperand('remoteAdd', 'name', name), checkedOperand('remoteAdd', 'url', url));
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -122,7 +123,7 @@ export async function remoteRemove(repo: Repo, name: string, opts?: ExecOpts): P
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
-    ['remote', 'remove', checkedOperand('remote.remove', 'name', name)],
+    ['remote', 'remove', checkedOperand('remoteRemove', 'name', name)],
     {
       signal: opts?.signal,
     },
@@ -141,14 +142,14 @@ export async function remoteRename(
   opts?: ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
-  validateInput('remoteRename', { operands: [oldName, newName] }, 'remote.rename');
+  validateInput('remoteRename', { operands: [oldName, newName] }, 'remoteRename');
   await runner.runOrThrow(
     context,
     [
       'remote',
       'rename',
-      checkedOperand('remote.rename', 'oldName', oldName),
-      checkedOperand('remote.rename', 'newName', newName),
+      checkedOperand('remoteRename', 'oldName', oldName),
+      checkedOperand('remoteRename', 'newName', newName),
     ],
     {
       signal: opts?.signal,
@@ -190,7 +191,7 @@ export async function remoteGetUrl(
     args.push('--push');
   }
 
-  args.push(checkedOperand('remote.getUrl', 'name', name));
+  args.push(checkedOperand('remoteGetUrl', 'name', name));
 
   const result = await runner.run(context, args, {
     signal: opts?.signal,
@@ -215,7 +216,7 @@ export async function remoteGetUrl(
   }
   runner.checkResult(context, args, result);
 
-  return result.stdout.trim();
+  return outputLine(result.stdout);
 }
 
 /**
@@ -237,8 +238,8 @@ export async function remoteSetUrl(
   }
 
   args.push(
-    checkedOperand('remote.setUrl', 'name', name),
-    checkedOperand('remote.setUrl', 'url', url),
+    checkedOperand('remoteSetUrl', 'name', name),
+    checkedOperand('remoteSetUrl', 'url', url),
   );
 
   await runner.runOrThrow(context, args, {
@@ -267,7 +268,7 @@ export async function remoteSetHead(
       auto: opts?.auto,
       delete: opts?.delete,
     },
-    'remote.setHead',
+    'remoteSetHead',
   );
   const args = ['remote', 'set-head'];
 
@@ -277,14 +278,14 @@ export async function remoteSetHead(
     args.push('--delete');
   }
 
-  args.push(checkedOperand('remote.setHead', 'remote', remote));
+  args.push(checkedOperand('remoteSetHead', 'remote', remote));
 
   if (branch !== undefined && !opts?.auto && !opts?.delete) {
     args.push(
       checkedOperand(
-        'remote.setHead',
+        'remoteSetHead',
         'branch',
-        checkedOptionValue('remote.setHead', 'branch', branch),
+        checkedOptionValue('remoteSetHead', 'branch', branch),
       ),
     );
   }
@@ -311,7 +312,7 @@ export async function remoteShow(
     args.push('-n');
   }
 
-  args.push(checkedOperand('remote.show', 'remote', remote));
+  args.push(checkedOperand('remoteShow', 'remote', remote));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -337,7 +338,7 @@ export async function remotePrune(
     args.push('--dry-run');
   }
 
-  args.push(checkedOperand('remote.prune', 'remote', remote));
+  args.push(checkedOperand('remotePrune', 'remote', remote));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -345,9 +346,10 @@ export async function remotePrune(
 
   // Parse pruned refs from output
   const pruned: string[] = [];
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: a ref name may end in Unicode whitespace.
+  for (const line of outputLines(result.stdout)) {
     // Output is like " * [pruned] origin/some-branch"
-    const match = line.match(/\* \[pruned\] (.+)/);
+    const match = line.match(/\* \[pruned\] (.+)/s);
     const ref = match?.[1];
     if (ref) {
       pruned.push(ref);
@@ -375,7 +377,7 @@ export async function remoteUpdate(
   }
 
   if (remotes && remotes.length > 0) {
-    args.push(...checkedOperands('remote.update', 'remotes', remotes));
+    args.push(...checkedOperands('remoteUpdate', 'remotes', remotes));
   }
 
   await runner.runOrThrow(context, args, {
@@ -402,8 +404,8 @@ export async function remoteSetBranches(
   }
 
   args.push(
-    checkedOperand('remote.setBranches', 'remote', remote),
-    ...checkedOperands('remote.setBranches', 'branches', branches),
+    checkedOperand('remoteSetBranches', 'remote', remote),
+    ...checkedOperands('remoteSetBranches', 'branches', branches),
   );
 
   await runner.runOrThrow(context, args, {
