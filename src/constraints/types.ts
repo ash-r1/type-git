@@ -1098,9 +1098,235 @@ type Rules<T, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,
   ...infer Rest extends readonly Constraint[],
 ]
-  ? Apply<T, H> & Rules<T, Rest>
+  ? (H extends { kind: 'exclusive' | 'forbid'; guard?: undefined } ? unknown : Apply<T, H>) &
+      Rules<T, Rest>
   : unknown;
-export type Constrained<T, R extends readonly Constraint[]> = T & Rules<T, R>;
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+type UnguardedForbids<R extends readonly Constraint[]> = R extends readonly [
+  infer H,
+  ...infer Rest extends readonly Constraint[],
+]
+  ? H extends { kind: 'forbid'; guard?: undefined; when: infer P extends readonly Predicate[] }
+    ? [P, ...UnguardedForbids<Rest>]
+    : UnguardedForbids<Rest>
+  : [];
+type LastPredicates<
+  F extends readonly (readonly Predicate[])[],
+  Prefix extends readonly Predicate[],
+> = F extends readonly [
+  infer H extends readonly Predicate[],
+  ...infer Rest extends readonly (readonly Predicate[])[],
+]
+  ? H extends readonly [...infer I, infer L extends Predicate]
+    ? Same<I, Prefix> extends true
+      ? [L, ...LastPredicates<Rest, Prefix>]
+      : LastPredicates<Rest, Prefix>
+    : LastPredicates<Rest, Prefix>
+  : [];
+type SeenPrefix<Seen extends readonly unknown[], Prefix> = Seen extends readonly [
+  infer H,
+  ...infer Rest,
+]
+  ? Same<H, Prefix> extends true
+    ? true
+    : SeenPrefix<Rest, Prefix>
+  : false;
+// Forbid rules that share every predicate but the last are combined: not all of A, B and X1, and
+// not all of A, B and X2, is the same as not A, or not B, or neither X1 nor X2. Intersecting the
+// rules one by one would multiply their alternatives instead.
+type CombinedForbids<
+  T,
+  F extends readonly (readonly Predicate[])[],
+  All extends readonly (readonly Predicate[])[] = F,
+  Seen extends readonly unknown[] = [],
+> = F extends readonly [
+  infer H extends readonly Predicate[],
+  ...infer Rest extends readonly (readonly Predicate[])[],
+]
+  ? H extends readonly [...infer I extends readonly Predicate[], Predicate]
+    ? SeenPrefix<Seen, I> extends true
+      ? CombinedForbids<T, Rest, All, Seen>
+      : (NotEvery<T, I> | None<T, LastPredicates<All, I>>) &
+          CombinedForbids<T, Rest, All, [...Seen, I]>
+    : never // A forbid with no predicates, or with an open list of them, always applied.
+  : unknown;
+// Each element of a rule tuple is one rule; a union of rules in one element is not supported here.
+// Unguarded exclusive rules are combined into one union over the largest sets of keys that may be
+// active together. Intersecting each rule's union separately would multiply the members (several
+// thousand for push) before TypeScript could discard the redundant ones.
+// Every key once, in rule order; accumulated so that long rule lists stay within the depth limit.
+// Only keys the option type declares take part: the rule-by-rule form never constrained the
+// others, and an undeclared key must not join otherwise independent rules into one group.
+type ExclusiveKeys<
+  T,
+  R extends readonly Constraint[],
+  Acc extends readonly string[] = [],
+> = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
+  ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? IsUnion<Extract<K[number], keyof T>> extends true
+      ? ExclusiveKeys<T, Rest, AddKeys<Acc, K, Extract<keyof T, string>>>
+      : ExclusiveKeys<T, Rest, Acc> // One declared key constrains nothing.
+    : ExclusiveKeys<T, Rest, Acc>
+  : Acc;
+type AddKeys<
+  Acc extends readonly string[],
+  K extends readonly string[],
+  Declared extends string,
+> = K extends readonly [infer H extends string, ...infer Rest extends readonly string[]]
+  ? AddKeys<
+      [H] extends [Acc[number]] ? Acc : [H] extends [Declared] ? [...Acc, H] : Acc,
+      Rest,
+      Declared
+    >
+  : Acc;
+type ConflictPairs<T, R extends readonly Constraint[]> = R[number] extends infer H
+  ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? PairsOf<Extract<K[number], keyof T>>
+    : never
+  : never;
+type PairsOf<K extends string, All extends string = K> = K extends unknown
+  ? `${K}\n${Exclude<All, K>}`
+  : never;
+type CanJoin<H extends string, S extends string, Bad extends string> = [
+  Extract<`${H}\n${S}`, Bad>,
+] extends [never]
+  ? true
+  : false;
+// Each set is wrapped in a tuple so that the sets stay apart in the union.
+type ActiveSets<
+  Keys extends readonly string[],
+  Bad extends string,
+  All extends string,
+  S extends string = never,
+> = Keys extends readonly [infer H extends string, ...infer Rest extends readonly string[]]
+  ? [H] extends [S]
+    ? ActiveSets<Rest, Bad, All, S>
+    : CanJoin<H, S, Bad> extends true
+      ? // Leaving H out can only end in a maximal set when H conflicts with a key that is
+        // already in the set or still undecided; otherwise H must be added. Without this cut,
+        // k independent exclusive pairs would explore 3^k leaves for their 2^k sets.
+        CanJoin<H, S | Rest[number], Bad> extends true
+        ? ActiveSets<Rest, Bad, All, S | H>
+        : ActiveSets<Rest, Bad, All, S | H> | ActiveSets<Rest, Bad, All, S>
+      : ActiveSets<Rest, Bad, All, S>
+  : Maximal<S, Bad, All> extends true
+    ? [S]
+    : never;
+type Maximal<S extends string, Bad extends string, All extends string> = true extends (
+  Exclude<All, S> extends infer H extends string
+    ? H extends unknown
+      ? CanJoin<H, S, Bad>
+      : never
+    : never
+)
+  ? false
+  : true;
+// Keys of exclusive rules that share no key with each other never interact, so each group of
+// connected rules is expanded on its own and the groups are intersected, as single rules were.
+type ExclusiveComponents<
+  T,
+  R extends readonly Constraint[],
+  Groups extends readonly string[] = [],
+> = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
+  ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? IsUnion<Extract<K[number], keyof T>> extends true
+      ? ExclusiveComponents<T, Rest, JoinGroup<Groups, Extract<K[number], keyof T>>>
+      : // A rule with one declared key constrains nothing, and one with none is left to
+        // UnsatisfiableRule. Leaving them out also keeps such keys from being walked first.
+        ExclusiveComponents<T, Rest, Groups>
+    : ExclusiveComponents<T, Rest, Groups>
+  : Groups;
+type JoinGroup<
+  Groups extends readonly string[],
+  K extends string,
+  Kept extends readonly string[] = [],
+> = Groups extends readonly [infer G extends string, ...infer Rest extends readonly string[]]
+  ? [Extract<G, K>] extends [never]
+    ? JoinGroup<Rest, K, [...Kept, G]>
+    : JoinGroup<Rest, K | G, Kept>
+  : [...Kept, K];
+type KeysIn<
+  Keys extends readonly string[],
+  G extends string,
+  Acc extends readonly string[] = [],
+> = Keys extends readonly [infer H extends string, ...infer Rest extends readonly string[]]
+  ? KeysIn<Rest, G, [H] extends [G] ? [...Acc, H] : Acc>
+  : Acc;
+// When every two keys of a group conflict (one rule, or rules that pair them all), at most one key
+// is active, which the per-key union of Exclusive states without walking the subsets.
+// Walking the subsets of a larger group can reach the instantiation limit (some 21-key groups do,
+// depending on how their rules overlap), so its rules are expanded one by one there, as before.
+// The largest group in the catalogue has 6 keys.
+type SmallGroup = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
+type RulesInGroup<T, R extends readonly Constraint[], G extends string> = R extends readonly [
+  infer H,
+  ...infer Rest extends readonly Constraint[],
+]
+  ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? [Extract<K[number], G>] extends [never]
+      ? RulesInGroup<T, Rest, G>
+      : Exclusive<T, Extract<K[number], keyof T>> & RulesInGroup<T, Rest, G>
+    : RulesInGroup<T, Rest, G>
+  : unknown;
+type GroupExclusive<
+  T,
+  R extends readonly Constraint[],
+  Keys extends readonly string[],
+  Bad extends string,
+> = [PairsOf<Keys[number]>] extends [Bad]
+  ? Exclusive<T, Extract<Keys[number], keyof T>>
+  : Keys['length'] extends SmallGroup
+    ? GroupSets<T, Keys, Bad>
+    : RulesInGroup<T, R, Keys[number]>;
+type GroupSets<T, Keys extends readonly string[], Bad extends string> = ActiveSets<
+  Keys,
+  Bad,
+  Keys[number]
+> extends infer Set
+  ? Set extends [infer S extends string]
+    ? Pick<T, Extract<S, keyof T>> & Inactive<T, Extract<Exclude<Keys[number], S>, keyof T>>
+    : never
+  : never;
+// An exclusive rule none of whose keys the type declares made the whole option type never when
+// each rule was expanded on its own. The combined expansion keeps that result.
+type UnsatisfiableRule<T, R extends readonly Constraint[]> = number extends R['length']
+  ? false
+  : true extends (
+        R[number] extends infer H
+          ? H extends {
+              kind: 'exclusive';
+              guard?: undefined;
+              keys: infer K extends readonly string[];
+            }
+            ? [Extract<K[number], keyof T>] extends [never]
+              ? true
+              : false
+            : false
+          : false
+      )
+    ? true
+    : false;
+type GroupsExclusive<
+  T,
+  R extends readonly Constraint[],
+  Groups extends readonly string[],
+  Keys extends readonly string[],
+  Bad extends string,
+> = Groups extends readonly [infer G extends string, ...infer Rest extends readonly string[]]
+  ? GroupExclusive<T, R, KeysIn<Keys, G>, Bad> & GroupsExclusive<T, R, Rest, Keys, Bad>
+  : unknown;
+type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
+  T,
+  R,
+  ExclusiveComponents<T, R>,
+  ExclusiveKeys<T, R>,
+  ConflictPairs<T, R>
+>;
+export type Constrained<T, R extends readonly Constraint[]> = T &
+  (UnsatisfiableRule<T, R> extends true ? never : unknown) &
+  CombinedExclusive<T, R> &
+  CombinedForbids<T, UnguardedForbids<R>> &
+  Rules<T, R>;
 
 /** The requirement of one rule, without intersecting the entire input state again. */
 export type ConstraintRequirement<T, R extends Constraint> = Apply<T, R>;
