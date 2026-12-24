@@ -7,8 +7,9 @@
  *
  * Only the argv is redacted. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`),
  * which hides URL credentials in many but not all messages, is reported as it is, and so are
- * secrets in a URL query string, a URL password with an unencoded `/` and no `:` before it, proxy credentials written without a scheme (`user:pass@proxy`)
- * and an inline `credential.helper` script.
+ * secrets in a URL query string, a URL password with an unencoded `/` (unless a `:` precedes
+ * that `/` and is followed by something other than digits), proxy credentials written without
+ * a scheme (`user:pass@proxy`) and an inline `credential.helper` script.
  */
 
 /** The text that replaces a redacted credential. */
@@ -115,7 +116,8 @@ export function redactArgv(argv: readonly string[]): string[] {
     }
     if (isExtraHeaderKey(word)) {
       afterKey = true;
-      return word;
+      // The key itself can name a URL with user information.
+      return redactUrlUserinfo(word);
     }
     // `git config --value=<pattern>` (or `--val=`, or `--value <pattern>`) names an old value.
     if (hasKey && afterValueOption) {
@@ -134,8 +136,8 @@ export function redactArgv(argv: readonly string[]): string[] {
   });
 }
 
-/** `--value`, or an abbreviation of it down to `--val`, alone or with `=<pattern>`. */
-const VALUE_OPTION = /^--val(?:u|ue)?(?:=|$)/;
+/** `--value`, or an abbreviation of it down to `--v`, alone or with `=<pattern>`. */
+const VALUE_OPTION = /^--v(?:a(?:l(?:ue?)?)?)?(?:=|$)/;
 
 /** Whether `word` is a bare `http.extraHeader` or `http.<url>.extraHeader` key. */
 function isExtraHeaderKey(word: string): boolean {
