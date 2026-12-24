@@ -717,6 +717,19 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     },
   );
 
+  it('checks a Git directory placed inside another submodule Git directory', async () => {
+    const outer = join(work, '.git', 'modules', 'a');
+    execFileSync('git', ['init', '-q', '--bare', outer]);
+    const inner = join(outer, 'hooks', 'x');
+    execFileSync('git', ['init', '-q', '--bare', inner]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(inner, 'config'), 'core.sshCommand', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule a/hooks/x',
+      'core.sshcommand',
+    ]);
+  });
+
   it('checks a modules directory that is itself a Git directory', async () => {
     const modules = join(work, '.git', 'modules');
     execFileSync('git', ['init', '-q', '--bare', modules]);

@@ -234,12 +234,19 @@ async function assertDataOnlyRepoConfig(
     ]),
   ];
   for (const root of moduleRoots) {
+    // A checked-out submodule's Git directory is reached by the walk and again from the worktree.
+    if (budget.seen.has(root)) {
+      continue;
+    }
+    budget.seen.add(root);
     // A submodule named `.` keeps its Git directory in `modules` itself.
     const rootEntries = await listDirectory(fs, root);
     if (
       rootEntries.some((entry) => entry.toLowerCase() === 'head') &&
-      (await isGitDirectory(runner, root))
+      (await isGitDirectory(runner, root)) &&
+      !budget.seen.has(`git:${root}`)
     ) {
+      budget.seen.add(`git:${root}`);
       spendGitDir(budget, label, where);
       await assertDataOnlyRepoConfig(
         runner.withOptions({ env: { GIT_WORK_TREE: root } }),
@@ -271,6 +278,8 @@ interface ModuleWalkBudget {
   left: number;
   /** The Git directories it may still check, each of which runs several Git commands. */
   gitDirsLeft: number;
+  /** The `modules` roots walked and Git directories checked, so none is checked twice. */
+  readonly seen: Set<string>;
 }
 
 /** How many submodule Git directories the check may run Git in. */
@@ -295,7 +304,7 @@ function spendListing(
 
 /** A new allowance for one untrusted open, shared by every check it runs. */
 function newModuleWalkBudget(): ModuleWalkBudget {
-  return { left: MAX_MODULE_DIRS, gitDirsLeft: MAX_MODULE_GIT_DIRS };
+  return { left: MAX_MODULE_DIRS, gitDirsLeft: MAX_MODULE_GIT_DIRS, seen: new Set() };
 }
 
 /** Count one more Git directory to check, or refuse when there are too many. */
@@ -420,9 +429,21 @@ async function assertDataOnlyModuleDirs(
   depth: number,
   prefix: string,
   budget: ModuleWalkBudget,
+  inside: 'modules' | 'gitDir' | 'objects' = 'modules',
 ): Promise<void> {
   spendListing(budget, label, where);
-  const names = await listDirectory(fs, dir);
+  const names = (await listDirectory(fs, dir)).filter((name) => {
+    const lower = name.toLowerCase();
+    // Inside a Git directory its own `modules` is walked by its own check, and the standard
+    // object directories hold no Git directories.
+    if (inside === 'gitDir') {
+      return lower !== 'modules';
+    }
+    if (inside === 'objects') {
+      return !(/^[0-9a-f]{2}$/.test(lower) || lower === 'pack' || lower === 'info');
+    }
+    return true;
+  });
   if (names.length > 0 && depth >= MAX_MODULE_DEPTH) {
     throw new GitError(
       'UnsafeRepoConfig',
@@ -443,17 +464,32 @@ async function assertDataOnlyModuleDirs(
       entries.some((entry) => entry.toLowerCase() === 'head') &&
       (await isGitDirectory(runner, path));
     if (isGitDir) {
-      spendGitDir(budget, label, where);
-      // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
-      // missing once the submodule is removed from the worktree.
-      await assertDataOnlyRepoConfig(
-        runner.withOptions({ env: { GIT_WORK_TREE: path } }),
+      if (!budget.seen.has(`git:${path}`)) {
+        budget.seen.add(`git:${path}`);
+        spendGitDir(budget, label, where);
+        // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
+        // missing once the submodule is removed from the worktree.
+        await assertDataOnlyRepoConfig(
+          runner.withOptions({ env: { GIT_WORK_TREE: path } }),
+          fs,
+          { type: 'bare', gitDir: path },
+          `${label} (submodule ${prefix}${name})`,
+          true,
+          depth + 1,
+          budget,
+        );
+      }
+      // A submodule named `<name>/hooks/x` keeps its Git directory inside this one.
+      await assertDataOnlyModuleDirs(
+        runner,
         fs,
-        { type: 'bare', gitDir: path },
-        `${label} (submodule ${prefix}${name})`,
-        true,
+        path,
+        label,
+        where,
         depth + 1,
+        `${prefix}${name}/`,
         budget,
+        'gitDir',
       );
     } else if (entries.length > 0) {
       await assertDataOnlyModuleDirs(
@@ -465,6 +501,7 @@ async function assertDataOnlyModuleDirs(
         depth + 1,
         `${prefix}${name}/`,
         budget,
+        inside === 'gitDir' && name.toLowerCase() === 'objects' ? 'objects' : 'modules',
       );
     }
   }
