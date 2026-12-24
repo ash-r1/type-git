@@ -342,6 +342,13 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     ]);
   });
 
+  it('hides a word where a header assignment and URL user information meet', () => {
+    expect(redactArgvWord('https://u:secret-http.extraheader=x@h/r')).toBe('***');
+    expect(
+      redactArgvWord('credential.https://example.com/repo.helper=!curl https://u:p.helper=s@r/x'),
+    ).toBe('credential.https://example.com/repo.helper=!curl https://***@r/x');
+  });
+
   it('reads a credential key apart only at the start of a word', () => {
     expect(redactArgvWord('credential.https://u:p.helper=w@host.interactive=false')).toBe(
       'credential.https://***@host.interactive=false',

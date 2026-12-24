@@ -121,17 +121,19 @@ export function redactMessageUrls(message: string): string {
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {
   const redacted = redactHeaderAssignment(word);
+  // A header assignment and URL user information in one word: either can sit inside the other
+  // (a password that holds `http.extraheader=`), so the whole word is hidden.
+  if (redacted !== word && redactUrlUserinfo(word) !== word) {
+    return REDACTED;
+  }
   // `credential.<url>.<name>=<value>` (as a credential plan adds with `-c`): the URL and the value
   // are read apart, so an `@` in a user name or a helper path does not hide the key.
   const credential = redacted.search(CREDENTIAL_PREFIX);
   if (credential !== -1) {
-    // The last match: a password can itself hold `.helper=`.
+    // The first match, when the URL before it is a bare host: a password cannot sit in a host,
+    // and a later match can sit in the value (a helper command with its own URL).
     CREDENTIAL_NAME.lastIndex = credential;
-    let name: RegExpExecArray | null = null;
-    for (let match = CREDENTIAL_NAME.exec(redacted); match !== null; ) {
-      name = match;
-      match = CREDENTIAL_NAME.exec(redacted);
-    }
+    const name = CREDENTIAL_NAME.exec(redacted);
     if (name !== null && hostOnly(redacted.slice(0, name.index))) {
       const end = name.index + name[0].length;
       return redactUrlUserinfo(redacted.slice(0, end)) + redactUrlUserinfo(redacted.slice(end));
