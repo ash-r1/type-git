@@ -1,7 +1,7 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { MergeOpts, MergeResult, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { MergeControlOpts, MergeOpts, MergeResult, WorktreeRepo } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { mergeContinueOptions } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parsePorcelainV2 } from '../parsers/index.js';
@@ -11,16 +11,40 @@ import { parsePorcelainV2 } from '../parsers/index.js';
  *
  * Wraps: `git merge`
  *
+ * To conclude a merge in progress, pass only the options: `merge(repo, { continue: true })`.
+ *
  * @example
  * ```typescript
  * const result = await git.merge(repo, 'feature-branch');
+ * await git.merge(repo, { abort: true });
  * ```
  */
-export async function merge(
+export function merge(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
+export function merge(
   repo: WorktreeRepo,
   branch: string,
   opts?: MergeOpts & ExecOpts,
+): Promise<MergeResult>;
+export async function merge(
+  repo: WorktreeRepo,
+  branchOrOpts: string | MergeControlOpts,
+  maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
+  let branch: string;
+  let opts: (MergeOpts & ExecOpts) | undefined;
+  if (typeof branchOrOpts === 'object' && branchOrOpts !== null) {
+    if (maybeOpts !== undefined) {
+      throw new GitArgumentError('merge: pass the options once, without a branch');
+    }
+    opts = branchOrOpts;
+    if (!(opts.abort || opts.continue || opts.quit)) {
+      throw new GitArgumentError('merge: without a branch, pass abort, continue or quit');
+    }
+    branch = '';
+  } else {
+    branch = branchOrOpts;
+    opts = maybeOpts;
+  }
   const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('merge', opts);

@@ -125,6 +125,10 @@ export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit
     args.push(checkedRevision('log', 'ref', opts.ref));
   }
 
+  if (opts?.paths && opts.paths.length > 0) {
+    args.push('--', ...opts.paths);
+  }
+
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
