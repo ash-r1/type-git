@@ -1,7 +1,7 @@
 /** `openRepo(ctx, path, { untrusted: true })` keeps the repository's own hooks and config from running programs. */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { chmod, cp, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -529,6 +529,65 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       'Git directory of the repository that contains it',
     ]);
   });
+
+  it('accepts the variables Git passes on to submodules or does not read', async () => {
+    for (const env of <Record<string, string>[]>[
+      { GIT_PREFIX: 'sub/' },
+      { GIT_CONFIG_COUNT: '0' },
+      { GIT_CONFIG_PARAMETERS: "'core.quotepath'='false'" },
+    ]) {
+      await expect(
+        tg.openRepo({ ...git, env: { ...git.env, ...env } }, work, { untrusted: true }),
+      ).resolves.toBeDefined();
+    }
+  });
+
+  it('refuses a repository-redirecting variable for a bare repository too', async () => {
+    const bare = join(tempDir, 'bare.git');
+    execFileSync('git', ['init', '-q', '--bare', bare]);
+    for (const name of ['GIT_WORK_TREE', 'GIT_OBJECT_DIRECTORY', 'GIT_SHALLOW_FILE']) {
+      const redirected = { ...git, env: { ...git.env, [name]: join(tempDir, 'elsewhere') } };
+      await expectRefused(tg.openBareRepo(redirected, bare, { untrusted: true }), [name]);
+    }
+  });
+
+  it('asks the file system for a .git entry the directory listing leaves out', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'x']);
+    const head = gitIn(work, ['rev-parse', 'HEAD']).trim();
+    gitIn(work, ['update-index', '--add', '--cacheinfo', `160000,${head},sub`]);
+    await mkdir(join(work, 'sub'));
+    await writeFile(join(work, 'sub', 'file'), 'x');
+    await writeFile(join(work, 'sub', '.git'), 'gitdir: ../.git\n');
+    const runtime = createNodeAdapters();
+    const list = runtime.fs.readDirectory?.bind(runtime.fs);
+    if (list === undefined) {
+      throw new Error('the Node.js adapter lists directories');
+    }
+    // A listing that matches `.GIT` to `.git` may report the entry under another name.
+    const fs = Object.assign(Object.create(runtime.fs) as RuntimeAdapters['fs'], {
+      readDirectory: async (path: string): Promise<string[]> =>
+        (await list(path)).filter((name) => !(path.endsWith('sub') && name === '.git')),
+    });
+    await expectRefused(tg.openRepo({ runtime: { ...runtime, fs } }, work, { untrusted: true }), [
+      'submodule sub',
+      'Git directory of the repository that contains it',
+    ]);
+  });
+
+  // Linux file names are bytes; other platforms refuse a name that is not valid UTF-8.
+  it.runIf(process.platform === 'linux')(
+    'refuses a worktree whose top-level path is not valid UTF-8',
+    async () => {
+      // The Git directory lives elsewhere, so only the worktree path has the odd byte.
+      const gitDir = join(tempDir, 'gitdir');
+      execFileSync('git', ['init', '-q', '--separate-git-dir', gitDir, join(tempDir, 'w')]);
+      const odd = Buffer.concat([Buffer.from(join(tempDir, 'w')), Buffer.from([0xff])]);
+      renameSync(join(tempDir, 'w'), odd);
+      const link = join(tempDir, 'link');
+      symlinkSync(odd, link);
+      await expectRefused(tg.openRepo(git, link, { untrusted: true }), ['U+FFFD']);
+    },
+  );
 
   it.skipIf(process.platform === 'win32')(
     'refuses a submodule path that links back to the repository',

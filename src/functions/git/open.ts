@@ -18,7 +18,7 @@ import {
 import { snapshotCredential } from '../../internal/credential-plan.js';
 import { optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
-import { compareVersions } from '../../internal/version.js';
+import { compareVersions, gitVersionFromOutput } from '../../internal/version.js';
 import {
   type CliRunner,
   type CliRunnerOptions,
@@ -996,21 +996,18 @@ async function openRepository(
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
   if (opts?.untrusted === true) {
+    // Refused before any process starts.
+    assertNoRepositoryEnv(repoRunner, path);
     // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
     // Git than the context's.
     const versionResult = await repoRunner.runOrThrow({ type: 'global' }, ['--version']);
-    const gitVersion =
-      versionResult.stdout.match(/git version (\S+)/)?.[1] ?? versionResult.stdout.trim();
+    const gitVersion = gitVersionFromOutput(versionResult.stdout);
     if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
       throw new GitError(
         'UnsupportedGitVersion',
         `untrusted: true needs Git ${UNTRUSTED_REPO_MIN_GIT_VERSION} or later (found ${gitVersion})`,
       );
     }
-  }
-
-  if (opts?.untrusted === true) {
-    assertNoRepositoryEnv(repoRunner, path);
   }
 
   // Check if it's a bare repository

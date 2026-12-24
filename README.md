@@ -625,6 +625,8 @@ lists what each API level checks and what stays the caller's responsibility.
   `GIT_CONFIG_COUNT` and `GIT_PREFIX`: Git clears them inside a
   submodule, so the checks would read other files than the commands that follow. A per-call `env`
   and later changes to `process.env` are not checked, so do not set these variables there.
+- A worktree whose top-level path is not valid UTF-8 is refused, and so is a submodule directory
+  whose `.git` entry leads back to the Git directory of the repository that contains it.
 - The check runs once, when the repository is opened, so nobody else may change the directory
   while you use it. Your own global and system configuration is still trusted. Open a worktree
   by its top-level directory, not its `.git` directory. Untrusted mode needs Git 2.38 or later.
