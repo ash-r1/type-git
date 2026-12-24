@@ -226,6 +226,22 @@ async function assertDataOnlyRepoConfig(
     ]),
   ];
   for (const root of moduleRoots) {
+    // A submodule named `.` keeps its Git directory in `modules` itself.
+    const rootEntries = await listDirectory(fs, root);
+    if (
+      rootEntries.some((entry) => entry.toLowerCase() === 'head') &&
+      (await isGitDirectory(runner, root))
+    ) {
+      await assertDataOnlyRepoConfig(
+        runner.withOptions({ env: { GIT_WORK_TREE: root } }),
+        fs,
+        { type: 'bare', gitDir: root },
+        `${label} (submodule .)`,
+        true,
+        depth + 1,
+        budget,
+      );
+    }
     await assertDataOnlyModuleDirs(runner, fs, root, label, where, depth, '', budget);
   }
 }

@@ -680,6 +680,17 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     },
   );
 
+  it('checks a modules directory that is itself a Git directory', async () => {
+    const modules = join(work, '.git', 'modules');
+    execFileSync('git', ['init', '-q', '--bare', modules]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(modules, 'config'), 'filter.x.smudge', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule .',
+      'filter.x.smudge',
+    ]);
+  });
+
   it('checks the modules of a Git directory that is not registered below worktrees', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     const other = join(tempDir, 'other');
