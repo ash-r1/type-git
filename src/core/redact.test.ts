@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
-import { redactArgv, redactArgvWord } from './redact.js';
+import { redactArgv, redactArgvWord, redactText } from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
 
@@ -167,6 +167,59 @@ describe('redactArgv with a word that ends like an extraHeader key', () => {
       'http.https://***@h.test/.extraHeader',
       '***',
     ]);
+
+describe('redactText', () => {
+  it('replaces URL user information in quoted and unquoted URLs of a message', () => {
+    expect(
+      redactText(
+        "fatal: unable to access 'https://user:token@example.com/repo.git/': The requested URL " +
+          'returned error: 403',
+      ),
+    ).toBe(
+      "fatal: unable to access 'https://***@example.com/repo.git/': The requested URL returned " +
+        'error: 403',
+    );
+    expect(redactText('remote: see https://a:b@x.test/p and ssh://git@y.test/q\n')).toBe(
+      'remote: see https://***@x.test/p and ssh://***@y.test/q\n',
+    );
+  });
+
+  it('ends a URL at white space or a quote, so text after it is kept', () => {
+    expect(redactText("'https://example.com/r' failed for me@example.com/x")).toBe(
+      "'https://example.com/r' failed for me@example.com/x",
+    );
+  });
+
+  it('replaces an http.extraHeader value in a trace line up to the closing quote', () => {
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:463 trace: built-in: git -c 'http.extraHeader=Authorization: " +
+          "Bearer abc' fetch origin",
+      ),
+    ).toBe("12:00:00.000000 git.c:463 trace: built-in: git -c 'http.extraHeader=***' fetch origin");
+    // Without quotes, the value (which may contain spaces) runs to the end of the line.
+    expect(redactText('git -c http.https://h/.extraheader=Authorization: Bearer abc\nnext')).toBe(
+      'git -c http.https://h/.extraheader=***\nnext',
+    );
+  });
+
+  it('returns text without a URL or header unchanged', () => {
+    const text = 'error: cannot lock ref refs/heads/main';
+    expect(redactText(text)).toBe(text);
+  });
+});
+
+describe('GitError redaction of messages', () => {
+  it('redacts the message and stderr, and keeps stdout', () => {
+    const error = new GitError('NonZeroExit', "unable to access 'https://u:p@h.test/r/'", {
+      stdout: 'https://u:p@h.test/r',
+      stderr: "fatal: unable to access 'https://u:p@h.test/r/'\n",
+      firstProbe: { argv: ['fetch'], exitCode: 128, stderr: 'https://u:p@h.test/r' },
+    });
+    expect(error.message).toBe("unable to access 'https://***@h.test/r/'");
+    expect(error.context.stderr).toBe("fatal: unable to access 'https://***@h.test/r/'\n");
+    expect(error.context.firstProbe?.stderr).toBe('https://***@h.test/r');
+    expect(error.context.stdout).toBe('https://u:p@h.test/r');
   });
 });
 

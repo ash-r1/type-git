@@ -1,16 +1,17 @@
 /**
- * Redaction of credentials from the argv that errors and audit events report.
+ * Redaction of credentials from what errors and audit events report.
  *
  * A URL may carry a user name and password or token (`https://user:token@host/repo.git`), and
  * `http.extraHeader` usually carries an `Authorization` header. type-git reports the argv it
  * spawned; the reported copy replaces these with `***`, and the spawned argv is unchanged.
+ * The same is done to Git's messages that type-git reports for diagnosis: the message and
+ * `stderr` of a `GitError`, the `stderr` of an audit `end` event and the trace lines passed to
+ * `onTrace`. `stdout`, which is the command's data, is reported as it is.
  *
  * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
- * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
- * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
- * query string, a password of digits followed by an unencoded `/` (`user:123/4@host`, which reads
- * as a port), proxy credentials written without a scheme (`user:pass@proxy`) and an inline
- * `credential.helper` script.
+ * replaced too. Not redacted: secrets in a URL query string, a password of digits followed by an
+ * unencoded `/` (`user:123/4@host`, which reads as a port), proxy credentials written without a
+ * scheme (`user:pass@proxy`) and an inline `credential.helper` script.
  */
 
 /** The text that replaces a redacted credential. */
@@ -158,3 +159,23 @@ function isExtraHeaderKey(word: string): boolean {
   const lower = word.toLowerCase();
   return lower.startsWith('http.') && lower.endsWith('.extraheader');
 }
+
+/**
+ * Return `text`, a message or trace line, with URL user information and `http.extraHeader` values
+ * replaced by `***`. A URL ends at white space or a quote; an `http.extraHeader` value runs to the
+ * next quote or the end of the line.
+ */
+export function redactText(text: string): string {
+  if (!(text.includes('://') || /extraheader=/i.test(text))) {
+    return text;
+  }
+  return text
+    .replace(TEXT_HEADER_ASSIGNMENT, (_match, key: string) => `${key}${REDACTED}`)
+    .replace(TEXT_URL_TOKEN, (token) => redactUrlUserinfo(token));
+}
+
+/** An `http.extraHeader` or `http.<url>.extraHeader` assignment in a text, with its value. */
+const TEXT_HEADER_ASSIGNMENT = /(http\.(?:[^\s'"=]*\.)?extraheader=)[^'"\r\n]*/gi;
+
+/** A run of characters that can be part of a URL in a text: up to white space or a quote. */
+const TEXT_URL_TOKEN = /[^\s'"`<>]*:\/\/[^\s'"`<>]*/g;
