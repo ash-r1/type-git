@@ -16,7 +16,6 @@ import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { outputLines } from '../parsers/index.js';
 
 /**
  * List submodules
@@ -74,22 +73,39 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     entries.set(name, entry);
   }
 
+  // `submodule status` prints paths unquoted and a describe part can hold any tag name, so its
+  // lines are read against the gitlink paths of the index, in the same order.
+  const lsArgs = ['ls-files', '-z', '--stage'];
+  const listed = await runner.run(context, lsArgs, { signal: opts?.signal });
+  runner.checkResult(context, lsArgs, listed);
+  const gitlinks: string[] = [];
+  for (const record of listed.stdout.split('\0')) {
+    const tab = record.indexOf('\t');
+    const path = record.slice(tab + 1);
+    // An unmerged gitlink has one index entry per stage and one status line.
+    if (record.startsWith('160000 ') && tab > 0 && gitlinks.at(-1) !== path) {
+      gitlinks.push(path);
+    }
+  }
+
   const submodules: SubmoduleInfo[] = [];
-  // Not trimmed: the first column is a space for an up-to-date submodule, and a path may end in
-  // spaces.
-  for (const line of outputLines(result.stdout)) {
-    // Format: <state><sha1> <path>[ (<describe>)], where only the " " and "+" states carry a
-    // describe part (empty when nothing describes the commit). A path may contain " (...)".
-    const match = line.match(/^([ +\-U]?)([a-f0-9]+) (.+)$/s);
-    const state = match?.[1];
-    const commit = match?.[2];
-    const rest = match?.[3];
-    if (state === undefined || commit === undefined || rest === undefined) {
+  const stdout = result.stdout;
+  let at = 0;
+  for (const path of gitlinks) {
+    // Format: <state><sha1> <path>[ (<describe>)]; only the " " and "+" states carry a describe
+    // part, which holds no newline.
+    const head = /^([ +\-U]?)([a-f0-9]+) /.exec(stdout.slice(at));
+    const commit = head?.[2];
+    const start = at + (head?.[0].length ?? 0);
+    if (commit === undefined || !stdout.startsWith(path, start)) {
       continue;
     }
-    // A describe part never contains a space (no ref name does), so it starts at the last " (".
-    const described = state === '-' || state === 'U' ? undefined : rest.match(/^(.*) \([^ ]*\)$/s);
-    const path = described?.[1] ?? rest;
+    const end = stdout.indexOf('\n', start + path.length);
+    const tail = stdout.slice(start + path.length, end < 0 ? undefined : end).replace(/\r$/, '');
+    if (tail !== '' && !(tail.startsWith(' (') && tail.endsWith(')'))) {
+      continue;
+    }
+    at = end < 0 ? stdout.length : end + 1;
     const name = nameOfPath.get(path) ?? path;
     const entry = entries.get(name);
     submodules.push({

@@ -9,7 +9,8 @@ untranslated output, so a translated locale no longer hides the pruned branches.
 `branch` of a submodule whose name differs from its path are no longer empty, and `name` is the
 submodule's name instead of its path. An aborted `submoduleList()` now reports the abort instead of
 returning an empty list.
-`submoduleList()` also reads a submodule path that contains ` (...)`, and `remoteList()` reads the
+`submoduleList()` also reads a submodule path that contains ` (...)`, or whose commit is described
+by a tag name with spaces, and `remoteList()` reads the
 fetch URL of a promisor remote, whose fetch line ends in its filter (such as ` [blob:none]`).
 When `.gitmodules` names one path in two sections, the section that sets it last is used, as in
 Git.

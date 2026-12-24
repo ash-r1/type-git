@@ -215,4 +215,42 @@ describe('remotePrune dry run and submodule names', () => {
       expect(entry).toMatchObject({ path: 'p', ...expected });
     }
   });
+
+  it('reads the path when a describe part has spaces and parentheses', async () => {
+    const sub = await tg.init(git, join(base, 'sub5'), { initialBranch: 'main' });
+    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
+    const parent = await tg.init(git, join(base, 'parent5'), { initialBranch: 'main' });
+    for (const path of ['lib', 'x (y)']) {
+      const added = await tg.raw(parent, [
+        '-c',
+        'protocol.file.allow=always',
+        'submodule',
+        'add',
+        '-q',
+        join(base, 'sub5'),
+        path,
+      ]);
+      expect(added.exitCode, added.stderr).toBe(0);
+    }
+    // `git describe` prints the name in the tag object, which may hold spaces and " (".
+    const lib = await tg.openRepo(git, join(base, 'parent5', 'lib'));
+    const head = (await tg.raw(lib, ['rev-parse', 'HEAD'])).stdout.trim();
+    const tagObject = `object ${head}\ntype commit\ntag rel (1\ntagger T <t@example.test> 0 +0000\n\nm\n`;
+    await writeFile(join(base, 'tag-object'), tagObject);
+    const written = await tg.raw(lib, [
+      'hash-object',
+      '-t',
+      'tag',
+      '-w',
+      '--literally',
+      join(base, 'tag-object'),
+    ]);
+    expect(written.exitCode, written.stderr).toBe(0);
+    await tg.raw(lib, ['update-ref', 'refs/tags/v1', written.stdout.trim()]);
+    const status = await tg.raw(parent, ['submodule', 'status']);
+    expect(status.stdout).toContain(' lib (rel (1');
+    const list = await tg.submoduleList(parent);
+    expect(list.map((e) => e.path)).toEqual(['lib', 'x (y)']);
+    expect(list[0]?.url).toBe(join(base, 'sub5'));
+  });
 });
