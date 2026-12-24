@@ -18,6 +18,7 @@ import type { GitContext } from '../core/context.js';
 import { checkedOperands } from '../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
+import { checkedPathList } from '../functions/shared.js';
 
 describe('convenience APIs reject option-like operands', () => {
   let git: GitContext;
@@ -192,6 +193,67 @@ describe('convenience APIs reject option-like operands', () => {
       await expectRejected(() => tg.configUnsetRaw(repo, '--global'));
       await expectRejected(() => tg.globalConfigSetRaw(git, '--file=/tmp/x', 'value'));
       await expectRejected(() => tg.globalConfigGetRaw(git, `--file=${marker}`));
+    });
+  });
+
+  describe('values that are not strings', () => {
+    /** Values whose text, once converted to a string, would start with '-'. */
+    const nonStrings = (word: string): unknown[] => [
+      [word],
+      { toString: () => word },
+      new String(word),
+    ];
+    const as = (value: unknown): string => value as string;
+
+    it('transport operands refuse them', async () => {
+      for (const value of nonStrings(uploadPack())) {
+        await expectRejected(() => tg.fetch(repo, { remote: as(value) }));
+        await expectRejected(() => tg.fetch(repo, { remote: 'origin', refspec: as(value) }));
+        await expectRejected(() => tg.fetch(repo, { remote: 'origin', refspec: [as(value)] }));
+        await expectRejected(() => tg.pull(repo, { remote: as(value) }));
+        await expectRejected(() => tg.lsRemote(repo, as(value)));
+        await expectRejected(() => tg.lsRemote(git, as(value)));
+        await expectRejected(() => tg.clone(git, as(value), join(tempDir, 'c')));
+        await expectRejected(() => tg.fetch(bare, { remote: as(value) }));
+      }
+      for (const value of nonStrings(receivePack())) {
+        await expectRejected(() => tg.push(repo, { remote: as(value) }));
+      }
+    });
+
+    it('revision operands refuse them', async () => {
+      for (const value of nonStrings(output())) {
+        await expectRejected(() => tg.log(repo, { ref: as(value) }));
+        await expectRejected(() => tg.show(repo, as(value)));
+        await expectRejected(() => tg.diff(repo, as(value)));
+        await expectRejected(() => tg.lfsPreDownload(repo, { ref: as(value) }));
+      }
+    });
+
+    it('a list given as a string is refused instead of split into characters', async () => {
+      await expectRejected(() => tg.remoteUpdate(repo, 'origin' as unknown as string[]));
+    });
+
+    it('list checks return the strings they checked', () => {
+      /** A one-element list whose element reads `first`, then `later` on every other read. */
+      const changing = (first: string, later: string): string[] => {
+        let reads = 0;
+        const list: string[] = [];
+        Object.defineProperty(list, 0, {
+          enumerable: true,
+          get: () => (reads++ === 0 ? first : later),
+        });
+        return list;
+      };
+      expect(checkedOperands('fetch', 'refspec', changing('main', output()))).toEqual(['main']);
+      expect(checkedPathList('add', 'paths', changing('a.txt', 'b\0'))).toEqual(['a.txt']);
+    });
+
+    it('raw() refuses an argv word that is not a string', async () => {
+      for (const value of [...nonStrings(output()), 1, null, undefined]) {
+        await expectRejected(() => tg.raw(repo, ['log', as(value)]));
+        await expectRejected(() => tg.raw(git, ['ls-remote', as(value)]));
+      }
     });
   });
 

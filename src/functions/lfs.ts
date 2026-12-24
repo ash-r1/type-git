@@ -143,13 +143,14 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   args.push(checkedOperand('lfsPush', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);
-  if (opts?.stdin && oids === undefined && opts.ref) {
+  if (opts?.stdin && oids === undefined && values.length > 0) {
     // git-lfs resolves each stdin line with git rev-parse, which reads --all as an option,
-    // and a line feed inside the ref would start another line.
-    checkedOperand('lfsPush', 'ref', opts.ref);
-    if (opts.ref.includes('\n')) {
+    // and a line feed inside the ref would start another line. The check reads the same value
+    // that is written to stdin.
+    const ref = checkedOperand('lfsPush', 'ref', values[0] as string);
+    if (ref.includes('\n')) {
       throw new GitArgumentError(
-        `lfsPush: ref must not contain a line feed with stdin (got ${JSON.stringify(opts.ref)}).`,
+        `lfsPush: ref must not contain a line feed with stdin (got ${JSON.stringify(ref)}).`,
       );
     }
   }

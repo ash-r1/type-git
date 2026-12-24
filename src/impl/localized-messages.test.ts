@@ -11,7 +11,7 @@
  * cannot be mistaken for a passing one.
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:net';
@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { GitError } from '../core/types.js';
@@ -52,6 +53,49 @@ if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) 
   throw new Error(
     'TYPE_GIT_REQUIRE_LOCALEDEF=true but `localedef -i en_US -f UTF-8` failed: install locales',
   );
+}
+
+/** 2.53.0-rc0 and -rc1 (and builds on top of them) predate the "gettext: enabled" line. */
+const UNREPORTED_RC = /^git version 2\.53\.0[.-]rc[01]\b/;
+
+/**
+ * False only when the selected Git says it was built without gettext (NO_GETTEXT): since Git
+ * 2.53.0-rc2 `git version --build-options` prints "gettext: enabled" for a build that can
+ * translate, and such a build ignores every catalog. Older releases (2.53.0-rc0 and -rc1
+ * included) do not report it, so the tests still run.
+ */
+const GETTEXT = (() => {
+  // Without a compiled locale (any OS but Linux, or no localedef) the suite skips anyway.
+  if (LOCALES === undefined || !gitAtLeast(2, 53)) {
+    return true;
+  }
+  const result = spawnSync('git', ['version', '--build-options'], {
+    encoding: 'utf8',
+    timeout: 10000,
+  });
+  if (result.status !== 0) {
+    // The failing expect stops the module before the suite's afterAll is registered.
+    rmSync(LOCALES, { recursive: true, force: true });
+  }
+  expect(result.status, result.stderr).toBe(0);
+  const lines = result.stdout.split('\n');
+  if (lines.includes('gettext: enabled')) {
+    return true;
+  }
+  return UNREPORTED_RC.test(lines[0] ?? '');
+})();
+
+// A Git that cannot translate turns the untranslated cases into no-ops too, so the whole suite
+// skips, and CI (which requires the suite) fails instead of passing without the control.
+if (!GETTEXT && LOCALES !== undefined) {
+  // The suite's afterAll never runs, so remove the compiled locale here.
+  rmSync(LOCALES, { recursive: true, force: true });
+  if (REQUIRE_LOCALEDEF) {
+    throw new Error(
+      'TYPE_GIT_REQUIRE_LOCALEDEF=true but the selected Git was built without gettext',
+    );
+  }
+  console.warn('Skipping localizedMessages tests: selected Git was built without gettext.');
 }
 
 /** The message remote-curl.c prints for a failed HTTP request, and its "translation". */
@@ -101,7 +145,7 @@ function closedPort(): Promise<number> {
   });
 }
 
-describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () => {
+describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real Git', () => {
   let tempDir: string;
   let env: Record<string, string>;
   let url: string;

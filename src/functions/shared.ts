@@ -35,15 +35,20 @@ export function checkedPathList(
   name: string,
   paths: readonly string[],
 ): readonly string[] {
-  if (!Array.isArray(paths) || paths.some((path) => typeof path !== 'string')) {
+  if (!Array.isArray(paths)) {
     throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
   }
-  for (const path of paths) {
+  // Check and return one copy, so that the check reads the same strings that reach Git.
+  const copy: unknown[] = [...paths];
+  if (copy.some((path) => typeof path !== 'string')) {
+    throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
+  }
+  for (const path of copy as string[]) {
     if (path.includes('\0')) {
       throw new GitArgumentError(
         `${method}: a path must not contain a NUL character (got ${JSON.stringify(path)})`,
       );
     }
   }
-  return paths;
+  return copy as string[];
 }
