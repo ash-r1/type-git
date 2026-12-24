@@ -55,10 +55,14 @@ if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) 
   );
 }
 
+/** 2.53.0-rc0 and -rc1 (and builds on top of them) predate the "gettext: enabled" line. */
+const UNREPORTED_RC = /^git version 2\.53\.0[.-]rc[01]\b/;
+
 /**
- * False only when the selected Git says it was built without gettext (NO_GETTEXT): since Git 2.53
- * `git version --build-options` prints "gettext: enabled" for a build that can translate, and
- * such a build ignores every catalog. Older releases do not report it, so the tests still run.
+ * False only when the selected Git says it was built without gettext (NO_GETTEXT): since Git
+ * 2.53.0-rc2 `git version --build-options` prints "gettext: enabled" for a build that can
+ * translate, and such a build ignores every catalog. Older releases (2.53.0-rc0 and -rc1
+ * included) do not report it, so the tests still run.
  */
 const GETTEXT = (() => {
   // Without a compiled locale (any OS but Linux, or no localedef) the suite skips anyway.
@@ -70,10 +74,11 @@ const GETTEXT = (() => {
     timeout: 10000,
   });
   expect(result.status, result.stderr).toBe(0);
-  if (result.stdout.split('\n').includes('gettext: enabled')) {
+  const lines = result.stdout.split('\n');
+  if (lines.includes('gettext: enabled')) {
     return true;
   }
-  return false;
+  return UNREPORTED_RC.test(lines[0] ?? '');
 })();
 
 // A Git that cannot translate turns the untranslated cases into no-ops too, so the whole suite
