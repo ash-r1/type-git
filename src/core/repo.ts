@@ -757,8 +757,7 @@ export type DescribeOpts = {
   contains?: boolean;
   /**
    * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
-   * commit by the tag alone. It cannot be combined with `long` (Git refuses it), `dirty` or
-   * `broken` (a mark could not be told apart from a tag name).
+   * commit by the tag alone. Git refuses it with `long`.
    */
   abbrev?: number;
   /**
@@ -783,15 +782,17 @@ export type DescribeOpts = {
   firstParent?: boolean;
   /**
    * Describe the working tree and append a mark when it has changes (`--dirty[=<mark>]`, mark
-   * `-dirty` for `true`). Cannot be combined with a commit. A custom mark must not be empty,
-   * hold a line feed or `:`, start with a hexadecimal digit or end like `-g<hash>`, so that it
-   * can be told apart from the object name and a blob path.
+   * `-dirty` for `true`). Cannot be combined with a commit. `DescribeResult.dirty` reports the
+   * state only with `long`. A custom mark must not be empty or hold a line feed or `:` (it could
+   * not be told apart from a blob path), nor, with `long`, start with a hexadecimal digit or end
+   * like `-g<hash>` (it could not be told apart from the object name).
    */
   dirty?: boolean | string;
   /**
    * Like `dirty`, and also append a mark when the working tree cannot be checked
    * (`--broken[=<mark>]`, mark `-broken` for `true`). Cannot be combined with a commit. The
-   * same rules as for `dirty` apply to a custom mark, and neither mark may end with the other.
+   * same rules as for `dirty` apply to a custom mark, and with `long` neither mark may end with
+   * the other. `DescribeResult.broken` reports the state only with `long`.
    */
   broken?: boolean | string;
 };
@@ -812,9 +813,9 @@ export type DescribeResult = DescribeOutput & {
   distance?: number;
   /** Abbreviated object name of the commit */
   commit?: string;
-  /** The working tree has changes (only with `dirty` or `broken`) */
+  /** The working tree has changes (only with `dirty` or `broken`, and `long`) */
   dirty?: boolean;
-  /** The working tree could not be checked (only with `broken`) */
+  /** The working tree could not be checked (only with `broken` and `long`) */
   broken?: boolean;
 };
 

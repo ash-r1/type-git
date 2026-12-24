@@ -203,6 +203,26 @@ group('describe', () => {
     }
   });
 
+  it('passes marks and abbrev 0 to Git without long, where nothing is read apart', async () => {
+    const cases: [DescribeOpts, string[]][] = [
+      [{ abbrev: 0, dirty: true }, ['--abbrev=0', '--dirty']],
+      [{ abbrev: 0, broken: true }, ['--abbrev=0', '--broken']],
+      [{ dirty: 'dev' }, ['--dirty=dev']],
+      [{ dirty: '-x', broken: '-x' }, ['--dirty=-x', '--broken=-x']],
+    ];
+    for (const [opts, args] of cases) {
+      expect(await describe(repo, undefined, opts)).toEqual({ description: gitDescribe(args) });
+    }
+  });
+
+  it('types the result by long, so a state that was not read is not taken for clean', async () => {
+    const opts: DescribeOpts = { dirty: true };
+    const result = await describe(repo, undefined, opts);
+    // @ts-expect-error Without a literal long: true, dirty may not have been read.
+    expect(result.dirty).toBeUndefined();
+    expect((await describe(repo, undefined, { dirty: true, long: true })).dirty).toBe(false);
+  });
+
   it('reports broken as false on a working tree that could be checked', async () => {
     expect(await describe(repo, undefined, { broken: true, long: true })).toMatchObject({
       dirty: false,
@@ -217,8 +237,6 @@ group('describe', () => {
       [undefined, { contains: true, long: true }],
       [undefined, { contains: true, dirty: true }],
       [undefined, { abbrev: 0, long: true }],
-      [undefined, { abbrev: 0, dirty: true }],
-      [undefined, { abbrev: 0, broken: true }],
       [undefined, { contains: true, broken: true }],
       [undefined, { contains: true, abbrev: 8 }],
       [undefined, { contains: true, candidates: 3 }],
@@ -228,15 +246,15 @@ group('describe', () => {
       [undefined, { contains: true, all: true, match: 'v*' }],
       [undefined, { contains: true, all: true, exclude: 'v*' }],
       [undefined, { dirty: ':wip' }],
-      [undefined, { dirty: '-not-broken', broken: true }],
-      [undefined, { dirty: true, broken: '-dirty' }],
-      [undefined, { dirty: '-x', broken: '-x' }],
+      [undefined, { dirty: '-not-broken', broken: true, long: true }],
+      [undefined, { dirty: true, broken: '-dirty', long: true }],
+      [undefined, { dirty: '-x', broken: '-x', long: true }],
       [undefined, { abbrev: 1.5 }],
       [undefined, { candidates: 2 ** 31 }],
       [undefined, { dirty: '' }],
-      [undefined, { dirty: 'a' }],
-      [undefined, { dirty: '-g1f' }],
-      [undefined, { dirty: '-3-ga9ef4dd' }],
+      [undefined, { dirty: 'a', long: true }],
+      [undefined, { dirty: '-g1f', long: true }],
+      [undefined, { dirty: '-3-ga9ef4dd', long: true }],
       [undefined, { dirty: 'a\nb' }],
       [undefined, { match: '' }],
       ['-x', {}],

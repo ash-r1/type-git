@@ -8,24 +8,28 @@ const HEX_START = /^[0-9a-f]/;
 const HASH_LIKE = /(?:^|-)g[0-9a-f]*$/;
 
 /** The mark Git appends for `dirty` / `broken`, or undefined when the option is off. */
-function markOf(name: 'dirty' | 'broken', value: boolean | string | undefined): string | undefined {
+function markOf(
+  name: 'dirty' | 'broken',
+  value: boolean | string | undefined,
+  long: boolean,
+): string | undefined {
   if (value === undefined || value === false) {
     return undefined;
   }
   if (value === true) {
     return `-${name}`;
   }
-  if (
-    value === '' ||
-    value.includes('\n') ||
-    value.includes(':') ||
-    HEX_START.test(value) ||
-    HASH_LIKE.test(value)
-  ) {
+  if (value === '' || value.includes('\n') || value.includes(':')) {
     throw new GitArgumentError(
-      `describe: ${name} must not be empty, hold a line feed or ':', start with a hexadecimal ` +
-        'digit or end like -g<hash> ' +
-        `(got ${JSON.stringify(value)}); the mark could not be told apart from the object name`,
+      `describe: ${name} must not be empty or hold a line feed or ':' ` +
+        `(got ${JSON.stringify(value)}); the mark could not be told apart from a blob path`,
+    );
+  }
+  if (long && (HEX_START.test(value) || HASH_LIKE.test(value))) {
+    throw new GitArgumentError(
+      `describe: with long, ${name} must not start with a hexadecimal digit or end like ` +
+        `-g<hash> (got ${JSON.stringify(value)}); the mark could not be told apart from the ` +
+        'object name',
     );
   }
   return value;
@@ -84,15 +88,16 @@ export function describe(
   repo: Repo,
   commitish?: string,
   opts?: DescribeOpts & ExecOpts,
-): Promise<DescribeResult>;
+): Promise<DescribeOutput | DescribeResult>;
 export async function describe(
   repo: Repo,
   commitish?: string,
   opts?: DescribeOpts & ExecOpts,
-): Promise<DescribeResult> {
+): Promise<DescribeOutput | DescribeResult> {
   const { runner, context } = repoStateOf(repo);
-  const dirtyMark = markOf('dirty', opts?.dirty) ?? (opts?.broken ? '-dirty' : undefined);
-  const brokenMark = markOf('broken', opts?.broken);
+  const long = opts?.long === true;
+  const dirtyMark = markOf('dirty', opts?.dirty, long) ?? (opts?.broken ? '-dirty' : undefined);
+  const brokenMark = markOf('broken', opts?.broken, long);
   const describesWorktree = opts?.dirty !== undefined && opts.dirty !== false;
   if ((describesWorktree || brokenMark !== undefined) && commitish !== undefined) {
     throw new GitArgumentError(
@@ -100,12 +105,13 @@ export async function describe(
     );
   }
   if (
+    long &&
     dirtyMark !== undefined &&
     brokenMark !== undefined &&
     (dirtyMark.endsWith(brokenMark) || brokenMark.endsWith(dirtyMark))
   ) {
     throw new GitArgumentError(
-      'describe: the dirty and broken marks must not end with each other; the state could not be read',
+      'describe: with long, the dirty and broken marks must not end with each other; the state could not be read',
     );
   }
   if (
@@ -127,9 +133,8 @@ export async function describe(
         'tags), nor all with match or exclude (Git before 2.56 ignores them there)',
     );
   }
-  if (opts?.abbrev === 0 && (opts.long || describesWorktree || brokenMark !== undefined)) {
-    // With abbrev 0 a mark could not be told apart from the end of a tag name.
-    throw new GitArgumentError('describe: abbrev 0 cannot be combined with long, dirty or broken');
+  if (opts?.abbrev === 0 && opts.long) {
+    throw new GitArgumentError('describe: Git refuses abbrev 0 with long');
   }
 
   const args = ['describe'];
@@ -193,7 +198,7 @@ export async function describe(
   }
   const path = colon < 0 ? undefined : output.slice(colon + 1);
   const located = path === undefined ? {} : { path };
-  if (!opts?.long) {
+  if (!long) {
     return { description: output, ...located };
   }
   let rest = colon < 0 ? output : output.slice(0, colon);
