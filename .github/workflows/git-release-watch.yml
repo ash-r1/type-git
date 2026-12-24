@@ -1,0 +1,95 @@
+name: Git release watch
+
+# Once a week, compare the newest Git release with the audit baseline of record
+# (spec/upstream/command-inventory.json) and keep one issue open while the baseline is behind;
+# the issue is closed once the baseline is the newest release. Closing it by hand while the
+# baseline is still behind gets a new one on the next run. The issue is the only thing this
+# workflow writes.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: git-release-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Compare with the audit baseline
+    runs-on: ubuntu-latest
+    steps:
+      # A manual run from another branch still reads the default branch's baseline, since the
+      # issue is repository-wide.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Find the newest Git release
+        id: release
+        run: |
+          result=$(node scripts/git-release-watch.mjs)
+          echo "$result"
+          echo "baseline=$(jq -r .baseline <<<"$result")" >> "$GITHUB_OUTPUT"
+          echo "latest=$(jq -r .latest <<<"$result")" >> "$GITHUB_OUTPUT"
+          echo "newer=$(jq -r .newer <<<"$result")" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the baseline issue
+        # Under bash -e (with pipefail), a failed lookup fails the step instead of reading as
+        # "no issue yet" and opening a duplicate.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE: ${{ steps.release.outputs.baseline }}
+          LATEST: ${{ steps.release.outputs.latest }}
+          NEWER: ${{ steps.release.outputs.newer }}
+          TITLE: 'Git release newer than the audit baseline'
+        run: |
+          # The marker records the release and the baseline the body names, so the body is
+          # rewritten (and a comment posted) only when either changes, not when the text differs.
+          marker="<!-- git-release-watch latest: ${LATEST} baseline: ${BASELINE} -->"
+          body=$(printf '%s\n' \
+            "$marker" \
+            "Git ${LATEST} is newer than the audit baseline Git ${BASELINE} (spec/upstream/command-inventory.json)." \
+            "" \
+            "Follow \"Changing the baseline\" in docs/design/audit-completion.md to decide whether and when to move it." \
+            "" \
+            "_Updated by the Git release watch workflow._")
+          # Every page of open issues, and only an issue this workflow opened: another issue with
+          # the same title is left alone.
+          # The first match is taken after the call rather than with head, so the lookup's own exit
+          # status decides, and a closed pipe cannot fail it.
+          numbers=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" \
+            --jq ".[] | select(.pull_request == null and .title == \"${TITLE}\"
+              and .user.login == \"github-actions[bot]\") | .number")
+          number=${numbers%%$'\n'*}
+          if [ "$NEWER" != 'true' ]; then
+            # The baseline caught up: close the issue this workflow opened, if any. Closing comes
+            # first, so a failed close cannot repeat the comment on the next run.
+            if [ -n "$number" ]; then
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f state=closed > /dev/null
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" \
+                -f body="The audit baseline Git ${BASELINE} is no longer behind the newest release Git ${LATEST}." > /dev/null
+              echo "Closed issue #${number}"
+            else
+              echo "The baseline Git ${BASELINE} is not behind the newest release Git ${LATEST}"
+            fi
+          elif [ -n "$number" ]; then
+            current=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${number}" --jq '.body')
+            if [[ "$current" == *"$marker"* ]]; then
+              echo "Issue #${number} already names Git ${LATEST}"
+            else
+              # A body edit notifies nobody, so the new release is also announced in a comment.
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${number}" -f body="$body" > /dev/null
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" \
+                -f body="Git ${LATEST} is the newest release; the audit baseline is Git ${BASELINE}." > /dev/null
+              echo "Updated issue #${number}"
+            fi
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues" -f title="$TITLE" -f body="$body" --jq '.html_url'
+          fi

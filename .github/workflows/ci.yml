@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+# A new push to a pull request cancels its older run, which only holds runners another pull
+# request is waiting for. Each run on main gets a group of its own, so none of them is cancelled
+# or replaced while pending: the release workflow follows them.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
     name: Lint
@@ -23,6 +30,8 @@ jobs:
         run: pnpm check
       - name: Native oracle environment regression
         run: node --test scripts/native-oracle-env.node-test.mjs
+      - name: Git release watch regression
+        run: node --test scripts/git-release-watch.node-test.mjs
 
   upstream-snapshots:
     name: Upstream snapshots
@@ -54,26 +63,6 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Type check
-        run: pnpm typecheck
-        env:
-          # commands:check and tsc --noEmit each need about 2 GB of heap, which is at or above
-          # Node's default limit on some runners (they have failed with "heap out of memory").
-          # The test:types shards set their own limit.
-          NODE_OPTIONS: --max-old-space-size=4096
-
-  typecheck-tests:
-    name: Test Type Check
-    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -83,12 +72,21 @@ jobs:
           node-version: '20'
           cache: 'pnpm'
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm typecheck
+      # The test files and the Bun smoke tests are checked in this job too: the type checks run
+      # one process at a time and finish well before the Windows test jobs, so a separate job
+      # would not shorten CI. Each check runs even if an earlier one failed, so one run reports
+      # every type error.
       - name: Type check the test files
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck:tests
       # Bun runs TypeScript without checking it, so the Bun smoke tests are checked here
       # (Deno checks its smoke tests itself when it runs them).
       - name: Type check the Bun smoke tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck:bun
 
   test-node:
@@ -105,6 +103,20 @@ jobs:
       - name: Configure Git line endings
         if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
+      - name: Exclude the test repositories from real-time scanning
+        # The suite starts tens of thousands of short Git processes in temporary repositories;
+        # scanning each executable and every file they write is a large share of the Windows run
+        # time. Only the temporary directory and Git's install directory are excluded (by path, not
+        # by process), so the checkout and the dependency install are still scanned.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        # A speed-up only: the tests must not depend on it.
+        continue-on-error: true
+        run: |
+          $gitRoot = Split-Path (Split-Path (Get-Command git).Source)
+          Add-MpPreference -ExclusionPath ([IO.Path]::GetTempPath())
+          Add-MpPreference -ExclusionPath $gitRoot
+          Get-MpPreference | Select-Object ExclusionPath | Format-List
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -243,15 +255,14 @@ jobs:
     # The npm integration jobs (required checks) wait on this job, so a failed lint or type check
     # of the sources or of the test files blocks the merge. A job skipped because a job it needs
     # failed counts as passing for a required check, so this job runs anyway and fails instead.
-    needs: [lint, typecheck, typecheck-tests]
+    needs: [lint, typecheck]
     if: ${{ !cancelled() }}
     steps:
       - name: Require lint and type checks
         if: >-
-          needs.lint.result != 'success' || needs.typecheck.result != 'success' ||
-          needs.typecheck-tests.result != 'success'
+          needs.lint.result != 'success' || needs.typecheck.result != 'success'
         run: |
-          echo "lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }} typecheck-tests=${{ needs.typecheck-tests.result }}"
+          echo "lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }}"
           exit 1
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

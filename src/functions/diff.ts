@@ -1,17 +1,30 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
+  BareDiffRange,
+  BareRepo,
+  BareStagedTarget,
   DiffEntry,
   DiffOpts,
   DiffOptsWithoutTarget,
   DiffResult,
   HasDiffOpts,
+  Repo,
   WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError, type NonEmptyOperand } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { checkedPathList, exitCodeAnswer } from './shared.js';
+
+const TWO_COMMIT_SUFFIX = /\^(!|-\d*)$/;
+
+/** Options of a bare-repository `diff()` whose target is a range: `staged` and `mergeBase` refuse it. */
+type BareRangeDiffOpts = DiffOpts & { staged?: false; mergeBase?: false };
+/** Options of a bare-repository `diff()` that compares the index: `staged` is required. */
+type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M> & {
+  staged: true;
+};
 
 /**
  * Show changes between commits, commit and working tree, etc.
@@ -54,13 +67,49 @@ export function diff<T extends string, const M extends boolean | undefined = boo
   target?: NonEmptyOperand<T>,
   opts?: DiffOptsWithoutTarget<M> & ExecOpts,
 ): Promise<DiffResult | string[]>;
+/**
+ * On a bare repository there is no work tree: compare two commits (`'A..B'`, `'A...B'`,
+ * `'R^!'`), or the index with one revision through `staged`. A `Repo` handle of either kind
+ * takes these forms too.
+ */
+export function diff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
+  opts: BareRangeDiffOpts & { nameOnly: true } & ExecOpts,
+): Promise<string[]>;
+export function diff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & { nameOnly?: false } & ExecOpts,
+): Promise<DiffResult>;
+export function diff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & ExecOpts,
+): Promise<DiffResult | string[]>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & { nameOnly: true } & ExecOpts,
+): Promise<string[]>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & { nameOnly?: false } & ExecOpts,
+): Promise<DiffResult>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & ExecOpts,
+): Promise<DiffResult | string[]>;
 export async function diff(
-  repo: WorktreeRepo,
+  repo: Repo,
   target?: string,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   validateOptions('diff', opts);
+  checkedBareDiff('diff', context.type === 'bare', target, opts);
   if (opts?.mergeBase && target === undefined && !opts.staged) {
     throw new GitArgumentError(
       'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
@@ -248,12 +297,28 @@ export function hasDiff<T extends string>(
   target?: NonEmptyOperand<T>,
   opts?: HasDiffOpts & ExecOpts,
 ): Promise<boolean>;
+/**
+ * On a bare repository there is no work tree: compare two commits (`'A..B'`, `'A...B'`,
+ * `'R^!'`), or the index with one revision through `staged`. A `Repo` handle of either kind
+ * takes these forms too.
+ */
+export function hasDiff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
+  opts?: HasDiffOpts & { staged?: false } & ExecOpts,
+): Promise<boolean>;
+export function hasDiff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: HasDiffOpts & { staged: true } & ExecOpts,
+): Promise<boolean>;
 export async function hasDiff(
-  repo: WorktreeRepo,
+  repo: Repo,
   target?: string,
   opts?: HasDiffOpts & ExecOpts,
 ): Promise<boolean> {
   const paths = opts?.paths === undefined ? [] : checkedPathList('hasDiff', 'paths', opts.paths);
+  checkedBareDiff('hasDiff', repoStateOf(repo).context.type === 'bare', target, opts);
   // `--no-renames`: with `-w`, a pure rename compares equal contents and would answer "no
   // difference"; a yes/no answer needs no rename detection anyway.
   const args = ['diff', '--quiet', '--no-ext-diff', '--no-textconv', '--no-renames'];
@@ -269,4 +334,63 @@ export async function hasDiff(
   // Always end the revisions with `--`, so a target that names a file is not read as a path.
   args.push('--', ...paths);
   return await exitCodeAnswer(repo, args, false, opts);
+}
+
+/**
+ * A bare repository has no work tree, so without `staged` Git needs a range of two revisions
+ * (`git diff <rev>` alone dies with "this operation must be run in a work tree"). With `staged`,
+ * Git compares the index (empty unless something wrote one) with a revision. `mergeBase` without
+ * `staged` compares with the work tree, and Git refuses it with a range.
+ *
+ * The check reads the form of the word only. A word of a two-commit form that names one commit
+ * when Git resolves it (`R^!` or `R^-` on a root commit, a word that is one object with `..` in
+ * it) passes and fails in Git with "this operation must be run in a work tree" (a `GitError`).
+ */
+function checkedBareDiff(
+  method: string,
+  bare: boolean,
+  target: string | undefined,
+  opts: { staged?: boolean; mergeBase?: boolean } | undefined,
+): void {
+  if (!bare) {
+    return;
+  }
+  if (opts?.staged) {
+    // Git compares the index with one revision: it refuses two with its usage, and a lone `..`
+    // as a path outside the repository.
+    if (
+      typeof target === 'string' &&
+      (target === '..' || (twoRevisions(target) && !maybeOneObject(target)))
+    ) {
+      throw new GitArgumentError(`${method}: staged compares the index with one revision`);
+    }
+    return;
+  }
+  if (opts?.mergeBase) {
+    throw new GitArgumentError(`${method}: mergeBase needs staged in a bare repository`);
+  }
+  // An empty target is left to the revision check, which names it.
+  if (target === '') {
+    return;
+  }
+  if (typeof target !== 'string' || !twoRevisions(target)) {
+    throw new GitArgumentError(
+      `${method}: a bare repository has no work tree; pass two commits (A..B, A...B, R^!) or staged`,
+    );
+  }
+}
+
+/**
+ * A word with a `:` or `{` before its first `..` may still name one object (`:/fix..typo`,
+ * `HEAD^{/a..b}`): Git reads it as one revision when the split does not resolve, so it is left to
+ * Git.
+ */
+function maybeOneObject(target: string): boolean {
+  const dots = target.indexOf('..');
+  return dots > 0 && /[:{]/.test(target.slice(0, dots));
+}
+
+/** `A..B` and `A...B` (an end may be omitted, but not both of `..`), `R^!` and `R^-<n>`. */
+function twoRevisions(target: string): boolean {
+  return (target.includes('..') && target !== '..') || TWO_COMMIT_SUFFIX.test(target);
 }

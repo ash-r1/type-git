@@ -7,7 +7,7 @@ import {
   checkedTagName,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { TagCreateOpts, TagInfo, TagListOpts, WorktreeRepo } from '../core/repo.js';
+import type { Repo, TagCreateOpts, TagInfo, TagListOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
@@ -17,11 +17,8 @@ import { parseLines } from '../parsers/index.js';
  *
  * Wraps: `git tag --list`
  */
-export async function tagList(
-  repo: WorktreeRepo,
-  opts?: TagListOpts & ExecOpts,
-): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promise<string[]> {
+  const { runner, context } = repoStateOf(repo);
   const args = ['tag', '--list'];
 
   // Existing options
@@ -78,11 +75,11 @@ export async function tagList(
  * Wraps: `git tag <name>`
  */
 export async function tagCreate(
-  repo: WorktreeRepo,
+  repo: Repo,
   name: string,
   opts?: TagCreateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   validateOptions('tagCreate', opts);
   const args = ['tag'];
 
@@ -148,8 +145,8 @@ export async function tagCreate(
  *
  * Wraps: `git tag -d <name>`
  */
-export async function tagDelete(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function tagDelete(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
     ['tag', '-d', checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name))],
@@ -165,8 +162,8 @@ export async function tagDelete(repo: WorktreeRepo, name: string, opts?: ExecOpt
  * Wraps: `git cat-file -t <name>`, then `git cat-file tag <name>` for an annotated tag or
  * `git rev-parse <name>` for a lightweight tag. Signatures are not verified.
  */
-export async function tagShow(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<TagInfo> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function tagShow(repo: Repo, name: string, opts?: ExecOpts): Promise<TagInfo> {
+  const { runner, context } = repoStateOf(repo);
   // Try to get tag info using cat-file
   const typeResult = await runner.runOrThrow(
     context,

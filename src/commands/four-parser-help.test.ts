@@ -148,10 +148,16 @@ describe('four ordinary parser help exits', () => {
     );
   });
   it('hash-object: required values that resemble help remain values', async () => {
+    // The value is an object type, not help: Git dies for the unknown type once it hashes stdin,
+    // and the strict builder refuses the type before Git runs.
+    await expect(
+      strictCommand(repo, 'hash-object', [['-t', '--help-all'], ['--stdin']] as never),
+    ).rejects.toThrow(/cli\.hash-object\.type-stdin/);
+    expect(native(['hash-object', '-t', '--help-all', '--stdin']).status).toBe(128);
     await compare(
       'hash-object',
-      [['-t', '--help-all'], ['--stdin']],
-      ['-t', '--help-all', '--stdin'],
+      [['--path', '--help-all'], ['--stdin']],
+      ['--path=--help-all', '--stdin'],
     );
   });
 });

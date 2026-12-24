@@ -1,5 +1,5 @@
 import { checkedRevision } from '../core/operands.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { Repo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { exitCodeAnswer } from './shared.js';
 
@@ -20,11 +20,7 @@ import { exitCodeAnswer } from './shared.js';
  * const hasMain = await plumbing.refExists(repo, 'refs/heads/main');
  * ```
  */
-export async function refExists(
-  repo: WorktreeRepo,
-  ref: string,
-  opts?: ExecOpts,
-): Promise<boolean> {
+export async function refExists(repo: Repo, ref: string, opts?: ExecOpts): Promise<boolean> {
   return await exitCodeAnswer(
     repo,
     ['show-ref', '--verify', '--quiet', checkedRevision('refExists', 'ref', ref)],

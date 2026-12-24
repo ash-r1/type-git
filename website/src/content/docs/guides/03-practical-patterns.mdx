@@ -194,7 +194,7 @@ try {
 }
 ```
 
-`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions.
+`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort).
 
 ### Available Categories
 

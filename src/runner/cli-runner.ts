@@ -423,12 +423,21 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
 }
 
 /**
- * Refuse an argv word that holds NUL. A process argument is a C string, so the word cannot reach
- * Git intact: Node, Bun and Deno refuse to spawn it, and an adapter that passed it on would cut
- * the word at the NUL. Refusing it here reports a caller error instead of a failed spawn.
+ * Refuse an argv word that is not a string or holds NUL.
+ *
+ * A spawn converts any other value to a string, so an array or an object with its own toString
+ * would reach Git as text that no check before this one saw. A process argument is a C string, so
+ * a word with NUL cannot reach Git intact: Node, Bun and Deno refuse to spawn it, and an adapter
+ * that passed it on would cut the word at the NUL. Refusing both here reports a caller error
+ * instead of running Git on different words.
  */
-function validateArgv(argv: readonly string[]): void {
+function validateArgv(argv: readonly unknown[]): void {
   for (const word of argv) {
+    if (typeof word !== 'string') {
+      // Kept local: the runner does not import the operand checks and their constraint tables.
+      const got = word === null ? 'null' : Array.isArray(word) ? 'array' : typeof word;
+      throw new GitArgumentError(`an argument must be a string (got ${got})`);
+    }
     if (word.includes('\0')) {
       throw new GitArgumentError(
         `an argument must not contain a NUL character (got ${JSON.stringify(word)})`,
