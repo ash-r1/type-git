@@ -349,6 +349,15 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     ).toBe('credential.https://example.com/repo.helper=!curl https://***@r/x');
   });
 
+  it('reads a credential key apart only when no user information can span the name', () => {
+    expect(redactArgvWord('credential.https://ghpT.helper=x@github.com.helper=store')).toBe(
+      'credential.https://***@github.com.helper=store',
+    );
+    expect(redactArgvWord('credential.https://u/x:S.helper=@h.helper=cmd')).toBe(
+      'credential.https://***@h.helper=cmd',
+    );
+  });
+
   it('reads a credential key apart only at the start of a word', () => {
     expect(redactArgvWord('credential.https://u:p.helper=w@host.interactive=false')).toBe(
       'credential.https://***@host.interactive=false',

@@ -134,7 +134,11 @@ export function redactArgvWord(word: string): string {
     // and a later match can sit in the value (a helper command with its own URL).
     CREDENTIAL_NAME.lastIndex = credential;
     const name = CREDENTIAL_NAME.exec(redacted);
-    if (name !== null && hostOnly(redacted.slice(0, name.index))) {
+    if (
+      name !== null &&
+      hostOnly(redacted.slice(0, name.index)) &&
+      !nameAfterAt(redacted, name.index + name[0].length)
+    ) {
       const end = name.index + name[0].length;
       return redactUrlUserinfo(redacted.slice(0, end)) + redactUrlUserinfo(redacted.slice(end));
     }
@@ -143,24 +147,29 @@ export function redactArgvWord(word: string): string {
 }
 
 /**
- * Whether the URL in a credential key (`credential.<url>`) is a host with an optional path, so
- * that no part of a password can sit in it.
+ * Whether the URL in a credential key (`credential.<url>`) holds neither `:` nor `@`, so that no
+ * part of a password can sit in it. A port is not accepted: `user:<digits>` would read as one.
  */
 function hostOnly(key: string): boolean {
   const marker = key.indexOf('://');
-  if (marker === -1) {
-    return true;
-  }
-  const rest = key.slice(marker + 3);
-  const slash = rest.indexOf('/');
-  return HOST_ONLY.test(slash === -1 ? rest : rest.slice(0, slash));
+  return marker === -1 || !USER_INFO_CHARACTER.test(key.slice(marker + 3));
 }
 
+/** `:` or `@`, which a bare host and path do not hold. */
+const USER_INFO_CHARACTER = /[:@]/;
+
 /**
- * A host name or bracketed IPv6 address. A port is not accepted: `user:<digits>` would read as
- * one, and a password that starts with digits could then be split.
+ * Whether another credential name follows an `@` after `from`: the URL's user information then
+ * ran past the first name (`credential.https://<token>.helper=x@host.helper=store`).
  */
-const HOST_ONLY = /^(?:\[[^\]@]*\]|[^:@[\]]*)$/;
+function nameAfterAt(word: string, from: number): boolean {
+  const at = word.indexOf('@', from);
+  if (at === -1) {
+    return false;
+  }
+  CREDENTIAL_NAME.lastIndex = at;
+  return CREDENTIAL_NAME.test(word);
+}
 
 /** `credential.` at the start of a word, after `-c` or `--config=` if any. */
 const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
