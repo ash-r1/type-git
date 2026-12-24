@@ -26,9 +26,14 @@ export function checkedEnvInheritance(value: unknown): EnvInheritance | undefine
   if (Array.isArray(value)) {
     return checkedNames(value, 'inheritEnv');
   }
-  // Any other object is read for add and remove, including a class instance or a plain object
-  // made in another realm (a vm context), whose prototype is not this realm's Object.prototype.
-  if (typeof value !== 'object' || value === null) {
+  // Any other plain object is read for add and remove, including a class instance or a plain
+  // object made in another realm (a vm context), whose prototype is not this realm's
+  // Object.prototype. A Map, Set, Date or boxed value is refused rather than read as `{}`.
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    Object.prototype.toString.call(value) !== '[object Object]'
+  ) {
     throw new GitArgumentError(
       'inheritEnv must be a boolean, an array of names, { add, remove } or a function',
     );

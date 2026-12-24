@@ -38,7 +38,14 @@ describe('checkedEnvInheritance', () => {
     [{ add: 'X' }, 'inheritEnv.add must be an array of strings'],
     [{ remove: 'SSH_AUTH_SOCK' }, 'inheritEnv.remove must be an array of strings'],
     [{ adds: ['X'] }, 'inheritEnv has an unknown key: adds (use add or remove)'],
-    [new Set(['PATH']), 'inheritEnv.add must be an array of strings'],
+    [
+      new Set(['PATH']),
+      'inheritEnv must be a boolean, an array of names, { add, remove } or a function',
+    ],
+    [
+      new Map([['GIT_SSH_COMMAND', true]]),
+      'inheritEnv must be a boolean, an array of names, { add, remove } or a function',
+    ],
   ])('refuses %j', (value, message) => {
     expect(() => checkedEnvInheritance(value)).toThrow(new GitArgumentError(message));
   });
