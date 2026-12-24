@@ -104,9 +104,12 @@ jobs:
     name: Publish
     needs: plan
     if: needs.plan.outputs.mode == 'publish'
-    # One publish per version at a time: a second run for the same version waits, then finds it
-    # on npm and stops. Runs for different versions do not wait for each other.
-    concurrency: ${{ github.workflow }}-publish-${{ needs.plan.outputs.version }}
+    # One publish at a time across versions, so an older version that re-checked npm before a
+    # newer one was uploaded cannot publish after it and move `latest` back (changeset publish
+    # passes --tag latest). A run that waited re-checks npm first and stops when its version, or
+    # a newer one, is there. A pending run is replaced by a later one; if a later run for an older
+    # version replaces a pending newer one, the newer version is published by the next CI run.
+    concurrency: ${{ github.workflow }}-publish
     runs-on: ubuntu-latest
     permissions:
       contents: write

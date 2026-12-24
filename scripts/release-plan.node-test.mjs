@@ -20,6 +20,11 @@ test('an older version is not published after a newer one', () => {
   assert.match(plan.reason, /0\.11\.10/);
 });
 
+test('prerelease versions on npm are ignored when comparing', () => {
+  const published = ['0.3.0-alpha.1', '0.3.0-beta.0', '0.11.8'];
+  assert.equal(decide({ pending: false, isTip: never, version: '0.11.9', published }).mode, 'publish');
+});
+
 test('pending changesets update the Release PR only from main tip', () => {
   assert.equal(decide({ pending: true, isTip: () => true, version: '0.11.9', published: [] }).mode, 'version');
   assert.equal(decide({ pending: true, isTip: () => false, version: '0.11.9', published: [] }).mode, 'none');
