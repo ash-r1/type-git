@@ -8,3 +8,14 @@
 export function reportsGitError(stderr: string): boolean {
   return /^(?:error|fatal): /m.test(stderr);
 }
+
+/**
+ * Drop the lines Git prints for an alternates entry whose directory is gone (as left by a
+ * `--reference` clone whose reference was removed); Git goes on and answers correctly.
+ */
+export function withoutStaleAlternates(stderr: string): string {
+  return stderr.replace(
+    /^error: (?:object directory [\s\S]*? does not exist; check [^\n]*alternates|unable to normalize alternate object path: [^\n]*)$\n?/gm,
+    '',
+  );
+}

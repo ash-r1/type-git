@@ -86,3 +86,4 @@ declare const either: Repo;
 void diff(either, 'A..B');
 void diff(either, undefined, { staged: true });
 void hasDiff(either, 'A..B');
+void diff(bare, 'M^@');

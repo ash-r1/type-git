@@ -2,7 +2,7 @@ import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CleanOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLines } from '../parsers/index.js';
 
 /**
  * Remove untracked files from the working tree
@@ -60,9 +60,10 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
 
   // Parse cleaned/would-be-cleaned paths from output
   const cleaned: string[] = [];
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: a path may end in spaces.
+  for (const line of outputLines(result.stdout)) {
     // Output is like "Removing file.txt" or "Would remove file.txt"
-    const match = line.match(/^(?:Removing|Would remove) (.+)$/);
+    const match = line.match(/^(?:Removing|Would remove) (.+)$/s);
     const matchedPath = match?.[1];
     if (matchedPath !== undefined) {
       cleaned.push(matchedPath);
