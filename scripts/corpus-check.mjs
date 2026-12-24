@@ -5,7 +5,8 @@
 //   node scripts/corpus-check.mjs --plan
 //     Print the scripts, the release each needs and the releases to provide, as JSON.
 //   node scripts/corpus-check.mjs --git=2.55.0:/opt/git-2.55.0/bin --lfs=3.8.0:/opt/lfs [--shard=1/4]
-//     Run the checks of one shard (round robin over the sorted scripts) with the given binaries.
+//     Run the checks of one shard with the given binaries. The shards are balanced by the times
+//     in scripts/corpus-timings.json (scripts/corpus-shards.mjs).
 //     Pass one --git for each release the plan lists; '2.55.0+unsigned-char' is Git 2.55.0
 //     built with -funsigned-char (the default x86_64 profile has a signed char).
 //
@@ -22,6 +23,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync
 import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assignShards } from './corpus-shards.mjs';
 
 const repoRoot = new URL('../', import.meta.url);
 
@@ -179,7 +181,8 @@ for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]]) {
   process.on(signal, () => process.exit(code));
 }
 const plan = await corpusPlan(pathToFileURL(`${work}/`));
-const selected = plan.checks.filter((_, i) => i % count === index - 1);
+const { seconds } = JSON.parse(readFileSync(new URL('scripts/corpus-timings.json', repoRoot), 'utf8'));
+const selected = assignShards(plan.checks, seconds, count)[index - 1];
 /** Put test/ and spec/ of the worktree back to HEAD after a check wrote to them. */
 function restoreFiles() {
   for (const args of [['checkout', '--', 'test', 'spec'], ['clean', '-fdq', '--', 'test', 'spec']]) {
