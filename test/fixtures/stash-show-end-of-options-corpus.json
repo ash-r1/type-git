@@ -1,0 +1,2761 @@
+{
+  "git": "2.56.1",
+  "cases": [
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: missing is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: a is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: missing is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: a is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: missing is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: a is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--stat",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: missing is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: a is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-u"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-u",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: missing is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: a is not a valid reference"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--only-untracked"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--only-untracked",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '0'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'missing'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'a'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "0"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "0"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '0'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'missing'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-p' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "-u"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "-u"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-u' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--help-all' must come before non-option arguments",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'a'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-p",
+        "stash@{0}",
+        "--end-of-options",
+        "stash@{0}",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' 'stash@{0}' 'stash@{0}'",
+      "site": "stash-count"
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "stash@{0}",
+        "--",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    }
+  ]
+}

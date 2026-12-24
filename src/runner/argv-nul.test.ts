@@ -71,6 +71,11 @@ describe('argv words with NUL', () => {
     await expectRefused(() => tg.raw(git, ['ls-remote', 'a\0b']));
   });
 
+  it('quotes the refused word from the redacted argv', async () => {
+    const call = tg.raw(repo, ['config', 'http.extraHeader', 'Authorization: Bearer tok\0']);
+    await expect(call).rejects.toThrow('(got "***")');
+  });
+
   it('refuses NUL even when the signal has already fired', async () => {
     const controller = new AbortController();
     controller.abort();

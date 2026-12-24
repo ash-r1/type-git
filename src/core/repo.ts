@@ -4,7 +4,7 @@ import type { CheckedOptions, ExclusiveQuery } from './option-rules.js';
  */
 
 import type { LsRemoteRef } from '../parsers/index.js';
-import type { GitProgress, NonEmptyOperand } from './types.js';
+import type { ExecOpts, GitProgress, NonEmptyOperand } from './types.js';
 
 /**
  * Options for repository-scoped git ls-remote
@@ -148,7 +148,10 @@ export type LsTreeOpts = CheckedOptions<
 >;
 
 /**
- * Status file entry
+ * Status file entry. Paths are relative to the top of the working tree, while paths passed to
+ * `add()` and the other functions are read from `repo.workdir`, which can be a subdirectory.
+ * Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:
+ * `add(repo, paths.map((p) => `:(top,literal)${p}`))`.
  */
 export type StatusEntry = {
   path: string;
@@ -334,6 +337,11 @@ export type LogOpts = CheckedOptions<
     before?: string | Date;
     /** Revision or revision range to show (e.g., 'main', 'HEAD~5..HEAD', 'v1.0.0') */
     ref?: string;
+    /**
+     * Show only commits that change these paths (pathspecs after `--`). Git reads a relative
+     * pathspec from `repo.workdir`, the directory the repository was opened at.
+     */
+    paths?: string[];
   },
   'log'
 >;
@@ -983,6 +991,12 @@ export type DiffResult = {
 };
 
 /**
+ * Options for concluding a merge in progress, which needs no branch: one of `abort`,
+ * `continue` or `quit`.
+ */
+export type MergeControlOpts = ExecOpts & ({ abort: true } | { continue: true } | { quit: true });
+
+/**
  * Options for git merge
  */
 export type MergeOpts = CheckedOptions<
@@ -1064,6 +1078,12 @@ export type MergeOpts = CheckedOptions<
 export type MergeResult = {
   success: boolean;
   hash?: string;
+  /**
+   * Files with conflicts. Paths are relative to the top of the working tree, while paths passed
+   * to `add()` and the other functions are read from `repo.workdir`, which can be a
+   * subdirectory. Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:
+   * `add(repo, paths.map((p) => `:(top,literal)${p}`))`.
+   */
   conflicts?: string[];
   fastForward?: boolean;
 };
@@ -1076,8 +1096,16 @@ export type PullOpts = CheckedOptions<
     // Existing options
     /** Remote name */
     remote?: string;
-    /** Branch to pull */
+    /**
+     * Branch to pull: one refspec word, as `refspec` with a single string. Kept for existing code;
+     * prefer `refspec`, which matches `fetch` and `push`. Cannot be combined with `refspec`.
+     */
     branch?: string;
+    /**
+     * Refspecs to fetch and merge or rebase (`git pull <remote> <refspec>...`), as for `fetch`.
+     * Git needs `remote` with them.
+     */
+    refspec?: string | string[];
     /** Rebase instead of merge */
     rebase?: boolean | 'merges' | 'interactive';
     /** Fast-forward behavior */
