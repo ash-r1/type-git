@@ -1163,7 +1163,9 @@ type ExclusiveKeys<
   Acc extends readonly string[] = [],
 > = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
   ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
-    ? ExclusiveKeys<T, Rest, AddKeys<Acc, K, Extract<keyof T, string>>>
+    ? IsUnion<Extract<K[number], keyof T>> extends true
+      ? ExclusiveKeys<T, Rest, AddKeys<Acc, K, Extract<keyof T, string>>>
+      : ExclusiveKeys<T, Rest, Acc> // One declared key constrains nothing.
     : ExclusiveKeys<T, Rest, Acc>
   : Acc;
 type AddKeys<
@@ -1227,9 +1229,11 @@ type ExclusiveComponents<
   Groups extends readonly string[] = [],
 > = R extends readonly [infer H, ...infer Rest extends readonly Constraint[]]
   ? H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
-    ? [Extract<K[number], keyof T>] extends [never]
-      ? ExclusiveComponents<T, Rest, Groups> // UnsatisfiableRule handles a rule with no declared key.
-      : ExclusiveComponents<T, Rest, JoinGroup<Groups, Extract<K[number], keyof T>>>
+    ? IsUnion<Extract<K[number], keyof T>> extends true
+      ? ExclusiveComponents<T, Rest, JoinGroup<Groups, Extract<K[number], keyof T>>>
+      : // A rule with one declared key constrains nothing, and one with none is left to
+        // UnsatisfiableRule. Leaving them out also keeps such keys from being walked first.
+        ExclusiveComponents<T, Rest, Groups>
     : ExclusiveComponents<T, Rest, Groups>
   : Groups;
 type JoinGroup<

@@ -147,3 +147,44 @@ takeBridged({ q0: true, q1: true, q2: true, q3: true, q4: true, q5: true, q6: tr
 // @ts-expect-error The last pair conflicts.
 takeBridged({ p9: true, q9: true });
 
+// Rules with one declared key (an undeclared partner, a single key, a repeated key) ahead of
+// the rules that share a key: they must not make the shared key be decided last.
+type LateOpts = { g0?: boolean; g1?: boolean; g2?: boolean; g3?: boolean; g4?: boolean; g5?: boolean; g6?: boolean; g7?: boolean; g8?: boolean; g9?: boolean; g10?: boolean; g11?: boolean; g12?: boolean; g13?: boolean; g14?: boolean; z?: boolean; };
+type LateRules = readonly [
+  { id: 'r0'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g0', 'gone'] },
+  { id: 'r1'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g1', 'gone'] },
+  { id: 'r2'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g2', 'gone'] },
+  { id: 'r3'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g3', 'gone'] },
+  { id: 'r4'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g4', 'gone'] },
+  { id: 'r5'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g5'] },
+  { id: 'r6'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g6'] },
+  { id: 'r7'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g7'] },
+  { id: 'r8'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g8'] },
+  { id: 'r9'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g9'] },
+  { id: 'r10'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g10', 'g10'] },
+  { id: 'r11'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g11', 'g11'] },
+  { id: 'r12'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g12', 'g12'] },
+  { id: 'r13'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g13', 'g13'] },
+  { id: 'r14'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g14', 'g14'] },
+  { id: 'r15'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g0', 'z'] },
+  { id: 'r16'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g1', 'z'] },
+  { id: 'r17'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g2', 'z'] },
+  { id: 'r18'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g3', 'z'] },
+  { id: 'r19'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g4', 'z'] },
+  { id: 'r20'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g5', 'z'] },
+  { id: 'r21'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g6', 'z'] },
+  { id: 'r22'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g7', 'z'] },
+  { id: 'r23'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g8', 'z'] },
+  { id: 'r24'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g9', 'z'] },
+  { id: 'r25'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g10', 'z'] },
+  { id: 'r26'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g11', 'z'] },
+  { id: 'r27'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g12', 'z'] },
+  { id: 'r28'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g13', 'z'] },
+  { id: 'r29'; origin: 'git'; reason: 'fixture'; source: 'src/constraints/model.ts'; kind: 'exclusive'; keys: readonly ['g14', 'z'] },
+];
+declare function takeLate(o: Constrained<LateOpts, LateRules>): void;
+takeLate({ g0: true, g1: true, g2: true, g3: true, g4: true, g5: true, g6: true, g7: true, g8: true, g9: true, g10: true, g11: true, g12: true, g13: true, g14: true });
+takeLate({ z: true });
+// @ts-expect-error The shared key conflicts with the last key.
+takeLate({ g14: true, z: true });
+
