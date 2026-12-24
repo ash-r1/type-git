@@ -146,9 +146,9 @@ describe('convenience APIs reject option-like operands', () => {
       ['switch', (r: WorktreeRepo) => tg.switch(r, '--orphan=x')],
       ['merge', (r: WorktreeRepo) => tg.merge(r, '--no-verify')],
       ['reset', (r: WorktreeRepo) => tg.reset(r, '--hard')],
-      ['branch.create', (r: WorktreeRepo) => tg.branchCreate(r, '--force')],
-      ['branch.delete', (r: WorktreeRepo) => tg.branchDelete(r, '--all')],
-      ['tag.create', (r: WorktreeRepo) => tg.tagCreate(r, '--force')],
+      ['branchCreate', (r: WorktreeRepo) => tg.branchCreate(r, '--force')],
+      ['branchDelete', (r: WorktreeRepo) => tg.branchDelete(r, '--all')],
+      ['tagCreate', (r: WorktreeRepo) => tg.tagCreate(r, '--force')],
       ['cherryPick', (r: WorktreeRepo) => tg.cherryPick(r, '--no-verify')],
       ['revert', (r: WorktreeRepo) => tg.revert(r, '--no-verify')],
       ['revParse', (r: WorktreeRepo) => tg.revParse(r, '--git-dir')],
@@ -158,7 +158,7 @@ describe('convenience APIs reject option-like operands', () => {
     });
 
     it.each([
-      ['branch.rename', (r: WorktreeRepo) => tg.branchRename(r, 'main', '--force')],
+      ['branchRename', (r: WorktreeRepo) => tg.branchRename(r, 'main', '--force')],
       [
         'checkout startPoint',
         (r: WorktreeRepo) => tg.checkout(r, 'x', { createBranch: true, startPoint: '--orphan=y' }),
@@ -167,19 +167,19 @@ describe('convenience APIs reject option-like operands', () => {
         'switch startPoint',
         (r: WorktreeRepo) => tg.switch(r, 'x', { create: true, startPoint: '--orphan=y' }),
       ],
-      ['tag.list pattern', (r: WorktreeRepo) => tg.tagList(r, { pattern: '--contains=HEAD' })],
-      ['remote.rename', (r: WorktreeRepo) => tg.remoteRename(r, 'origin', '--progress')],
-      ['remote.update', (r: WorktreeRepo) => tg.remoteUpdate(r, ['--prune'])],
-      ['remote.setBranches', (r: WorktreeRepo) => tg.remoteSetBranches(r, 'origin', ['--add'])],
-      ['worktree.add', (r: WorktreeRepo) => tg.worktreeAdd(r, '--detach')],
-      ['submodule.deinit', (r: WorktreeRepo) => tg.submoduleDeinit(r, '--all')],
-      ['lfs.preUpload remote', (r: WorktreeRepo) => tg.lfsPreUpload(r, { remote: '--dry-run' })],
-      ['lfs.preUpload oids', (r: WorktreeRepo) => tg.lfsPreUpload(r, { oids: ['--dry-run'] })],
-      ['lfs.preDownload remote', (r: WorktreeRepo) => tg.lfsPreDownload(r, { remote: '--all' })],
-      ['lfs.preDownload ref', (r: WorktreeRepo) => tg.lfsPreDownload(r, { ref: '--all' })],
-      ['lfs.lsFiles ref', (r: WorktreeRepo) => tg.lfsLsFiles(r, { ref: '--branches' })],
+      ['tagList pattern', (r: WorktreeRepo) => tg.tagList(r, { pattern: '--contains=HEAD' })],
+      ['remoteRename', (r: WorktreeRepo) => tg.remoteRename(r, 'origin', '--progress')],
+      ['remoteUpdate', (r: WorktreeRepo) => tg.remoteUpdate(r, ['--prune'])],
+      ['remoteSetBranches', (r: WorktreeRepo) => tg.remoteSetBranches(r, 'origin', ['--add'])],
+      ['worktreeAdd', (r: WorktreeRepo) => tg.worktreeAdd(r, '--detach')],
+      ['submoduleDeinit', (r: WorktreeRepo) => tg.submoduleDeinit(r, '--all')],
+      ['lfsPreUpload remote', (r: WorktreeRepo) => tg.lfsPreUpload(r, { remote: '--dry-run' })],
+      ['lfsPreUpload oids', (r: WorktreeRepo) => tg.lfsPreUpload(r, { oids: ['--dry-run'] })],
+      ['lfsPreDownload remote', (r: WorktreeRepo) => tg.lfsPreDownload(r, { remote: '--all' })],
+      ['lfsPreDownload ref', (r: WorktreeRepo) => tg.lfsPreDownload(r, { ref: '--all' })],
+      ['lfsLsFiles ref', (r: WorktreeRepo) => tg.lfsLsFiles(r, { ref: '--branches' })],
       [
-        'lfs.lsFiles ref with a line feed',
+        'lfsLsFiles ref with a line feed',
         (r: WorktreeRepo) => tg.lfsLsFiles(r, { ref: 'HEAD\n--branches', deleted: true }),
       ],
     ])('%s rejects an option-like operand', async (_name, call) => {
@@ -196,7 +196,7 @@ describe('convenience APIs reject option-like operands', () => {
   });
 
   describe('legitimate values still work', () => {
-    it('config.set and config.add store a value that starts with "-"', async () => {
+    it('configSet and config.add store a value that starts with "-"', async () => {
       await tg.configSet(repo, 'user.name', '-1');
       expect(await tg.configGet(repo, 'user.name')).toBe('-1');
       await tg.configAdd(repo, 'user.name', '-2');
@@ -205,7 +205,7 @@ describe('convenience APIs reject option-like operands', () => {
       );
     });
 
-    it('config.setRaw stores a value that starts with "-"', async () => {
+    it('configSetRaw stores a value that starts with "-"', async () => {
       await tg.configSetRaw(repo, 'test.number', '-1');
       expect(await tg.configGetRaw(repo, 'test.number')).toBe('-1');
     });

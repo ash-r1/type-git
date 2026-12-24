@@ -592,7 +592,7 @@ export type BranchInfo = {
   commit: string;
   upstream?: string;
   gone?: boolean;
-  /** Subject of the tip commit; present only when `branch.list` is called with `verbose`. */
+  /** Subject of the tip commit; present only when `branchList` is called with `verbose`. */
   subject?: string;
 };
 
@@ -603,7 +603,7 @@ export type BranchOpts = {
   // Existing options
   /** List all branches (including remote) */
   all?: boolean;
-  /** List remote branches only */
+  /** List remote branches only (with `all`, which includes them, `all` wins) */
   remotes?: boolean;
   /** Also return the subject of each branch's tip commit (`BranchInfo.subject`), as `-v` shows */
   verbose?: boolean;
@@ -1296,7 +1296,7 @@ export type StashApplyOpts = {
 };
 
 /**
- * Conflict-marker labels for `stash.apply` (`--label-ours`, `--label-theirs`, `--label-base`,
+ * Conflict-marker labels for `stashApply` (`--label-ours`, `--label-theirs`, `--label-base`,
  * Git 2.55+). A label with a line break is refused because it would split the conflict marker.
  */
 export type StashApplyLabelOpts = {

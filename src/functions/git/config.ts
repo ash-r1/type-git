@@ -57,7 +57,7 @@ export async function globalConfigSet<K extends ConfigKey>(
   const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--', checkedConfigKey('config.set', 'key', key), String(value)],
+    ['config', '--global', '--', checkedConfigKey('configSet', 'key', key), String(value)],
     {
       signal: opts?.signal,
     },
@@ -78,14 +78,7 @@ export async function globalConfigAdd<K extends ConfigKey>(
   const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
-    [
-      'config',
-      '--global',
-      '--add',
-      '--',
-      checkedConfigKey('config.add', 'key', key),
-      String(value),
-    ],
+    ['config', '--global', '--add', '--', checkedConfigKey('configAdd', 'key', key), String(value)],
     { signal: opts?.signal },
   );
 }
@@ -103,7 +96,7 @@ export async function globalConfigUnset<K extends ConfigKey>(
   const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--unset', checkedConfigKey('config.unset', 'key', key)],
+    ['config', '--global', '--unset', checkedConfigKey('configUnset', 'key', key)],
     {
       signal: opts?.signal,
     },
@@ -162,7 +155,7 @@ export async function globalConfigSetRaw(
     args.push('--add');
   }
 
-  args.push('--', checkedConfigKey('config.setRaw', 'key', key), value);
+  args.push('--', checkedConfigKey('configSetRaw', 'key', key), value);
 
   await runner.runOrThrow({ type: 'global' }, args, {
     signal: opts?.signal,
@@ -182,7 +175,7 @@ export async function globalConfigUnsetRaw(
   const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--unset', checkedConfigKey('config.unsetRaw', 'key', key)],
+    ['config', '--global', '--unset', checkedConfigKey('configUnsetRaw', 'key', key)],
     {
       signal: opts?.signal,
     },

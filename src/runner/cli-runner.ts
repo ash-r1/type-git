@@ -1436,7 +1436,11 @@ export class CliRunner {
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
       const message = this.extractErrorMessage(result);
-      const category = detectErrorCategory(result.stderr);
+      // rebase, cherry-pick and revert report a conflict on stdout (`CONFLICT (content): ...`)
+      // and only `error: could not apply ...` on stderr.
+      const fromStderr = detectErrorCategory(result.stderr);
+      const category =
+        fromStderr === 'unknown' && /^CONFLICT \(/m.test(result.stdout) ? 'conflict' : fromStderr;
 
       return new GitError(
         kind,

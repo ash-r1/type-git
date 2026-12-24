@@ -31,7 +31,10 @@ export async function merge(
   }
 
   if (opts?.continue) {
-    await runner.runOrThrow(context, ['merge', '--continue'], {
+    // Git concludes the merge with `git commit`, which opens an editor for the prepared message;
+    // with no terminal that fails. `:` keeps the message as prepared (a GIT_EDITOR passed in the
+    // context's env still wins over core.editor).
+    await runner.runOrThrow(context, ['-c', 'core.editor=:', 'merge', '--continue'], {
       signal: opts?.signal,
     });
     const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'])).stdout.trim();

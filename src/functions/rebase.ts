@@ -44,7 +44,10 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
   const { runner, context } = state;
   validateOptions('rebase', opts);
   checkRebaseBackend(opts);
-  const args = ['rebase'];
+  // --continue commits the resolved step through an editor for its message; with no terminal
+  // that fails. `:` keeps the message as prepared (a GIT_EDITOR passed in the context's env
+  // still wins over core.editor).
+  const args = opts?.continue ? ['-c', 'core.editor=:', 'rebase'] : ['rebase'];
   if (opts?.abort) {
     args.push('--abort');
   }

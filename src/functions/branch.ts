@@ -31,7 +31,7 @@ const BRANCH_CREATE_OPTION_KEYS = [
 ];
 
 /**
- * The object name atom for `branch.list`, abbreviated as `git branch -v --abbrev=<n>` would show
+ * The object name atom for `branchList`, abbreviated as `git branch -v --abbrev=<n>` would show
  * it: 0 means the full name, and a length below 4 (negative included) means at least 4
  * characters. Git reads `--abbrev` as a C int, so a value that is not a 32-bit integer is refused
  * here rather than wrapped as Git would.
@@ -42,7 +42,7 @@ function branchObjectNameAtom(abbrev: number | undefined): string {
   }
   if (!Number.isInteger(abbrev) || abbrev < -(2 ** 31) || abbrev >= 2 ** 31) {
     throw new GitArgumentError(
-      `branch.list: abbrev must be an integer from -2147483648 to 2147483647 (got ${abbrev})`,
+      `branchList: abbrev must be an integer from -2147483648 to 2147483647 (got ${abbrev})`,
     );
   }
   if (abbrev === 0) {
@@ -76,7 +76,8 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
     args.push('--all');
   }
 
-  if (opts?.remotes) {
+  // Git keeps only the last of --all and --remotes; all already includes the remote branches.
+  if (opts?.remotes && !opts.all) {
     args.push('--remotes');
   }
 
@@ -90,11 +91,11 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
   }
 
   if (opts?.contains !== undefined) {
-    args.push(`--contains=${checkedOptionValue('branch.list', 'contains', opts.contains)}`);
+    args.push(`--contains=${checkedOptionValue('branchList', 'contains', opts.contains)}`);
   }
 
   if (opts?.noContains !== undefined) {
-    args.push(`--no-contains=${checkedOptionValue('branch.list', 'noContains', opts.noContains)}`);
+    args.push(`--no-contains=${checkedOptionValue('branchList', 'noContains', opts.noContains)}`);
   }
 
   if (opts?.abbrev !== undefined) {
@@ -102,19 +103,19 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
   }
 
   if (opts?.merged !== undefined) {
-    args.push(`--merged=${checkedOptionValue('branch.list', 'merged', opts.merged)}`);
+    args.push(`--merged=${checkedOptionValue('branchList', 'merged', opts.merged)}`);
   }
 
   if (opts?.noMerged !== undefined) {
-    args.push(`--no-merged=${checkedOptionValue('branch.list', 'noMerged', opts.noMerged)}`);
+    args.push(`--no-merged=${checkedOptionValue('branchList', 'noMerged', opts.noMerged)}`);
   }
 
   if (opts?.sort !== undefined) {
-    args.push(`--sort=${checkedRefSortKey('branch.list', opts.sort)}`);
+    args.push(`--sort=${checkedRefSortKey('branchList', opts.sort)}`);
   }
 
   if (opts?.pointsAt !== undefined) {
-    args.push(`--points-at=${checkedOptionValue('branch.list', 'pointsAt', opts.pointsAt)}`);
+    args.push(`--points-at=${checkedOptionValue('branchList', 'pointsAt', opts.pointsAt)}`);
   }
 
   if (opts?.ignoreCase) {
@@ -185,7 +186,7 @@ export async function branchCreate(
     // The upstream would be set in the superproject only, after creating the branch in
     // every submodule; Git itself refuses --set-upstream-to with --recurse-submodules.
     throw new GitArgumentError(
-      'branch.create: setUpstreamTo cannot be combined with recurseSubmodules',
+      'branchCreate: setUpstreamTo cannot be combined with recurseSubmodules',
     );
   }
 
@@ -207,11 +208,11 @@ export async function branchCreate(
     args.push('--recurse-submodules');
   }
 
-  args.push(checkedOperand('branch.create', 'name', name));
-  checkedNewBranchName('branch.create', 'name', name);
+  args.push(checkedOperand('branchCreate', 'name', name));
+  checkedNewBranchName('branchCreate', 'name', name);
 
   if (opts?.startPoint !== undefined) {
-    args.push(checkedRevision('branch.create', 'startPoint', opts.startPoint));
+    args.push(checkedRevision('branchCreate', 'startPoint', opts.startPoint));
   }
 
   await runner.runOrThrow(context, args, {
@@ -226,7 +227,7 @@ export async function branchCreate(
       [
         'branch',
         `--set-upstream-to=${opts.setUpstreamTo}`,
-        checkedOperand('branch.create', 'name', name),
+        checkedOperand('branchCreate', 'name', name),
       ],
       { signal: opts?.signal },
     );
@@ -256,7 +257,7 @@ export async function branchDelete(
     args.push('-d');
   }
 
-  args.push(checkedOperand('branch.delete', 'name', name));
+  args.push(checkedOperand('branchDelete', 'name', name));
 
   // In a work tree Git refuses to delete the checked-out branch; in a bare repository it deletes
   // the branch HEAD points to, even with -d, and leaves HEAD unborn. Refuse that here.
@@ -266,7 +267,7 @@ export async function branchDelete(
     });
     if (head.exitCode === 0 && (await namesHeadBranch(runner, context, name, head.stdout, opts))) {
       throw new GitArgumentError(
-        `branch.delete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
+        `branchDelete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
       );
     }
   }
@@ -293,11 +294,11 @@ export async function branchRename(
     [
       'branch',
       opts?.force ? '-M' : '-m',
-      checkedOperand('branch.rename', 'oldName', oldName),
+      checkedOperand('branchRename', 'oldName', oldName),
       checkedNewBranchName(
-        'branch.rename',
+        'branchRename',
         'newName',
-        checkedOperand('branch.rename', 'newName', newName),
+        checkedOperand('branchRename', 'newName', newName),
       ),
     ],
     {
