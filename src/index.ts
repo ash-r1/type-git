@@ -24,6 +24,7 @@ export type { GitContext } from './core/context.js';
 export * from './core/index.js';
 // Repository commands
 export { add } from './functions/add.js';
+export { blame } from './functions/blame.js';
 export {
   branchCreate,
   branchCurrent,
@@ -31,6 +32,7 @@ export {
   branchList,
   branchRename,
 } from './functions/branch.js';
+export { cherry } from './functions/cherry.js';
 export { cherryPick } from './functions/cherry-pick.js';
 export { clean } from './functions/clean.js';
 export { commit } from './functions/commit.js';
@@ -47,6 +49,7 @@ export {
   configUnset,
   configUnsetRaw,
 } from './functions/config.js';
+export { describe } from './functions/describe.js';
 export { diff, hasDiff } from './functions/diff.js';
 export { fetch } from './functions/fetch.js';
 // Context-level commands (no repository yet, or none needed)
@@ -68,14 +71,17 @@ export {
   globalConfigUnset,
   globalConfigUnsetRaw,
 } from './functions/git/config.js';
+export { diffNoIndex } from './functions/git/diff-no-index.js';
 export { init } from './functions/git/init.js';
 export { openAnyRepo, openBareRepo, openRepo } from './functions/git/open.js';
 export { version } from './functions/git/version.js';
+export { grep, grepFiles } from './functions/grep.js';
 export { setLfsMode } from './functions/lfs.js';
 export { log } from './functions/log.js';
 export { lsRemote } from './functions/ls-remote.js';
 export { merge } from './functions/merge.js';
 export { mv } from './functions/mv.js';
+export { nameRev } from './functions/name-rev.js';
 export { pull } from './functions/pull.js';
 export { push } from './functions/push.js';
 export { rebase } from './functions/rebase.js';
@@ -97,14 +103,19 @@ export { reset } from './functions/reset.js';
 export { restore } from './functions/restore.js';
 export { revert } from './functions/revert.js';
 export { rm } from './functions/rm.js';
+export { shortlog } from './functions/shortlog.js';
 export { show } from './functions/show.js';
 export {
   stashApply,
+  stashBranch,
   stashClear,
+  stashCreate,
   stashDrop,
   stashList,
   stashPop,
   stashPush,
+  stashShow,
+  stashStore,
 } from './functions/stash.js';
 export { status } from './functions/status.js';
 export {
