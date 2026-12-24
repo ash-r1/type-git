@@ -180,6 +180,51 @@ export type LsRemoteResult = {
   }>;
 };
 
+/**
+ * Options for `diffNoIndex`
+ */
+export type DiffNoIndexOpts = {
+  /** Also return the unified patch in `DiffNoIndexResult.patch` (`--patch-with-raw`) */
+  patch?: boolean;
+  /** Lines of context in the patch (`-U<n>`); needs `patch` */
+  context?: number;
+  /** Treat every file as text in the patch (`--text`); needs `patch` */
+  text?: boolean;
+  /**
+   * Pair a deleted and an added file as a rename (`-M`, or `-M<n>%` for a minimum similarity from
+   * 1 to 100). Off by default whatever `diff.renames` says (`--no-renames`).
+   */
+  findRenames?: boolean | number;
+};
+
+/** A file that differs, as `diffNoIndex` reports it. */
+export type DiffNoIndexEntry = {
+  /** `A`dded, `D`eleted, `M`odified (content or mode), `T`ype changed or `R`enamed */
+  status: 'A' | 'D' | 'M' | 'T' | 'R';
+  /**
+   * When two directories are compared, the path below them (the new side for `A` and `R`);
+   * when two files are compared, the first path as given.
+   */
+  path: string;
+  /** For `R`, the path below the first directory */
+  oldPath?: string;
+  /** For `R`, the similarity in percent */
+  similarity?: number;
+  /** File mode on the first side, such as `100644`; not set for `A` */
+  oldMode?: string;
+  /** File mode on the second side; not set for `D` */
+  newMode?: string;
+};
+
+/** The result of `diffNoIndex`. */
+export type DiffNoIndexResult = {
+  /** Whether the two sides differ (Git's exit code) */
+  different: boolean;
+  files: DiffNoIndexEntry[];
+  /** The unified patch, with `patch` */
+  patch?: string;
+};
+
 // =============================================================================
 // Global LFS Operations
 // =============================================================================

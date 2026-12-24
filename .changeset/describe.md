@@ -1,0 +1,5 @@
+---
+"type-git": patch
+---
+
+Add `describe(repo, commitish?, opts)` for `git describe`. It returns the description as Git prints it for the options, and the tag (or ref with `all`), the distance and the abbreviated object name read apart, even when a tag name itself contains `-<n>-g`. A blob is described by the commit that added it, with its `path`. Options: `all`, `tags`, `contains`, `abbrev`, `candidates`, `exactMatch`, `long`, `match`, `exclude`, `always`, `firstParent`, `dirty` and `broken` (with `dirty` / `broken` in the result). Combinations Git rejects (a commit with `dirty` or `broken`, `abbrev: 0` with `long`) or ignores (`contains` with `long`, `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` or `tags`, and `all` with `match` or `exclude`, which Git before 2.56 ignores there), and options whose output could not be read apart (`abbrev: 0` with `dirty` or `broken`, a mark that could be taken for the object name or a blob path, a dirty and a broken mark that end with each other) are refused before Git runs.

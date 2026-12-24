@@ -27,6 +27,10 @@ import type {
   StashApplyLabelOpts,
   StashApplyOpts,
   StashPushOpts,
+  StashBranchOpts,
+  StashCreateOpts,
+  StashShowOpts,
+  StashStoreOpts,
   StatusOpts,
   SwitchOpts,
 } from '../../src/core/repo.js';
@@ -506,6 +510,19 @@ export const STASH_APPLY = {
   index: 1,
   reinstateIndex: true,
 } satisfies Samples<StashApplyOpts>;
+
+export const STASH_SHOW = {
+  index: 1,
+  includeUntracked: true,
+  onlyUntracked: true,
+  findRenames: 50,
+} satisfies Samples<StashShowOpts>;
+
+export const STASH_BRANCH = { index: 1 } satisfies Samples<StashBranchOpts>;
+
+export const STASH_CREATE = { message: 'message' } satisfies Samples<StashCreateOpts>;
+
+export const STASH_STORE = { message: 'message' } satisfies Samples<StashStoreOpts>;
 
 export const STASH_APPLY_WITH_LABELS = {
   ...STASH_APPLY,
