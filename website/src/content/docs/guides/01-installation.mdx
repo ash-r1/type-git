@@ -6,9 +6,16 @@ description: How to install type-git for your runtime
 ## Requirements
 
 - **Node.js**: 20.0.0 or higher
-- **Deno**: 1.40 or higher
+- **Deno**: 2.0 or higher
 - **Bun**: 1.0 or higher
 - **Git**: 2.30.0 or higher (2.25.0 with `checkVersion(ctx, { legacy: true })`), installed and available in PATH
+- **TypeScript**: 5.9 or higher to type-check code that uses type-git
+
+`skipLibCheck: true` in your `tsconfig.json` is recommended. The declarations are large, and
+without it the compiler checks all of them: for a four-line application measured with
+TypeScript 5.9, it cut the type check from about 5.6 s to 0.7 s with the main entry, and from
+about 19 s to 5 s with `type-git/strict`. Your own code is still checked against the
+declarations with it on.
 
 ## Package Installation
 
