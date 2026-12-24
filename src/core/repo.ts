@@ -1269,17 +1269,20 @@ export type DiffEntry = {
   /** Rename/copy similarity percentage. */
   similarity?: number;
   oldPath?: string;
-  additions?: number;
-  deletions?: number;
 };
 
-/**
- * Diff result
- */
-export type DiffResult = {
-  files: DiffEntry[];
-  raw?: string;
+/** `diff()` without `nameOnly` or `nameStatus`: Git's output as printed for the options. */
+export type DiffOutput = {
+  raw: string;
 };
+
+/** `diff()` with `nameStatus`: each changed path with its status. */
+export type DiffNameStatus = {
+  files: DiffEntry[];
+};
+
+/** What `diff()` returns when the options do not tell which form: see `DiffOutput` and `DiffNameStatus`. */
+export type DiffResult = DiffOutput | DiffNameStatus;
 
 /**
  * Options for concluding a merge in progress, which needs no branch: one of `abort`,

@@ -60,9 +60,18 @@ describe('0.4 typed output contracts (real Git)', () => {
     expect(await tg.diff(repo, undefined, { staged: true, nameOnly: true })).toEqual(
       expect.arrayContaining(SPECIAL_NAMES),
     );
-    expect((await tg.diff(repo, undefined, { staged: true, nameStatus: true })).files).toEqual(
+    const nameStatus = await tg.diff(repo, undefined, { staged: true, nameStatus: true });
+    expect(Object.keys(nameStatus)).toEqual(['files']);
+    expect(nameStatus.files).toEqual(
       expect.arrayContaining(SPECIAL_NAMES.map((path) => ({ path, status: 'A' }))),
     );
+    // Without nameOnly or nameStatus, the result is Git's output as printed, and nothing else.
+    const patch = await tg.diff(repo, undefined, { staged: true });
+    expect(Object.keys(patch)).toEqual(['raw']);
+    expect(patch.raw).toContain('new file mode');
+    const numstat = await tg.diff(repo, undefined, { staged: true, numstat: true });
+    expect(Object.keys(numstat)).toEqual(['raw']);
+    expect(numstat.raw).toMatch(/^1\t0\t/m);
     await tg.commit(repo, { message: 'files' });
     expect(await tg.lsTree(repo, 'HEAD', { nameOnly: true })).toEqual(
       expect.arrayContaining(SPECIAL_NAMES),
