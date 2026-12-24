@@ -50,3 +50,11 @@ command(git, 'log', [['--max-count-oldest', oldestOrNegative]]);
 // expanded across other words.
 declare const manyNames: 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9' | 'v10';
 command(git, 'describe', [['--contains'], { operand: manyNames }, { operand: manyNames }]);
+
+// A single union word is expanded whatever its size; a template union of 2,000 names compiles.
+type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+declare const thousands: `ref-${Digit}${Digit}${Digit}-${'a' | 'b'}`;
+command(git, 'describe', [['--contains'], { operand: thousands }]);
+declare const dashThousands: `ref-${Digit}${Digit}${Digit}` | '-x';
+// @ts-expect-error The member '-x' is an option word among the operands.
+command(git, 'describe', [['--contains'], { operand: dashThousands }]);

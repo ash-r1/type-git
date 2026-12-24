@@ -29,10 +29,31 @@ command(git, 'merge', [['-s', 'custom'], ['-s', builtins], { operand: 'b' }]);
 // @ts-expect-error Refused before -h is reached.
 command(git, 'merge', [['-s', 'custom'], ['-s', 'other'], ['-h']]);
 command(git, 'merge', [['-s', 'custom'], ['-h'], ['-s', 'other']]);
-// @ts-expect-error --no-strategy clears the list but not the loaded command lists.
+// @ts-expect-error --no-strategy does not forget the custom strategy already resolved.
 command(git, 'merge', [['-s', 'custom'], ['--no-strategy'], ['-s', 'other'], { operand: 'b' }]);
 
-// Six -s values of a union type give 6^6 combinations; they stay a runtime check and compile.
+// A union value is refused when any member would be a second custom strategy, in either order.
+declare const customs: 'x' | 'y';
+// @ts-expect-error Every member of the first value is custom.
+command(git, 'merge', [['-s', customs], ['-s', 'other'], { operand: 'b' }]);
+// @ts-expect-error Both values are custom.
+command(git, 'merge', [['-s', customs], ['-s', customs], { operand: 'b' }]);
+// @ts-expect-error The member 'other' would be the first custom strategy.
+command(git, 'merge', [['-s', builtinOrCustom], ['-s', 'custom'], { operand: 'b' }]);
+// @ts-expect-error Two literal custom strategies after a built-in union.
+command(git, 'merge', [['-s', builtins], ['-s', 'custom'], ['-s', 'other'], { operand: 'b' }]);
+// @ts-expect-error Two custom strategies before a built-in union.
+command(git, 'merge', [['-s', 'custom'], ['-s', 'other'], ['-s', builtins], { operand: 'b' }]);
+command(git, 'merge', [['-s', builtins], ['-s', 'custom'], { operand: 'b' }]);
+command(git, 'merge', [['-s', builtinOrCustom], { operand: 'b' }]);
+command(git, 'merge', [['-s', 'custom'], ['-s', builtins], ['-s', builtins], { operand: 'b' }]);
+// A union with more members than the expansion takes is still read member by member here.
+declare const nineCustoms: 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6' | 'c7' | 'c8' | 'c9';
+// @ts-expect-error Every member is a second custom strategy.
+command(git, 'merge', [['-s', 'custom'], ['-s', nineCustoms], { operand: 'b' }]);
+
+// Many -s values of a union type still compile: each callback reads the earlier values only when
+// its own value can be outside the built-in table, and then position by position.
 declare const builtin: 'ort' | 'recursive' | 'resolve' | 'octopus' | 'ours' | 'subtree';
 command(git, 'merge', [
   ['-s', builtin],
@@ -41,5 +62,27 @@ command(git, 'merge', [
   ['-s', builtin],
   ['-s', builtin],
   ['-s', builtin],
+  ['-s', builtin],
+  { operand: 'b' },
+]);
+command(git, 'merge', [
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', 'custom'],
+  { operand: 'b' },
+]);
+// @ts-expect-error Two custom strategies after five built-in unions.
+command(git, 'merge', [
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', builtin],
+  ['-s', 'custom'],
+  ['-s', 'other'],
   { operand: 'b' },
 ]);
