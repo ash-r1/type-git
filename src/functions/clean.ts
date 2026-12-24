@@ -67,7 +67,11 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
     const matchedPath = match?.[1];
     if (matchedPath !== undefined) {
       // Git C-quotes a path with special characters (and, with core.quotePath, non-ASCII ones).
-      cleaned.push(decodePath(matchedPath));
+      // A name that is not valid UTF-8 keeps its quoted form, which tells such names apart.
+      const decoded = decodePath(matchedPath);
+      cleaned.push(
+        decoded.includes('\uFFFD') && !matchedPath.includes('\uFFFD') ? matchedPath : decoded,
+      );
     }
   }
 

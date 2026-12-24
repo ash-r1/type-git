@@ -3,6 +3,7 @@
  * and clean() returns the paths Git C-quotes in its messages decoded.
  */
 
+import { writeFileSync } from 'node:fs';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
+import { compareVersions } from '../internal/version.js';
 
 const env = {
   GIT_AUTHOR_NAME: 'Test',
@@ -69,5 +71,36 @@ describe('column configuration and quoted paths', () => {
     await tg.raw(repo, ['config', 'core.quotePath', 'false']);
     expect(await tg.clean(repo, { dryRun: true, directories: true })).toEqual(expected);
     expect(await tg.clean(repo, { force: true, directories: true })).toEqual(expected);
+  });
+
+  it.skipIf(process.platform !== 'linux')(
+    'keeps the quoted form of a cleaned name that is not valid UTF-8',
+    async () => {
+      const repo = await tg.init(git, join(base, 'latin1'), { initialBranch: 'main' });
+      for (const byte of [0xe8, 0xe9]) {
+        const name = Buffer.concat([
+          Buffer.from(`${join(base, 'latin1')}/caf`),
+          Buffer.from([byte]),
+        ]);
+        writeFileSync(name, 'x');
+      }
+      expect(await tg.clean(repo, { dryRun: true })).toEqual(['"caf\\350"', '"caf\\351"']);
+    },
+  );
+
+  it('reads the commit subject when log.showSignature is set', async () => {
+    const work = join(base, 'signed');
+    const repo = await tg.init(git, work, { initialBranch: 'main' });
+    // With SSH signatures (Git 2.34 and later) Git prints "No signature" even for an unsigned
+    // commit, above the subject.
+    if (compareVersions(await tg.version(git), '2.34.0') < 0) {
+      return;
+    }
+    await tg.raw(repo, ['config', 'gpg.format', 'ssh']);
+    await tg.raw(repo, ['config', 'log.showSignature', 'true']);
+    await writeFile(join(work, 'f'), 'x');
+    await tg.add(repo, ['f']);
+    const result = await tg.commit(repo, { message: 'plain subject' });
+    expect(result.summary).toBe('plain subject');
   });
 });

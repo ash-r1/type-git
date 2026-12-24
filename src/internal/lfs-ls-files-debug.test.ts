@@ -178,20 +178,20 @@ describe('lfsLsFiles on Git LFS before 3.2', () => {
     [
       { all: true },
       [
-        ['log', '--all', '-m', '-z', '--name-only', '--format='],
+        ['log', '--all', '-m', '-z', '--name-only', '--no-show-signature', '--format='],
         ['ls-files', '-z'],
       ],
     ],
     [
       { deleted: true },
       [
-        ['log', '-m', '-z', '--name-only', '--format=', 'HEAD', '--'],
+        ['log', '-m', '-z', '--name-only', '--no-show-signature', '--format=', 'HEAD', '--'],
         ['ls-files', '-z'],
       ],
     ],
     [
       { deleted: true, ref: 'main' },
-      [['log', '-m', '-z', '--name-only', '--format=', 'main', '--']],
+      [['log', '-m', '-z', '--name-only', '--no-show-signature', '--format=', 'main', '--']],
     ],
   ] as const)('checks the paths of the selected scope %j', async (opts, listings) => {
     const a = adapters([

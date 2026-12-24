@@ -40,8 +40,17 @@ export async function lfsLsFilesDebug(
   if (scope.all || scope.deleted) {
     listings.push(
       scope.all
-        ? ['log', '--all', '-m', '-z', '--name-only', '--format=']
-        : ['log', '-m', '-z', '--name-only', '--format=', scope.ref ?? 'HEAD', '--'],
+        ? ['log', '--all', '-m', '-z', '--name-only', '--no-show-signature', '--format=']
+        : [
+            'log',
+            '-m',
+            '-z',
+            '--name-only',
+            '--no-show-signature',
+            '--format=',
+            scope.ref ?? 'HEAD',
+            '--',
+          ],
     );
     // Without a ref, Git LFS also lists what is staged in the index.
     if (scope.ref === undefined) {
