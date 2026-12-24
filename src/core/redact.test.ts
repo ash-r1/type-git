@@ -252,7 +252,7 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       'credential.https://example.com.username=dev@example.com',
     );
     expect(redactArgvWord('credential.https://u:p@h.test.helper=!/opt/node@22/bin/node x')).toBe(
-      'credential.https://***@h.test.helper=!/opt/node@22/bin/node x',
+      'credential.https://***@22/bin/node x',
     );
     expect(redactArgvWord('file:///home/u/pkg@1.0.git')).toBe('file:///home/u/pkg@1.0.git');
     expect(redactArgvWord('ext::https://u:p@h/r')).toBe('ext::https://***@h/r');
@@ -320,7 +320,38 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactArgv(['-c', 'a.b=1', 'status'])).toEqual(['-c', 'a.b=1', 'status']);
   });
 
+  it('finds a git config call after --config-env, and hides words after -- or a pattern', () => {
+    expect(
+      redactArgv(['git', '--config-env', 'a.b=V', 'config', '--default', 'S', '--get', 'x']),
+    ).toEqual(['git', '--config-env', 'a.b=V', 'config', '--default', '***', '--get', 'x']);
+    expect(redactArgv(['git', '--shallow-file', 'f', 'config', 'k', 'S'])[5]).toBe('***');
+    expect(redactArgv(['git', 'config', '--', '-bad.key', 'S'])).toEqual([
+      'git',
+      'config',
+      '--',
+      '-bad.key',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'config', '--get-regexp', 'get', 'Bearer tok'])[4]).toBe('***');
+    expect(redactArgv(['git', 'config', 'get', 'k', 'x'])).toEqual([
+      'git',
+      'config',
+      'get',
+      'k',
+      '***',
+    ]);
+  });
+
   it('reads a credential key apart only at the start of a word', () => {
+    expect(redactArgvWord('credential.https://u:p.helper=w@host.interactive=false')).toBe(
+      'credential.https://***@host.interactive=false',
+    );
+    expect(redactArgvWord('credential.https://u:p.helper=w@host.helper')).toBe(
+      'credential.https://***@host.helper',
+    );
+    expect(redactArgvWord('credential.https://h:8443/p.username=a@b')).toBe(
+      'credential.https://h:8443/p.username=a@b',
+    );
     expect(redactArgvWord('credential.https://u:pa.helper=ss@h.helper=store')).toBe(
       'credential.https://***@h.helper=store',
     );

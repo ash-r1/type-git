@@ -127,13 +127,30 @@ export function redactArgvWord(word: string): string {
       name = match;
       match = CREDENTIAL_NAME.exec(redacted);
     }
-    if (name !== null) {
+    if (name !== null && hostOnly(redacted.slice(0, name.index))) {
       const end = name.index + name[0].length;
       return redactUrlUserinfo(redacted.slice(0, end)) + redactUrlUserinfo(redacted.slice(end));
     }
   }
   return redactUrlUserinfo(redacted);
 }
+
+/**
+ * Whether the URL in a credential key (`credential.<url>`) is a host with an optional port and
+ * path, so that no part of a password can sit in it.
+ */
+function hostOnly(key: string): boolean {
+  const marker = key.indexOf('://');
+  if (marker === -1) {
+    return true;
+  }
+  const rest = key.slice(marker + 3);
+  const slash = rest.indexOf('/');
+  return HOST_ONLY.test(slash === -1 ? rest : rest.slice(0, slash));
+}
+
+/** A host name or bracketed IPv6 address with an optional port, with no user information. */
+const HOST_ONLY = /^(?:\[[^\]@]*\]|[^:@[\]]*)(?::\d*)?$/;
 
 /** `credential.` at the start of a word, after `-c` or `--config=` if any. */
 const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
@@ -154,6 +171,7 @@ export function redactArgv(argv: readonly string[]): string[] {
   let afterName = false;
   let subcommand = true;
   let valueNext = false;
+  let afterSeparator = false;
   for (const [index, word] of argv.entries()) {
     if (afterKey || afterName || valueNext) {
       valueNext = false;
@@ -165,7 +183,14 @@ export function redactArgv(argv: readonly string[]): string[] {
       result.push(redactArgvWord(word));
       continue;
     }
-    if (word.startsWith('-') && word !== '-') {
+    if (afterSeparator) {
+      afterName = true;
+    } else if (word === '--') {
+      afterSeparator = true;
+      subcommand = false;
+    } else if (word.startsWith('-') && word !== '-') {
+      // Git reads a subcommand only as the first word after `config`.
+      subcommand = false;
       if (VALUE_OPTION.test(word)) {
         const equals = word.indexOf('=');
         if (equals !== -1) {
@@ -188,8 +213,9 @@ export function redactArgv(argv: readonly string[]): string[] {
 
 /**
  * The index of the command word when it is `config`, or -1. Git's global options before it (and
- * the arguments of `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix` and
- * `--attr-source`) are skipped, and so is a first word that names the program.
+ * the arguments of `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`,
+ * `--attr-source`, `--config-env` and `--shallow-file`) are skipped, and so is a first word that
+ * names the program.
  */
 function configIndex(argv: readonly string[]): number {
   let index = 0;
@@ -214,7 +240,7 @@ function configIndex(argv: readonly string[]): number {
 
 /** A Git global option that takes the next word as its argument. */
 const GLOBAL_ARGUMENT_OPTION =
-  /^(?:-c|-C|--git-dir|--work-tree|--namespace|--super-prefix|--attr-source)$/;
+  /^(?:-c|-C|--git-dir|--work-tree|--namespace|--super-prefix|--attr-source|--config-env|--shallow-file)$/;
 
 /**
  * `--value` or `--default`, or an abbreviation of them down to `--v` or `--d`, alone or with
