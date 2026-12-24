@@ -1,3 +1,4 @@
+import { nativeCLongBits } from '../constraints/c-abi.js';
 import { isCompoundDecimal } from '../constraints/compound-decimal.js';
 import {
   type GitBooleanCapabilities,
@@ -14,6 +15,7 @@ import {
   objectFilterUsesHighBytes,
   objectFilterUsesNegativeMagnitude,
 } from '../constraints/object-filter.js';
+import { cacheinfoThreeWords } from '../constraints/update-index.js';
 import { GitArgumentError } from '../core/types.js';
 import { archiveFirstPassProblem } from './archive-first-pass.js';
 import { commandSpecs } from './catalogue.js';
@@ -665,6 +667,8 @@ function buildArguments(
   let usageExited = false;
   let ended = false;
   let literalOperands = false;
+  // Words that a callback reads raw from argv (the three-word --cacheinfo form), as operands.
+  let rawOperands = 0;
   let typedEndOfOptions = false;
   const soleFlag =
     args.length === 1 && Array.isArray(args[0]) && args[0].length === 1 ? args[0][0] : undefined;
@@ -727,6 +731,7 @@ function buildArguments(
         throw new GitArgumentError('Expected a string operand without NUL');
       }
       if (
+        rawOperands === 0 &&
         (guard
           ? !(guardExited || guardEnded || guardLiteral)
           : !(parserExited || ended || literalOperands)) &&
@@ -780,8 +785,11 @@ function buildArguments(
       argv.push(operand);
       operands.push(operand);
       (ended ? pathsAfterSeparator : operandsBeforeSeparator).push(operand);
+      rawOperands = Math.max(0, rawOperands - 1);
       continue;
     }
+    // The raw words of a three-word --cacheinfo are operands only; an option word ends them.
+    rawOperands = 0;
     if (
       !(
         parserExited ||
@@ -960,6 +968,8 @@ function buildArguments(
       const inputState = { ...state };
       inputState.$value = value;
       inputState.$remaining = args.slice(index + 1);
+      // The value followed by the later words, for callbacks that read argv past their value.
+      inputState.$tail = [value, ...args.slice(index + 1)];
       const errors = violations(option.checks, inputState, abi);
       if (errors.length > 0) {
         throw new GitArgumentError(
@@ -1097,6 +1107,30 @@ function buildArguments(
         !(index === 0 && spec.parserExit.exceptFirst?.includes(flag))
       ) {
         guardExited = true;
+      }
+    }
+    // The three-word --cacheinfo form reads the next two words raw, so they may start with a dash.
+    // Set before the exit check: a shape pass starts exited and reads only the guard state.
+    if (
+      option.nativeCacheinfo &&
+      typeof value === 'string' &&
+      !(guard ? guardExited || guardEnded || guardLiteral : parserExited) &&
+      // The guard pass runs without the profile, so it needs the three-word form at either width.
+      (guard
+        ? cacheinfoThreeWords(value, 32) && cacheinfoThreeWords(value, 64)
+        : cacheinfoThreeWords(
+            value,
+            abi?.longBits ?? nativeCLongBits(process.platform, process.arch),
+          ))
+    ) {
+      const rawWords = [args[index + 1], args[index + 2]];
+      if (
+        rawWords.every((word) => word !== null && typeof word === 'object' && 'operand' in word)
+      ) {
+        rawOperands = 2;
+      } else if (guard) {
+        // Git reads the next two words raw (even "-h"); the form check refuses option words there.
+        throw new GitArgumentError(`${flag}: the three-word form takes two operands`);
       }
     }
     if (parserExited) {

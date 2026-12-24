@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Type-checks the Vitest suite (tsconfig.tests.json) as a fixed set of shards, one TypeScript
-// program per shard, run one after another.
+// Type-checks the Vitest suite (tsconfig.tests.json) as a fixed number of shards (one today),
+// one TypeScript program per shard, run one after another.
 //
 // Every root of tsconfig.tests.json is checked exactly once: the test files are split across
 // the shards by size, and each shard also holds the support files under test/support. A test
@@ -10,7 +10,7 @@
 //
 // Usage:
 //   node scripts/typecheck-tests.mjs              # check every shard
-//   node scripts/typecheck-tests.mjs --shard 2    # check one shard
+//   node scripts/typecheck-tests.mjs --shard 1    # check one shard
 //   node scripts/typecheck-tests.mjs --list       # print the shard plan
 //   node scripts/typecheck-tests.mjs --diagnostics  # pass --extendedDiagnostics
 
@@ -20,11 +20,11 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// Measured with TypeScript 5.9 on the 366 test files of 2026-12-18: one program over every
-// test file peaked at 10.5 GB, so the suite runs as two shards on a 16 GB CI runner (one
-// process at a time). With TypeScript 7.1 on the 378 test files of 2026-12-22, the two shards
-// peaked at 5.0 and 3.7 GB and took 32 and 36 s on 4 vCPUs with the default parallel checkers.
-const SHARD_COUNT = 2;
+// Measured with TypeScript 7.1 on the 380 test files of 2026-12-22 (4 vCPUs, default parallel
+// checkers): one program took 32 s and peaked at 6.6 GB, while two shards took 64 s in all
+// (each shard checks the sources it imports again). One program stays under the 8 GiB
+// GOMEMLIMIT below on a 16 GB CI runner; raise the count if the suite outgrows it.
+const SHARD_COUNT = 1;
 const testsConfig = join(root, 'tsconfig.tests.json');
 const cacheDir = join(root, 'node_modules/.cache');
 // TypeScript 7's tsc is a native executable started by a small Node launcher, so a V8 heap

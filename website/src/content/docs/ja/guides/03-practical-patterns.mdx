@@ -192,7 +192,7 @@ try {
 }
 ```
 
-よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。
 
 ### 利用可能なカテゴリ
 

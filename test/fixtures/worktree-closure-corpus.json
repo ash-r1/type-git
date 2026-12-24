@@ -150310,6 +150310,391 @@
       "diagnostic": "fatal: 'q\\-D' is not a valid branch name"
     },
     {
+      "command": "worktree add",
+      "tokens": [
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-b",
+          "n"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-b",
+        "n",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-b",
+          "n"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-b",
+        "n",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-B",
+          "n"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-B",
+        "n",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-B",
+          "n"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-B",
+        "n",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-d",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-d",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-f",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "-f",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--no-checkout"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--no-checkout",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--no-checkout"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--no-checkout",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--track"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--track",
+        "../p",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: ",
+      "site": "empty-commit-ish"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--track"
+        ],
+        {
+          "operand": "../p"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--track",
+        "../p",
+        "",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
       "command": "worktree move",
       "tokens": [
         [

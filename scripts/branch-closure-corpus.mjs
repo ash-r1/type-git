@@ -66,6 +66,12 @@ const REFUSALS = [
   /^fatal: cannot use -a with -d$/,
   /^fatal: --dry-run requires --delete-merged$/,
   /^error: (?:option|switch) `[^']*' (?:takes no value|requires a value)$/,
+  // A --set-upstream-to value that no ref can name is refused whatever the repository holds.
+  /^fatal: the requested upstream branch '(?:| |a\.\.b|ma\*|x\.lock|main\/)' does not exist$/,
+  /^fatal: cannot set up tracking information; starting point '(?:main~1|:\/one)' is not a branch$/,
+  // A --forked or --delete-merged value that no dwim expansion can name is refused whatever the
+  // repository holds (--forked while parsing, --delete-merged after it).
+  /^fatal: '(?:| |a b|a\.\.b|x\.lock|a:b|~|\.|\/|main\/|a\/\/b|\.x)' is not a valid branch or pattern$/,
 ];
 /** Name-syntax refusals the closure leaves open (branch-name-syntax); no case should reach them. */
 const NAME_SYNTAX = [/^fatal: '.*' is not a valid branch name$/, /^fatal: invalid branch name: '.*'$/];
@@ -84,10 +90,14 @@ const STATE = [
   /^error: cannot delete branch '.*' used by worktree at '.*'$/,
   /^error: the branch '.*' is not fully merged\.?$/,
   /^fatal: cannot (?:copy|rename) the current branch while not on any\.?$/,
-  /^fatal: the requested upstream branch '.*' does not exist$/,
-  /^fatal: cannot set up tracking information; starting point '.*' is not a branch$/,
+  /^fatal: the requested upstream branch '(?!(?:| |a\.\.b|main~1|:\/one|ma\*|x\.lock|main\/)').*' does not exist$/,
+  /^fatal: cannot set up tracking information; starting point '(?!main~1'|:\/one').*' is not a branch$/,
   /^fatal: no commit on branch '.*' yet$/,
+  // A value that some dwim expansion could name, but no ref of this repository does.
+  /^fatal: '(?:x\.|@\{-1\})' is not a valid branch or pattern$/,
 ];
+/** --set-upstream-to values that no dwim expansion can name (validUpstreamName). */
+const INVALID_UPSTREAMS = ['', ' ', 'a..b', 'main~1', ':/one', 'ma*', 'x.lock', 'main/'];
 const ACTIONS = [
   [], [['-d']], [['--delete']], [['-D']], [['--no-delete']], [['-m']], [['--move']], [['-M']], [['--no-move']],
   [['-c']], [['--copy']], [['-C']], [['--no-copy']], [['-l']], [['--no-list']], [['--show-current']],
@@ -135,8 +145,11 @@ try {
     // Help output goes to stdout with exit 129; usage errors print usage to stderr.
     const valid = result.status === 0 && !diagnostic;
     if (NAME_SYNTAX.some((p) => p.test(diagnostic))) throw new Error(`Name syntax reached by ${JSON.stringify(argv)}`);
-    const state = !valid && STATE.some((p) => p.test(diagnostic));
-    if (!valid && !state && !REFUSALS.some((p) => p.test(diagnostic))) {
+    // A final --set-upstream-to value that no ref can name is refused in every repository, even
+    // where a repository check (a missing branch operand) happens to fail first.
+    const upstream = tokens.reduce((value, token) => (!Array.isArray(token) ? value : token[0] === '-u' || token[0] === '--set-upstream-to' ? token[1] : token[0] === '--no-set-upstream-to' ? undefined : value), undefined);
+    const state = !valid && !INVALID_UPSTREAMS.includes(upstream) && STATE.some((p) => p.test(diagnostic));
+    if (!valid && !state && !INVALID_UPSTREAMS.includes(upstream) && !REFUSALS.some((p) => p.test(diagnostic))) {
       unclassified.set(diagnostic || `${result.status}: ${result.stderr}`, argv);
       return;
     }
@@ -157,6 +170,26 @@ try {
   const NEGATIONS = [[['--no-delete']], [['--no-move']], [['--no-copy']], [['--no-list']]];
   const positive = ACTIONS.filter((a) => a.length && !a[0][0].startsWith('--no-'));
   for (const a of positive) for (const n of NEGATIONS) for (const b of positive) sequences.push([...a, ...n, ...b]);
+  // An empty --delete-merged pattern, alone, beside a valid one, after other parse-time refusals,
+  // and before a help word (which exits first). Appended last so that earlier cases keep their parts.
+  const EMPTY = ['--delete-merged', ''];
+  for (const other of [[], [['--delete-merged', 'main']], [['--dry-run']], [['-d']], [['--forked', 'main']], [['-v'], ['--column']], [['--merged', 'HEAD']], [['-h']], [['--no-dry-run']]]) {
+    for (const o of OPERANDS.slice(0, 2)) sequences.push([EMPTY, ...other, ...o], [...other, EMPTY, ...o]);
+  }
+  // Values without a glob special that no dwim expansion can name, and values left to the repository
+  // (a glob, an @ rewrite, HEAD, a trailing '.' that refs/remotes/<value>/HEAD admits), for both
+  // options, with a help word before and after: --forked is checked while parsing, so only an
+  // earlier help word wins, and --delete-merged after parsing, so either does.
+  for (const value of [' ', 'a b', 'a..b', 'x.lock', 'a:b', '~', '.', '/', 'main/', 'a//b', '.x', 'a b*', '@{-1}', 'HEAD', 'x.']) {
+    for (const option of ['--forked', '--delete-merged']) {
+      sequences.push([[option, value]], [['-h'], [option, value]], [[option, value], ['-h']]);
+    }
+  }
+  // --set-upstream-to values that no dwim expansion can name, and values left to the repository,
+  // with a help word before and after; Git checks the final value after parsing.
+  for (const value of ['', ' ', 'a..b', 'main~1', ':/one', 'ma*', 'x.lock', 'main/', 'x.', '@{-1}', 'HEAD', 'main']) {
+    sequences.push([['-u', value]], [['-u', value], operand('feature')], [['-h'], ['-u', value]], [['-u', value], ['-h']]);
+  }
   const unique = new Map(sequences.map((tokens) => [JSON.stringify(tokens), tokens]));
   for (const tokens of unique.values()) record(tokens);
   if (unclassified.size) {

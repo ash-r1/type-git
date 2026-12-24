@@ -82,9 +82,11 @@ import { refFormatWithoutBareRaw, validRefFormat, validRefSortKey } from './ref-
 import { validReflogSelector, validReflogWriteOperands } from './reflog.js';
 import {
   branchNameSyntax,
+  validForkedPattern,
   validNewBranchName,
   validRefnameFormat,
   validTagName,
+  validUpstreamName,
   validWorktreeDefaultBranch,
 } from './refname.js';
 import { validSharedPermission } from './shared-permission.js';
@@ -101,6 +103,7 @@ import {
   validSubmoduleAddUnforcedPathName,
   validSubmoduleName,
 } from './submodule.js';
+import { validUpdateIndexCacheinfo } from './update-index.js';
 
 /** Unicode integer tables belong to the selected Python interpreter. */
 export const PYTHON_INTEGER_DEFERRED = Symbol('python-integer-deferred');
@@ -195,6 +198,8 @@ export type GitScalarParser =
   | 'initial-branch'
   | 'shared-permission'
   | 'refname-onelevel'
+  | 'forked-pattern'
+  | 'upstream-name'
   | 'submodule-add-repository'
   | 'submodule-add-default-path'
   | 'submodule-add-guessable-path'
@@ -224,6 +229,7 @@ export type GitScalarParser =
   | 'notes-ref'
   | 'reflog-selector'
   | 'reflog-write-operands'
+  | 'update-index-cacheinfo'
   | 'config-key'
   | 'config-url'
   | 'config-section-name'
@@ -483,6 +489,18 @@ export function parseGitScalar(
     }[parser];
     return { valid: value === undefined || (typeof value === 'string' && check(value)), value };
   }
+  if (parser === 'upstream-name') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && validUpstreamName(value)),
+      value,
+    };
+  }
+  if (parser === 'forked-pattern') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && validForkedPattern(value)),
+      value,
+    };
+  }
   if (parser === 'refname-onelevel') {
     return {
       valid: value === undefined || (typeof value === 'string' && validRefnameFormat(value, true)),
@@ -598,6 +616,9 @@ export function parseGitScalar(
   }
   if (parser === 'reflog-write-operands') {
     return { valid: validReflogWriteOperands(value), value };
+  }
+  if (parser === 'update-index-cacheinfo') {
+    return { valid: validUpdateIndexCacheinfo(value, cLongBits), value };
   }
   if (parser === 'blame-line-range') {
     return { valid: validBlameLineRange(value), value };

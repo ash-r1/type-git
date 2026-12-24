@@ -1,6 +1,6 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { Commit, LogOpts, WorktreeRepo } from '../core/repo.js';
+import type { Commit, LogOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
@@ -15,8 +15,8 @@ import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../
  * const commits = await git.log(repo, { maxCount: 10 });
  * ```
  */
-export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
+  const { runner, context } = repoStateOf(repo);
   validateOptions('log', opts);
   const base = opts?.useMailmap
     ? GIT_LOG_FORMAT.replace('%an', '%aN')
