@@ -604,8 +604,11 @@ lists what each API level checks and what stays the caller's responsibility.
   closed list of data-only keys. The list covers the usual keys that `git init`, `git clone`,
   `git sparse-checkout` and `git lfs install` write, `branch.<name>.*` and similar; driver keys
   such as `diff.<driver>.textconv` cannot be overridden by name, so they are refused instead.
-  The configuration of every populated submodule is checked the same way, because Git runs
-  commands such as `status` inside submodules.
+  The configuration of every populated submodule, of every submodule Git directory below
+  `modules` (checked out or not, also those of linked worktrees) and the `config.worktree` file
+  of every worktree are checked the same way, because Git runs commands such as `status` inside
+  submodules and `submodule update` checks a submodule out with its Git directory's
+  configuration.
 - A key that names a remote, such as `branch.<name>.remote`, must name a remote whose URL the
   repository's configuration sets, and a repository with legacy `.git/remotes/` or
   `.git/branches/` files is refused: Git reads those for remotes the configuration does not
