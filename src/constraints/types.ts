@@ -216,6 +216,8 @@ type KnownOutsideMember<H, Allowed> = H extends unknown
 // combination of earlier union values) is read position by position, each position taking the
 // members of every list, so the lists are not walked one at a time. Lists of one length hold the
 // same callbacks at each position.
+// Members from different lists may add up across positions, so the count is exact only while N is
+// 1, as in every maxOutside rule of the catalogue: one earlier outside position already exceeds it.
 type OverOutside<
   V extends readonly unknown[],
   Allowed,
