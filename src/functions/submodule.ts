@@ -16,7 +16,7 @@ import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLine, outputLines } from '../parsers/index.js';
 
 /**
  * List submodules
@@ -34,9 +34,11 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
   }
 
   const submodules: SubmoduleInfo[] = [];
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: the first column is a space for an up-to-date submodule, and a path may end in
+  // spaces.
+  for (const line of outputLines(result.stdout)) {
     // Format: [+-U ]<sha1> <path> (<describe>)
-    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/);
+    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/s);
     if (match) {
       const commit = match[1];
       const path = match[2];
@@ -49,7 +51,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
         ['config', '-f', '.gitmodules', '--get', `submodule.${path}.url`],
         { signal: opts?.signal },
       );
-      const url = urlResult.exitCode === 0 ? urlResult.stdout.trim() : '';
+      const url = urlResult.exitCode === 0 ? outputLine(urlResult.stdout) : '';
 
       // Get branch if configured
       const branchResult = await runner.run(
@@ -57,7 +59,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
         ['config', '-f', '.gitmodules', '--get', `submodule.${path}.branch`],
         { signal: opts?.signal },
       );
-      const branch = branchResult.exitCode === 0 ? branchResult.stdout.trim() : undefined;
+      const branch = branchResult.exitCode === 0 ? outputLine(branchResult.stdout) : undefined;
 
       submodules.push({
         name: path,

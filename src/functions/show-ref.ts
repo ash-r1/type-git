@@ -1,6 +1,6 @@
 import type { Repo, ShowRefEntry, ShowRefOpts } from '../core/repo.js';
 import { type ExecOpts, GitError } from '../core/types.js';
-import { reportsGitError } from '../internal/git-stderr.js';
+import { reportsGitError, withoutStaleAlternates } from '../internal/git-stderr.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
@@ -94,19 +94,22 @@ export async function showRef(
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
+  // A stale alternates entry (a `--reference` clone whose reference is gone) prints error lines
+  // that Git goes on past; they say nothing about the refs.
+  const stderr = withoutStaleAlternates(result.stderr);
   if (
     result.exitCode === 1 &&
     !result.aborted &&
     !result.signal &&
     result.stdout === '' &&
-    (!reportsGitError(result.stderr) || onlyUnselectedBrokenRefs(result.stderr, opts))
+    (!reportsGitError(stderr) || onlyUnselectedBrokenRefs(stderr, opts))
   ) {
     return [];
   }
   runner.checkResult(context, args, result);
   // Git before 2.43 exits 0 when other refs were listed; a broken ref the options select is
   // still an error, as it is on newer Git.
-  if (!onlyUnselectedBrokenRefs(result.stderr, opts)) {
+  if (!onlyUnselectedBrokenRefs(stderr, opts)) {
     throw new GitError('NonZeroExit', `git show-ref reported an error: ${result.stderr.trim()}`, {
       argv: ['git', ...args],
       exitCode: result.exitCode,
