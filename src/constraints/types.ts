@@ -164,44 +164,16 @@ type KnownRepeat<V> = V extends readonly [infer H, ...infer R]
 type UnionElements<V, C extends unknown[] = []> = V extends readonly [infer H, ...infer R]
   ? UnionElements<R, [H] extends [string | number] ? (IsUnion<H> extends true ? [...C, 0] : C) : C>
   : C['length'];
-// Two union words expand only when each has at most eight members: the expansion multiplies them.
-type SmallUnionWords<V> = V extends readonly [infer H, ...infer R]
-  ? [H] extends [string | number]
-    ? IsUnion<H> extends true
-      ? AtMostMembers<H> extends true
-        ? SmallUnionWords<R>
-        : false
-      : SmallUnionWords<R>
-    : SmallUnionWords<R>
-  : true;
-type LastMember<U> = (U extends unknown ? (x: () => U) => void : never) extends (x: infer I) => void
-  ? I extends () => infer L
-    ? L
-    : never
-  : never;
-type AtMostMembers<U, C extends unknown[] = []> = [U] extends [never]
-  ? true
-  : C['length'] extends 8
-    ? false
-    : AtMostMembers<Exclude<U, LastMember<U>>, [...C, 0]>;
 type ExpandUnions<V> = V extends readonly [infer H, ...infer R]
   ? [H] extends [string | number]
     ? SpreadMembers<H, ExpandUnions<R>>
     : [H, ...ExpandUnions<R>]
   : V;
 type SpreadMembers<H, R extends readonly unknown[]> = H extends unknown ? [H, ...R] : never;
-// One union word expands to one tuple per member. Expanding more than two union words could
-// multiply into a very large union, so wider inputs keep the runtime check.
-type ExpandFew<V> =
-  UnionElements<V> extends infer N
-    ? N extends 1
-      ? ExpandUnions<V>
-      : N extends 2
-        ? SmallUnionWords<V> extends true
-          ? ExpandUnions<V>
-          : V
-        : V
-    : V;
+// One union word expands to one tuple per member, whatever its size. Inputs with more than one
+// union word keep the runtime check: the expansion would multiply their members, and bounding that
+// product would need a member count, which is itself costly for a large union.
+type ExpandFew<V> = UnionElements<V> extends 1 ? ExpandUnions<V> : V;
 // True when the element has a known literal member outside Allowed. Each element of a list picks
 // its member on its own, so counting such elements decides every combination without expanding.
 type KnownOutsideMember<H, Allowed> = H extends unknown

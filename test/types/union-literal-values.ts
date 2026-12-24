@@ -46,8 +46,7 @@ declare const oldestOrNegative: 1 | -1;
 // @ts-expect-error The member -1 is a negative count in oldest-first mode.
 command(git, 'log', [['--max-count-oldest', oldestOrNegative]]);
 
-// Large unions of valid words still compile: a union word with more than eight members is not
-// expanded across other words.
+// Two union words stay a runtime check, so large unions beside another union still compile.
 declare const manyNames: 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9' | 'v10';
 command(git, 'describe', [['--contains'], { operand: manyNames }, { operand: manyNames }]);
 
@@ -58,3 +57,5 @@ command(git, 'describe', [['--contains'], { operand: thousands }]);
 declare const dashThousands: `ref-${Digit}${Digit}${Digit}` | '-x';
 // @ts-expect-error The member '-x' is an option word among the operands.
 command(git, 'describe', [['--contains'], { operand: dashThousands }]);
+declare const twoNames: 'a' | 'b';
+command(git, 'describe', [['--contains'], { operand: twoNames }, { operand: thousands }]);
