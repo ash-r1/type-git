@@ -148,7 +148,29 @@ await git.clone(ctx, url, './repo', {
 ## Error Handling
 
 type-git provides structured error information through the `GitError` class. Invalid arguments
-are rejected before Git runs, with a `GitArgumentError`.
+are rejected before Git runs, with a `GitArgumentError`. `GitArgumentError` does not extend
+`GitError`, so a `catch` that should handle both must check for both:
+
+```typescript
+import { GitArgumentError, GitError } from 'type-git';
+
+try {
+  await git.switch(repo, branchName);
+} catch (error) {
+  if (error instanceof GitArgumentError) {
+    // Refused before Git started, for example a branch name that starts with '-'
+    console.log('Invalid argument:', error.message);
+  } else if (error instanceof GitError) {
+    console.log(error.kind, error.category, error.context.exitCode);
+  } else {
+    throw error;
+  }
+}
+```
+
+When Git writes nothing to standard error, `error.message` is only `Git exited with code <n>`;
+some commands, such as `stash pop` on a conflict, report the reason on standard output, so look
+at `error.context.stdout` as well.
 
 ### GitError Structure
 
