@@ -125,60 +125,125 @@ export function redactMessageUrls(message: string): string {
 /**
  * Return `text` (Git's standard error, a trace line or an error message) with URL user
  * information replaced by `***` in each white-space-separated word, by the rule of
- * {@link redactArgvWord}, and everything after an `extraHeader` mention on a line replaced too: a
- * trace line echoes the argv, header value included.
+ * {@link redactArgvWord}, the value after an `extraHeader` mention or a header that curl tracing
+ * prints replaced too, and of a command line a trace line echoes only the program and its command
+ * kept: the rest of the echo, however nested or quoted, is one `***`.
  */
 export function redactText(text: string): string {
-  // After a trace echo whose quote does not close on its line, the following lines are part of
-  // the same echo until the next trace line.
-  let inEcho = false;
-  return text
-    .split('\n')
-    .map((line) => {
-      const trace = TRACE_LINE.exec(line);
-      if (trace) {
-        const echo = redactTraceEcho(line.slice(trace[0].length));
-        inEcho = echo === undefined;
-        return `${trace[0]}${echo ?? REDACTED}`;
+  return classifyLines(text)
+    .map(({ line, kind, prefix }) => {
+      if (kind === 'echo') {
+        const end = LINE_END.exec(line)?.[0] ?? '';
+        const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
+        return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
       }
-      if (inEcho) {
-        return REDACTED;
-      }
-      const header = EXTRA_HEADER_MENTION.exec(line) ?? SEND_HEADER.exec(line);
-      const kept = header ? line.slice(0, header.index + header[0].length) : line;
-      const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
-      return header ? `${redacted}${REDACTED}` : redacted;
+      return kind === 'continuation'
+        ? `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`
+        : redactLine(line);
     })
-    .join('\n');
+    .join('');
 }
 
 /**
- * The part of a trace line after its time, source and label (`trace: built-in: `), with every word
- * after the program and its command replaced by one `***`: the words of an echoed command line,
- * however nested or quoted, are not judged one by one. Undefined when a quote does not close.
+ * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
+ * line echoes, without their line ends: the lines Git wrote as messages.
+ */
+export function messageLines(text: string): string[] {
+  return classifyLines(text)
+    .filter(({ kind }) => kind === 'message')
+    .map(({ line }) => line.replace(LINE_END, ''));
+}
+
+/** The line end of a line: `\n`, `\r\n`, or a lone `\r` as progress output uses. */
+const LINE_END = /\r?\n$|\r$/;
+
+interface ClassifiedLine {
+  /** The line with its line end (`\n`, `\r\n` or a lone `\r`, as progress output uses). */
+  readonly line: string;
+  readonly kind: 'echo' | 'trace' | 'continuation' | 'message';
+  /** For an echo, the length of the part before the echoed command line. */
+  readonly prefix: number;
+}
+
+function classifyLines(text: string): ClassifiedLine[] {
+  const lines = text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g) ?? [];
+  // After an echo whose quote does not close on its line, the following lines belong to the same
+  // echo until the quote closes or a trace line comes.
+  let open: string | undefined;
+  return lines.map((line): ClassifiedLine => {
+    const body = line.replace(LINE_END, '');
+    const echo = TRACE_ECHO.exec(body);
+    if (echo) {
+      const command = body.slice(echo[0].length);
+      open = splitQuoted(command) === undefined ? command : undefined;
+      return { line, kind: 'echo', prefix: echo[0].length };
+    }
+    if (TRACE_LINE.test(body)) {
+      open = undefined;
+      return { line, kind: 'trace', prefix: 0 };
+    }
+    if (open === undefined) {
+      return { line, kind: 'message', prefix: 0 };
+    }
+    open = `${open}\n${body}`;
+    if (splitQuoted(open) !== undefined) {
+      open = undefined;
+    }
+    return { line, kind: 'continuation', prefix: 0 };
+  });
+}
+
+/** A line with URL user information and header values replaced by `***`. */
+function redactLine(line: string): string {
+  const end = LINE_END.exec(line)?.[0] ?? '';
+  const body = line.slice(0, line.length - end.length);
+  const header = EXTRA_HEADER_VALUE.exec(body) ?? CURL_HEADER.exec(body);
+  const kept = header ? body.slice(0, header.index + header[0].length) : body;
+  const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
+  return `${redacted}${header ? REDACTED : ''}${end}`;
+}
+
+/**
+ * The part of a trace line after its label, with every word after the program and its command
+ * replaced by one `***`. A word with white space, a quote or `=` in it (a shell command Git quotes
+ * as one word, an assignment) is not kept either. Undefined when a quote does not close.
  */
 function redactTraceEcho(echo: string): string | undefined {
   const words = splitQuoted(echo);
   if (words === undefined) {
     return undefined;
   }
-  const kept = words.slice(0, 1);
-  if (words.length > 1 && !(words[1] as string).startsWith('-')) {
-    kept.push(words[1] as string);
+  const kept: string[] = [];
+  for (const word of words.slice(0, 2)) {
+    if (/[\s'"=]/.test(word) || (kept.length > 0 && word.startsWith('-'))) {
+      break;
+    }
+    kept.push(word);
   }
   const shown = kept.map((word) => quoteWord(redactUrlUserinfo(word)));
   return words.length > kept.length ? [...shown, REDACTED].join(' ') : shown.join(' ');
 }
 
 /**
- * The start of a GIT_TRACE (or GIT_TRACE2, GIT_TRACE_PERFORMANCE) line up to its label, such as
- * `12:00:00.000000 git.c:460 trace: built-in: `: a time followed by `trace:` or a source file.
+ * The start of a trace line: a time (GIT_TRACE, GIT_TRACE2 and its relatives) and the source file
+ * that wrote it, or `trace:`.
  */
-const TRACE_LINE =
-  /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[A-Za-z0-9_.-]+\.c:\d*\s+(?:trace: (?:[A-Za-z_ -]+: )?)?|trace: (?:[A-Za-z_ -]+: )?)/;
+const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
 
-/** A header that curl tracing (`GIT_TRACE_CURL`, `GIT_CURL_VERBOSE`) prints with its value. */
-const SEND_HEADER = /Send header:/i;
+/**
+ * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
+ * (`trace: built-in: `, `trace: run_command: `), a GIT_TRACE_PERFORMANCE `git command: `, or a
+ * GIT_TRACE2 `start` / `child_start[N]` / alias event, with or without the time and source
+ * (`GIT_TRACE2_BRIEF`).
+ */
+const TRACE_ECHO =
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?)?(?:trace: [A-Za-z_ -]+: |performance: [\d.]+ s: git command: |(?:start|child_start\[\d+\]|alias \S+ ->) )/;
+
+/**
+ * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
+ * or a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE.
+ */
+const CURL_HEADER = /Send header:|^\s*> [\w-]+:/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
@@ -229,8 +294,8 @@ function quoteWord(word: string): string {
   return /^[A-Za-z0-9_/.,:=@+%*-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
-/** The first `extraheader` on a line, whatever its case. */
-const EXTRA_HEADER_MENTION = /extraheader/i;
+/** An `extraHeader` key followed by its value (`=value`, ` value`, `: value`). */
+const EXTRA_HEADER_VALUE = /extraheader(?=[=:\s]\s*\S)/i;
 
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {

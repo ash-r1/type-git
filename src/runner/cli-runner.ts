@@ -29,7 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
-import { redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
+import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -1513,7 +1513,8 @@ export class CliRunner {
    * Extract user-friendly error message from stderr
    */
   private extractErrorMessage(result: RawResult): string {
-    const stderr = result.stderr.trim();
+    // Trace lines and the commands they echo are not messages.
+    const stderr = messageLines(result.stderr).join('\n').trim();
 
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
@@ -1528,10 +1529,8 @@ export class CliRunner {
       return errorMessage;
     }
 
-    // Return the first line that is not a GIT_TRACE line, or a generic message
-    const firstLine = stderr
-      .split('\n')
-      .find((line) => line.trim() !== '' && !GIT_TRACE_PATTERN.test(line.trim()));
+    // Return the first line, or a generic message
+    const firstLine = stderr.split('\n').find((line) => line.trim() !== '');
     if (firstLine) {
       return firstLine;
     }

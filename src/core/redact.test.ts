@@ -10,7 +10,7 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { cloneConfigArgs } from './clone-config.js';
 import { checkedConfigKey } from './operands.js';
-import { redactArgv, redactArgvWord, redactText } from './redact.js';
+import { messageLines, redactArgv, redactArgvWord, redactText } from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
 
@@ -370,8 +370,40 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       '12:00:00.000000 git.c:460 trace: built-in: git status',
     );
     expect(redactText('12:00:00.000000 common-main.c:58 start git config a.b S')).toBe(
-      '12:00:00.000000 common-main.c:58 start git ***',
+      '12:00:00.000000 common-main.c:58 start git config ***',
     );
+    expect(redactText('start /usr/bin/git config a.b S')).toBe('start /usr/bin/git config ***');
+    expect(redactText("12:00:00.000000 run-command.c:654 trace: run_command: 'sh -c x S'")).toBe(
+      '12:00:00.000000 run-command.c:654 trace: run_command: ***',
+    );
+    expect(redactText("12:00:00.000000 git.c:1 child_start[1] 'echo S >&2'")).toBe(
+      '12:00:00.000000 git.c:1 child_start[1] ***',
+    );
+    expect(
+      redactText('12:00:00.000000 trace.c:414 performance: 0.0001 s: git command: git config a S'),
+    ).toBe('12:00:00.000000 trace.c:414 performance: 0.0001 s: git command: git config ***');
+    // Trace lines that echo no command line keep their words.
+    expect(redactText('12:00:00.000000 setup.c:1 setup: git_dir: /tmp/r/.git')).toBe(
+      '12:00:00.000000 setup.c:1 setup: git_dir: /tmp/r/.git',
+    );
+    expect(
+      redactText("12:00:00.000000 http.c:756 == Info: Couldn't find host\nfatal: unable to access"),
+    ).toBe("12:00:00.000000 http.c:756 == Info: Couldn't find host\nfatal: unable to access");
+    // The lines of a multi-line echo end where its quote closes.
+    expect(
+      redactText("12:00:00.000000 git.c:460 trace: built-in: git commit -m 'a\n\nb S'\nfatal: x"),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: ***\n***\n***\nfatal: x');
+    expect(
+      messageLines("12:00:00.000000 git.c:460 trace: built-in: git x 'a\nb'\nfatal: x"),
+    ).toEqual(['fatal: x']);
+    expect(
+      redactText('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config a S'),
+    ).toBe('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config ***');
+    // A key name without a value is kept.
+    expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
+      'not data-only: http.https://h.test/.extraheader, core.sshcommand',
+    );
+    expect(redactText('> Authorization: Basic abc')).toBe('> Authorization:***');
     expect(redactText('=> Send header: X-Api-Key: S')).toBe('=> Send header:***');
     expect(redactText('error: no URL here, a@b')).toBe('error: no URL here, a@b');
   });

@@ -2,6 +2,7 @@ import type { GitContext } from '../../core/context.js';
 import type { InitOpts } from '../../core/git.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
+import { messageLines } from '../../core/redact.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
@@ -176,6 +177,7 @@ function isUnknownInitialBranchOption(error: unknown): boolean {
   if (!(error instanceof GitError) || error.kind === 'Aborted' || error.context.exitCode !== 129) {
     return false;
   }
-  const firstLine = (error.context.stderr ?? '').trimStart().split('\n', 1)[0] ?? '';
+  const firstLine =
+    messageLines(error.context.stderr ?? '').find((line) => line.trim() !== '') ?? '';
   return firstLine.includes('initial-branch');
 }

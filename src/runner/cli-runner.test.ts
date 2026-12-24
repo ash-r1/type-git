@@ -1691,4 +1691,23 @@ describe('error message from standard error', () => {
       'Could not reach https://***@h.test/r',
     );
   });
+
+  it('skips the lines of a multi-line value that a GIT_TRACE line echoes', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr: "12:00:00.000000 git.c:460 trace: built-in: git commit -m 'a\n\nb S'\n",
+    });
+    const runner = new CliRunner(adapters);
+    const error = await runner.runOrThrow({ type: 'global' }, ['x']).catch((e: unknown) => e);
+    expect((error as Error).message).toBe('Git exited with code 1');
+  });
+
+  it('reads fatal: only from lines that are not trace lines', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr: "12:00:00.000000 git.c:460 trace: built-in: git commit -m 'fatal: S'\nerror: real\n",
+    });
+    const runner = new CliRunner(adapters);
+    await expect(runner.runOrThrow({ type: 'global' }, ['x'])).rejects.toThrow(/^real$/);
+  });
 });
