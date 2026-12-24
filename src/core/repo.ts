@@ -1011,7 +1011,8 @@ export type MergeOpts = CheckedOptions<
      * Continue the merge after the conflicts are resolved and staged. No editor runs: Git commits
      * the message it prepared as if it were saved unchanged, so the configured `commit.cleanup`
      * applies (by default, lines that start with the comment character are removed). With
-     * `whitespace` or `verbatim`, which would keep Git's comment lines, `strip` is used. A
+     * `whitespace` or `verbatim`, which would keep Git's comment lines, `strip` is used. With
+     * `scissors`, the conflict list stays when the merge was started with another `cleanup`. A
      * `GIT_EDITOR` passed in the environment still runs.
      */
     continue?: boolean;
@@ -1567,7 +1568,8 @@ export type RebaseOpts = CheckedOptions<
      * commits the message it prepared as if it were saved unchanged, so the configured
      * `commit.cleanup` applies (by default, lines that start with the comment character are
      * removed). With `whitespace` or `verbatim`, Git's comment lines stay in that commit's
-     * message. A `GIT_EDITOR` passed in the environment still runs.
+     * message. The apply backend (`apply`, and the default before Git 2.26) commits the
+     * message unchanged instead. A `GIT_EDITOR` passed in the environment still runs.
      */
     continue?: boolean;
     /** Skip current commit */
