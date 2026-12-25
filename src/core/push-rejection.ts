@@ -80,8 +80,8 @@ function rejectionOf(line: string): GitPushRejection | undefined {
   // The source may hold ` -> ` too. Git's own reasons (`[rejected]`) never do, so there the
   // last arrow that leaves `<ref>[ (<reason>)]` is the separator. A remote's reason can hold
   // ` -> `, so for `[remote rejected]` and `[remote failure]` the first such arrow is; a source
-  // that holds ` -> <word> (` is then misread, which needs a revision expression no push gives
-  // in practice (`:/a -> b (c)`).
+  // that holds ` -> <word> (` is then misread, which needs an unusual revision expression
+  // (`:/a -> b (c)`).
   const next = remote
     ? (from: number) => rest.indexOf(' -> ', from + 1)
     : (from: number) => (from <= 0 ? -1 : rest.lastIndexOf(' -> ', from - 1));
