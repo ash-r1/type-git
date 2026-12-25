@@ -13,6 +13,7 @@
 import type { EnvInheritance } from './env.js';
 import { hasLockConflict } from './lock-conflict.js';
 import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
+import { redactArgv, redactMessageUrls } from './redact.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -325,35 +326,51 @@ export type GitProbeResult = {
   stderr: string;
 };
 
+/** The command and outcome a {@link GitError} reports. */
+export type GitErrorContext = {
+  argv?: string[];
+  workdir?: string;
+  gitDir?: string;
+  exitCode?: number;
+  /** Native termination signal, distinct from AbortSignal cancellation. */
+  signal?: string;
+  stdout?: string;
+  stderr?: string;
+  /**
+   * Set when `openRepo` / `openAnyRepo` / `openBareRepo` fail: the result of the first probe
+   * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
+   * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
+   * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
+   * (`probeBare: false`, or `Not an openable repository`) the first probe's.
+   */
+  firstProbe?: GitProbeResult;
+};
+
 /**
  * Git error with detailed context
  */
 export class GitError extends Error {
+  /**
+   * The command and its outcome. `argv` (and `firstProbe.argv`) is a copy in which URL user
+   * information and `http.extraHeader` values are replaced by `***`.
+   */
+  public readonly context: GitErrorContext;
+
   public constructor(
     public readonly kind: GitErrorKind,
     message: string,
-    public readonly context: {
-      argv?: string[];
-      workdir?: string;
-      gitDir?: string;
-      exitCode?: number;
-      /** Native termination signal, distinct from AbortSignal cancellation. */
-      signal?: string;
-      stdout?: string;
-      stderr?: string;
-      /**
-       * Set when `openRepo` / `openAnyRepo` / `openBareRepo` fail: the result of the first probe
-       * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
-       * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
-       * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
-       * (`probeBare: false`, or `Not an openable repository`) the first probe's.
-       */
-      firstProbe?: GitProbeResult;
-    } = {},
+    context: GitErrorContext = {},
     public readonly category: GitErrorCategory = 'unknown',
   ) {
     super(message);
     this.name = 'GitError';
+    this.context = {
+      ...context,
+      ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
+      ...(context.firstProbe
+        ? { firstProbe: { ...context.firstProbe, argv: redactArgv(context.firstProbe.argv) } }
+        : {}),
+    };
   }
 
   /**
@@ -443,8 +460,9 @@ export class GitError extends Error {
  * ```
  */
 export class GitArgumentError extends Error {
+  /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
-    super(message);
+    super(redactMessageUrls(message));
     this.name = 'GitArgumentError';
   }
 }
@@ -580,6 +598,25 @@ export type GitOpenOptions = {
    */
   ignoreSystemConfig?: boolean;
   /**
+   * Have Git read every path argument of the repository's commands literally: sets
+   * `GIT_LITERAL_PATHSPECS=1` (and `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
+   * `GIT_ICASE_PATHSPECS` to `0`, which Git refuses alongside it).
+   *
+   * Path arguments are pathspecs: without this, Git reads pathspec magic such as `:(exclude)x`,
+   * `:!x` or `:/` and wildcards such as `*` in them, so a path from an untrusted source can select
+   * other files than the one it names. With it, `add(repo, ['*.txt'])` names a file called
+   * `*.txt`, and globs and magic stop working for this handle, also in the hooks and other
+   * programs Git runs, which inherit the setting. `checkIgnore` and `stashPush` turn the setting
+   * off for their own call and keep the paths literal another way, since `git check-ignore`
+   * refuses it and `git stash push` uses pathspec magic itself (and resolves its paths from the
+   * top level in a subdirectory); `stashPush` refuses `pathspecFromFile` on such a handle.
+   * `lfsPull` and `lfsCheckout` turn it off because git-lfs uses pathspec magic; their patterns
+   * are git-lfs patterns, which this option does not make literal. The same commands run through
+   * `raw()` or `command()` get the setting unchanged. A value other than a
+   * boolean throws `GitArgumentError`.
+   */
+  literalPathspecs?: boolean;
+  /**
    * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
    * `credential.helper` (so it also replaces the context's credential configuration). Setting
    * both to different values throws `GitArgumentError`.
@@ -627,7 +664,8 @@ export type GitOpenOptions = {
    *   `branch.<name>.merge` and the `filter.lfs.*` values that `git lfs install` writes. Remote
    *   and submodule URLs must be `https`, `http`, `ssh`, `git` or scp-style URLs: a local path
    *   would point Git at another repository whose hooks and configuration are not checked.
-   *   Every populated submodule's configuration is checked the same way;
+   *   Every populated submodule's configuration, the Git directories below `modules` (checked
+   *   out or not) and the `config.worktree` file of every worktree are checked the same way;
    * - opening also fails with `'UnsafeRepoConfig'` when the `rebase-merge`, `rebase-apply` or
    *   `sequencer` directory of the repository, of any of its linked worktrees or of a populated
    *   submodule is not empty, since `--continue` would carry out the instructions kept there.
@@ -854,7 +892,10 @@ export type AuditEventStart = {
   type: 'start';
   /** Timestamp in milliseconds since epoch */
   timestamp: number;
-  /** Command arguments (e.g., ['git', '-C', '/path', 'status']) */
+  /**
+   * Command arguments (e.g., ['git', '-C', '/path', 'status']), with URL user information and
+   * `http.extraHeader` values replaced by `***`
+   */
   argv: string[];
   /** Execution context (global, worktree, or bare) */
   context: ExecutionContext;
@@ -868,7 +909,7 @@ export type AuditEventEnd = {
   type: 'end';
   /** Timestamp in milliseconds since epoch */
   timestamp: number;
-  /** Command arguments (same as start event) */
+  /** Command arguments (same as start event, credentials replaced by `***`) */
   argv: string[];
   /** Execution context (same as start event) */
   context: ExecutionContext;

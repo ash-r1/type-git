@@ -16,6 +16,8 @@ export type RepoState = {
   readonly context: ExecutionContext;
   /** Mutable: `setLfsMode()` changes it for every later command on the same repository. */
   lfsMode: LfsMode;
+  /** Whether the repository was opened with `literalPathspecs: true`. */
+  readonly literalPathspecs?: boolean;
 };
 
 // A registry symbol rather than a module-local one, so the ESM and CJS builds (and separate entry
@@ -143,10 +145,40 @@ export function createWorktreeRepo(
   runner: CliRunner,
   workdir: string,
   lfsMode: LfsMode = 'enabled',
+  literalPathspecs = false,
 ): WorktreeRepo {
   const repo = { kind: 'worktree', workdir } as WorktreeRepo;
-  registerRepoState(repo, { runner, context: { type: 'worktree', workdir }, lfsMode });
+  registerRepoState(repo, {
+    runner,
+    context: { type: 'worktree', workdir },
+    lfsMode,
+    literalPathspecs,
+  });
   return Object.freeze(repo);
+}
+
+/**
+ * A checked copy of an LFS mode: `'enabled'`, `'disabled'`, or an object whose `skipSmudge` and
+ * `skipDownload` are booleans when given. A later change to the caller's object has no effect.
+ */
+export function checkedLfsMode(fn: string, mode: unknown): LfsMode {
+  if (mode === 'enabled' || mode === 'disabled') {
+    return mode;
+  }
+  if (typeof mode !== 'object' || mode === null || Array.isArray(mode)) {
+    throw new GitArgumentError(`${fn}: lfs must be 'enabled', 'disabled' or an object`);
+  }
+  const { skipSmudge, skipDownload } = mode as Record<string, unknown>;
+  if (skipSmudge !== undefined && typeof skipSmudge !== 'boolean') {
+    throw new GitArgumentError(`${fn}: lfs.skipSmudge must be a boolean`);
+  }
+  if (skipDownload !== undefined && typeof skipDownload !== 'boolean') {
+    throw new GitArgumentError(`${fn}: lfs.skipDownload must be a boolean`);
+  }
+  return Object.freeze({
+    ...(skipSmudge === undefined ? {} : { skipSmudge }),
+    ...(skipDownload === undefined ? {} : { skipDownload }),
+  });
 }
 
 /** Create a bare repository value whose commands run through `runner`. */

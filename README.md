@@ -542,6 +542,11 @@ lists what each API level checks and what stays the caller's responsibility.
   `--upload-pack=<command>`. Many path lists are also passed after `--`.
 - Option names come from the typed option fields. A caller's string becomes an option value or
   an operand, not a new option.
+- Path arguments are pathspecs: Git reads magic such as `:(exclude)x`, `:!x` and `:/` and
+  wildcards such as `*` in them, so a path from an untrusted source can select other files than
+  the one it names. Open the repository with `literalPathspecs: true` to have Git read every path
+  literally (`GIT_LITERAL_PATHSPECS=1`); wildcards and magic then stop working for that handle,
+  also in the hooks Git runs for it, which inherit the setting.
 - `clone(ctx, url, path, { config })` accepts only data-only configuration keys (see
   `CloneConfigSchema`). Keys such as `protocol.ext.allow`, `include.path`, `core.sshCommand`
   or `core.fsmonitor` are refused, because `git clone -c` would apply them to the first fetch.
@@ -604,8 +609,11 @@ lists what each API level checks and what stays the caller's responsibility.
   closed list of data-only keys. The list covers the usual keys that `git init`, `git clone`,
   `git sparse-checkout` and `git lfs install` write, `branch.<name>.*` and similar; driver keys
   such as `diff.<driver>.textconv` cannot be overridden by name, so they are refused instead.
-  The configuration of every populated submodule is checked the same way, because Git runs
-  commands such as `status` inside submodules.
+  The configuration of every populated submodule, of every submodule Git directory below
+  `modules` (checked out or not, also those of linked worktrees) and the `config.worktree` file
+  of every worktree are checked the same way, because Git runs commands such as `status` inside
+  submodules and `submodule update` checks a submodule out with its Git directory's
+  configuration.
 - A key that names a remote, such as `branch.<name>.remote`, must name a remote whose URL the
   repository's configuration sets, and a repository with legacy `.git/remotes/` or
   `.git/branches/` files is refused: Git reads those for remotes the configuration does not
@@ -616,6 +624,14 @@ lists what each API level checks and what stays the caller's responsibility.
   `receive-pack` in another repository without the overrides, so its hooks and configuration
   would run unchecked. The same holds for a local path you pass yourself as a remote, so pass
   one only when you trust that repository.
+- Opening is refused when the environment (set on the context or the open options, or inherited)
+  sets a variable that `git rev-parse --local-env-vars` lists (such as `GIT_DIR`, `GIT_INDEX_FILE`,
+  `GIT_CONFIG` or `GIT_NO_REPLACE_OBJECTS`), other than `GIT_CONFIG_PARAMETERS`,
+  `GIT_CONFIG_COUNT` and `GIT_PREFIX`: Git clears them inside a
+  submodule, so the checks would read other files than the commands that follow. A per-call `env`
+  and later changes to `process.env` are not checked, so do not set these variables there.
+- A worktree whose top-level path is not valid UTF-8 is refused, and so is a submodule directory
+  whose `.git` entry leads back to the Git directory of the repository that contains it.
 - The check runs once, when the repository is opened, so nobody else may change the directory
   while you use it. Your own global and system configuration is still trusted. Open a worktree
   by its top-level directory, not its `.git` directory. Untrusted mode needs Git 2.38 or later.
@@ -671,40 +687,40 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (182 of 433 scopes):** `status`, `add`, `branch`, `diff`, `diff --no-index`, `log`,
-  `show`, `commit`, `init`, `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`,
-  `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
-  `describe`, `blame`, `grep`, `archive`, `am`, `apply`, `format-patch`, `remote` with its 11
-  subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`, `remote rename`,
-  `remote rm`, `remote set-branches`, `remote set-head`, `remote set-url`, `remote show`, `remote
-  update`, `worktree` and the subcommands `worktree add`, `worktree list`, `worktree lock`,
-  `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`, `worktree unlock`,
-  `reflog` and the subcommands `reflog show`, `reflog list`, `reflog exists`, `reflog write`,
-  `reflog delete`, `reflog drop`, `reflog expire`, `notes` and the subcommands `notes add`, `notes
-  append`, `notes copy`, `notes edit`, `notes get-ref`, `notes list`, `notes merge`, `notes prune`,
-  `notes remove`, `notes show`, `gc`, `maintenance` and the subcommands `maintenance run`,
-  `maintenance is-needed`, `maintenance start`, `maintenance stop`, `maintenance register`,
-  `maintenance unregister`, `sparse-checkout` and the subcommands `sparse-checkout add`,
-  `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout disable`,
-  `sparse-checkout init`, `sparse-checkout list`, `sparse-checkout reapply`, `sparse-checkout set`,
-  `bisect` and the subcommands `bisect start`, `bisect good`, `bisect bad`, `bisect old`, `bisect
-  new`, `bisect skip`, `bisect next`, `bisect reset`, `bisect terms`, `bisect log`, `bisect replay`,
-  `bisect run`, `bisect view`, `bisect visualize`, `stash` and the subcommands `stash push`, `stash
-  save`, `stash apply`, `stash pop`, `stash branch`, `stash list`, `stash show`, `stash drop`,
-  `stash clear`, `stash store`, `stash create`, `stash import`, `stash export`, `rev-list`, `config`
-  with the subcommands `config edit`, `config list`, `config get`, `config set`, `config unset`,
-  `config rename-section`, `config remove-section`, `check-ignore`, `merge-base`, `symbolic-ref`,
-  `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`, `cat-file`, `name-rev`,
-  `diff-tree`, `shortlog`, `update-ref`, `hash-object`, `commit-tree`, `write-tree`, `read-tree`,
-  `update-index`, `rev-parse` with `rev-parse --parseopt` and `rev-parse --sq-quote`, `submodule`
-  and the subcommands `submodule add`, `submodule foreach`, `submodule init`, `submodule deinit`,
-  `submodule set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule
-  update`, `submodule sync`, `submodule absorbgitdirs`, and, checked against git-lfs 3.8.0, `lfs
-  track`, `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs
-  uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs
-  prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import`, `lfs
-  migrate export`, `lfs env` and `lfs version`.
-- **Typed but not yet audited:** the other 251 scopes, including plumbing and the rest of Git LFS.
+- **Audited (184 of 433 scopes):** `status`, `add` with its alias `stage`, `branch`, `diff`, `diff
+  --no-index`, `log`, `show`, `commit`, `init` with its alias `init-db`, `switch`, `restore`,
+  `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `push`, `merge`, `rebase`, `reset`,
+  `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `describe`, `blame`, `grep`, `archive`, `am`,
+  `apply`, `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote
+  prune`, `remote remove`, `remote rename`, `remote rm`, `remote set-branches`, `remote set-head`,
+  `remote set-url`, `remote show`, `remote update`, `worktree` and the subcommands `worktree add`,
+  `worktree list`, `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree
+  repair`, `worktree unlock`, `reflog` and the subcommands `reflog show`, `reflog list`, `reflog
+  exists`, `reflog write`, `reflog delete`, `reflog drop`, `reflog expire`, `notes` and the
+  subcommands `notes add`, `notes append`, `notes copy`, `notes edit`, `notes get-ref`, `notes
+  list`, `notes merge`, `notes prune`, `notes remove`, `notes show`, `gc`, `maintenance` and the
+  subcommands `maintenance run`, `maintenance is-needed`, `maintenance start`, `maintenance stop`,
+  `maintenance register`, `maintenance unregister`, `sparse-checkout` and the subcommands
+  `sparse-checkout add`, `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout
+  disable`, `sparse-checkout init`, `sparse-checkout list`, `sparse-checkout reapply`,
+  `sparse-checkout set`, `bisect` and the subcommands `bisect start`, `bisect good`, `bisect bad`,
+  `bisect old`, `bisect new`, `bisect skip`, `bisect next`, `bisect reset`, `bisect terms`, `bisect
+  log`, `bisect replay`, `bisect run`, `bisect view`, `bisect visualize`, `stash` and the
+  subcommands `stash push`, `stash save`, `stash apply`, `stash pop`, `stash branch`, `stash list`,
+  `stash show`, `stash drop`, `stash clear`, `stash store`, `stash create`, `stash import`, `stash
+  export`, `rev-list`, `config` with the subcommands `config edit`, `config list`, `config get`,
+  `config set`, `config unset`, `config rename-section`, `config remove-section`, `check-ignore`,
+  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`,
+  `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `update-ref`, `hash-object`, `commit-tree`,
+  `write-tree`, `read-tree`, `update-index`, `rev-parse` with `rev-parse --parseopt` and `rev-parse
+  --sq-quote`, `submodule` and the subcommands `submodule add`, `submodule foreach`, `submodule
+  init`, `submodule deinit`, `submodule set-branch`, `submodule set-url`, `submodule summary`,
+  `submodule status`, `submodule update`, `submodule sync`, `submodule absorbgitdirs`, and, checked
+  against git-lfs 3.8.0, `lfs track`, `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs install`,
+  `lfs install hooks`, `lfs uninstall`, `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`,
+  `lfs checkout`, `lfs prune`, `lfs lock`, `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs
+  migrate import`, `lfs migrate export`, `lfs env` and `lfs version`.
+- **Typed but not yet audited:** the other 249 scopes, including plumbing and the rest of Git LFS.
   Their strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

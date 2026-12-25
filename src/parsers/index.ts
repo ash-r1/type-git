@@ -189,8 +189,11 @@ export type PorcelainV2Entry =
       path: string;
     };
 
-/** Decode Git's C-quoted paths for callers parsing non-NUL output. */
-function decodePath(path: string): string {
+/**
+ * Decode Git's C-quoted paths for callers parsing non-NUL output. With `fatal`, bytes that are not
+ * valid UTF-8 throw a TypeError instead of decoding to U+FFFD.
+ */
+export function decodePath(path: string, fatal = false): string {
   if (!path.startsWith('"')) {
     return path;
   }
@@ -231,7 +234,8 @@ function decodePath(path: string): string {
       i += char.length;
     }
   }
-  return new TextDecoder().decode(new Uint8Array(bytes));
+  // ignoreBOM: a name may begin with U+FEFF.
+  return new TextDecoder('utf-8', { fatal, ignoreBOM: true }).decode(new Uint8Array(bytes));
 }
 
 export function parsePorcelainV2(stdout: string): PorcelainV2Entry[] {

@@ -12,6 +12,8 @@
  * inherited. Callers can widen or replace this behavior via the `inheritEnv` option.
  */
 
+import { GitArgumentError } from './types.js';
+
 /**
  * Fine-grained adjustment of the default allowlist.
  *
@@ -219,7 +221,15 @@ export function resolveInheritedEnv(
 
   // Predicate form: the caller decides each variable individually.
   if (typeof inheritEnv === 'function') {
-    return pickEnv(parentEnv, inheritEnv);
+    // A predicate that returns a Promise (an async function) or another non-boolean is refused:
+    // read by truthiness, a Promise would forward the whole environment.
+    return pickEnv(parentEnv, (name) => {
+      const keep: unknown = inheritEnv(name);
+      if (typeof keep !== 'boolean') {
+        throw new GitArgumentError('inheritEnv predicate must return a boolean');
+      }
+      return keep;
+    });
   }
 
   // Allowlist forms (`false`, `string[]`, `{ add?, remove? }`).

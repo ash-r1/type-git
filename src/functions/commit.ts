@@ -182,10 +182,14 @@ export async function commit(
     }
   }
 
-  // Get subject from log
-  const logResult = await runner.runOrThrow(context, ['log', '-1', '--format=%s'], {
-    signal: opts?.signal,
-  });
+  // Get subject from log; log.showSignature would print the signature check above it.
+  const logResult = await runner.runOrThrow(
+    context,
+    ['log', '-1', '--no-show-signature', '--format=%s'],
+    {
+      signal: opts?.signal,
+    },
+  );
   summary = logResult.stdout.trim();
 
   return {

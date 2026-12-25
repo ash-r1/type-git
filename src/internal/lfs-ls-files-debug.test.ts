@@ -178,20 +178,57 @@ describe('lfsLsFiles on Git LFS before 3.2', () => {
     [
       { all: true },
       [
-        ['log', '--all', '-m', '-z', '--name-only', '--format='],
+        [
+          '-c',
+          'log.diffMerges=separate',
+          'log',
+          '--root',
+          '--all',
+          '-m',
+          '-z',
+          '--name-only',
+          '--no-show-signature',
+          '--format=',
+        ],
         ['ls-files', '-z'],
       ],
     ],
     [
       { deleted: true },
       [
-        ['log', '-m', '-z', '--name-only', '--format=', 'HEAD', '--'],
+        [
+          '-c',
+          'log.diffMerges=separate',
+          'log',
+          '--root',
+          '-m',
+          '-z',
+          '--name-only',
+          '--no-show-signature',
+          '--format=',
+          'HEAD',
+          '--',
+        ],
         ['ls-files', '-z'],
       ],
     ],
     [
       { deleted: true, ref: 'main' },
-      [['log', '-m', '-z', '--name-only', '--format=', 'main', '--']],
+      [
+        [
+          '-c',
+          'log.diffMerges=separate',
+          'log',
+          '--root',
+          '-m',
+          '-z',
+          '--name-only',
+          '--no-show-signature',
+          '--format=',
+          'main',
+          '--',
+        ],
+      ],
     ],
   ] as const)('checks the paths of the selected scope %j', async (opts, listings) => {
     const a = adapters([

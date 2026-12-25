@@ -19,7 +19,8 @@ import { outputLines, parseLines } from '../parsers/index.js';
  */
 export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
-  const args = ['tag', '--list'];
+  // --no-column: column.tag or column.ui would join the names into rows.
+  const args = ['tag', '--list', '--no-column'];
 
   // Existing options
   if (opts?.sort !== undefined) {
