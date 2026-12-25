@@ -69,7 +69,8 @@ type AnyDiff = (repo: Repo, target?: string, opts?: object) => Promise<unknown>;
  * `files` and `patch` disagree. During a merge conflict an unmerged path is listed twice (`U`, then
  * its working-tree change), as Git lists it, and the patch is Git's combined diff. A path that
  * `--numstat` does not count (with `ignoreWhitespace`, whether a whitespace-only change is listed
- * at all depends on the Git version) has zero counts.
+ * at all depends on the Git version) has zero counts. A combined diff (one status per parent,
+ * as for a merge commit) is not read: it rejects with a `ParseError`; compare two commits instead.
  *
  * @example
  * ```typescript

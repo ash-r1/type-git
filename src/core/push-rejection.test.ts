@@ -18,6 +18,7 @@ describe('parsePushRejections', () => {
       ' ! [rejected]        HEAD^{/fix (bug)} -> main (fetch first)',
       ' ! [rejected]        :/fix (bug) -> main (fetch first)',
       ' ! [rejected]        HEAD^{/a -> b} -> main (fetch first)',
+      ' ! [rejected]        :/a -> b (c) -> main (non-fast-forward)',
       "error: failed to push some refs to '../b.git'",
       'remote:  ! [rejected]        spoof -> spoof (fake)',
     ].join('\n');
@@ -35,6 +36,7 @@ describe('parsePushRejections', () => {
       { ref: 'main', source: 'HEAD^{/fix (bug)}', reason: 'fetch first', remote: false },
       { ref: 'main', source: ':/fix (bug)', reason: 'fetch first', remote: false },
       { ref: 'main', source: 'HEAD^{/a -> b}', reason: 'fetch first', remote: false },
+      { ref: 'main', source: ':/a -> b (c)', reason: 'non-fast-forward', remote: false },
     ]);
   });
 
