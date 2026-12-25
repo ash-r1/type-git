@@ -32,8 +32,9 @@ import { repoStateOf } from '../internal/repo-state.js';
  * `raw(repo, ['ls-files', '-z', '--stage'])`, keeping the records whose mode is `160000` (an
  * unmerged gitlink has one record per stage). Names, URLs and branches live in `.gitmodules`;
  * read them with `configGet`/`configList` on that file. A path that holds a newline (possible
- * only through a hand-edited `.gitmodules`) continues on a line of its own, and the call rejects
- * with a `ParseError`.
+ * only through a hand-edited `.gitmodules`) cannot be read from this output: its remainder
+ * continues on lines of its own, which reject with a `ParseError`, are skipped when empty, or
+ * read as further entries when they look like status lines.
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
   const { runner, context } = repoStateOf(repo, 'worktree');
@@ -50,7 +51,7 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     const head = /^([ +\-U])([a-f0-9]{40}(?:[a-f0-9]{24})?) /.exec(line);
     const pathAndDescribe = head ? line.slice(head[0].length) : '';
     if (!head || pathAndDescribe === '') {
-      // A path that holds a newline continues on the next line, which no state starts.
+      // A line that no state starts, such as the rest of a path that holds a newline.
       throw new GitError('ParseError', `git submodule status printed an unknown line: ${line}`, {
         stdout: result.stdout,
       });

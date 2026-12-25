@@ -14,7 +14,8 @@ import { merge } from '../merge.js';
  * conflicted paths. A merge that stops on conflicts resolves to `{ success: false, conflicts }`
  * instead of throwing; any other failure throws. Use `merge()` to run Git once.
  *
- * After a successful merge or `continue` it also runs `git diff --name-only --diff-filter=U -z`.
+ * After a successful merge or `continue` it also runs `git diff --name-only --diff-filter=U -z`
+ * (with `diff.relative=false`).
  * Git refuses to start a merge while the index holds unresolved entries, so an entry found
  * there came from re-applying an autostash (`autostash`, or `merge.autostash` in the config):
  * Git exits 0, keeps the stash and leaves the paths conflicted. Those paths are returned in
@@ -130,7 +131,8 @@ async function unmergedPaths(
 ): Promise<string[]> {
   const result = await runner.runOrThrow(
     context,
-    ['diff', '--name-only', '--diff-filter=U', '-z'],
+    // diff.relative would drop the paths outside a subdirectory handle and shorten the rest.
+    ['-c', 'diff.relative=false', 'diff', '--name-only', '--diff-filter=U', '-z'],
     { signal },
   );
   return result.stdout.split('\0').filter((path) => path !== '');

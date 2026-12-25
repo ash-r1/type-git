@@ -4,7 +4,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -236,6 +236,24 @@ describe('plain commit and merge, and their Ex versions', () => {
         fastForward: true,
       });
       expect(await readFile(join(repo.workdir, 'g'), 'utf8')).toBe('local\n');
+    },
+  );
+
+  it.skipIf(!MERGE_AUTOSTASH)(
+    'mergeEx reports autostash conflicts outside a subdirectory handle with diff.relative',
+    async () => {
+      await run(['checkout', '-q', '-b', 'topic']);
+      await writeFile(join(repo.workdir, 'f'), 'topic\n');
+      await run(['commit', '-q', '-am', 'topic']);
+      await run(['checkout', '-q', 'main']);
+      await run(['config', 'diff.relative', 'true']);
+      await writeFile(join(repo.workdir, 'f'), 'local\n');
+      await mkdir(join(repo.workdir, 'sub'));
+      const sub = (await openRepo(git, join(repo.workdir, 'sub'))) as WorktreeRepo;
+      expect(await mergeEx(sub, 'topic', { autostash: true })).toMatchObject({
+        success: true,
+        autostashConflicts: ['f'],
+      });
     },
   );
 
