@@ -43,7 +43,7 @@ import {
   parseLfsVersion,
 } from '../internal/lfs-output.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
-import { isGitContext, repoStateOf } from '../internal/repo-state.js';
+import { checkedLfsMode, isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
 
@@ -68,7 +68,7 @@ const LFS_LS_FILES_OPTION_KEYS = [
  */
 export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
   const state = repoStateOf(repo, 'worktree');
-  state.lfsMode = mode;
+  state.lfsMode = checkedLfsMode('setLfsMode', mode);
 }
 
 /**
@@ -102,6 +102,9 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
     signal: opts?.signal,
     onProgress: opts?.onProgress,
     onLfsProgress: opts?.onLfsProgress,
+    // git-lfs lists the files to check out with pathspec magic, which GIT_LITERAL_PATHSPECS
+    // (`literalPathspecs: true`) turns off.
+    env: { GIT_LITERAL_PATHSPECS: '0' },
   });
 }
 
@@ -819,6 +822,9 @@ export async function lfsCheckout(
     signal: opts?.signal,
     onProgress: opts?.onProgress,
     onLfsProgress: opts?.onLfsProgress,
+    // git-lfs lists the files to check out with pathspec magic, which GIT_LITERAL_PATHSPECS
+    // (`literalPathspecs: true`) turns off.
+    env: { GIT_LITERAL_PATHSPECS: '0' },
   });
 }
 

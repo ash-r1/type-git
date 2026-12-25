@@ -1,3 +1,11 @@
+/** Regex for the `git --version` output. */
+const GIT_VERSION_OUTPUT_REGEX = /git version (\S+)/;
+
+/** The version in `git --version` output ("git version X.Y.Z"), or the trimmed output. */
+export function gitVersionFromOutput(stdout: string): string {
+  return stdout.match(GIT_VERSION_OUTPUT_REGEX)?.[1] ?? stdout.trim();
+}
+
 /**
  * Regex for parsing version strings
  */

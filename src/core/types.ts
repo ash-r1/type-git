@@ -620,6 +620,25 @@ export type GitOpenOptions = {
    */
   ignoreSystemConfig?: boolean;
   /**
+   * Have Git read every path argument of the repository's commands literally: sets
+   * `GIT_LITERAL_PATHSPECS=1` (and `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
+   * `GIT_ICASE_PATHSPECS` to `0`, which Git refuses alongside it).
+   *
+   * Path arguments are pathspecs: without this, Git reads pathspec magic such as `:(exclude)x`,
+   * `:!x` or `:/` and wildcards such as `*` in them, so a path from an untrusted source can select
+   * other files than the one it names. With it, `add(repo, ['*.txt'])` names a file called
+   * `*.txt`, and globs and magic stop working for this handle, also in the hooks and other
+   * programs Git runs, which inherit the setting. `checkIgnore` and `stashPush` turn the setting
+   * off for their own call and keep the paths literal another way, since `git check-ignore`
+   * refuses it and `git stash push` uses pathspec magic itself (and resolves its paths from the
+   * top level in a subdirectory); `stashPush` refuses `pathspecFromFile` on such a handle.
+   * `lfsPull` and `lfsCheckout` turn it off because git-lfs uses pathspec magic; their patterns
+   * are git-lfs patterns, which this option does not make literal. The same commands run through
+   * `raw()` or `command()` get the setting unchanged. A value other than a
+   * boolean throws `GitArgumentError`.
+   */
+  literalPathspecs?: boolean;
+  /**
    * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
    * `credential.helper` (so it also replaces the context's credential configuration). Setting
    * both to different values throws `GitArgumentError`.
@@ -667,7 +686,8 @@ export type GitOpenOptions = {
    *   `branch.<name>.merge` and the `filter.lfs.*` values that `git lfs install` writes. Remote
    *   and submodule URLs must be `https`, `http`, `ssh`, `git` or scp-style URLs: a local path
    *   would point Git at another repository whose hooks and configuration are not checked.
-   *   Every populated submodule's configuration is checked the same way;
+   *   Every populated submodule's configuration, the Git directories below `modules` (checked
+   *   out or not) and the `config.worktree` file of every worktree are checked the same way;
    * - opening also fails with `'UnsafeRepoConfig'` when the `rebase-merge`, `rebase-apply` or
    *   `sequencer` directory of the repository, of any of its linked worktrees or of a populated
    *   submodule is not empty, since `--continue` would carry out the instructions kept there.
