@@ -291,7 +291,7 @@ for (const entry of status.entries) {
 await git.add(repo, ['notes.txt']); // a path or a list of paths
 await git.commit(repo, { message: 'docs: add notes' }); // runs `git commit` once
 await git.commit(repo, { all: true, message: 'fix: typo' }); // like `git commit -a`
-const { hash, summary } = await git.commitExtended(repo, { message: 'docs: more notes' });
+const { hash, summary } = await git.commitEx(repo, { message: 'docs: more notes' });
 await git.push(repo); // to the upstream of the current branch
 ```
 
@@ -331,7 +331,7 @@ conflict report on standard output, so read `error.context.stdout`; `error.messa
 Merge a branch and handle conflicts:
 
 ```typescript
-const result = await git.mergeExtended(repo, 'feature/notes');
+const result = await git.mergeEx(repo, 'feature/notes');
 if (!result.success) {
   console.log(result.conflicts); // ['notes.txt']
   // Edit the files to resolve the conflicts, then stage them and commit
@@ -340,7 +340,7 @@ if (!result.success) {
 }
 ```
 
-`mergeExtended()` reads the outcome back (the new HEAD, whether it was a fast-forward, and on a
+`mergeEx()` reads the outcome back (the new HEAD, whether it was a fast-forward, and on a
 conflict the conflicted paths from `git status`): a merge that stops on conflicts resolves to
 `{ success: false, conflicts }` instead of rejecting. The plain `merge()` runs `git merge` once,
 returns what it printed as `raw`, and rejects with a `GitError` of category `conflict`. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
@@ -352,14 +352,14 @@ relative to `repo.workdir`, so the example assumes a handle opened at the top-le
 give up instead, `git.merge(repo, 'feature/notes', { abort: true })` runs `git merge --abort`
 (the branch argument is not used then).
 
-### Plain and Extended functions
+### Plain and Ex functions
 
 A command function runs Git once and returns what the command printed: parsed when Git prints a
 stable format (`status()`, `log()`, `diff(..., { nameStatus: true })`), and otherwise as `raw`
 text (`commit()`, `merge()`, `diff()`). It adds no output option and no second Git call you did
-not ask for. For the frequent commands, an `Extended` function puts a richer result together
-from several calls: `commitExtended()` (the new commit's hash, branch, subject and counts),
-`mergeExtended()` (the new HEAD, fast-forward, conflicted paths) and `diffExtended()` (changed
+not ask for. For the frequent commands, an `Ex` (extended) function puts a richer result together
+from several calls: `commitEx()` (the new commit's hash, branch, subject and counts),
+`mergeEx()` (the new HEAD, fast-forward, conflicted paths) and `diffEx()` (changed
 files with line counts, and the patch).
 
 ### Errors

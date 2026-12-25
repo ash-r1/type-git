@@ -392,7 +392,7 @@ describe('High-level API', () => {
         await writeFile(join(repoPath, 'test.txt'), 'hello');
         await tg.add(repo, 'test.txt');
 
-        const result = await tg.commitExtended(repo, { message: 'Add test file' });
+        const result = await tg.commitEx(repo, { message: 'Add test file' });
 
         expect(result.hash).toBeTruthy();
         expect(result.summary).toBe('Add test file');
@@ -403,7 +403,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const result = await tg.commitExtended(repo, {
+      const result = await tg.commitEx(repo, {
         message: 'Empty commit',
         allowEmpty: true,
       });
@@ -650,7 +650,7 @@ describe('High-level API', () => {
 
       // Switch back to original branch and merge
       await tg.switch(repo, mainBranch);
-      const result = await tg.mergeExtended(repo, 'feature');
+      const result = await tg.mergeEx(repo, 'feature');
 
       expect(result.success).toBe(true);
       expect(result.fastForward).toBe(true);

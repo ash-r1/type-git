@@ -1,9 +1,10 @@
 /**
  * Real-Git tests for the plain commit()/merge() (Git once, its output as printed) and their
- * Extended versions (the outcome read back).
+ * Ex versions (the outcome read back).
  */
 
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -17,10 +18,18 @@ import { init } from '../git/init.js';
 import { openRepo } from '../git/open.js';
 import { merge } from '../merge.js';
 import { raw } from '../repository.js';
-import { commitExtended } from './commit.js';
-import { mergeExtended } from './merge.js';
+import { commitEx } from './commit.js';
+import { mergeEx } from './merge.js';
 
-describe('plain commit and merge, and their Extended versions', () => {
+/** `git merge --autostash` and `merge.autostash` arrived in Git 2.27. */
+const MERGE_AUTOSTASH = (() => {
+  const [major = 0, minor = 0] = (execFileSync('git', ['--version']).toString().match(/\d+/g) ?? [])
+    .slice(0, 2)
+    .map(Number);
+  return major > 2 || (major === 2 && minor >= 27);
+})();
+
+describe('plain commit and merge, and their Ex versions', () => {
   let tempDir: string;
   let git: GitContext;
   let repo: WorktreeRepo;
@@ -86,10 +95,10 @@ describe('plain commit and merge, and their Extended versions', () => {
     expect(commands[0]).toContain('commit');
   });
 
-  it('commitExtended reads the new commit back', async () => {
+  it('commitEx reads the new commit back', async () => {
     await writeFile(join(repo.workdir, 'f'), 'one\ntwo\n');
     await run(['add', 'f']);
-    expect(await commitExtended(repo, { message: 'two lines' })).toEqual({
+    expect(await commitEx(repo, { message: 'two lines' })).toEqual({
       hash: await run(['rev-parse', 'HEAD']),
       branch: 'main',
       summary: 'two lines',
@@ -125,25 +134,25 @@ describe('plain commit and merge, and their Extended versions', () => {
     expect(await run(['rev-list', '--parents', '-n', '1', 'HEAD'])).toMatch(/^\S+ \S+ \S+$/);
   });
 
-  it('mergeExtended reports conflicts as a result', async () => {
+  it('mergeEx reports conflicts as a result', async () => {
     await run(['checkout', '-q', '-b', 'topic']);
     await writeFile(join(repo.workdir, 'f'), 'topic\n');
     await run(['commit', '-q', '-am', 'topic']);
     await run(['checkout', '-q', 'main']);
     await writeFile(join(repo.workdir, 'f'), 'main\n');
     await run(['commit', '-q', '-am', 'main']);
-    expect(await mergeExtended(repo, 'topic')).toEqual({ success: false, conflicts: ['f'] });
-    expect(await mergeExtended(repo, { abort: true })).toEqual({ success: true });
+    expect(await mergeEx(repo, 'topic')).toEqual({ success: false, conflicts: ['f'] });
+    expect(await mergeEx(repo, { abort: true })).toEqual({ success: true });
   });
 
-  it('mergeExtended tells a fast-forward by the commits, not by the output', async () => {
+  it('mergeEx tells a fast-forward by the commits, not by the output', async () => {
     await run(['checkout', '-q', '-b', 'topic']);
     await writeFile(join(repo.workdir, 'Fast-forward.txt'), 'x\n');
     await run(['add', '.']);
     await run(['commit', '-q', '-m', 'topic']);
     await run(['checkout', '-q', 'main']);
     // quiet: Git prints nothing, and it is still a fast-forward.
-    const ff = await mergeExtended(repo, 'topic', { quiet: true });
+    const ff = await mergeEx(repo, 'topic', { quiet: true });
     expect(ff).toEqual({
       success: true,
       hash: await run(['rev-parse', 'topic']),
@@ -155,14 +164,14 @@ describe('plain commit and merge, and their Extended versions', () => {
     await writeFile(join(repo.workdir, 'g'), 'main\n');
     await run(['add', 'g']);
     await run(['commit', '-q', '-m', 'main']);
-    const merged = await mergeExtended(repo, 'topic', { message: 'merge topic' });
+    const merged = await mergeEx(repo, 'topic', { message: 'merge topic' });
     expect(merged).toMatchObject({ success: true, fastForward: false });
 
     // Already up to date is not a fast-forward either.
-    expect(await mergeExtended(repo, 'topic')).toMatchObject({ success: true, fastForward: false });
+    expect(await mergeEx(repo, 'topic')).toMatchObject({ success: true, fastForward: false });
   });
 
-  it('a resolve-strategy conflict throws with category conflict; mergeExtended reports it', async () => {
+  it('a resolve-strategy conflict throws with category conflict; mergeEx reports it', async () => {
     await run(['checkout', '-q', '-b', 'topic']);
     await writeFile(join(repo.workdir, 'f'), 'topic\n');
     await run(['commit', '-q', '-am', 'topic']);
@@ -172,13 +181,13 @@ describe('plain commit and merge, and their Extended versions', () => {
     const error = await merge(repo, 'topic', { strategy: 'resolve' }).catch((e: unknown) => e);
     expect(error).toMatchObject({ kind: 'NonZeroExit', category: 'conflict' });
     await run(['merge', '--abort']);
-    expect(await mergeExtended(repo, 'topic', { strategy: 'resolve' })).toEqual({
+    expect(await mergeEx(repo, 'topic', { strategy: 'resolve' })).toEqual({
       success: false,
       conflicts: ['f'],
     });
   });
 
-  it('mergeExtended throws when Git refuses to start the merge over unresolved entries', async () => {
+  it('mergeEx throws when Git refuses to start the merge over unresolved entries', async () => {
     await run(['checkout', '-q', '-b', 'topic']);
     await writeFile(join(repo.workdir, 'f'), 'topic\n');
     await run(['commit', '-q', '-am', 'topic']);
@@ -189,30 +198,108 @@ describe('plain commit and merge, and their Extended versions', () => {
     await run(['commit', '-q', '-am', 'other']);
     // The stash conflicts and leaves `UU f` without a merge in progress.
     expect((await raw(repo, ['stash', 'pop', '-q'])).exitCode).not.toBe(0);
-    const error = await mergeExtended(repo, 'topic').catch((e: unknown) => e);
+    const error = await mergeEx(repo, 'topic').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GitError);
     expect(error).not.toMatchObject({ category: 'conflict' });
   });
 
-  it('mergeExtended reads "-" as the previously checked-out branch', async () => {
+  it.skipIf(!MERGE_AUTOSTASH)(
+    'mergeEx reports the paths a conflicting autostash left behind',
+    async () => {
+      await writeFile(join(repo.workdir, 'g'), 'g\n');
+      await run(['add', 'g']);
+      await run(['commit', '-q', '-m', 'g']);
+      await run(['checkout', '-q', '-b', 'topic']);
+      await writeFile(join(repo.workdir, 'f'), 'topic\n');
+      await run(['commit', '-q', '-am', 'topic']);
+      await run(['checkout', '-q', 'main']);
+      await writeFile(join(repo.workdir, 'f'), 'local\n');
+      await writeFile(join(repo.workdir, 'g'), 'local\n');
+      const topic = await run(['rev-parse', 'topic']);
+      // Git exits 0 and keeps the stash; the merge itself is done.
+      expect(await mergeEx(repo, 'topic', { autostash: true })).toEqual({
+        success: true,
+        hash: topic,
+        fastForward: true,
+        autostashConflicts: ['f'],
+      });
+      expect(await run(['stash', 'list'])).toMatch(/autostash/);
+
+      // The config setting has the same effect, and a clean re-apply reports nothing.
+      await run(['reset', '-q', '--hard', 'main@{1}']);
+      await run(['stash', 'drop', '-q']);
+      await run(['config', 'merge.autostash', 'true']);
+      await writeFile(join(repo.workdir, 'g'), 'local\n');
+      expect(await mergeEx(repo, 'topic')).toEqual({
+        success: true,
+        hash: topic,
+        fastForward: true,
+      });
+      expect(await readFile(join(repo.workdir, 'g'), 'utf8')).toBe('local\n');
+    },
+  );
+
+  it.skipIf(!MERGE_AUTOSTASH)(
+    'mergeEx reports autostash conflicts outside a subdirectory handle with diff.relative',
+    async () => {
+      await run(['checkout', '-q', '-b', 'topic']);
+      await writeFile(join(repo.workdir, 'f'), 'topic\n');
+      await run(['commit', '-q', '-am', 'topic']);
+      await run(['checkout', '-q', 'main']);
+      await run(['config', 'diff.relative', 'true']);
+      await writeFile(join(repo.workdir, 'f'), 'local\n');
+      await mkdir(join(repo.workdir, 'sub'));
+      const sub = (await openRepo(git, join(repo.workdir, 'sub'))) as WorktreeRepo;
+      expect(await mergeEx(sub, 'topic', { autostash: true })).toMatchObject({
+        success: true,
+        autostashConflicts: ['f'],
+      });
+    },
+  );
+
+  it.skipIf(!MERGE_AUTOSTASH)(
+    'mergeEx continue reports the paths the deferred autostash left behind',
+    async () => {
+      await run(['checkout', '-q', '-b', 'topic']);
+      await writeFile(join(repo.workdir, 'f'), 'topic\n');
+      await run(['commit', '-q', '-am', 'topic']);
+      await run(['checkout', '-q', 'main']);
+      await writeFile(join(repo.workdir, 'g'), 'g\n');
+      await run(['add', 'g']);
+      await run(['commit', '-q', '-m', 'g']);
+      await writeFile(join(repo.workdir, 'f'), 'local\n');
+      // noCommit keeps the stash until the merge is concluded.
+      expect(
+        await mergeEx(repo, 'topic', { noCommit: true, ff: 'no', autostash: true }),
+      ).toMatchObject({ success: true });
+      const done = await mergeEx(repo, { continue: true });
+      expect(done).toEqual({
+        success: true,
+        hash: await run(['rev-parse', 'HEAD']),
+        autostashConflicts: ['f'],
+      });
+    },
+  );
+
+  it('mergeEx reads "-" as the previously checked-out branch', async () => {
     await run(['checkout', '-q', '-b', 'feature']);
     await writeFile(join(repo.workdir, 'f'), 'feature\n');
     await run(['commit', '-q', '-am', 'feature']);
     const feature = await run(['rev-parse', 'HEAD']);
     await run(['checkout', '-q', 'main']);
-    expect(await mergeExtended(repo, '-')).toEqual({
+    expect(await mergeEx(repo, '-')).toEqual({
       success: true,
       hash: feature,
       fastForward: true,
     });
   });
 
-  it('mergeExtended reads the merged commit before the merge moves HEAD@{1}', async () => {
+  it('mergeEx reads the merged commit before the merge moves HEAD@{1}', async () => {
     await writeFile(join(repo.workdir, 'f'), 'next\n');
     await run(['commit', '-q', '-am', 'next']);
     const next = await run(['rev-parse', 'HEAD']);
     await run(['reset', '-q', '--hard', 'HEAD~1']);
-    expect(await mergeExtended(repo, 'HEAD@{1}')).toEqual({
+    expect(await mergeEx(repo, 'HEAD@{1}')).toEqual({
       success: true,
       hash: next,
       fastForward: true,

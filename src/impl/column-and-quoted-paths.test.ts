@@ -123,7 +123,7 @@ describe('column configuration and quoted paths', () => {
       }
       await writeFile(join(work, 'f'), 'x');
       await tg.add(repo, ['f']);
-      const result = await tg.commitExtended(repo, { message: 'signed subject' });
+      const result = await tg.commitEx(repo, { message: 'signed subject' });
       expect(result.summary).toBe('signed subject');
       const listed = await tg.raw(repo, ['log', '-1', '--format=%s']);
       expect(listed.stdout).not.toBe('signed subject\n');
