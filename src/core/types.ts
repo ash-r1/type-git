@@ -723,6 +723,9 @@ export type GitOpenOptions = {
    * that Git asks for. Any other refusal, such as `detected dubious ownership` (see
    * `safe.directory`), fails with `Not a git repository: <path> (<first fatal: line>)`. Under
    * `sudo`, Git trusts repositories owned by `SUDO_UID`; add it to `inheritEnv` to keep that.
+   * The default `inheritEnv` also leaves out `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
+   * `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>`; add the ones that carry your
+   * `safe.directory`.
    *
    * With `probeBare: false`, the fallback is skipped: a path the first probe refuses fails
    * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),

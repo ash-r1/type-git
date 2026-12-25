@@ -638,7 +638,9 @@ lists what each API level checks and what stays the caller's responsibility.
 - Opening falls back to `git --git-dir <path>` only when `git -C <path>` refuses a bare
   repository under `safe.bareRepository=explicit` and accepts it once that rule is set aside, so
   such a repository still opens. Any other refusal, such as one by `safe.directory` for the
-  owner (`detected dubious ownership`), fails the open. Pass `probeBare: false` as well to skip
+  owner (`detected dubious ownership`), fails the open. A `safe.directory` set through
+  `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>`,
+  or the `SUDO_UID` that `sudo` sets, reaches Git only when you add it to `inheritEnv`. Pass `probeBare: false` as well to skip
   that fallback; with `untrusted: true` a bare repository then opens only when Git itself accepts it
   under `safe.bareRepository=explicit` (newer Git accepts one whose directory is named `.git`).
 
