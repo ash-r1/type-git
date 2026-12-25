@@ -106,6 +106,8 @@ const MSGSTR = "TRANSLATED-ACCESS '%s': %s";
 const CLEAN_MESSAGES = {
   'Removing %s\n': 'TRANSLATED-REMOVING %s\n',
   'Would remove %s\n': 'TRANSLATED-WOULD %s\n',
+  // ref-filter.c, for %(upstream:track) in `git branch`.
+  gone: 'TRANSLATED-GONE',
 };
 
 /** A GNU gettext `.mo` file holding `messages` (no hash table, ids sorted). */
@@ -141,6 +143,12 @@ function compileCatalog(messages: Record<string, string>): Buffer {
   return Buffer.concat(chunks);
 }
 
+/** `env` without the isolated `GIT_DIR`, for commands in a repository of their own. */
+function cleanEnvOf(env: Record<string, string>): Record<string, string> {
+  const { GIT_DIR: _gitDir, ...rest } = env;
+  return rest;
+}
+
 function closedPort(): Promise<number> {
   return new Promise((resolve) => {
     const server: Server = createServer();
@@ -160,7 +168,10 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-localized-'));
     const catalogDir = join(tempDir, 'textdomain', 'en', 'LC_MESSAGES');
     await mkdir(catalogDir, { recursive: true });
-    await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR, ...CLEAN_MESSAGES }));
+    await writeFile(
+      join(catalogDir, 'git.mo'),
+      compileCatalog({ [MSGID]: MSGSTR, ...CLEAN_MESSAGES }),
+    );
     // `lsRemote` runs in the test's working directory; an empty repository of our own keeps the
     // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands. An empty
     // `--template=` keeps a template directory's `config` from being copied into it.
@@ -234,7 +245,7 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     execFileSync('git', ['init', '-q', '--template=', work]);
     await writeFile(join(work, 'a.txt'), 'a');
     await writeFile(join(work, 'b.txt'), 'b');
-    const { GIT_DIR: _gitDir, ...cleanEnv } = env;
+    const cleanEnv = cleanEnvOf(env);
     // The control: the catalog translates the lines clean prints.
     const translated = execFileSync('git', ['-C', work, 'clean', '-n'], {
       env: { ...process.env, ...cleanEnv },
@@ -250,5 +261,42 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     const repo = await tg.openRepo(git, work);
     expect((await tg.clean(repo, { dryRun: true })).sort()).toEqual(['a.txt', 'b.txt']);
     expect((await tg.clean(repo, { force: true })).sort()).toEqual(['a.txt', 'b.txt']);
+  });
+
+  it('reads a gone upstream in branchList with localizedMessages: true', async () => {
+    const work = join(tempDir, 'branch-work');
+    execFileSync('git', ['init', '-q', '--template=', '-b', 'main', work]);
+    const run = (args: string[]): string =>
+      execFileSync('git', ['-C', work, ...args], {
+        env: { ...process.env, ...cleanEnvOf(env) },
+        encoding: 'utf8',
+      });
+    run([
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    // An upstream whose remote-tracking ref does not exist is gone.
+    run(['config', 'branch.main.remote', 'origin']);
+    run(['config', 'branch.main.merge', 'refs/heads/main']);
+    run(['config', 'remote.origin.url', 'https://example.com/repo.git']);
+    run(['config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*']);
+    // The control: the catalog translates the track atom.
+    expect(run(['branch', '--format=%(upstream:track,nobracket)'])).toContain('TRANSLATED-GONE');
+    const git: GitContext = {
+      runtime: createNodeAdapters(),
+      home: tempDir,
+      env: cleanEnvOf(env),
+      localizedMessages: true,
+    };
+    const repo = await tg.openRepo(git, work);
+    const [main] = await tg.branchList(repo);
+    expect(main?.gone).toBe(true);
   });
 });
