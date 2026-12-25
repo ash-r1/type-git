@@ -14,6 +14,14 @@ import {
   tagDelete,
   tagList,
   tagShow,
+  worktreeAdd,
+  worktreeList,
+  worktreeLock,
+  worktreeMove,
+  worktreePrune,
+  worktreeRemove,
+  worktreeRepair,
+  worktreeUnlock,
 } from '../../src/index.js';
 import {
   isAncestor,
@@ -26,6 +34,15 @@ declare const worktree: WorktreeRepo;
 declare const dynamic: string;
 
 // Reads and ref updates need no work tree.
+// `git worktree` manages the linked worktrees of a bare repository too.
+void worktreeList(bare);
+void worktreeAdd(bare, '/p');
+void worktreeLock(bare, '/p');
+void worktreeUnlock(bare, '/p');
+void worktreeMove(bare, '/a', '/b');
+void worktreeRemove(bare, '/p');
+void worktreePrune(bare);
+void worktreeRepair(bare);
 void log(bare);
 void show(bare, 'HEAD');
 void revListCount(bare, 'HEAD');

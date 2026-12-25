@@ -8,6 +8,7 @@ import {
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
+  Repo,
   Worktree,
   WorktreeAddOpts,
   WorktreeLockOpts,
@@ -25,9 +26,13 @@ import { parseLines, parseWorktreeList } from '../parsers/index.js';
  * List all worktrees
  *
  * Wraps: `git worktree list --porcelain`
+ *
+ * The `worktree` functions accept a bare repository too: Git manages the linked worktrees of a
+ * bare repository the same way. Git also lists the bare repository itself, as an entry with no
+ * HEAD; that entry is left out of the result, which has a `head` for every worktree.
  */
-export async function worktreeList(repo: WorktreeRepo, opts?: ExecOpts): Promise<Worktree[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function worktreeList(repo: Repo, opts?: ExecOpts): Promise<Worktree[]> {
+  const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
   });
@@ -40,14 +45,18 @@ export async function worktreeList(repo: WorktreeRepo, opts?: ExecOpts): Promise
  *
  * Wraps: `git worktree add <path>`
  *
+ * A relative `path` is read by Git from the work tree, or from the directory of a bare repository
+ * opened with an absolute path, while the returned handle keeps `path` as given: pass an absolute
+ * path.
+ *
  * @returns A WorktreeRepo instance for the newly created worktree
  */
 export async function worktreeAdd(
-  repo: WorktreeRepo,
+  repo: Repo,
   path: string,
   opts?: WorktreeAddOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
-  const state = repoStateOf(repo, 'worktree');
+  const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('worktreeAdd', opts);
   const args = ['worktree', 'add'];
@@ -123,11 +132,11 @@ export async function worktreeAdd(
  * Wraps: `git worktree remove <path>`
  */
 export async function worktreeRemove(
-  repo: WorktreeRepo,
+  repo: Repo,
   path: string,
   opts?: WorktreeRemoveOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const args = ['worktree', 'remove'];
 
   if (opts?.force) {
@@ -147,10 +156,10 @@ export async function worktreeRemove(
  * Wraps: `git worktree prune`
  */
 export async function worktreePrune(
-  repo: WorktreeRepo,
+  repo: Repo,
   opts?: WorktreePruneOpts & ExecOpts,
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const args = ['worktree', 'prune'];
 
   if (opts?.dryRun) {
@@ -180,11 +189,11 @@ export async function worktreePrune(
  * Wraps: `git worktree lock <path>`
  */
 export async function worktreeLock(
-  repo: WorktreeRepo,
+  repo: Repo,
   path: string,
   opts?: WorktreeLockOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const args = ['worktree', 'lock'];
 
   if (opts?.reason) {
@@ -203,12 +212,8 @@ export async function worktreeLock(
  *
  * Wraps: `git worktree unlock <path>`
  */
-export async function worktreeUnlock(
-  repo: WorktreeRepo,
-  path: string,
-  opts?: ExecOpts,
-): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+export async function worktreeUnlock(repo: Repo, path: string, opts?: ExecOpts): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
     ['worktree', 'unlock', checkedOperand('worktreeUnlock', 'path', path)],
@@ -223,15 +228,17 @@ export async function worktreeUnlock(
  *
  * Wraps: `git worktree move <src> <dst>`
  *
+ * As with `worktreeAdd`, the returned handle keeps `dst` as given: pass an absolute path.
+ *
  * @returns A WorktreeRepo instance for the worktree at the new location
  */
 export async function worktreeMove(
-  repo: WorktreeRepo,
+  repo: Repo,
   src: string,
   dst: string,
   opts?: WorktreeMoveOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
-  const state = repoStateOf(repo, 'worktree');
+  const state = repoStateOf(repo);
   const { runner, context } = state;
   const args = ['worktree', 'move'];
 
@@ -257,11 +264,11 @@ export async function worktreeMove(
  * Wraps: `git worktree repair`
  */
 export async function worktreeRepair(
-  repo: WorktreeRepo,
+  repo: Repo,
   paths?: string[],
   opts?: WorktreeRepairOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner, context } = repoStateOf(repo);
   const args = ['worktree', 'repair', ...relativePathsArgs(opts?.relativePaths)];
 
   if (paths && paths.length > 0) {
