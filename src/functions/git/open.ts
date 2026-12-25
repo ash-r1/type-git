@@ -692,8 +692,8 @@ async function changeDirectoryRefusal(
  * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
  * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
  * its full result. The top-level result is the `--git-dir` probe's when it ran and failed;
- * otherwise (`probeBare: false`, or a Git directory that Git refuses from inside) it is the
- * first probe's.
+ * otherwise (`probeBare: false`, a repository refused for its owner, or a Git directory that Git
+ * refuses from inside) it is the first probe's.
  */
 function notARepository(
   path: string,
@@ -895,6 +895,9 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
   };
 }
 
+/** Git's refusal of a bare repository under `safe.bareRepository=explicit`. */
+const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
+
 /**
  * Open an existing worktree repository
  *
@@ -905,11 +908,12 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
  * @returns WorktreeRepo
  * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
- *   `path` is not a repository, including when it does not exist, or (with `probeBare: false`)
- *   if Git refuses to use it from inside
+ *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
+ *   from inside, for example for its owner (`detected dubious ownership`); only a refusal under
+ *   `safe.bareRepository=explicit` is retried with `--git-dir` (unless `probeBare: false`)
  * @throws GitError with kind 'NonZeroExit' and message `Not an openable repository: <path> (...)`
  *   if `path` is a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>`
- *   probe refuses, for example for dubious ownership
+ *   probe refuses, for example under `safe.bareRepository=explicit` on some Git versions
  * @throws GitArgumentError if `opts.probeBare` is not a boolean
  */
 export async function openRepo(
@@ -1043,14 +1047,28 @@ async function openRepository(
   ];
   let result: RawResult;
   try {
-    result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
+    // Read in English, so a refusal for ownership is recognized below.
+    result = await repoRunner
+      .withOptions({ localizedMessages: false })
+      .run({ type: 'worktree', workdir: path }, worktreeArgv);
   } catch (error) {
     throw (await unopenablePath(error, path, ctx.runtime.fs, repoRunner, worktreeArgv)) ?? error;
   }
 
   if (result.exitCode !== 0) {
-    if (opts?.probeBare === false) {
+    // Only a refusal under `safe.bareRepository=explicit`, where Git asks for an explicit
+    // `--git-dir`, is opened that way. Any other refusal (a repository owned by another user, an
+    // unreadable `.git` file, ...) stands, since `--git-dir` would skip the checks Git made.
+    if (opts?.probeBare === false || !BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
       throw notARepository(path, worktreeArgv, result, undefined);
+    }
+    // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
+    // without it, and only its success lets the `--git-dir` probe run.
+    const again = await repoRunner
+      .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
+      .run({ type: 'worktree', workdir: path }, worktreeArgv);
+    if (again.exitCode !== 0) {
+      throw notARepository(path, worktreeArgv, again, undefined);
     }
     // Try as git-dir directly
     const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [
@@ -1079,7 +1097,7 @@ async function openRepository(
       throw gitDirRefusal(path, result.exitCode, result.stderr);
     }
     // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
-    // refused, such as for dubious ownership or a `GIT_DIR` in `env` that does not exist.
+    // refused under `safe.bareRepository=explicit`, as some Git versions do.
     // Commands run with `-C <path>` would fail the same way, so do not return a repository.
     throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
   }
