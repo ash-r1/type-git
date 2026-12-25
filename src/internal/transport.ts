@@ -4,7 +4,7 @@ import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
-import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from './options-snapshot.js';
+import { EXEC_OPTION_KEYS, optionKeys, refusedKeys, snapshotOptions } from './options-snapshot.js';
 
 const FETCH_OPTION_KEYS = [
   ...optionKeys<FetchOpts>({
@@ -20,7 +20,6 @@ const FETCH_OPTION_KEYS = [
     append: true,
     atomic: true,
     force: true,
-    multiple: true,
     noTags: true,
     jobs: true,
     prefetch: true,
@@ -46,6 +45,7 @@ const FETCH_OPTION_KEYS = [
     negotiationTip: true,
     autoMaintenance: true,
   }),
+  ...refusedKeys<FetchOpts>('multiple'),
   ...EXEC_OPTION_KEYS,
 ];
 

@@ -5,8 +5,10 @@ import type {
   BareRepo,
   BareStagedTarget,
   DiffEntry,
+  DiffNameStatus,
   DiffOpts,
   DiffOptsWithoutTarget,
+  DiffOutput,
   DiffResult,
   HasDiffOpts,
   Repo,
@@ -16,6 +18,15 @@ import { type ExecOpts, GitArgumentError, GitError, type NonEmptyOperand } from 
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { checkedPathList, exitCodeAnswer } from './shared.js';
+
+/** `nameOnly`: the paths alone. */
+type NameOnly = { nameOnly: true };
+/** `nameStatus`: each path with its status. */
+type NameStatus = { nameStatus: true; nameOnly?: false };
+/** Neither: Git's output as printed for the options. */
+type AsPrinted = { nameOnly?: false; nameStatus?: false };
+/** `nameOnly` left out but `nameStatus` not known: one of the two result objects, never names. */
+type NotNameOnly = { nameOnly?: false };
 
 const TWO_COMMIT_SUFFIX = /\^(!|-\d*)$/;
 
@@ -31,6 +42,16 @@ type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M
  *
  * Wraps: `git diff`
  *
+ * The result follows the options: `nameOnly` gives the paths, `nameStatus` gives `files` (each
+ * path with its status), and otherwise `raw` is Git's output as printed for the options (the
+ * patch by default, or the `stat`, `numstat`, ... text). No output format is added that was not
+ * asked for.
+ *
+ * A merge commit against all its parents (`<merge>^!`, `<merge>^@`) gives a combined diff, which
+ * lists only paths that differ from every parent. With `nameStatus`, a path printed with one
+ * status per parent (`MM`) throws a `ParseError`; when no path differs from every parent, Git
+ * prints nothing and `files` is empty.
+ *
  * @example
  * ```typescript
  * const diff = await git.diff(repo, 'HEAD~1');
@@ -40,28 +61,48 @@ type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M
 export function diff<T extends string>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T>,
-  opts: DiffOpts & { nameOnly: true } & ExecOpts,
+  opts: DiffOpts & NameOnly & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T> | undefined,
-  opts: DiffOptsWithoutTarget<M> & { nameOnly: true } & ExecOpts,
+  opts: DiffOptsWithoutTarget<M> & NameOnly & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T>,
-  opts?: DiffOpts & { nameOnly?: false } & ExecOpts,
-): Promise<DiffResult>;
+  opts: DiffOpts & NameStatus & ExecOpts,
+): Promise<DiffNameStatus>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T> | undefined,
+  opts: DiffOptsWithoutTarget<M> & NameStatus & ExecOpts,
+): Promise<DiffNameStatus>;
+export function diff<T extends string>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T>,
+  opts?: DiffOpts & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: WorktreeRepo,
   target?: NonEmptyOperand<T>,
-  opts?: DiffOptsWithoutTarget<M> & { nameOnly?: false } & ExecOpts,
+  opts?: DiffOptsWithoutTarget<M> & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T>,
+  opts?: DiffOpts & NotNameOnly & ExecOpts,
 ): Promise<DiffResult>;
 export function diff<T extends string>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T>,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: WorktreeRepo,
+  target?: NonEmptyOperand<T>,
+  opts?: DiffOptsWithoutTarget<M> & NotNameOnly & ExecOpts,
+): Promise<DiffResult>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: WorktreeRepo,
   target?: NonEmptyOperand<T>,
@@ -75,12 +116,22 @@ export function diff<T extends string, const M extends boolean | undefined = boo
 export function diff<T extends string>(
   repo: BareRepo | Repo,
   target: BareDiffRange<T>,
-  opts: BareRangeDiffOpts & { nameOnly: true } & ExecOpts,
+  opts: BareRangeDiffOpts & NameOnly & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string>(
   repo: BareRepo | Repo,
   target: BareDiffRange<T>,
-  opts?: BareRangeDiffOpts & { nameOnly?: false } & ExecOpts,
+  opts: BareRangeDiffOpts & NameStatus & ExecOpts,
+): Promise<DiffNameStatus>;
+export function diff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & NotNameOnly & ExecOpts,
 ): Promise<DiffResult>;
 export function diff<T extends string>(
   repo: BareRepo | Repo,
@@ -90,12 +141,22 @@ export function diff<T extends string>(
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
-  opts: BareStagedDiffOpts<M> & { nameOnly: true } & ExecOpts,
+  opts: BareStagedDiffOpts<M> & NameOnly & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
-  opts: BareStagedDiffOpts<M> & { nameOnly?: false } & ExecOpts,
+  opts: BareStagedDiffOpts<M> & NameStatus & ExecOpts,
+): Promise<DiffNameStatus>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & NotNameOnly & ExecOpts,
 ): Promise<DiffResult>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: BareRepo | Repo,
@@ -251,6 +312,15 @@ export async function diff(
     const files: DiffEntry[] = [];
     for (let i = 0; i < records.length; ) {
       const code = records[i++]!;
+      if (/^[AMDRTCUXB]{2,}$/.test(code)) {
+        // A merge commit against all its parents (`<merge>^!`, `<merge>^@`) gives a combined
+        // diff, with one status letter per parent.
+        throw new GitError(
+          'ParseError',
+          'diff: nameStatus does not read a combined diff (one status per parent); compare two commits',
+          { stdout: result.stdout },
+        );
+      }
       if (!/^[AMDRTCUXB][0-9]*$/.test(code)) {
         throw new GitError('ParseError', 'Invalid diff status');
       }
@@ -268,7 +338,7 @@ export async function diff(
     }
     return { files };
   }
-  return { files: [], raw: result.stdout };
+  return { raw: result.stdout };
 }
 
 /**

@@ -6,6 +6,7 @@ export const lfsLsFilesConstraints = [
     id: 'lfsLsFiles.unsupported',
     kind: 'unsupported',
     keys: ['debug', 'nameOnly'],
+    removed: true,
     origin: 'type-git',
     reason: 'LFS file metadata requires JSON records with object IDs and sizes.',
     source: contract,

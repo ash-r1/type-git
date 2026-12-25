@@ -6,6 +6,7 @@ export const lsRemoteConstraints = [
     id: 'lsRemote.unsupported',
     kind: 'unsupported',
     keys: ['getUrl', 'symref'],
+    removed: true,
     origin: 'type-git',
     reason: 'The ref-list result cannot represent URL-only output or symbolic-ref records.',
     source: contract,

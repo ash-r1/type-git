@@ -71,8 +71,8 @@ for (const entry of status.entries) {
 await git.add(repo, ['file1.txt', 'file2.txt']);
 
 // Commit
-const result = await git.commit(repo, { message: 'feat: add new feature' });
-console.log(result.hash);
+const result = await git.commitEx(repo, { message: 'feat: add new feature' });
+console.log(result.hash); // commit() runs `git commit` once and returns its output as raw
 ```
 
 ### Branch Operations
@@ -126,7 +126,7 @@ output, so read `error.context.stdout`.
 ### Merging and Conflicts
 
 ```typescript
-const result = await git.merge(repo, 'feature/new-feature');
+const result = await git.mergeEx(repo, 'feature/new-feature');
 if (!result.success) {
   console.log(result.conflicts); // ['src/app.ts']
   // Edit the files to resolve the conflicts, then stage them and commit
@@ -135,8 +135,9 @@ if (!result.success) {
 }
 ```
 
-A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
-rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+`mergeEx()` reads the outcome back, so a merge that stops on conflicts resolves to
+`{ success: false, conflicts }` instead of rejecting (`merge()` runs `git merge` once and rejects
+with a `GitError` of category `conflict`). Use `result.conflicts` as the list of conflicted files: `status()` shows them with
 Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
 a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`, or
 `'D'` and `'U'` when your side deleted the file).

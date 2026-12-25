@@ -84,6 +84,7 @@ export const lfsMigrateImportConstraints = [
     id: 'lfsMigrateImport.unknown-options',
     kind: 'unsupported',
     keys: ['object', 'top', 'unit', 'pointers'],
+    removed: true,
     origin: 'git',
     reason: 'These options do not exist for migrate import.',
     source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',

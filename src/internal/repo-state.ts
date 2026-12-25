@@ -181,10 +181,23 @@ export function checkedLfsMode(fn: string, mode: unknown): LfsMode {
   });
 }
 
-/** Create a bare repository value whose commands run through `runner`. */
-export function createBareRepo(runner: CliRunner, gitDir: string): BareRepo {
+/**
+ * Create a bare repository value whose commands run through `runner`. The LFS mode and
+ * `literalPathspecs` carry over to the worktrees `worktreeAdd` creates from it.
+ */
+export function createBareRepo(
+  runner: CliRunner,
+  gitDir: string,
+  lfsMode: LfsMode = 'enabled',
+  literalPathspecs = false,
+): BareRepo {
   const repo = { kind: 'bare', gitDir } as BareRepo;
-  registerRepoState(repo, { runner, context: { type: 'bare', gitDir }, lfsMode: 'enabled' });
+  registerRepoState(repo, {
+    runner,
+    context: { type: 'bare', gitDir },
+    lfsMode,
+    literalPathspecs,
+  });
   return Object.freeze(repo);
 }
 

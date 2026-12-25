@@ -125,6 +125,21 @@ describe('openRepo with literalPathspecs', () => {
     );
   });
 
+  it('keeps the setting on a worktree added from a bare handle', async () => {
+    gitIn(work, ['add', '.']);
+    gitIn(work, ['-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'i']);
+    const bare = join(tempDir, 'bare.git');
+    execFileSync('git', ['clone', '-q', '--bare', work, bare]);
+    const repo = await tg.openBareRepo(git, bare, { literalPathspecs: true });
+    const path = join(tempDir, 'wt');
+    // @ts-expect-error -- worktreeAdd's type takes a worktree handle; at run time it also
+    // accepts a bare one, as `git worktree add` does.
+    const wt = await tg.worktreeAdd(repo, path, { branch: 'wt' });
+    await expect(tg.stashPush(wt, { pathspecFromFile: 'list' })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+
   it('refuses pathspecFromFile for stashPush', async () => {
     const repo = await tg.openRepo(git, work, { literalPathspecs: true });
     await expect(tg.stashPush(repo, { pathspecFromFile: 'list' })).rejects.toBeInstanceOf(

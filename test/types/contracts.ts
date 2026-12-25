@@ -4,7 +4,7 @@ import { createContext as createBunContext, bun } from '../../src/adapters/bun/i
 import { createContext as createDenoContext, deno } from '../../src/adapters/deno/index.js';
 import { createContext as createNodeContext, node } from '../../src/adapters/node/index.js';
 import type { CloneOpts, InitOpts } from '../../src/core/git.js';
-import type { WorktreeRepo, BareRepo, LsTreeEntry, LsTreeOpts, DiffResult, DiffOpts, ConfigGetOpts } from '../../src/core/repo.js';
+import type { WorktreeRepo, BareRepo, LsTreeEntry, LsTreeOpts, DiffResult, DiffOpts, DiffOutput, DiffNameStatus, DiffEntry, ConfigGetOpts } from '../../src/core/repo.js';
 
 function expectType<T>(_value: T): void {}
 
@@ -31,9 +31,21 @@ export async function contracts(git: GitContext, repo: WorktreeRepo, bare: BareR
   expectType<string[]>(await tg.lsTree(repo, 'HEAD', { nameOnly: true }));
   expectType<string[]>(await tg.lsTree(bare, 'HEAD', { objectOnly: true }));
   expectType<LsTreeEntry[] | string[]>(await tg.lsTree(bare, 'HEAD', treeOpts));
-  expectType<DiffResult>(await tg.diff(repo));
+  expectType<DiffOutput>(await tg.diff(repo));
+  expectType<DiffNameStatus>(await tg.diff(repo, 'HEAD', { nameStatus: true }));
+  expectType<DiffOutput>(await tg.diff(repo, undefined, { numstat: true }));
   expectType<string[]>(await tg.diff(repo, 'HEAD', { nameOnly: true }));
   expectType<DiffResult | string[]>(await tg.diff(repo, 'HEAD', diffOpts));
+  expectType<DiffResult>(await tg.diff(repo, 'HEAD', { nameStatus: flag }));
+  expectType<DiffResult>(await tg.diff(bare, 'A..B', { nameStatus: flag }));
+  expectType<DiffOutput>(await tg.diff(repo, 'HEAD', { nameStatus: false }));
+  expectType<DiffOutput>(await tg.diff(repo, 'HEAD', { nameStatus: undefined }));
+  expectType<DiffNameStatus>(await tg.diff(bare, 'A..B', { nameStatus: true }));
+  expectType<DiffNameStatus>(await tg.diff(bare, undefined, { staged: true, nameStatus: true }));
+  expectType<DiffOutput>(await tg.diff(bare, undefined, { staged: true }));
+  const entry = (await tg.diff(repo, 'HEAD', { nameStatus: true })).files[0] as DiffEntry;
+  // @ts-expect-error diff entries carry no line counts; numstat output is in raw
+  void entry.additions;
   expectType<string | undefined>(await tg.configGetRaw(repo, 'user.name'));
   expectType<string[]>(await tg.configGetRaw(bare, 'test.multi', { all: true }));
   expectType<string | string[] | undefined>(await tg.globalConfigGetRaw(git, 'test.multi', configOpts));

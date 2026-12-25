@@ -50,6 +50,7 @@ export const lfsCheckoutConstraints = [
     id: 'lfsCheckout.unknown-options',
     kind: 'unsupported',
     keys: ['include', 'exclude'],
+    removed: true,
     origin: 'git',
     reason: 'LFS checkout has no include/exclude options; use positional patterns.',
     source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',

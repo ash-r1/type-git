@@ -66,6 +66,7 @@ export const fetchConstraints = [
     id: 'fetch.unsupported',
     kind: 'unsupported',
     keys: ['multiple'],
+    removed: true,
     origin: 'type-git',
     reason: 'The single-remote API has no multiple-remote operand list.',
     source: contract,

@@ -1,26 +1,26 @@
 import { checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
-import type { CommitOpts, CommitResult, WorktreeRepo } from '../core/repo.js';
-import { type ExecOpts, GitError } from '../core/types.js';
+import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseRecords } from '../parsers/index.js';
-import { branchCurrent } from './branch.js';
 
 /**
  * Create a commit
  *
- * Wraps: `git commit`
+ * Wraps: `git commit` (once)
+ *
+ * Returns what Git printed (`raw`, its standard output). Use `commitEx()` for the new
+ * commit's hash, branch, subject and line counts.
  *
  * @example
  * ```typescript
- * const result = await git.commit(repo, { message: 'feat: add new feature' });
- * console.log(result.hash);
+ * await git.commit(repo, { message: 'feat: add new feature' });
  * ```
  */
 export async function commit(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,
-): Promise<CommitResult> {
+): Promise<CommitOutput> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('commit', opts);
   validateInput('commitPaths', { ...opts }, 'commit');
@@ -137,67 +137,8 @@ export async function commit(
     args.push('--allow-empty-message');
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
-
-  // Parse commit output
-  let hash = '';
-  let branch = '';
-  let summary = '';
-  let filesChanged = 0;
-  let insertions = 0;
-  let deletions = 0;
-
-  // Get the commit hash
-  const hashResult = await runner.runOrThrow(context, ['rev-parse', 'HEAD'], {
-    signal: opts?.signal,
-  });
-  hash = hashResult.stdout.trim();
-
-  branch = (await branchCurrent(repo, opts)) ?? 'HEAD';
-
-  const stats = await runner.runOrThrow(
-    context,
-    ['diff-tree', '--root', '--no-commit-id', '--numstat', '-r', '-z', '-M', hash],
-    opts,
-  );
-  const records = parseRecords(stats.stdout);
-  // biome-ignore lint/style/useForOf: rename records consume two additional paths
-  for (let i = 0; i < records.length; i++) {
-    const record = records[i]!;
-    const match = record.match(/^(\d+|-)\t(\d+|-)\t([\s\S]*)$/);
-    if (!match) {
-      throw new GitError('ParseError', 'Invalid commit numstat record');
-    }
-    filesChanged++;
-    if (match[1] !== '-') {
-      insertions += Number(match[1]);
-    }
-    if (match[2] !== '-') {
-      deletions += Number(match[2]);
-    }
-    if (match[3] === '') {
-      i += 2; // Rename source and destination are separate NUL records.
-    }
-  }
-
-  // Get subject from log; log.showSignature would print the signature check above it.
-  const logResult = await runner.runOrThrow(
-    context,
-    ['log', '-1', '--no-show-signature', '--format=%s'],
-    {
-      signal: opts?.signal,
-    },
-  );
-  summary = logResult.stdout.trim();
-
-  return {
-    hash,
-    branch,
-    summary,
-    filesChanged,
-    insertions,
-    deletions,
-  };
+  return { raw: result.stdout };
 }
