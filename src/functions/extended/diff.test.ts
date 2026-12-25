@@ -14,6 +14,9 @@ import { init } from '../git/init.js';
 import { raw } from '../repository.js';
 import { diffExtended } from './diff.js';
 
+// Windows file names cannot hold a tab; elsewhere the rename target has one, which -z keeps.
+const renamed = process.platform === 'win32' ? 'new name.txt' : 'new\tname.txt';
+
 describe('diffExtended', () => {
   let tempDir: string;
   let git: GitContext;
@@ -53,7 +56,7 @@ describe('diffExtended', () => {
 
   it('gives each changed path its status and line counts, renames and binaries included', async () => {
     await writeFile(join(repo.workdir, 'a.txt'), 'one\n2\nthree\nfour\n');
-    await run(['mv', 'old name.txt', 'new\tname.txt']);
+    await run(['mv', 'old name.txt', renamed]);
     await writeFile(join(repo.workdir, 'bin.dat'), Buffer.from([0, 1, 2, 0, 3]));
     await run(['add', '.']);
     const { files, patch } = await diffExtended(repo, undefined, {
@@ -66,7 +69,7 @@ describe('diffExtended', () => {
         { path: 'a.txt', status: 'M', additions: 2, deletions: 1 },
         { path: 'bin.dat', status: 'A', binary: true },
         {
-          path: 'new\tname.txt',
+          path: renamed,
           oldPath: 'old name.txt',
           status: 'R',
           similarity: 100,
