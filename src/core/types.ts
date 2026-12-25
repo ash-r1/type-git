@@ -294,7 +294,9 @@ export type GitErrorKind =
   /** A repository opened with `untrusted: true` has configuration that can run a program */
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
-  | 'StdinWriteFailed';
+  | 'StdinWriteFailed'
+  /** An argument was refused before the requested Git command ran ({@link GitArgumentError}) */
+  | 'InvalidArgument';
 
 /**
  * Git error category for error handling (§13.2)
@@ -469,11 +471,12 @@ export class GitError extends Error {
 /**
  * Error thrown when an argument is invalid (e.g., empty string where non-empty is required)
  *
- * This error is thrown at the API boundary before the git command is executed,
- * providing early feedback for invalid arguments.
+ * This error is thrown at the API boundary before the requested Git command runs, providing
+ * early feedback for invalid arguments. A few checks first ask Git itself (for example whether
+ * it accepts a `clone` filter); the requested command still does not run.
  *
- * It does not extend {@link GitError}: a `catch` that only checks `instanceof GitError` does not
- * see it, so check for both classes.
+ * It extends {@link GitError} with kind `InvalidArgument`, so a `catch` that checks
+ * `instanceof GitError` sees it too. Its context is empty.
  *
  * @example
  * ```typescript
@@ -486,10 +489,15 @@ export class GitError extends Error {
  * }
  * ```
  */
-export class GitArgumentError extends Error {
+export class GitArgumentError extends GitError {
   /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
-    super(redactMessageUrls(message));
+    const redacted = redactMessageUrls(message);
+    super('InvalidArgument', redacted);
+    // Callers are responsible for redacting non-URL secrets they quote (a config value, for
+    // example), so only URL user information is replaced here, and an already redacted value is
+    // kept as the caller wrote it.
+    this.message = redacted;
     this.name = 'GitArgumentError';
   }
 }
