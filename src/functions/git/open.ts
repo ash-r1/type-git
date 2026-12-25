@@ -30,6 +30,7 @@ import { version } from './version.js';
 const GIT_OPEN_OPTION_KEYS = optionKeys<GitOpenOptions>({
   home: true,
   ignoreSystemConfig: true,
+  literalPathspecs: true,
   credentialHelper: true,
   env: true,
   inheritEnv: true,
@@ -764,11 +765,20 @@ async function assertDataOnlySubmoduleConfigs(
   }
 }
 
+/** Literal pathspecs; Git refuses the other global pathspec settings together with it. */
+const LITERAL_PATHSPEC_ENV: Readonly<Record<string, string>> = {
+  GIT_LITERAL_PATHSPECS: '1',
+  GIT_GLOB_PATHSPECS: '0',
+  GIT_NOGLOB_PATHSPECS: '0',
+  GIT_ICASE_PATHSPECS: '0',
+};
+
 /**
  * Convert GitOpenOptions to CliRunnerOptions.
  *
  * `credentialHelper` is the same setting as `credential.helper`; `ignoreSystemConfig` sets
- * `GIT_CONFIG_NOSYSTEM`. The credential fields are checked when the runner is created.
+ * `GIT_CONFIG_NOSYSTEM` and `literalPathspecs` sets {@link LITERAL_PATHSPEC_ENV}. The credential
+ * fields are checked when the runner is created.
  */
 function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
@@ -776,6 +786,9 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
   }
   if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
     throw new GitArgumentError(`${fn}: ignoreSystemConfig must be a boolean`);
+  }
+  if (opts.literalPathspecs !== undefined && typeof opts.literalPathspecs !== 'boolean') {
+    throw new GitArgumentError(`${fn}: literalPathspecs must be a boolean`);
   }
   const credential = opts.credential;
   if (credential !== undefined && (typeof credential !== 'object' || credential === null)) {
@@ -806,7 +819,11 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
       : credential;
 
   return {
-    env: opts.ignoreSystemConfig === true ? { ...opts.env, GIT_CONFIG_NOSYSTEM: '1' } : opts.env,
+    env: {
+      ...opts.env,
+      ...(opts.ignoreSystemConfig === true ? { GIT_CONFIG_NOSYSTEM: '1' } : {}),
+      ...(opts.literalPathspecs === true ? LITERAL_PATHSPEC_ENV : {}),
+    },
     inheritEnv: opts.inheritEnv,
     localizedMessages: opts.localizedMessages,
     pathPrefix: opts.pathPrefix,
@@ -1037,5 +1054,5 @@ async function openRepository(
     return createBareRepo(repoRunner, path);
   }
 
-  return createWorktreeRepo(repoRunner, path, lfsMode);
+  return createWorktreeRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
 }

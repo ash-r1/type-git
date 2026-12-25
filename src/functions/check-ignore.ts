@@ -42,6 +42,9 @@ export async function checkIgnore(
   const sent = inputs.map((path) => (path.startsWith(':') ? `./${path}` : path));
   const result = await runner.run(context, args, {
     signal: opts?.signal,
+    // check-ignore refuses GIT_LITERAL_PATHSPECS (`literalPathspecs: true`); the `./` above
+    // already keeps each path literal.
+    env: { GIT_LITERAL_PATHSPECS: '0' },
     stdin: sent.map((path) => `${path}\0`).join(''),
   });
   if (result.exitCode === 1 && !result.aborted && !result.signal) {

@@ -542,6 +542,11 @@ lists what each API level checks and what stays the caller's responsibility.
   `--upload-pack=<command>`. Many path lists are also passed after `--`.
 - Option names come from the typed option fields. A caller's string becomes an option value or
   an operand, not a new option.
+- Path arguments are pathspecs: Git reads magic such as `:(exclude)x`, `:!x` and `:/` and
+  wildcards such as `*` in them, so a path from an untrusted source can select other files than
+  the one it names. Open the repository with `literalPathspecs: true` to have Git read every path
+  literally (`GIT_LITERAL_PATHSPECS=1`); wildcards and magic then stop working for that handle,
+  also in the hooks Git runs for it, which inherit the setting.
 - `clone(ctx, url, path, { config })` accepts only data-only configuration keys (see
   `CloneConfigSchema`). Keys such as `protocol.ext.allow`, `include.path`, `core.sshCommand`
   or `core.fsmonitor` are refused, because `git clone -c` would apply them to the first fetch.
