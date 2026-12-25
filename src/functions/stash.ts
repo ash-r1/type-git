@@ -16,6 +16,7 @@ import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { withoutStaleAlternates } from '../internal/git-stderr.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
 /**
  * The `stash@{<n>}` operand for a stash entry index. Git reads digits below 100000000 as an
@@ -441,7 +442,11 @@ export async function stashCreate(
     // there, so a message starting with '-' is still a message.
     args.push(opts.message);
   }
-  const result = await runner.run(context, args, { signal: opts?.signal });
+  // Untranslated, so that the stale alternates lines are recognised and dropped below.
+  const result = await runner.run(context, args, {
+    signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
+  });
   if (
     result.exitCode === 1 &&
     !result.aborted &&

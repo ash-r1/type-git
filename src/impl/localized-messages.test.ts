@@ -102,6 +102,12 @@ if (!GETTEXT && LOCALES !== undefined) {
 const MSGID = "unable to access '%s': %s";
 const MSGSTR = "TRANSLATED-ACCESS '%s': %s";
 
+/** The lines builtin/clean.c prints for each path, and their "translations". */
+const CLEAN_MESSAGES = {
+  'Removing %s\n': 'TRANSLATED-REMOVING %s\n',
+  'Would remove %s\n': 'TRANSLATED-WOULD %s\n',
+};
+
 /** A GNU gettext `.mo` file holding `messages` (no hash table, ids sorted). */
 function compileCatalog(messages: Record<string, string>): Buffer {
   const entries = Object.entries({
@@ -154,7 +160,7 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-localized-'));
     const catalogDir = join(tempDir, 'textdomain', 'en', 'LC_MESSAGES');
     await mkdir(catalogDir, { recursive: true });
-    await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR }));
+    await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR, ...CLEAN_MESSAGES }));
     // `lsRemote` runs in the test's working directory; an empty repository of our own keeps the
     // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands. An empty
     // `--template=` keeps a template directory's `config` from being copied into it.
@@ -221,5 +227,28 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     expect(error.context.stderr).not.toContain('TRANSLATED-ACCESS');
     expect(error.category).toBe('network');
     expect(error.isRetryable()).toBe(true);
+  });
+
+  it('reads the paths clean reports with localizedMessages: true', async () => {
+    const work = join(tempDir, 'clean-work');
+    execFileSync('git', ['init', '-q', '--template=', work]);
+    await writeFile(join(work, 'a.txt'), 'a');
+    await writeFile(join(work, 'b.txt'), 'b');
+    const { GIT_DIR: _gitDir, ...cleanEnv } = env;
+    // The control: the catalog translates the lines clean prints.
+    const translated = execFileSync('git', ['-C', work, 'clean', '-n'], {
+      env: { ...process.env, ...cleanEnv },
+      encoding: 'utf8',
+    });
+    expect(translated).toContain('TRANSLATED-WOULD a.txt');
+    const git: GitContext = {
+      runtime: createNodeAdapters(),
+      home: tempDir,
+      env: cleanEnv,
+      localizedMessages: true,
+    };
+    const repo = await tg.openRepo(git, work);
+    expect((await tg.clean(repo, { dryRun: true })).sort()).toEqual(['a.txt', 'b.txt']);
+    expect((await tg.clean(repo, { force: true })).sort()).toEqual(['a.txt', 'b.txt']);
   });
 });
