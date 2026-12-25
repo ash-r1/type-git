@@ -29,7 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
-import { redactArgv } from '../core/redact.js';
+import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -534,6 +534,17 @@ let internalsOf: ((runner: CliRunner) => CliRunnerInternals) | undefined;
 export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
   // biome-ignore lint/style/noNonNullAssertion: assigned by CliRunner's static block at load.
   return internalsOf!(runner);
+}
+
+/** A copy of an execution context for audit events, with URL user information in its path hidden. */
+function redactedTarget(target: ExecutionContext): ExecutionContext {
+  if (target.type === 'worktree') {
+    return { ...target, workdir: redactMessageUrls(target.workdir) };
+  }
+  if (target.type === 'bare') {
+    return { ...target, gitDir: redactMessageUrls(target.gitDir) };
+  }
+  return { ...target };
 }
 
 /**
@@ -1240,7 +1251,7 @@ export class CliRunner {
         // validated argv that is spawned.
         argv: redactArgv(argv),
         // A copy: a callback that edits the event must not redirect later commands.
-        context: { ...target },
+        context: redactedTarget(target),
       });
     }
 
@@ -1357,9 +1368,9 @@ export class CliRunner {
           type: 'end',
           timestamp: endTimestamp,
           argv: redactArgv(argv),
-          context: { ...target },
+          context: redactedTarget(target),
           stdout: '',
-          stderr: error instanceof Error ? error.message : String(error),
+          stderr: redactText(error instanceof Error ? error.message : String(error)),
           exitCode: -1,
           aborted: signal?.aborted ?? false,
           duration: endTimestamp - startTimestamp,
@@ -1392,7 +1403,7 @@ export class CliRunner {
         type: 'end',
         timestamp: endTimestamp,
         argv: redactArgv(argv),
-        context: { ...target },
+        context: redactedTarget(target),
         // `git credential fill` prints the credential: the caller gets it, the audit log does not.
         ...(redactsStdout
           ? { stdout: '' }
@@ -1402,7 +1413,7 @@ export class CliRunner {
                 ? {}
                 : { stdoutBytes: new Uint8Array(result.stdout) }),
             }),
-        stderr: result.stderr,
+        stderr: redactText(result.stderr),
         exitCode: result.exitCode,
         ...(result.signal ? { signal: result.signal } : {}),
         aborted: result.aborted,
@@ -1471,7 +1482,7 @@ export class CliRunner {
     if (onTrace && GIT_TRACE_PATTERN.test(trimmed)) {
       onTrace({
         timestamp: Date.now(),
-        line: trimmed,
+        line: redactText(trimmed),
       });
       return;
     }
@@ -1546,7 +1557,8 @@ export class CliRunner {
    * Extract user-friendly error message from stderr
    */
   private extractErrorMessage(result: RawResult): string {
-    const stderr = result.stderr.trim();
+    // Trace lines and the commands they echo are not messages.
+    const stderr = messageLines(result.stderr).join('\n').trim();
 
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
@@ -1561,8 +1573,8 @@ export class CliRunner {
       return errorMessage;
     }
 
-    // Return first line or generic message
-    const firstLine = stderr.split('\n')[0];
+    // Return the first line, or a generic message
+    const firstLine = stderr.split('\n').find((line) => line.trim() !== '');
     if (firstLine) {
       return firstLine;
     }
