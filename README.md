@@ -416,6 +416,17 @@ await status(repo);
 - `AuditEventEnd`: Emitted after completion with `stdout`, `stderr`, `exitCode`, `duration`, `aborted`
 - `TraceEvent`: GIT_TRACE output lines with `timestamp` and `line`
 
+**Redaction:** `GitError` (its message, `argv`, `stderr`, `workdir` and `gitDir`), audit events
+and trace lines replace URL user information and `http.extraHeader` values with `***`, and hide
+the arguments of a command that Git's trace echoes. This follows Git's usual output formats and
+is not complete. It does not cover:
+- the `stdout` of a command, which is returned as Git wrote it;
+- `GIT_TRACE2_EVENT` and `GIT_TRACE2_PERF` output;
+- the `Executing:` lines of `rebase -x`;
+- git-lfs trace lines;
+- the libcurl verbose output of Git before 2.28;
+- a URL password that contains white space, outside trace lines.
+
 ### Credentials
 
 Pass a `credential` configuration in the context (every command, including `clone` and
@@ -549,7 +560,9 @@ lists what each API level checks and what stays the caller's responsibility.
   wildcards such as `*` in them, so a path from an untrusted source can select other files than
   the one it names. Open the repository with `literalPathspecs: true` to have Git read every path
   literally (`GIT_LITERAL_PATHSPECS=1`); wildcards and magic then stop working for that handle,
-  also in the hooks Git runs for it, which inherit the setting.
+  also in the hooks Git runs for it, which inherit the setting. The patterns of `lfsPull` and
+  `lfsCheckout` are git-lfs patterns and stay patterns, and commands run through `raw()` or
+  `command()` get the setting without the adjustments `checkIgnore` and `stashPush` make.
 - `clone(ctx, url, path, { config })` accepts only data-only configuration keys (see
   `CloneConfigSchema`). Keys such as `protocol.ext.allow`, `include.path`, `core.sshCommand`
   or `core.fsmonitor` are refused, because `git clone -c` would apply them to the first fetch.
@@ -633,6 +646,9 @@ lists what each API level checks and what stays the caller's responsibility.
   `GIT_CONFIG_COUNT` and `GIT_PREFIX`: Git clears them inside a
   submodule, so the checks would read other files than the commands that follow. A per-call `env`
   and later changes to `process.env` are not checked, so do not set these variables there.
+- A repository is refused when its `modules` directories hold more than 256 submodule Git
+  directories or 10,000 directories in all, or nest deeper than 32 levels, because they could
+  not all be checked.
 - A worktree whose top-level path is not valid UTF-8 is refused, and so is a submodule directory
   whose `.git` entry leads back to the Git directory of the repository that contains it.
 - The check runs once, when the repository is opened, so nobody else may change the directory
