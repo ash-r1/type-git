@@ -205,19 +205,19 @@ async function assertDataOnlyRepoConfig(
     for (const name of OPERATION_STATE_DIRS) {
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
-    // Only a worktree reads the shared configuration; a leftover without `gitdir` is checked
-    // only for a `config.worktree` it holds.
-    const isWorktree = adminEntries.some((entry) => entry.toLowerCase() === 'gitdir');
-    const hasOwnConfig = adminEntries.some((entry) => entry.toLowerCase() === 'config.worktree');
-    if (isWorktree || hasOwnConfig) {
-      worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
-    }
     // An entry without a `commondir` file that Git does not accept as a Git directory is a
     // leftover that `git worktree prune` would remove; its other contents are still checked. One
     // that Git accepts is a repository of its own, and the check below refuses it. Names are
     // compared ignoring case, as a file system that ignores case opens them.
     const hasCommonDir = adminEntries.some((entry) => entry.toLowerCase() === 'commondir');
-    if (hasCommonDir || (await isGitDirectory(runner, `${worktrees}/${id}`))) {
+    const isGitDir = hasCommonDir || (await isGitDirectory(runner, `${worktrees}/${id}`));
+    // Only a Git directory reads the shared configuration; a leftover is checked only for a
+    // `config.worktree` it holds.
+    const hasOwnConfig = adminEntries.some((entry) => entry.toLowerCase() === 'config.worktree');
+    if (isGitDir || hasOwnConfig) {
+      worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
+    }
+    if (isGitDir) {
       await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
     }
   }

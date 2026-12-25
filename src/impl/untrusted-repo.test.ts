@@ -2,7 +2,17 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
-import { chmod, cp, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -822,6 +832,34 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['config', 'remote.other.fetch', '+refs/heads/*:refs/remotes/other/*']);
     await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote.other.fetch']);
     gitIn(work, ['config', 'remote.other.url', 'https://example.com/r.git']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('checks the configuration a linked worktree without gitdir reads', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    await rm(join(work, '.git', 'worktrees', 'linked', 'gitdir'));
+    gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
+    gitIn(work, ['config', '--local', 'branch.x.remote', 'wt']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['branch.x.remote']);
+  });
+
+  it('refuses every key of a remote with an empty name', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    await writeFile(
+      join(work, '.git', 'config'),
+      `${await readFile(join(work, '.git', 'config'), 'utf8')}[remote ""]\n` +
+        '\turl = https://example.com/r.git\n\tfetch = +refs/heads/*:refs/remotes/x/*\n',
+    );
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote..fetch']);
+  });
+
+  it('accepts the remote a filtered fetch from a URL records', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'remote.https://example.com/r.git.promisor', 'true']);
+    gitIn(work, ['config', 'remote.https://example.com/r.git.partialclonefilter', 'blob:none']);
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
