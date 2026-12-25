@@ -1100,7 +1100,7 @@ async function openRepository(
           path,
         );
       }
-      return createBareRepo(repoRunner, path);
+      return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
     }
 
     if (untrusted) {
@@ -1146,7 +1146,7 @@ async function openRepository(
   if (isBare) {
     // For bare repositories, use the path directly as gitDir
     // (git-dir is typically '.' when queried from within a bare repo)
-    return createBareRepo(repoRunner, path);
+    return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
   }
 
   return createWorktreeRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
