@@ -37,7 +37,9 @@ describe('remote completion closure corpus', () => {
         isLiteralOperandRefusal(row.tokens, new GitArgumentError(result));
       // Git 2.56 answers `remote update -- -h` with fetch's usage and status 0. type-git still
       // refuses the operand, because fetch reads it as an option (see the restrictions below).
-      const separator = row.argv.findIndex((word) => word === '--' || word === '--end-of-options');
+      const separator = row.argv.findIndex(
+        (word: string) => word === '--' || word === '--end-of-options',
+      );
       const fetchOption =
         row.valid &&
         result !== true &&
