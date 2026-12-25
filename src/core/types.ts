@@ -13,7 +13,7 @@
 import type { EnvInheritance } from './env.js';
 import { hasLockConflict } from './lock-conflict.js';
 import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
-import { redactArgv, redactMessageUrls } from './redact.js';
+import { redactArgv, redactMessageUrls, redactText } from './redact.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -346,13 +346,25 @@ export type GitErrorContext = {
   firstProbe?: GitProbeResult;
 };
 
+/** Standard error as Git wrote it, for the checks of a {@link GitError}; not exposed. */
+const RAW_STDERR = new WeakMap<object, string>();
+
+/**
+ * The stderr Git wrote for `error`, or its redacted copy for an object that is not the error
+ * itself (a `Proxy` around it, an object made from the prototype).
+ */
+function rawStderr(error: GitError): string {
+  return RAW_STDERR.get(error) ?? error.context.stderr ?? '';
+}
+
 /**
  * Git error with detailed context
  */
 export class GitError extends Error {
   /**
-   * The command and its outcome. `argv` (and `firstProbe.argv`) is a copy in which URL user
-   * information and `http.extraHeader` values are replaced by `***`.
+   * The command and its outcome. `argv`, `stderr`, `workdir`, `gitDir` (and `firstProbe.argv`
+   * and `.stderr`) are copies in which URL user information and `http.extraHeader` values are
+   * replaced by `***`; the error message is redacted the same way. `stdout` is kept as it is.
    */
   public readonly context: GitErrorContext;
 
@@ -362,13 +374,23 @@ export class GitError extends Error {
     context: GitErrorContext = {},
     public readonly category: GitErrorCategory = 'unknown',
   ) {
-    super(message);
+    super(redactText(message));
     this.name = 'GitError';
+    RAW_STDERR.set(this, context.stderr ?? '');
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
+      ...(context.workdir !== undefined ? { workdir: redactMessageUrls(context.workdir) } : {}),
+      ...(context.gitDir !== undefined ? { gitDir: redactMessageUrls(context.gitDir) } : {}),
+      ...(context.stderr !== undefined ? { stderr: redactText(context.stderr) } : {}),
       ...(context.firstProbe
-        ? { firstProbe: { ...context.firstProbe, argv: redactArgv(context.firstProbe.argv) } }
+        ? {
+            firstProbe: {
+              ...context.firstProbe,
+              argv: redactArgv(context.firstProbe.argv),
+              stderr: redactText(context.firstProbe.stderr),
+            },
+          }
         : {}),
     };
   }
@@ -404,7 +426,7 @@ export class GitError extends Error {
    * you know another Git process is running. `category` is unchanged by this check.
    */
   public isLockConflict(): boolean {
-    return hasLockConflict(this.context.stderr ?? '');
+    return hasLockConflict(rawStderr(this));
   }
 
   /**
@@ -427,7 +449,12 @@ export class GitError extends Error {
    * ```
    */
   public pushRejections(): GitPushRejection[] {
-    return parsePushRejections(this.context.stderr ?? '');
+    // Parsed from the stderr Git wrote, then given the redaction of `context.stderr`.
+    return parsePushRejections(rawStderr(this)).map((rejection) => ({
+      ...rejection,
+      reason: redactText(rejection.reason),
+      ...(rejection.source !== undefined ? { source: redactText(rejection.source) } : {}),
+    }));
   }
 
   /**
@@ -917,7 +944,7 @@ export type AuditEventEnd = {
   stdout: string;
   /** Original stdout bytes when binary output is selected. */
   stdoutBytes?: Uint8Array;
-  /** Standard error from the command */
+  /** Standard error from the command, with URL credentials and header values replaced by `***` */
   stderr: string;
   /** Exit code (0 = success) */
   exitCode: number;
