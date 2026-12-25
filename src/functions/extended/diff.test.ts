@@ -1,5 +1,5 @@
 /**
- * Real-Git tests for diffExtended: files with status and line counts, and the patch on request.
+ * Real-Git tests for diffEx: files with status and line counts, and the patch on request.
  */
 
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -13,12 +13,12 @@ import { GitArgumentError } from '../../core/types.js';
 import { diff } from '../diff.js';
 import { init } from '../git/init.js';
 import { raw } from '../repository.js';
-import { diffExtended } from './diff.js';
+import { diffEx } from './diff.js';
 
 // Windows file names cannot hold a tab; elsewhere the rename target has one, which -z keeps.
 const renamed = process.platform === 'win32' ? 'new name.txt' : 'new\tname.txt';
 
-describe('diffExtended', () => {
+describe('diffEx', () => {
   let tempDir: string;
   let git: GitContext;
   let repo: WorktreeRepo;
@@ -60,7 +60,7 @@ describe('diffExtended', () => {
     await run(['mv', 'old name.txt', renamed]);
     await writeFile(join(repo.workdir, 'bin.dat'), Buffer.from([0, 1, 2, 0, 3]));
     await run(['add', '.']);
-    const { files, patch } = await diffExtended(repo, undefined, {
+    const { files, patch } = await diffEx(repo, undefined, {
       staged: true,
       detectRenames: true,
     });
@@ -85,7 +85,7 @@ describe('diffExtended', () => {
   it('adds the patch with withPatch', async () => {
     await writeFile(join(repo.workdir, 'a.txt'), 'one\n2\nthree\nfour\n');
     await run(['add', 'a.txt']);
-    const { files, patch } = await diffExtended(repo, undefined, {
+    const { files, patch } = await diffEx(repo, undefined, {
       staged: true,
       paths: ['a.txt'],
       withPatch: true,
@@ -121,12 +121,12 @@ describe('diffExtended', () => {
     // Git compares against the first parent only).
     const printed = await raw(merged, ['diff', '--name-status', 'HEAD^!']);
     if (printed.stdout.startsWith('MM')) {
-      await expect(diffExtended(merged, 'HEAD^!')).rejects.toMatchObject({
+      await expect(diffEx(merged, 'HEAD^!')).rejects.toMatchObject({
         kind: 'ParseError',
         message: expect.stringContaining('combined diff'),
       });
     }
-    expect((await diffExtended(merged, 'HEAD^1')).files).toEqual([
+    expect((await diffEx(merged, 'HEAD^1')).files).toEqual([
       { path: 'f', status: 'M', additions: 1, deletions: 1 },
     ]);
 
@@ -145,7 +145,7 @@ describe('diffExtended', () => {
     const counted = await raw(merged, ['diff', '--numstat', 'HEAD^!']);
     if (named.stdout === '' && counted.stdout !== '') {
       expect(await diff(merged, 'HEAD^!', { nameStatus: true })).toEqual({ files: [] });
-      await expect(diffExtended(merged, 'HEAD^!')).rejects.toMatchObject({
+      await expect(diffEx(merged, 'HEAD^!')).rejects.toMatchObject({
         kind: 'ParseError',
         message: expect.stringContaining('combined diff'),
       });
@@ -153,11 +153,11 @@ describe('diffExtended', () => {
   });
 
   it('returns no files when nothing changed', async () => {
-    expect(await diffExtended(repo, 'HEAD', { paths: ['missing'] })).toEqual({ files: [] });
+    expect(await diffEx(repo, 'HEAD', { paths: ['missing'] })).toEqual({ files: [] });
   });
 
   it('refuses the output options it sets itself', async () => {
-    await expect(diffExtended(repo, undefined, { numstat: true } as never)).rejects.toBeInstanceOf(
+    await expect(diffEx(repo, undefined, { numstat: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
   });
@@ -186,7 +186,7 @@ describe('diffExtended', () => {
     // `git diff` lists conf.txt twice: `U` and its working-tree change, in both lists.
     const named = await raw(other, ['diff', '-z', '--name-status']);
     const counted = await raw(other, ['diff', '-z', '--numstat']);
-    const { files } = await diffExtended(other);
+    const { files } = await diffEx(other);
     expect(files.map((entry) => entry.status)).toEqual(
       named.stdout.split('\0').filter((_, index) => index % 2 === 0 && _ !== ''),
     );
@@ -199,7 +199,7 @@ describe('diffExtended', () => {
     // A whitespace-only change: Git 2.43 lists it in --name-status -w but not in --numstat -w.
     await runIn(['merge', '--abort']);
     await writeFile(join(other.workdir, 'ws.txt'), 'w  \n');
-    const spaced = await diffExtended(other, undefined, { ignoreWhitespace: true });
+    const spaced = await diffEx(other, undefined, { ignoreWhitespace: true });
     for (const entry of spaced.files) {
       expect(entry).toMatchObject({ path: 'ws.txt', additions: 0, deletions: 0 });
     }

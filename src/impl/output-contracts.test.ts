@@ -212,7 +212,7 @@ describe('0.4 typed output contracts (real Git)', () => {
     await writeFile(join(repo.workdir, 'conflict'), 'changed\n');
     await tg.add(repo, 'conflict');
     await tg.commit(repo, { message: 'modify' });
-    expect(await tg.mergeExtended(repo, 'main')).toMatchObject({
+    expect(await tg.mergeEx(repo, 'main')).toMatchObject({
       success: false,
       conflicts: ['conflict'],
     });
@@ -338,7 +338,7 @@ it('commit stats are independent of human-readable quiet output', async () => {
     await tg.configSet(repo, 'user.email', 'test@example.com');
     await writeFile(join(repo.workdir, 'file'), 'one\ntwo\n');
     await tg.add(repo, 'file');
-    expect(await tg.commitExtended(repo, { message: 'initial', quiet: true })).toMatchObject({
+    expect(await tg.commitEx(repo, { message: 'initial', quiet: true })).toMatchObject({
       filesChanged: 1,
       insertions: 2,
       deletions: 0,

@@ -26,24 +26,24 @@ import { merge } from '../merge.js';
  *
  * @example
  * ```typescript
- * const result = await git.mergeExtended(repo, 'feature-branch');
+ * const result = await git.mergeEx(repo, 'feature-branch');
  * if (!result.success) console.log(result.conflicts);
  * ```
  */
-export function mergeExtended(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
-export function mergeExtended(
+export function mergeEx(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
+export function mergeEx(
   repo: WorktreeRepo,
   branch: string,
   opts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult>;
-export async function mergeExtended(
+export async function mergeEx(
   repo: WorktreeRepo,
   branchOrOpts: string | MergeControlOpts,
   maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
-    throw new GitArgumentError('mergeExtended: pass the options once, without a branch');
+    throw new GitArgumentError('mergeEx: pass the options once, without a branch');
   }
   const control = (
     typeof branchOrOpts === 'object' && branchOrOpts !== null ? branchOrOpts : maybeOpts
@@ -67,7 +67,7 @@ export async function mergeExtended(
     return { success: true, hash };
   }
   if (typeof branchOrOpts !== 'string') {
-    throw new GitArgumentError('mergeExtended: without a branch, pass abort, continue or quit');
+    throw new GitArgumentError('mergeEx: without a branch, pass abort, continue or quit');
   }
 
   const branch = branchOrOpts;

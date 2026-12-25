@@ -1,8 +1,8 @@
-export { commitExtended } from './commit.js';
+export { commitEx } from './commit.js';
 export {
-  type DiffExtendedEntry,
-  type DiffExtendedOpts,
-  type DiffExtendedResult,
-  diffExtended,
+  type DiffExEntry,
+  type DiffExOpts,
+  type DiffExResult,
+  diffEx,
 } from './diff.js';
-export { mergeExtended } from './merge.js';
+export { mergeEx } from './merge.js';

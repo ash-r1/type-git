@@ -324,7 +324,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
       /empty commit message/,
     );
     const native0 = native(['rev-parse', 'HEAD']).stdout;
-    const result = await tg.commitExtended(repo, {
+    const result = await tg.commitEx(repo, {
       message: '',
       allowEmpty: true,
       allowEmptyMessage: true,

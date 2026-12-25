@@ -13,7 +13,7 @@ import type { GitContext } from '../core/context.js';
 import type { StatusOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { add } from './add.js';
-import { mergeExtended as merge } from './extended/merge.js';
+import { mergeEx as merge } from './extended/merge.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { openRepo } from './git/open.js';

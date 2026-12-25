@@ -1105,7 +1105,7 @@ export type CommitOutput = {
   raw: string;
 };
 
-/** `commitExtended()`: the new commit, read back from the repository after `git commit`. */
+/** `commitEx()`: the new commit, read back from the repository after `git commit`. */
 export type CommitResult = {
   /** Commit hash */
   hash: string;
@@ -1346,7 +1346,7 @@ export type MergeOutput = {
   raw: string;
 };
 
-/** `mergeExtended()`: the outcome, with the conflicted paths read back on a conflict. */
+/** `mergeEx()`: the outcome, with the conflicted paths read back on a conflict. */
 export type MergeResult = {
   success: boolean;
   hash?: string;
@@ -1361,7 +1361,7 @@ export type MergeResult = {
   /**
    * Paths left conflicted when the merge succeeded but re-applying its autostash did not.
    * Git keeps the stash entry; resolve the paths and drop it. Paths are relative to the top of
-   * the working tree, as in `conflicts`. Set only by `mergeExtended()`.
+   * the working tree, as in `conflicts`. Set only by `mergeEx()`.
    */
   autostashConflicts?: string[];
 };
