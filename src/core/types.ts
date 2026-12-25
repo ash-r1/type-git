@@ -341,7 +341,8 @@ export type GitErrorContext = {
    * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
    * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
    * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
-   * (`probeBare: false`, or `Not an openable repository`) the first probe's.
+   * (`probeBare: false`, a refusal for the owner, or `Not an openable repository`) the first
+   * probe's.
    */
   firstProbe?: GitProbeResult;
 };
@@ -691,8 +692,10 @@ export type GitOpenOptions = {
    * Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git discovers the
    * repository and applies `safe.directory` and `safe.bareRepository`. When that fails, it runs
    * `git --git-dir <path> rev-parse --is-bare-repository`. Git trusts an explicit `--git-dir`,
-   * so that second probe opens a bare repository that the first refused, for example one owned
-   * by another user (dubious ownership) or one refused by `safe.bareRepository=explicit`.
+   * so that second probe opens a bare repository that the first refused under
+   * `safe.bareRepository=explicit`. A repository that the first probe refuses for its owner
+   * (`detected dubious ownership`, see `safe.directory`) is not probed again: opening fails with
+   * `Not a git repository: <path> (<first fatal: line>)`, as Git itself would.
    *
    * With `probeBare: false`, the second probe is skipped: a path the first probe refuses fails
    * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),

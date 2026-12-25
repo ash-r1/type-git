@@ -692,8 +692,8 @@ async function changeDirectoryRefusal(
  * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
  * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
  * its full result. The top-level result is the `--git-dir` probe's when it ran and failed;
- * otherwise (`probeBare: false`, or a Git directory that Git refuses from inside) it is the
- * first probe's.
+ * otherwise (`probeBare: false`, a repository refused for its owner, or a Git directory that Git
+ * refuses from inside) it is the first probe's.
  */
 function notARepository(
   path: string,
@@ -895,6 +895,9 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
   };
 }
 
+/** Git's refusal of a repository owned by another user (`safe.directory`). */
+const DUBIOUS_OWNERSHIP = /^fatal: detected dubious ownership in repository at /m;
+
 /**
  * Open an existing worktree repository
  *
@@ -905,11 +908,12 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
  * @returns WorktreeRepo
  * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
- *   `path` is not a repository, including when it does not exist, or (with `probeBare: false`)
- *   if Git refuses to use it from inside
+ *   `path` is not a repository, including when it does not exist, if Git refuses it for its owner
+ *   (`detected dubious ownership`), or (with `probeBare: false`) if Git refuses to use it from
+ *   inside
  * @throws GitError with kind 'NonZeroExit' and message `Not an openable repository: <path> (...)`
  *   if `path` is a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>`
- *   probe refuses, for example for dubious ownership
+ *   probe refuses, for example under `safe.bareRepository=explicit` on some Git versions
  * @throws GitArgumentError if `opts.probeBare` is not a boolean
  */
 export async function openRepo(
@@ -1043,13 +1047,18 @@ async function openRepository(
   ];
   let result: RawResult;
   try {
-    result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
+    // Read in English, so a refusal for ownership is recognized below.
+    result = await repoRunner
+      .withOptions({ localizedMessages: false })
+      .run({ type: 'worktree', workdir: path }, worktreeArgv);
   } catch (error) {
     throw (await unopenablePath(error, path, ctx.runtime.fs, repoRunner, worktreeArgv)) ?? error;
   }
 
   if (result.exitCode !== 0) {
-    if (opts?.probeBare === false) {
+    // A repository owned by another user stays refused: the `--git-dir` probe would bypass the
+    // ownership check that Git applied to `-C`.
+    if (opts?.probeBare === false || DUBIOUS_OWNERSHIP.test(result.stderr)) {
       throw notARepository(path, worktreeArgv, result, undefined);
     }
     // Try as git-dir directly
@@ -1079,7 +1088,7 @@ async function openRepository(
       throw gitDirRefusal(path, result.exitCode, result.stderr);
     }
     // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
-    // refused, such as for dubious ownership or a `GIT_DIR` in `env` that does not exist.
+    // refused, such as for a `GIT_DIR` in `env` that does not exist.
     // Commands run with `-C <path>` would fail the same way, so do not return a repository.
     throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
   }

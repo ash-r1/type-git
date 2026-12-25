@@ -17,6 +17,8 @@ const DUBIOUS =
   'To add an exception for this directory, call:\n\n' +
   '\tgit config --global --add safe.directory /srv/repo\n';
 const NOT_GIT_DIR = "fatal: not a git repository: '/srv/repo'\n";
+const BARE_REFUSAL =
+  "fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')\n";
 
 function fakeAdapters(respond: (options: SpawnOptions) => Partial<SpawnResult>): RuntimeAdapters {
   const node = createNodeAdapters();
@@ -39,7 +41,7 @@ describe('open probe failures', () => {
   it('keeps the first probe and its fatal line when both probes fail', async () => {
     const adapters = fakeAdapters((options) =>
       options.argv.includes('-C')
-        ? { exitCode: 128, stderr: DUBIOUS }
+        ? { exitCode: 128, stderr: BARE_REFUSAL }
         : { exitCode: 128, stderr: NOT_GIT_DIR },
     );
     const git = { runtime: adapters };
@@ -50,7 +52,7 @@ describe('open probe failures', () => {
     expect(error).toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not a git repository: /srv/repo (fatal: detected dubious ownership in repository at '/srv/repo')",
+        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit'))",
       context: {
         gitDir: '/srv/repo',
         exitCode: 128,
@@ -58,10 +60,36 @@ describe('open probe failures', () => {
         firstProbe: {
           argv: ['-C', '/srv/repo', 'rev-parse', '--is-bare-repository'],
           exitCode: 128,
-          stderr: DUBIOUS,
+          stderr: BARE_REFUSAL,
         },
       },
     });
+  });
+
+  it('does not reopen a repository that Git refuses for its owner', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+    );
+    const git = { runtime: adapters };
+
+    await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message:
+        "Not a git repository: /srv/repo (fatal: detected dubious ownership in repository at '/srv/repo')",
+      context: { stderr: DUBIOUS, firstProbe: { exitCode: 128, stderr: DUBIOUS } },
+    });
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the first probe in English when messages are localized', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+    );
+    const git = { runtime: adapters, localizedMessages: true };
+
+    await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toThrow('dubious ownership');
+    const [first] = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
+    expect(first?.env?.GIT_TEXTDOMAINDIR).toBeDefined();
   });
 
   it('leaves the message unchanged when the first probe printed no fatal line', async () => {
@@ -78,7 +106,7 @@ describe('open probe failures', () => {
 
   it('runs the --git-dir probe in the repository directory', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'true\n' },
     );
     const git = { runtime: adapters };
 
@@ -120,7 +148,7 @@ describe('open with probeBare: false', () => {
 
   it('runs the --git-dir probe with an explicit probeBare: true', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'true\n' },
     );
     const git = { runtime: adapters };
 
@@ -138,6 +166,25 @@ describe('open with probeBare: false', () => {
 
     expect('workdir' in repo).toBe(false);
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a bare repository Git takes as owned by another user, with real Git', async () => {
+    const git = { runtime: createNodeAdapters() };
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-owner-')));
+    try {
+      const path = join(dir, 'bare.git');
+      await tg.init(git, path, { bare: true });
+      // Git's own test switch for the ownership check of safe.directory.
+      const env = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' };
+
+      await expect(tg.openAnyRepo(git, path, { env })).rejects.toMatchObject({
+        kind: 'NonZeroExit',
+        message: expect.stringContaining('dubious ownership'),
+      });
+      await expect(tg.openBareRepo(git, path, { env })).rejects.toThrow('dubious ownership');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('refuses a bare repository under safe.bareRepository=explicit with real Git', async (ctx) => {
@@ -279,7 +326,7 @@ describe('runner option shapes when opening', () => {
 describe('open of a Git directory that Git refuses from inside', () => {
   it('reports the same error from openBareRepo instead of NotBareRepo', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'false\n' },
+      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'false\n' },
     );
     const git = { runtime: adapters };
 
@@ -347,15 +394,19 @@ describe('open of a Git directory that Git refuses from inside', () => {
 
   it('fails instead of returning a worktree at the Git directory', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'false\n' },
+      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'false\n' },
     );
     const git = { runtime: adapters };
 
     await expect(tg.openAnyRepo(git, '/srv/repo/.git')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not an openable repository: /srv/repo/.git (fatal: detected dubious ownership in repository at '/srv/repo')",
-      context: { exitCode: 128, stderr: DUBIOUS, firstProbe: { exitCode: 128, stderr: DUBIOUS } },
+        "Not an openable repository: /srv/repo/.git (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit'))",
+      context: {
+        exitCode: 128,
+        stderr: BARE_REFUSAL,
+        firstProbe: { exitCode: 128, stderr: BARE_REFUSAL },
+      },
     });
   });
 });
