@@ -40,9 +40,11 @@ function fakeAdapters(respond: (options: SpawnOptions) => Partial<SpawnResult>):
 describe('open probe failures', () => {
   it('keeps the first probe and its fatal line when both probes fail', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C')
-        ? { exitCode: 128, stderr: BARE_REFUSAL }
-        : { exitCode: 128, stderr: NOT_GIT_DIR },
+      options.argv.includes('safe.bareRepository=all')
+        ? { stdout: 'true\n' }
+        : options.argv.includes('-C')
+          ? { exitCode: 128, stderr: BARE_REFUSAL }
+          : { exitCode: 128, stderr: NOT_GIT_DIR },
     );
     const git = { runtime: adapters };
 
@@ -106,7 +108,11 @@ describe('open probe failures', () => {
 
   it('runs the --git-dir probe in the repository directory', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'true\n' },
+      options.argv.includes('safe.bareRepository=all')
+        ? { stdout: 'true\n' }
+        : options.argv.includes('-C')
+          ? { exitCode: 128, stderr: BARE_REFUSAL }
+          : { stdout: 'true\n' },
     );
     const git = { runtime: adapters };
 
@@ -151,7 +157,11 @@ describe('open with probeBare: false', () => {
 
   it('runs the --git-dir probe with an explicit probeBare: true', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'true\n' },
+      options.argv.includes('safe.bareRepository=all')
+        ? { stdout: 'true\n' }
+        : options.argv.includes('-C')
+          ? { exitCode: 128, stderr: BARE_REFUSAL }
+          : { stdout: 'true\n' },
     );
     const git = { runtime: adapters };
 
@@ -193,6 +203,10 @@ describe('open with probeBare: false', () => {
         message: expect.stringContaining('dubious ownership'),
       });
       await expect(tg.openBareRepo(git, path, opts)).rejects.toThrow('dubious ownership');
+      // A `.git` file that Git cannot read gives another refusal first; it stands as well.
+      await writeFile(join(path, '.git'), 'junk\n');
+      await expect(tg.openAnyRepo(git, path, opts)).rejects.toThrow('invalid gitfile format');
+      await rm(join(path, '.git'));
       // Under safe.bareRepository=explicit, Git refuses the bare repository before its owner.
       const explicit = {
         env: {
@@ -351,7 +365,11 @@ describe('runner option shapes when opening', () => {
 describe('open of a Git directory that Git refuses from inside', () => {
   it('reports the same error from openBareRepo instead of NotBareRepo', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'false\n' },
+      options.argv.includes('safe.bareRepository=all')
+        ? { stdout: 'false\n' }
+        : options.argv.includes('-C')
+          ? { exitCode: 128, stderr: BARE_REFUSAL }
+          : { stdout: 'false\n' },
     );
     const git = { runtime: adapters };
 
@@ -397,14 +415,14 @@ describe('open of a Git directory that Git refuses from inside', () => {
     try {
       await tg.init(git, join(dir, 'work'));
       const gitDir = join(dir, 'work', '.git');
-      // `GIT_DIR` stops `git -C`, while an explicit `--git-dir` overrides it, on every Git version.
+      // `GIT_DIR` stops `git -C`; the refusal stands, without a `--git-dir` probe.
       const env = { GIT_DIR: join(dir, 'missing') };
 
       const error = await tg.openAnyRepo(git, gitDir, { env }).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(GitError);
       expect(error).toMatchObject({
         kind: 'NonZeroExit',
-        message: expect.stringContaining(`Not an openable repository: ${gitDir} (fatal: `),
+        message: expect.stringContaining(`Not a git repository: ${gitDir} (fatal: `),
         context: { exitCode: 128, firstProbe: { exitCode: 128 } },
       });
 
@@ -419,7 +437,11 @@ describe('open of a Git directory that Git refuses from inside', () => {
 
   it('fails instead of returning a worktree at the Git directory', async () => {
     const adapters = fakeAdapters((options) =>
-      options.argv.includes('-C') ? { exitCode: 128, stderr: BARE_REFUSAL } : { stdout: 'false\n' },
+      options.argv.includes('safe.bareRepository=all')
+        ? { stdout: 'false\n' }
+        : options.argv.includes('-C')
+          ? { exitCode: 128, stderr: BARE_REFUSAL }
+          : { stdout: 'false\n' },
     );
     const git = { runtime: adapters };
 

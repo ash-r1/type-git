@@ -895,13 +895,6 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
   };
 }
 
-/**
- * Git's refusal of a repository owned by another user (`safe.directory`), in the words of Git 2.36
- * and later and of the 2.30.3 to 2.35 updates that introduced the check.
- */
-const DUBIOUS_OWNERSHIP =
-  /^fatal: (?:detected dubious ownership in repository at |unsafe repository \()/m;
-
 /** Git's refusal of a bare repository under `safe.bareRepository=explicit`. */
 const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
 
@@ -915,9 +908,9 @@ const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
  * @returns WorktreeRepo
  * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
- *   `path` is not a repository, including when it does not exist, if Git refuses it for its owner
- *   (`detected dubious ownership`), or (with `probeBare: false`) if Git refuses to use it from
- *   inside
+ *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
+ *   from inside, for example for its owner (`detected dubious ownership`); only a refusal under
+ *   `safe.bareRepository=explicit` is retried with `--git-dir` (unless `probeBare: false`)
  * @throws GitError with kind 'NonZeroExit' and message `Not an openable repository: <path> (...)`
  *   if `path` is a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>`
  *   probe refuses, for example under `safe.bareRepository=explicit` on some Git versions
@@ -1063,20 +1056,19 @@ async function openRepository(
   }
 
   if (result.exitCode !== 0) {
-    // A repository owned by another user stays refused: the `--git-dir` probe would bypass the
-    // ownership check that Git applied to `-C`.
-    if (opts?.probeBare === false || DUBIOUS_OWNERSHIP.test(result.stderr)) {
+    // Only a refusal under `safe.bareRepository=explicit`, where Git asks for an explicit
+    // `--git-dir`, is opened that way. Any other refusal (a repository owned by another user, an
+    // unreadable `.git` file, ...) stands, since `--git-dir` would skip the checks Git made.
+    if (opts?.probeBare === false || !BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
       throw notARepository(path, worktreeArgv, result, undefined);
     }
-    // Git refuses a bare repository under `safe.bareRepository=explicit` before it looks at the
-    // owner, so the ownership check is asked for again without that rule.
-    if (BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
-      const owner = await repoRunner
-        .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
-        .run({ type: 'worktree', workdir: path }, worktreeArgv);
-      if (DUBIOUS_OWNERSHIP.test(owner.stderr)) {
-        throw notARepository(path, worktreeArgv, owner, undefined);
-      }
+    // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
+    // without it, and only its success lets the `--git-dir` probe run.
+    const again = await repoRunner
+      .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
+      .run({ type: 'worktree', workdir: path }, worktreeArgv);
+    if (again.exitCode !== 0) {
+      throw notARepository(path, worktreeArgv, again, undefined);
     }
     // Try as git-dir directly
     const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [

@@ -132,24 +132,22 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
 - `openRepo(ctx, path)`, `openBareRepo(ctx, path)`, `openAnyRepo(ctx, path)` (with
   `untrusted: true`, `git --version` runs first, to require Git 2.38):
   1. `git -C <path> rev-parse --is-bare-repository` with `cwd: <path>`.
-  2. Only if step 1 exits non-zero, `probeBare` is not `false`, and step 1 did not refuse the
-     repository for its owner (`detected dubious ownership`):
-     `git --git-dir <path> rev-parse --is-bare-repository` with `cwd: <path>`. Git trusts an
-     explicit `--git-dir`, so this step opens a bare repository that step 1 refused under
-     `safe.bareRepository=explicit`. Pass `probeBare: false` to skip it. Git checks that rule
-     before the owner, so after its refusal, step 1 runs once more with
-     `-c safe.bareRepository=all`, and a refusal for the owner there fails the open. Step 1 runs with
-     untranslated messages even with `localizedMessages`, so the refusal is recognized.
+  2. Only if step 1 exits non-zero with Git's `safe.bareRepository=explicit` refusal
+     (`cannot use bare repository`) and `probeBare` is not `false`: step 1 again with
+     `-c safe.bareRepository=all`, which Git checks before its other rules, such as the owner's.
+  3. Only if step 2 succeeds: `git --git-dir <path> rev-parse --is-bare-repository` with
+     `cwd: <path>`. Git trusts an explicit `--git-dir`, so this opens a bare repository that
+     `safe.bareRepository=explicit` refused. Pass `probeBare: false` to skip steps 2 and 3.
 
+  Step 1 runs with untranslated messages even with `localizedMessages`, so the refusal is
+  recognized. Any other failure of step 1 (for example `detected dubious ownership` when
+  `safe.directory` does not allow the repository) or a failure of step 2 throws at once.
   Both steps follow the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
-  When both steps fail, the `GitError` (kind `NonZeroExit`) carries step 2's `exitCode` and
-  `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`. Step 1
-  usually names the cause (for example `detected dubious ownership` when `safe.directory` does
-  not allow the repository), while step 2 only says `not a git repository`, so the message also
-  ends with step 1's first `fatal:` line when there is one. With `probeBare: false`, a failed
-  step 1 (or one refused for its owner) throws the same error at once, and its top-level
-  `exitCode` and `stderr` are step 1's.
-  When step 1 fails but step 2 reports a non-bare Git directory (for example `<worktree>/.git`
+  When step 3 fails, the `GitError` (kind `NonZeroExit`) carries step 3's `exitCode` and
+  `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`; step 3
+  only says `not a git repository`, so the message also ends with step 1's first `fatal:` line.
+  When step 1 or step 2 fails, the top-level `exitCode` and `stderr` are that step's.
+  When step 1 fails but step 3 reports a non-bare Git directory (for example `<worktree>/.git`
   under `safe.bareRepository=explicit` on some Git versions), opening throws `NonZeroExit` with the message
   `Not an openable repository: <path> (<step 1's fatal: line>)`, since commands run with
   `-C <path>` would fail the same way.
