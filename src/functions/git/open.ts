@@ -1097,7 +1097,7 @@ async function openRepository(
       throw gitDirRefusal(path, result.exitCode, result.stderr);
     }
     // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
-    // refused, such as for a `GIT_DIR` in `env` that does not exist.
+    // refused under `safe.bareRepository=explicit`, as some Git versions do.
     // Commands run with `-C <path>` would fail the same way, so do not return a repository.
     throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
   }
