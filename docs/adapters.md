@@ -142,7 +142,7 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   Step 1 runs with untranslated messages even with `localizedMessages`, so the refusal is
   recognized. Any other failure of step 1 (for example `detected dubious ownership` when
   `safe.directory` does not allow the repository) or a failure of step 2 throws at once.
-  Both steps follow the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
+  Every step follows the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
   When step 3 fails, the `GitError` (kind `NonZeroExit`) carries step 3's `exitCode` and
   `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`; step 3
   only says `not a git repository`, so the message also ends with step 1's first `fatal:` line.
