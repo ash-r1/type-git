@@ -3,6 +3,7 @@ import type { CleanOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { decodePath, outputLines } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
 /**
  * Remove untracked files from the working tree
@@ -10,7 +11,8 @@ import { decodePath, outputLines } from '../parsers/index.js';
  * Wraps: `git clean`
  *
  * Returns the removed (or, with `dryRun`, the would-be removed) paths. A name that is not valid
- * UTF-8 comes back as Git's C-quoted text, such as `"caf\\351"`.
+ * UTF-8 comes back as Git's C-quoted text, such as `"caf\\351"`. The paths are read from Git's
+ * untranslated `Removing` / `Would remove` lines, also in a context with `localizedMessages: true`.
  *
  * @example
  * ```typescript
@@ -58,8 +60,10 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
     args.push('--', ...opts.paths);
   }
 
+  // The paths are read from Git's English lines, which a translation would change.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
 
   // Parse cleaned/would-be-cleaned paths from output
