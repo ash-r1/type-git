@@ -1,5 +1,137 @@
 # type-git
 
+## 0.12.0
+
+### Minor Changes
+
+- [#568](https://github.com/ash-r1/type-git/pull/568) [`cc400c6`](https://github.com/ash-r1/type-git/commit/cc400c664bf76bedc5925026853f97ab45841228) Thanks [@ash-r1](https://github.com/ash-r1)! - `GitArgumentError` now extends `GitError`, with the new kind `InvalidArgument`, so a `catch` that checks `instanceof GitError` also sees arguments refused before the requested command runs. Code that checked `instanceof GitError` first to mean "Git ran and failed" should check `instanceof GitArgumentError` (or `kind === 'InvalidArgument'`) before it, and an exhaustive `switch` on `GitErrorKind` needs the new case.
+
+- [#581](https://github.com/ash-r1/type-git/pull/581) [`7eb2d14`](https://github.com/ash-r1/type-git/commit/7eb2d148a2b321295d6340909df33f671f3ebd40) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `diffEx(repo, target, opts)`, the first of the `Ex` functions: they may run Git more than once and put a result together, while the plain function (`diff()`) runs Git once and returns what it printed. `diffEx()` returns each changed path with its status (renames and copies with the old path and similarity) and its added and deleted line counts (`binary: true` instead for a binary file), from `git diff --name-status -z` and `git diff --numstat -z` with the same selection; `withPatch: true` adds the patch from a third call. The output-format options of `diff()` are refused, since `diffEx()` sets them itself.
+
+- [#576](https://github.com/ash-r1/type-git/pull/576) [`4d1aa45`](https://github.com/ash-r1/type-git/commit/4d1aa45500743e74599189585cb280833006b4df) Thanks [@ash-r1](https://github.com/ash-r1)! - `diff()` returns what the options ask for and nothing else. Without `nameOnly` or `nameStatus` the result is `{ raw }`, Git's output as printed for the options (the patch by default, or the `stat`, `numstat`, ... text); it no longer carries an empty `files` array that looked like "no changes". `nameStatus` gives `{ files }`, and `nameOnly` gives the paths as before. The new types `DiffOutput` and `DiffNameStatus` name the two object forms, and `DiffResult` is now their union. The `additions` and `deletions` fields of `DiffEntry`, which were never set, are removed. For a combined diff (a merge commit against all its parents, such as `<merge>^!`), `nameStatus` throws a `ParseError` that says so only when Git prints a path with one status per parent (`MM`); when no path differs from every parent, Git prints nothing and `files` is empty.
+
+- [#561](https://github.com/ash-r1/type-git/pull/561) [`7d9fd47`](https://github.com/ash-r1/type-git/commit/7d9fd473690e86d85a544b341004530eee70b558) Thanks [@ash-r1](https://github.com/ash-r1)! - Add four more read-only function APIs. `diffNoIndex(ctx, a, b, opts)` compares two files or directories outside any repository (`git diff --no-index`) and returns whether they differ, the files that differ (status, path below the compared directories, modes, renames with `findRenames`) and, with `patch`, the unified patch; a path Git cannot read throws although Git exits 1 there too, and line-ending conversion (`core.autocrlf`) is off. `shortlog(repo, opts)` counts commits per author or committer (`--summary`, with `email`, `numbered`, `committer`, `noMerges`, `since`, `until`, `revs` and `paths`), reading names as UTF-8. `nameRev(repo, commitish, opts)` names a commit by a ref that reaches it (`tags`, `refs`, `exclude`) and returns `undefined` when none does. `cherry(repo, upstream, opts)` lists the commits on `head` and whether the upstream already has an equivalent change.
+
+- [#576](https://github.com/ash-r1/type-git/pull/576) [`4d1aa45`](https://github.com/ash-r1/type-git/commit/4d1aa45500743e74599189585cb280833006b4df) Thanks [@ash-r1](https://github.com/ash-r1)! - `lfsEnv()` leaves `lfsVersion`, `gitVersion` and `endpoint` out when `git lfs env` prints no such line (a repository with no remote prints no endpoint), instead of returning `''`. The three fields are now optional in `LfsEnvInfo`.
+
+- [#581](https://github.com/ash-r1/type-git/pull/581) [`7eb2d14`](https://github.com/ash-r1/type-git/commit/7eb2d148a2b321295d6340909df33f671f3ebd40) Thanks [@ash-r1](https://github.com/ash-r1)! - `mergeEx()` reports the paths left conflicted when a merge succeeds but re-applying its autostash (`autostash: true` or `merge.autostash`) does not. Git exits 0 and keeps the stash entry in that case, so the result used to be a plain success; it now carries the paths in `autostashConflicts`, read with `git diff --name-only --diff-filter=U` after the merge or after `continue`.
+
+- [#574](https://github.com/ash-r1/type-git/pull/574) [`f2a8eb6`](https://github.com/ash-r1/type-git/commit/f2a8eb674206db7765003ddd52c0687a1d52097a) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo`, `openAnyRepo` and `openBareRepo` fall back to `git --git-dir <path>` only when
+  `git -C <path>` refuses a bare repository under `safe.bareRepository=explicit` and accepts it once
+  that rule is set aside. Any other refusal of the first probe, such as `detected dubious ownership`
+  (see `safe.directory`), now fails the open with `Not a git repository: <path> (<fatal: line>)`
+  instead of being bypassed by the explicit `--git-dir`. So does a `GIT_DIR` in the environment
+  that does not lead to a repository, which `git -C <path>` refuses too. The first probe runs with untranslated
+  messages, so the refusal is recognized with `localizedMessages` too. Under `sudo`, Git trusts
+  repositories owned by `SUDO_UID`; pass `inheritEnv: { add: ['SUDO_UID'] }` to keep that.
+  A `safe.directory` that reaches Git through a variable such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` or
+  `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>` also needs those variables in
+  `inheritEnv`, since the default list leaves them out.
+
+- [#576](https://github.com/ash-r1/type-git/pull/576) [`4d1aa45`](https://github.com/ash-r1/type-git/commit/4d1aa45500743e74599189585cb280833006b4df) Thanks [@ash-r1](https://github.com/ash-r1)! - `commit()` and `merge()` run Git once and return what it printed (`{ raw }`, standard output), instead of running more commands to put a result together. `commitEx()` and `mergeEx()` keep the former results: `commitEx()` reads the new commit back (hash, branch, subject, files changed, insertions, deletions), and `mergeEx()` returns `success`, the new `hash`, `fastForward` and, when the merge stops on conflicts, the conflicted paths instead of throwing. `mergeEx()` now tells a fast-forward by whether HEAD moved to the merged commit, so `quiet: true` and a file named `Fast-forward` in the output no longer give the wrong answer.
+
+  A merge that stops on conflicts makes `merge()` throw `GitError` with category `conflict`; a failed command whose stdout says `Automatic merge failed; fix conflicts` (the `resolve` and `octopus` strategies print no `CONFLICT` line) is now classified `conflict` too. `mergeEx()` returns `{ success: false, conflicts }` only for such a conflict: a merge Git refuses to start because the index already holds unresolved entries throws, and the merged commit is read before the merge, so `HEAD@{1}` or `ORIG_HEAD` gives the right `fastForward`. `merge(repo, { continue: true })` runs only `git -c core.editor=: merge --continue`: with `commit.cleanup` set to `whitespace` or `verbatim` the prepared message keeps its comment lines (`mergeEx()` still commits it with `strip`).
+
+  `branchCreate()` no longer takes `setUpstreamTo`, which ran `git branch --set-upstream-to` as a second command; call the new `branchSetUpstream(repo, branch, upstream)` after it. Passing `setUpstreamTo` is refused with `GitArgumentError`.
+
+- [#576](https://github.com/ash-r1/type-git/pull/576) [`4d1aa45`](https://github.com/ash-r1/type-git/commit/4d1aa45500743e74599189585cb280833006b4df) Thanks [@ash-r1](https://github.com/ash-r1)! - The option keys that every call refused are removed from the option types, so they no longer show up in completion: `getUrl` and `symref` (`lsRemote`), `verbose` (`status`), `stat`, `shortstat`, `nameOnly` and `nameStatus` (`log`), `multiple` (`fetch`), `interactive` and `patch` (`add`), `dryRun` and `reeditMessage` (`commit`), `noIndex` (`diff`), `noVerify` (`cherryPick`, `revert`), `interactive` (`rebase`), `porcelain` (`lfsStatus`), `debug` and `nameOnly` (`lfsLsFiles`) and `nameOnly` (`configList`), as well as `include` and `exclude` (`lfsCheckout`), `object`, `top`, `unit` and `pointers` (`lfsMigrateImport`) and `above`, `top`, `unit`, `pointers` and `fixup` (`lfsMigrateExport`), which only other modes support. A caller that still passes one gets `GitArgumentError` as before: an object literal is refused when it compiles, and an option object held in a variable, or one from untyped code, is refused when the call runs (`lfsCheckout` now refuses them also with Git LFS disabled, where it used to ignore them). Use `raw()` for these outputs.
+
+- [#576](https://github.com/ash-r1/type-git/pull/576) [`4d1aa45`](https://github.com/ash-r1/type-git/commit/4d1aa45500743e74599189585cb280833006b4df) Thanks [@ash-r1](https://github.com/ash-r1)! - `submoduleList()` runs `git submodule status` once and returns its lines, and no longer reads `.gitmodules` or the index. Each entry has `state` (`current`, `modified`, `uninitialized` or `conflict`, from the line's first character), `commit` (absent for `conflict`, which Git prints with the null object ID) and `pathAndDescribe`, the rest of the line as Git printed it: the path, followed for a checked-out submodule by ` (<describe>)`. Git prints the path unquoted and a describe name can hold spaces and ` (`, so the two are not split. `path`, `name`, `url` and `branch` are removed from `SubmoduleInfo`. When `git submodule status` fails (for example for a gitlink that `.gitmodules` does not map) it throws instead of returning `[]`.
+
+- [#576](https://github.com/ash-r1/type-git/pull/576) [`4d1aa45`](https://github.com/ash-r1/type-git/commit/4d1aa45500743e74599189585cb280833006b4df) Thanks [@ash-r1](https://github.com/ash-r1)! - `tagShow()` runs Git once (`git for-each-ref` on `refs/tags/<name>`) instead of two calls (`cat-file -t`, then `cat-file tag` or `rev-parse`). It now resolves to `undefined` when the tag does not exist, where it used to throw, and it only reads tags: a name that is not under `refs/tags/` (a branch, `HEAD`, an object ID) resolves to `undefined` instead of being reported as a lightweight tag. A name that cannot be a tag name is refused with `GitArgumentError` before Git runs.
+
+### Patch Changes
+
+- [#561](https://github.com/ash-r1/type-git/pull/561) [`7d9fd47`](https://github.com/ash-r1/type-git/commit/7d9fd473690e86d85a544b341004530eee70b558) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `blame(repo, path, opts)` for `git blame`. It reads `--porcelain` output and returns every line with its commit (author, committer, summary, boundary), its original and final line numbers, the path in that commit (quoted paths are decoded), the previous commit and path Git followed it into, whether it was passed over by an ignored revision or could not be blamed (reported by Git 2.50 and later), and its text, plus the commits in the order they first appear. Options: `rev`, `lines` (`-L`), `ignoreRev`, `ignoreRevsFile` (`false` for `--no-ignore-revs-file`), `detectMoves`, `detectCopies`, `firstParent`, `ignoreWhitespace`, `since`, `root` (`false` for `--no-root`) and `contents`. The path is passed after `--`, so a path starting with `-` is blamed as a path. Names and summaries are read as UTF-8 (`--encoding=UTF-8`) whatever `i18n.logOutputEncoding` says.
+
+- [#565](https://github.com/ash-r1/type-git/pull/565) [`ff21c67`](https://github.com/ash-r1/type-git/commit/ff21c673a5ebc66cfbfed7362987642180ab4bd9) Thanks [@ash-r1](https://github.com/ash-r1)! - `inheritEnv` (context, runner and open options) and the LFS mode (`openRepo(..., { lfs })` and
+  `setLfsMode`) are checked when they are given: a value of another shape, such as
+  `{ remove: 'NAME' }` or `{ skipSmudge: 'true' }`, is refused with `GitArgumentError` before any
+  process starts instead of being read as a default. `pathPrefix` (and the runner's `configOverrides`) must
+  be an array of strings and `localizedMessages` a boolean (`null` is still read as unset), so a single string is no longer split into characters. An
+  `inheritEnv` object is read for `add` and `remove` whatever its prototype. The arrays and objects are copied, so a later
+  change to them has no effect. An `inheritEnv`
+  predicate that returns something other than a boolean (such as an async function's Promise, which
+  was read as true for every variable) makes the command fail with `GitArgumentError`.
+
+- [#570](https://github.com/ash-r1/type-git/pull/570) [`da7869d`](https://github.com/ash-r1/type-git/commit/da7869d1d966a8335daaef0297ec9b453bd7e40a) Thanks [@ash-r1](https://github.com/ash-r1)! - Display settings no longer change what some functions return:
+
+  - `tagList()` and `branchList()` pass `--no-column`, so `column.ui`, `column.tag` or
+    `column.branch` set to `always` no longer joins the names into rows (`branchList()` returned no
+    branches then).
+  - `commitEx()` (in the `git log` it runs after the commit) and the Git LFS listing pass
+    `--no-show-signature`, so `log.showSignature` no longer puts signature check lines into the
+    commit `summary` or the listed paths. `commit()` returns Git's output as `{ raw }` and runs no
+    `git log`.
+  - The listing that checks paths for Git LFS before 3.2 also passes `--root` and
+    `log.diffMerges=separate`, so `log.showRoot=false` or `log.diffMerges=off` no longer leaves out
+    the paths of the root commit or of a merge.
+
+  `clean()` returns the paths Git C-quotes in its messages, such as a name with a tab, a double quote
+  or non-ASCII characters, decoded, whatever `core.quotePath` says. A name that is not valid UTF-8
+  is returned as Git's C-quoted text (starting with `"`), so two such names stay apart; a valid name
+  that is literally that quoted text cannot be told apart from it. Decoding a C-quoted path (also in
+  `status()`) keeps a leading U+FEFF in the name.
+
+- [#561](https://github.com/ash-r1/type-git/pull/561) [`7d9fd47`](https://github.com/ash-r1/type-git/commit/7d9fd473690e86d85a544b341004530eee70b558) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `describe(repo, commitish?, opts)` for `git describe`. It runs Git once with the options given and returns the description as Git prints it (and, for a blob, the path after the first `:`). With `long`, the description is also read apart into the tag (or ref with `all`), the distance, the abbreviated object name and the `dirty` / `broken` state, even when a tag name itself contains `-<n>-g`. Options: `all`, `tags`, `contains`, `abbrev`, `candidates`, `exactMatch`, `long`, `match`, `exclude`, `always`, `firstParent`, `dirty` and `broken`. Combinations Git rejects (a commit with `dirty` or `broken`, `abbrev: 0` with `long`) or ignores (`contains` with `long`, `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` or `tags`, and `all` with `match` or `exclude`, which Git before 2.56 ignores there), and marks that could not be read apart from a blob path (or, with `long`, from the object name), are refused before Git runs.
+
+- [#561](https://github.com/ash-r1/type-git/pull/561) [`7d9fd47`](https://github.com/ash-r1/type-git/commit/7d9fd473690e86d85a544b341004530eee70b558) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `grep(repo, patterns, opts)` and `grepFiles(repo, patterns, opts)` for `git grep`. `grep` returns each matching line with its path, line, column and text (or each match with `onlyMatching`), plus the binary files that matched; `grepFiles` lists the files with a match (`-l`) or, with `withoutMatch`, without one (`-L`). With `revs`, each result names its revision and the path in that tree. Options: `revs`, `paths`, `ignoreCase`, `wordRegexp`, `invertMatch`, `patternType`, `allMatch`, `cached`, `untracked`, `excludeStandard`, `recurseSubmodules`, `maxDepth`, `binary`, and for `grep` also `maxCount` and `onlyMatching`. Output is read with `--null`, paths are always from the top of the tree, and the pattern type is always sent, and submodule recursion is always stated, so `grep.fullName`, `grep.patternType`, `submodule.recurse` and color settings do not change the result. Finding nothing returns empty lists. When Git reports that it could not read an object or file, `grep` and `grepFiles` throw instead of returning a partial result or no match.
+
+- [#566](https://github.com/ash-r1/type-git/pull/566) [`60a93b9`](https://github.com/ash-r1/type-git/commit/60a93b92ca58854b7b8f3556ea3ccb0dbcb58d47) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo`, `openBareRepo` and `openAnyRepo` accept `literalPathspecs: true`, which has Git read
+  every path argument of the repository's commands literally (`GIT_LITERAL_PATHSPECS=1`), so that
+  pathspec magic and wildcards in a path are not interpreted. The README's security model notes that
+  path arguments are pathspecs. `checkIgnore`, `stashPush`,
+  `lfsPull` and `lfsCheckout` work on such a handle (`stashPush` refuses `pathspecFromFile` there;
+  LFS patterns stay git-lfs patterns).
+
+- [#571](https://github.com/ash-r1/type-git/pull/571) [`968f529`](https://github.com/ash-r1/type-git/commit/968f5297e4e9f003f226f0a92e3544afd59bd06f) Thanks [@ash-r1](https://github.com/ash-r1)! - The message, `context.stderr`, `context.workdir`, `context.gitDir` and `context.firstProbe.stderr`
+  of a `GitError`, the `stderr` of audit `end` events and the lines passed to `onTrace` replace URL
+  user information with `***`, and the value after an `extraHeader` key or a header that curl
+  tracing prints; a trace line that echoes a command line keeps only its program and command and
+  replaces the rest with `***`. The paths of audit events
+  are redacted too, and `isLockConflict()` and `pushRejections()` still read the stderr Git wrote. The message
+  taken from standard error skips trace lines and the lines of a value they echo. In the reported argv, every word after
+  `bisect run` and `for-each-repo` is replaced, as after `submodule foreach`. `stdout` and the
+  results of `raw()` and other commands are unchanged.
+
+- [#561](https://github.com/ash-r1/type-git/pull/561) [`7d9fd47`](https://github.com/ash-r1/type-git/commit/7d9fd473690e86d85a544b341004530eee70b558) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining `git stash` subcommands as functions.
+
+  - `stashShow(repo, opts)` lists the files a stash entry changes, each with its status, paths (old path and similarity for a rename), modes, blobs and added/deleted line counts (`binary` for a binary file). Options: `index`, `includeUntracked`, `onlyUntracked` (Git 2.32+) and `findRenames`. `stash.showIncludeUntracked`, `diff.relative`, `diff.renames`, `diff.ignoreSubmodules` and `submodule.<name>.ignore` do not change the listed files.
+  - `stashCreate(repo, opts)` makes a stash commit without storing it or touching the working tree and returns its object name, or `undefined` when Git prints nothing and exits 0. Any other exit throws `GitError` with Git's exit code; a silent exit 1 means only file timestamps changed or, before Git 2.56, that the index could not be locked.
+  - `stashStore(repo, commit, opts)` stores such a commit as the newest entry, with an optional `message`.
+  - `stashBranch(repo, branch, opts)` creates and checks out a branch at the commit an entry was made on, applies the entry and drops it, with the handle's LFS mode.
+
+- [#567](https://github.com/ash-r1/type-git/pull/567) [`35b581a`](https://github.com/ash-r1/type-git/commit/35b581a58f7cd4dc25d8bbb7d92b95a849c0592e) Thanks [@ash-r1](https://github.com/ash-r1)! - The Node.js adapter reports a child that closes its standard input early as `stdinError: 'ENOTCONN'`
+  on macOS, where the write fails with that code, instead of failing the command with `SpawnFailed`.
+
+- [#551](https://github.com/ash-r1/type-git/pull/551) [`41777b0`](https://github.com/ash-r1/type-git/commit/41777b0a57fe6e2f3d5a5a24c313b0dc707ae272) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` checks a value typed as a union of literals member by member in more rules: two terms that may be equal (`bisect start --term-good`/`--term-bad`), and the revision and operand word checks, now refuse the call when any member would be refused. For these word checks, a list with one union word is checked member by member, and unions of whole argument tokens or lists with more than one union word stay runtime checks.
+
+  `merge` now refuses a second `-s` strategy outside the built-in table in the types as well: Git resolves only the first custom strategy (checked on Git 2.56.1), so a second one, even the same name again or one after `--no-strategy`, is not found. A value typed as a union is refused when any member would be that second custom strategy, whichever `-s` comes first. Broad strings stay runtime checks.
+
+  The types treat each union value on its own, as TypeScript does: two values chosen together by one condition (such as `fix ? 'a' : 'b'` and `fix ? 'b' : 'a'`) are checked as if any member of one could meet any member of the other, so such a call can be refused although no actual pair clashes. Widen those values to `string` to leave them to the runtime check. A union word with many thousands of members can reach the compiler's instantiation limit.
+
+- [#573](https://github.com/ash-r1/type-git/pull/573) [`b88de46`](https://github.com/ash-r1/type-git/commit/b88de46222bb5bb1cd45f16df4c16872b7ec50c4) Thanks [@ash-r1](https://github.com/ash-r1)! - `clean()` and `branchList()` read Git's messages untranslated also in a context with
+  `localizedMessages: true`. `clean()` read Git's `Removing` / `Would remove` lines, which a
+  translation changes, and returned an empty list; `branchList()` reported `gone: false` for a
+  branch whose upstream is gone, because `git branch` translates `[gone]`. `stashCreate()` and
+  type-git's own Git probes (such as the one behind `depth` validation) also keep Git's messages
+  untranslated in such a context. Errors from these calls are therefore reported in English. The
+  `localizedMessages` documentation now also names `isLockConflict()` and `pushRejections()` among
+  the results read from Git's English messages.
+
+- [#572](https://github.com/ash-r1/type-git/pull/572) [`66efbdc`](https://github.com/ash-r1/type-git/commit/66efbdcc1910877332d9b0ea73bfd5755e4313a4) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo()`, `openBareRepo()` and `openAnyRepo()` with `untrusted: true` are stricter about the
+  environment and the submodules they check. They refuse an environment (set on the context or
+  the open options, or inherited) that sets a variable `git rev-parse --local-env-vars` lists, such
+  as `GIT_DIR`, `GIT_INDEX_FILE` or `GIT_NO_REPLACE_OBJECTS`, other than `GIT_CONFIG_PARAMETERS`,
+  `GIT_CONFIG_COUNT` and `GIT_PREFIX`; refuse a worktree path that is not valid UTF-8; and refuse
+  a submodule directory whose `.git` entry leads to the Git directory of the repository that
+  contains it.
+
+- [#564](https://github.com/ash-r1/type-git/pull/564) [`a0f157e`](https://github.com/ash-r1/type-git/commit/a0f157e3a5c33dc122a2a647aae8815a3f791a25) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo(..., { untrusted: true })` also checks the `config.worktree` file of every worktree and
+  the Git directories below `modules` (submodules, checked out or not, also those of linked
+  worktrees, with a limit on how many directories the walk lists), refuses a linked worktree whose
+  `commondir` names another repository and a submodule path that is not valid UTF-8, and lists submodules the same way when `GIT_LITERAL_PATHSPECS` is set. A file directly below `.git/worktrees` is skipped as Git skips it.
+
 ## 0.11.13
 
 ### Patch Changes
