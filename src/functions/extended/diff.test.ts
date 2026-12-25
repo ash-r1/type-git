@@ -10,6 +10,7 @@ import { createNodeAdapters } from '../../adapters/node/index.js';
 import type { GitContext } from '../../core/context.js';
 import type { WorktreeRepo } from '../../core/repo.js';
 import { GitArgumentError } from '../../core/types.js';
+import { diff } from '../diff.js';
 import { init } from '../git/init.js';
 import { raw } from '../repository.js';
 import { diffExtended } from './diff.js';
@@ -128,6 +129,27 @@ describe('diffExtended', () => {
     expect((await diffExtended(merged, 'HEAD^1')).files).toEqual([
       { path: 'f', status: 'M', additions: 1, deletions: 1 },
     ]);
+
+    // A merge whose parents changed different files: the combined --name-status lists nothing,
+    // while --numstat still counts the paths against the first parent.
+    await runIn(['checkout', '-q', '-b', 'side']);
+    await writeFile(join(merged.workdir, 'side.txt'), 'side\n');
+    await runIn(['add', 'side.txt']);
+    await runIn(['commit', '-q', '-m', 'side']);
+    await runIn(['checkout', '-q', 'main']);
+    await writeFile(join(merged.workdir, 'main.txt'), 'main\n');
+    await runIn(['add', 'main.txt']);
+    await runIn(['commit', '-q', '-m', 'main 2']);
+    await runIn(['merge', '-q', '--no-ff', '-m', 'merge side', 'side']);
+    const named = await raw(merged, ['diff', '--name-status', 'HEAD^!']);
+    const counted = await raw(merged, ['diff', '--numstat', 'HEAD^!']);
+    if (named.stdout === '' && counted.stdout !== '') {
+      expect(await diff(merged, 'HEAD^!', { nameStatus: true })).toEqual({ files: [] });
+      await expect(diffExtended(merged, 'HEAD^!')).rejects.toMatchObject({
+        kind: 'ParseError',
+        message: expect.stringContaining('combined diff'),
+      });
+    }
   });
 
   it('returns no files when nothing changed', async () => {

@@ -115,9 +115,13 @@ export async function diffExtended(
       : { ...entry, additions: count[0], deletions: count[1] };
   });
   if (next !== counts.length) {
-    throw new GitError('ParseError', 'diffExtended: --numstat lists paths --name-status does not', {
-      stdout: counted.raw,
-    });
+    // A combined diff (a merge commit against all its parents) lists in --name-status only the
+    // paths that differ from every parent, while --numstat counts against the first parent.
+    throw new GitError(
+      'ParseError',
+      'diffExtended: --numstat lists paths --name-status does not, as in a combined diff of a merge commit against all its parents; compare two commits',
+      { stdout: counted.raw },
+    );
   }
   if (!withPatch) {
     return { files };

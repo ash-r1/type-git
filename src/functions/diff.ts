@@ -47,6 +47,11 @@ type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M
  * patch by default, or the `stat`, `numstat`, ... text). No output format is added that was not
  * asked for.
  *
+ * A merge commit against all its parents (`<merge>^!`, `<merge>^@`) gives a combined diff, which
+ * lists only paths that differ from every parent. With `nameStatus`, a path printed with one
+ * status per parent (`MM`) throws a `ParseError`; when no path differs from every parent, Git
+ * prints nothing and `files` is empty.
+ *
  * @example
  * ```typescript
  * const diff = await git.diff(repo, 'HEAD~1');
