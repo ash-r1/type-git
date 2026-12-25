@@ -951,6 +951,18 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, linked, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('refuses a shared key that names a remote only the opened worktree defines', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
+    gitIn(work, ['config', '--local', 'branch.x.remote', 'wt']);
+    // The linked worktree has no config.worktree, and reads `wt` as a path.
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['branch.x.remote']);
+    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['branch.x.remote']);
+  });
+
   it('lists submodules the same way when GIT_LITERAL_PATHSPECS is set', async () => {
     const upstream = join(tempDir, 'upstream');
     execFileSync('git', ['init', '-q', upstream]);
