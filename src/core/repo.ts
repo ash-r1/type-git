@@ -2460,17 +2460,31 @@ export type SubmoduleSetBranchOpts = {
 };
 
 /**
- * Submodule information
+ * Submodule information: one line of `git submodule status`
  */
-export type SubmoduleInfo = {
-  name: string;
-  path: string;
-  /** `submodule.<name>.url` from `.gitmodules`; absent when it has none */
-  url?: string;
-  /** `submodule.<name>.branch` from `.gitmodules`; absent when it has none */
-  branch?: string;
-  commit: string;
-};
+export type SubmoduleInfo =
+  | {
+      /** Path of the submodule, relative to the repository handle's directory */
+      path: string;
+      /** Commit Git prints: the checked-out commit, or the recorded one when not initialized */
+      commit: string;
+      /**
+       * State from the line's first character: `current` (space), `modified` (`+`, the
+       * checked-out commit differs from the recorded one) or `uninitialized` (`-`)
+       */
+      state: Exclude<SubmoduleState, 'conflict'>;
+      /** The `git describe` part Git prints in parentheses; absent when it prints none */
+      describe?: string;
+    }
+  | {
+      /** Path of the submodule, relative to the repository handle's directory */
+      path: string;
+      /** The gitlink has merge conflicts (`U`); Git prints no commit for it */
+      state: 'conflict';
+    };
+
+/** The state `git submodule status` shows in a line's first character */
+export type SubmoduleState = 'current' | 'modified' | 'uninitialized' | 'conflict';
 
 /**
  * LFS status information
