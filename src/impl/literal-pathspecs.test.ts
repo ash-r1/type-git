@@ -132,6 +132,8 @@ describe('openRepo with literalPathspecs', () => {
     execFileSync('git', ['clone', '-q', '--bare', work, bare]);
     const repo = await tg.openBareRepo(git, bare, { literalPathspecs: true });
     const path = join(tempDir, 'wt');
+    // @ts-expect-error -- worktreeAdd's type takes a worktree handle; at run time it also
+    // accepts a bare one, as `git worktree add` does.
     const wt = await tg.worktreeAdd(repo, path, { branch: 'wt' });
     await expect(tg.stashPush(wt, { pathspecFromFile: 'list' })).rejects.toBeInstanceOf(
       GitArgumentError,

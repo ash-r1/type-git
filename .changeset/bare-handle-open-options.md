@@ -2,6 +2,6 @@
 "type-git": patch
 ---
 
-A bare repository opened with `literalPathspecs: true` or an `lfs` mode keeps them, so a worktree
-that `worktreeAdd` creates from it reads pathspecs literally and uses that LFS mode, as one
-created from a worktree handle does.
+A bare repository handle opened with `literalPathspecs: true` or an `lfs` mode keeps them, as a
+worktree handle does, so a worktree that `worktreeAdd` creates from it at run time (its type
+takes a worktree handle) reads pathspecs literally and uses that LFS mode.
