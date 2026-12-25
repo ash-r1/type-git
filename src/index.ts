@@ -51,6 +51,12 @@ export {
 } from './functions/config.js';
 export { describe } from './functions/describe.js';
 export { diff, hasDiff } from './functions/diff.js';
+export {
+  type DiffExtendedEntry,
+  type DiffExtendedOpts,
+  type DiffExtendedResult,
+  diffExtended,
+} from './functions/extended/diff.js';
 export { fetch } from './functions/fetch.js';
 // Context-level commands (no repository yet, or none needed)
 export {
