@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; independent mandatory refs dispatch, exact operation prefixes, help ordering, unknowns, boundaries and child constraints in a fixed-date isolated repository; global --help and completion excluded",
+  "profile": "Git 2.56.1; independent mandatory refs dispatch, exact operation prefixes, help ordering, unknowns, boundaries and child constraints in a fixed-date isolated repository; global --help and completion excluded",
   "cases": [
     {
       "command": "refs",
@@ -61,7 +61,7 @@
         ""
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -248,7 +248,7 @@
         "-"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -435,7 +435,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -622,7 +622,7 @@
         "--end-of-options"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -771,7 +771,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -790,7 +790,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -809,7 +809,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -828,7 +828,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -851,7 +851,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -874,7 +874,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -897,7 +897,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -920,7 +920,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -943,7 +943,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -958,7 +958,7 @@
         "-hh"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -977,7 +977,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -996,7 +996,7 @@
         "-hh"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1015,7 +1015,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1038,7 +1038,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1061,7 +1061,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1084,7 +1084,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1107,7 +1107,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1130,7 +1130,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1145,7 +1145,7 @@
         "-hx"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1164,7 +1164,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1183,7 +1183,7 @@
         "-hx"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1202,7 +1202,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1225,7 +1225,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1248,7 +1248,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1271,7 +1271,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1294,7 +1294,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1317,7 +1317,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1370,7 +1370,7 @@
         "-xh"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1519,7 +1519,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1538,7 +1538,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1557,7 +1557,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1576,7 +1576,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1599,7 +1599,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1622,7 +1622,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1645,7 +1645,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1668,7 +1668,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1691,7 +1691,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1744,7 +1744,7 @@
         "--unknown"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1931,7 +1931,7 @@
         "--no-verify"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2118,7 +2118,7 @@
         "-no-verify"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2305,7 +2305,7 @@
         "--list"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2492,7 +2492,7 @@
         "-list"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2679,7 +2679,7 @@
         "--verify"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2866,7 +2866,7 @@
         "-verify"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3053,7 +3053,7 @@
         "--help-all=1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3240,7 +3240,7 @@
         "m"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3427,7 +3427,7 @@
         "mi"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3614,7 +3614,7 @@
         "mig"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3801,7 +3801,7 @@
         "migr"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3988,7 +3988,7 @@
         "migra"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4175,7 +4175,7 @@
         "migrat"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4343,7 +4343,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4362,7 +4362,7 @@
         "migrate"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4381,7 +4381,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4404,7 +4404,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4427,7 +4427,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4450,7 +4450,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4473,7 +4473,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4496,7 +4496,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4549,7 +4549,7 @@
         "v"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4736,7 +4736,7 @@
         "ve"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4923,7 +4923,7 @@
         "ver"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5110,7 +5110,7 @@
         "veri"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5297,7 +5297,7 @@
         "verif"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5465,7 +5465,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5484,7 +5484,7 @@
         "verify"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5503,7 +5503,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5526,7 +5526,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5549,7 +5549,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5572,7 +5572,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5595,7 +5595,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5618,7 +5618,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5671,7 +5671,7 @@
         "l"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5858,7 +5858,7 @@
         "li"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6045,7 +6045,7 @@
         "lis"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6213,7 +6213,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6232,7 +6232,7 @@
         "list"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6251,7 +6251,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6274,7 +6274,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6297,7 +6297,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6320,7 +6320,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6343,7 +6343,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6366,7 +6366,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6419,7 +6419,7 @@
         "e"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6606,7 +6606,7 @@
         "ex"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6793,7 +6793,7 @@
         "exi"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6980,7 +6980,7 @@
         "exis"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7167,7 +7167,7 @@
         "exist"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7335,7 +7335,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7354,7 +7354,7 @@
         "exists"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7373,7 +7373,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7396,7 +7396,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7419,7 +7419,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7442,7 +7442,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7465,7 +7465,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7488,7 +7488,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7541,7 +7541,7 @@
         "o"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7728,7 +7728,7 @@
         "op"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7915,7 +7915,7 @@
         "opt"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8102,7 +8102,7 @@
         "opti"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8289,7 +8289,7 @@
         "optim"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8476,7 +8476,7 @@
         "optimi"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8663,7 +8663,7 @@
         "optimiz"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8831,7 +8831,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8850,7 +8850,7 @@
         "optimize"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8869,7 +8869,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8892,7 +8892,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8915,7 +8915,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8938,7 +8938,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8961,7 +8961,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8984,7 +8984,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9003,7 +9003,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9022,7 +9022,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9413,7 +9413,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9436,7 +9436,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9459,7 +9459,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9482,7 +9482,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9509,7 +9509,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9532,7 +9532,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9555,7 +9555,7 @@
         "--end-of-options"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9739,7 +9739,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9758,7 +9758,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10149,7 +10149,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10172,7 +10172,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10195,7 +10195,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10218,7 +10218,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10245,7 +10245,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10268,7 +10268,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10291,7 +10291,7 @@
         "--end-of-options"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10475,7 +10475,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10494,7 +10494,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10885,7 +10885,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10908,7 +10908,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10931,7 +10931,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10954,7 +10954,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10981,7 +10981,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11004,7 +11004,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11027,7 +11027,7 @@
         "--end-of-options"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11211,7 +11211,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11230,7 +11230,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11621,7 +11621,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11644,7 +11644,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11667,7 +11667,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11690,7 +11690,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11717,7 +11717,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11740,7 +11740,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11763,7 +11763,7 @@
         "--end-of-options"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11947,7 +11947,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11966,7 +11966,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12357,7 +12357,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12380,7 +12380,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12403,7 +12403,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12426,7 +12426,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12453,7 +12453,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12476,7 +12476,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12499,7 +12499,7 @@
         "--end-of-options"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12683,7 +12683,7 @@
         "--help-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12880,7 +12880,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12952,7 +12952,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12976,7 +12976,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13038,7 +13038,7 @@
         "--count=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13062,7 +13062,7 @@
         "--ref-format=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13086,7 +13086,7 @@
         "--count=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

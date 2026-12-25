@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0, LC_ALL=C; ordinary single-pass parse-options help exits",
+  "profile": "Git 2.56.1, LC_ALL=C; ordinary single-pass parse-options help exits",
   "cases": [
     {
       "command": "branch",
@@ -18,8 +18,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -38,8 +38,8 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -58,8 +58,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -78,8 +78,8 @@
         "--color=aLwAyS"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -98,8 +98,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -118,8 +118,8 @@
         "--color=auto"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -138,8 +138,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -158,8 +158,8 @@
         "--color=AUTO"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -178,8 +178,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -198,8 +198,8 @@
         "--color=never"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -218,8 +218,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -238,8 +238,8 @@
         "--color=NeVeR"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -278,8 +278,8 @@
         "--color=true"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -318,8 +318,8 @@
         "--color=yes"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -358,8 +358,8 @@
         "--color=on"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -398,8 +398,8 @@
         "--color=false"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -438,8 +438,8 @@
         "--color=no"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -478,8 +478,8 @@
         "--color=off"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -518,8 +518,8 @@
         "--color="
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -558,8 +558,8 @@
         "--color=0"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -598,8 +598,8 @@
         "--color=1"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -638,8 +638,8 @@
         "--color=automatic"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -678,8 +678,8 @@
         "--color=always "
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -718,8 +718,8 @@
         "--color= never"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -758,8 +758,8 @@
         "--color=ALWＡYS"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -798,8 +798,8 @@
         "--color=-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -817,8 +817,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -836,8 +836,8 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -911,8 +911,8 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -935,8 +935,8 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -975,8 +975,8 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -1003,8 +1003,8 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "branch",
@@ -1043,8 +1043,8 @@
         "--track=invalid"
       ],
       "valid": true,
-      "status": 129,
-      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged]"
+      "status": 0,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
     },
     {
       "command": "for-each-ref",
@@ -1063,7 +1063,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1083,7 +1083,7 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1103,7 +1103,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1123,7 +1123,7 @@
         "--color=aLwAyS"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1143,7 +1143,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1163,7 +1163,7 @@
         "--color=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1183,7 +1183,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1203,7 +1203,7 @@
         "--color=AUTO"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1223,7 +1223,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1243,7 +1243,7 @@
         "--color=never"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1263,7 +1263,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1283,7 +1283,7 @@
         "--color=NeVeR"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1323,7 +1323,7 @@
         "--color=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1363,7 +1363,7 @@
         "--color=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1403,7 +1403,7 @@
         "--color=on"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1443,7 +1443,7 @@
         "--color=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1483,7 +1483,7 @@
         "--color=no"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1523,7 +1523,7 @@
         "--color=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1563,7 +1563,7 @@
         "--color="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1603,7 +1603,7 @@
         "--color=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1643,7 +1643,7 @@
         "--color=1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1683,7 +1683,7 @@
         "--color=automatic"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1723,7 +1723,7 @@
         "--color=always "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1763,7 +1763,7 @@
         "--color= never"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1803,7 +1803,7 @@
         "--color=ALWＡYS"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1843,7 +1843,7 @@
         "--color=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1862,7 +1862,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1881,7 +1881,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1956,7 +1956,7 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -1980,7 +1980,7 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -2020,7 +2020,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -2048,7 +2048,7 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -2088,7 +2088,7 @@
         "--count=garbage"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git for-each-ref [--count=<count>] [--shell|--perl|--python|--tcl]"
     },
     {
@@ -2108,7 +2108,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2128,7 +2128,7 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2148,7 +2148,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2168,7 +2168,7 @@
         "--color=aLwAyS"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2188,7 +2188,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2208,7 +2208,7 @@
         "--color=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2228,7 +2228,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2248,7 +2248,7 @@
         "--color=AUTO"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2268,7 +2268,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2288,7 +2288,7 @@
         "--color=never"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2308,7 +2308,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2328,7 +2328,7 @@
         "--color=NeVeR"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2368,7 +2368,7 @@
         "--color=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2408,7 +2408,7 @@
         "--color=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2448,7 +2448,7 @@
         "--color=on"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2488,7 +2488,7 @@
         "--color=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2528,7 +2528,7 @@
         "--color=no"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2568,7 +2568,7 @@
         "--color=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2608,7 +2608,7 @@
         "--color="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2648,7 +2648,7 @@
         "--color=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2688,7 +2688,7 @@
         "--color=1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2728,7 +2728,7 @@
         "--color=automatic"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2768,7 +2768,7 @@
         "--color=always "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2808,7 +2808,7 @@
         "--color= never"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2848,7 +2848,7 @@
         "--color=ALWＡYS"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2888,7 +2888,7 @@
         "--color=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2907,7 +2907,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -2926,7 +2926,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -3001,7 +3001,7 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -3025,7 +3025,7 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -3065,7 +3065,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -3093,7 +3093,7 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -3116,7 +3116,7 @@
         "--verify"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git tag [-a | -s | -u <key-id>] [-f] [-m <msg> | -F <file>] [-e]"
     },
     {
@@ -3136,7 +3136,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3156,7 +3156,7 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3176,7 +3176,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3196,7 +3196,7 @@
         "--color=aLwAyS"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3216,7 +3216,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3236,7 +3236,7 @@
         "--color=auto"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3256,7 +3256,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3276,7 +3276,7 @@
         "--color=AUTO"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3296,7 +3296,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3316,7 +3316,7 @@
         "--color=never"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3336,7 +3336,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3356,7 +3356,7 @@
         "--color=NeVeR"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3396,7 +3396,7 @@
         "--color=true"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3436,7 +3436,7 @@
         "--color=yes"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3476,7 +3476,7 @@
         "--color=on"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3516,7 +3516,7 @@
         "--color=false"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3556,7 +3556,7 @@
         "--color=no"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3596,7 +3596,7 @@
         "--color=off"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3636,7 +3636,7 @@
         "--color="
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3676,7 +3676,7 @@
         "--color=0"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3716,7 +3716,7 @@
         "--color=1"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3756,7 +3756,7 @@
         "--color=automatic"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3796,7 +3796,7 @@
         "--color=always "
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3836,7 +3836,7 @@
         "--color= never"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3876,7 +3876,7 @@
         "--color=ALWＡYS"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3916,7 +3916,7 @@
         "--color=-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3935,7 +3935,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -3954,7 +3954,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -4029,7 +4029,7 @@
         "--color=always"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -4053,7 +4053,7 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -4093,7 +4093,7 @@
         "--help"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -4121,7 +4121,7 @@
         "--color=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -4141,7 +4141,7 @@
         "--more=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git show-branch [-a | --all] [-r | --remotes] [--topo-order | --date-order]"
     },
     {
@@ -4161,7 +4161,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git add [<options>] [--] <pathspec>..."
     },
     {
@@ -4181,7 +4181,7 @@
         "--chmod=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git add [<options>] [--] <pathspec>..."
     },
     {
@@ -4204,7 +4204,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git add [<options>] [--] <pathspec>..."
     },
     {
@@ -4223,7 +4223,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git rm [-f | --force] [-n] [-r] [--cached] [--ignore-unmatch]"
     },
     {
@@ -4242,7 +4242,7 @@
         "--force"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git rm [-f | --force] [-n] [-r] [--cached] [--ignore-unmatch]"
     },
     {
@@ -4265,7 +4265,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git rm [-f | --force] [-n] [-r] [--cached] [--ignore-unmatch]"
     },
     {
@@ -4284,7 +4284,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git mv [-v] [-f] [-n] [-k] <source> <destination>"
     },
     {
@@ -4303,7 +4303,7 @@
         "--force"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git mv [-v] [-f] [-n] [-k] <source> <destination>"
     },
     {
@@ -4326,7 +4326,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git mv [-v] [-f] [-n] [-k] <source> <destination>"
     },
     {
@@ -4346,7 +4346,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git commit [-a | --interactive | --patch] [-s] [-v] [-u[<mode>]] [--amend]"
     },
     {
@@ -4366,7 +4366,7 @@
         "--cleanup=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git commit [-a | --interactive | --patch] [-s] [-v] [-u[<mode>]] [--amend]"
     },
     {
@@ -4389,7 +4389,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git commit [-a | --interactive | --patch] [-s] [-v] [-u[<mode>]] [--amend]"
     },
     {
@@ -4429,7 +4429,7 @@
         "--filter=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git fetch [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4452,7 +4452,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git fetch [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4471,7 +4471,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git push [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4490,7 +4490,7 @@
         "--force"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git push [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4513,7 +4513,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git push [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4553,7 +4553,7 @@
         "--rebase=invalid"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git pull [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4576,7 +4576,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git pull [<options>] [<repository> [<refspec>...]]"
     },
     {
@@ -4616,7 +4616,7 @@
         "--filter=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git clone [<options>] [--] <repo> [<dir>]"
     },
     {
@@ -4639,7 +4639,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git clone [<options>] [--] <repo> [<dir>]"
     },
     {
@@ -4679,7 +4679,7 @@
         "--log=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git merge [<options>] [<commit>...]"
     },
     {
@@ -4702,7 +4702,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git merge [<options>] [<commit>...]"
     },
     {
@@ -4725,7 +4725,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git reset [--mixed | --soft | --hard | --merge | --keep] [-q] [<commit>]"
     },
     {
@@ -4748,7 +4748,7 @@
         "--hard"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git reset [--mixed | --soft | --hard | --merge | --keep] [-q] [<commit>]"
     },
     {
@@ -4771,7 +4771,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git reset [--mixed | --soft | --hard | --merge | --keep] [-q] [<commit>]"
     },
     {
@@ -4791,7 +4791,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git clean [-d] [-f] [-i] [-n] [-q] [-e <pattern>] [-x | -X] [--] [<pathspec>...]"
     },
     {
@@ -4811,7 +4811,7 @@
         "--exclude=foo"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git clean [-d] [-f] [-i] [-n] [-q] [-e <pattern>] [-x | -X] [--] [<pathspec>...]"
     },
     {
@@ -4834,7 +4834,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git clean [-d] [-f] [-i] [-n] [-q] [-e <pattern>] [-x | -X] [--] [<pathspec>...]"
     },
     {
@@ -4874,7 +4874,7 @@
         "--empty=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]"
     },
     {
@@ -4897,7 +4897,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]"
     },
     {
@@ -4937,7 +4937,7 @@
         "--unified=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git checkout [<options>] <branch>"
     },
     {
@@ -4960,7 +4960,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git checkout [<options>] <branch>"
     },
     {
@@ -5000,7 +5000,7 @@
         "--conflict=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git switch [<options>] [<branch>]"
     },
     {
@@ -5023,7 +5023,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git switch [<options>] [<branch>]"
     },
     {
@@ -5063,7 +5063,7 @@
         "--unified=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git restore [<options>] [--source=<branch>] <file>..."
     },
     {
@@ -5086,7 +5086,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git restore [<options>] [--source=<branch>] <file>..."
     },
     {
@@ -5106,7 +5106,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git status [<options>] [--] [<pathspec>...]"
     },
     {
@@ -5126,7 +5126,7 @@
         "--untracked-files=bad"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git status [<options>] [--] [<pathspec>...]"
     },
     {
@@ -5149,7 +5149,7 @@
         "--"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": "usage: git status [<options>] [--] [<pathspec>...]"
     }
   ]

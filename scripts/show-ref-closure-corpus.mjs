@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -58,7 +60,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : [`${token[0]}${token[0].startsWith('--') ? '=' : ''}${token[1]}`],
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^fatal: options '--[a-z-]+' and '--[a-z-]+' cannot be used together$/, 'modes'],
   [/^fatal: --verify requires a reference$/, 'verify-arity'],
@@ -132,7 +134,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory);
   for (const args of [
     ['init', '-q', '--template=', '-b', 'main'],
@@ -151,7 +153,7 @@ try {
     }
     // Help prints usage on stdout. Exits 1 and 2 are answers (no match, quiet verify failure,
     // missing reference) unless --exists reports a failed lookup.
-    const help = result.status === 129 && /^usage: git show-ref /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git show-ref /.test(result.stdout);
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     const refused = (result.status >= 128 && !help) || /^error: failed to look up reference/.test(diagnostic);
     const invalid = diagnostic.match(/^fatal: '(.*)' - not a valid ref$/)?.[1];
@@ -212,7 +214,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository with one commit on main and an annotated tag v1, files ref storage; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one repository with one commit on main and an annotated tag v1, files ref storage; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

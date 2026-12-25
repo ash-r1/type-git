@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0, LP64, signed char; cat-file filter callback before help",
+  "profile": "Git 2.56.1, LP64, signed char; cat-file filter callback before help",
   "cases": [
     {
       "filter": "combine:tree:%00",

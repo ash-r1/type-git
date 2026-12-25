@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated seeded repository in clean and modified worktree states; every create word is message text joined by single spaces; stdin empty",
+  "profile": "Git 2.56.1; isolated seeded repository in clean and modified worktree states; every create word is message text joined by single spaces; stdin empty",
   "cases": [
     {
       "command": "stash create",

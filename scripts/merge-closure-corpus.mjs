@@ -17,7 +17,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-merge-closure-'));
 const seeds = { clean: join(base, 'clean'), merging: join(base, 'merging') };
@@ -69,7 +71,7 @@ const GUARANTEED = [
   // An empty name never resolves to a commit.
   /^merge:  - not something we can merge$/,
 ];
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^usage: git merge /,
   /^fatal: --(?:abort|quit|continue) expects no arguments$/,
@@ -126,7 +128,7 @@ try {
   await writeFile(join(strategies, 'git-merge-bogus'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
   const clean = seeds.clean;
   await mkdir(clean);
-  if (git(['--version'], clean).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], clean).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await writeFile(join(clean, 'f'), 'base\n');
   const seed = async (cwd, steps) => {
     for (const step of steps) {
@@ -241,7 +243,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed repository on main with a diverged branch topic (also @{-1}) and a fast-forward branch ahead, or of the same repository with a resolved but uncommitted conflicted merge, for every case; GIT_EDITOR=true; -F names a readable message file; actions crossed with modifiers and seven operand shapes, modifier pairs before topic or ahead, action pairs; a refused case is state-dependent when the same argv succeeds with its named operands replaced by topic, ahead, main or - or during the merge, or, for a missing strategy or message file, when the argv is accepted or state-dependent with a custom strategy git-merge-bogus installed and the file readable, or when its diagnostic depends on signatures, signing keys, upstream configuration or unrelated histories; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed repository on main with a diverged branch topic (also @{-1}) and a fast-forward branch ahead, or of the same repository with a resolved but uncommitted conflicted merge, for every case; GIT_EDITOR=true; -F names a readable message file; actions crossed with modifiers and seven operand shapes, modifier pairs before topic or ahead, action pairs; a refused case is state-dependent when the same argv succeeds with its named operands replaced by topic, ahead, main or - or during the merge, or, for a missing strategy or message file, when the argv is accepted or state-dependent with a custom strategy git-merge-bogus installed and the file readable, or when its diagnostic depends on signatures, signing keys, upstream configuration or unrelated histories; empty file-backed stdin`,
       cases,
     },
     null,

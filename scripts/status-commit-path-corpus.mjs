@@ -6,7 +6,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-status-commit-paths-'));
 const directory = join(base, 'repo');
@@ -59,7 +61,7 @@ const serialize = (tokens) =>
   );
 // The pathspec file lives outside the work tree and names the modified tracked file.
 const PATHS = '../oracle-paths';
-/** Static diagnostics these cases may reach in Git 2.55.0; any other failure aborts generation. */
+/** Static diagnostics these cases may reach in the baseline Git; any other failure aborts generation. */
 const RULE_DIAGNOSTICS = [
   /^fatal: empty string is not a valid pathspec\. please use \. instead if you meant to match all paths$/,
   /^fatal: No paths with --include\/--only does not make sense\.$/,
@@ -70,8 +72,8 @@ try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
   await writeFile(join(base, 'oracle-paths'), 'file\n');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') {
-    throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) {
+    throw new Error(`The oracle requires Git ${baseline}`);
   }
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
@@ -85,7 +87,7 @@ try {
   const record = (command, tokens) => {
     const argv = [command, ...serialize(tokens)];
     const result = git(argv);
-    const usage = result.status === 129 && result.stdout.startsWith('usage:') && !result.stderr;
+    const usage = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage:') && !result.stderr;
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error):/.test(line));
     const valid = result.status === 0 || result.status === 1 || usage;
     if (!valid && !(result.status === 128 && RULE_DIAGNOSTICS.some((p) => p.test(diagnostic ?? '')))) {
@@ -148,7 +150,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated seeded repository with one modified unstaged tracked file; commit cases are dry runs or status formats; pathspec file outside the work tree naming that file; empty file-backed stdin',
+        `Git ${baseline}; isolated seeded repository with one modified unstaged tracked file; commit cases are dry runs or status formats; pathspec file outside the work tree naming that file; empty file-backed stdin`,
       cases,
     },
     null,

@@ -17,7 +17,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-rebase-closure-'));
 const seeds = { clean: join(base, 'clean'), rebasing: join(base, 'rebasing'), current: join(base, 'current') };
@@ -55,7 +57,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^usage: git rebase /,
   /^error: empty --trailer argument$/,
@@ -116,7 +118,7 @@ try {
   await writeFile(join(base, 'oracle-stdin'), '');
   const clean = seeds.clean;
   await mkdir(clean);
-  if (git(['--version'], clean).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], clean).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   const seed = async (cwd, steps) => {
     for (const step of steps) {
       if (typeof step === 'function') await step();
@@ -187,7 +189,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed repository on topic (tracking main, one commit behind and one ahead; @{-1} is main), or of the same repository with topic already rebased onto main or with a merge-backend rebase stopped at a failed exec, for every case; GIT_EDITOR=true and GIT_SEQUENCE_EDITOR=true; actions crossed with modifiers and seven operand shapes, modifier pairs before main, action pairs; a refused case is state-dependent when the same argv succeeds on the up-to-date branch or during the stopped rebase, or when its diagnostic depends on signing keys, strategy executables, an in-progress rebase or unusual ref names; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed repository on topic (tracking main, one commit behind and one ahead; @{-1} is main), or of the same repository with topic already rebased onto main or with a merge-backend rebase stopped at a failed exec, for every case; GIT_EDITOR=true and GIT_SEQUENCE_EDITOR=true; actions crossed with modifiers and seven operand shapes, modifier pairs before main, action pairs; a refused case is state-dependent when the same argv succeeds on the up-to-date branch or during the stopped rebase, or when its diagnostic depends on signing keys, strategy executables, an in-progress rebase or unusual ref names; empty file-backed stdin`,
       cases,
     },
     null,

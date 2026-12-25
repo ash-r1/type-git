@@ -14,7 +14,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-sequencer-closure-'));
@@ -73,7 +75,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^usage: git (cherry-pick|revert) /, 'usage'],
   [/^error: option `mainline' expects a number greater than zero$/, 'mainline'],
@@ -200,7 +202,7 @@ const OPERANDS = {
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   const seed = async (args, file, text) => {
     if (file) await writeFile(join(directory, file), text);
     if (git(args).status !== 0) throw new Error(`Cannot seed oracle: ${args.join(' ')}`);
@@ -296,7 +298,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository: main at c2 over c1, side with two commits adding new files, mrg merging side into c2, @{-1} naming side; main, the tree and sequencer state restored before every case; gpg.program=false; GIT_EDITOR=true; empty file-backed stdin',
+        `Git ${baseline}; isolated repository: main at c2 over c1, side with two commits adding new files, mrg merging side into c2, @{-1} naming side; main, the tree and sequencer state restored before every case; gpg.program=false; GIT_EDITOR=true; empty file-backed stdin`,
       cases,
     },
     null,

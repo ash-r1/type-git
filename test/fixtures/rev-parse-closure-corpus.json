@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; one SHA-1 repository with two commits on main (the second adds a, sub/b and x..y, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1; one SHA-1 repository with two commits on main (the second adds a, sub/b and x..y, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "rev-parse",
@@ -842,7 +842,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

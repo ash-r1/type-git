@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-pull-forwarding-'));
 const upstream = join(base, 'upstream');
@@ -28,7 +30,7 @@ const env = {
   GIT_COMMITTER_NAME: 'Test',
   GIT_COMMITTER_EMAIL: 'test@example.test',
 };
-const expected = process.env.TYPE_GIT_PULL_ORACLE_VERSION ?? '2.55.0';
+const expected = process.env.TYPE_GIT_PULL_ORACLE_VERSION ?? `${baseline}`;
 /** Execute native Git without a terminal; abnormal termination aborts generation. */
 function git(args, cwd = directory) {
   const result = spawnSync('git', args, {
@@ -194,7 +196,7 @@ try {
     2,
   )}\n`;
   // The contract compiler is near its heap limit: take two rows per native outcome family.
-  // Literal checks pin the Git 2.55.0 bounded integer profile; unpinned checks accept any profile.
+  // Literal checks pin the the baseline Git bounded integer profile; unpinned checks accept any profile.
   const typeRows = [];
   const taken = new Map();
   const pinned = new Set(boundaries.map((tokens) => JSON.stringify(tokens)));

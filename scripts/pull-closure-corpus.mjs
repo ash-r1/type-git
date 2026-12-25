@@ -12,7 +12,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-pull-closure-'));
 const directory = join(base, 'repo');
@@ -50,7 +52,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^fatal: Invalid cleanup mode .*$/,
   /^error: unknown option `[^']*'$/,
@@ -98,7 +100,7 @@ const OPERANDS = [
 ];
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(join(base, 'seed'));
   for (const [args, cwd] of [
     [['init', '-q', '-b', 'main', '--bare', 'origin.git'], base],
@@ -124,7 +126,7 @@ try {
     const result = git(argv);
     const diagnostic = `${result.stderr}`.split('\n').find((line) => /^(fatal|error):/.test(line)) ?? '';
     // A help exit prints usage on stdout and is an accepted invocation, as in the other oracles.
-    const usage = result.status === 129 && result.stdout.startsWith('usage:') && !result.stderr;
+    const usage = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage:') && !result.stderr;
     const valid = (result.status === 0 && !diagnostic) || usage;
     const state = !valid && STATE.some((p) => p.test(diagnostic));
     if (!valid && !state && !REFUSALS.some((p) => p.test(diagnostic))) {
@@ -146,7 +148,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; a clone of a local bare origin with main and tags v1 and tag, on main tracking origin/main; each case runs on a fresh copy of that clone; every case except the two completion helpers starts with --dry-run; single options crossed with twelve operand shapes, option pairs with up to two operands; the two completion helpers alone without --dry-run; empty file-backed stdin',
+        `Git ${baseline}; a clone of a local bare origin with main and tags v1 and tag, on main tracking origin/main; each case runs on a fresh copy of that clone; every case except the two completion helpers starts with --dry-run; single options crossed with twelve operand shapes, option pairs with up to two operands; the two completion helpers alone without --dry-run; empty file-backed stdin`,
       cases,
     },
     null,

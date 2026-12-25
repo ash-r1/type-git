@@ -14,7 +14,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -51,7 +53,7 @@ function git(args, cwd = directory) {
 }
 const operand = (value) => ({ operand: value });
 const serialize = (tokens) => tokens.flatMap((token) => (Array.isArray(token) ? token : [token.operand]));
-/** Refusals decided by the argv before the separator in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by the argv before the separator in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^error: (option|switch|unknown option|unknown switch|ambiguous option|did you mean)[: ]/, 'parse-options'],
   [/^usage: git rev-parse --parseopt /, 'separator'],
@@ -130,7 +132,7 @@ const QUOTED = [
 try {
   await writeFile(join(base, 'oracle-stdin'), SPEC);
   await mkdir(directory);
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   const cases = [];
   const unexpected = [];
   const record = (command, tokens) => {
@@ -142,7 +144,7 @@ try {
     // Help prints the --parseopt usage on stdout; a refusal prints it on stderr. Under
     // PARSE_OPT_SHELL_EVAL the specification's own help and refusals show its usage line.
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
-    const help = result.status === 129 && diagnostic === '' && /^usage: git rev-parse --parseopt /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && diagnostic === '' && /^usage: git rev-parse --parseopt /.test(result.stdout);
     // parseopt_opts has no option that takes a value, so the first retained -- ends the first pass.
     // When the argv cut after it succeeds, the first pass accepted these words and the outcome
     // belongs to the stdin specification.
@@ -190,7 +192,7 @@ try {
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
   const fixture = `${JSON.stringify(
     {
-      profile: `Git 2.55.0; outside any repository; no global or system configuration; file-backed stdin holding the option specification ${JSON.stringify(SPEC)}`,
+      profile: `Git ${baseline}; outside any repository; no global or system configuration; file-backed stdin holding the option specification ${JSON.stringify(SPEC)}`,
       cases,
     },
     null,
