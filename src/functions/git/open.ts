@@ -413,7 +413,10 @@ async function assertDataOnlyConfigFile(
     scope: 'worktree',
   }));
   const fileKeys = new Set(entries.map((entry) => entry.key));
-  const unsafe = unsafeRepoConfigKeys([...ownEntries, ...entries]).filter(
+  // Each worktree reads the shared configuration and its own `config.worktree`, not the
+  // `config.worktree` of the worktree that was opened.
+  const shared = ownEntries.filter((entry) => entry.scope === 'local');
+  const unsafe = unsafeRepoConfigKeys([...shared, ...entries]).filter(
     (key) => fileKeys.has(key) && !(allowWorktree && key.toLowerCase() === 'core.worktree'),
   );
   if (unsafe.length > 0) {

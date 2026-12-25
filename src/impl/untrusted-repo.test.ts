@@ -935,6 +935,22 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('checks each config.worktree with the remotes that worktree sees', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    // A remote defined only in the opened worktree's own file is not one the linked worktree has.
+    gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
+    gitIn(linked, ['config', '--worktree', 'branch.x.remote', 'wt']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['branch.x.remote']);
+    // The same remote defined in the linked worktree's own file is one it has.
+    gitIn(work, ['config', '--worktree', '--unset', 'remote.wt.url']);
+    gitIn(linked, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openRepo(git, linked, { untrusted: true })).resolves.toBeDefined();
+  });
+
   it('lists submodules the same way when GIT_LITERAL_PATHSPECS is set', async () => {
     const upstream = join(tempDir, 'upstream');
     execFileSync('git', ['init', '-q', upstream]);
