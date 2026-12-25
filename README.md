@@ -753,7 +753,8 @@ escape hatch.
 
 Please report issues with your type-git, runtime, Git, and Git LFS versions,
 operating system, and a minimal reproduction. Remove credentials from logs before
-sharing them.
+sharing them. Report security problems privately as described in [SECURITY.md](SECURITY.md), not
+in a public issue.
 
 ## License
 
