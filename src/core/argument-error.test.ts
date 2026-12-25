@@ -19,5 +19,12 @@ describe('GitArgumentError', () => {
     const error = new GitArgumentError('bad url https://user:secret@example.com/repo.git');
     expect(error.message).not.toContain('secret');
     expect(error.message).toContain('***');
+    expect(error.stack).not.toContain('secret');
+    expect(String(error)).not.toContain('secret');
+  });
+
+  it('keeps a value the caller already redacted as written', () => {
+    const message = 'refused http.extraHeader=***';
+    expect(new GitArgumentError(message).message).toBe(message);
   });
 });
