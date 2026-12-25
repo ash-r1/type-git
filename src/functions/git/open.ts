@@ -192,7 +192,8 @@ async function assertDataOnlyRepoConfig(
   const worktrees = `${commonDir}/worktrees`;
   // With `extensions.worktreeConfig`, each worktree also reads its own `config.worktree`, which
   // `config --list` shows only for this worktree.
-  const worktreeConfigs = [`${commonDir}/config.worktree`];
+  // A leftover below `worktrees` reads no shared configuration (`readsShared` false).
+  const worktreeConfigs = [{ file: `${commonDir}/config.worktree`, readsShared: true }];
   const worktreeIds: string[] = [];
   for (const id of await listDirectory(fs, worktrees)) {
     refuseUndecodable(id, label, where);
@@ -215,7 +216,7 @@ async function assertDataOnlyRepoConfig(
     // `config.worktree` it holds.
     const hasOwnConfig = adminEntries.some((entry) => entry.toLowerCase() === 'config.worktree');
     if (isGitDir || hasOwnConfig) {
-      worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
+      worktreeConfigs.push({ file: `${worktrees}/${id}/config.worktree`, readsShared: isGitDir });
     }
     if (isGitDir) {
       await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
@@ -230,10 +231,10 @@ async function assertDataOnlyRepoConfig(
       );
     }
   }
-  for (const file of worktreeConfigs) {
+  for (const { file, readsShared } of worktreeConfigs) {
     await assertDataOnlyConfigFile(runner, fs, context, file, label, where, {
       allowWorktree,
-      ownEntries,
+      ownEntries: readsShared ? ownEntries : [],
     });
   }
   // The Git directories of submodules, checked out or not: `submodule update` checks a submodule
@@ -379,7 +380,8 @@ async function assertSharedCommonDir(
 /**
  * Refuse the configuration one worktree reads, the shared entries with its `config.worktree`
  * (`file`, which may be missing), when it sets keys that are not data-only: a key that names a
- * remote is accepted only when that worktree's own view defines the remote.
+ * remote is accepted only when that worktree's own view defines the remote. For a leftover,
+ * which reads no shared configuration, `ownEntries` is empty and only the file is checked.
  */
 async function assertDataOnlyConfigFile(
   runner: CliRunner,

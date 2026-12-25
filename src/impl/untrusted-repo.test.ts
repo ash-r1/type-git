@@ -825,6 +825,11 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await mkdir(join(work, '.git', 'worktrees', 'old', 'logs'), { recursive: true });
     await writeFile(join(work, '.git', 'worktrees', 'old', 'logs', 'HEAD'), '');
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    const leftoverConfig = join(work, '.git', 'worktrees', 'old', 'config.worktree');
+    await writeFile(leftoverConfig, '[core]\n\tfilemode = true\n');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await writeFile(leftoverConfig, '[core]\n\tfsmonitor = true\n');
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['core.fsmonitor']);
   });
 
   it('refuses keys of a remote whose URL the repository does not set', async () => {
