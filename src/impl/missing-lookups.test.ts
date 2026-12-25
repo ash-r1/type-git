@@ -109,7 +109,7 @@ describe('lookups that may find nothing', () => {
     });
   });
 
-  describe('remote.getUrl', () => {
+  describe('remoteGetUrl', () => {
     it('throws GitError for a missing remote by default', async () => {
       const repo = await initRepoWithCommit();
 
