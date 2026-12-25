@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; a complete clone of a local bare origin (main and tags v1 and tag) with a second local bare remote and the remote group both = origin second; each case runs on a fresh copy of that clone and starts with --dry-run; mode pairs and mode-modifier pairs crossed with fourteen operand shapes, modifier pairs with up to two operands; empty file-backed stdin",
+  "profile": "Git 2.56.1; a complete clone of a local bare origin (main and tags v1 and tag) with a second local bare remote and the remote group both = origin second; each case runs on a fresh copy of that clone and starts with --dry-run; mode pairs and mode-modifier pairs crossed with fourteen operand shapes, modifier pairs with up to two operands; empty file-backed stdin",
   "cases": [
     {
       "command": "fetch",

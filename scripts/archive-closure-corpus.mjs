@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-archive-closure-'));
@@ -62,7 +64,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^fatal: extra command line parameter '/, 'list-operands'],
   [/^fatal: options '--add-file' and '--remote' cannot be used together$/, 'remote-extra'],
@@ -73,8 +75,6 @@ const RULES = [
   [/^fatal: File not found:$/, 'empty-add-file'],
   [/^fatal: not a valid object name:$/, 'empty-tree'],
   [/^fatal: no such ref:$/, 'empty-tree'],
-  // The server prints its usage on the archive stream and exits 129, so the archiver dies.
-  [/^fatal: sent error to the client: git upload-archive: archiver died with error$/, 'remote-help'],
   [/^fatal: empty string is not a valid pathspec/, 'empty-pathspec'],
   [/^(error: (option|switch|unknown option|unknown switch|did you mean|ambiguous option) |usage: git archive )/, 'parse-options'],
 ];
@@ -157,7 +157,7 @@ try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
   await writeFile(join(base, 'extra'), 'extra\n');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
@@ -181,7 +181,7 @@ try {
     const options = separator === -1 ? tokens : tokens.slice(0, separator);
     const helpWord = options.some((token) => Array.isArray(token) && ['-h', '--help-all', '--git-completion-helper', '--git-completion-helper-all'].includes(token[0]));
     // Exit status 129 without a help word is usage_with_options for a missing tree-ish.
-    const help = result.status === 129 && helpWord && !/^(error|fatal):/m.test(result.stderr);
+    const help = (result.status === 129 || (result.status === 0 && result.stdout.startsWith('usage:'))) && helpWord && !/^(error|fatal):/m.test(result.stderr);
     // A remote server reports its refusal on "remote:" lines; the local exit status is then 1.
     const lines = result.stderr
       .split('\n')
@@ -210,7 +210,6 @@ try {
     const site = configurable ? undefined : matched;
     const delegated =
       failed && site === undefined && (configurable || DELEGATED.some((pattern) => pattern.test(diagnostic)));
-    if (site === 'remote-help' && !helpWord) unexpected.push(`${diagnostic} <- ${JSON.stringify(argv)}`);
     if (failed && !delegated && site === undefined) {
       unexpected.push(`${diagnostic} <- ${JSON.stringify(argv)}`);
     }
@@ -251,7 +250,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository with one commit of the file "file"; no tar.* configuration; --remote=. serves the same repository through git-upload-archive; empty file-backed stdin; a regular file "extra" outside the work tree',
+        `Git ${baseline}; isolated repository with one commit of the file "file"; no tar.* configuration; --remote=. serves the same repository through git-upload-archive; empty file-backed stdin; a regular file "extra" outside the work tree`,
       cases,
     },
     null,
@@ -261,9 +260,9 @@ try {
   // replays every case.
   const typeRows = [];
   const taken = new Map();
-  // Quoted --add-virtual-file paths and a help word sent to a server are checked by the runtime
-  // builder only; the compiler accepts them. Unknown words are not typed arguments at all.
-  const runtimeOnly = new Set(['remote-help']);
+  // Quoted --add-virtual-file paths are checked by the runtime builder only; the compiler accepts
+  // them. Unknown words are not typed arguments at all.
+  const runtimeOnly = new Set();
   const quotedVirtualFile = (row) =>
     row.site === 'virtual-file' &&
     row.tokens.some((token) => Array.isArray(token) && token[0] === '--add-virtual-file' && token[1].startsWith('"'));

@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -48,7 +50,7 @@ function git(args, cwd = directory) {
 }
 const operand = (value) => ({ operand: value });
 const serialize = (tokens) => tokens.flatMap((token) => (Array.isArray(token) ? token : [token.operand]));
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^fatal: cannot specify pathnames with --stdin$/, 'stdin-paths'],
   [/^fatal: -z only makes sense with --stdin$/, 'nul-input'],
@@ -107,7 +109,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory);
   await writeFile(join(directory, '.gitignore'), 'ignored\n!tracked\n');
   await writeFile(join(directory, 'tracked'), '');
@@ -122,7 +124,7 @@ try {
     if (![0, 1, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    const help = result.status === 129 && /^usage: git check-ignore /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git check-ignore /.test(result.stdout);
     const refused = result.status >= 128 && !help;
     // The temporary directory is replaced so that the fixture is reproducible.
     const diagnostic = (result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '').replaceAll(base, '<base>');
@@ -160,7 +162,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository whose .gitignore holds "ignored" and "!tracked", with .gitignore and tracked in the index; no global or system configuration; no GIT_*_PATHSPECS variables; empty file-backed stdin',
+        `Git ${baseline}; one repository whose .gitignore holds "ignored" and "!tracked", with .gitignore and tracked in the index; no global or system configuration; no GIT_*_PATHSPECS variables; empty file-backed stdin`,
       cases,
     },
     null,

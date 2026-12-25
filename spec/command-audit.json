@@ -39438,17 +39438,6 @@
             ]
           },
           {
-            "id": "remote-help",
-            "kind": "parser",
-            "disposition": "modeled",
-            "summary": "With --remote the remaining words go to the server, so a help word makes the server print usage and exit, and the archiver dies (cli.archive.remote-help, checked at runtime; the compiler accepts it).",
-            "evidence": [
-              "test/fixtures/archive-closure-corpus.json",
-              "src/commands/archive-closure-corpus.test.ts",
-              "src/constraints/archive.test.ts"
-            ]
-          },
-          {
             "id": "option-checks",
             "kind": "refusal",
             "sites": [

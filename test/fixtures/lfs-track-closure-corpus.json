@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; a fresh repository for every case (state empty), or one whose index holds .gitignore and a.bin (state blocklisted); no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1 and git-lfs 3.8.0; a fresh repository for every case (state empty), or one whose index holds .gitignore and a.bin (state blocklisted); no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "lfs track",

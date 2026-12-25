@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; LP64 strtoul saturation, unsigned negation and 32-bit int storage; LC_ALL=C",
+  "profile": "Git 2.56.1; LP64 strtoul saturation, unsigned negation and 32-bit int storage; LC_ALL=C",
   "cases": [
     {
       "parser": "shortlog-wrap",

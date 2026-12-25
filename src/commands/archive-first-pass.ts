@@ -1,16 +1,15 @@
 /**
  * cmd_archive runs a first parse-options pass (KEEP_ALL, no usage) that only takes -o, --remote
  * and --exec, before any help exit of the archive parser. With --remote the rest of argv is sent
- * to the server, so two outcomes are decided here whatever the later words do: a cleared
- * upload-archive program (--no-exec) makes git_connect dereference NULL and crash, and a help
- * word makes the server print usage and exit 129, so the archiver dies. Returns the refusal, or
- * `undefined`. A leading --help is rewritten by Git's dispatcher before cmd_archive runs.
+ * to the server, so one outcome is decided here whatever the later words do: a cleared
+ * upload-archive program (--no-exec) makes git_connect dereference NULL and crash. (A help word
+ * sent to the server made the archiver die until Git 2.56, where the server's usage exits 0.)
+ * Returns the refusal, or `undefined`.
  */
 export function archiveFirstPassProblem(args: readonly unknown[]): string | undefined {
   let remote: string | undefined;
   let execCleared = false;
-  let help = false;
-  for (const [index, token] of args.entries()) {
+  for (const token of args) {
     if (!Array.isArray(token)) {
       continue;
     }
@@ -26,8 +25,6 @@ export function archiveFirstPassProblem(args: readonly unknown[]): string | unde
       execCleared = false;
     } else if (flag === '--no-exec') {
       execCleared = true;
-    } else if (flag === '-h' || flag === '--help-all' || (flag === '--help' && index > 0)) {
-      help = true;
     }
   }
   if (remote === undefined) {
@@ -35,9 +32,6 @@ export function archiveFirstPassProblem(args: readonly unknown[]): string | unde
   }
   if (execCleared) {
     return '[cli.archive.remote-no-exec] --no-exec with --remote passes no upload-archive program, and Git crashes';
-  }
-  if (help) {
-    return '[cli.archive.remote-help] with --remote the server prints usage for a help word and the archiver dies';
   }
   return undefined;
 }

@@ -1,5 +1,5 @@
 {
- "profile": "Git 2.55.0, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin; a residual -h is valid when it prints usage",
+ "profile": "Git 2.56.1, LC_ALL=C; two-commit repository with a clean and with a modified worktree and index (valid only when both succeed); empty stdin; a residual -h is valid when it prints usage",
  "cases": [
   {
    "command": "diff-files",

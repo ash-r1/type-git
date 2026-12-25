@@ -3,16 +3,18 @@ import { oracleEnv, gitRunner, serialize } from './checkout-oracle.mjs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gitBaseline } from './upstream-baseline.mjs';
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-alias-parsers-'));
 const git = gitRunner(directory, oracleEnv(directory));
 /** Keep native operand words independent of production validation. */
 const operand = value => ({ operand: value });
 
+const baseline = await gitBaseline();
 try {
   await writeFile(join(directory, 'oracle-input'), 'file\n');
   await writeFile(join(directory, 'oracle-input-nul'), 'file\0');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   for (const path of ['file']) await writeFile(join(directory, path), 'one\n');
   if (git(['add', '--', '.']).status !== 0 || git(['commit', '-qm', 'seed']).status !== 0) throw new Error('Cannot seed oracle');
@@ -51,7 +53,7 @@ try {
     }
     for (const tokens of new Map(sequences.map(tokens => [JSON.stringify(tokens), tokens])).values()) record(command, tokens);
   }
-  const outputs = [['test/fixtures/alias-parser-corpus.json', JSON.stringify({ profile: 'Git 2.55.0; fixed commit dates, seeded local remote with main and dash-named remote; ordinary alias-aware clone/fetch/push option passes; all transfers local and push/fetch final probes dry-run', cases }, null, 2) + '\n']];
+  const outputs = [['test/fixtures/alias-parser-corpus.json', JSON.stringify({ profile: `Git ${baseline}; fixed commit dates, seeded local remote with main and dash-named remote; ordinary alias-aware clone/fetch/push option passes; all transfers local and push/fetch final probes dry-run`, cases }, null, 2) + '\n']];
   for (const command of ['clone', 'fetch', 'push']) {
     const rows = cases.filter(row => row.command === command);
     for (let start = 0; start < rows.length; start += 400) {

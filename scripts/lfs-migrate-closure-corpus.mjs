@@ -7,14 +7,16 @@
 // LFS filters and fresh system configuration. The corpus witnesses the closures' mappings; it is
 // not a completeness argument.
 //
-//   PATH=<git 2.55.0>:<git-lfs 3.8.0>:$PATH node scripts/lfs-migrate-closure-corpus.mjs [--check]
+//   PATH=<git ${baseline}>:<git-lfs 3.8.0>:$PATH node scripts/lfs-migrate-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-lfs-migrate-closure-'));
@@ -215,8 +217,8 @@ const policy = (tokens) =>
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') {
-    throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) {
+    throw new Error(`The oracle requires Git ${baseline}`);
   }
   if (!git(['lfs', 'version'], base).stdout.startsWith('git-lfs/3.8.0 ')) {
     throw new Error('The oracle requires git-lfs 3.8.0');
@@ -441,7 +443,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a clean clone of a local bare origin whose main branch holds an LFS-tracked a.bin, b.txt and c.txt and the tag v1; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin',
+        `Git ${baseline} and git-lfs 3.8.0; for every case a fresh copy of a clean clone of a local bare origin whose main branch holds an LFS-tracked a.bin, b.txt and c.txt and the tag v1; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin`,
       cases,
     },
     null,
