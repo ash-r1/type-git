@@ -1,0 +1,167 @@
+import type { DiffEntry, DiffOpts, Repo } from '../../core/repo.js';
+import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { diff } from '../diff.js';
+
+/** Output-format options `diffEx()` sets itself. */
+type OutputKeys =
+  | 'stat'
+  | 'nameOnly'
+  | 'nameStatus'
+  | 'context'
+  | 'nullTerminated'
+  | 'patch'
+  | 'patchWithRaw'
+  | 'numstat'
+  | 'patchWithStat'
+  | 'fullIndex'
+  | 'abbrev'
+  | 'wordDiff'
+  | 'noIndex';
+
+const OUTPUT_KEYS: readonly OutputKeys[] = [
+  'stat',
+  'nameOnly',
+  'nameStatus',
+  'context',
+  'nullTerminated',
+  'patch',
+  'patchWithRaw',
+  'numstat',
+  'patchWithStat',
+  'fullIndex',
+  'abbrev',
+  'wordDiff',
+  'noIndex',
+];
+
+/** Options of `diffEx()`: what to compare and how renames are found, not the output form. */
+export type DiffExOpts = Omit<DiffOpts, OutputKeys> & {
+  /** Also return the unified patch (a third `git diff`). */
+  withPatch?: boolean;
+};
+
+/** One changed path with its line counts. */
+export type DiffExEntry = DiffEntry & {
+  /** Lines added; absent for a binary file. */
+  additions?: number;
+  /** Lines deleted; absent for a binary file. */
+  deletions?: number;
+  /** Git counted no lines because it treats the file as binary. */
+  binary?: true;
+};
+
+export type DiffExResult = {
+  files: DiffExEntry[];
+  /** The unified patch, with `withPatch`. */
+  patch?: string;
+};
+
+const NUMSTAT_RECORD = /^(\d+|-)\t(\d+|-)\t([\s\S]*)$/;
+
+type AnyDiff = (repo: Repo, target?: string, opts?: object) => Promise<unknown>;
+
+/**
+ * Changed files with their status and line counts, and optionally the patch
+ *
+ * Runs `git diff` two or three times with the same selection: `--name-status -z`, then
+ * `--numstat -z`, and with `withPatch` the patch. Use `diff()` to run Git once and get exactly
+ * the output asked for. The runs are separate, so a change to the files between them can make
+ * `files` and `patch` disagree. During a merge conflict an unmerged path is listed twice (`U`, then
+ * its working-tree change), as Git lists it, and the patch is Git's combined diff. A path that
+ * `--numstat` does not count (with `ignoreWhitespace`, whether a whitespace-only change is listed
+ * at all depends on the Git version) has zero counts.
+ *
+ * @example
+ * ```typescript
+ * const { files } = await git.diffEx(repo, 'HEAD~1');
+ * // [{ path: 'src/a.ts', status: 'M', additions: 3, deletions: 1 }]
+ * ```
+ */
+export async function diffEx(
+  repo: Repo,
+  target?: string,
+  opts?: DiffExOpts & ExecOpts,
+): Promise<DiffExResult> {
+  const { withPatch, ...selection } = opts ?? {};
+  for (const key of OUTPUT_KEYS) {
+    if ((selection as Record<string, unknown>)[key] !== undefined) {
+      throw new GitArgumentError(`diffEx: ${key} is set by diffEx itself`);
+    }
+  }
+  const run = diff as unknown as AnyDiff;
+  const named = (await run(repo, target, { ...selection, nameStatus: true })) as {
+    files: DiffEntry[];
+  };
+  const counted = (await run(repo, target, {
+    ...selection,
+    numstat: true,
+    nullTerminated: true,
+  })) as { raw: string };
+  // Both lists come out in the same order, and an unmerged path has two records in each, so the
+  // records are paired by position. `--numstat` leaves out a path whose change it does not count
+  // (with `ignoreWhitespace`, some Git versions list a whitespace-only change in `--name-status`
+  // only): that path gets zero counts.
+  const counts = parseNumstat(counted.raw);
+  let next = 0;
+  const files = named.files.map((entry): DiffExEntry => {
+    const at = counts[next];
+    let count: [number, number] | 'binary' = [0, 0];
+    if (at !== undefined && at.key === keyOf(entry.oldPath, entry.path)) {
+      count = at.count;
+      next++;
+    }
+    return count === 'binary'
+      ? { ...entry, binary: true }
+      : { ...entry, additions: count[0], deletions: count[1] };
+  });
+  if (next !== counts.length) {
+    // A combined diff (a merge commit against all its parents) lists in --name-status only the
+    // paths that differ from every parent, while --numstat counts against the first parent.
+    throw new GitError(
+      'ParseError',
+      'diffEx: --numstat lists paths --name-status does not, as in a combined diff of a merge commit against all its parents; compare two commits',
+      { stdout: counted.raw },
+    );
+  }
+  if (!withPatch) {
+    return { files };
+  }
+  const printed = (await run(repo, target, selection)) as { raw: string };
+  return { files, patch: printed.raw };
+}
+
+function keyOf(oldPath: string | undefined, path: string): string {
+  return oldPath === undefined ? path : `${oldPath}\0${path}`;
+}
+
+/** `--numstat -z`: `<added>\t<deleted>\t<path>\0`, or `...\t\0<old>\0<new>\0` for a rename. */
+function parseNumstat(stdout: string): { key: string; count: [number, number] | 'binary' }[] {
+  const counts: { key: string; count: [number, number] | 'binary' }[] = [];
+  const records = stdout.split('\0');
+  let i = 0;
+  while (i < records.length) {
+    const record = records[i++];
+    if (record === undefined || record === '') {
+      continue;
+    }
+    const match = NUMSTAT_RECORD.exec(record);
+    if (!match) {
+      throw new GitError('ParseError', 'diffEx: unexpected numstat record', { stdout });
+    }
+    const [, added = '-', deleted = '-', rest = ''] = match;
+    let key = rest;
+    if (rest === '') {
+      const oldPath = records[i++];
+      const path = records[i++];
+      if (oldPath === undefined || path === undefined) {
+        throw new GitError('ParseError', 'diffEx: missing rename paths', { stdout });
+      }
+      key = keyOf(oldPath, path);
+    }
+    counts.push({
+      key,
+      count: added === '-' || deleted === '-' ? 'binary' : [Number(added), Number(deleted)],
+    });
+  }
+  return counts;
+}

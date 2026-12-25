@@ -120,14 +120,15 @@ describe('options are read once', () => {
     expect(Number(await run(repo, ['rev-list', '--count', 'HEAD']))).toBeGreaterThan(1);
   });
 
-  it('branchCreate does not run a second command added after the call', async () => {
+  it('branchCreate uses the start point it validated, not one added after the call', async () => {
     const repo = await withMerge();
-    const opts: { setUpstreamTo?: string } = {};
+    const opts: { startPoint?: string } = {};
     const pending = branchCreate(repo, 'topic', opts);
-    opts.setUpstreamTo = 'main';
+    opts.startPoint = 'HEAD~1';
     await pending;
-    const upstream = await raw(repo, ['rev-parse', '--abbrev-ref', 'topic@{upstream}']);
-    expect(upstream.exitCode).not.toBe(0);
+    const topic = await raw(repo, ['rev-parse', 'topic']);
+    const head = await raw(repo, ['rev-parse', 'HEAD']);
+    expect(topic.stdout).toBe(head.stdout);
   });
 
   it('fetch uses the server options it validated, even if the caller changes the array', async () => {

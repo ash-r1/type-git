@@ -64,7 +64,8 @@ describe('command functions', () => {
     expect(await hasDiff(repo, undefined, { staged: true })).toBe(true);
     expect(await diff(repo, undefined, { staged: true, nameOnly: true })).toEqual(['a.txt']);
     const result = await commit(repo, { message: 'first' });
-    expect((await log(repo)).map((c) => c.hash)).toEqual([result.hash]);
+    expect(result.raw).toContain('first');
+    expect((await log(repo)).map((c) => c.subject)).toEqual(['first']);
     await branchCreate(repo, 'topic');
     expect(await branchCurrent(repo)).toBe('main');
     expect((await branchList(repo)).map((b) => b.name).sort()).toEqual(['main', 'topic']);

@@ -7,6 +7,7 @@ import type {
   SubmoduleInfo,
   SubmoduleOpts,
   SubmoduleSetBranchOpts,
+  SubmoduleState,
   SubmoduleStatusOpts,
   SubmoduleSummaryOpts,
   SubmoduleSyncOpts,
@@ -21,114 +22,57 @@ import { repoStateOf } from '../internal/repo-state.js';
  * List submodules
  *
  * Wraps: `git submodule status`
+ *
+ * Each entry is one line of `git submodule status`: the state its first character shows, the
+ * commit, and the rest of the line as Git printed it (`pathAndDescribe`). Git prints the path
+ * unquoted and a checked-out submodule's line ends with ` (<describe>)`, whose name comes from a
+ * tag object and can hold spaces and ` (`, so the path and the describe part are not split. For an
+ * `uninitialized` or `conflict` entry the rest is the path alone. When you need the paths
+ * themselves, list the gitlinks of the index from a handle on the top-level directory:
+ * `raw(repo, ['ls-files', '-z', '--stage'])`, keeping the records whose mode is `160000` (an
+ * unmerged gitlink has one record per stage). Names, URLs and branches live in `.gitmodules`;
+ * read them with `configGet`/`configList` on that file. A path that holds a newline (possible
+ * only through a hand-edited `.gitmodules`) cannot be read from this output: its remainder
+ * continues on lines of its own, which reject with a `ParseError`, are skipped when empty, or
+ * read as further entries when they look like status lines.
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  const result = await runner.run(context, ['submodule', 'status'], {
-    signal: opts?.signal,
-  });
-
-  if (result.aborted) {
-    runner.checkResult(context, ['submodule', 'status'], result);
-  }
-  if (result.exitCode !== 0 || result.stdout.trim() === '') {
-    return [];
-  }
-
-  // .gitmodules keys its entries by submodule name, which can differ from the path: read every
-  // entry once and look each listed path up by its `path` value.
-  const configArgs = ['config', '-z', '-f', '.gitmodules', '--get-regexp', '^submodule\\.'];
-  const config = await runner.run(context, configArgs, { signal: opts?.signal });
-  // Exit 1 means no .gitmodules entries; other failures leave every URL unknown, as before.
-  if (config.aborted) {
-    runner.checkResult(context, configArgs, config);
-  }
-  const entries = new Map<string, { path?: string; url?: string; branch?: string }>();
-  // The section whose `path` comes last in the file wins, as in Git.
-  const nameOfPath = new Map<string, string>();
-  for (const record of config.exitCode === 0 ? config.stdout.split('\0') : []) {
-    const newline = record.indexOf('\n');
-    const key = newline < 0 ? record : record.slice(0, newline);
-    const value = newline < 0 ? '' : record.slice(newline + 1);
-    const match = key.match(/^submodule\.(.+)\.(path|url|branch)$/s);
-    const name = match?.[1];
-    const field = match?.[2] as 'path' | 'url' | 'branch' | undefined;
-    // Git ignores a name with a ".." component and a path or URL that reads as an option.
-    if (
-      name === undefined ||
-      field === undefined ||
-      name.split(/[/\\]/).includes('..') ||
-      (field !== 'branch' && value.startsWith('-'))
-    ) {
-      continue;
-    }
-    const entry = entries.get(name) ?? {};
-    if (field === 'path') {
-      if (entry.path !== undefined && nameOfPath.get(entry.path) === name) {
-        nameOfPath.delete(entry.path);
-      }
-      nameOfPath.set(value, name);
-    }
-    entry[field] = value;
-    entries.set(name, entry);
-  }
-
-  // `submodule status` prints paths unquoted and a describe part can hold any tag name, so its
-  // lines are read against the gitlink paths of the index, in the same order.
-  // ":/" lists the whole index relative to the handle's directory, as `submodule status` does.
-  const lsArgs = ['ls-files', '-z', '--stage', '--', ':/'];
-  const listed = await runner.run(context, lsArgs, {
-    signal: opts?.signal,
-    env: { GIT_LITERAL_PATHSPECS: '0' },
-  });
-  runner.checkResult(context, lsArgs, listed);
-  const gitlinks: string[] = [];
-  for (const record of listed.stdout.split('\0')) {
-    const tab = record.indexOf('\t');
-    const path = record.slice(tab + 1);
-    // An unmerged gitlink has one index entry per stage and one status line.
-    if (record.startsWith('160000 ') && tab > 0 && gitlinks.at(-1) !== path) {
-      gitlinks.push(path);
-    }
-  }
+  const args = ['submodule', 'status'];
+  const result = await runner.run(context, args, { signal: opts?.signal });
+  runner.checkResult(context, args, result);
 
   const submodules: SubmoduleInfo[] = [];
-  const stdout = result.stdout;
-  let at = 0;
-  for (const path of gitlinks) {
-    // Format: <state><sha1> <path>[ (<describe>)]; only the " " and "+" states carry a describe
-    // part, which holds no newline.
-    const head = /^([ +\-U]?)([a-f0-9]+) /.exec(stdout.slice(at));
-    const describes = head?.[1] !== '-' && head?.[1] !== 'U';
-    const commit = head?.[2];
-    const start = at + (head?.[0].length ?? 0);
-    if (commit === undefined || !stdout.startsWith(path, start)) {
+  for (const line of result.stdout.split('\n')) {
+    if (line === '') {
       continue;
     }
-    const end = stdout.indexOf('\n', start + path.length);
-    const tail = stdout.slice(start + path.length, end < 0 ? undefined : end).replace(/\r$/, '');
-    if (tail !== '' && !(describes && tail.startsWith(' (') && tail.endsWith(')'))) {
-      continue;
+    // Format: <state><object ID> <path>[ (<describe>)]
+    const head = /^([ +\-U])([a-f0-9]{40}(?:[a-f0-9]{24})?) /.exec(line);
+    const pathAndDescribe = head ? line.slice(head[0].length) : '';
+    if (!head || pathAndDescribe === '') {
+      // A line that no state starts, such as the rest of a path that holds a newline.
+      throw new GitError('ParseError', `git submodule status printed an unknown line: ${line}`, {
+        stdout: result.stdout,
+      });
     }
-    at = end < 0 ? stdout.length : end + 1;
-    const name = nameOfPath.get(path) ?? path;
-    const entry = entries.get(name);
-    submodules.push({
-      name,
-      path,
-      url: entry?.url ?? '',
-      branch: entry?.branch,
-      commit,
-    });
+    const state = SUBMODULE_STATES[head[1] as string] as SubmoduleState;
+    // A conflicted gitlink is printed with the null object ID, which names no commit.
+    submodules.push(
+      state === 'conflict'
+        ? { state, pathAndDescribe }
+        : { state, commit: head[2] as string, pathAndDescribe },
+    );
   }
-
-  if (stdout.slice(at).trim() !== '') {
-    // The index changed between the two reads, or a line has a form this reader does not know.
-    throw new GitError('ParseError', 'git submodule status output does not match the index');
-  }
-
   return submodules;
 }
+
+const SUBMODULE_STATES: Record<string, SubmoduleState> = {
+  ' ': 'current',
+  '+': 'modified',
+  '-': 'uninitialized',
+  U: 'conflict',
+};
 
 /**
  * Initialize submodules

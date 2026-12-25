@@ -24,7 +24,6 @@ const BRANCH_CREATE_OPTION_KEYS = [
     startPoint: true,
     force: true,
     track: true,
-    setUpstreamTo: true,
     createReflog: true,
     recurseSubmodules: true,
   }),
@@ -183,16 +182,15 @@ export async function branchCreate(
   options?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
+  if ((options as { setUpstreamTo?: unknown } | undefined)?.setUpstreamTo !== undefined) {
+    // Removed in 0.12: it ran a second command. Untyped callers are told instead of ignored.
+    throw new GitArgumentError(
+      'branchCreate: setUpstreamTo was removed; call branchSetUpstream() after branchCreate()',
+    );
+  }
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, BRANCH_CREATE_OPTION_KEYS);
   const args = ['branch'];
-  if (opts?.setUpstreamTo && opts.recurseSubmodules) {
-    // The upstream would be set in the superproject only, after creating the branch in
-    // every submodule; Git itself refuses --set-upstream-to with --recurse-submodules.
-    throw new GitArgumentError(
-      'branchCreate: setUpstreamTo cannot be combined with recurseSubmodules',
-    );
-  }
 
   // Existing options
   if (opts?.force) {
@@ -222,20 +220,36 @@ export async function branchCreate(
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
+}
 
-  // --set-upstream-to is its own branch action: Git refuses it together with creation (with
-  // a start point) or treats the name as an existing branch, so it runs as a second command.
-  if (opts?.setUpstreamTo) {
-    await runner.runOrThrow(
-      context,
-      [
-        'branch',
-        `--set-upstream-to=${opts.setUpstreamTo}`,
-        checkedOperand('branchCreate', 'name', name),
-      ],
-      { signal: opts?.signal },
-    );
-  }
+/**
+ * Set the upstream of a branch
+ *
+ * Wraps: `git branch --set-upstream-to=<upstream> <branch>`
+ *
+ * @example
+ * ```typescript
+ * await git.branchCreate(repo, 'topic', { startPoint: 'origin/main' });
+ * await git.branchSetUpstream(repo, 'topic', 'origin/main');
+ * ```
+ */
+export async function branchSetUpstream(
+  repo: Repo,
+  branch: string,
+  upstream: string,
+  opts?: ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  // The upstream is attached to the option (`=`), so a value starting with '-' stays its value.
+  await runner.runOrThrow(
+    context,
+    [
+      'branch',
+      `--set-upstream-to=${checkedOperand('branchSetUpstream', 'upstream', upstream)}`,
+      checkedOperand('branchSetUpstream', 'branch', branch),
+    ],
+    { signal: opts?.signal },
+  );
 }
 
 /**

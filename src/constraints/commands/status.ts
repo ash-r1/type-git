@@ -6,6 +6,7 @@ export const statusConstraints = [
     id: 'status.unsupported',
     kind: 'unsupported',
     keys: ['verbose'],
+    removed: true,
     origin: 'type-git',
     reason: 'The status result contains porcelain entries, not verbose patch output.',
     source: contract,
