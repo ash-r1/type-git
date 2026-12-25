@@ -135,20 +135,20 @@ describe('High-level API', () => {
         throw new Error('expected a current branch');
       }
 
-      // Git treats --set-upstream-to as its own action; one command would not create it.
-      await tg.branchCreate(repo, 'feature', { setUpstreamTo: base, startPoint: 'HEAD' });
+      await tg.branchCreate(repo, 'feature', { startPoint: 'HEAD' });
+      await tg.branchSetUpstream(repo, 'feature', base);
       const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'feature')).toBe(true);
       const upstream = await tg.raw(repo, ['rev-parse', '--abbrev-ref', 'feature@{upstream}']);
       expect(upstream.stdout.trim()).toBe(base);
     });
 
-    it('refuses setUpstreamTo with recurseSubmodules before running Git', async () => {
+    it('refuses the removed setUpstreamTo option before running Git', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
       await expect(
-        tg.branchCreate(repo, 'feature', { setUpstreamTo: 'main', recurseSubmodules: true }),
+        tg.branchCreate(repo, 'feature', { setUpstreamTo: 'main' } as never),
       ).rejects.toThrow(GitArgumentError);
       const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'feature')).toBe(false);
@@ -392,7 +392,7 @@ describe('High-level API', () => {
         await writeFile(join(repoPath, 'test.txt'), 'hello');
         await tg.add(repo, 'test.txt');
 
-        const result = await tg.commit(repo, { message: 'Add test file' });
+        const result = await tg.commitExtended(repo, { message: 'Add test file' });
 
         expect(result.hash).toBeTruthy();
         expect(result.summary).toBe('Add test file');
@@ -403,7 +403,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const result = await tg.commit(repo, {
+      const result = await tg.commitExtended(repo, {
         message: 'Empty commit',
         allowEmpty: true,
       });
@@ -650,7 +650,7 @@ describe('High-level API', () => {
 
       // Switch back to original branch and merge
       await tg.switch(repo, mainBranch);
-      const result = await tg.merge(repo, 'feature');
+      const result = await tg.mergeExtended(repo, 'feature');
 
       expect(result.success).toBe(true);
       expect(result.fastForward).toBe(true);

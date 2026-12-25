@@ -289,8 +289,9 @@ for (const entry of status.entries) {
 }
 
 await git.add(repo, ['notes.txt']); // a path or a list of paths
-const { hash, summary } = await git.commit(repo, { message: 'docs: add notes' });
+await git.commit(repo, { message: 'docs: add notes' }); // runs `git commit` once
 await git.commit(repo, { all: true, message: 'fix: typo' }); // like `git commit -a`
+const { hash, summary } = await git.commitExtended(repo, { message: 'docs: more notes' });
 await git.push(repo); // to the upstream of the current branch
 ```
 
@@ -330,7 +331,7 @@ conflict report on standard output, so read `error.context.stdout`; `error.messa
 Merge a branch and handle conflicts:
 
 ```typescript
-const result = await git.merge(repo, 'feature/notes');
+const result = await git.mergeExtended(repo, 'feature/notes');
 if (!result.success) {
   console.log(result.conflicts); // ['notes.txt']
   // Edit the files to resolve the conflicts, then stage them and commit
@@ -339,8 +340,10 @@ if (!result.success) {
 }
 ```
 
-A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
-rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+`mergeExtended()` reads the outcome back (the new HEAD, whether it was a fast-forward, and on a
+conflict the conflicted paths from `git status`): a merge that stops on conflicts resolves to
+`{ success: false, conflicts }` instead of rejecting. The plain `merge()` runs `git merge` once,
+returns what it printed as `raw`, and rejects with a `GitError` of category `conflict`. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
 Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
 a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`, or
 `'D'` and `'U'` when your side deleted the file).
@@ -348,6 +351,16 @@ The paths in `conflicts` are relative to the repository root, while `add()` read
 relative to `repo.workdir`, so the example assumes a handle opened at the top-level directory. To
 give up instead, `git.merge(repo, 'feature/notes', { abort: true })` runs `git merge --abort`
 (the branch argument is not used then).
+
+### Plain and Extended functions
+
+A command function runs Git once and returns what the command printed: parsed when Git prints a
+stable format (`status()`, `log()`, `diff(..., { nameStatus: true })`), and otherwise as `raw`
+text (`commit()`, `merge()`, `diff()`). It adds no output option and no second Git call you did
+not ask for. For the frequent commands, an `Extended` function puts a richer result together
+from several calls: `commitExtended()` (the new commit's hash, branch, subject and counts),
+`mergeExtended()` (the new HEAD, fast-forward, conflicted paths) and `diffExtended()` (changed
+files with line counts, and the patch).
 
 ### Errors
 

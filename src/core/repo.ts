@@ -925,14 +925,6 @@ export type BranchCreateOpts = {
   track?: boolean;
 
   // New options
-  /**
-   * Set the upstream of the new branch after creating it. Git treats --set-upstream-to as a
-   * separate action, so this runs `git branch --set-upstream-to` as a second command. If that
-   * fails (for example because the upstream is not a branch), the branch has already been
-   * created, or with `force` an existing branch has already been reset. Cannot be combined
-   * with `recurseSubmodules`.
-   */
-  setUpstreamTo?: string;
   /** Create the branch's reflog */
   createReflog?: boolean;
   /** Also update submodules */
@@ -1108,6 +1100,12 @@ export type CommitOpts = CheckedOptions<
 /**
  * Commit result
  */
+/** `commit()`: what `git commit` printed on standard output. */
+export type CommitOutput = {
+  raw: string;
+};
+
+/** `commitExtended()`: the new commit, read back from the repository after `git commit`. */
 export type CommitResult = {
   /** Commit hash */
   hash: string;
@@ -1343,6 +1341,12 @@ export type MergeOpts = CheckedOptions<
 /**
  * Merge result
  */
+/** `merge()`: what `git merge` printed on standard output. */
+export type MergeOutput = {
+  raw: string;
+};
+
+/** `mergeExtended()`: the outcome, with the conflicted paths read back on a conflict. */
 export type MergeResult = {
   success: boolean;
   hash?: string;

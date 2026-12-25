@@ -240,7 +240,6 @@ export const BRANCH_CREATE = {
   recurseSubmodules: true,
   force: true,
   startPoint: 'HEAD',
-  setUpstreamTo: 'origin/main',
   createReflog: true,
 } satisfies Samples<BranchCreateOpts>;
 
