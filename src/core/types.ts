@@ -493,6 +493,9 @@ export class GitArgumentError extends GitError {
   /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
     super('InvalidArgument', redactMessageUrls(message));
+    // The caller already redacted the value it quotes (for example a config key and value), so
+    // only URL user information is replaced here, as before this class extended GitError.
+    this.message = redactMessageUrls(message);
     this.name = 'GitArgumentError';
   }
 }
