@@ -2,7 +2,7 @@ import type { DiffEntry, DiffOpts, Repo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { diff } from '../diff.js';
 
-/** Output-format options `diffExtended()` sets itself. */
+/** Output-format options `diffEx()` sets itself. */
 type OutputKeys =
   | 'stat'
   | 'nameOnly'
@@ -34,14 +34,14 @@ const OUTPUT_KEYS: readonly OutputKeys[] = [
   'noIndex',
 ];
 
-/** Options of `diffExtended()`: what to compare and how renames are found, not the output form. */
-export type DiffExtendedOpts = Omit<DiffOpts, OutputKeys> & {
+/** Options of `diffEx()`: what to compare and how renames are found, not the output form. */
+export type DiffExOpts = Omit<DiffOpts, OutputKeys> & {
   /** Also return the unified patch (a third `git diff`). */
   withPatch?: boolean;
 };
 
 /** One changed path with its line counts. */
-export type DiffExtendedEntry = DiffEntry & {
+export type DiffExEntry = DiffEntry & {
   /** Lines added; absent for a binary file. */
   additions?: number;
   /** Lines deleted; absent for a binary file. */
@@ -50,8 +50,8 @@ export type DiffExtendedEntry = DiffEntry & {
   binary?: true;
 };
 
-export type DiffExtendedResult = {
-  files: DiffExtendedEntry[];
+export type DiffExResult = {
+  files: DiffExEntry[];
   /** The unified patch, with `withPatch`. */
   patch?: string;
 };
@@ -73,19 +73,19 @@ type AnyDiff = (repo: Repo, target?: string, opts?: object) => Promise<unknown>;
  *
  * @example
  * ```typescript
- * const { files } = await git.diffExtended(repo, 'HEAD~1');
+ * const { files } = await git.diffEx(repo, 'HEAD~1');
  * // [{ path: 'src/a.ts', status: 'M', additions: 3, deletions: 1 }]
  * ```
  */
-export async function diffExtended(
+export async function diffEx(
   repo: Repo,
   target?: string,
-  opts?: DiffExtendedOpts & ExecOpts,
-): Promise<DiffExtendedResult> {
+  opts?: DiffExOpts & ExecOpts,
+): Promise<DiffExResult> {
   const { withPatch, ...selection } = opts ?? {};
   for (const key of OUTPUT_KEYS) {
     if ((selection as Record<string, unknown>)[key] !== undefined) {
-      throw new GitArgumentError(`diffExtended: ${key} is set by diffExtended itself`);
+      throw new GitArgumentError(`diffEx: ${key} is set by diffEx itself`);
     }
   }
   const run = diff as unknown as AnyDiff;
@@ -103,7 +103,7 @@ export async function diffExtended(
   // only): that path gets zero counts.
   const counts = parseNumstat(counted.raw);
   let next = 0;
-  const files = named.files.map((entry): DiffExtendedEntry => {
+  const files = named.files.map((entry): DiffExEntry => {
     const at = counts[next];
     let count: [number, number] | 'binary' = [0, 0];
     if (at !== undefined && at.key === keyOf(entry.oldPath, entry.path)) {
@@ -119,7 +119,7 @@ export async function diffExtended(
     // paths that differ from every parent, while --numstat counts against the first parent.
     throw new GitError(
       'ParseError',
-      'diffExtended: --numstat lists paths --name-status does not, as in a combined diff of a merge commit against all its parents; compare two commits',
+      'diffEx: --numstat lists paths --name-status does not, as in a combined diff of a merge commit against all its parents; compare two commits',
       { stdout: counted.raw },
     );
   }
@@ -146,7 +146,7 @@ function parseNumstat(stdout: string): { key: string; count: [number, number] | 
     }
     const match = NUMSTAT_RECORD.exec(record);
     if (!match) {
-      throw new GitError('ParseError', 'diffExtended: unexpected numstat record', { stdout });
+      throw new GitError('ParseError', 'diffEx: unexpected numstat record', { stdout });
     }
     const [, added = '-', deleted = '-', rest = ''] = match;
     let key = rest;
@@ -154,7 +154,7 @@ function parseNumstat(stdout: string): { key: string; count: [number, number] | 
       const oldPath = records[i++];
       const path = records[i++];
       if (oldPath === undefined || path === undefined) {
-        throw new GitError('ParseError', 'diffExtended: missing rename paths', { stdout });
+        throw new GitError('ParseError', 'diffEx: missing rename paths', { stdout });
       }
       key = keyOf(oldPath, path);
     }

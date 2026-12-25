@@ -9,7 +9,7 @@ import { repoStateOf } from '../internal/repo-state.js';
  *
  * Wraps: `git commit` (once)
  *
- * Returns what Git printed (`raw`, its standard output). Use `commitExtended()` for the new
+ * Returns what Git printed (`raw`, its standard output). Use `commitEx()` for the new
  * commit's hash, branch, subject and line counts.
  *
  * @example

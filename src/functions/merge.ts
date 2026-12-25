@@ -12,13 +12,13 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
  *
  * Returns what Git printed (`raw`, its standard output). A merge that stops on conflicts throws
  * `GitError` with category `conflict` (Git's output, with its `CONFLICT` lines, is in the
- * error's context); read the conflicted paths with `status()`. Use `mergeExtended()` for the
+ * error's context); read the conflicted paths with `status()`. Use `mergeEx()` for the
  * new HEAD, whether it was a fast-forward, and the conflicted paths as a result.
  *
  * To conclude a merge in progress, pass only the options: `merge(repo, { continue: true })`.
  * `continue` runs `git -c core.editor=: merge --continue`, which commits the prepared message
  * as it is; with `commit.cleanup` set to `whitespace` or `verbatim`, its comment lines stay in
- * the message (`mergeExtended()` strips them).
+ * the message (`mergeEx()` strips them).
  *
  * @example
  * ```typescript

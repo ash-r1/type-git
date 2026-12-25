@@ -13,7 +13,7 @@ import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { branchList } from './branch.js';
-import { mergeExtended as merge } from './extended/merge.js';
+import { mergeEx as merge } from './extended/merge.js';
 import { init } from './git/init.js';
 import { rebase } from './rebase.js';
 import { raw } from './repository.js';

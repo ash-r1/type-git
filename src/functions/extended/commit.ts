@@ -14,11 +14,11 @@ import { commit } from '../commit.js';
  *
  * @example
  * ```typescript
- * const result = await git.commitExtended(repo, { message: 'feat: add new feature' });
+ * const result = await git.commitEx(repo, { message: 'feat: add new feature' });
  * console.log(result.hash, result.filesChanged);
  * ```
  */
-export async function commitExtended(
+export async function commitEx(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,
 ): Promise<CommitResult> {
