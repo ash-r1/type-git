@@ -12,9 +12,14 @@ import { merge } from '../merge.js';
  * Runs `git merge` through `merge()`, with `git rev-parse` before and after it for the new
  * HEAD and to tell a fast-forward, and on a failure `git status --porcelain=v2 -z` for the
  * conflicted paths. A merge that stops on conflicts resolves to `{ success: false, conflicts }`
- * instead of throwing; any other failure throws. Use `merge()` to run Git once. With
- * `autostash`, Git exits 0 even when re-applying the stash conflicts, so the result is a success
- * while the working tree holds conflicts: check `status()` after such a merge.
+ * instead of throwing; any other failure throws. Use `merge()` to run Git once.
+ *
+ * After a successful merge it also runs `git status --porcelain=v2 -z --untracked-files=no`.
+ * Git refuses to start a merge while the index holds unresolved entries, so an entry found
+ * there came from re-applying an autostash (`autostash`, or `merge.autostash` in the config):
+ * Git exits 0, keeps the stash and leaves the paths conflicted. Those paths are returned in
+ * `autostashConflicts`; the merge itself is done, so there is nothing to continue or abort.
+ * Resolve the paths, then drop the stash entry.
  *
  * `continue` reads `commit.cleanup` first: with `whitespace` or `verbatim`, Git would keep the
  * comment lines of the prepared message, so the commit is made with `strip`.
@@ -107,5 +112,15 @@ export async function mergeExtended(
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
   const fastForward = hash !== previous && merged.exitCode === 0 && merged.stdout.trim() === hash;
-  return { success: true, hash, fastForward };
+  const status = await runner.runOrThrow(
+    context,
+    ['status', '--porcelain=v2', '-z', '--untracked-files=no'],
+    { signal },
+  );
+  const autostashConflicts = parsePorcelainV2(status.stdout)
+    .filter((entry) => entry.type === 'unmerged')
+    .map((entry) => entry.path);
+  return autostashConflicts.length > 0
+    ? { success: true, hash, fastForward, autostashConflicts }
+    : { success: true, hash, fastForward };
 }

@@ -3,6 +3,7 @@
  * Extended versions (the outcome read back).
  */
 
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,6 +20,14 @@ import { merge } from '../merge.js';
 import { raw } from '../repository.js';
 import { commitExtended } from './commit.js';
 import { mergeExtended } from './merge.js';
+
+/** `git merge --autostash` and `merge.autostash` arrived in Git 2.27. */
+const MERGE_AUTOSTASH = (() => {
+  const [major = 0, minor = 0] = (execFileSync('git', ['--version']).toString().match(/\d+/g) ?? [])
+    .slice(0, 2)
+    .map(Number);
+  return major > 2 || (major === 2 && minor >= 27);
+})();
 
 describe('plain commit and merge, and their Extended versions', () => {
   let tempDir: string;
@@ -193,6 +202,42 @@ describe('plain commit and merge, and their Extended versions', () => {
     expect(error).toBeInstanceOf(GitError);
     expect(error).not.toMatchObject({ category: 'conflict' });
   });
+
+  it.skipIf(!MERGE_AUTOSTASH)(
+    'mergeExtended reports the paths a conflicting autostash left behind',
+    async () => {
+      await writeFile(join(repo.workdir, 'g'), 'g\n');
+      await run(['add', 'g']);
+      await run(['commit', '-q', '-m', 'g']);
+      await run(['checkout', '-q', '-b', 'topic']);
+      await writeFile(join(repo.workdir, 'f'), 'topic\n');
+      await run(['commit', '-q', '-am', 'topic']);
+      await run(['checkout', '-q', 'main']);
+      await writeFile(join(repo.workdir, 'f'), 'local\n');
+      await writeFile(join(repo.workdir, 'g'), 'local\n');
+      const topic = await run(['rev-parse', 'topic']);
+      // Git exits 0 and keeps the stash; the merge itself is done.
+      expect(await mergeExtended(repo, 'topic', { autostash: true })).toEqual({
+        success: true,
+        hash: topic,
+        fastForward: true,
+        autostashConflicts: ['f'],
+      });
+      expect(await run(['stash', 'list'])).toMatch(/autostash/);
+
+      // The config setting has the same effect, and a clean re-apply reports nothing.
+      await run(['reset', '-q', '--hard', 'main@{1}']);
+      await run(['stash', 'drop', '-q']);
+      await run(['config', 'merge.autostash', 'true']);
+      await writeFile(join(repo.workdir, 'g'), 'local\n');
+      expect(await mergeExtended(repo, 'topic')).toEqual({
+        success: true,
+        hash: topic,
+        fastForward: true,
+      });
+      expect(await readFile(join(repo.workdir, 'g'), 'utf8')).toBe('local\n');
+    },
+  );
 
   it('mergeExtended reads "-" as the previously checked-out branch', async () => {
     await run(['checkout', '-q', '-b', 'feature']);

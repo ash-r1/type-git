@@ -1358,6 +1358,12 @@ export type MergeResult = {
    */
   conflicts?: string[];
   fastForward?: boolean;
+  /**
+   * Paths left conflicted when the merge succeeded but re-applying its autostash did not.
+   * Git keeps the stash entry; resolve the paths and drop it. Paths are relative to the top of
+   * the working tree, as in `conflicts`. Set only by `mergeExtended()`.
+   */
+  autostashConflicts?: string[];
 };
 
 /**
