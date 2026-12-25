@@ -60,9 +60,18 @@ describe('0.4 typed output contracts (real Git)', () => {
     expect(await tg.diff(repo, undefined, { staged: true, nameOnly: true })).toEqual(
       expect.arrayContaining(SPECIAL_NAMES),
     );
-    expect((await tg.diff(repo, undefined, { staged: true, nameStatus: true })).files).toEqual(
+    const nameStatus = await tg.diff(repo, undefined, { staged: true, nameStatus: true });
+    expect(Object.keys(nameStatus)).toEqual(['files']);
+    expect(nameStatus.files).toEqual(
       expect.arrayContaining(SPECIAL_NAMES.map((path) => ({ path, status: 'A' }))),
     );
+    // Without nameOnly or nameStatus, the result is Git's output as printed, and nothing else.
+    const patch = await tg.diff(repo, undefined, { staged: true });
+    expect(Object.keys(patch)).toEqual(['raw']);
+    expect(patch.raw).toContain('new file mode');
+    const numstat = await tg.diff(repo, undefined, { staged: true, numstat: true });
+    expect(Object.keys(numstat)).toEqual(['raw']);
+    expect(numstat.raw).toMatch(/^1\t0\t/m);
     await tg.commit(repo, { message: 'files' });
     expect(await tg.lsTree(repo, 'HEAD', { nameOnly: true })).toEqual(
       expect.arrayContaining(SPECIAL_NAMES),
@@ -203,7 +212,10 @@ describe('0.4 typed output contracts (real Git)', () => {
     await writeFile(join(repo.workdir, 'conflict'), 'changed\n');
     await tg.add(repo, 'conflict');
     await tg.commit(repo, { message: 'modify' });
-    expect(await tg.merge(repo, 'main')).toMatchObject({ success: false, conflicts: ['conflict'] });
+    expect(await tg.mergeExtended(repo, 'main')).toMatchObject({
+      success: false,
+      conflicts: ['conflict'],
+    });
   });
 
   it('keeps pre-existing files when init or clone is cancelled', async () => {
@@ -326,7 +338,7 @@ it('commit stats are independent of human-readable quiet output', async () => {
     await tg.configSet(repo, 'user.email', 'test@example.com');
     await writeFile(join(repo.workdir, 'file'), 'one\ntwo\n');
     await tg.add(repo, 'file');
-    expect(await tg.commit(repo, { message: 'initial', quiet: true })).toMatchObject({
+    expect(await tg.commitExtended(repo, { message: 'initial', quiet: true })).toMatchObject({
       filesChanged: 1,
       insertions: 2,
       deletions: 0,

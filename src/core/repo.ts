@@ -17,12 +17,8 @@ export type RepoLsRemoteOpts = CheckedOptions<
     tags?: boolean;
     /** Show only actual refs (not peeled tags) */
     refsOnly?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    getUrl?: boolean;
     /** Sort refs by the given key (e.g., 'version:refname') */
     sort?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    symref?: boolean;
     /** Specific refs to query (branch names, tag names, or full ref paths) */
     refs?: string[];
   },
@@ -185,8 +181,6 @@ export type StatusOpts = CheckedOptions<
     untracked?: 'no' | 'normal' | 'all';
 
     // New options
-    /** @deprecated Use raw() for this operation or output format. */
-    verbose?: boolean;
     /** Show stash information */
     showStash?: boolean;
     /** Compute ahead/behind counts for the branch */
@@ -315,14 +309,6 @@ export type LogOpts = CheckedOptions<
      * `decorateRefs` is given.
      */
     decorate?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    stat?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    shortstat?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    nameOnly?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    nameStatus?: boolean;
     /** Show only merge commits */
     merges?: boolean;
     /** Do not show merge commits */
@@ -378,8 +364,6 @@ export type FetchOpts = CheckedOptions<
     atomic?: boolean;
     /** Force update of local branches */
     force?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    multiple?: boolean;
     /** Do not fetch any tags */
     noTags?: boolean;
     /**
@@ -556,10 +540,6 @@ export type AddOpts = CheckedOptions<
     update?: boolean;
     /** Force add of ignored files */
     force?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    interactive?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    patch?: boolean;
 
     // New options
     /** Be verbose */
@@ -945,14 +925,6 @@ export type BranchCreateOpts = {
   track?: boolean;
 
   // New options
-  /**
-   * Set the upstream of the new branch after creating it. Git treats --set-upstream-to as a
-   * separate action, so this runs `git branch --set-upstream-to` as a second command. If that
-   * fails (for example because the upstream is not a branch), the branch has already been
-   * created, or with `force` an existing branch has already been reset. Cannot be combined
-   * with `recurseSubmodules`.
-   */
-  setUpstreamTo?: string;
   /** Create the branch's reflog */
   createReflog?: boolean;
   /** Also update submodules */
@@ -1076,8 +1048,6 @@ export type CommitOpts = CheckedOptions<
     author?: string;
     /** Override commit date */
     date?: string | Date;
-    /** @deprecated Use raw() for this operation or output format. */
-    dryRun?: boolean;
     /** Bypass pre-commit and commit-msg hooks */
     noVerify?: boolean;
     /** GPG-sign the commit with the default key */
@@ -1092,8 +1062,6 @@ export type CommitOpts = CheckedOptions<
     verbose?: boolean;
     /** Read commit message from file */
     file?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    reeditMessage?: string;
     /** Take existing commit message and reuse it */
     reuseMessage?: string;
     /** Create a fixup commit for the specified commit */
@@ -1132,6 +1100,12 @@ export type CommitOpts = CheckedOptions<
 /**
  * Commit result
  */
+/** `commit()`: what `git commit` printed on standard output. */
+export type CommitOutput = {
+  raw: string;
+};
+
+/** `commitExtended()`: the new commit, read back from the repository after `git commit`. */
 export type CommitResult = {
   /** Commit hash */
   hash: string;
@@ -1206,8 +1180,6 @@ export type DiffOpts = CheckedOptions<
      * revision or `staged`; Git rejects it alone, and rejects a range target (`A..B`).
      */
     mergeBase?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    noIndex?: boolean;
     /** Show word diff */
     wordDiff?: 'color' | 'plain' | 'porcelain' | 'none';
   },
@@ -1269,17 +1241,20 @@ export type DiffEntry = {
   /** Rename/copy similarity percentage. */
   similarity?: number;
   oldPath?: string;
-  additions?: number;
-  deletions?: number;
 };
 
-/**
- * Diff result
- */
-export type DiffResult = {
-  files: DiffEntry[];
-  raw?: string;
+/** `diff()` without `nameOnly` or `nameStatus`: Git's output as printed for the options. */
+export type DiffOutput = {
+  raw: string;
 };
+
+/** `diff()` with `nameStatus`: each changed path with its status. */
+export type DiffNameStatus = {
+  files: DiffEntry[];
+};
+
+/** What `diff()` returns when the options do not tell which form: see `DiffOutput` and `DiffNameStatus`. */
+export type DiffResult = DiffOutput | DiffNameStatus;
 
 /**
  * Options for concluding a merge in progress, which needs no branch: one of `abort`,
@@ -1366,6 +1341,12 @@ export type MergeOpts = CheckedOptions<
 /**
  * Merge result
  */
+/** `merge()`: what `git merge` printed on standard output. */
+export type MergeOutput = {
+  raw: string;
+};
+
+/** `mergeExtended()`: the outcome, with the conflicted paths read back on a conflict. */
 export type MergeResult = {
   success: boolean;
   hash?: string;
@@ -1910,8 +1891,6 @@ export type CherryPickOpts = CheckedOptions<
      * A no-op when nothing is in progress.
      */
     quit?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    noVerify?: boolean;
 
     // New options
     /** How to clean up the commit message */
@@ -2001,8 +1980,6 @@ export type RebaseOpts = CheckedOptions<
     upstream?: string;
     /** Onto target */
     onto?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    interactive?: boolean;
     /** Preserve merges */
     rebaseMerges?: boolean;
     /** Abort rebase */
@@ -2153,8 +2130,6 @@ export type RevertOpts = CheckedOptions<
      * A no-op when nothing is in progress.
      */
     quit?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    noVerify?: boolean;
 
     // New options
     /** How to clean up the commit message */
@@ -2485,15 +2460,31 @@ export type SubmoduleSetBranchOpts = {
 };
 
 /**
- * Submodule information
+ * Submodule information: one line of `git submodule status`
  */
-export type SubmoduleInfo = {
-  name: string;
-  path: string;
-  url: string;
-  branch?: string;
-  commit: string;
-};
+export type SubmoduleInfo =
+  | {
+      /** Path of the submodule, relative to the repository handle's directory */
+      path: string;
+      /** Commit Git prints: the checked-out commit, or the recorded one when not initialized */
+      commit: string;
+      /**
+       * State from the line's first character: `current` (space), `modified` (`+`, the
+       * checked-out commit differs from the recorded one) or `uninitialized` (`-`)
+       */
+      state: Exclude<SubmoduleState, 'conflict'>;
+      /** The `git describe` part Git prints in parentheses; absent when it prints none */
+      describe?: string;
+    }
+  | {
+      /** Path of the submodule, relative to the repository handle's directory */
+      path: string;
+      /** The gitlink has merge conflicts (`U`); Git prints no commit for it */
+      state: 'conflict';
+    };
+
+/** The state `git submodule status` shows in a line's first character */
+export type SubmoduleState = 'current' | 'modified' | 'uninitialized' | 'conflict';
 
 /**
  * LFS status information
@@ -2553,8 +2544,6 @@ export type LfsStatusOpts = CheckedOptions<
     json?: boolean;
 
     // New options
-    /** @deprecated Use raw() for this operation or output format. */
-    porcelain?: boolean;
   },
   'lfsStatus'
 >;
@@ -2698,8 +2687,6 @@ export type LfsLsFilesOpts = CheckedOptions<
     long?: boolean;
     /** Show file sizes */
     size?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    debug?: boolean;
     /** Show all LFS files (not just current ref) */
     all?: boolean;
     /** Show deleted files */
@@ -2708,8 +2695,6 @@ export type LfsLsFilesOpts = CheckedOptions<
     include?: string | string[];
     /** Exclude patterns */
     exclude?: string | string[];
-    /** @deprecated Use raw() for this operation or output format. */
-    nameOnly?: boolean;
     /** Output in JSON format */
     json?: boolean;
     /** Ref to list files for */
@@ -2838,10 +2823,6 @@ export type LfsCheckoutOpts = CheckedOptions<
     theirs?: boolean;
     /** Write to file instead of working tree */
     to?: string;
-    /** Include patterns */
-    include?: string | string[];
-    /** Exclude patterns */
-    exclude?: string | string[];
   },
   'lfsCheckout'
 >;
@@ -2902,14 +2883,6 @@ export type LfsMigrateImportOpts = CheckedOptions<
     message?: string;
     /** Files for --no-rewrite; these are positional paths, not object IDs. */
     files?: [string, ...string[]];
-    /** @deprecated Git LFS migrate has no --object option. Use files with noRewrite. */
-    object?: string | string[];
-    /** @deprecated Supported only by migrate info. */
-    top?: number;
-    /** @deprecated Supported only by migrate info. */
-    unit?: string;
-    /** @deprecated Supported only by migrate info. */
-    pointers?: string;
   },
   'lfsMigrateImport'
 >;
@@ -2935,16 +2908,6 @@ export type LfsMigrateExportOpts = CheckedOptions<
     verbose?: boolean;
     objectMap?: string;
     remote?: string;
-    /** @deprecated Supported only by migrate info/import. */
-    above?: string | number;
-    /** @deprecated Supported only by migrate info. */
-    top?: number;
-    /** @deprecated Supported only by migrate info. */
-    unit?: string;
-    /** @deprecated Supported only by migrate info. */
-    pointers?: string;
-    /** @deprecated Supported only by migrate info/import. */
-    fixup?: boolean;
   },
   'lfsMigrateExport'
 >;
@@ -2953,12 +2916,12 @@ export type LfsMigrateExportOpts = CheckedOptions<
  * LFS environment info
  */
 export type LfsEnvInfo = {
-  /** LFS version */
-  lfsVersion: string;
-  /** Git version */
-  gitVersion: string;
-  /** Endpoint URL */
-  endpoint: string;
+  /** LFS version; absent when Git LFS printed none */
+  lfsVersion?: string;
+  /** Git version; absent when Git LFS printed none */
+  gitVersion?: string;
+  /** Endpoint URL; absent when Git LFS printed none (a repository with no remote) */
+  endpoint?: string;
   /** SSH endpoint */
   sshEndpoint?: string;
   /** Local working directory */
@@ -3447,8 +3410,6 @@ export type ConfigListOpts = CheckedOptions<
     // New options
     /** Respect include directives */
     includes?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    nameOnly?: boolean;
   },
   'configList'
 >;

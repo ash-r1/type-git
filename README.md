@@ -4,7 +4,7 @@ Type-safe Git wrapper library with LFS support, progress tracking, and abort con
 
 Typed inputs are checked against supported output contracts, with runtime validation for JavaScript callers.
 
-**Upgrading:** [0.11 migration guide](docs/migrations/0.11.0.md) · [0.8.0](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
+**Upgrading:** [0.12 migration guide](docs/migrations/0.12.0.md) · [0.11](docs/migrations/0.11.0.md) · [0.8.0](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
 [0.4.0](docs/migrations/0.4.0.md).
 
 **[Documentation](https://ash-r1.github.io/type-git/)** | **[API Reference](https://ash-r1.github.io/type-git/api/readme/)**
@@ -289,8 +289,9 @@ for (const entry of status.entries) {
 }
 
 await git.add(repo, ['notes.txt']); // a path or a list of paths
-const { hash, summary } = await git.commit(repo, { message: 'docs: add notes' });
+await git.commit(repo, { message: 'docs: add notes' }); // runs `git commit` once
 await git.commit(repo, { all: true, message: 'fix: typo' }); // like `git commit -a`
+const { hash, summary } = await git.commitExtended(repo, { message: 'docs: more notes' });
 await git.push(repo); // to the upstream of the current branch
 ```
 
@@ -330,7 +331,7 @@ conflict report on standard output, so read `error.context.stdout`; `error.messa
 Merge a branch and handle conflicts:
 
 ```typescript
-const result = await git.merge(repo, 'feature/notes');
+const result = await git.mergeExtended(repo, 'feature/notes');
 if (!result.success) {
   console.log(result.conflicts); // ['notes.txt']
   // Edit the files to resolve the conflicts, then stage them and commit
@@ -339,8 +340,10 @@ if (!result.success) {
 }
 ```
 
-A merge that stops on conflicts resolves to `{ success: false, conflicts }` instead of
-rejecting. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+`mergeExtended()` reads the outcome back (the new HEAD, whether it was a fast-forward, and on a
+conflict the conflicted paths from `git status`): a merge that stops on conflicts resolves to
+`{ success: false, conflicts }` instead of rejecting. The plain `merge()` runs `git merge` once,
+returns what it printed as `raw`, and rejects with a `GitError` of category `conflict`. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
 Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
 a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`, or
 `'D'` and `'U'` when your side deleted the file).
@@ -349,12 +352,25 @@ relative to `repo.workdir`, so the example assumes a handle opened at the top-le
 give up instead, `git.merge(repo, 'feature/notes', { abort: true })` runs `git merge --abort`
 (the branch argument is not used then).
 
+### Plain and Extended functions
+
+A command function runs Git once and returns what the command printed: parsed when Git prints a
+stable format (`status()`, `log()`, `diff(..., { nameStatus: true })`), and otherwise as `raw`
+text (`commit()`, `merge()`, `diff()`). It adds no output option and no second Git call you did
+not ask for. For the frequent commands, an `Extended` function puts a richer result together
+from several calls: `commitExtended()` (the new commit's hash, branch, subject and counts),
+`mergeExtended()` (the new HEAD, fast-forward, conflicted paths) and `diffExtended()` (changed
+files with line counts, and the patch).
+
 ### Errors
 
-Command functions reject with one of two error classes. `GitArgumentError` means type-git
-refused the input before Git started, for example a branch name that starts with `-`.
-`GitError` means Git ran and failed (or could not start, or was aborted). `GitArgumentError`
-does not extend `GitError`, so check for both:
+Command functions reject with `GitError`. Its subclass `GitArgumentError` (kind
+`'InvalidArgument'`) means type-git refused the input before the requested command ran, for
+example a branch name that starts with `-` (a few checks first ask Git itself, for example
+whether it accepts a `clone` filter). Any other `GitError` comes from running the command: Git
+could not start, failed, or was aborted, or its output or input could not be handled (with
+`failOnStdinError`, `StdinWriteFailed` can follow an exit code of 0). Check for the subclass
+first:
 
 ```typescript
 import { GitArgumentError, GitError } from 'type-git';
@@ -635,11 +651,16 @@ lists what each API level checks and what stays the caller's responsibility.
 - The check runs once, when the repository is opened, so nobody else may change the directory
   while you use it. Your own global and system configuration is still trusted. Open a worktree
   by its top-level directory, not its `.git` directory. Untrusted mode needs Git 2.38 or later.
-- Opening falls back to `git --git-dir <path>` when `git -C <path>` fails, and Git trusts an
-  explicit `--git-dir`, so a bare repository still opens even when `safe.directory` or
-  `safe.bareRepository=explicit` refuses it. Pass `probeBare: false` as well to skip that
-  fallback; with `untrusted: true` a bare repository then opens only when Git itself accepts it
-  under `safe.bareRepository=explicit` (newer Git accepts one whose directory is named `.git`).
+- Opening falls back to `git --git-dir <path>` only when `git -C <path>` refuses a bare
+  repository under `safe.bareRepository=explicit` and accepts it once that rule is set aside, so
+  such a repository still opens. Any other refusal, such as one by `safe.directory` for the
+  owner (`detected dubious ownership`), fails the open. The default `inheritEnv` leaves out the
+  variables that can carry `safe.directory`, such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
+  `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>` (which of them Git reads depends
+  on its version), and the `SUDO_UID` that `sudo` sets; add the ones you need to `inheritEnv`.
+  Pass `probeBare: false` as well to skip that fallback; with `untrusted: true` a bare
+  repository then opens only when Git itself accepts it under `safe.bareRepository=explicit`
+  (newer Git accepts one whose directory is named `.git`).
 
 **Not covered**
 - A cloned repository does not carry the remote's configuration or hooks. Its `.gitattributes`

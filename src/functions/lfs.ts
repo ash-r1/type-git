@@ -42,7 +42,12 @@ import {
   parseLfsTrackListJson,
   parseLfsVersion,
 } from '../internal/lfs-output.js';
-import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
+import {
+  EXEC_OPTION_KEYS,
+  optionKeys,
+  refusedKeys,
+  snapshotOptions,
+} from '../internal/options-snapshot.js';
 import { checkedLfsMode, isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
@@ -51,15 +56,14 @@ const LFS_LS_FILES_OPTION_KEYS = [
   ...optionKeys<LfsLsFilesOpts>({
     long: true,
     size: true,
-    debug: true,
     all: true,
     deleted: true,
     include: true,
     exclude: true,
-    nameOnly: true,
     json: true,
     ref: true,
   }),
+  ...refusedKeys<LfsLsFilesOpts>('debug', 'nameOnly'),
   ...EXEC_OPTION_KEYS,
 ];
 
@@ -796,14 +800,14 @@ export async function lfsCheckout(
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
+  // Options are refused the same way whether or not Git LFS is enabled.
+  validateOptions('lfsCheckout', opts);
+  validateInput('lfsCheckout', { ...opts, patterns });
   if (state.lfsMode === 'disabled') {
     return;
   }
 
   const args = ['lfs', 'checkout'];
-
-  validateOptions('lfsCheckout', opts);
-  validateInput('lfsCheckout', { ...opts, patterns });
   for (const stage of ['base', 'ours', 'theirs'] as const) {
     if (opts?.[stage]) {
       args.push(`--${stage}`);
@@ -987,11 +991,8 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     signal: opts?.signal,
   });
 
-  const info: LfsEnvInfo = {
-    gitVersion: '',
-    lfsVersion: '',
-    endpoint: '',
-  };
+  // A field Git LFS did not print is left out (no remote, for example, prints no endpoint).
+  const info: LfsEnvInfo = {};
 
   // Lines are not trimmed: a path may end in spaces, and the SSH endpoint line is indented.
   // git-lfs indents an SSH line under each endpoint: only the one under the default endpoint is
@@ -1003,7 +1004,10 @@ export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEn
     if (line.startsWith('git version')) {
       info.gitVersion = line.replace('git version ', '').trim();
     } else if (line.startsWith('git-lfs/')) {
-      info.lfsVersion = line.split(' ')[0]?.replace('git-lfs/', '') ?? '';
+      const version = line.split(' ')[0]?.replace('git-lfs/', '');
+      if (version) {
+        info.lfsVersion = version;
+      }
     } else if (line.startsWith('Endpoint=')) {
       info.endpoint = line.replace('Endpoint=', '').trim();
     } else if (line.startsWith('  SSH=')) {

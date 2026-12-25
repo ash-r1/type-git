@@ -2,7 +2,12 @@ import { checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
 import type { CherryPickOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
+import {
+  EXEC_OPTION_KEYS,
+  optionKeys,
+  refusedKeys,
+  snapshotOptions,
+} from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 
 const CHERRY_PICK_OPTION_KEYS = [
@@ -16,7 +21,6 @@ const CHERRY_PICK_OPTION_KEYS = [
     continue: true,
     skip: true,
     quit: true,
-    noVerify: true,
     cleanup: true,
     rerereAutoupdate: true,
     strategyOption: true,
@@ -28,6 +32,7 @@ const CHERRY_PICK_OPTION_KEYS = [
     empty: true,
     keepRedundantCommits: true,
   }),
+  ...refusedKeys<CherryPickOpts>('noVerify'),
   ...EXEC_OPTION_KEYS,
 ];
 

@@ -294,7 +294,9 @@ export type GitErrorKind =
   /** A repository opened with `untrusted: true` has configuration that can run a program */
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
-  | 'StdinWriteFailed';
+  | 'StdinWriteFailed'
+  /** An argument was refused before the requested Git command ran ({@link GitArgumentError}) */
+  | 'InvalidArgument';
 
 /**
  * Git error category for error handling (§13.2)
@@ -341,7 +343,7 @@ export type GitErrorContext = {
    * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
    * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
    * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
-   * (`probeBare: false`, or `Not an openable repository`) the first probe's.
+   * the failing probe's: the first one, or its repetition with `safe.bareRepository=all`.
    */
   firstProbe?: GitProbeResult;
 };
@@ -469,11 +471,12 @@ export class GitError extends Error {
 /**
  * Error thrown when an argument is invalid (e.g., empty string where non-empty is required)
  *
- * This error is thrown at the API boundary before the git command is executed,
- * providing early feedback for invalid arguments.
+ * This error is thrown at the API boundary before the requested Git command runs, providing
+ * early feedback for invalid arguments. A few checks first ask Git itself (for example whether
+ * it accepts a `clone` filter); the requested command still does not run.
  *
- * It does not extend {@link GitError}: a `catch` that only checks `instanceof GitError` does not
- * see it, so check for both classes.
+ * It extends {@link GitError} with kind `InvalidArgument`, so a `catch` that checks
+ * `instanceof GitError` sees it too. Its context is empty.
  *
  * @example
  * ```typescript
@@ -486,10 +489,15 @@ export class GitError extends Error {
  * }
  * ```
  */
-export class GitArgumentError extends Error {
+export class GitArgumentError extends GitError {
   /** `message` may quote the refused value: URL user information in it is replaced by `***`. */
   public constructor(message: string) {
-    super(redactMessageUrls(message));
+    const redacted = redactMessageUrls(message);
+    super('InvalidArgument', redacted);
+    // Callers are responsible for redacting non-URL secrets they quote (a config value, for
+    // example), so only URL user information is replaced here, and an already redacted value is
+    // kept as the caller wrote it.
+    this.message = redacted;
     this.name = 'GitArgumentError';
   }
 }
@@ -716,12 +724,18 @@ export type GitOpenOptions = {
    * Whether `openRepo` / `openAnyRepo` / `openBareRepo` may fall back to opening `path` as a Git directory.
    *
    * Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git discovers the
-   * repository and applies `safe.directory` and `safe.bareRepository`. When that fails, it runs
-   * `git --git-dir <path> rev-parse --is-bare-repository`. Git trusts an explicit `--git-dir`,
-   * so that second probe opens a bare repository that the first refused, for example one owned
-   * by another user (dubious ownership) or one refused by `safe.bareRepository=explicit`.
+   * repository and applies `safe.directory` and `safe.bareRepository`. Only when that refuses a
+   * bare repository under `safe.bareRepository=explicit` does it run the same probe with
+   * `-c safe.bareRepository=all` (Git checks that rule before others, such as the owner's) and,
+   * if that succeeds, `git --git-dir <path> rev-parse --is-bare-repository`, the explicit form
+   * that Git asks for. Any other refusal, such as `detected dubious ownership` (see
+   * `safe.directory`), fails with `Not a git repository: <path> (<first fatal: line>)`. Under
+   * `sudo`, Git trusts repositories owned by `SUDO_UID`; add it to `inheritEnv` to keep that.
+   * The default `inheritEnv` also leaves out other variables that can carry `safe.directory`,
+   * such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
+   * `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>`; add the ones you need.
    *
-   * With `probeBare: false`, the second probe is skipped: a path the first probe refuses fails
+   * With `probeBare: false`, the fallback is skipped: a path the first probe refuses fails
    * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),
    * and only a repository that Git itself would open from inside `path` is opened. A bare
    * repository that Git discovers from inside is still opened as bare. With `untrusted: true`,
