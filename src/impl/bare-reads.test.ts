@@ -261,10 +261,15 @@ describe('bare repository reads and ref updates', () => {
     const head = (await tg.raw(bare, ['rev-parse', 'HEAD'])).stdout.trim();
     const added = await tg.worktreeAdd(bare, join(base, 'linked'), { branch: 'linked' });
     expect(await tg.branchCurrent(added)).toBe('linked');
-    // Git lists the bare repository itself as an entry without HEAD, which is left out.
-    expect(await tg.worktreeList(bare)).toEqual([
+    // Git lists the bare repository itself as an entry without HEAD, which is left out. Git on
+    // Windows prints the path with forward slashes.
+    const listed = (await tg.worktreeList(bare)).map((w) => ({
+      ...w,
+      path: w.path.replace(/\\/g, '/'),
+    }));
+    expect(listed).toEqual([
       {
-        path: join(base, 'linked'),
+        path: join(base, 'linked').replace(/\\/g, '/'),
         head,
         branch: 'refs/heads/linked',
         locked: false,
