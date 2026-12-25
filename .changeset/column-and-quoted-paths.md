@@ -7,8 +7,10 @@ Display settings no longer change what some functions return:
 - `tagList()` and `branchList()` pass `--no-column`, so `column.ui`, `column.tag` or
   `column.branch` set to `always` no longer joins the names into rows (`branchList()` returned no
   branches then).
-- `commit()` and the Git LFS listing pass `--no-show-signature`, so `log.showSignature` no longer
-  puts signature check lines into the commit `summary` or the listed paths.
+- `commitEx()` (in the `git log` it runs after the commit) and the Git LFS listing pass
+  `--no-show-signature`, so `log.showSignature` no longer puts signature check lines into the
+  commit `summary` or the listed paths. `commit()` returns Git's output as `{ raw }` and runs no
+  `git log`.
 - The listing that checks paths for Git LFS before 3.2 also passes `--root` and
   `log.diffMerges=separate`, so `log.showRoot=false` or `log.diffMerges=off` no longer leaves out
   the paths of the root commit or of a merge.
