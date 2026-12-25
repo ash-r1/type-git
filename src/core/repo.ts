@@ -2466,27 +2466,31 @@ export type SubmoduleSetBranchOpts = {
 };
 
 /**
- * Submodule information: one line of `git submodule status`
+ * One line of `git submodule status`. The state and the commit are split off; the rest of the line
+ * is kept as Git printed it, because Git prints the path unquoted and a describe name can hold
+ * spaces and ` (`, so the two cannot always be told apart.
  */
 export type SubmoduleInfo =
   | {
-      /** Path of the submodule, relative to the repository handle's directory */
-      path: string;
-      /** Commit Git prints: the checked-out commit, or the recorded one when not initialized */
-      commit: string;
       /**
        * State from the line's first character: `current` (space), `modified` (`+`, the
        * checked-out commit differs from the recorded one) or `uninitialized` (`-`)
        */
       state: Exclude<SubmoduleState, 'conflict'>;
-      /** The `git describe` part Git prints in parentheses; absent when it prints none */
-      describe?: string;
+      /** Commit Git prints: the checked-out commit, or the recorded one when not initialized */
+      commit: string;
+      /**
+       * The rest of the line as Git printed it: the path, relative to the repository handle's
+       * directory, followed for a checked-out submodule by ` (<describe>)`. For `uninitialized`
+       * Git prints the path alone.
+       */
+      pathAndDescribe: string;
     }
   | {
-      /** Path of the submodule, relative to the repository handle's directory */
-      path: string;
       /** The gitlink has merge conflicts (`U`); Git prints no commit for it */
       state: 'conflict';
+      /** The rest of the line as Git printed it, which for this state is the path alone */
+      pathAndDescribe: string;
     };
 
 /** The state `git submodule status` shows in a line's first character */
