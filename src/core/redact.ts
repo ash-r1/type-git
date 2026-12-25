@@ -254,7 +254,7 @@ const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
  * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program.
  */
 const TRACE_ECHO =
-  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)git(?:\.exe)?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
 
 /** A line that starts with a trace time. */
 const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;

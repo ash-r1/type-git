@@ -442,6 +442,9 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactText("start 'C:\\Program Files\\Git\\bin\\git.exe' config a.b S")).toBe(
       'start ***',
     );
+    expect(redactText("start 'C:/Git/bin/GIT.EXE' config a.b S")).toBe(
+      'start C:/Git/bin/GIT.EXE config ***',
+    );
     // A key name without a value is kept.
     expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
       'not data-only: http.https://h.test/.extraheader, core.sshcommand',

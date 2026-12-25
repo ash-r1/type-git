@@ -449,7 +449,12 @@ export class GitError extends Error {
    * ```
    */
   public pushRejections(): GitPushRejection[] {
-    return parsePushRejections(rawStderr(this));
+    // Parsed from the stderr Git wrote, then given the redaction of `context.stderr`.
+    return parsePushRejections(rawStderr(this)).map((rejection) => ({
+      ...rejection,
+      reason: redactText(rejection.reason),
+      ...(rejection.source !== undefined ? { source: redactText(rejection.source) } : {}),
+    }));
   }
 
   /**
