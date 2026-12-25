@@ -72,9 +72,10 @@ export async function mergeExtended(
     signal,
   });
   // The merged commit, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
+  // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
   const merged = await runner.run(
     context,
-    ['rev-parse', '--verify', '--quiet', `${branch}^{commit}`],
+    ['rev-parse', '--verify', '--quiet', `${branch === '-' ? '@{-1}' : branch}^{commit}`],
     { signal },
   );
   try {

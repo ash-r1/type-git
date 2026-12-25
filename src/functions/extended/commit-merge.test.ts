@@ -42,7 +42,7 @@ describe('plain commit and merge, and their Extended versions', () => {
       repo.workdir,
     )) as WorktreeRepo;
     await writeFile(trace, '');
-    await call(handle).catch(() => undefined);
+    await call(handle);
     return (await readFile(trace, 'utf8'))
       .split('\n')
       .filter((line) => /trace: built-in: git /.test(line))
@@ -192,6 +192,19 @@ describe('plain commit and merge, and their Extended versions', () => {
     const error = await mergeExtended(repo, 'topic').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GitError);
     expect(error).not.toMatchObject({ category: 'conflict' });
+  });
+
+  it('mergeExtended reads "-" as the previously checked-out branch', async () => {
+    await run(['checkout', '-q', '-b', 'feature']);
+    await writeFile(join(repo.workdir, 'f'), 'feature\n');
+    await run(['commit', '-q', '-am', 'feature']);
+    const feature = await run(['rev-parse', 'HEAD']);
+    await run(['checkout', '-q', 'main']);
+    expect(await mergeExtended(repo, '-')).toEqual({
+      success: true,
+      hash: feature,
+      fastForward: true,
+    });
   });
 
   it('mergeExtended reads the merged commit before the merge moves HEAD@{1}', async () => {

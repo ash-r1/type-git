@@ -73,8 +73,9 @@ describe('tagShow', () => {
   });
 
   it('gives the object a tag of a tag points to, not the commit below it', async () => {
-    await run(['tag', '-a', 'outer', '-m', 'outer', 'v1']);
-    const inner = await run(['rev-parse', 'refs/tags/v1']);
+    await run(['tag', '-a', 'inner', '-m', 'inner']);
+    await run(['tag', '-a', 'outer', '-m', 'outer', 'inner']);
+    const inner = await run(['rev-parse', 'refs/tags/inner']);
     expect((await tagShow(repo, 'outer'))?.commit).toBe(inner);
   });
 

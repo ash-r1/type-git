@@ -44,8 +44,8 @@ describe('options removed from the types', () => {
     ['cherryPick', () => tg.cherryPick(repo, 'HEAD', untyped({ noVerify: true }))],
     ['rebase', () => tg.rebase(repo, untyped({ upstream: 'main', interactive: true }))],
     ['revert', () => tg.revert(repo, 'HEAD', untyped({ noVerify: true }))],
-    ['lsRemote getUrl', () => tg.lsRemote(repo, untyped({ remote: 'origin', getUrl: true }))],
-    ['lsRemote symref', () => tg.lsRemote(repo, untyped({ remote: 'origin', symref: true }))],
+    ['lsRemote getUrl', () => tg.lsRemote(repo, 'origin', untyped({ getUrl: true }))],
+    ['lsRemote symref', () => tg.lsRemote(repo, 'origin', untyped({ symref: true }))],
     [
       'lsRemote getUrl by URL',
       () => tg.lsRemote(git, 'https://example.invalid/r.git', untyped({ getUrl: true })),
@@ -82,7 +82,10 @@ describe('options removed from the types', () => {
       () => tg.lfsMigrateExport(repo, untyped({ include: 'a', fixup: true })),
     ],
   ])('%s refuses the removed option', async (_name, call) => {
-    await expect(call()).rejects.toBeInstanceOf(GitArgumentError);
+    const error = await call().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitArgumentError);
+    // Refused by the option rule, not by an operand check that happens to throw first.
+    expect((error as Error).message).toMatch(/\[\w+\.(unsupported|unknown-options)\]/);
   });
 
   it('lfsCheckout refuses a removed option with Git LFS disabled too', async () => {
