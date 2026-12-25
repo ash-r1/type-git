@@ -114,7 +114,7 @@ export async function worktreeAdd(
   });
 
   // Return a new WorktreeRepo for the newly created worktree, preserving LFS mode
-  return createWorktreeRepo(runner, path, state.lfsMode);
+  return createWorktreeRepo(runner, path, state.lfsMode, state.literalPathspecs === true);
 }
 
 /**
@@ -248,7 +248,7 @@ export async function worktreeMove(
   });
 
   // Return a new WorktreeRepo for the worktree at the new location, preserving LFS mode
-  return createWorktreeRepo(runner, dst, state.lfsMode);
+  return createWorktreeRepo(runner, dst, state.lfsMode, state.literalPathspecs === true);
 }
 
 /**

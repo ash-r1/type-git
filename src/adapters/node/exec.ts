@@ -16,6 +16,17 @@ import type {
 import type { Capabilities } from '../../core/types.js';
 
 /**
+ * Error codes of a write to a child's standard input that the child closed before reading it all:
+ * EPIPE on Unix, ENOTCONN on macOS (where a write that races the child's close can report it),
+ * EOF on Windows.
+ */
+const EARLY_STDIN_CLOSE_CODES: ReadonlySet<string> = new Set(['EPIPE', 'ENOTCONN', 'EOF']);
+
+function isEarlyStdinClose(code: string | undefined): boolean {
+  return code !== undefined && EARLY_STDIN_CLOSE_CODES.has(code);
+}
+
+/**
  * Resolve the environment passed to the child process.
  *
  * When `inheritEnv` is `false`, only the explicitly provided `env` is used so the parent
@@ -228,9 +239,9 @@ export class NodeExecAdapter implements ExecAdapter {
       });
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
-        // Early stdin closure reports EPIPE on Unix or EOF on Windows.
+        // Early stdin closure reports EPIPE (or ENOTCONN on macOS) on Unix, or EOF on Windows.
         // Preserve the child process exit result in either case, and report it as stdinError.
-        if (error.code === 'EPIPE' || error.code === 'EOF') {
+        if (isEarlyStdinClose(error.code)) {
           stdinError = error.code;
         } else {
           reject(error);
@@ -257,7 +268,11 @@ export class NodeExecAdapter implements ExecAdapter {
         }
         // A stdin 'error' event may not have been delivered yet when the child closes.
         const pending = child.stdin?.errored as NodeJS.ErrnoException | null | undefined;
-        if (stdinError === undefined && (pending?.code === 'EPIPE' || pending?.code === 'EOF')) {
+        if (
+          stdinError === undefined &&
+          pending?.code !== undefined &&
+          isEarlyStdinClose(pending.code)
+        ) {
           stdinError = pending.code;
         }
         resolve({
@@ -353,9 +368,9 @@ export class NodeExecAdapter implements ExecAdapter {
       });
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
-        // Early stdin closure reports EPIPE on Unix or EOF on Windows.
+        // Early stdin closure reports EPIPE (or ENOTCONN on macOS) on Unix, or EOF on Windows.
         // Preserve the child process exit result in either case, and report it as stdinError.
-        if (error.code === 'EPIPE' || error.code === 'EOF') {
+        if (isEarlyStdinClose(error.code)) {
           stdinError = error.code;
         } else {
           reject(error);
@@ -382,7 +397,11 @@ export class NodeExecAdapter implements ExecAdapter {
         }
         // A stdin 'error' event may not have been delivered yet when the child closes.
         const pending = child.stdin?.errored as NodeJS.ErrnoException | null | undefined;
-        if (stdinError === undefined && (pending?.code === 'EPIPE' || pending?.code === 'EOF')) {
+        if (
+          stdinError === undefined &&
+          pending?.code !== undefined &&
+          isEarlyStdinClose(pending.code)
+        ) {
           stdinError = pending.code;
         }
         resolve({

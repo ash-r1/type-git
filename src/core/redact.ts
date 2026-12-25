@@ -6,11 +6,15 @@
  * spawned; the reported copy replaces these with `***`, and the spawned argv is unchanged.
  *
  * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
- * replaced too. Git's own output (`stderr`, `stdout`, trace lines from `onTrace`), which hides
- * URL credentials in many but not all messages, is reported as it is, and so are secrets in a URL
- * query string with no `@` after them, proxy credentials written without a scheme
- * (`user:pass@proxy`), an inline `credential.helper` script and a password given to
- * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden.
+ * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
+ * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
+ * word, and the rest of a line after an `extraHeader` or curl `Send header:` mention; a GIT_TRACE
+ * line keeps only the program and command of what it echoes. `stdout`, the results of `raw()`
+ * and other commands, and the streams passed to progress callbacks are reported as they are, and
+ * so are secrets in a URL query string with no `@` after them, proxy credentials written without
+ * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
+ * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
+ * every word of the command that `submodule foreach`, `bisect run` or `for-each-repo` runs.
  */
 
 /** The text that replaces a redacted credential. */
@@ -118,6 +122,207 @@ export function redactMessageUrls(message: string): string {
   return redactUrlUserinfo(message);
 }
 
+/**
+ * Return `text` (Git's standard error, a trace line or an error message) with URL user
+ * information replaced by `***` in each white-space-separated word, by the rule of
+ * {@link redactArgvWord}, the value after an `extraHeader` mention or a header that curl tracing
+ * prints replaced too, and of a command line a trace line echoes only the program and its command
+ * kept: the rest of the echo, however nested or quoted, is one `***`.
+ */
+export function redactText(text: string): string {
+  return classifyLines(text)
+    .map(({ line, kind, prefix }) => {
+      if (kind === 'echo') {
+        const end = LINE_END.exec(line)?.[0] ?? '';
+        const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
+        return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
+      }
+      return kind === 'continuation'
+        ? `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`
+        : redactLine(line);
+    })
+    .join('');
+}
+
+/**
+ * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
+ * line echoes, without their line ends: the lines Git wrote as messages.
+ */
+export function messageLines(text: string): string[] {
+  return classifyLines(text)
+    .filter(({ kind }) => kind === 'message')
+    .map(({ line }) => line.replace(LINE_END, ''));
+}
+
+/** The line end of a line: `\n`, `\r\n`, or a lone `\r` as progress output uses. */
+const LINE_END = /\r?\n$|\r$/;
+
+interface ClassifiedLine {
+  /** The line with its line end (`\n`, `\r\n` or a lone `\r`, as progress output uses). */
+  readonly line: string;
+  readonly kind: 'echo' | 'trace' | 'continuation' | 'message';
+  /** For an echo, the length of the part before the echoed command line. */
+  readonly prefix: number;
+}
+
+function classifyLines(text: string): ClassifiedLine[] {
+  const lines = text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g) ?? [];
+  // After an echo whose quote does not close on its line, the following lines belong to the same
+  // echo until the quote closes, whatever they hold.
+  let quoted = false;
+  return lines.map((line): ClassifiedLine => {
+    const body = line.replace(LINE_END, '');
+    if (quoted) {
+      quoted = endsQuoted(body, true);
+      return { line, kind: 'continuation', prefix: 0 };
+    }
+    const echo = TRACE_ECHO.exec(body);
+    if (echo) {
+      // Only a timed echo continues on the next lines: an untimed one may be any program's text.
+      quoted = TIMED.test(body) && endsQuoted(body.slice(echo[0].length), false);
+      return { line, kind: 'echo', prefix: echo[0].length };
+    }
+    return { line, kind: TRACE_LINE.test(body) ? 'trace' : 'message', prefix: 0 };
+  });
+}
+
+/**
+ * Whether a single quote is still open at the end of `text` (quoted the way Git quotes a trace:
+ * single quotes, a backslash escaping one character outside them), starting inside one if `quoted`.
+ */
+function endsQuoted(text: string, quoted: boolean): boolean {
+  let open = quoted;
+  let escaped = false;
+  for (const char of text) {
+    if (escaped) {
+      escaped = false;
+    } else if (char === "'") {
+      open = !open;
+    } else if (char === '\\' && !open) {
+      escaped = true;
+    }
+  }
+  return open;
+}
+
+/** A line with URL user information and header values replaced by `***`. */
+function redactLine(line: string): string {
+  const end = LINE_END.exec(line)?.[0] ?? '';
+  const body = line.slice(0, line.length - end.length);
+  const header = [EXTRA_HEADER_VALUE.exec(body), CURL_HEADER.exec(body)]
+    .filter((match) => match !== null)
+    .sort((a, b) => a.index - b.index)[0];
+  const kept = header ? body.slice(0, header.index + header[0].length) : body;
+  const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
+  return `${redacted}${header ? REDACTED : ''}${end}`;
+}
+
+/**
+ * The part of a trace line after its label, with every word after the program and its command
+ * replaced by one `***`. A word with white space, a quote or `=` in it (a shell command Git quotes
+ * as one word, an assignment) is not kept either. Undefined when a quote does not close.
+ */
+function redactTraceEcho(echo: string): string | undefined {
+  const words = splitQuoted(echo);
+  if (words === undefined) {
+    return undefined;
+  }
+  const kept: string[] = [];
+  // The command word follows only `git` itself: after `git-<name>` (an alias or an external
+  // command) or another program, the second word is already an argument.
+  const count = GIT_PROGRAM.test(words[0] ?? '') ? 2 : 1;
+  for (const word of words.slice(0, count)) {
+    if (/[\s'"=]/.test(word) || (kept.length > 0 && word.startsWith('-'))) {
+      break;
+    }
+    kept.push(word);
+  }
+  const shown = kept.map((word) => quoteWord(redactUrlUserinfo(word)));
+  return words.length > kept.length ? [...shown, REDACTED].join(' ') : shown.join(' ');
+}
+
+/**
+ * The start of a trace line: a time (GIT_TRACE, GIT_TRACE2 and its relatives) and the source file
+ * that wrote it, or `trace:`.
+ */
+const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
+
+/**
+ * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
+ * (`trace: built-in: `, `exec: `, `run_command: `, `alias expansion: <name> => `), a GIT_TRACE_PERFORMANCE `git command: `, or a
+ * GIT_TRACE2 `start` / `child_start[N]` / `exec[N]` / alias event, with or without the time
+ * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program.
+ */
+const TRACE_ECHO =
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
+
+/** A line that starts with a trace time. */
+const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
+
+/** `git` itself, by name or path, as the first word of an echoed command line. */
+const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
+
+/**
+ * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
+ * a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE, or the
+ * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request; and a cookie the
+ * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `).
+ */
+const CURL_HEADER =
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|== Info: (?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:|(?:Added|Replaced) cookie )/i;
+
+/**
+ * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
+ * where needed, `'\\''` for a quote inside), or return undefined when it does not split.
+ */
+function splitQuoted(text: string): string[] | undefined {
+  const words: string[] = [];
+  let word = '';
+  let inWord = false;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i] as string;
+    if (quoted) {
+      if (char === "'") {
+        quoted = false;
+      } else {
+        word += char;
+      }
+    } else if (char === "'") {
+      quoted = true;
+      inWord = true;
+    } else if (char === '\\' && i + 1 < text.length) {
+      i += 1;
+      word += text[i];
+      inWord = true;
+    } else if (char === ' ' || char === '\t') {
+      if (inWord) {
+        words.push(word);
+        word = '';
+        inWord = false;
+      }
+    } else {
+      word += char;
+      inWord = true;
+    }
+  }
+  if (quoted) {
+    return undefined;
+  }
+  if (inWord) {
+    words.push(word);
+  }
+  return words;
+}
+
+/** A word as a trace shows it: single-quoted unless it holds only plain characters. */
+function quoteWord(word: string): string {
+  return /^[A-Za-z0-9_/.,:=@+%*-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
+}
+
+/** An `extraHeader` key followed by its value (`=value`, ` value`, `: value`). */
+const EXTRA_HEADER_VALUE = /extraheader(?=[=:\s]\s*\S)/i;
+
 /** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
 export function redactArgvWord(word: string): string {
   const redacted = redactHeaderAssignment(word);
@@ -149,10 +354,10 @@ const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
 export function redactArgv(argv: readonly string[]): string[] {
   const command = commandIndex(argv);
   const config = command !== -1 && argv[command] === 'config' ? command : -1;
-  // `git submodule foreach <command>` runs a command of its own, which can be `git config` with a
-  // header value: every word after `foreach` is hidden.
-  const foreach =
-    command !== -1 && argv[command] === 'submodule' ? argv.indexOf('foreach', command + 1) : -1;
+  // `git submodule foreach <command>`, `git bisect run <command>` and `git for-each-repo` run a
+  // command of their own, which can be `git config` with a header value: every word after
+  // `foreach`, `run` or `for-each-repo` is hidden.
+  const foreach = nestedCommandIndex(argv, command);
   const result: string[] = [];
   let afterKey = false;
   let afterName = false;
@@ -198,11 +403,28 @@ export function redactArgv(argv: readonly string[]): string[] {
   return result;
 }
 
+/** The index after which a command that runs another command passes that command, or -1. */
+function nestedCommandIndex(argv: readonly string[], command: number): number {
+  switch (command === -1 ? undefined : argv[command]) {
+    case 'submodule':
+      return argv.indexOf('foreach', command + 1);
+    case 'bisect':
+      return argv.indexOf('run', command + 1);
+    case 'for-each-repo':
+      return command;
+    default:
+      return -1;
+  }
+}
+
+/** Commands that the argv rules look for even as the first word. */
+const RECOGNIZED_COMMAND = new Set(['config', 'submodule', 'bisect', 'for-each-repo']);
+
 /**
  * The index of the command word, or -1. Git's global options before it (and the arguments of
  * `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`, `--attr-source`,
  * `--config-env` and `--shallow-file`) are skipped, and so is a first word that names the program
- * (any first word other than `config` or `submodule`).
+ * (any first word other than `config`, `submodule`, `bisect` or `for-each-repo`).
  */
 function commandIndex(argv: readonly string[]): number {
   let index = 0;
@@ -213,7 +435,7 @@ function commandIndex(argv: readonly string[]): number {
       index += 2;
     } else if (word.startsWith('-')) {
       index += 1;
-    } else if (word === 'config' || word === 'submodule') {
+    } else if (RECOGNIZED_COMMAND.has(word)) {
       return index;
     } else if (program && index === 0) {
       index += 1;

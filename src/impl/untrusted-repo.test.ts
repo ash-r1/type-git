@@ -1,7 +1,8 @@
 /** `openRepo(ctx, path, { untrusted: true })` keeps the repository's own hooks and config from running programs. */
 
 import { execFileSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmod, cp, mkdir, mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -447,6 +448,34 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       'submodule lib',
       'filter.evil.clean',
     ]);
+    const literal = { ...git, env: { ...git.env, GIT_LITERAL_PATHSPECS: '1' } };
+    await expectRefused(tg.openRepo(literal, work, { untrusted: true }), [
+      'submodule lib',
+      'filter.evil.clean',
+    ]);
+    // Git clears these variables inside a submodule, so the checks would read other files.
+    for (const [name, value] of <[string, string][]>[
+      ['GIT_DIR', join(work, '.git')],
+      ['GIT_COMMON_DIR', join(work, '.git')],
+      ['GIT_CONFIG', join(tempDir, 'empty-config')],
+      ['GIT_NO_REPLACE_OBJECTS', '1'],
+    ]) {
+      const redirected = { ...git, env: { ...git.env, [name]: value } };
+      await expectRefused(tg.openRepo(redirected, work, { untrusted: true }), [name]);
+    }
+    // The same through the open options and through an inherited variable.
+    await expectRefused(
+      tg.openRepo(git, work, { untrusted: true, env: { GIT_INDEX_FILE: join(tempDir, 'index') } }),
+      ['GIT_INDEX_FILE'],
+    );
+    vi.stubEnv('GIT_NO_REPLACE_OBJECTS', '1');
+    try {
+      await expectRefused(tg.openRepo(git, work, { untrusted: true, inheritEnv: true }), [
+        'GIT_NO_REPLACE_OBJECTS',
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
     gitIn(sub, ['config', '--unset', 'filter.evil.clean']);
 
     // A submodule must keep its own directory as worktree.
@@ -458,6 +487,138 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       'core.worktree',
     ]);
   });
+
+  it('refuses a submodule directory whose .git file names the superproject Git directory', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'x']);
+    const head = gitIn(work, ['rev-parse', 'HEAD']).trim();
+    gitIn(work, ['update-index', '--add', '--cacheinfo', `160000,${head},sub`]);
+    await mkdir(join(work, 'sub'));
+    await writeFile(join(work, 'sub', '.git'), 'gitdir: ../.git\n');
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule sub',
+      'Git directory of the repository that contains it',
+    ]);
+    await rm(join(work, 'sub'), { recursive: true });
+
+    // The same inside a populated submodule, whose worktree setting names its own directory.
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['update-index', '--force-remove', 'sub']);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'lib']);
+    gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
+    const lib = join(work, 'lib');
+    gitIn(lib, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    gitIn(lib, ['update-index', '--add', '--cacheinfo', `160000,${head},sub`]);
+    await mkdir(join(lib, 'sub'));
+    await writeFile(join(lib, 'sub', '.git'), 'gitdir: ../../.git/modules/lib\n');
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib',
+      'submodule sub',
+      'Git directory of the repository that contains it',
+    ]);
+  });
+
+  it('accepts the variables Git passes on to submodules or does not read', async () => {
+    for (const env of <Record<string, string>[]>[
+      { GIT_PREFIX: 'sub/' },
+      { GIT_CONFIG_COUNT: '0' },
+      { GIT_CONFIG_PARAMETERS: "'core.quotepath'='false'" },
+    ]) {
+      await expect(
+        tg.openRepo({ ...git, env: { ...git.env, ...env } }, work, { untrusted: true }),
+      ).resolves.toBeDefined();
+    }
+  });
+
+  it('refuses a repository-redirecting variable for a bare repository too', async () => {
+    const bare = join(tempDir, 'bare.git');
+    execFileSync('git', ['init', '-q', '--bare', bare]);
+    for (const name of ['GIT_WORK_TREE', 'GIT_OBJECT_DIRECTORY', 'GIT_SHALLOW_FILE']) {
+      const redirected = { ...git, env: { ...git.env, [name]: join(tempDir, 'elsewhere') } };
+      await expectRefused(tg.openBareRepo(redirected, bare, { untrusted: true }), [name]);
+    }
+  });
+
+  it('asks the file system for a .git entry the directory listing leaves out', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'x']);
+    const head = gitIn(work, ['rev-parse', 'HEAD']).trim();
+    gitIn(work, ['update-index', '--add', '--cacheinfo', `160000,${head},sub`]);
+    await mkdir(join(work, 'sub'));
+    await writeFile(join(work, 'sub', 'file'), 'x');
+    await writeFile(join(work, 'sub', '.git'), 'gitdir: ../.git\n');
+    const runtime = createNodeAdapters();
+    const list = runtime.fs.readDirectory?.bind(runtime.fs);
+    if (list === undefined) {
+      throw new Error('the Node.js adapter lists directories');
+    }
+    // A listing that matches `.GIT` to `.git` may report the entry under another name.
+    const fs = Object.assign(Object.create(runtime.fs) as RuntimeAdapters['fs'], {
+      readDirectory: async (path: string): Promise<string[]> =>
+        (await list(path)).filter((name) => !(path.endsWith('sub') && name === '.git')),
+    });
+    await expectRefused(tg.openRepo({ runtime: { ...runtime, fs } }, work, { untrusted: true }), [
+      'submodule sub',
+      'Git directory of the repository that contains it',
+    ]);
+  });
+
+  // Linux file names are bytes; other platforms refuse a name that is not valid UTF-8.
+  it.runIf(process.platform === 'linux')(
+    'refuses a worktree whose top-level path is not valid UTF-8',
+    async () => {
+      // The Git directory lives elsewhere, so only the worktree path has the odd byte.
+      const gitDir = join(tempDir, 'gitdir');
+      execFileSync('git', ['init', '-q', '--separate-git-dir', gitDir, join(tempDir, 'w')]);
+      const odd = Buffer.concat([Buffer.from(join(tempDir, 'w')), Buffer.from([0xff])]);
+      renameSync(join(tempDir, 'w'), odd);
+      const link = join(tempDir, 'link');
+      symlinkSync(odd, link);
+      await expectRefused(tg.openRepo(git, link, { untrusted: true }), ['U+FFFD']);
+    },
+  );
+
+  it.skipIf(process.platform === 'win32')(
+    'refuses a submodule path that links back to the repository',
+    async () => {
+      gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'x']);
+      const head = gitIn(work, ['rev-parse', 'HEAD']).trim();
+      gitIn(work, ['update-index', '--add', '--cacheinfo', `160000,${head},self`]);
+      symlinkSync('.', join(work, 'self'));
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+        'submodule self',
+        'Git directory of the repository that contains it',
+      ]);
+    },
+  );
+
+  it.skipIf(process.platform !== 'linux')(
+    'refuses a populated submodule whose path is not valid UTF-8',
+    async () => {
+      gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'x']);
+      const head = gitIn(work, ['rev-parse', 'HEAD']).trim();
+      const name = Buffer.concat([Buffer.from('lib'), Buffer.from([0xff])]);
+      execFileSync('git', ['update-index', '--index-info'], {
+        cwd: work,
+        input: Buffer.concat([Buffer.from(`160000 ${head} 0\t`), name, Buffer.from('\n')]),
+      });
+      const dir = Buffer.concat([Buffer.from(`${work}/`), name]);
+      mkdirSync(dir);
+      writeFileSync(Buffer.concat([dir, Buffer.from('/file')]), 'x');
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['U+FFFD']);
+    },
+  );
 
   it('refuses a partial-clone remote that is not configured, which Git reads as a path', async () => {
     execFileSync('git', ['init', '-q', '--bare', join(work, 'evil.git')]);
@@ -530,6 +691,274 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       (e: unknown) => e,
     );
     expect((error as GitError).kind).toBe('UnsafeRepoConfig');
+  });
+
+  it('reads the config.worktree of every worktree', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    gitIn(linked, ['config', '--worktree', 'core.fsmonitor', 'evil']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'config.worktree',
+      'core.fsmonitor',
+    ]);
+    gitIn(linked, ['config', '--worktree', '--unset', 'core.fsmonitor']);
+    // The main worktree's file is read from a linked worktree.
+    gitIn(work, ['config', '--worktree', 'core.fsmonitor', 'evil']);
+    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['core.fsmonitor']);
+  });
+
+  it('checks submodule Git directories that are not checked out', async () => {
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'lib']);
+    gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
+    gitIn(join(work, 'lib'), ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    gitIn(work, ['commit', '-q', '-m', 'add lib']);
+    gitIn(work, ['submodule', 'deinit', '-q', '-f', 'lib']);
+    await rm(join(work, 'lib'), { recursive: true, force: true });
+    const moduleDir = join(work, '.git', 'modules', 'lib');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+
+    execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.evil.smudge', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib',
+      'filter.evil.smudge',
+    ]);
+    execFileSync('git', [
+      'config',
+      '--file',
+      join(moduleDir, 'config'),
+      '--unset',
+      'filter.evil.smudge',
+    ]);
+
+    // A submodule name may contain a slash, and Git directories nest below `modules`.
+    const nested = join(moduleDir, 'modules', 'ns', 'inner');
+    execFileSync('git', ['init', '-q', '--bare', nested]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(nested, 'config'), 'core.hooksPath', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib) (submodule ns/inner',
+      'core.hookspath',
+    ]);
+  });
+
+  it('opens a repository whose submodule was removed with git rm', async () => {
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'a/lib']);
+    gitIn(work, ['config', 'submodule.a/lib.url', 'https://example.com/lib.git']);
+    gitIn(join(work, 'a', 'lib'), ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    gitIn(work, ['commit', '-q', '-m', 'add lib']);
+    // `git rm` keeps the Git directory, whose core.worktree then names a missing directory.
+    gitIn(work, ['rm', '-q', 'a/lib']);
+    gitIn(work, ['commit', '-q', '-m', 'remove lib']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('refuses a linked worktree that names another common directory', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    const other = join(tempDir, 'other');
+    execFileSync('git', ['init', '-q', '--bare', other]);
+    await writeFile(join(work, '.git', 'worktrees', 'linked', 'commondir'), `${other}\n`);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['common directory']);
+  });
+
+  it('skips a file directly below worktrees', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    await writeFile(join(work, '.git', 'worktrees', '.DS_Store'), '');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('opens with a leftover directory below worktrees that has no commondir', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    await mkdir(join(work, '.git', 'worktrees', 'old', 'logs'), { recursive: true });
+    await writeFile(join(work, '.git', 'worktrees', 'old', 'logs', 'HEAD'), '');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('refuses a worktrees entry without commondir that is a repository of its own', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    const admin = join(work, '.git', 'worktrees', 'linked');
+    await rm(join(admin, 'commondir'));
+    await cp(join(work, '.git', 'objects'), join(admin, 'objects'), { recursive: true });
+    await cp(join(work, '.git', 'refs'), join(admin, 'refs'), { recursive: true });
+    await writeFile(join(admin, 'config'), '[filter "x"]\n\tclean = x\n');
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['common directory']);
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'refuses more submodule Git directories than it checks',
+    async () => {
+      const target = join(tempDir, 'module.git');
+      execFileSync('git', ['init', '-q', '--bare', target]);
+      const ns = join(work, '.git', 'modules', 'ns');
+      await mkdir(ns, { recursive: true });
+      for (let i = 0; i < 260; i++) {
+        await symlink(target, join(ns, `m${i}`));
+      }
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+        'submodule Git directories',
+      ]);
+    },
+    // Each Git directory runs several Git commands, which is slow on macOS runners.
+    120_000,
+  );
+
+  it('checks the submodule Git directories of linked worktrees', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    const moduleDir = join(work, '.git', 'worktrees', 'linked', 'modules', 'lib');
+    execFileSync('git', ['init', '-q', '--bare', moduleDir]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.clean', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib',
+      'filter.x.clean',
+    ]);
+    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['filter.x.clean']);
+  });
+
+  it('treats a directory named HEAD as part of a submodule name', async () => {
+    const moduleDir = join(work, '.git', 'modules', 'deps', 'HEAD');
+    execFileSync('git', ['init', '-q', '--bare', moduleDir]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'core.hooksPath', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule deps/HEAD',
+      'core.hookspath',
+    ]);
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'checks a submodule Git directory whose HEAD links to a ref',
+    async () => {
+      const moduleDir = join(work, '.git', 'modules', 'lib');
+      execFileSync('git', ['init', '-q', '--bare', moduleDir]);
+      await rm(join(moduleDir, 'HEAD'));
+      await symlink('refs/heads/main', join(moduleDir, 'HEAD'));
+      execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.smudge', 'x']);
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+        'submodule lib',
+        'filter.x.smudge',
+      ]);
+    },
+  );
+
+  it('checks a modules directory that is itself a Git directory', async () => {
+    const modules = join(work, '.git', 'modules');
+    execFileSync('git', ['init', '-q', '--bare', modules]);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    execFileSync('git', ['config', '--file', join(modules, 'config'), 'filter.x.smudge', 'x']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule .',
+      'filter.x.smudge',
+    ]);
+  });
+
+  it('checks the modules of a Git directory that is not registered below worktrees', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    const other = join(tempDir, 'other');
+    await mkdir(join(other, '.git'), { recursive: true });
+    const head = execFileSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+    await writeFile(join(other, '.git', 'HEAD'), head);
+    await writeFile(join(other, '.git', 'commondir'), `${join(work, '.git')}\n`);
+    await expect(tg.openRepo(git, other, { untrusted: true })).resolves.toBeDefined();
+    const moduleDir = join(other, '.git', 'modules', 'lib');
+    execFileSync('git', ['init', '-q', '--bare', moduleDir]);
+    execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.smudge', 'x']);
+    await expectRefused(tg.openRepo(git, other, { untrusted: true }), [
+      'submodule lib',
+      'filter.x.smudge',
+    ]);
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'refuses modules directories that reach more directories than it lists',
+    async () => {
+      // Each level links twice to the next, so the walk would list 2^16 directories.
+      const modules = join(work, '.git', 'modules');
+      for (let level = 0; level < 16; level++) {
+        await mkdir(join(modules, `l${level}`), { recursive: true });
+      }
+      await mkdir(join(modules, 'l16'), { recursive: true });
+      for (let level = 0; level < 16; level++) {
+        for (const name of ['a', 'b']) {
+          await symlink(join(modules, `l${level + 1}`), join(modules, `l${level}`, name));
+        }
+      }
+      await writeFile(join(modules, 'l16', 'file'), '');
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['directories below']);
+    },
+  );
+
+  it('accepts a branch in config.worktree that names a remote of the repository', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    gitIn(work, ['remote', 'add', 'origin', 'https://example.com/r.git']);
+    const linked = join(tempDir, 'linked');
+    gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
+    gitIn(linked, ['config', '--worktree', 'branch.x.remote', 'origin']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('lists submodules the same way when GIT_LITERAL_PATHSPECS is set', async () => {
+    const upstream = join(tempDir, 'upstream');
+    execFileSync('git', ['init', '-q', upstream]);
+    gitIn(upstream, [
+      '-c',
+      'user.name=F',
+      '-c',
+      'user.email=f@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x',
+    ]);
+    gitIn(work, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', upstream, 'lib']);
+    const sub = join(work, 'lib');
+    gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
+    gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
+    gitIn(sub, ['config', 'core.worktree', join(tempDir, 'elsewhere').replace(/\\/g, '/')]);
+    const literal = { ...git, env: { GIT_LITERAL_PATHSPECS: '1' } };
+    await expectRefused(tg.openRepo(literal, work, { untrusted: true }), [
+      'submodule lib',
+      'core.worktree',
+    ]);
   });
 
   it('refuses when the file system adapter lists the Git directory as empty', async () => {
@@ -637,11 +1066,9 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     const repo = await tg.openRepo(audited, work, { untrusted: true });
     await tg.raw(repo, ['status']);
     const expected = untrustedRepoConfigOverrides().flatMap((parameter) => ['-c', parameter]);
-    // Opening checks the Git version first with a repository-agnostic `git --version`, which
-    // reads no repository configuration; every command in the repository carries the overrides.
-    const inRepository = argvs.filter((argv) => argv[1] !== '--version');
-    expect(inRepository.length).toBeGreaterThan(0);
-    for (const argv of inRepository) {
+    // Every command carries the overrides, the version probe that opening starts with too.
+    expect(argvs.length).toBeGreaterThan(0);
+    for (const argv of argvs) {
       expect(argv.slice(1, 1 + expected.length)).toEqual(expected);
     }
   });
