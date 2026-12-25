@@ -265,12 +265,14 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
 
   it('reads a gone upstream in branchList with localizedMessages: true', async () => {
     const work = join(tempDir, 'branch-work');
-    execFileSync('git', ['init', '-q', '--template=', '-b', 'main', work]);
+    execFileSync('git', ['init', '-q', '--template=', work]);
     const run = (args: string[]): string =>
       execFileSync('git', ['-C', work, ...args], {
         env: { ...process.env, ...cleanEnvOf(env) },
         encoding: 'utf8',
       });
+    // `init -b` needs Git 2.28.
+    run(['symbolic-ref', 'HEAD', 'refs/heads/main']);
     run([
       '-c',
       'user.name=F',
