@@ -307,6 +307,15 @@ export async function diff(
     const files: DiffEntry[] = [];
     for (let i = 0; i < records.length; ) {
       const code = records[i++]!;
+      if (/^[AMDRTCUXB]{2,}$/.test(code)) {
+        // A merge commit against all its parents (`<merge>^!`, `<merge>^@`) gives a combined
+        // diff, with one status letter per parent.
+        throw new GitError(
+          'ParseError',
+          'diff: nameStatus does not read a combined diff (one status per parent); compare two commits',
+          { stdout: result.stdout },
+        );
+      }
       if (!/^[AMDRTCUXB][0-9]*$/.test(code)) {
         throw new GitError('ParseError', 'Invalid diff status');
       }

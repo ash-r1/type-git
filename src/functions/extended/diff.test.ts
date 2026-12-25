@@ -82,6 +82,8 @@ describe('diffExtended', () => {
   });
 
   it('adds the patch with withPatch', async () => {
+    await writeFile(join(repo.workdir, 'a.txt'), 'one\n2\nthree\nfour\n');
+    await run(['add', 'a.txt']);
     const { files, patch } = await diffExtended(repo, undefined, {
       staged: true,
       paths: ['a.txt'],
@@ -89,6 +91,43 @@ describe('diffExtended', () => {
     });
     expect(files).toEqual([{ path: 'a.txt', status: 'M', additions: 2, deletions: 1 }]);
     expect(patch).toContain('+four');
+  });
+
+  it('refuses a combined diff of a merge commit against all its parents', async () => {
+    const merged = (await init(git, join(tempDir, 'combined'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    const runIn = async (argv: string[]): Promise<void> => {
+      const result = await raw(merged, argv);
+      if (result.exitCode !== 0 && argv[0] !== 'merge') {
+        throw new Error(`git ${argv.join(' ')} failed: ${result.stderr}`);
+      }
+    };
+    await writeFile(join(merged.workdir, 'f'), 'a\n');
+    await runIn(['add', 'f']);
+    await runIn(['commit', '-q', '-m', 'a']);
+    await runIn(['checkout', '-q', '-b', 'topic']);
+    await writeFile(join(merged.workdir, 'f'), 'b\n');
+    await runIn(['commit', '-q', '-am', 'topic']);
+    await runIn(['checkout', '-q', 'main']);
+    await writeFile(join(merged.workdir, 'f'), 'c\n');
+    await runIn(['commit', '-q', '-am', 'main']);
+    await runIn(['merge', '-q', 'topic']);
+    await writeFile(join(merged.workdir, 'f'), 'resolved\n');
+    await runIn(['add', 'f']);
+    await runIn(['commit', '-q', '-m', 'merge']);
+    // Since Git 2.27 `git diff --name-status HEAD^!` prints `MM`, one letter per parent (older
+    // Git compares against the first parent only).
+    const printed = await raw(merged, ['diff', '--name-status', 'HEAD^!']);
+    if (printed.stdout.startsWith('MM')) {
+      await expect(diffExtended(merged, 'HEAD^!')).rejects.toMatchObject({
+        kind: 'ParseError',
+        message: expect.stringContaining('combined diff'),
+      });
+    }
+    expect((await diffExtended(merged, 'HEAD^1')).files).toEqual([
+      { path: 'f', status: 'M', additions: 1, deletions: 1 },
+    ]);
   });
 
   it('returns no files when nothing changed', async () => {
