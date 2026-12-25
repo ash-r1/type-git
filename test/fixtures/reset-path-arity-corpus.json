@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; fixed dates and clean repository; at most one retained word can be a revision; recognized separators, mode restrictions and pathspec-file boundaries; no user repository access",
+  "profile": "Git 2.56.1; fixed dates and clean repository; at most one retained word can be a revision; recognized separators, mode restrictions and pathspec-file boundaries; no user repository access",
   "cases": [
     {
       "command": "reset",
@@ -171,7 +171,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -344,7 +344,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -517,7 +517,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -690,7 +690,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -863,7 +863,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

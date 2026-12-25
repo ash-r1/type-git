@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; one repository whose branches main and side diverge after a shared root commit, with main checked out; no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1; one repository whose branches main and side diverge after a shared root commit, with main checked out; no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "merge-base",
@@ -25,7 +25,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -41,7 +41,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -265,7 +265,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -285,7 +285,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -565,7 +565,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -589,7 +589,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -920,7 +920,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -948,7 +948,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1314,7 +1314,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1334,7 +1334,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1618,7 +1618,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1642,7 +1642,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1974,7 +1974,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1998,7 +1998,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2330,7 +2330,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2354,7 +2354,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2694,7 +2694,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2722,7 +2722,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3050,7 +3050,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3070,7 +3070,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3090,7 +3090,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3110,7 +3110,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3130,7 +3130,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3150,7 +3150,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3170,7 +3170,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3190,7 +3190,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3210,7 +3210,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3230,7 +3230,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3250,7 +3250,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3270,7 +3270,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3290,7 +3290,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3310,7 +3310,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3330,7 +3330,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3350,7 +3350,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3370,7 +3370,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3390,7 +3390,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3410,7 +3410,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3430,7 +3430,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3650,7 +3650,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3670,7 +3670,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3849,7 +3849,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3869,7 +3869,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4048,7 +4048,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4068,7 +4068,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4246,7 +4246,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4266,7 +4266,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4442,7 +4442,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4462,7 +4462,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4640,7 +4640,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4660,7 +4660,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4840,7 +4840,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4860,7 +4860,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5044,7 +5044,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5068,7 +5068,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5092,7 +5092,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5116,7 +5116,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5140,7 +5140,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5164,7 +5164,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5188,7 +5188,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5212,7 +5212,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5236,7 +5236,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5260,7 +5260,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5284,7 +5284,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5308,7 +5308,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5332,7 +5332,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5356,7 +5356,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5380,7 +5380,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5404,7 +5404,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5428,7 +5428,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5452,7 +5452,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5476,7 +5476,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5500,7 +5500,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5764,7 +5764,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5788,7 +5788,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5926,244 +5926,6 @@
       "argv": [
         "merge-base",
         "-a",
-        "--independent",
-        "main"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: options '--independent' and '--all' cannot be used together",
-      "site": "all-modes"
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "-a"
-        ],
-        [
-          "--is-ancestor"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "-a",
-        "--is-ancestor",
-        "main"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
-      "site": "arity"
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "-a"
-        ],
-        [
-          "--fork-point"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "-a",
-        "--fork-point",
-        "main"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "-h"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "-h",
-        "main"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "--help-all"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "--help-all",
-        "main"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "--git-completion-helper",
-        "main"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "--",
-        "main"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
-      "site": "arity"
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "-a"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "-a",
-        "main"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
-      "site": "arity"
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "--no-all"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "--no-all",
-        "main"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
-      "site": "arity"
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "--octopus"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
-        "--octopus",
-        "main"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "merge-base",
-      "tokens": [
-        [
-          "--all"
-        ],
-        [
-          "--independent"
-        ],
-        {
-          "operand": "main"
-        }
-      ],
-      "argv": [
-        "merge-base",
-        "--all",
         "--independent",
         "main"
       ],
@@ -6176,6 +5938,244 @@
       "command": "merge-base",
       "tokens": [
         [
+          "-a"
+        ],
+        [
+          "--is-ancestor"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "-a",
+        "--is-ancestor",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
+      "site": "arity"
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--fork-point"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "-a",
+        "--fork-point",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "-h",
+        "main"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "--help-all",
+        "main"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "--git-completion-helper",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "--",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
+      "site": "arity"
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "-a"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "-a",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
+      "site": "arity"
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--no-all"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "--no-all",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git merge-base [-a | --all] <commit> <commit>...",
+      "site": "arity"
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--octopus"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "--octopus",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--independent"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "merge-base",
+        "--all",
+        "--independent",
+        "main"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '--independent' and '--all' cannot be used together",
+      "site": "all-modes"
+    },
+    {
+      "command": "merge-base",
+      "tokens": [
+        [
           "--all"
         ],
         [
@@ -6240,7 +6240,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6264,7 +6264,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6477,7 +6477,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6501,7 +6501,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6713,7 +6713,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6737,7 +6737,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6951,7 +6951,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6975,7 +6975,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7191,7 +7191,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7215,7 +7215,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7431,7 +7431,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7459,7 +7459,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7487,7 +7487,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7515,7 +7515,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7543,7 +7543,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7571,7 +7571,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7599,7 +7599,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7627,7 +7627,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7655,7 +7655,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7683,7 +7683,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7711,7 +7711,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7739,7 +7739,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7767,7 +7767,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7795,7 +7795,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7823,7 +7823,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7851,7 +7851,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7879,7 +7879,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7907,7 +7907,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7935,7 +7935,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7963,7 +7963,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8271,7 +8271,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8299,7 +8299,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8546,7 +8546,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8574,7 +8574,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8821,7 +8821,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8849,7 +8849,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9094,7 +9094,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9122,7 +9122,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9370,7 +9370,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9398,7 +9398,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9648,7 +9648,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9676,7 +9676,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9926,7 +9926,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9954,7 +9954,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10206,7 +10206,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10238,7 +10238,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10270,7 +10270,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10302,7 +10302,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10334,7 +10334,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10366,7 +10366,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10398,7 +10398,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10430,7 +10430,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10462,7 +10462,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10494,7 +10494,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10526,7 +10526,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10558,7 +10558,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10590,7 +10590,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10622,7 +10622,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10654,7 +10654,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10686,7 +10686,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10718,7 +10718,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10750,7 +10750,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10782,7 +10782,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10814,7 +10814,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11166,7 +11166,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11198,7 +11198,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11482,7 +11482,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11514,7 +11514,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11798,7 +11798,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11830,7 +11830,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12113,7 +12113,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12145,7 +12145,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12429,7 +12429,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12461,7 +12461,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12747,7 +12747,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12779,7 +12779,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13067,7 +13067,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13099,7 +13099,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13902,7 +13902,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

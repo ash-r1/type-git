@@ -4,10 +4,10 @@
 //
 //   node scripts/corpus-check.mjs --plan
 //     Print the scripts, the release each needs and the releases to provide, as JSON.
-//   node scripts/corpus-check.mjs --git=2.55.0:/opt/git-2.55.0/bin --lfs=3.8.0:/opt/lfs [--shard=1/4]
+//   node scripts/corpus-check.mjs --git=2.56.1:/opt/git-2.56.1/bin --lfs=3.8.0:/opt/lfs [--shard=1/4]
 //     Run the checks of one shard with the given binaries. The shards are balanced by the times
 //     in scripts/corpus-timings.json (scripts/corpus-shards.mjs).
-//     Pass one --git for each release the plan lists; '2.55.0+unsigned-char' is Git 2.55.0
+//     Pass one --git for each release the plan lists; '2.56.1+unsigned-char' is Git 2.56.1
 //     built with -funsigned-char (the default x86_64 profile has a signed char).
 //
 // The release of a script comes from the version check it makes before running ('git version X',
@@ -50,14 +50,14 @@ const EXCLUDED = {
 
 /** Scripts that pick the release in code rather than in a literal version check. */
 const OVERRIDES = {
-  // The check mode compares with the fixture recorded by Git 2.56.0; --observe uses 2.55.0.
-  'stash-show-corpus.mjs': [{ git: '2.56.0', args: ['--check'] }],
-  // TYPE_GIT_PULL_ORACLE_VERSION defaults to 2.55.0, the release of the committed fixture.
-  'pull-forwarding-corpus.mjs': [{ git: '2.55.0', args: ['--check'] }],
+  // The check mode compares with the fixture recorded by the baseline; --observe uses 2.55.0.
+  'stash-show-corpus.mjs': [{ git: '2.56.1', args: ['--check'] }],
+  // TYPE_GIT_PULL_ORACLE_VERSION defaults to the baseline, the release of the committed fixture.
+  'pull-forwarding-corpus.mjs': [{ git: '2.56.1', args: ['--check'] }],
   // One fixture per C char profile: the default is unsigned char, --signed-char the other one.
   'object-filter-corpus.mjs': [
-    { git: '2.55.0+unsigned-char', args: ['--check'] },
-    { git: '2.55.0', args: ['--signed-char', '--check'] },
+    { git: '2.56.1+unsigned-char', args: ['--check'] },
+    { git: '2.56.1', args: ['--signed-char', '--check'] },
   ],
 };
 

@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; isolated repository with two commits changing the two-line file and the annotated tag v1; empty file-backed stdin; an empty revisions file and a one-line contents file outside the work tree",
+  "profile": "Git 2.56.1; isolated repository with two commits changing the two-line file and the annotated tag v1; empty file-backed stdin; an empty revisions file and a one-line contents file outside the work tree",
   "cases": [
     {
       "command": "blame",

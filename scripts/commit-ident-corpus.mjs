@@ -1,4 +1,4 @@
-// Independent native oracle for the --author and --date values that Git 2.55.0
+// Independent native oracle for the --author and --date values that the baseline Git
 // builtin/commit.c:determine_author_info refuses (split_ident_line and fmt_ident for --author,
 // parse_force_date for --date). Every value runs as a real empty commit and as a dry run in a
 // repository reset to its seed. The values cover every ASCII byte except NUL in the name
@@ -10,7 +10,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-commit-ident-'));
 const directory = join(base, 'repo');
@@ -77,7 +79,7 @@ const DATES = [
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-q', '--template=', '-b', 'main']).status !== 0 || git(['commit', '-q', '--allow-empty', '-m', 'seed']).status !== 0) throw new Error('Cannot seed oracle');
   const seed = git(['rev-parse', 'HEAD']).stdout.trim();
   const cases = [];
@@ -116,7 +118,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; TZ=UTC; clock GIT_TEST_DATE_NOW=2026-11-01T00:00:00Z; isolated repository reset to its seed commit before every case; real empty commits and dry runs with --author or --date; empty file-backed stdin',
+        `Git ${baseline}; TZ=UTC; clock GIT_TEST_DATE_NOW=2026-11-01T00:00:00Z; isolated repository reset to its seed commit before every case; real empty commits and dry runs with --author or --date; empty file-backed stdin`,
       cases,
     },
     null,

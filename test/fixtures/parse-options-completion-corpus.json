@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; valid existing stash and dash-prefixed stash refs; all 51 recorded parse-options initial scopes, singleton completion words as tuples/operands, non-singleton and attached lookalikes, help ordering, mandatory refs child contexts and source-audited ONE_SHOT revision exits. Conditional stash list post-gate unknowns remain deferred; no argv or repository completeness claim.",
+  "profile": "Git 2.56.1; valid existing stash and dash-prefixed stash refs; all 51 recorded parse-options initial scopes, singleton completion words as tuples/operands, non-singleton and attached lookalikes, help ordering, mandatory refs child contexts and source-audited ONE_SHOT revision exits. Conditional stash list post-gate unknowns remain deferred; no argv or repository completeness claim.",
   "commands": [
     "add",
     "rm",
@@ -119,7 +119,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -138,7 +138,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -259,7 +259,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -278,7 +278,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -399,7 +399,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -418,7 +418,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -539,7 +539,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -558,7 +558,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -679,7 +679,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -698,7 +698,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -819,7 +819,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -838,7 +838,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -959,7 +959,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -978,7 +978,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1099,7 +1099,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1118,7 +1118,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1239,7 +1239,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1258,7 +1258,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1379,7 +1379,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1398,7 +1398,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1519,7 +1519,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1538,7 +1538,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1659,7 +1659,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1678,7 +1678,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1799,7 +1799,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1818,7 +1818,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1939,7 +1939,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1958,7 +1958,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2079,7 +2079,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2098,7 +2098,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2219,7 +2219,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2238,7 +2238,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2359,7 +2359,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2378,7 +2378,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2499,7 +2499,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2518,7 +2518,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2639,7 +2639,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2658,7 +2658,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2779,7 +2779,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2798,7 +2798,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2919,7 +2919,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2938,7 +2938,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3059,7 +3059,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3078,7 +3078,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3199,7 +3199,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3218,7 +3218,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3339,7 +3339,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3358,7 +3358,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3479,7 +3479,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3498,7 +3498,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3619,7 +3619,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3638,7 +3638,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3759,7 +3759,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3778,7 +3778,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3899,7 +3899,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3918,7 +3918,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4039,7 +4039,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4058,7 +4058,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4179,7 +4179,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4198,7 +4198,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4323,7 +4323,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4343,7 +4343,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4471,7 +4471,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4491,7 +4491,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4619,7 +4619,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4639,7 +4639,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4767,7 +4767,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4787,7 +4787,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4915,7 +4915,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4935,7 +4935,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5063,7 +5063,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5083,7 +5083,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5211,7 +5211,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5231,7 +5231,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5359,7 +5359,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5379,7 +5379,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5507,7 +5507,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5527,7 +5527,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5655,7 +5655,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5675,7 +5675,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5783,7 +5783,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5803,7 +5803,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5823,7 +5823,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5843,7 +5843,7 @@
         "--git-completion-helper"
       ],
       "valid": false,
-      "status": 1,
+      "status": 128,
       "diagnostic": "\"git stash store\" requires one <commit> argument"
     },
     {
@@ -5931,7 +5931,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5951,7 +5951,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5971,7 +5971,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5991,7 +5991,7 @@
         "--git-completion-helper-all"
       ],
       "valid": false,
-      "status": 1,
+      "status": 128,
       "diagnostic": "\"git stash store\" requires one <commit> argument"
     },
     {
@@ -6099,7 +6099,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6119,7 +6119,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6247,7 +6247,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6267,7 +6267,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6395,7 +6395,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6415,7 +6415,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6543,7 +6543,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6563,7 +6563,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6691,7 +6691,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6711,7 +6711,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6839,7 +6839,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6859,7 +6859,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6987,7 +6987,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7007,7 +7007,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7135,7 +7135,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7155,7 +7155,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7260,7 +7260,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7279,7 +7279,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7298,7 +7298,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7400,7 +7400,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7419,7 +7419,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7438,7 +7438,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7540,7 +7540,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7559,7 +7559,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7578,7 +7578,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7680,7 +7680,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7699,7 +7699,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7718,7 +7718,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7823,7 +7823,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7843,7 +7843,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7863,7 +7863,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7971,7 +7971,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7991,7 +7991,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8011,7 +8011,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8119,7 +8119,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8139,7 +8139,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8159,7 +8159,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8267,7 +8267,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8287,7 +8287,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8307,7 +8307,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8431,7 +8431,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8450,7 +8450,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8571,7 +8571,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8590,7 +8590,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8711,7 +8711,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8730,7 +8730,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8851,7 +8851,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8870,7 +8870,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8972,7 +8972,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8991,7 +8991,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9010,7 +9010,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9112,7 +9112,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9131,7 +9131,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9150,7 +9150,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9252,7 +9252,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9271,7 +9271,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9290,7 +9290,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9392,7 +9392,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9411,7 +9411,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9430,7 +9430,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9551,7 +9551,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9570,7 +9570,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9691,7 +9691,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9710,7 +9710,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9850,7 +9850,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9990,7 +9990,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10111,7 +10111,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10130,7 +10130,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10251,7 +10251,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10270,7 +10270,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10391,7 +10391,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10410,7 +10410,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10531,7 +10531,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10550,7 +10550,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10671,7 +10671,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10690,7 +10690,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10811,7 +10811,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10830,7 +10830,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10955,7 +10955,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10975,7 +10975,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11103,7 +11103,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11123,7 +11123,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11251,7 +11251,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11271,7 +11271,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11399,7 +11399,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11419,7 +11419,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11547,7 +11547,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11567,7 +11567,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11695,7 +11695,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11715,7 +11715,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11843,7 +11843,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11863,7 +11863,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11991,7 +11991,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12011,7 +12011,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12139,7 +12139,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12159,7 +12159,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12287,7 +12287,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12307,7 +12307,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12412,7 +12412,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12431,7 +12431,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12450,7 +12450,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12552,7 +12552,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12571,7 +12571,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12590,7 +12590,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12692,7 +12692,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12711,7 +12711,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12730,7 +12730,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12832,7 +12832,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12851,7 +12851,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12870,7 +12870,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12991,7 +12991,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13010,7 +13010,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13131,7 +13131,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13150,7 +13150,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13271,7 +13271,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13290,7 +13290,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13411,7 +13411,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13430,7 +13430,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13532,7 +13532,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13551,7 +13551,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13570,7 +13570,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13605,7 +13605,7 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -13672,7 +13672,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13691,7 +13691,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13710,7 +13710,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13745,7 +13745,7 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -13812,7 +13812,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13831,7 +13831,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13850,7 +13850,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13952,7 +13952,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13971,7 +13971,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13990,7 +13990,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14111,7 +14111,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14130,7 +14130,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14251,7 +14251,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14270,7 +14270,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14375,7 +14375,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14395,7 +14395,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14415,7 +14415,7 @@
         "--git-completion-helper"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14467,7 +14467,7 @@
         "-h"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14487,7 +14487,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14507,7 +14507,7 @@
         "--git-completion-helper-all"
       ],
       "valid": true,
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17010,7 +17010,7 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",
@@ -17162,7 +17162,7 @@
       ],
       "valid": false,
       "status": 129,
-      "diagnostic": "usage: git fast-export [<rev-list-opts>]"
+      "diagnostic": "usage: git fast-export [<options>] [<revision-range>] [[--] <path>...]"
     },
     {
       "command": "fast-export",

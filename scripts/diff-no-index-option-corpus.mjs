@@ -1,5 +1,5 @@
 // Independent native oracle for the git diff --no-index option grammar, rule combinations and
-// operand forms. Outcomes come from Git 2.55.0 itself, run outside any repository; option
+// operand forms. Outcomes come from the baseline Git itself, run outside any repository; option
 // spellings and value forms are read from the upstream extraction (spec/upstream), and sample
 // values are hand-picked from the Git sources. No Type-Git schema or validator decides a case.
 import { closeSync, openSync } from 'node:fs';
@@ -8,6 +8,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-diff-no-index-'));
@@ -74,7 +77,7 @@ function classify(argv, state, result) {
 try {
   await writeFile(join(directory, 'oracle-input'), '');
   await mkdir(work);
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['rev-parse', '--git-dir']).status === 0) throw new Error('The no-index oracle must run outside a repository');
 
   const groups = { options: [], combinations: [], operands: [] };
@@ -217,7 +220,7 @@ try {
     await record('operands', tokens);
   }
 
-  const profile = 'Git 2.55.0, LC_ALL=C; run outside any repository (GIT_CEILING_DIRECTORIES) on two files and two directories, with equal and with different content (valid only when both succeed); empty stdin; option spellings from spec/upstream diff.c add_diff_options';
+  const profile = `Git ${baseline}, LC_ALL=C; run outside any repository (GIT_CEILING_DIRECTORIES) on two files and two directories, with equal and with different content (valid only when both succeed); empty stdin; option spellings from spec/upstream diff.c add_diff_options`;
   const fixture = JSON.stringify({ profile, cases: [...groups.options, ...groups.combinations, ...groups.operands] }, null, 1) + '\n';
   // Literal-type witnesses: a few accepted and refused grammar-decided rows per rule family, kept
   // small for the contract type-check heap; every row is still compared with the runtime builder.

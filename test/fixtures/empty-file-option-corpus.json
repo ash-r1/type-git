@@ -1,4 +1,4 @@
-{"profile":"Git 2.55.0, LC_ALL=C; repository commands run in a two-commit repository with one stash, from the top and from a subdirectory (valid only when every place succeeds); clone and init run outside any repository; empty stdin","cases":[
+{"profile":"Git 2.56.1, LC_ALL=C; repository commands run in a two-commit repository with one stash, from the top and from a subdirectory (valid only when every place succeeds); clone and init run outside any repository; empty stdin","cases":[
 {"command":"diff","tokens":[["--output",""]],"argv":["diff","--output="],"inRepository":true,"valid":false,"status":128,"place":"top","diagnostic":"fatal: could not open '' for writing: No such file or directory"},
 {"command":"diff","tokens":[["--output","out.txt"]],"argv":["diff","--output=out.txt"],"inRepository":true,"valid":true},
 {"command":"diff","tokens":[["--output",""],["-h"]],"argv":["diff","--output=","-h"],"inRepository":true,"valid":false,"status":128,"place":"top","diagnostic":"fatal: could not open '' for writing: No such file or directory"},

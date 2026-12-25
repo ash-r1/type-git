@@ -57,7 +57,8 @@ describe('archive value checks', () => {
     expect(archiveFirstPassProblem([['--remote', '.'], ['--no-exec'], ['--exec', 'x']])).toBe(
       undefined,
     );
-    expect(archiveFirstPassProblem([['-h'], ['--remote', '.']])).toMatch('remote-help');
+    // Since Git 2.56 the server answers a help word with its usage and status 0.
+    expect(archiveFirstPassProblem([['-h'], ['--remote', '.']])).toBe(undefined);
     expect(archiveFirstPassProblem([['--help'], ['--remote', '.']])).toBe(undefined);
     expect(archiveFirstPassProblem([['--remote', '.'], ['--no-remote'], ['-h']])).toBe(undefined);
     expect(archiveFirstPassProblem([['--remote', '.'], ['--'], { operand: '-h' }])).toBe(undefined);

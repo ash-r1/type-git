@@ -12,7 +12,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // Diagnostics print the resolved work tree, so a symbolic-link TMPDIR (macOS) is resolved first.
@@ -39,8 +41,8 @@ const env = {
   GIT_COMMITTER_DATE: '2001-01-01T00:00:00Z',
 };
 /**
- * Execute native Git with empty file-backed stdin and report abnormal termination. Git 2.55.0
- * `remote show` dereferences the missing remote after "No such remote" for a name that
+ * Execute native Git with empty file-backed stdin and report abnormal termination. Git (2.55.0
+ * through 2.56.1) `remote show` dereferences the missing remote after "No such remote" for a name that
  * remote_get() cannot resolve (the empty name), so that crash is kept as an outcome.
  */
 function git(args, cwd = directory) {
@@ -64,7 +66,7 @@ const serialize = (tokens) =>
 const refnameValid = (name) => git(['check-ref-format', name], seed).status === 0;
 /** Whether refs.c refname_is_safe accepts refs/<rest>: no empty, '.' or '..' component. */
 const refnameSafe = (rest) => rest.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^usage: git remote /, 'usage'],
   [/^error: unknown subcommand: /, 'unknown-subcommand'],
@@ -136,7 +138,7 @@ const NAMES = ['n', 'a.b', 'a/b', 'a b', 'n/', '/n', '.n', 'a/.b', 'a..b', 'x.lo
 try {
   await mkdir(seed);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], seed).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], seed).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const args of [['init', '-q', '--bare', '-b', 'main', '../up'], ['init', '-qb', 'main'], ['commit', '-q', '--allow-empty', '-m', 'seed'], ['push', '-q', '../up', 'main'], ['remote', 'add', 'o', '../up'], ['fetch', '-q', 'o']]) {
     if (git(args, seed).status !== 0) throw new Error(`Cannot seed oracle: ${args.join(' ')}`);
   }
@@ -256,7 +258,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; fresh copy of a seed repository on main with one commit whose remote o points at a local bare repository ../up holding main and has been fetched (refs/remotes/o/main); single words and ordered pairs of distinct words per subcommand crossed with operand shapes, and remote, ref and delete names per position; parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin',
+        `Git ${baseline}; fresh copy of a seed repository on main with one commit whose remote o points at a local bare repository ../up holding main and has been fetched (refs/remotes/o/main); single words and ordered pairs of distinct words per subcommand crossed with operand shapes, and remote, ref and delete names per position; parse-options words from the pinned option tables before two help words, and completion helpers; empty file-backed stdin`,
       cases,
     },
     null,

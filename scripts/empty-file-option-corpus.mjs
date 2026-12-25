@@ -1,7 +1,7 @@
 // Independent native oracle for empty file-name values that Git can never use: the shared diff
 // option --output (diff.c:diff_opt_output opens its file while options are parsed) in every
 // command that reaches it, clone --reference and --separate-git-dir, and init
-// --separate-git-dir. Outcomes come from Git 2.55.0 itself, run from the top of a two-commit
+// --separate-git-dir. Outcomes come from the baseline Git itself, run from the top of a two-commit
 // repository and from a subdirectory (repository commands), or from outside any repository
 // (clone and init). No Type-Git schema or validator decides a case.
 import { closeSync, openSync } from 'node:fs';
@@ -10,6 +10,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
+
+const baseline = await gitBaseline();
 
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-empty-file-option-'));
@@ -47,7 +50,7 @@ const serialize = tokens => tokens.flatMap(token => {
  */
 function classify(argv, where, result) {
   if (result.signal) throw new Error(`Git terminated: ${result.signal} ${JSON.stringify(argv)} (${where})`);
-  const help = argv.includes('-h') && result.status === 129 && /^usage: /.test(result.stdout + result.stderr) && !/^(BUG|fatal|error):/m.test(result.stderr);
+  const help = argv.includes('-h') && (result.status === 0 || result.status === 129) && /^usage: /.test(result.stdout + result.stderr) && !/^(BUG|fatal|error):/m.test(result.stderr);
   const ok = help || result.status === 0;
   const failed = (result.status === 129 && /^(error|usage):/m.test(result.stderr)) || (result.status === 128 && /^(fatal|error):/m.test(result.stderr));
   if (!ok && !failed) throw new Error(`Unclassified ${JSON.stringify(argv)} (${where}): ${result.status}: ${result.stdout.slice(0, 200)}${result.stderr.slice(0, 200)}`);
@@ -57,7 +60,7 @@ function classify(argv, where, result) {
 try {
   await writeFile(join(directory, 'oracle-input'), '');
   await mkdir(join(work, 'dir'), { recursive: true });
-  if (git(directory, ['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(directory, ['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   setup(['init', '-q']);
   await writeFile(join(work, 'dir', 'file'), 'one\ntwo\n');
   setup(['add', '.']);
@@ -157,7 +160,7 @@ try {
   ];
   for (const options of initSets) await record('init', [...options, operand('init-dir')], ['outside'], false);
 
-  const profile = 'Git 2.55.0, LC_ALL=C; repository commands run in a two-commit repository with one stash, from the top and from a subdirectory (valid only when every place succeeds); clone and init run outside any repository; empty stdin';
+  const profile = `Git ${baseline}, LC_ALL=C; repository commands run in a two-commit repository with one stash, from the top and from a subdirectory (valid only when every place succeeds); clone and init run outside any repository; empty stdin`;
   // One case per line keeps the fixture small enough to review.
   const fixture = `{"profile":${JSON.stringify(profile)},"cases":[\n${cases.map(row => JSON.stringify(row)).join(',\n')}\n]}\n`;
   // Literal-type witnesses: a few accepted and refused rows per rule, kept small for the contract

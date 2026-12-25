@@ -1,5 +1,5 @@
 {
- "profile": "Git 2.55.0, LC_ALL=C; run outside any repository (GIT_CEILING_DIRECTORIES) on two files and two directories, with equal and with different content (valid only when both succeed); empty stdin; option spellings from spec/upstream diff.c add_diff_options",
+ "profile": "Git 2.56.1, LC_ALL=C; run outside any repository (GIT_CEILING_DIRECTORIES) on two files and two directories, with equal and with different content (valid only when both succeed); empty stdin; option spellings from spec/upstream diff.c add_diff_options",
  "cases": [
   {
    "command": "diff --no-index",
@@ -3552,7 +3552,7 @@
    "valid": false,
    "status": "SIGABRT",
    "state": "same",
-   "diagnostic": "BUG: diff.c:5865: option callback does not expect negation"
+   "diagnostic": "BUG: diff.c:5830: option callback does not expect negation"
   },
   {
    "command": "diff --no-index",

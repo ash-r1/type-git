@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; outside any repository; no global or system configuration; file-backed stdin holding the option specification \"probe [<options>]\\n--\\nf,flag    a flag\\nv,value=  a value\\n\"",
+  "profile": "Git 2.56.1; outside any repository; no global or system configuration; file-backed stdin holding the option specification \"probe [<options>]\\n--\\nf,flag    a flag\\nv,value=  a value\\n\"",
   "cases": [
     {
       "command": "rev-parse --parseopt",
@@ -27,7 +27,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -44,7 +44,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -61,7 +61,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -402,7 +402,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -423,7 +423,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -444,7 +444,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -861,7 +861,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -886,7 +886,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -911,7 +911,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1400,7 +1400,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1425,7 +1425,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1450,7 +1450,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1947,7 +1947,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1976,7 +1976,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2005,7 +2005,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2574,7 +2574,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2603,7 +2603,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2632,7 +2632,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3193,7 +3193,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3218,7 +3218,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3243,7 +3243,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3732,7 +3732,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3757,7 +3757,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3782,7 +3782,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4279,7 +4279,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4308,7 +4308,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4337,7 +4337,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4899,7 +4899,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4924,7 +4924,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4949,7 +4949,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5449,7 +5449,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5474,7 +5474,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5499,7 +5499,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5999,7 +5999,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6024,7 +6024,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6049,7 +6049,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6522,10 +6522,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6549,7 +6548,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6574,7 +6573,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6599,7 +6598,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6672,10 +6671,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6697,10 +6695,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6722,10 +6719,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6747,10 +6743,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6772,10 +6767,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6797,10 +6791,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -6822,10 +6815,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -6848,10 +6840,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -6874,10 +6865,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -7025,10 +7015,9 @@
         "--",
         "-h"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -7072,10 +7061,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7099,7 +7087,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7124,7 +7112,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7149,7 +7137,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7222,10 +7210,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7247,10 +7234,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7272,10 +7258,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7297,10 +7282,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7322,10 +7306,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7347,10 +7330,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "",
-      "delegated": "input-specification"
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-parse --parseopt",
@@ -7372,10 +7354,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -7398,10 +7379,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -7424,10 +7404,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -7575,10 +7554,9 @@
         "--",
         "--help-all"
       ],
-      "valid": false,
-      "status": 129,
+      "valid": true,
+      "status": 0,
       "diagnostic": "",
-      "delegated": "input-specification",
       "restricted": "spelling"
     },
     {
@@ -7648,7 +7626,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7673,7 +7651,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7698,7 +7676,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8188,7 +8166,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8213,7 +8191,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8238,7 +8216,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8730,7 +8708,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8751,7 +8729,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8772,7 +8750,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9196,7 +9174,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9221,7 +9199,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9246,7 +9224,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9742,7 +9720,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9767,7 +9745,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9792,7 +9770,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10280,7 +10258,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10301,7 +10279,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10322,7 +10300,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10717,7 +10695,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10738,7 +10716,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10759,7 +10737,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10780,7 +10758,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10843,7 +10821,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10864,7 +10842,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10885,7 +10863,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10906,7 +10884,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10927,7 +10905,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10948,7 +10926,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10969,7 +10947,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -10991,7 +10969,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11013,7 +10991,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11161,7 +11139,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11179,7 +11157,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11200,7 +11178,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11221,7 +11199,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11242,7 +11220,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11305,7 +11283,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11326,7 +11304,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11347,7 +11325,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11368,7 +11346,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11389,7 +11367,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11410,7 +11388,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11431,7 +11409,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11453,7 +11431,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11475,7 +11453,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11623,7 +11601,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -11661,7 +11639,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11682,7 +11660,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11703,7 +11681,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12102,7 +12080,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12127,7 +12105,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12152,7 +12130,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12177,7 +12155,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12252,7 +12230,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12277,7 +12255,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12302,7 +12280,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12327,7 +12305,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12352,7 +12330,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12377,7 +12355,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12402,7 +12380,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -12428,7 +12406,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -12454,7 +12432,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -12630,7 +12608,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": "",
       "restricted": "spelling"
     },
@@ -12656,7 +12634,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12681,7 +12659,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12706,7 +12684,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12731,7 +12709,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12756,7 +12734,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12781,7 +12759,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12806,7 +12784,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12831,7 +12809,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12856,7 +12834,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12881,7 +12859,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12906,7 +12884,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12931,7 +12909,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12956,7 +12934,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12981,7 +12959,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13006,7 +12984,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13031,7 +13009,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13056,7 +13034,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13081,7 +13059,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13106,7 +13084,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13131,7 +13109,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13156,7 +13134,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13181,7 +13159,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13206,7 +13184,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13231,7 +13209,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13256,7 +13234,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13281,7 +13259,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13306,7 +13284,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13556,7 +13534,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13581,7 +13559,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13606,7 +13584,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13776,7 +13754,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13801,7 +13779,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13826,7 +13804,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13996,7 +13974,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14021,7 +13999,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14046,7 +14024,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14216,7 +14194,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14241,7 +14219,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14266,7 +14244,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14436,7 +14414,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14461,7 +14439,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14486,7 +14464,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14508,6 +14486,2530 @@
         "--stuck-long",
         "--git-completion-helper",
         "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--keep-dashdash",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--no-keep-dashdash",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--stop-at-non-option",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--no-stop-at-non-option",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--no-stuck-long",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--help",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--help-all",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--git-completion-helper",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--keep-dashdash",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--no-keep-dashdash",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--stop-at-non-option",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--no-stop-at-non-option",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--stuck-long",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--no-stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--git-completion-helper",
+        "--",
+        "-f"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--no-keep-dashdash"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--no-keep-dashdash",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--stop-at-non-option"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--stop-at-non-option",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        [
+          "--no-stuck-long"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--no-stuck-long",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "-h",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--help",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--help-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--help-all",
+        "--",
+        "-f"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-f"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--git-completion-helper",
+        "--",
+        "-f"
       ],
       "valid": false,
       "status": 129,
@@ -14525,2530 +17027,6 @@
         ],
         [
           "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--keep-dashdash",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--no-keep-dashdash",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--stop-at-non-option",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--no-stop-at-non-option",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--no-stuck-long",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "-h",
-        "--"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--help",
-        "--"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--help-all",
-        "--"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--git-completion-helper",
-        "--"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--keep-dashdash",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--no-keep-dashdash",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--stop-at-non-option",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--no-stop-at-non-option",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ]
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stuck-long",
-        "--stuck-long",
-        "--"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "-h"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "-h",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--help-all"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--help-all",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--git-completion-helper",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--keep-dashdash",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-keep-dashdash",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--no-stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stop-at-non-option",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--no-keep-dashdash"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--no-keep-dashdash",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--stop-at-non-option"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--stop-at-non-option",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--no-stop-at-non-option"
-        ],
-        [
-          "--no-stuck-long"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--no-stop-at-non-option",
-        "--no-stuck-long",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "-h"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "-h",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--help"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--help",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--help-all"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--help-all",
-        "--",
-        "-f"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "-f"
-        }
-      ],
-      "argv": [
-        "rev-parse",
-        "--parseopt",
-        "--stuck-long",
-        "--git-completion-helper",
-        "--",
-        "-f"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "rev-parse --parseopt",
-      "tokens": [
-        [
-          "--stuck-long"
-        ],
-        [
-          "--keep-dashdash"
-        ],
-        [
-          "--"
         ],
         {
           "operand": "-f"
@@ -17204,7 +17182,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17233,7 +17211,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17262,7 +17240,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17477,7 +17455,7 @@
       ],
       "valid": true,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

@@ -20407,7 +20407,7 @@
     }
   },
   "stash list": {
-    "source": "Git 2.55.0 builtin/stash.c:list_stash; builtin/log.c:cmd_log",
+    "source": "Git 2.56.1 builtin/stash.c:list_stash; builtin/log.c:cmd_log",
     "tables": [],
     "inheritOptions": "log",
     "parserExit": {
@@ -20449,7 +20449,7 @@
           "refs/stash",
           "--"
         ],
-        "exitStatus": "boolean"
+        "exitStatus": "preserve"
       }
     },
     "options": {

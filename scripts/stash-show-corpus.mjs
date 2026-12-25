@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gitBaseline } from './upstream-baseline.mjs';
 const root = new URL('../', import.meta.url);
 const observe = process.argv.includes('--observe');
 const observedOutput = process.argv.find(arg => arg.startsWith('--output='))?.slice('--output='.length);
@@ -26,7 +27,8 @@ const requiredAttached = new Set(['-l', '-I', '-S', '-G', '-O', '-n']);
 /** Apply documented spelling without reading the production argument parser. */
 const serialize = tokens => tokens.flatMap(token => !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : requiredAttached.has(token[0]) && token[1] === '' ? token : attached.has(token[0]) ? [`${token[0]}${token[1]}`] : token[0].startsWith('--') && token[0] !== '--default' ? [`${token[0]}=${token[1]}`] : token);
 try {
-  const required = observe ? '2.55.0' : '2.56.0';
+  // --observe records the argv lifetime bug of unpatched Git 2.55.0; the check uses the baseline.
+  const required = observe ? '2.55.0' : await gitBaseline();
   if (git(['--version']).stdout.trim() !== `git version ${required}`) throw new Error(`This oracle mode requires Git ${required}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'one\n');
@@ -86,7 +88,7 @@ try {
     await writeFile(observedOutput, JSON.stringify(report, null, 2) + '\n');
     console.log(`Recorded ${cases.length} native observations; ${report.summary.abnormal} abnormal terminations; no validity assertion for those results.`);
   } else {
-  const fixture = JSON.stringify({ profile: 'Git 2.56.0 (argv lifetime fix); pinned Git 2.55 option vocabulary; isolated seeded stash and valid plain/dash-prefixed refs; initial KEEP_UNKNOWN_OPT help, retained-word partition, revision/diff callbacks and end markers; stdin empty', cases }, null, 2) + '\n';
+  const fixture = JSON.stringify({ profile: `Git ${required} (argv lifetime fix); pinned Git option vocabulary; isolated seeded stash and valid plain/dash-prefixed refs; initial KEEP_UNKNOWN_OPT help, retained-word partition, revision/diff callbacks and end markers; stdin empty`, cases }, null, 2) + '\n';
   const outputs = [['test/fixtures/stash-show-corpus.json', fixture]];
   // Group the dictionary fixtures for readability; all files compile together in the standard project.
   const chunkSize = 400;

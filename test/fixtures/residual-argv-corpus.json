@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; seeded repository; non-exiting initial pass; no signing, remote or user repository access",
+  "profile": "Git 2.56.1; seeded repository; non-exiting initial pass; no signing, remote or user repository access",
   "cases": [
     {
       "command": "log",

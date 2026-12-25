@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0, LC_ALL=C; empty fast-import stdin; fast-export callback before initial-pass help",
+  "profile": "Git 2.56.1, LC_ALL=C; empty fast-import stdin; fast-export callback before initial-pass help",
   "cases": [
     {
       "command": "fast-export",

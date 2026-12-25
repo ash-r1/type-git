@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -64,7 +66,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^error: Specify either a list, or --all, not both!$/, 'input-sources'],
   [/^error: (option|switch|unknown option|unknown switch|did you mean) /, 'parse-options'],
@@ -111,7 +113,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'a'), 'x\n');
   for (const args of [
@@ -125,7 +127,7 @@ try {
   // A build with WITH_BREAKING_CHANGES reports the same version but has no --stdin; its outcomes
   // are not the audited ones, so neither compare nor write them.
   if (git(['name-rev', '--stdin']).status !== 0) {
-    throw new Error('The oracle requires a Git 2.55.0 build with name-rev --stdin (built without WITH_BREAKING_CHANGES)');
+    throw new Error(`The oracle requires a Git ${baseline} build with name-rev --stdin (built without WITH_BREAKING_CHANGES)`);
   }
   const cases = [];
   const unexpected = [];
@@ -135,7 +137,7 @@ try {
     if (![0, 1, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    const help = result.status === 129 && /^usage: git name-rev /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git name-rev /.test(result.stdout);
     const refused = result.status >= 128 && !help;
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     const delegated = refused ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -200,7 +202,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository whose commit on main holds the file a, with the lightweight tag v1; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one repository whose commit on main holds the file a, with the lightweight tag v1; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

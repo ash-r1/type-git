@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; fresh copy of a seed repository on main with two commits tracking files f and g and untracked pathspec files paths (naming f) and empty, for every case; a refused case is state-dependent when the same shape is accepted with path and revision operands swapped or with the empty pathspec file; modes crossed with modifiers and fourteen operand shapes, modifier pairs with no operand or HEAD, mode pairs with every operand shape, mode-modifier-modifier triples before f; empty file-backed stdin",
+  "profile": "Git 2.56.1; fresh copy of a seed repository on main with two commits tracking files f and g and untracked pathspec files paths (naming f) and empty, for every case; a refused case is state-dependent when the same shape is accepted with path and revision operands swapped or with the empty pathspec file; modes crossed with modifiers and fourteen operand shapes, modifier pairs with no operand or HEAD, mode pairs with every operand shape, mode-modifier-modifier triples before f; empty file-backed stdin",
   "cases": [
     {
       "command": "reset",

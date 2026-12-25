@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a clean clone of a local bare origin whose main branch holds an LFS-tracked a.bin, b.txt and c.txt and the tag v1; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1 and git-lfs 3.8.0; for every case a fresh copy of a clean clone of a local bare origin whose main branch holds an LFS-tracked a.bin, b.txt and c.txt and the tag v1; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "lfs migrate info",

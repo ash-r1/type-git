@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-notes-closure-'));
@@ -69,7 +71,7 @@ const serialize = (subcommand, tokens) => {
   const local = tokens.filter((token) => !parent.includes(token));
   return ['notes', ...parent.flatMap(word), subcommand, ...local.flatMap(word)];
 };
-/** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
+/** Refusals decided by argv in the baseline Git, labeled by refusal site. */
 const RULES = [
   [/^error: too many arguments$/, 'too-many-arguments'],
   [/^error: too few arguments$/, 'too-few-arguments'],
@@ -147,7 +149,7 @@ const SUBCOMMANDS = {
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   await writeFile(join(directory, 'file'), 'note from a file\n');
   for (const args of [
@@ -185,11 +187,12 @@ try {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // Internal help prints the usage to stdout and exits 129; the call itself is accepted.
-    const help = result.status === 129 && result.stdout.startsWith('usage: ');
+    const help = (result.status === 0 || result.status === 129) && result.stdout.startsWith('usage: ');
     const failed = result.status !== 0 && !help;
     // A completion helper that Git honored prints the option list and exits 0.
     const completion =
-      result.status === 0 && tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
+      // Since Git 2.56 a help word before the helper also exits 0, after printing the usage.
+      result.status === 0 && !result.stdout.startsWith('usage: ') && tokens.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'));
     const diagnostic = failed
       ? (result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ??
         result.stderr.split('\n').find((line) => line !== '') ??
@@ -218,7 +221,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated SHA-1 repository with two commits on main, notes on HEAD in refs/notes/commits and refs/notes/other, a blob tagged blob-tag and a readable file; refs, reflogs and notes merge state restored before every run; editor true; empty file-backed stdin',
+        `Git ${baseline}; isolated SHA-1 repository with two commits on main, notes on HEAD in refs/notes/commits and refs/notes/other, a blob tagged blob-tag and a readable file; refs, reflogs and notes merge state restored before every run; editor true; empty file-backed stdin`,
       cases,
     },
     null,
