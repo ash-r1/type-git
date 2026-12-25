@@ -113,10 +113,13 @@ describe('open probe failures', () => {
     await tg.openBareRepo(git, '/srv/repo.git');
 
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
-    expect(calls.map((options) => [options.argv.slice(1, 3), options.cwd])).toEqual([
+    // The first probe, the ownership check without safe.bareRepository, and the --git-dir probe.
+    expect(calls.map((options) => [options.argv.slice(-4, -2), options.cwd])).toEqual([
+      [['-C', '/srv/repo.git'], '/srv/repo.git'],
       [['-C', '/srv/repo.git'], '/srv/repo.git'],
       [['--git-dir', '/srv/repo.git'], '/srv/repo.git'],
     ]);
+    expect(calls[1]?.argv).toContain('safe.bareRepository=all');
   });
 });
 
@@ -155,7 +158,7 @@ describe('open with probeBare: false', () => {
     const repo = await tg.openAnyRepo(git, '/srv/repo.git', { probeBare: true });
 
     expect('workdir' in repo).toBe(false);
-    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(3);
   });
 
   it('still opens a bare repository that Git discovers from inside', async () => {
@@ -168,20 +171,42 @@ describe('open with probeBare: false', () => {
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses a bare repository Git takes as owned by another user, with real Git', async () => {
+  it('refuses a bare repository Git takes as owned by another user, with real Git', async (ctx) => {
     const git = { runtime: createNodeAdapters() };
+    const version = (await tg.version(git)).split('.').map(Number);
+    if ((version[0] ?? 0) < 2 || ((version[0] ?? 0) === 2 && (version[1] ?? 0) < 38)) {
+      ctx.skip();
+    }
     const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-owner-')));
     try {
       const path = join(dir, 'bare.git');
       await tg.init(git, path, { bare: true });
-      // Git's own test switch for the ownership check of safe.directory.
-      const env = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' };
+      const global = join(dir, 'global-config');
+      await writeFile(global, '');
+      // Git's own test switch for the ownership check of safe.directory; the system and global
+      // configuration (such as a CI image's `safe.directory=*`) are left out.
+      const env = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1', GIT_CONFIG_GLOBAL: global };
+      const opts = { env, ignoreSystemConfig: true };
 
-      await expect(tg.openAnyRepo(git, path, { env })).rejects.toMatchObject({
+      await expect(tg.openAnyRepo(git, path, opts)).rejects.toMatchObject({
         kind: 'NonZeroExit',
         message: expect.stringContaining('dubious ownership'),
       });
-      await expect(tg.openBareRepo(git, path, { env })).rejects.toThrow('dubious ownership');
+      await expect(tg.openBareRepo(git, path, opts)).rejects.toThrow('dubious ownership');
+      // Under safe.bareRepository=explicit, Git refuses the bare repository before its owner.
+      const explicit = {
+        env: {
+          ...env,
+          GIT_CONFIG_COUNT: '1',
+          GIT_CONFIG_KEY_0: 'safe.bareRepository',
+          GIT_CONFIG_VALUE_0: 'explicit',
+        },
+        ignoreSystemConfig: true,
+      };
+      await expect(tg.openAnyRepo(git, path, explicit)).rejects.toThrow('dubious ownership');
+      await expect(tg.openAnyRepo(git, path, { ...opts, untrusted: true })).rejects.toThrow(
+        'dubious ownership',
+      );
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -638,7 +638,7 @@ lists what each API level checks and what stays the caller's responsibility.
 - Opening falls back to `git --git-dir <path>` when `git -C <path>` fails, and Git trusts an
   explicit `--git-dir`, so a bare repository still opens when `safe.bareRepository=explicit`
   refuses it. A repository that `safe.directory` refuses for its owner (`detected dubious
-  ownership`) is not reopened that way. Pass `probeBare: false` as well to skip that
+  ownership`) is not reopened that way, under `safe.bareRepository=explicit` too. Pass `probeBare: false` as well to skip that
   fallback; with `untrusted: true` a bare repository then opens only when Git itself accepts it
   under `safe.bareRepository=explicit` (newer Git accepts one whose directory is named `.git`).
 

@@ -695,7 +695,9 @@ export type GitOpenOptions = {
    * so that second probe opens a bare repository that the first refused under
    * `safe.bareRepository=explicit`. A repository that the first probe refuses for its owner
    * (`detected dubious ownership`, see `safe.directory`) is not probed again: opening fails with
-   * `Not a git repository: <path> (<first fatal: line>)`, as Git itself would.
+   * `Not a git repository: <path> (<first fatal: line>)`, as Git itself would. After a
+   * `safe.bareRepository=explicit` refusal, which Git gives before it looks at the owner, the
+   * first probe runs once more with `-c safe.bareRepository=all` to ask about the owner.
    *
    * With `probeBare: false`, the second probe is skipped: a path the first probe refuses fails
    * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),

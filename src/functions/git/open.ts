@@ -895,8 +895,15 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
   };
 }
 
-/** Git's refusal of a repository owned by another user (`safe.directory`). */
-const DUBIOUS_OWNERSHIP = /^fatal: detected dubious ownership in repository at /m;
+/**
+ * Git's refusal of a repository owned by another user (`safe.directory`), in the words of Git 2.36
+ * and later and of the 2.30.3 to 2.35 updates that introduced the check.
+ */
+const DUBIOUS_OWNERSHIP =
+  /^fatal: (?:detected dubious ownership in repository at |unsafe repository \()/m;
+
+/** Git's refusal of a bare repository under `safe.bareRepository=explicit`. */
+const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
 
 /**
  * Open an existing worktree repository
@@ -1060,6 +1067,16 @@ async function openRepository(
     // ownership check that Git applied to `-C`.
     if (opts?.probeBare === false || DUBIOUS_OWNERSHIP.test(result.stderr)) {
       throw notARepository(path, worktreeArgv, result, undefined);
+    }
+    // Git refuses a bare repository under `safe.bareRepository=explicit` before it looks at the
+    // owner, so the ownership check is asked for again without that rule.
+    if (BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
+      const owner = await repoRunner
+        .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
+        .run({ type: 'worktree', workdir: path }, worktreeArgv);
+      if (DUBIOUS_OWNERSHIP.test(owner.stderr)) {
+        throw notARepository(path, worktreeArgv, owner, undefined);
+      }
     }
     // Try as git-dir directly
     const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [

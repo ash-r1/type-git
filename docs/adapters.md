@@ -136,7 +136,9 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
      repository for its owner (`detected dubious ownership`):
      `git --git-dir <path> rev-parse --is-bare-repository` with `cwd: <path>`. Git trusts an
      explicit `--git-dir`, so this step opens a bare repository that step 1 refused under
-     `safe.bareRepository=explicit`. Pass `probeBare: false` to skip it. Step 1 runs with
+     `safe.bareRepository=explicit`. Pass `probeBare: false` to skip it. Git checks that rule
+     before the owner, so after its refusal, step 1 runs once more with
+     `-c safe.bareRepository=all`, and a refusal for the owner there fails the open. Step 1 runs with
      untranslated messages even with `localizedMessages`, so the refusal is recognized.
 
   Both steps follow the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
