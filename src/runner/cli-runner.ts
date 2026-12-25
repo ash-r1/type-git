@@ -167,6 +167,12 @@ function callerRelativeProgram(program: string, cwd: string | undefined): string
 const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.c:)/;
 
 /** Variables that make Git (or curl) write diagnostics into stderr alongside its own messages. */
+/**
+ * A conflict reported on stdout: `CONFLICT (content): ...` from ort/recursive, rebase, cherry-pick
+ * and revert, or `Automatic merge failed; fix conflicts ...` from `git merge`, which the `resolve`
+ * and `octopus` strategies print without a `CONFLICT` line.
+ */
+const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
 /** Remove tracing variables (GIT_TRACE, GIT_TRACE2*, GIT_TRACE_*, GIT_CURL_VERBOSE) in place. */
@@ -1510,11 +1516,11 @@ export class CliRunner {
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
       const message = this.extractErrorMessage(result);
-      // rebase, cherry-pick and revert report a conflict on stdout (`CONFLICT (content): ...`)
-      // and only `error: could not apply ...` on stderr.
+      // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
+      // and only `error: could not apply ...` (or nothing about it) on stderr.
       const fromStderr = detectErrorCategory(result.stderr);
       const category =
-        fromStderr === 'unknown' && /^CONFLICT \(/m.test(result.stdout) ? 'conflict' : fromStderr;
+        fromStderr === 'unknown' && STDOUT_CONFLICT.test(result.stdout) ? 'conflict' : fromStderr;
 
       return new GitError(
         kind,

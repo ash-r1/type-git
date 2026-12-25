@@ -1,8 +1,10 @@
 /**
- * remotePrune() reports what --dry-run would prune, and submoduleList() reads a submodule's
- * .gitmodules entry by its name, which can differ from its path.
+ * remotePrune() reports what --dry-run would prune, and submoduleList() splits each line of
+ * `git submodule status` into its state, its commit and the rest as Git printed it, whatever the
+ * paths and describe parts hold.
  */
 
+import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,6 +20,15 @@ const env = {
   GIT_COMMITTER_NAME: 'Test',
   GIT_COMMITTER_EMAIL: 'test@example.test',
 };
+
+/** What follows `<state><object ID> ` on each line `git submodule status` prints. */
+async function printedRests(repo: WorktreeRepo): Promise<string[]> {
+  const status = await tg.raw(repo, ['submodule', 'status']);
+  return status.stdout
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => line.replace(/^[ +\-U][0-9a-f]+ /, ''));
+}
 
 describe('remotePrune dry run and submodule names', () => {
   let base: string;
@@ -45,7 +56,7 @@ describe('remotePrune dry run and submodule names', () => {
     expect(await tg.remotePrune(clone, 'origin', { dryRun: true })).toEqual([]);
   });
 
-  it('reads the URL and branch of a submodule whose name differs from its path', async () => {
+  it('lists each submodule with its state and describe part', async () => {
     const sub = await tg.init(git, join(base, 'sub'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     const parent = await tg.init(git, join(base, 'parent'), { initialBranch: 'main' });
@@ -69,23 +80,61 @@ describe('remotePrune dry run and submodule names', () => {
       ]);
       expect(added.exitCode, added.stderr).toBe(0);
     }
-    // As Git recorded it (the form of a local path differs between platforms).
-    const url = (
-      await tg.raw(parent, ['config', '-f', '.gitmodules', 'submodule.plain.url'])
-    ).stdout.replace(/\r?\n$/, '');
     const list = await tg.submoduleList(parent);
-    expect(list.map((e) => ({ name: e.name, path: e.path, url: e.url, branch: e.branch }))).toEqual(
-      [
-        { name: 'paren', path: 'p (x)', url, branch: 'main' },
-        { name: 'plain', path: 'plain', url, branch: 'main' },
-        { name: 'lib.core', path: 'vendor/core', url, branch: 'main' },
-      ],
-    );
+    const commit = (await tg.raw(sub, ['rev-parse', 'HEAD'])).stdout.trim();
+    expect(list).toEqual([
+      { state: 'current', commit, pathAndDescribe: 'p (x) (heads/main)' },
+      { state: 'current', commit, pathAndDescribe: 'plain (heads/main)' },
+      { state: 'current', commit, pathAndDescribe: 'vendor/core (heads/main)' },
+    ]);
     // A deinitialised submodule is listed without a describe part.
     const deinit = await tg.raw(parent, ['submodule', 'deinit', '-q', '-f', '--', 'p (x)']);
     expect(deinit.exitCode, deinit.stderr).toBe(0);
-    const paren = (await tg.submoduleList(parent)).find((entry) => entry.name === 'paren');
-    expect(paren).toMatchObject({ path: 'p (x)', url });
+    const [paren] = await tg.submoduleList(parent);
+    expect(paren).toEqual({ state: 'uninitialized', commit, pathAndDescribe: 'p (x)' });
+  });
+
+  it('lists a conflicted submodule without a commit', async () => {
+    const sub = await tg.init(git, join(base, 'sub-conflict'), { initialBranch: 'main' });
+    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
+    const head = (await tg.raw(sub, ['rev-parse', 'HEAD'])).stdout.trim();
+    const parent = await tg.init(git, join(base, 'parent-conflict'), { initialBranch: 'main' });
+    const added = await tg.raw(parent, [
+      '-c',
+      'protocol.file.allow=always',
+      'submodule',
+      'add',
+      '-q',
+      join(base, 'sub-conflict'),
+      'm',
+    ]);
+    expect(added.exitCode, added.stderr).toBe(0);
+    // Replace the gitlink with three unmerged stages, as a conflicting merge leaves it.
+    const zero = '0'.repeat(head.length);
+    const info = [`0 ${zero}\tm`, ...[1, 2, 3].map((stage) => `160000 ${head} ${stage}\tm`)];
+    const staged = spawnSync('git', ['update-index', '--index-info'], {
+      cwd: join(base, 'parent-conflict'),
+      input: `${info.join('\n')}\n`,
+      encoding: 'utf8',
+    });
+    expect(staged.status, staged.stderr).toBe(0);
+    expect(await tg.submoduleList(parent)).toEqual([{ state: 'conflict', pathAndDescribe: 'm' }]);
+  });
+
+  it('throws when git submodule status fails instead of listing nothing', async () => {
+    const sub = await tg.init(git, join(base, 'sub-unmapped'), { initialBranch: 'main' });
+    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
+    const head = (await tg.raw(sub, ['rev-parse', 'HEAD'])).stdout.trim();
+    const parent = await tg.init(git, join(base, 'parent-unmapped'), { initialBranch: 'main' });
+    // A gitlink with no .gitmodules entry: Git exits 128 with "no submodule mapping found".
+    const added = await tg.raw(parent, [
+      'update-index',
+      '--add',
+      '--cacheinfo',
+      `160000,${head},lib`,
+    ]);
+    expect(added.exitCode, added.stderr).toBe(0);
+    await expect(tg.submoduleList(parent)).rejects.toMatchObject({ kind: 'NonZeroExit' });
   });
 
   it('reads the fetch URL of a promisor remote, whose fetch line ends in its filter', async () => {
@@ -102,7 +151,7 @@ describe('remotePrune dry run and submodule names', () => {
     });
   });
 
-  it('reads the paths Git reads when .gitmodules names a path twice or a describe has parentheses', async () => {
+  it('keeps the path and describe part as printed when .gitmodules names a path twice', async () => {
     const sub = await tg.init(git, join(base, 'sub2'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     const parent = await tg.init(git, join(base, 'parent2'), { initialBranch: 'main' });
@@ -119,27 +168,16 @@ describe('remotePrune dry run and submodule names', () => {
       ]);
       expect(added.exitCode, added.stderr).toBe(0);
     }
-    // " a (heads/main)" is submodule "a" with its describe part, and "a (heads/main) (heads/main)"
-    // is the other one.
+    // The rest of each line is kept as Git printed it: "a (heads/main)" is submodule "a" with its
+    // describe part, and "a (heads/main) (heads/main)" is the other one.
     const both = await tg.submoduleList(parent);
-    expect(both.map((e) => e.path)).toEqual(['a', 'a (heads/main)']);
-
-    // The later of two sections with one path wins, as in `git submodule foreach`.
-    await tg.raw(parent, ['config', '-f', '.gitmodules', 'submodule.later.path', 'a']);
-    await tg.raw(parent, [
-      'config',
-      '-f',
-      '.gitmodules',
-      'submodule.later.url',
-      'https://later.test/x',
+    expect(both.map((e) => e.pathAndDescribe)).toEqual([
+      'a (heads/main)',
+      'a (heads/main) (heads/main)',
     ]);
-    const later = (await tg.submoduleList(parent)).find((e) => e.path === 'a');
-    expect(later).toMatchObject({ name: 'later', url: 'https://later.test/x' });
-    const foreach = await tg.raw(parent, ['submodule', 'foreach', '-q', 'echo "$name"']);
-    expect(foreach.stdout.split('\n')[0]).toBe('later');
   });
 
-  it('splits off a describe part with parentheses from a path .gitmodules does not name', async () => {
+  it('keeps a describe part with parentheses for a path .gitmodules does not name', async () => {
     const sub = await tg.init(git, join(base, 'sub3'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     await tg.raw(sub, ['tag', '-a', '-m', 'rc', 'v1(rc)']);
@@ -170,53 +208,15 @@ describe('remotePrune dry run and submodule names', () => {
     // Git still reads .gitmodules from the index, as in a sparse checkout.
     await rm(join(base, 'parent3', '.gitmodules'));
     const list = await tg.submoduleList(parent);
-    expect(list.map((e) => e.path)).toEqual([' (x)', 'sub', 'x (y)']);
-  });
-
-  it('reads .gitmodules as Git does: path order, ignored names and option-like values', async () => {
-    const sub = await tg.init(git, join(base, 'sub4'), { initialBranch: 'main' });
-    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
-    const parent = await tg.init(git, join(base, 'parent4'), { initialBranch: 'main' });
-    const added = await tg.raw(parent, [
-      '-c',
-      'protocol.file.allow=always',
-      'submodule',
-      'add',
-      '-q',
-      join(base, 'sub4'),
-      'p',
+    expect(list.map((e) => e.pathAndDescribe)).toEqual(await printedRests(parent));
+    expect(list.map((e) => e.pathAndDescribe)).toEqual([
+      ' (x) (v1(rc))',
+      'sub (v1(rc))',
+      'x (y) (v1(rc))',
     ]);
-    expect(added.exitCode, added.stderr).toBe(0);
-    const gitmodules = join(base, 'parent4', '.gitmodules');
-    const nameOf = async () => {
-      const foreach = await tg.raw(parent, ['submodule', 'foreach', '-q', 'echo "$name"']);
-      return foreach.stdout.split('\n')[0];
-    };
-    const cases: [string, { name: string; url: string }][] = [
-      // Section "p" starts first, but section "b" sets the last path.
-      [
-        '[submodule "p"]\n\turl = https://p.test/x\n[submodule "b"]\n\tpath = p\n\turl = https://b.test/x\n[submodule "p"]\n\tpath = p\n',
-        { name: 'p', url: 'https://p.test/x' },
-      ],
-      [
-        '[submodule "b"]\n\turl = https://b.test/x\n[submodule "p"]\n\tpath = p\n\turl = https://p.test/x\n[submodule "b"]\n\tpath = p\n',
-        { name: 'b', url: 'https://b.test/x' },
-      ],
-      [
-        '[submodule "p"]\n\tpath = p\n\turl = https://p.test/x\n[submodule "../x"]\n\tpath = p\n\turl = https://x.test/x\n',
-        { name: 'p', url: 'https://p.test/x' },
-      ],
-      ['[submodule "z"]\n\tpath = p\n\turl = -u\n', { name: 'z', url: '' }],
-    ];
-    for (const [text, expected] of cases) {
-      await writeFile(gitmodules, text);
-      expect(await nameOf()).toBe(expected.name);
-      const [entry] = await tg.submoduleList(parent);
-      expect(entry).toMatchObject({ path: 'p', ...expected });
-    }
   });
 
-  it('reads the path when a describe part has spaces and parentheses', async () => {
+  it('keeps a describe part with spaces and parentheses as printed', async () => {
     const sub = await tg.init(git, join(base, 'sub5'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     const parent = await tg.init(git, join(base, 'parent5'), { initialBranch: 'main' });
@@ -250,16 +250,20 @@ describe('remotePrune dry run and submodule names', () => {
     const status = await tg.raw(parent, ['submodule', 'status']);
     expect(status.stdout).toContain(' lib (rel (1');
     const list = await tg.submoduleList(parent);
-    expect(list.map((e) => e.path)).toEqual(['lib', 'x (y)']);
+    expect(list.map((e) => e.pathAndDescribe)).toEqual(await printedRests(parent));
+    expect(list[0]?.pathAndDescribe).toMatch(/^lib \(rel \(1/);
     // A handle on a subdirectory lists every submodule, relative to that directory.
     await mkdir(join(base, 'parent5', 'pkg'));
     const pkg = await tg.openRepo(git, join(base, 'parent5', 'pkg'));
-    expect((await tg.submoduleList(pkg)).map((e) => e.path)).toEqual(['../lib', '../x (y)']);
+    const fromPkg = (await tg.submoduleList(pkg)).map((e) => e.pathAndDescribe);
+    expect(fromPkg).toEqual(await printedRests(pkg));
+    expect(fromPkg.map((rest) => rest.slice(0, 3))).toEqual(['../', '../']);
     const literal = await tg.openRepo(
       { ...git, env: { ...env, GIT_LITERAL_PATHSPECS: '1' } },
       join(base, 'parent5'),
     );
-    expect((await tg.submoduleList(literal)).map((e) => e.path)).toEqual(['lib', 'x (y)']);
-    expect(list[0]?.url).toBe(join(base, 'sub5'));
+    expect((await tg.submoduleList(literal)).map((e) => e.pathAndDescribe)).toEqual(
+      await printedRests(parent),
+    );
   });
 });

@@ -49,7 +49,7 @@ export async function checkWorkflowContract(
   await identify(repo);
   await files.write(`${repo.workdir}/a.txt`, 'one\n');
   await tg.add(repo, 'a.txt');
-  const first = await tg.commit(repo, { message: 'first' });
+  const first = await tg.commitEx(repo, { message: 'first' });
   check(/^[0-9a-f]{40,64}$/.test(first.hash), 'commit must return the new hash');
   check(await tg.branchCurrent(repo) === 'main', 'current branch must be main');
 
@@ -65,7 +65,7 @@ export async function checkWorkflowContract(
   const currentName = branches.find((b) => b.current)?.name;
   check(currentName === 'feature', 'branch list must mark the current branch');
   await tg.switch(repo, 'main');
-  const fastForward = await tg.merge(repo, 'feature');
+  const fastForward = await tg.mergeEx(repo, 'feature');
   check(
     fastForward.success && fastForward.fastForward === true,
     'merging a descendant must fast-forward',
@@ -111,7 +111,7 @@ export async function checkWorkflowContract(
   await tg.switch(repo, 'main');
   await files.write(`${repo.workdir}/a.txt`, 'ours\n');
   await tg.commit(repo, { message: 'ours', all: true });
-  const conflicted = await tg.merge(repo, 'conflict');
+  const conflicted = await tg.mergeEx(repo, 'conflict');
   check(
     !conflicted.success && conflicted.conflicts?.includes('a.txt') === true,
     'a conflicting merge must report the path',

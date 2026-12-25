@@ -149,12 +149,12 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');
-    expect((await tg.tagShow(bare, 'v1')).message?.trim()).toBe('release');
+    expect((await tg.tagShow(bare, 'v1'))?.message?.trim()).toBe('release');
     await tg.tagDelete(bare, 'v1');
     // A relative message file is read from the repository directory.
     await writeFile(join(base, 'bare.git', 'message'), 'from the repository directory\n');
     await tg.tagCreate(bare, 'v2', { file: 'message' });
-    expect((await tg.tagShow(bare, 'v2')).message?.trim()).toBe('from the repository directory');
+    expect((await tg.tagShow(bare, 'v2'))?.message?.trim()).toBe('from the repository directory');
     expect(await tg.tagList(bare)).not.toContain('v1');
   });
 

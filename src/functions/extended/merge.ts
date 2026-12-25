@@ -1,0 +1,139 @@
+import { validateOptions } from '../../core/option-rules.js';
+import type { MergeControlOpts, MergeOpts, MergeResult, WorktreeRepo } from '../../core/repo.js';
+import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { mergeContinueOptions } from '../../internal/continue-editor.js';
+import { repoStateOf } from '../../internal/repo-state.js';
+import { parsePorcelainV2 } from '../../parsers/index.js';
+import { merge } from '../merge.js';
+
+/**
+ * Merge branches and read the outcome back
+ *
+ * Runs `git merge` through `merge()`, with `git rev-parse` before and after it for the new
+ * HEAD and to tell a fast-forward, and on a failure `git status --porcelain=v2 -z` for the
+ * conflicted paths. A merge that stops on conflicts resolves to `{ success: false, conflicts }`
+ * instead of throwing; any other failure throws. Use `merge()` to run Git once.
+ *
+ * After a successful merge or `continue` it also runs `git diff --name-only --diff-filter=U -z`
+ * (with `diff.relative=false`).
+ * Git refuses to start a merge while the index holds unresolved entries, so an entry found
+ * there came from re-applying an autostash (`autostash`, or `merge.autostash` in the config):
+ * Git exits 0, keeps the stash and leaves the paths conflicted. Those paths are returned in
+ * `autostashConflicts`; the merge itself is done, so there is nothing to continue or abort.
+ * Resolve the paths, then drop the stash entry.
+ *
+ * `continue` reads `commit.cleanup` first: with `whitespace` or `verbatim`, Git would keep the
+ * comment lines of the prepared message, so the commit is made with `strip`.
+ *
+ * @example
+ * ```typescript
+ * const result = await git.mergeEx(repo, 'feature-branch');
+ * if (!result.success) console.log(result.conflicts);
+ * ```
+ */
+export function mergeEx(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
+export function mergeEx(
+  repo: WorktreeRepo,
+  branch: string,
+  opts?: MergeOpts & ExecOpts,
+): Promise<MergeResult>;
+export async function mergeEx(
+  repo: WorktreeRepo,
+  branchOrOpts: string | MergeControlOpts,
+  maybeOpts?: MergeOpts & ExecOpts,
+): Promise<MergeResult> {
+  const { runner, context } = repoStateOf(repo, 'worktree');
+  if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
+    throw new GitArgumentError('mergeEx: pass the options once, without a branch');
+  }
+  const control = (
+    typeof branchOrOpts === 'object' && branchOrOpts !== null ? branchOrOpts : maybeOpts
+  ) as (ExecOpts & { abort?: boolean; continue?: boolean; quit?: boolean }) | undefined;
+  if (control?.abort || control?.quit) {
+    await (merge as (r: WorktreeRepo, b: unknown, o?: unknown) => Promise<unknown>)(
+      repo,
+      branchOrOpts,
+      maybeOpts,
+    );
+    return { success: true };
+  }
+  if (control?.continue) {
+    validateOptions('merge', control);
+    const signal = control.signal;
+    const leading = await mergeContinueOptions(runner, context, signal);
+    await runner.runOrThrow(context, [...leading, 'merge', '--continue'], { signal });
+    const hash = (
+      await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })
+    ).stdout.trim();
+    // `--continue` applies an autostash the stopped merge kept (`MERGE_AUTOSTASH`).
+    const autostashConflicts = await unmergedPaths(runner, context, signal);
+    return autostashConflicts.length > 0
+      ? { success: true, hash, autostashConflicts }
+      : { success: true, hash };
+  }
+  if (typeof branchOrOpts !== 'string') {
+    throw new GitArgumentError('mergeEx: without a branch, pass abort, continue or quit');
+  }
+
+  const branch = branchOrOpts;
+  const signal = maybeOpts?.signal;
+  // HEAD before the merge; an unborn branch has none.
+  const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {
+    signal,
+  });
+  // The merged commit, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
+  // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
+  const merged = await runner.run(
+    context,
+    ['rev-parse', '--verify', '--quiet', `${branch === '-' ? '@{-1}' : branch}^{commit}`],
+    { signal },
+  );
+  try {
+    await merge(repo, branch, maybeOpts);
+  } catch (error) {
+    // Only a merge that stopped on conflicts is represented as a result. Other failures, such as
+    // a merge refused because the index already holds unresolved entries, throw.
+    if (
+      !(error instanceof GitError) ||
+      error.kind !== 'NonZeroExit' ||
+      error.category !== 'conflict'
+    ) {
+      throw error;
+    }
+    const status = await runner.runOrThrow(context, ['status', '--porcelain=v2', '-z'], {
+      signal,
+    });
+    const conflicts = parsePorcelainV2(status.stdout)
+      .filter((entry) => entry.type === 'unmerged')
+      .map((entry) => entry.path);
+    if (conflicts.length === 0) {
+      throw error;
+    }
+    return { success: false, conflicts };
+  }
+
+  const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
+  // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
+  // `noCommit` and "already up to date" do not.
+  const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
+  const fastForward = hash !== previous && merged.exitCode === 0 && merged.stdout.trim() === hash;
+  const autostashConflicts = await unmergedPaths(runner, context, signal);
+  return autostashConflicts.length > 0
+    ? { success: true, hash, fastForward, autostashConflicts }
+    : { success: true, hash, fastForward };
+}
+
+/** Unmerged paths, relative to the top of the working tree (read-only: takes no index lock). */
+async function unmergedPaths(
+  runner: ReturnType<typeof repoStateOf>['runner'],
+  context: ReturnType<typeof repoStateOf>['context'],
+  signal: AbortSignal | undefined,
+): Promise<string[]> {
+  const result = await runner.runOrThrow(
+    context,
+    // diff.relative would drop the paths outside a subdirectory handle and shorten the rest.
+    ['-c', 'diff.relative=false', 'diff', '--name-only', '--diff-filter=U', '-z'],
+    { signal },
+  );
+  return result.stdout.split('\0').filter((path) => path !== '');
+}

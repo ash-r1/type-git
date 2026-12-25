@@ -192,7 +192,8 @@ async function assertDataOnlyRepoConfig(
   const worktrees = `${commonDir}/worktrees`;
   // With `extensions.worktreeConfig`, each worktree also reads its own `config.worktree`, which
   // `config --list` shows only for this worktree.
-  const worktreeConfigs = [`${commonDir}/config.worktree`];
+  // A leftover below `worktrees` reads no shared configuration (`readsShared` false).
+  const worktreeConfigs = [{ file: `${commonDir}/config.worktree`, readsShared: true }];
   const worktreeIds: string[] = [];
   for (const id of await listDirectory(fs, worktrees)) {
     refuseUndecodable(id, label, where);
@@ -205,13 +206,19 @@ async function assertDataOnlyRepoConfig(
     for (const name of OPERATION_STATE_DIRS) {
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
-    worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
     // An entry without a `commondir` file that Git does not accept as a Git directory is a
     // leftover that `git worktree prune` would remove; its other contents are still checked. One
     // that Git accepts is a repository of its own, and the check below refuses it. Names are
     // compared ignoring case, as a file system that ignores case opens them.
     const hasCommonDir = adminEntries.some((entry) => entry.toLowerCase() === 'commondir');
-    if (hasCommonDir || (await isGitDirectory(runner, `${worktrees}/${id}`))) {
+    const isGitDir = hasCommonDir || (await isGitDirectory(runner, `${worktrees}/${id}`));
+    // Only a Git directory reads the shared configuration; a leftover is checked only for a
+    // `config.worktree` it holds.
+    const hasOwnConfig = adminEntries.some((entry) => entry.toLowerCase() === 'config.worktree');
+    if (isGitDir || hasOwnConfig) {
+      worktreeConfigs.push({ file: `${worktrees}/${id}/config.worktree`, readsShared: isGitDir });
+    }
+    if (isGitDir) {
       await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
     }
   }
@@ -224,10 +231,10 @@ async function assertDataOnlyRepoConfig(
       );
     }
   }
-  for (const file of worktreeConfigs) {
+  for (const { file, readsShared } of worktreeConfigs) {
     await assertDataOnlyConfigFile(runner, fs, context, file, label, where, {
       allowWorktree,
-      ownEntries,
+      ownEntries: readsShared ? ownEntries : [],
     });
   }
   // The Git directories of submodules, checked out or not: `submodule update` checks a submodule
@@ -371,9 +378,10 @@ async function assertSharedCommonDir(
 }
 
 /**
- * Refuse a configuration file, read on its own, that sets keys that are not data-only. The
- * repository's own entries are read with it, so a key that names a remote defined there is
- * accepted; only the keys of `file` are reported.
+ * Refuse the configuration one worktree reads, the shared entries with its `config.worktree`
+ * (`file`, which may be missing), when it sets keys that are not data-only: a key that names a
+ * remote is accepted only when that worktree's own view defines the remote. For a leftover,
+ * which reads no shared configuration, `ownEntries` is empty and only the file is checked.
  */
 async function assertDataOnlyConfigFile(
   runner: CliRunner,
@@ -389,38 +397,41 @@ async function assertDataOnlyConfigFile(
   const slash = file.lastIndexOf('/');
   const name = file.slice(slash + 1).toLowerCase();
   const listing = await listDirectory(fs, file.slice(0, slash));
-  if (!listing.some((entry) => entry.toLowerCase() === name)) {
-    return;
+  let entries: ScopedConfigEntry[] = [];
+  if (listing.some((entry) => entry.toLowerCase() === name)) {
+    const result = await runner.run(context, [
+      'config',
+      '--file',
+      file,
+      '--list',
+      '-z',
+      '--show-scope',
+    ]);
+    if (result.exitCode !== 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Could not read the configuration of untrusted repository ${label}: ${file}`,
+        { ...where, exitCode: result.exitCode, stderr: result.stderr },
+      );
+    }
+    // Git reports a file named by --file as scope `command`; it is a worktree's own configuration.
+    entries = parseScopedConfigList(result.stdout).map((entry) => ({
+      ...entry,
+      scope: 'worktree',
+    }));
   }
-  const result = await runner.run(context, [
-    'config',
-    '--file',
-    file,
-    '--list',
-    '-z',
-    '--show-scope',
-  ]);
-  if (result.exitCode !== 0) {
-    throw new GitError(
-      'UnsafeRepoConfig',
-      `Could not read the configuration of untrusted repository ${label}: ${file}`,
-      { ...where, exitCode: result.exitCode, stderr: result.stderr },
-    );
-  }
-  // Git reports a file named by --file as scope `command`; it is a worktree's own configuration.
-  const entries = parseScopedConfigList(result.stdout).map((entry) => ({
-    ...entry,
-    scope: 'worktree',
-  }));
-  const fileKeys = new Set(entries.map((entry) => entry.key));
-  const unsafe = unsafeRepoConfigKeys([...ownEntries, ...entries]).filter(
-    (key) => fileKeys.has(key) && !(allowWorktree && key.toLowerCase() === 'core.worktree'),
+  // Each worktree reads the shared configuration and its own `config.worktree`, not the
+  // `config.worktree` of the worktree that was opened, so a shared key that names a remote only
+  // the opened worktree defines is refused here too.
+  const shared = ownEntries.filter((entry) => entry.scope === 'local');
+  const unsafe = unsafeRepoConfigKeys([...shared, ...entries]).filter(
+    (key) => !(allowWorktree && key.toLowerCase() === 'core.worktree'),
   );
   if (unsafe.length > 0) {
     throw new GitError(
       'UnsafeRepoConfig',
-      `Refusing untrusted repository ${label}: ${file} sets keys that are not data-only: ` +
-        unsafe.join(', '),
+      `Refusing untrusted repository ${label}: the configuration that the worktree of ${file} ` +
+        `reads sets keys that are not data-only: ${unsafe.join(', ')}`,
       where,
     );
   }

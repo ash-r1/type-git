@@ -6,6 +6,7 @@ export const configListConstraints = [
     id: 'configList.unsupported',
     kind: 'unsupported',
     keys: ['nameOnly'],
+    removed: true,
     origin: 'type-git',
     reason: 'Config entries require values; names-only output does not provide them.',
     source: contract,
