@@ -205,7 +205,13 @@ async function assertDataOnlyRepoConfig(
     for (const name of OPERATION_STATE_DIRS) {
       stateDirs.push(`${worktrees}/${id}/${name}`);
     }
-    worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
+    // Only a worktree reads the shared configuration; a leftover without `gitdir` is checked
+    // only for a `config.worktree` it holds.
+    const isWorktree = adminEntries.some((entry) => entry.toLowerCase() === 'gitdir');
+    const hasOwnConfig = adminEntries.some((entry) => entry.toLowerCase() === 'config.worktree');
+    if (isWorktree || hasOwnConfig) {
+      worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
+    }
     // An entry without a `commondir` file that Git does not accept as a Git directory is a
     // leftover that `git worktree prune` would remove; its other contents are still checked. One
     // that Git accepts is a repository of its own, and the check below refuses it. Names are

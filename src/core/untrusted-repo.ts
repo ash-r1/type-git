@@ -179,8 +179,9 @@ function asciiLower(text: string): string {
  * A key that names a remote (`branch.<name>.remote`, `extensions.partialClone`, ...) is accepted
  * only for a name in `configuredRemotes`, the remotes whose `remote.<name>.url` the repository
  * sets (and which is checked as a URL). Git reads any other name as a URL or path, or from the
- * legacy `remotes/` and `branches/` files. Without `configuredRemotes`, only the form of the name
- * is checked.
+ * legacy `remotes/` and `branches/` files. For the same reason, any `remote.<name>.*` key of a
+ * remote not in `configuredRemotes` is refused. Without `configuredRemotes`, only the form of the
+ * name is checked.
  */
 export function isDataOnlyRepoConfigEntry(
   key: string,
@@ -214,6 +215,15 @@ export function isDataOnlyRepoConfigEntry(
   }
   if (section === 'lfs') {
     return variable === 'access';
+  }
+  if (
+    section === 'remote' &&
+    configuredRemotes !== undefined &&
+    !configuredRemotes.has(subsection)
+  ) {
+    // A remote without `remote.<name>.url` is still fetched (`fetch --all`), with its name read
+    // as a URL or path.
+    return false;
   }
   if (URL_VARIABLES.get(section)?.has(variable) === true) {
     return value !== undefined && isNetworkRemoteUrl(value);

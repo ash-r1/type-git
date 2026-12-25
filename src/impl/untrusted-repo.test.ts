@@ -807,6 +807,24 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
+  it('does not read the shared configuration for a leftover below worktrees', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
+    gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
+    gitIn(work, ['config', '--local', 'branch.x.remote', 'wt']);
+    await mkdir(join(work, '.git', 'worktrees', 'old', 'logs'), { recursive: true });
+    await writeFile(join(work, '.git', 'worktrees', 'old', 'logs', 'HEAD'), '');
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
+  it('refuses keys of a remote whose URL the repository does not set', async () => {
+    gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
+    gitIn(work, ['config', 'remote.other.fetch', '+refs/heads/*:refs/remotes/other/*']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote.other.fetch']);
+    gitIn(work, ['config', 'remote.other.url', 'https://example.com/r.git']);
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+  });
+
   it('refuses a worktrees entry without commondir that is a repository of its own', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     const linked = join(tempDir, 'linked');
