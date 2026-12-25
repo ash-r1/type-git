@@ -239,6 +239,30 @@ describe('plain commit and merge, and their Ex versions', () => {
     },
   );
 
+  it.skipIf(!MERGE_AUTOSTASH)(
+    'mergeEx continue reports the paths the deferred autostash left behind',
+    async () => {
+      await run(['checkout', '-q', '-b', 'topic']);
+      await writeFile(join(repo.workdir, 'f'), 'topic\n');
+      await run(['commit', '-q', '-am', 'topic']);
+      await run(['checkout', '-q', 'main']);
+      await writeFile(join(repo.workdir, 'g'), 'g\n');
+      await run(['add', 'g']);
+      await run(['commit', '-q', '-m', 'g']);
+      await writeFile(join(repo.workdir, 'f'), 'local\n');
+      // noCommit keeps the stash until the merge is concluded.
+      expect(
+        await mergeEx(repo, 'topic', { noCommit: true, ff: 'no', autostash: true }),
+      ).toMatchObject({ success: true });
+      const done = await mergeEx(repo, { continue: true });
+      expect(done).toEqual({
+        success: true,
+        hash: await run(['rev-parse', 'HEAD']),
+        autostashConflicts: ['f'],
+      });
+    },
+  );
+
   it('mergeEx reads "-" as the previously checked-out branch', async () => {
     await run(['checkout', '-q', '-b', 'feature']);
     await writeFile(join(repo.workdir, 'f'), 'feature\n');

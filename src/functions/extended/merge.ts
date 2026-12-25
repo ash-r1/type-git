@@ -14,7 +14,7 @@ import { merge } from '../merge.js';
  * conflicted paths. A merge that stops on conflicts resolves to `{ success: false, conflicts }`
  * instead of throwing; any other failure throws. Use `merge()` to run Git once.
  *
- * After a successful merge it also runs `git status --porcelain=v2 -z --untracked-files=no`.
+ * After a successful merge or `continue` it also runs `git diff --name-only --diff-filter=U -z`.
  * Git refuses to start a merge while the index holds unresolved entries, so an entry found
  * there came from re-applying an autostash (`autostash`, or `merge.autostash` in the config):
  * Git exits 0, keeps the stash and leaves the paths conflicted. Those paths are returned in
@@ -64,7 +64,11 @@ export async function mergeEx(
     const hash = (
       await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })
     ).stdout.trim();
-    return { success: true, hash };
+    // `--continue` applies an autostash the stopped merge kept (`MERGE_AUTOSTASH`).
+    const autostashConflicts = await unmergedPaths(runner, context, signal);
+    return autostashConflicts.length > 0
+      ? { success: true, hash, autostashConflicts }
+      : { success: true, hash };
   }
   if (typeof branchOrOpts !== 'string') {
     throw new GitArgumentError('mergeEx: without a branch, pass abort, continue or quit');
@@ -112,15 +116,22 @@ export async function mergeEx(
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
   const fastForward = hash !== previous && merged.exitCode === 0 && merged.stdout.trim() === hash;
-  const status = await runner.runOrThrow(
-    context,
-    ['status', '--porcelain=v2', '-z', '--untracked-files=no'],
-    { signal },
-  );
-  const autostashConflicts = parsePorcelainV2(status.stdout)
-    .filter((entry) => entry.type === 'unmerged')
-    .map((entry) => entry.path);
+  const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0
     ? { success: true, hash, fastForward, autostashConflicts }
     : { success: true, hash, fastForward };
+}
+
+/** Unmerged paths, relative to the top of the working tree (read-only: takes no index lock). */
+async function unmergedPaths(
+  runner: ReturnType<typeof repoStateOf>['runner'],
+  context: ReturnType<typeof repoStateOf>['context'],
+  signal: AbortSignal | undefined,
+): Promise<string[]> {
+  const result = await runner.runOrThrow(
+    context,
+    ['diff', '--name-only', '--diff-filter=U', '-z'],
+    { signal },
+  );
+  return result.stdout.split('\0').filter((path) => path !== '');
 }
