@@ -487,6 +487,21 @@ describe('CliRunner', () => {
       ).toBe(textDomainDir);
     });
 
+    it('keeps internal probes untranslated also with localizedMessages', async () => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters, {
+        env: { GIT_TEXTDOMAINDIR: '/own/locale' },
+        localizedMessages: true,
+      });
+      // Probes compare Git's English diagnostics, such as the depth conversion check.
+      const probe = (runner as unknown as { probe: CliRunner['run'] }).probe.bind(runner);
+      await probe({ type: 'global' }, ['version']);
+      const calls = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls;
+      expect(calls[calls.length - 1]![0].env.GIT_TEXTDOMAINDIR).toBe(
+        `${process.execPath}/type-git-untranslated`,
+      );
+    });
+
     it('should apply the PATH prefix to the platform PATH key without orphaning it', async () => {
       // On Windows the PATH variable is commonly named `Path` and matched
       // case-insensitively, so the prefix logic must reuse that key. On other platforms
