@@ -10,6 +10,6 @@ instead of being bypassed by the explicit `--git-dir`. So does a `GIT_DIR` in th
 that does not lead to a repository, which `git -C <path>` refuses too. The first probe runs with untranslated
 messages, so the refusal is recognized with `localizedMessages` too. Under `sudo`, Git trusts
 repositories owned by `SUDO_UID`; pass `inheritEnv: { add: ['SUDO_UID'] }` to keep that.
-A `safe.directory` that reaches Git through `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` or
+A `safe.directory` that reaches Git through a variable such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` or
 `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>` also needs those variables in
 `inheritEnv`, since the default list leaves them out.
