@@ -17,6 +17,7 @@ import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine, parseLines } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
 const BRANCH_CREATE_OPTION_KEYS = [
   ...optionKeys<BranchCreateOpts>({
@@ -123,8 +124,10 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
     args.push('--ignore-case');
   }
 
+  // `git branch` translates %(upstream:track) (`[gone]`), which `gone` is read from.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
 
   const branches: BranchInfo[] = [];

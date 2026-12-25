@@ -332,7 +332,10 @@ export type CliRunnerOptions = {
    * By default type-git sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git
    * leaves its messages untranslated whatever the locale is. The error category
    * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
-   * messages, so a translated message would leave it `unknown`. Git skips the rest of its
+   * messages, so a translated message would leave it `unknown`; `isLockConflict()` and
+   * `pushRejections()` read them too. Functions whose result is parsed from Git's messages
+   * (`branchList`, `clean`, `grep`, `nameRev`, ...) and type-git's own probes keep them
+   * untranslated in either case, so their errors are reported in English. Git skips the rest of its
    * translation setup too: it does not apply `LC_TIME` (`%a`, `%b` and `%c` in date formats
    * stay English), and Git before 2.39 does not apply `LC_CTYPE` either (case-insensitive
    * matching of non-ASCII text in `grep -i` and `log -i --grep` follows the C locale). The
@@ -745,7 +748,8 @@ export class CliRunner {
       ...this.baseEnv,
     };
 
-    if (!this.localizedMessages) {
+    // Internal probes compare Git's English diagnostics, so they stay untranslated.
+    if (!this.localizedMessages || internal) {
       setEnvValue(env, 'GIT_TEXTDOMAINDIR', untranslatedTextDomainDir());
     }
 
