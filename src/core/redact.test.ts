@@ -439,6 +439,9 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactText('12:00:00.000000 http.c:845 == Info: Added cookie s="S" for domain h')).toBe(
       '12:00:00.000000 http.c:845 == Info: Added cookie ***',
     );
+    expect(redactText("start 'C:\\Program Files\\Git\\bin\\git.exe' config a.b S")).toBe(
+      'start ***',
+    );
     // A key name without a value is kept.
     expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
       'not data-only: http.https://h.test/.extraheader, core.sshcommand',
