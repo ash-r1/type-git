@@ -343,7 +343,7 @@ export type GitErrorContext = {
    * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
    * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
    * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
-   * (`probeBare: false`, or `Not an openable repository`) the first probe's.
+   * the failing probe's: the first one, or its repetition with `safe.bareRepository=all`.
    */
   firstProbe?: GitProbeResult;
 };
@@ -724,12 +724,18 @@ export type GitOpenOptions = {
    * Whether `openRepo` / `openAnyRepo` / `openBareRepo` may fall back to opening `path` as a Git directory.
    *
    * Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git discovers the
-   * repository and applies `safe.directory` and `safe.bareRepository`. When that fails, it runs
-   * `git --git-dir <path> rev-parse --is-bare-repository`. Git trusts an explicit `--git-dir`,
-   * so that second probe opens a bare repository that the first refused, for example one owned
-   * by another user (dubious ownership) or one refused by `safe.bareRepository=explicit`.
+   * repository and applies `safe.directory` and `safe.bareRepository`. Only when that refuses a
+   * bare repository under `safe.bareRepository=explicit` does it run the same probe with
+   * `-c safe.bareRepository=all` (Git checks that rule before others, such as the owner's) and,
+   * if that succeeds, `git --git-dir <path> rev-parse --is-bare-repository`, the explicit form
+   * that Git asks for. Any other refusal, such as `detected dubious ownership` (see
+   * `safe.directory`), fails with `Not a git repository: <path> (<first fatal: line>)`. Under
+   * `sudo`, Git trusts repositories owned by `SUDO_UID`; add it to `inheritEnv` to keep that.
+   * The default `inheritEnv` also leaves out other variables that can carry `safe.directory`,
+   * such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
+   * `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>`; add the ones you need.
    *
-   * With `probeBare: false`, the second probe is skipped: a path the first probe refuses fails
+   * With `probeBare: false`, the fallback is skipped: a path the first probe refuses fails
    * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),
    * and only a repository that Git itself would open from inside `path` is opened. A bare
    * repository that Git discovers from inside is still opened as bare. With `untrusted: true`,
