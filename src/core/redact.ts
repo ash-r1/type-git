@@ -1,0 +1,461 @@
+/**
+ * Redaction of credentials from the argv that errors and audit events report.
+ *
+ * A URL may carry a user name and password or token (`https://user:token@host/repo.git`), and
+ * `http.extraHeader` usually carries an `Authorization` header. type-git reports the argv it
+ * spawned; the reported copy replaces these with `***`, and the spawned argv is unchanged.
+ *
+ * The message of a `GitArgumentError`, which can quote a refused value, has URL user information
+ * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
+ * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
+ * word, and the rest of a line after an `extraHeader` or curl `Send header:` mention; a GIT_TRACE
+ * line keeps only the program and command of what it echoes. `stdout`, the results of `raw()`
+ * and other commands, and the streams passed to progress callbacks are reported as they are, and
+ * so are secrets in a URL query string with no `@` after them, proxy credentials written without
+ * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
+ * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
+ * every word of the command that `submodule foreach`, `bisect run` or `for-each-repo` runs.
+ */
+
+/** The text that replaces a redacted credential. */
+export const REDACTED = '***';
+
+/**
+ * Replace the value of a word that sets `http.extraHeader` or `http.<url>.extraHeader`: whatever
+ * precedes the key (`-c`, `--config=`, an abbreviation such as `--conf=`, or a cluster of short
+ * options such as `-qc`), everything after `.extraheader=` is replaced.
+ */
+function redactHeaderAssignment(word: string): string {
+  if (CONFIG_ENV_PREFIX.test(word)) {
+    return word;
+  }
+  // Searched in the word itself, not a lowercased copy, whose length can differ.
+  // The last mention: a shell command in one word (as passed to `submodule foreach`) can place a
+  // header value anywhere around a key, and a `--default` value or `--value` pattern before it.
+  let mention: RegExpExecArray | null = null;
+  EXTRA_HEADERS.lastIndex = 0;
+  for (let match = EXTRA_HEADERS.exec(word); match !== null; ) {
+    mention = match;
+    match = EXTRA_HEADERS.exec(word);
+  }
+  if (mention === null) {
+    return word;
+  }
+  if (WHITE_SPACE.test(word.slice(0, mention.index))) {
+    return REDACTED;
+  }
+  // The first `.extraheader=` that an `http.` precedes (the `.` may be the one that ends `http.`).
+  const http = word.search(HTTP_PREFIX);
+  if (http !== -1) {
+    EXTRA_HEADER_SUFFIX.lastIndex = http + 4;
+    const suffix = EXTRA_HEADER_SUFFIX.exec(word);
+    if (suffix !== null) {
+      return `${word.slice(0, suffix.index + suffix[0].length)}${REDACTED}`;
+    }
+  }
+  // A key followed by a quote, white space or `=` (`'http.<url>.extraheader'='<value>'`).
+  const key = EXTRA_HEADER_IN_COMMAND.exec(word);
+  if (key !== null) {
+    return `${word.slice(0, key.index + key[0].length)}${REDACTED}`;
+  }
+  return word;
+}
+
+/** The end of an `http.extraHeader` assignment, up to its value, in any case. */
+const EXTRA_HEADER_SUFFIX = /\.extraheader=/gi;
+
+/** The `http.` that starts the key, in any case. */
+const HTTP_PREFIX = /http\./i;
+
+/** Every `extraheader` in a word. */
+const EXTRA_HEADERS = /extraheader/gi;
+
+/** White space. */
+const WHITE_SPACE = /\s/;
+
+/**
+ * An extraHeader key followed by an optional quote and white space, or by a quote and `=`.
+ */
+const EXTRA_HEADER_IN_COMMAND = /extraheader(?:['"]?\s|['"]=)/i;
+
+/** `--config-env=<key>=<variable>` names an environment variable, not a value. */
+const CONFIG_ENV_PREFIX = /^--config-env=/i;
+
+/**
+ * Replace the user information of every `<scheme>://<userinfo>@` in `word`. The user information
+ * runs to the last `@` in the word, so a password that holds `/`, `@`, `?`, `#`, `://` or white
+ * space is covered, and so is user information after a third slash (`https:///user:pw@host`).
+ * An `@` later in the word (in a path, a query or another URL) widens what is hidden: the
+ * reported copy can hide more than the credentials, never less.
+ */
+function redactUrlUserinfo(word: string): string {
+  const lastAt = word.lastIndexOf('@');
+  if (lastAt === -1) {
+    return word;
+  }
+  let marker = word.indexOf('://');
+  while (marker !== -1 && marker + 3 <= lastAt) {
+    if (
+      marker > 0 &&
+      SCHEME_CHARACTER.test(word[marker - 1] as string) &&
+      !FILE_SCHEME.test(word.slice(Math.max(0, marker - 5), marker))
+    ) {
+      return `${word.slice(0, marker + 3)}${REDACTED}${word.slice(lastAt)}`;
+    }
+    marker = word.indexOf('://', marker + 3);
+  }
+  return word;
+}
+
+/** The end of a `file:` scheme, which carries no user information. */
+const FILE_SCHEME = /(?:^|[^a-z0-9+.-])file$/i;
+
+/** A character that can end a URL scheme. */
+const SCHEME_CHARACTER = /[a-z0-9+.-]/i;
+
+/**
+ * Return `message` with URL user information replaced by `***`, by the rule of
+ * {@link redactArgvWord}: from a scheme's `://` to the last `@` of the message. Text between a URL
+ * and a later `@` is hidden with it.
+ */
+export function redactMessageUrls(message: string): string {
+  return redactUrlUserinfo(message);
+}
+
+/**
+ * Return `text` (Git's standard error, a trace line or an error message) with URL user
+ * information replaced by `***` in each white-space-separated word, by the rule of
+ * {@link redactArgvWord}, the value after an `extraHeader` mention or a header that curl tracing
+ * prints replaced too, and of a command line a trace line echoes only the program and its command
+ * kept: the rest of the echo, however nested or quoted, is one `***`.
+ */
+export function redactText(text: string): string {
+  return classifyLines(text)
+    .map(({ line, kind, prefix }) => {
+      if (kind === 'echo') {
+        const end = LINE_END.exec(line)?.[0] ?? '';
+        const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
+        return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
+      }
+      return kind === 'continuation'
+        ? `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`
+        : redactLine(line);
+    })
+    .join('');
+}
+
+/**
+ * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
+ * line echoes, without their line ends: the lines Git wrote as messages.
+ */
+export function messageLines(text: string): string[] {
+  return classifyLines(text)
+    .filter(({ kind }) => kind === 'message')
+    .map(({ line }) => line.replace(LINE_END, ''));
+}
+
+/** The line end of a line: `\n`, `\r\n`, or a lone `\r` as progress output uses. */
+const LINE_END = /\r?\n$|\r$/;
+
+interface ClassifiedLine {
+  /** The line with its line end (`\n`, `\r\n` or a lone `\r`, as progress output uses). */
+  readonly line: string;
+  readonly kind: 'echo' | 'trace' | 'continuation' | 'message';
+  /** For an echo, the length of the part before the echoed command line. */
+  readonly prefix: number;
+}
+
+function classifyLines(text: string): ClassifiedLine[] {
+  const lines = text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g) ?? [];
+  // After an echo whose quote does not close on its line, the following lines belong to the same
+  // echo until the quote closes, whatever they hold.
+  let quoted = false;
+  return lines.map((line): ClassifiedLine => {
+    const body = line.replace(LINE_END, '');
+    if (quoted) {
+      quoted = endsQuoted(body, true);
+      return { line, kind: 'continuation', prefix: 0 };
+    }
+    const echo = TRACE_ECHO.exec(body);
+    if (echo) {
+      // Only a timed echo continues on the next lines: an untimed one may be any program's text.
+      quoted = TIMED.test(body) && endsQuoted(body.slice(echo[0].length), false);
+      return { line, kind: 'echo', prefix: echo[0].length };
+    }
+    return { line, kind: TRACE_LINE.test(body) ? 'trace' : 'message', prefix: 0 };
+  });
+}
+
+/**
+ * Whether a single quote is still open at the end of `text` (quoted the way Git quotes a trace:
+ * single quotes, a backslash escaping one character outside them), starting inside one if `quoted`.
+ */
+function endsQuoted(text: string, quoted: boolean): boolean {
+  let open = quoted;
+  let escaped = false;
+  for (const char of text) {
+    if (escaped) {
+      escaped = false;
+    } else if (char === "'") {
+      open = !open;
+    } else if (char === '\\' && !open) {
+      escaped = true;
+    }
+  }
+  return open;
+}
+
+/** A line with URL user information and header values replaced by `***`. */
+function redactLine(line: string): string {
+  const end = LINE_END.exec(line)?.[0] ?? '';
+  const body = line.slice(0, line.length - end.length);
+  const header = [EXTRA_HEADER_VALUE.exec(body), CURL_HEADER.exec(body)]
+    .filter((match) => match !== null)
+    .sort((a, b) => a.index - b.index)[0];
+  const kept = header ? body.slice(0, header.index + header[0].length) : body;
+  const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
+  return `${redacted}${header ? REDACTED : ''}${end}`;
+}
+
+/**
+ * The part of a trace line after its label, with every word after the program and its command
+ * replaced by one `***`. A word with white space, a quote or `=` in it (a shell command Git quotes
+ * as one word, an assignment) is not kept either. Undefined when a quote does not close.
+ */
+function redactTraceEcho(echo: string): string | undefined {
+  const words = splitQuoted(echo);
+  if (words === undefined) {
+    return undefined;
+  }
+  const kept: string[] = [];
+  // The command word follows only `git` itself: after `git-<name>` (an alias or an external
+  // command) or another program, the second word is already an argument.
+  const count = GIT_PROGRAM.test(words[0] ?? '') ? 2 : 1;
+  for (const word of words.slice(0, count)) {
+    if (/[\s'"=]/.test(word) || (kept.length > 0 && word.startsWith('-'))) {
+      break;
+    }
+    kept.push(word);
+  }
+  const shown = kept.map((word) => quoteWord(redactUrlUserinfo(word)));
+  return words.length > kept.length ? [...shown, REDACTED].join(' ') : shown.join(' ');
+}
+
+/**
+ * The start of a trace line: a time (GIT_TRACE, GIT_TRACE2 and its relatives) and the source file
+ * that wrote it, or `trace:`.
+ */
+const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
+
+/**
+ * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
+ * (`trace: built-in: `, `exec: `, `run_command: `, `alias expansion: <name> => `), a GIT_TRACE_PERFORMANCE `git command: `, or a
+ * GIT_TRACE2 `start` / `child_start[N]` / `exec[N]` / alias event, with or without the time
+ * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program.
+ */
+const TRACE_ECHO =
+  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
+
+/** A line that starts with a trace time. */
+const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
+
+/** `git` itself, by name or path, as the first word of an echoed command line. */
+const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
+
+/**
+ * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
+ * a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE, or the
+ * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request; and a cookie the
+ * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `).
+ */
+const CURL_HEADER =
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|== Info: (?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:|(?:Added|Replaced) cookie )/i;
+
+/**
+ * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
+ * where needed, `'\\''` for a quote inside), or return undefined when it does not split.
+ */
+function splitQuoted(text: string): string[] | undefined {
+  const words: string[] = [];
+  let word = '';
+  let inWord = false;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i] as string;
+    if (quoted) {
+      if (char === "'") {
+        quoted = false;
+      } else {
+        word += char;
+      }
+    } else if (char === "'") {
+      quoted = true;
+      inWord = true;
+    } else if (char === '\\' && i + 1 < text.length) {
+      i += 1;
+      word += text[i];
+      inWord = true;
+    } else if (char === ' ' || char === '\t') {
+      if (inWord) {
+        words.push(word);
+        word = '';
+        inWord = false;
+      }
+    } else {
+      word += char;
+      inWord = true;
+    }
+  }
+  if (quoted) {
+    return undefined;
+  }
+  if (inWord) {
+    words.push(word);
+  }
+  return words;
+}
+
+/** A word as a trace shows it: single-quoted unless it holds only plain characters. */
+function quoteWord(word: string): string {
+  return /^[A-Za-z0-9_/.,:=@+%*-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
+}
+
+/** An `extraHeader` key followed by its value (`=value`, ` value`, `: value`). */
+const EXTRA_HEADER_VALUE = /extraheader(?=[=:\s]\s*\S)/i;
+
+/** Return `word` with URL user information and `http.extraHeader` values replaced by `***`. */
+export function redactArgvWord(word: string): string {
+  const redacted = redactHeaderAssignment(word);
+  // A header assignment and URL user information in one word: either can sit inside the other
+  // (a password that holds `http.extraheader=`), so the whole word is hidden.
+  if (redacted !== word && redactUrlUserinfo(word) !== word) {
+    return REDACTED;
+  }
+  // `credential.<url>.<name>=<value>` (as a credential plan adds with `-c`) with an `@` after a
+  // URL: a user name, a password or a helper path can each hold the `@`, and no rule tells them
+  // apart reliably, so everything after `credential.` is hidden.
+  const credential = CREDENTIAL_PREFIX.exec(redacted);
+  if (credential !== null) {
+    const url = redactUrlUserinfo(redacted);
+    return url === redacted ? redacted : `${credential[0]}${REDACTED}`;
+  }
+  return redactUrlUserinfo(redacted);
+}
+
+/** `credential.` at the start of a word, after `-c` or `--config=` if any. */
+const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
+
+/**
+ * Return a copy of `argv` with {@link redactArgvWord} applied to every word. In a `git config`
+ * call, every word after the name (the key or name pattern) is replaced by `***`, whatever the key,
+ * and so is a `--value` or `--default` value before it: a value pattern can match a header without
+ * naming one. Elsewhere, every word after a bare `http.<url>.extraHeader` key is replaced.
+ */
+export function redactArgv(argv: readonly string[]): string[] {
+  const command = commandIndex(argv);
+  const config = command !== -1 && argv[command] === 'config' ? command : -1;
+  // `git submodule foreach <command>`, `git bisect run <command>` and `git for-each-repo` run a
+  // command of their own, which can be `git config` with a header value: every word after
+  // `foreach`, `run` or `for-each-repo` is hidden.
+  const foreach = nestedCommandIndex(argv, command);
+  const result: string[] = [];
+  let afterKey = false;
+  let afterName = false;
+  let subcommand = true;
+  let valueNext = false;
+  let afterSeparator = false;
+  for (const [index, word] of argv.entries()) {
+    if (afterKey || afterName || valueNext || (foreach !== -1 && index > foreach)) {
+      valueNext = false;
+      result.push(REDACTED);
+      continue;
+    }
+    if (config === -1 || index <= config) {
+      afterKey = word.toLowerCase().endsWith('.extraheader');
+      result.push(redactArgvWord(word));
+      continue;
+    }
+    if (afterSeparator) {
+      afterName = true;
+    } else if (word === '--') {
+      afterSeparator = true;
+      subcommand = false;
+    } else if (word.startsWith('-') && word !== '-') {
+      // Git reads a subcommand only as the first word after `config`.
+      subcommand = false;
+      if (VALUE_OPTION.test(word)) {
+        const equals = word.indexOf('=');
+        if (equals !== -1) {
+          result.push(`${word.slice(0, equals + 1)}${REDACTED}`);
+          continue;
+        }
+        valueNext = true;
+      }
+    } else if (subcommand && CONFIG_SUBCOMMAND.test(word)) {
+      subcommand = false;
+    } else {
+      // The first other word is the name, or the argument of an option such as `--file`: either
+      // way, what follows is hidden, so a name taken for an argument is hidden rather than shown.
+      afterName = true;
+    }
+    result.push(redactArgvWord(word));
+  }
+  return result;
+}
+
+/** The index after which a command that runs another command passes that command, or -1. */
+function nestedCommandIndex(argv: readonly string[], command: number): number {
+  switch (command === -1 ? undefined : argv[command]) {
+    case 'submodule':
+      return argv.indexOf('foreach', command + 1);
+    case 'bisect':
+      return argv.indexOf('run', command + 1);
+    case 'for-each-repo':
+      return command;
+    default:
+      return -1;
+  }
+}
+
+/** Commands that the argv rules look for even as the first word. */
+const RECOGNIZED_COMMAND = new Set(['config', 'submodule', 'bisect', 'for-each-repo']);
+
+/**
+ * The index of the command word, or -1. Git's global options before it (and the arguments of
+ * `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`, `--attr-source`,
+ * `--config-env` and `--shallow-file`) are skipped, and so is a first word that names the program
+ * (any first word other than `config`, `submodule`, `bisect` or `for-each-repo`).
+ */
+function commandIndex(argv: readonly string[]): number {
+  let index = 0;
+  let program = true;
+  while (index < argv.length) {
+    const word = argv[index] as string;
+    if (GLOBAL_ARGUMENT_OPTION.test(word)) {
+      index += 2;
+    } else if (word.startsWith('-')) {
+      index += 1;
+    } else if (RECOGNIZED_COMMAND.has(word)) {
+      return index;
+    } else if (program && index === 0) {
+      index += 1;
+    } else {
+      return index;
+    }
+    program = false;
+  }
+  return -1;
+}
+
+/** A Git global option that takes the next word as its argument. */
+const GLOBAL_ARGUMENT_OPTION =
+  /^(?:-c|-C|--git-dir|--work-tree|--namespace|--super-prefix|--attr-source|--config-env|--shallow-file)$/;
+
+/**
+ * `--value` or `--default`, or an abbreviation of them down to `--v` or `--d`, alone or with
+ * `=<value>`.
+ */
+const VALUE_OPTION = /^--(?:v(?:a(?:l(?:ue?)?)?)?|d(?:e(?:f(?:a(?:u(?:lt?)?)?)?)?)?)(?:=|$)/;
+
+/** A `git config` subcommand (Git 2.46 and later), which precedes the name. */
+const CONFIG_SUBCOMMAND = /^(?:list|get|set|unset|rename-section|remove-section|edit)$/;

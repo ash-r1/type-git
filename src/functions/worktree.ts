@@ -93,19 +93,19 @@ export async function worktreeAdd(
   // directly with --orphan), so it must be a valid new branch name; --orphan -b names the
   // orphan branch.
   if (opts?.branch !== undefined) {
-    args.push('-b', checkedNewBranchName('worktree.add', 'branch', opts.branch));
+    args.push('-b', checkedNewBranchName('worktreeAdd', 'branch', opts.branch));
   } else if (opts?.forceBranch !== undefined) {
-    args.push('-B', checkedNewBranchName('worktree.add', 'forceBranch', opts.forceBranch));
+    args.push('-B', checkedNewBranchName('worktreeAdd', 'forceBranch', opts.forceBranch));
   } else if (!opts?.detach && opts?.commitish === undefined) {
     // Without -b, --detach or a commit-ish Git names the branch after the path.
-    checkedWorktreeDefaultBranch('worktree.add', path);
+    checkedWorktreeDefaultBranch('worktreeAdd', path);
   }
 
-  args.push(checkedOperand('worktree.add', 'path', path));
+  args.push(checkedOperand('worktreeAdd', 'path', path));
 
   // Add commit-ish after path (e.g., branch name, tag, or commit hash)
   if (opts?.commitish !== undefined) {
-    args.push(checkedRevision('worktree.add', 'commitish', opts.commitish));
+    args.push(checkedRevision('worktreeAdd', 'commitish', opts.commitish));
   }
 
   await runner.runOrThrow(context, args, {
@@ -114,7 +114,7 @@ export async function worktreeAdd(
   });
 
   // Return a new WorktreeRepo for the newly created worktree, preserving LFS mode
-  return createWorktreeRepo(runner, path, state.lfsMode);
+  return createWorktreeRepo(runner, path, state.lfsMode, state.literalPathspecs === true);
 }
 
 /**
@@ -134,7 +134,7 @@ export async function worktreeRemove(
     args.push('--force');
   }
 
-  args.push(checkedOperand('worktree.remove', 'path', path));
+  args.push(checkedOperand('worktreeRemove', 'path', path));
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -163,7 +163,7 @@ export async function worktreePrune(
 
   // New options
   if (opts?.expire !== undefined) {
-    args.push(`--expire=${checkedExpiryDate('worktree.prune', 'expire', opts.expire)}`);
+    args.push(`--expire=${checkedExpiryDate('worktreePrune', 'expire', opts.expire)}`);
   }
 
   const result = await runner.runOrThrow(context, args, {
@@ -191,7 +191,7 @@ export async function worktreeLock(
     args.push('--reason', opts.reason);
   }
 
-  args.push(checkedOperand('worktree.lock', 'path', path));
+  args.push(checkedOperand('worktreeLock', 'path', path));
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -211,7 +211,7 @@ export async function worktreeUnlock(
   const { runner, context } = repoStateOf(repo, 'worktree');
   await runner.runOrThrow(
     context,
-    ['worktree', 'unlock', checkedOperand('worktree.unlock', 'path', path)],
+    ['worktree', 'unlock', checkedOperand('worktreeUnlock', 'path', path)],
     {
       signal: opts?.signal,
     },
@@ -241,17 +241,14 @@ export async function worktreeMove(
 
   args.push(...relativePathsArgs(opts?.relativePaths));
 
-  args.push(
-    checkedOperand('worktree.move', 'src', src),
-    checkedOperand('worktree.move', 'dst', dst),
-  );
+  args.push(checkedOperand('worktreeMove', 'src', src), checkedOperand('worktreeMove', 'dst', dst));
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
 
   // Return a new WorktreeRepo for the worktree at the new location, preserving LFS mode
-  return createWorktreeRepo(runner, dst, state.lfsMode);
+  return createWorktreeRepo(runner, dst, state.lfsMode, state.literalPathspecs === true);
 }
 
 /**
@@ -268,7 +265,7 @@ export async function worktreeRepair(
   const args = ['worktree', 'repair', ...relativePathsArgs(opts?.relativePaths)];
 
   if (paths && paths.length > 0) {
-    args.push(...checkedOperands('worktree.repair', 'paths', paths));
+    args.push(...checkedOperands('worktreeRepair', 'paths', paths));
   }
 
   await runner.runOrThrow(context, args, {

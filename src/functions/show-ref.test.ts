@@ -175,4 +175,19 @@ describe('showRef', () => {
     await expect(showRef(odd, { patterns: ['t\u2028x'] })).rejects.toBeInstanceOf(GitError);
     await expect(showRef(odd, { patterns: ['t\u2029x'] })).rejects.toBeInstanceOf(GitError);
   });
+
+  it('a stale alternates entry does not turn the listed refs into an error', async () => {
+    const stale = (await init(git, join(tempDir, 'stale'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    const commit = await raw(stale, ['commit', '--allow-empty', '-m', 'one']);
+    expect(commit.exitCode).toBe(0);
+    await writeFile(
+      join(stale.workdir, '.git', 'objects', 'info', 'alternates'),
+      `${join(tempDir, 'gone', 'objects')}\n`,
+    );
+    expect((await showRef(stale)).map((entry) => entry.name)).toEqual(['refs/heads/main']);
+    expect(await showRef(stale, { tags: true })).toEqual([]);
+    expect(await showRef(stale, { patterns: ['missing'] })).toEqual([]);
+  });
 });

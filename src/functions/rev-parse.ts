@@ -16,6 +16,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+import { outputLine } from '../parsers/index.js';
 
 /**
  * Parse revision specification and return information about the repository
@@ -154,7 +155,7 @@ export async function revParse(
       return undefined;
     }
     runner.checkResult(context, args, result);
-    return result.stdout.trim();
+    return outputLine(result.stdout);
   }
 
   validateRevParseQuery(refOrOpts);
@@ -270,7 +271,8 @@ export async function revParse(
     signal: queryOpts.signal,
   });
 
-  const output = result.stdout.trim();
+  // Not trimmed: a path or ref name may end in whitespace.
+  const output = outputLine(result.stdout);
 
   // Boolean queries
   if (
@@ -292,7 +294,7 @@ export async function revParse(
     ('disambiguate' in queryOpts && queryOpts.disambiguate) ||
     ('localEnvVars' in queryOpts && queryOpts.localEnvVars)
   ) {
-    return output ? output.split('\n').filter((line) => line.length > 0) : [];
+    return output ? output.split(/\r?\n/).filter((line) => line.length > 0) : [];
   }
 
   // Path and other queries return string

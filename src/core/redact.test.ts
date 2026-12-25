@@ -1,0 +1,601 @@
+/**
+ * Credentials in the argv that errors and audit events report are replaced by `***`.
+ */
+
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import { NodeFsAdapter } from '../adapters/node/fs.js';
+import type { ExecAdapter, SpawnOptions } from './adapters.js';
+import { cloneConfigArgs } from './clone-config.js';
+import { checkedConfigKey } from './operands.js';
+import { messageLines, redactArgv, redactArgvWord, redactText } from './redact.js';
+import type { AuditEvent } from './types.js';
+import { GitArgumentError, GitError } from './types.js';
+
+describe('redactArgvWord', () => {
+  it('replaces the user information of a URL', () => {
+    expect(redactArgvWord('https://user:secret@example.com/repo.git')).toBe(
+      'https://***@example.com/repo.git',
+    );
+    expect(redactArgvWord('https://token@example.com/repo.git')).toBe(
+      'https://***@example.com/repo.git',
+    );
+    expect(redactArgvWord('remote.origin.url=ssh://git:pw@example.com/r')).toBe(
+      'remote.origin.url=ssh://***@example.com/r',
+    );
+  });
+
+  it('replaces http.extraHeader values, also for a URL-specific key', () => {
+    expect(redactArgvWord('http.extraHeader=Authorization: Bearer abc')).toBe(
+      'http.extraHeader=***',
+    );
+    expect(redactArgvWord('http.https://example.com/.extraheader=Authorization: Basic x')).toBe(
+      'http.https://example.com/.extraheader=***',
+    );
+  });
+
+  it('covers a password that contains @ and a joined -c or --config word', () => {
+    expect(redactArgvWord('https://user:p@ss@example.com/r')).toBe('https://***@example.com/r');
+    expect(redactArgvWord('--config=http.extraHeader=Authorization: x')).toBe(
+      '--config=http.extraHeader=***',
+    );
+    expect(redactArgvWord('-chttp.extraheader=Authorization: x')).toBe('-chttp.extraheader=***');
+    expect(redactArgvWord('--config-env=http.extraheader=VAR')).toBe(
+      '--config-env=http.extraheader=VAR',
+    );
+  });
+
+  it('covers a password with an unencoded slash and abbreviated or clustered options', () => {
+    expect(redactArgvWord('https://ci:abc/def==@example.com/repo.git')).toBe(
+      'https://***@example.com/repo.git',
+    );
+    expect(redactArgvWord('https://example.com:8443/repo.git')).toBe(
+      'https://example.com:8443/repo.git',
+    );
+    expect(redactArgvWord('--confi=http.extraHeader=A: s')).toBe('--confi=http.extraHeader=***');
+    expect(redactArgvWord('-qchttp.extraHeader=A: s')).toBe('-qchttp.extraHeader=***');
+  });
+
+  it('keeps positions when case folding changes the length', () => {
+    expect(redactArgvWord('http.https://İİİ.example/.extraHeader=SECRET')).toBe(
+      'http.https://İİİ.example/.extraHeader=***',
+    );
+  });
+
+  it('hides everything up to the last @ of a URL, which can be more than its credentials', () => {
+    expect(redactArgvWord('https://gerrit.example.com:8443/a/user@example.com/repo.git')).toBe(
+      'https://***@example.com/repo.git',
+    );
+    expect(redactArgvWord('--grep=http://localhost:3000/a@b')).toBe('--grep=http://***@b');
+    expect(redactArgvWord('https://[::1]:8080/r')).toBe('https://[::1]:8080/r');
+  });
+
+  it('reads long words in linear time', () => {
+    for (const word of [
+      'a'.repeat(200_000),
+      'http.'.repeat(40_000),
+      'a://'.repeat(50_000),
+      'a://b:'.repeat(40_000),
+      `http.${'x.'.repeat(100_000)}`,
+    ]) {
+      const start = performance.now();
+      redactArgvWord(word);
+      expect(performance.now() - start).toBeLessThan(500);
+    }
+  });
+
+  it('leaves other words unchanged', () => {
+    for (const word of [
+      'git@example.com:repo.git',
+      'https://example.com/a',
+      'user.email=a@example.com',
+      '--depth=1',
+    ]) {
+      expect(redactArgvWord(word)).toBe(word);
+    }
+  });
+
+  it('replaces every word after a separate http.extraHeader key, and --value patterns', () => {
+    expect(
+      redactArgv(['config', '--replace-all', 'http.extraHeader', 'Authorization: new', 'old']),
+    ).toEqual(['config', '--replace-all', 'http.extraHeader', '***', '***']);
+    expect(redactArgv(['config', '--value=old', '--unset', 'http.extraHeader'])).toEqual([
+      'config',
+      '--value=***',
+      '--unset',
+      'http.extraHeader',
+    ]);
+    expect(redactArgv(['config', '--val=old', '--value', 'old', 'http.extraHeader', 'n'])).toEqual([
+      'config',
+      '--val=***',
+      '--value',
+      '***',
+      'http.extraHeader',
+      '***',
+    ]);
+  });
+
+  it('returns a copy', () => {
+    const argv = ['clone', 'https://u:p@example.com/r'];
+    expect(redactArgv(argv)).toEqual(['clone', 'https://***@example.com/r']);
+    expect(argv[1]).toBe('https://u:p@example.com/r');
+  });
+});
+
+describe('reported argv', () => {
+  it('redacts GitError.context.argv and audit events, and spawns the original words', async () => {
+    const spawned: SpawnOptions[] = [];
+    const exec: ExecAdapter = {
+      getCapabilities: () => ({
+        canSpawnProcess: true,
+        canReadEnv: true,
+        canWriteTemp: true,
+        supportsAbortSignal: true,
+        supportsKillSignal: true,
+        runtime: 'node',
+      }),
+      spawn: async (options) => {
+        spawned.push(options);
+        return { stdout: '', stderr: 'fatal: failed\n', exitCode: 128, aborted: false };
+      },
+    };
+    const events: AuditEvent[] = [];
+    const git = {
+      runtime: { exec, fs: new NodeFsAdapter() },
+      audit: { onAudit: (event: AuditEvent) => events.push(event) },
+    };
+    const url = 'https://user:secret@example.com/repo.git';
+    const error = await tg
+      .clone(git, url, join(tmpdir(), 'type-git-redact-target-missing'), {
+        config: { 'http.extraHeader': 'Authorization: Bearer secret' },
+      })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(JSON.stringify((error as GitError).context)).not.toContain('secret');
+    expect(events.length).toBeGreaterThan(0);
+    expect(JSON.stringify(events.map((event) => event.argv))).not.toContain('secret');
+    expect(spawned.some((options) => options.argv.includes(url))).toBe(true);
+  });
+});
+
+describe('redactArgv with a word that ends like an extraHeader key', () => {
+  it('redacts an assignment whose value ends in .extraheader, and a URL in a bare key', () => {
+    expect(
+      redactArgv(['-c', 'http.extraHeader=Authorization: Bearer t.extraheader', 'fetch']),
+    ).toEqual(['-c', '***', '***']);
+    expect(redactArgv(['config', 'http.https://u:p@h.test/.extraHeader', 'v'])).toEqual([
+      'config',
+      'http.https://***@h.test/.extraHeader',
+      '***',
+    ]);
+  });
+});
+
+describe('URL passwords that hold @, /, ? or ://', () => {
+  it.each([
+    ['https://me@corp.com:pa/ss@host/r.git', 'https://***@host/r.git'],
+    ['https://user:p://x@host/r', 'https://***@host/r'],
+    ['https://u:a/b?c@host/r', 'https://***@host/r'],
+    ['https://u:pa#ss@host/r', 'https://***@host/r'],
+    ['https://user:my pass@host/r.git', 'https://***@host/r.git'],
+    ['https://abc/def==@example.com/repo.git', 'https://***@example.com/repo.git'],
+    ['https:///user:pw@host/r.git', 'https://***@host/r.git'],
+    ['https://host:8080/r', 'https://host:8080/r'],
+    ['https://host/r@x', 'https://***@x'],
+  ])('redacts %s', (word, expected) => {
+    expect(redactArgvWord(word)).toBe(expected);
+  });
+
+  it('redacts only URL user information in a GitArgumentError message', () => {
+    const message = 'clone: config value for "http.extraHeader" must not contain NUL, CR or LF';
+    expect(new GitArgumentError(message).message).toBe(message);
+    expect(new GitArgumentError('bad (got "https://u:p@h/r"); mail a@b').message).toBe(
+      'bad (got "https://***@b',
+    );
+  });
+
+  it('redacts a quoted URL password with white space or quotes in a GitArgumentError message', () => {
+    expect(new GitArgumentError('bad (got "https://user:my pass@host/r.git")').message).toBe(
+      'bad (got "https://***@host/r.git")',
+    );
+    expect(
+      new GitArgumentError(`size 5" (got ${JSON.stringify('https://user:pa"ss@host/r.git')})`)
+        .message,
+    ).toBe('size 5" (got "https://***@host/r.git")');
+    expect(new GitArgumentError("bad url 'https://user:pa ss@host/r'").message).toBe(
+      "bad url 'https://***@host/r'",
+    );
+  });
+
+  it('reads a message with an unclosed quote in linear time', () => {
+    const message = `x:// "${'\\"'.repeat(200_000)}`;
+    const start = performance.now();
+    expect(new GitArgumentError(message).message).toBe(message);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('redacts a quoted extraHeader key followed by =', () => {
+    expect(redactArgvWord("'http.https://h/.extraheader'='AUTH: x'")).toBe(
+      "'http.https://h/.extraheader'=***",
+    );
+    expect(redactArgvWord('"http.extraheader"="AUTH: x"')).toBe('"http.extraheader"=***');
+  });
+
+  it('redacts the value pattern after a --get-regexp name pattern', () => {
+    expect(redactArgv(['config', '--get-regexp', 'http\\..*\\.extraheader', 'Bearer tok'])).toEqual(
+      ['config', '--get-regexp', 'http\\..*\\.extraheader', '***'],
+    );
+    for (const pattern of ['http.*extraheader', '^http\\..*extraheader$', 'extraheader']) {
+      expect(redactArgv(['config', '--get-regexp', pattern, 'Bearer tok'])[3]).toBe('***');
+    }
+  });
+
+  it('treats a key whose URL holds = as a key, and names outside git config as data', () => {
+    expect(redactArgv(['config', '--', 'http.https://h.test/p?a=b.extraheader', 'S'])).toEqual([
+      'config',
+      '--',
+      'http.https://h.test/p?a=b.extraheader',
+      '***',
+    ]);
+    expect(redactArgv(['-C', '/srv/extraheader-demo', 'status', '-z'])).toEqual([
+      '-C',
+      '/srv/extraheader-demo',
+      'status',
+      '-z',
+    ]);
+  });
+
+  it('hides credential words with an @, and keeps file URLs', () => {
+    expect(redactArgvWord('credential.https://example.com.username=dev@example.com')).toBe(
+      'credential.***',
+    );
+    expect(redactArgvWord('credential.https://u:p@h.test.helper=!/opt/node@22/bin/node x')).toBe(
+      'credential.***',
+    );
+    expect(redactArgvWord('file:///home/u/pkg@1.0.git')).toBe('file:///home/u/pkg@1.0.git');
+    expect(redactArgvWord('ext::https://u:p@h/r')).toBe('ext::https://***@h/r');
+  });
+
+  it('redacts the value pattern after any --get-regexp name pattern', () => {
+    expect(redactArgv(['config', '--get-regexp', '^http\\.', 'Bearer tok'])).toEqual([
+      'config',
+      '--get-regexp',
+      '^http\\.',
+      '***',
+    ]);
+    expect(
+      redactArgv(['config', '--default', 'S', '--get-regexp', 'extraheader=']).includes('S'),
+    ).toBe(false);
+  });
+
+  it('hides every word after the name of a git config call', () => {
+    expect(redactArgv(['config', 'get', '--regexp', '--value', 'Bearer tok', '^http\\.'])).toEqual([
+      'config',
+      'get',
+      '--regexp',
+      '--value',
+      '***',
+      '^http\\.',
+    ]);
+    expect(redactArgv(['config', '--get-regex', '^http\\.', 'Bearer tok'])[3]).toBe('***');
+    expect(redactArgv(['config', '--file', 'f.cfg', 'user.name', 'A'])).toEqual([
+      'config',
+      '--file',
+      'f.cfg',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['git', '-C', '/r', 'config', '--b', 'http.extraHeader', 'A: t'])).toEqual([
+      'git',
+      '-C',
+      '/r',
+      'config',
+      '--b',
+      'http.extraHeader',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'add', 'config', 'a.ts', 'b.ts'])).toEqual([
+      'git',
+      'add',
+      'config',
+      'a.ts',
+      'b.ts',
+    ]);
+    expect(redactArgv(['-C', 'config', 'status', 'a', 'b'])).toEqual([
+      '-C',
+      'config',
+      'status',
+      'a',
+      'b',
+    ]);
+    expect(redactArgv(['-c', 'x.y=1', '--git-dir', '/g', 'config', 'k', 'v'])[6]).toBe('***');
+    expect(redactArgv(['config', 'set', 'core.x', 'v'])).toEqual([
+      'config',
+      'set',
+      'core.x',
+      '***',
+    ]);
+    expect(redactArgv(['-c', 'a.b=1', 'status'])).toEqual(['-c', 'a.b=1', 'status']);
+  });
+
+  it('hides every word after submodule foreach', () => {
+    expect(
+      redactArgv(['git', '-C', '/r', 'submodule', 'foreach', 'git', 'config', '--default', 'S']),
+    ).toEqual(['git', '-C', '/r', 'submodule', 'foreach', '***', '***', '***', '***']);
+    expect(redactArgv(['git', 'submodule', 'status', 'a'])).toEqual([
+      'git',
+      'submodule',
+      'status',
+      'a',
+    ]);
+  });
+
+  it('hides every word after bisect run and for-each-repo', () => {
+    expect(redactArgv(['git', 'bisect', 'run', 'git', 'config', 'a.b', 'S'])).toEqual([
+      'git',
+      'bisect',
+      'run',
+      '***',
+      '***',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['for-each-repo', '--config=maintenance.repo', 'config', 'S'])).toEqual([
+      'for-each-repo',
+      '***',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'bisect', 'start', 'v1'])).toEqual(['git', 'bisect', 'start', 'v1']);
+  });
+
+  it('redacts URL user information and header values in text', () => {
+    expect(redactText("fatal: unable to access 'https://u:pw@h.test/r.git/': 403")).toBe(
+      "fatal: unable to access 'https://***@h.test/r.git/': 403",
+    );
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' fetch\nnext",
+      ),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: git ***\nnext');
+    expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git config user.token S')).toBe(
+      '12:00:00.000000 git.c:460 trace: built-in: git config ***',
+    );
+    expect(
+      redactText("12:00:00.000000 run-command.c:1 trace: run_command: 'unclosed\nS2\nerror: x"),
+    ).toBe('12:00:00.000000 run-command.c:1 trace: run_command: ***\n***\n***');
+    expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git status')).toBe(
+      '12:00:00.000000 git.c:460 trace: built-in: git status',
+    );
+    expect(redactText('12:00:00.000000 common-main.c:58 start git config a.b S')).toBe(
+      '12:00:00.000000 common-main.c:58 start git config ***',
+    );
+    expect(redactText('start /usr/bin/git config a.b S')).toBe('start /usr/bin/git config ***');
+    expect(redactText("12:00:00.000000 run-command.c:654 trace: run_command: 'sh -c x S'")).toBe(
+      '12:00:00.000000 run-command.c:654 trace: run_command: ***',
+    );
+    expect(redactText("12:00:00.000000 git.c:1 child_start[1] 'echo S >&2'")).toBe(
+      '12:00:00.000000 git.c:1 child_start[1] ***',
+    );
+    expect(
+      redactText('12:00:00.000000 trace.c:414 performance: 0.0001 s: git command: git config a S'),
+    ).toBe('12:00:00.000000 trace.c:414 performance: 0.0001 s: git command: git config ***');
+    // Trace lines that echo no command line keep their words.
+    expect(redactText('12:00:00.000000 setup.c:1 setup: git_dir: /tmp/r/.git')).toBe(
+      '12:00:00.000000 setup.c:1 setup: git_dir: /tmp/r/.git',
+    );
+    expect(
+      redactText("12:00:00.000000 http.c:756 == Info: Couldn't find host\nfatal: unable to access"),
+    ).toBe("12:00:00.000000 http.c:756 == Info: Couldn't find host\nfatal: unable to access");
+    // The lines of a multi-line echo end where its quote closes.
+    expect(
+      redactText("12:00:00.000000 git.c:460 trace: built-in: git commit -m 'a\n\nb S'\nfatal: x"),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: ***\n***\n***\nfatal: x');
+    expect(
+      messageLines("12:00:00.000000 git.c:460 trace: built-in: git x 'a\nb'\nfatal: x"),
+    ).toEqual(['fatal: x']);
+    expect(
+      redactText('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config a S'),
+    ).toBe('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config ***');
+    // An untimed line is an echo only for a Git program, and never continues.
+    expect(redactText("start lint: don't commit\nerror: lint failed")).toBe(
+      "start lint: don't commit\nerror: lint failed",
+    );
+    // After `git-<name>`, the second word is an argument.
+    expect(redactText('12:00:00.000000 git.c:1 trace: exec: git-cfg S')).toBe(
+      '12:00:00.000000 git.c:1 trace: exec: git-cfg ***',
+    );
+    // A trace-shaped line inside an open quote is part of the echo.
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:1 trace: built-in: git commit -m 'a\n12:00:00.000000 git.c:1 trace: x\nfatal: S'\nerror: real",
+      ),
+    ).toBe('12:00:00.000000 git.c:1 trace: built-in: ***\n***\n***\nerror: real');
+    expect(redactText('=> Send header: X-Note: S1 extraheader S2')).toBe('=> Send header:***');
+    expect(redactText('12:00:00.000000 git.c:1 trace: alias expansion: cfg => config a.b S')).toBe(
+      '12:00:00.000000 git.c:1 trace: alias expansion: cfg => config ***',
+    );
+    // Other trace labels echo no command line: an apostrophe there opens nothing.
+    expect(
+      redactText("12:00:00.000000 git.c:1 trace: resolved executable dir: C:/D'Arcy/bin\nfatal: x"),
+    ).toBe("12:00:00.000000 git.c:1 trace: resolved executable dir: C:/D'Arcy/bin\nfatal: x");
+    expect(redactText('12:00:00.000000 run-command.c:1 exec[0] git config a.b S')).toBe(
+      '12:00:00.000000 run-command.c:1 exec[0] git config ***',
+    );
+    expect(redactText('12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key: S]')).toBe(
+      '12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key:***',
+    );
+    expect(redactText('12:00:00.000000 http.c:1 == Info: h2 [x-api-key: S]')).toBe(
+      '12:00:00.000000 http.c:1 == Info: h2 [x-api-key:***',
+    );
+    expect(redactText('child_start[0] git-cf S\nalias cf -> config a.b S')).toBe(
+      'child_start[0] git-cf ***\nalias cf -> config ***',
+    );
+    expect(redactText('12:00:00.000000 http.c:804 <= Recv header: set-cookie: s=S; Path=/')).toBe(
+      '12:00:00.000000 http.c:804 <= Recv header: set-cookie:***',
+    );
+    expect(redactText('12:00:00.000000 http.c:845 == Info: Added cookie s="S" for domain h')).toBe(
+      '12:00:00.000000 http.c:845 == Info: Added cookie ***',
+    );
+    expect(redactText("start 'C:\\Program Files\\Git\\bin\\git.exe' config a.b S")).toBe(
+      'start ***',
+    );
+    expect(redactText("start 'C:/Git/bin/GIT.EXE' config a.b S")).toBe(
+      'start C:/Git/bin/GIT.EXE config ***',
+    );
+    // A key name without a value is kept.
+    expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
+      'not data-only: http.https://h.test/.extraheader, core.sshcommand',
+    );
+    expect(redactText('> Authorization: Basic abc')).toBe('> Authorization:***');
+    expect(redactText('=> Send header: X-Api-Key: S')).toBe('=> Send header:***');
+    expect(redactText('error: no URL here, a@b')).toBe('error: no URL here, a@b');
+  });
+
+  it('redacts the message, stderr and paths of a GitError', () => {
+    const error = new GitError('NonZeroExit', 'failed for https://u:pw@h.test/r', {
+      workdir: 'https://u:pw@h.test/w',
+      gitDir: 'ssh://u:pw@h.test/g',
+      stderr: 'fatal: https://u:pw@h.test/r',
+      stdout: 'https://u:pw@h.test/kept',
+    });
+    expect(error.message).toBe('failed for https://***@h.test/r');
+    expect(error.context).toMatchObject({
+      workdir: 'https://***@h.test/w',
+      gitDir: 'ssh://***@h.test/g',
+      stderr: 'fatal: https://***@h.test/r',
+      stdout: 'https://u:pw@h.test/kept',
+    });
+  });
+
+  it('finds a git config call after --config-env, and hides words after -- or a pattern', () => {
+    expect(
+      redactArgv(['git', '--config-env', 'a.b=V', 'config', '--default', 'S', '--get', 'x']),
+    ).toEqual(['git', '--config-env', 'a.b=V', 'config', '--default', '***', '--get', 'x']);
+    expect(redactArgv(['git', '--shallow-file', 'f', 'config', 'k', 'S'])[5]).toBe('***');
+    expect(redactArgv(['git', 'config', '--', '-bad.key', 'S'])).toEqual([
+      'git',
+      'config',
+      '--',
+      '-bad.key',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'config', '--get-regexp', 'get', 'Bearer tok'])[4]).toBe('***');
+    expect(redactArgv(['git', 'config', 'get', 'k', 'x'])).toEqual([
+      'git',
+      'config',
+      'get',
+      'k',
+      '***',
+    ]);
+  });
+
+  it('hides a word where a header assignment and URL user information meet', () => {
+    expect(redactArgvWord('https://u:secret-http.extraheader=x@h/r')).toBe('***');
+    expect(
+      redactArgvWord('credential.https://example.com/repo.helper=!curl https://u:p.helper=s@r/x'),
+    ).toBe('credential.***');
+  });
+
+  it('hides everything after credential. when a URL in the word is followed by an @', () => {
+    expect(redactArgvWord('credential.https://ghpT.helper=x@github.com.helper=store')).toBe(
+      'credential.***',
+    );
+    expect(redactArgvWord('credential.https://u/x:S.helper=@h.helper=cmd')).toBe('credential.***');
+  });
+
+  it('hides credential words after -c too, and leaves other words to the URL rule', () => {
+    expect(redactArgvWord('credential.https://u:p.helper=w@host.interactive=false')).toBe(
+      'credential.***',
+    );
+    expect(redactArgvWord('credential.https://u:p.helper=w@host.helper')).toBe('credential.***');
+    expect(redactArgvWord('credential.https://secret.helper=x@h.test.interactive=false')).toBe(
+      'credential.***',
+    );
+    expect(redactArgvWord('credential.https://h.test.helper=store')).toBe(
+      'credential.https://h.test.helper=store',
+    );
+    expect(redactArgvWord('credential.https://h.test/p.username=a@b')).toBe('credential.***');
+    expect(redactArgvWord('credential.https://u:12345.helper=ss@h.interactive=false')).toBe(
+      'credential.***',
+    );
+    expect(
+      redactArgv([
+        'submodule',
+        'foreach',
+        './extraheader-setup.sh && git config http.extraheader "A: S" && git -c http.extraheader=x fetch',
+      ])[2],
+    ).toBe('***');
+    expect(redactArgvWord('credential.https://u:pa.helper=ss@h.helper=store')).toBe(
+      'credential.***',
+    );
+    expect(redactArgvWord('https://bob:credential.helper=pw@h/r')).toBe('https://***@h/r');
+    expect(redactArgvWord('-ccredential.https://h.test.username=a@b')).toBe('-ccredential.***');
+  });
+
+  it('redacts a refused config key quoted in an argument error', () => {
+    expect(() => checkedConfigKey('config.setRaw', 'key', 'http.extraHeader=A: S')).toThrow(
+      '(got "http.extraHeader=***")',
+    );
+    expect(() => cloneConfigArgs({ 'http.extraHeader=A: S': 'x' })).toThrow(
+      'config key "http.extraHeader=***"',
+    );
+  });
+
+  it('finds an extraHeader assignment after another key that ends like it', () => {
+    expect(redactArgvWord('x.extraheader=a,http.extraheader=S')).toBe(
+      'x.extraheader=a,http.extraheader=***',
+    );
+    expect(redactArgvWord('http.extraheader=S')).toBe('http.extraheader=***');
+  });
+
+  it('redacts the --d abbreviation of --default', () => {
+    expect(redactArgv(['config', '--d', 'X', '--get', 'http.extraHeader'])).toEqual([
+      'config',
+      '--d',
+      '***',
+      '--get',
+      'http.extraHeader',
+    ]);
+    expect(redactArgv(['config', '--d=X', '--get', 'http.extraHeader'])[1]).toBe('--d=***');
+  });
+
+  it('redacts an extraHeader value in a shell command word', () => {
+    for (const word of [
+      "git config --local 'http.https://h.test/.extraheader' 'AUTHORIZATION: x'",
+      'git config --default "S" --get http.extraheader',
+      'git config http.extraheader "AUTH: S1"; git -c http.extraheader= fetch',
+      'git config core.extraheader=a; git config http.extraheader=S',
+    ]) {
+      expect(redactArgvWord(word)).toBe('***');
+    }
+  });
+
+  it('stays linear for many URLs without user information', () => {
+    const word = 'a://b:c '.repeat(200_000);
+    const start = performance.now();
+    expect(redactArgvWord(`${word}@`)).toBe(`a://***@`);
+    expect(redactArgvWord(word)).toBe(word);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('redacts a --default value in a git config call that names an extraHeader key', () => {
+    expect(
+      redactArgv(['config', '--default', 'Authorization: Bearer t', '--get', 'http.extraHeader']),
+    ).toEqual(['config', '--default', '***', '--get', 'http.extraHeader']);
+    expect(redactArgv(['config', '--default=X: t', '--get', 'http.extraHeader'])).toEqual([
+      'config',
+      '--default=***',
+      '--get',
+      'http.extraHeader',
+    ]);
+  });
+
+  it('redacts URL user information quoted in a GitArgumentError message', () => {
+    expect(new GitArgumentError('bad (got "https://user:tok@host/r.git\\u0000")').message).toBe(
+      'bad (got "https://***@host/r.git\\u0000")',
+    );
+  });
+});

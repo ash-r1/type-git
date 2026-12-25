@@ -13,10 +13,9 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
 
 /**
  * List submodules
@@ -29,44 +28,103 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     signal: opts?.signal,
   });
 
-  if (result.exitCode !== 0) {
+  if (result.aborted) {
+    runner.checkResult(context, ['submodule', 'status'], result);
+  }
+  if (result.exitCode !== 0 || result.stdout.trim() === '') {
     return [];
   }
 
-  const submodules: SubmoduleInfo[] = [];
-  for (const line of parseLines(result.stdout)) {
-    // Format: [+-U ]<sha1> <path> (<describe>)
-    const match = line.match(/^[ +-U]?([a-f0-9]+) (.+?)(?: \((.+)\))?$/);
-    if (match) {
-      const commit = match[1];
-      const path = match[2];
-      if (commit === undefined || path === undefined) {
-        continue;
-      }
-      // Get URL from .gitmodules
-      const urlResult = await runner.run(
-        context,
-        ['config', '-f', '.gitmodules', '--get', `submodule.${path}.url`],
-        { signal: opts?.signal },
-      );
-      const url = urlResult.exitCode === 0 ? urlResult.stdout.trim() : '';
-
-      // Get branch if configured
-      const branchResult = await runner.run(
-        context,
-        ['config', '-f', '.gitmodules', '--get', `submodule.${path}.branch`],
-        { signal: opts?.signal },
-      );
-      const branch = branchResult.exitCode === 0 ? branchResult.stdout.trim() : undefined;
-
-      submodules.push({
-        name: path,
-        path: path,
-        url,
-        branch,
-        commit: commit,
-      });
+  // .gitmodules keys its entries by submodule name, which can differ from the path: read every
+  // entry once and look each listed path up by its `path` value.
+  const configArgs = ['config', '-z', '-f', '.gitmodules', '--get-regexp', '^submodule\\.'];
+  const config = await runner.run(context, configArgs, { signal: opts?.signal });
+  // Exit 1 means no .gitmodules entries; other failures leave every URL unknown, as before.
+  if (config.aborted) {
+    runner.checkResult(context, configArgs, config);
+  }
+  const entries = new Map<string, { path?: string; url?: string; branch?: string }>();
+  // The section whose `path` comes last in the file wins, as in Git.
+  const nameOfPath = new Map<string, string>();
+  for (const record of config.exitCode === 0 ? config.stdout.split('\0') : []) {
+    const newline = record.indexOf('\n');
+    const key = newline < 0 ? record : record.slice(0, newline);
+    const value = newline < 0 ? '' : record.slice(newline + 1);
+    const match = key.match(/^submodule\.(.+)\.(path|url|branch)$/s);
+    const name = match?.[1];
+    const field = match?.[2] as 'path' | 'url' | 'branch' | undefined;
+    // Git ignores a name with a ".." component and a path or URL that reads as an option.
+    if (
+      name === undefined ||
+      field === undefined ||
+      name.split(/[/\\]/).includes('..') ||
+      (field !== 'branch' && value.startsWith('-'))
+    ) {
+      continue;
     }
+    const entry = entries.get(name) ?? {};
+    if (field === 'path') {
+      if (entry.path !== undefined && nameOfPath.get(entry.path) === name) {
+        nameOfPath.delete(entry.path);
+      }
+      nameOfPath.set(value, name);
+    }
+    entry[field] = value;
+    entries.set(name, entry);
+  }
+
+  // `submodule status` prints paths unquoted and a describe part can hold any tag name, so its
+  // lines are read against the gitlink paths of the index, in the same order.
+  // ":/" lists the whole index relative to the handle's directory, as `submodule status` does.
+  const lsArgs = ['ls-files', '-z', '--stage', '--', ':/'];
+  const listed = await runner.run(context, lsArgs, {
+    signal: opts?.signal,
+    env: { GIT_LITERAL_PATHSPECS: '0' },
+  });
+  runner.checkResult(context, lsArgs, listed);
+  const gitlinks: string[] = [];
+  for (const record of listed.stdout.split('\0')) {
+    const tab = record.indexOf('\t');
+    const path = record.slice(tab + 1);
+    // An unmerged gitlink has one index entry per stage and one status line.
+    if (record.startsWith('160000 ') && tab > 0 && gitlinks.at(-1) !== path) {
+      gitlinks.push(path);
+    }
+  }
+
+  const submodules: SubmoduleInfo[] = [];
+  const stdout = result.stdout;
+  let at = 0;
+  for (const path of gitlinks) {
+    // Format: <state><sha1> <path>[ (<describe>)]; only the " " and "+" states carry a describe
+    // part, which holds no newline.
+    const head = /^([ +\-U]?)([a-f0-9]+) /.exec(stdout.slice(at));
+    const describes = head?.[1] !== '-' && head?.[1] !== 'U';
+    const commit = head?.[2];
+    const start = at + (head?.[0].length ?? 0);
+    if (commit === undefined || !stdout.startsWith(path, start)) {
+      continue;
+    }
+    const end = stdout.indexOf('\n', start + path.length);
+    const tail = stdout.slice(start + path.length, end < 0 ? undefined : end).replace(/\r$/, '');
+    if (tail !== '' && !(describes && tail.startsWith(' (') && tail.endsWith(')'))) {
+      continue;
+    }
+    at = end < 0 ? stdout.length : end + 1;
+    const name = nameOfPath.get(path) ?? path;
+    const entry = entries.get(name);
+    submodules.push({
+      name,
+      path,
+      url: entry?.url ?? '',
+      branch: entry?.branch,
+      commit,
+    });
+  }
+
+  if (stdout.slice(at).trim() !== '') {
+    // The index changed between the two reads, or a line has a form this reader does not know.
+    throw new GitError('ParseError', 'git submodule status output does not match the index');
   }
 
   return submodules;
@@ -181,7 +239,7 @@ export async function submoduleUpdate(
   }
 
   if (opts?.filter !== undefined) {
-    args.push(`--filter=${checkedOptionValue('submodule.update', 'filter', opts.filter)}`);
+    args.push(`--filter=${checkedOptionValue('submoduleUpdate', 'filter', opts.filter)}`);
   }
 
   if (opts?.requireInit) {
@@ -201,9 +259,7 @@ export async function submoduleUpdate(
   }
 
   if (opts?.refFormat !== undefined) {
-    args.push(
-      `--ref-format=${checkedOptionValue('submodule.update', 'refFormat', opts.refFormat)}`,
-    );
+    args.push(`--ref-format=${checkedOptionValue('submoduleUpdate', 'refFormat', opts.refFormat)}`);
   }
 
   await runner.runOrThrow(context, args, {
@@ -226,7 +282,7 @@ export async function submoduleAdd(
   const args = ['submodule', 'add'];
 
   if (opts?.branch !== undefined) {
-    args.push('-b', checkedOptionValue('submodule.add', 'branch', opts.branch));
+    args.push('-b', checkedOptionValue('submoduleAdd', 'branch', opts.branch));
   }
 
   if (opts?.force) {
@@ -234,11 +290,11 @@ export async function submoduleAdd(
   }
 
   if (opts?.name !== undefined) {
-    args.push('--name', checkedOptionValue('submodule.add', 'name', opts.name));
+    args.push('--name', checkedOptionValue('submoduleAdd', 'name', opts.name));
   }
 
   if (opts?.reference !== undefined) {
-    args.push('--reference', checkedOptionValue('submodule.add', 'reference', opts.reference));
+    args.push('--reference', checkedOptionValue('submoduleAdd', 'reference', opts.reference));
   }
 
   if (opts?.depth !== undefined) {
@@ -252,15 +308,15 @@ export async function submoduleAdd(
   if (opts?.refFormat !== undefined) {
     if (opts.refFormat !== 'files' && opts.refFormat !== 'reftable') {
       throw new GitArgumentError(
-        `submodule.add: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
+        `submoduleAdd: refFormat must be 'files' or 'reftable', got ${JSON.stringify(opts.refFormat)}.`,
       );
     }
     args.push(`--ref-format=${opts.refFormat}`);
   }
 
   args.push(
-    checkedOperand('submodule.add', 'url', url),
-    checkedOperand('submodule.add', 'path', path),
+    checkedOperand('submoduleAdd', 'url', url),
+    checkedOperand('submoduleAdd', 'path', path),
   );
 
   await runner.runOrThrow(context, args, {
@@ -288,7 +344,7 @@ export async function submoduleDeinit(
   if (opts?.all) {
     args.push('--all');
   } else {
-    args.push(checkedOperand('submodule.deinit', 'path', path));
+    args.push(checkedOperand('submoduleDeinit', 'path', path));
   }
 
   await runner.runOrThrow(context, args, {
@@ -340,7 +396,7 @@ export async function submoduleSummary(
   const { runner, context } = repoStateOf(repo, 'worktree');
   if (opts?.cached && opts.files) {
     throw new GitArgumentError(
-      'submodule.summary: cached and files cannot be combined; Git refuses --cached with --files.',
+      'submoduleSummary: cached and files cannot be combined; Git refuses --cached with --files.',
     );
   }
   const args = ['submodule', 'summary'];
@@ -385,7 +441,7 @@ export async function submoduleForeach(
     args.push('--recursive');
   }
 
-  args.push(checkedOperand('submodule.foreach', 'command', command));
+  args.push(checkedOperand('submoduleForeach', 'command', command));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,

@@ -641,6 +641,8 @@
       "status.unsupported": "{\"verbose\":false}",
       "status.porcelain": "{\"porcelain\":1}",
       "status.nul": "{\"nullTerminated\":false}",
+      "status.untracked-value": null,
+      "status.ignored-value": null,
       "status.ignored-untracked": "{\"ignored\":\"matching\",\"untracked\":\"no\"}",
       "status.findRenames": "{\"findRenames\":1.5}",
       "status.findRenames-range": null
@@ -787,10 +789,16 @@
         "undefined",
         "\"\"",
         "\"value\""
+      ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
       ]
     },
-    "total": "19439210456064",
-    "accepted": "43082150400",
+    "total": "77756841824256",
+    "accepted": "172328601600",
     "nodes": 45,
     "isolatedRuleWitnesses": {
       "log.unsupported": "{\"stat\":false}",
@@ -1988,6 +1996,18 @@
         "\"main\"",
         "\"tag\""
       ],
+      "refspec": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]",
+        "\"main\"",
+        "\"tag\"",
+        "[\"tag\",\"v1\"]",
+        "[\"tag\",\"\"]"
+      ],
       "rebase": [
         "undefined",
         "false",
@@ -2241,11 +2261,14 @@
         "[\"value\"]"
       ]
     },
-    "total": "12355790377648967640720000",
-    "accepted": "107919895798731219840000",
-    "nodes": 184,
+    "total": "123557903776489676407200000",
+    "accepted": "298855096058024916480000",
+    "nodes": 220,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",
+      "pull.refspec-remote": "{\"refspec\":\"value\"}",
+      "pull.branch-refspec": "{\"branch\":\"\",\"refspec\":\"\",\"remote\":\"value\"}",
+      "pull.refspec-tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
       "pull.all-remote": "{\"all\":true,\"remote\":\"value\"}",
       "pull.tag-shorthand": "{\"branch\":\"tag\",\"remote\":\"value\"}",
       "pull.cleanup": "{\"cleanup\":\"value\"}",

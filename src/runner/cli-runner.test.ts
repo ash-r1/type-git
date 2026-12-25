@@ -11,7 +11,7 @@ import type {
   LfsProgress,
   TraceEvent,
 } from '../core/types.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { StrictCommandRunner } from '../strict/command-runner.js';
 import { CliRunner, isRootedPath } from './cli-runner.js';
 
@@ -485,6 +485,21 @@ describe('CliRunner', () => {
         (await lastEnv(base.withOptions({ localizedMessages: false }), localized))
           .GIT_TEXTDOMAINDIR,
       ).toBe(textDomainDir);
+    });
+
+    it('keeps internal probes untranslated also with localizedMessages', async () => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters, {
+        env: { GIT_TEXTDOMAINDIR: '/own/locale' },
+        localizedMessages: true,
+      });
+      // Probes compare Git's English diagnostics, such as the depth conversion check.
+      const probe = (runner as unknown as { probe: CliRunner['run'] }).probe.bind(runner);
+      await probe({ type: 'global' }, ['version']);
+      const calls = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls;
+      expect(calls[calls.length - 1]![0].env.GIT_TEXTDOMAINDIR).toBe(
+        `${process.execPath}/type-git-untranslated`,
+      );
     });
 
     it('should apply the PATH prefix to the platform PATH key without orphaning it', async () => {
@@ -1160,7 +1175,7 @@ describe('CliRunner', () => {
       // Only the actual trace lines should be captured (not the random message)
       expect(traceEvents.length).toBe(2);
       const [firstTrace, secondTrace] = traceEvents;
-      expect(firstTrace?.line).toContain('trace: actual trace output');
+      expect(firstTrace?.line).toContain('trace: actual trace');
       expect(secondTrace?.line).toContain('git.c:123');
     });
   });
@@ -1675,5 +1690,53 @@ describe('convenience filter validation failure guard', () => {
       new CliRunner(adapters).validateFilterOptions({ type: 'global' }, 'clone', options),
     ).rejects.toThrow('supported Git filter grammar');
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('error message from standard error', () => {
+  it('skips GIT_TRACE lines and redacts URL user information', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr:
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' x\n" +
+        'Could not reach https://u:pw@h.test/r\n',
+    });
+    const runner = new CliRunner(adapters);
+    await expect(runner.runOrThrow({ type: 'global' }, ['x'])).rejects.toThrow(
+      'Could not reach https://***@h.test/r',
+    );
+  });
+
+  it('skips the lines of a multi-line value that a GIT_TRACE line echoes', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr: "12:00:00.000000 git.c:460 trace: built-in: git commit -m 'a\n\nb S'\n",
+    });
+    const runner = new CliRunner(adapters);
+    const error = await runner.runOrThrow({ type: 'global' }, ['x']).catch((e: unknown) => e);
+    expect((error as Error).message).toBe('Git exited with code 1');
+  });
+
+  it('reads fatal: only from lines that are not trace lines', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr: "12:00:00.000000 git.c:460 trace: built-in: git commit -m 'fatal: S'\nerror: real\n",
+    });
+    const runner = new CliRunner(adapters);
+    await expect(runner.runOrThrow({ type: 'global' }, ['x'])).rejects.toThrow(/^real$/);
+  });
+});
+
+describe('CliRunner option shapes', () => {
+  it('reads null pathPrefix, localizedMessages and configOverrides as unset', () => {
+    const options = { pathPrefix: null, localizedMessages: null, configOverrides: null };
+    const runner = new CliRunner(createMockAdapters(), options as never);
+    expect(() => runner.withOptions(options as never)).not.toThrow();
+  });
+
+  it('refuses a configOverrides string', () => {
+    expect(() => new CliRunner(createMockAdapters(), { configOverrides: 'a=b' } as never)).toThrow(
+      new GitArgumentError('configOverrides must be an array of strings'),
+    );
   });
 });

@@ -48,7 +48,7 @@ describe('stdin write failures', () => {
     // `git version` never reads standard input.
     const result = await tg.raw(git, ['version'], { stdin: LARGE_INPUT });
     expect(result.exitCode).toBe(0);
-    expect(['EPIPE', 'EOF']).toContain(result.stdinError);
+    expect(['EPIPE', 'ENOTCONN', 'EOF']).toContain(result.stdinError);
   });
 
   it('never reports empty input, which is not written', async () => {

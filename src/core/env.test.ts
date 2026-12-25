@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ENV_ALLOWLIST, resolveInheritedEnv } from './env.js';
+import { GitArgumentError } from './types.js';
 
 describe('resolveInheritedEnv', () => {
   const parentEnv = {
@@ -132,6 +133,16 @@ describe('resolveInheritedEnv', () => {
       expect(result.MY_API_TOKEN).toBe('token-value');
       expect(result.PATH).toBeUndefined();
       expect(result.AWS_SECRET_ACCESS_KEY).toBeUndefined();
+    });
+
+    it('refuses a predicate that returns a Promise or another non-boolean', () => {
+      const asyncPredicate = (async (name: string) => name === 'PATH') as unknown as (
+        name: string,
+      ) => boolean;
+      const error = new GitArgumentError('inheritEnv predicate must return a boolean');
+      expect(() => resolveInheritedEnv(parentEnv, asyncPredicate)).toThrow(error);
+      const truthy = (() => 'yes') as unknown as (name: string) => boolean;
+      expect(() => resolveInheritedEnv(parentEnv, truthy)).toThrow(error);
     });
 
     it('can build on top of the default allowlist', () => {

@@ -1,5 +1,6 @@
 import { joinBytes } from '../../internal/bytes.js';
 import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
+import { spawnProgram } from '../windows-program.js';
 /**
  * Node.js ExecAdapter implementation
  */
@@ -13,6 +14,17 @@ import type {
   StreamHandler,
 } from '../../core/adapters.js';
 import type { Capabilities } from '../../core/types.js';
+
+/**
+ * Error codes of a write to a child's standard input that the child closed before reading it all:
+ * EPIPE on Unix, ENOTCONN on macOS (where a write that races the child's close can report it),
+ * EOF on Windows.
+ */
+const EARLY_STDIN_CLOSE_CODES: ReadonlySet<string> = new Set(['EPIPE', 'ENOTCONN', 'EOF']);
+
+function isEarlyStdinClose(code: string | undefined): boolean {
+  return code !== undefined && EARLY_STDIN_CLOSE_CODES.has(code);
+}
 
 /**
  * Resolve the environment passed to the child process.
@@ -29,6 +41,22 @@ function resolveChildEnv(
     return env ?? {};
   }
   return env ? { ...process.env, ...env } : process.env;
+}
+
+/** A handle for a process that could not be started: no output, and wait() rejects. */
+function failedHandle(error: unknown): SpawnHandle {
+  const empty: AsyncIterable<string> = {
+    async *[Symbol.asyncIterator]() {
+      // No output.
+    },
+  };
+  return {
+    stdout: empty,
+    stderr: empty,
+    wait: () => Promise.reject(error),
+    kill: () => undefined,
+    [Symbol.asyncDispose]: async () => undefined,
+  };
 }
 
 /**
@@ -143,9 +171,10 @@ export class NodeExecAdapter implements ExecAdapter {
     }
 
     return new Promise((resolve, reject) => {
-      const child = spawn(command, args, {
+      const childEnv = resolveChildEnv(env, inheritEnv);
+      const child = spawn(spawnProgram(command, args, childEnv), args, {
         cwd,
-        env: resolveChildEnv(env, inheritEnv),
+        env: childEnv,
         stdio: [options.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
         ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
       });
@@ -210,9 +239,9 @@ export class NodeExecAdapter implements ExecAdapter {
       });
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
-        // Early stdin closure reports EPIPE on Unix or EOF on Windows.
+        // Early stdin closure reports EPIPE (or ENOTCONN on macOS) on Unix, or EOF on Windows.
         // Preserve the child process exit result in either case, and report it as stdinError.
-        if (error.code === 'EPIPE' || error.code === 'EOF') {
+        if (isEarlyStdinClose(error.code)) {
           stdinError = error.code;
         } else {
           reject(error);
@@ -239,7 +268,11 @@ export class NodeExecAdapter implements ExecAdapter {
         }
         // A stdin 'error' event may not have been delivered yet when the child closes.
         const pending = child.stdin?.errored as NodeJS.ErrnoException | null | undefined;
-        if (stdinError === undefined && (pending?.code === 'EPIPE' || pending?.code === 'EOF')) {
+        if (
+          stdinError === undefined &&
+          pending?.code !== undefined &&
+          isEarlyStdinClose(pending.code)
+        ) {
           stdinError = pending.code;
         }
         resolve({
@@ -268,9 +301,17 @@ export class NodeExecAdapter implements ExecAdapter {
     }
     const args = argv.slice(1);
 
-    const child = spawn(command, args, {
+    const childEnv = resolveChildEnv(env, inheritEnv);
+    let program: string;
+    try {
+      program = spawnProgram(command, args, childEnv);
+    } catch (error) {
+      // As for a program the spawn itself cannot find: the handle's wait() rejects.
+      return failedHandle(error);
+    }
+    const child = spawn(program, args, {
       cwd,
-      env: resolveChildEnv(env, inheritEnv),
+      env: childEnv,
       stdio: [options.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
       ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
     });
@@ -327,9 +368,9 @@ export class NodeExecAdapter implements ExecAdapter {
       });
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
-        // Early stdin closure reports EPIPE on Unix or EOF on Windows.
+        // Early stdin closure reports EPIPE (or ENOTCONN on macOS) on Unix, or EOF on Windows.
         // Preserve the child process exit result in either case, and report it as stdinError.
-        if (error.code === 'EPIPE' || error.code === 'EOF') {
+        if (isEarlyStdinClose(error.code)) {
           stdinError = error.code;
         } else {
           reject(error);
@@ -356,7 +397,11 @@ export class NodeExecAdapter implements ExecAdapter {
         }
         // A stdin 'error' event may not have been delivered yet when the child closes.
         const pending = child.stdin?.errored as NodeJS.ErrnoException | null | undefined;
-        if (stdinError === undefined && (pending?.code === 'EPIPE' || pending?.code === 'EOF')) {
+        if (
+          stdinError === undefined &&
+          pending?.code !== undefined &&
+          isEarlyStdinClose(pending.code)
+        ) {
           stdinError = pending.code;
         }
         resolve({

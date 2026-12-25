@@ -10,20 +10,31 @@ import {
 } from '../../core/types.js';
 import {
   parseScopedConfigList,
+  type ScopedConfigEntry,
   UNTRUSTED_REPO_MIN_GIT_VERSION,
   unsafeRepoConfigKeys,
   untrustedRepoConfigOverrides,
 } from '../../core/untrusted-repo.js';
 import { snapshotCredential } from '../../internal/credential-plan.js';
 import { optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
-import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
-import { compareVersions } from '../../internal/version.js';
-import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
-import { version } from './version.js';
+import {
+  checkedLfsMode,
+  contextRunner,
+  createBareRepo,
+  createWorktreeRepo,
+} from '../../internal/repo-state.js';
+import { compareVersions, gitVersionFromOutput } from '../../internal/version.js';
+import {
+  type CliRunner,
+  type CliRunnerOptions,
+  cliRunnerInternals,
+  isRootedPath,
+} from '../../runner/cli-runner.js';
 
 const GIT_OPEN_OPTION_KEYS = optionKeys<GitOpenOptions>({
   home: true,
   ignoreSystemConfig: true,
+  literalPathspecs: true,
   credentialHelper: true,
   env: true,
   inheritEnv: true,
@@ -63,6 +74,12 @@ const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory/i;
  */
 const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory/i;
 
+/** A `/` or `\\` in a program name. */
+const PATH_SEPARATOR_PATTERN = /[\\/]/;
+
+/** Characters that a regular expression reads as syntax. */
+const REGEXP_SPECIAL_PATTERN = /[.*+?^${}()|[\]\\]/g;
+
 /** The first `fatal:` line of a probe's stderr, without its line ending. */
 const FATAL_LINE_PATTERN = /^fatal: [^\r\n]*/m;
 
@@ -90,7 +107,8 @@ async function revParsePath(
  *
  * Git also reads a remote that the configuration does not define from the legacy
  * `$GIT_COMMON_DIR/remotes/<name>` and `branches/<name>` files, whose URLs this check cannot see,
- * so a repository with any entry there is refused too.
+ * so a repository with any entry there is refused too, as is one whose `rebase-merge`,
+ * `rebase-apply` or `sequencer` directory (of any of its worktrees) is not empty.
  */
 async function assertDataOnlyRepoConfig(
   runner: CliRunner,
@@ -98,6 +116,8 @@ async function assertDataOnlyRepoConfig(
   context: Exclude<ExecutionContext, { type: 'global' }>,
   label: string,
   allowWorktree = false,
+  depth = 0,
+  budget: ModuleWalkBudget = newModuleWalkBudget(),
 ): Promise<void> {
   const where = context.type === 'bare' ? { gitDir: context.gitDir } : { workdir: context.workdir };
   const result = await runner.run(context, ['config', '--list', '--show-scope', '-z']);
@@ -108,7 +128,10 @@ async function assertDataOnlyRepoConfig(
       { ...where, exitCode: result.exitCode, stderr: result.stderr },
     );
   }
-  const unsafe = unsafeRepoConfigKeys(parseScopedConfigList(result.stdout)).filter(
+  const ownEntries = parseScopedConfigList(result.stdout).filter(
+    (entry) => entry.scope === 'local' || entry.scope === 'worktree',
+  );
+  const unsafe = unsafeRepoConfigKeys(ownEntries).filter(
     (key) => !(allowWorktree && key.toLowerCase() === 'core.worktree'),
   );
   if (unsafe.length > 0) {
@@ -141,6 +164,416 @@ async function assertDataOnlyRepoConfig(
         where,
       );
     }
+  }
+
+  // An operation in progress keeps its instructions in these directories, and `--continue` runs
+  // them: a rebase todo list can hold `exec` lines, which run commands. The directories of this
+  // worktree are checked, and those of every linked worktree below the common directory, since
+  // a handle can reach a linked worktree without opening it (worktreeMove).
+  const stateDirs: string[] = [];
+  for (const name of OPERATION_STATE_DIRS) {
+    stateDirs.push(await locatedGitPath(runner, context, label, where, ['--git-path', name]));
+  }
+  const commonDir = await locatedGitPath(runner, context, label, where, ['--git-common-dir']);
+  const commonEntries = await listDirectory(fs, commonDir);
+  // A Git directory always holds HEAD: an empty listing means the file system adapter does not
+  // see the path Git printed, and the directories below could not be checked.
+  if (commonEntries.length === 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${commonDir} cannot be read, so its contents ` +
+        'cannot be checked',
+      where,
+    );
+  }
+  for (const name of OPERATION_STATE_DIRS) {
+    stateDirs.push(`${commonDir}/${name}`);
+  }
+  const worktrees = `${commonDir}/worktrees`;
+  // With `extensions.worktreeConfig`, each worktree also reads its own `config.worktree`, which
+  // `config --list` shows only for this worktree.
+  const worktreeConfigs = [`${commonDir}/config.worktree`];
+  const worktreeIds: string[] = [];
+  for (const id of await listDirectory(fs, worktrees)) {
+    refuseUndecodable(id, label, where);
+    // Git skips an entry that is not a worktree's directory, such as a stray file.
+    const adminEntries = await listDirectory(fs, `${worktrees}/${id}`);
+    if (adminEntries.length === 0) {
+      continue;
+    }
+    worktreeIds.push(id);
+    for (const name of OPERATION_STATE_DIRS) {
+      stateDirs.push(`${worktrees}/${id}/${name}`);
+    }
+    worktreeConfigs.push(`${worktrees}/${id}/config.worktree`);
+    // An entry without a `commondir` file that Git does not accept as a Git directory is a
+    // leftover that `git worktree prune` would remove; its other contents are still checked. One
+    // that Git accepts is a repository of its own, and the check below refuses it. Names are
+    // compared ignoring case, as a file system that ignores case opens them.
+    const hasCommonDir = adminEntries.some((entry) => entry.toLowerCase() === 'commondir');
+    if (hasCommonDir || (await isGitDirectory(runner, `${worktrees}/${id}`))) {
+      await assertSharedCommonDir(runner, `${worktrees}/${id}`, commonDir, label, where);
+    }
+  }
+  for (const dir of stateDirs) {
+    if ((await listDirectory(fs, dir)).length > 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Refusing untrusted repository ${label}: ${dir} is not empty (an operation is in progress)`,
+        where,
+      );
+    }
+  }
+  for (const file of worktreeConfigs) {
+    await assertDataOnlyConfigFile(runner, fs, context, file, label, where, {
+      allowWorktree,
+      ownEntries,
+    });
+  }
+  // The Git directories of submodules, checked out or not: `submodule update` checks a submodule
+  // out with the configuration of its Git directory.
+  // A linked worktree keeps the Git directories of its own submodules below its administrative
+  // directory.
+  // The opened worktree's own Git directory is included even when it is not registered there.
+  const ownModules = await locatedGitPath(runner, context, label, where, ['--git-path', 'modules']);
+  const moduleRoots = [
+    ...new Set([
+      `${commonDir}/modules`,
+      ownModules,
+      ...worktreeIds.map((id) => `${worktrees}/${id}/modules`),
+    ]),
+  ];
+  for (const root of moduleRoots) {
+    // A checked-out submodule's Git directory is reached by the walk and again from the worktree.
+    if (budget.seen.has(root)) {
+      continue;
+    }
+    budget.seen.add(root);
+    // A submodule named `.` keeps its Git directory in `modules` itself.
+    const rootEntries = await listDirectory(fs, root);
+    if (
+      rootEntries.some((entry) => entry.toLowerCase() === 'head') &&
+      (await isGitDirectory(runner, root)) &&
+      !budget.seen.has(`git:${root}`)
+    ) {
+      budget.seen.add(`git:${root}`);
+      spendGitDir(budget, label, where);
+      await assertDataOnlyRepoConfig(
+        runner.withOptions({ env: { GIT_WORK_TREE: root } }),
+        fs,
+        { type: 'bare', gitDir: root },
+        `${label} (submodule .)`,
+        true,
+        depth + 1,
+        budget,
+      );
+    }
+    await assertDataOnlyModuleDirs(runner, fs, root, label, where, depth, '', budget);
+  }
+}
+
+/** Whether Git accepts `path` as a Git directory. */
+async function isGitDirectory(runner: CliRunner, path: string): Promise<boolean> {
+  // GIT_WORK_TREE keeps Git from changing into a `core.worktree` that may no longer exist.
+  const result = await revParsePath(
+    runner.withOptions({ env: { GIT_WORK_TREE: path } }),
+    { type: 'bare', gitDir: path },
+    ['--git-dir'],
+  );
+  return result.exitCode === 0;
+}
+
+/** The directories a check of submodule Git directories may still list. */
+interface ModuleWalkBudget {
+  left: number;
+  /** The Git directories it may still check, each of which runs several Git commands. */
+  gitDirsLeft: number;
+  /** The `modules` roots walked and Git directories checked, so none is checked twice. */
+  readonly seen: Set<string>;
+}
+
+/** How many submodule Git directories the check may run Git in. */
+const MAX_MODULE_GIT_DIRS = 256;
+
+/** Count one more listing below `modules`, or refuse when there are too many. */
+function spendListing(
+  budget: ModuleWalkBudget,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  budget.left -= 1;
+  if (budget.left < 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: more than ${MAX_MODULE_DIRS} directories below ` +
+        'its modules directories, so they cannot all be checked',
+      where,
+    );
+  }
+}
+
+/** A new allowance for one untrusted open, shared by every check it runs. */
+function newModuleWalkBudget(): ModuleWalkBudget {
+  return { left: MAX_MODULE_DIRS, gitDirsLeft: MAX_MODULE_GIT_DIRS, seen: new Set() };
+}
+
+/** Count one more Git directory to check, or refuse when there are too many. */
+function spendGitDir(
+  budget: ModuleWalkBudget,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  budget.gitDirsLeft -= 1;
+  if (budget.gitDirsLeft < 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: more than ${MAX_MODULE_GIT_DIRS} submodule Git ` +
+        'directories, so they cannot all be checked',
+      where,
+    );
+  }
+}
+
+/**
+ * How many directories the walk below `modules` may list in all. Symbolic links can make a few
+ * directories reach each other many times over, so the depth limit alone does not bound the walk.
+ */
+const MAX_MODULE_DIRS = 10_000;
+
+/** How deep submodule Git directories may nest below `modules` (names with `/` count each part). */
+const MAX_MODULE_DEPTH = 32;
+
+/**
+ * Refuse a linked worktree whose administrative directory names another common directory in its
+ * `commondir` file: commands run in that worktree would read that repository's configuration.
+ */
+async function assertSharedCommonDir(
+  runner: CliRunner,
+  adminDir: string,
+  commonDir: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): Promise<void> {
+  // GIT_WORK_TREE keeps Git from changing into a `core.worktree` that may no longer exist.
+  const located = await revParsePath(
+    runner.withOptions({ env: { GIT_WORK_TREE: adminDir } }),
+    { type: 'bare', gitDir: adminDir },
+    ['--path-format=absolute', '--git-common-dir'],
+  );
+  if (located.exitCode !== 0 || located.path !== commonDir) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: the linked worktree ${adminDir} does not use ` +
+        `${commonDir} as its common directory`,
+      { ...where, exitCode: located.exitCode, stderr: located.stderr },
+    );
+  }
+}
+
+/**
+ * Refuse a configuration file, read on its own, that sets keys that are not data-only. The
+ * repository's own entries are read with it, so a key that names a remote defined there is
+ * accepted; only the keys of `file` are reported.
+ */
+async function assertDataOnlyConfigFile(
+  runner: CliRunner,
+  fs: RuntimeAdapters['fs'],
+  context: Exclude<ExecutionContext, { type: 'global' }>,
+  file: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  { allowWorktree, ownEntries }: { allowWorktree: boolean; ownEntries: ScopedConfigEntry[] },
+): Promise<void> {
+  // Decided from the directory listing, which the untrusted checks already rely on, ignoring
+  // case as a file system that ignores case opens the file.
+  const slash = file.lastIndexOf('/');
+  const name = file.slice(slash + 1).toLowerCase();
+  const listing = await listDirectory(fs, file.slice(0, slash));
+  if (!listing.some((entry) => entry.toLowerCase() === name)) {
+    return;
+  }
+  const result = await runner.run(context, [
+    'config',
+    '--file',
+    file,
+    '--list',
+    '-z',
+    '--show-scope',
+  ]);
+  if (result.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not read the configuration of untrusted repository ${label}: ${file}`,
+      { ...where, exitCode: result.exitCode, stderr: result.stderr },
+    );
+  }
+  // Git reports a file named by --file as scope `command`; it is a worktree's own configuration.
+  const entries = parseScopedConfigList(result.stdout).map((entry) => ({
+    ...entry,
+    scope: 'worktree',
+  }));
+  const fileKeys = new Set(entries.map((entry) => entry.key));
+  const unsafe = unsafeRepoConfigKeys([...ownEntries, ...entries]).filter(
+    (key) => fileKeys.has(key) && !(allowWorktree && key.toLowerCase() === 'core.worktree'),
+  );
+  if (unsafe.length > 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${file} sets keys that are not data-only: ` +
+        unsafe.join(', '),
+      where,
+    );
+  }
+}
+
+/**
+ * Apply {@link assertDataOnlyRepoConfig} to every Git directory below `dir` (a `modules`
+ * directory). A submodule name may contain `/`, so a directory without `HEAD` is searched too.
+ * The inside of a Git directory is not searched (only its own `modules`): a Git directory placed
+ * there under another submodule's name, such as `<name>/hooks/x`, is not checked, since walking
+ * every file of every submodule's objects and refs would refuse ordinary repositories.
+ */
+async function assertDataOnlyModuleDirs(
+  runner: CliRunner,
+  fs: RuntimeAdapters['fs'],
+  dir: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  depth: number,
+  prefix: string,
+  budget: ModuleWalkBudget,
+): Promise<void> {
+  spendListing(budget, label, where);
+  const names = await listDirectory(fs, dir);
+  if (names.length > 0 && depth >= MAX_MODULE_DEPTH) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: submodule Git directories nest deeper than ` +
+        `${MAX_MODULE_DEPTH} levels below ${dir}`,
+      where,
+    );
+  }
+  for (const name of names) {
+    refuseUndecodable(name, label, where);
+    const path = `${dir}/${name}`;
+    spendListing(budget, label, where);
+    const entries = await listDirectory(fs, path);
+    // Git decides whether a directory with a HEAD entry is a Git directory: the entry may differ
+    // in case on a file system that ignores case, be a symbolic link to a ref, or be the
+    // directory of a submodule named `<dir>/HEAD`.
+    const isGitDir =
+      entries.some((entry) => entry.toLowerCase() === 'head') &&
+      (await isGitDirectory(runner, path));
+    if (isGitDir) {
+      if (!budget.seen.has(`git:${path}`)) {
+        budget.seen.add(`git:${path}`);
+        spendGitDir(budget, label, where);
+        // GIT_WORK_TREE keeps Git from changing into the submodule's `core.worktree`, which is
+        // missing once the submodule is removed from the worktree.
+        await assertDataOnlyRepoConfig(
+          runner.withOptions({ env: { GIT_WORK_TREE: path } }),
+          fs,
+          { type: 'bare', gitDir: path },
+          `${label} (submodule ${prefix}${name})`,
+          true,
+          depth + 1,
+          budget,
+        );
+      }
+    } else if (entries.length > 0) {
+      await assertDataOnlyModuleDirs(
+        runner,
+        fs,
+        path,
+        label,
+        where,
+        depth + 1,
+        `${prefix}${name}/`,
+        budget,
+      );
+    }
+  }
+}
+
+/** The directories in which a rebase, `am`, cherry-pick or revert keeps its state. */
+const OPERATION_STATE_DIRS = ['rebase-merge', 'rebase-apply', 'sequencer'] as const;
+
+/** An absolute path that `git rev-parse --path-format=absolute <query>` prints, or throw. */
+async function locatedGitPath(
+  runner: CliRunner,
+  context: Exclude<ExecutionContext, { type: 'global' }>,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+  query: string[],
+): Promise<string> {
+  const located = await revParsePath(runner, context, ['--path-format=absolute', ...query]);
+  if (located.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not locate the Git directory of untrusted repository ${label}`,
+      { ...where, exitCode: located.exitCode, stderr: located.stderr },
+    );
+  }
+  refuseUndecodable(located.path, label, where);
+  return located.path;
+}
+
+/**
+ * Refuse a path or name that holds U+FFFD, as one that did not decode as UTF-8 does. Such a name
+ * cannot be passed back to the file system unchanged, so a check of the directory it names would
+ * read a different, missing directory and pass. A name that really contains U+FFFD is refused too.
+ */
+function refuseUndecodable(
+  name: string,
+  label: string,
+  where: { gitDir: string } | { workdir: string },
+): void {
+  if (name.includes('\uFFFD')) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: ${JSON.stringify(name)} contains U+FFFD (a name ` +
+        'that is not valid UTF-8 reads that way), so its contents cannot be checked',
+      where,
+    );
+  }
+}
+
+/**
+ * The variables `git rev-parse --local-env-vars` lists (Git 2.43 and 2.56.1; older releases also
+ * list `GIT_INTERNAL_SUPER_PREFIX`), except the config overrides `GIT_CONFIG_PARAMETERS` and
+ * `GIT_CONFIG_COUNT`, which Git passes on to submodules, and `GIT_PREFIX`, which Git sets for
+ * shell aliases and does not read. They make Git read another repository, configuration, index or
+ * object set than the one at the opened path, and Git clears them when it enters a submodule, so
+ * the checks of untrusted mode would read other files than the commands that follow.
+ */
+const REPOSITORY_ENV = [
+  'GIT_DIR',
+  'GIT_COMMON_DIR',
+  'GIT_WORK_TREE',
+  'GIT_IMPLICIT_WORK_TREE',
+  'GIT_CONFIG',
+  'GIT_INDEX_FILE',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_NO_REPLACE_OBJECTS',
+  'GIT_REPLACE_REF_BASE',
+  'GIT_GRAFT_FILE',
+  'GIT_SHALLOW_FILE',
+  'GIT_INTERNAL_SUPER_PREFIX',
+] as const;
+
+/** Refuse an untrusted open whose environment (inherited or set) redirects the repository. */
+function assertNoRepositoryEnv(runner: CliRunner, label: string): void {
+  // Only Windows treats variable names case-insensitively.
+  const fold = process.platform === 'win32' ? (k: string) => k.toUpperCase() : (k: string) => k;
+  const names = new Set(Object.keys(cliRunnerInternals(runner).gitEnv()).map(fold));
+  const set = REPOSITORY_ENV.filter((name) => names.has(name));
+  if (set.length > 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: the environment sets ${set.join(', ')}, which ` +
+        'would make Git read other files than the ones checked',
+    );
   }
 }
 
@@ -175,7 +608,15 @@ async function unopenablePath(
   // The message names the program too (Node: `spawn <program> <code>`), which may contain these
   // words: remove that one mention and match the rest.
   const program = error.context.argv?.[0];
-  const message = program ? error.message.replace(program, '') : error.message;
+  let message = error.message;
+  if (program && !PATH_SEPARATOR_PATTERN.test(program)) {
+    // On Windows the Node and Bun adapters spawn the absolute path they found on PATH, which the
+    // message names instead (`spawn C:\...\git.exe ENOENT`): remove that path first.
+    const name = program.replace(REGEXP_SPECIAL_PATTERN, '\\$&');
+    const resolved = new RegExp(`(?:[A-Za-z]:|\\\\\\\\)[^'"]*\\\\${name}(?:\\.(?:com|exe))?`, 'i');
+    message = message.replace(resolved, '');
+  }
+  message = program ? message.replace(program, '') : message;
   const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
   if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
     return undefined;
@@ -297,13 +738,13 @@ async function assertDataOnlySubmoduleConfigs(
   workdir: string,
   label: string,
   expectedTop?: string,
+  budget: ModuleWalkBudget = newModuleWalkBudget(),
 ): Promise<void> {
   const context: ExecutionContext = { type: 'worktree', workdir };
   // Each path is queried on its own, because a path may itself contain a newline.
   const topResult = await revParsePath(runner, context, ['--show-toplevel']);
   const gitDirResult = await revParsePath(runner, context, ['--absolute-git-dir']);
-  const index = await runner.run(context, ['ls-files', '--stage', '-z', '--full-name', '--', ':/']);
-  const failed = [topResult, gitDirResult, index].find((result) => result.exitCode !== 0);
+  const failed = [topResult, gitDirResult].find((result) => result.exitCode !== 0);
   if (failed !== undefined) {
     throw new GitError(
       'UnsafeRepoConfig',
@@ -313,11 +754,28 @@ async function assertDataOnlySubmoduleConfigs(
   }
   const top = topResult.path;
   const gitDir = gitDirResult.path;
+  // A path that is not valid UTF-8 cannot be listed below, which would skip every submodule.
+  refuseUndecodable(top, label, { workdir });
   if (expectedTop !== undefined && top !== expectedTop) {
     throw new GitError(
       'UnsafeRepoConfig',
       `Refusing untrusted repository ${label}: its core.worktree points at ${top}`,
       { workdir },
+    );
+  }
+  // The index is listed from the top-level directory without a pathspec, so that
+  // `GIT_LITERAL_PATHSPECS` in the environment does not change what is listed.
+  const index = await runner.run({ type: 'worktree', workdir: top }, [
+    'ls-files',
+    '--stage',
+    '-z',
+    '--full-name',
+  ]);
+  if (index.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not list the submodules of untrusted repository ${label}`,
+      { workdir, exitCode: index.exitCode, stderr: index.stderr },
     );
   }
   for (const entry of index.stdout.split('\0')) {
@@ -327,9 +785,11 @@ async function assertDataOnlySubmoduleConfigs(
       continue;
     }
     const subpath = entry.slice(tab + 1);
+    refuseUndecodable(subpath, label, { workdir });
     const subdir = `${top}/${subpath}`;
     // A submodule that is not checked out is a missing or empty directory.
-    if ((await listDirectory(fs, subdir)).length === 0) {
+    const subEntries = await listDirectory(fs, subdir);
+    if (subEntries.length === 0) {
       continue;
     }
     const sublabel = `${label} (submodule ${subpath})`;
@@ -342,20 +802,44 @@ async function assertDataOnlySubmoduleConfigs(
         { workdir: subdir, exitCode: subGitDir.exitCode, stderr: subGitDir.stderr },
       );
     }
-    // Without a repository of its own, Git finds the superproject: not populated.
+    // Without a repository of its own, Git finds the enclosing repository: not populated. A
+    // directory with its own .git entry (or a link back to a directory with one) that names that
+    // same Git directory is a worktree of its own, though, and Git would enter the submodules of
+    // that index from there, again and again.
     if (subGitDir.path === gitDir) {
+      // The file system may match `.GIT` to `.git`, as Git's own lookup does, so ask it too.
+      if (
+        subEntries.some((name) => name.toLowerCase() === '.git') ||
+        (await fs.exists(`${subdir}/.git`))
+      ) {
+        throw new GitError(
+          'UnsafeRepoConfig',
+          `Refusing untrusted repository ${sublabel}: its .git entry is not a repository of its ` +
+            'own, so Git finds the Git directory of the repository that contains it',
+          { workdir: subdir },
+        );
+      }
       continue;
     }
-    await assertDataOnlyRepoConfig(runner, fs, subContext, sublabel, true);
-    await assertDataOnlySubmoduleConfigs(runner, fs, subdir, sublabel, subdir);
+    await assertDataOnlyRepoConfig(runner, fs, subContext, sublabel, true, 0, budget);
+    await assertDataOnlySubmoduleConfigs(runner, fs, subdir, sublabel, subdir, budget);
   }
 }
+
+/** Literal pathspecs; Git refuses the other global pathspec settings together with it. */
+const LITERAL_PATHSPEC_ENV: Readonly<Record<string, string>> = {
+  GIT_LITERAL_PATHSPECS: '1',
+  GIT_GLOB_PATHSPECS: '0',
+  GIT_NOGLOB_PATHSPECS: '0',
+  GIT_ICASE_PATHSPECS: '0',
+};
 
 /**
  * Convert GitOpenOptions to CliRunnerOptions.
  *
  * `credentialHelper` is the same setting as `credential.helper`; `ignoreSystemConfig` sets
- * `GIT_CONFIG_NOSYSTEM`. The credential fields are checked when the runner is created.
+ * `GIT_CONFIG_NOSYSTEM` and `literalPathspecs` sets {@link LITERAL_PATHSPEC_ENV}. The credential
+ * fields are checked when the runner is created.
  */
 function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
@@ -363,6 +847,9 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
   }
   if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
     throw new GitArgumentError(`${fn}: ignoreSystemConfig must be a boolean`);
+  }
+  if (opts.literalPathspecs !== undefined && typeof opts.literalPathspecs !== 'boolean') {
+    throw new GitArgumentError(`${fn}: literalPathspecs must be a boolean`);
   }
   const credential = opts.credential;
   if (credential !== undefined && (typeof credential !== 'object' || credential === null)) {
@@ -393,7 +880,11 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
       : credential;
 
   return {
-    env: opts.ignoreSystemConfig === true ? { ...opts.env, GIT_CONFIG_NOSYSTEM: '1' } : opts.env,
+    env: {
+      ...opts.env,
+      ...(opts.ignoreSystemConfig === true ? { GIT_CONFIG_NOSYSTEM: '1' } : {}),
+      ...(opts.literalPathspecs === true ? LITERAL_PATHSPEC_ENV : {}),
+    },
     inheritEnv: opts.inheritEnv,
     localizedMessages: opts.localizedMessages,
     pathPrefix: opts.pathPrefix,
@@ -518,12 +1009,22 @@ async function openRepository(
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
     throw new GitArgumentError(`${fn}: probeBare must be a boolean`);
   }
+  // A non-boolean value must not silently open the repository without the untrusted checks.
+  if (opts?.untrusted !== undefined && typeof opts.untrusted !== 'boolean') {
+    throw new GitArgumentError(`${fn}: untrusted must be a boolean`);
+  }
+  const lfsMode = opts?.lfs === undefined ? undefined : checkedLfsMode(fn, opts.lfs);
   // Validates the options before any process starts.
   const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
   if (opts?.untrusted === true) {
-    const gitVersion = await version(ctx);
+    // Refused before any process starts.
+    assertNoRepositoryEnv(repoRunner, path);
+    // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
+    // Git than the context's.
+    const versionResult = await repoRunner.runOrThrow({ type: 'global' }, ['--version']);
+    const gitVersion = gitVersionFromOutput(versionResult.stdout);
     if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
       throw new GitError(
         'UnsupportedGitVersion',
@@ -590,14 +1091,26 @@ async function openRepository(
   }
 
   if (untrusted) {
+    // One allowance for the whole open, so each submodule does not start a new one.
+    const budget = newModuleWalkBudget();
     await assertDataOnlyRepoConfig(
       repoRunner,
       ctx.runtime.fs,
       isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
       path,
+      false,
+      0,
+      budget,
     );
     if (!isBare) {
-      await assertDataOnlySubmoduleConfigs(repoRunner, ctx.runtime.fs, path, path);
+      await assertDataOnlySubmoduleConfigs(
+        repoRunner,
+        ctx.runtime.fs,
+        path,
+        path,
+        undefined,
+        budget,
+      );
     }
   }
 
@@ -607,5 +1120,5 @@ async function openRepository(
     return createBareRepo(repoRunner, path);
   }
 
-  return createWorktreeRepo(repoRunner, path, opts?.lfs);
+  return createWorktreeRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
 }

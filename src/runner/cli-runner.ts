@@ -29,6 +29,7 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
+import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -48,6 +49,7 @@ import {
   createCredentialResponder,
   planCredential,
 } from '../internal/credential-plan.js';
+import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
 import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
 
 /**
@@ -330,7 +332,10 @@ export type CliRunnerOptions = {
    * By default type-git sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git
    * leaves its messages untranslated whatever the locale is. The error category
    * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
-   * messages, so a translated message would leave it `unknown`. Git skips the rest of its
+   * messages, so a translated message would leave it `unknown`; `isLockConflict()` and
+   * `pushRejections()` read them too. Functions whose result is parsed from Git's messages
+   * (`branchList`, `clean`, `grep`, `nameRev`, ...) and type-git's own probes keep them
+   * untranslated in either case, so their errors are reported in English. Git skips the rest of its
    * translation setup too: it does not apply `LC_TIME` (`%a`, `%b` and `%c` in date formats
    * stay English), and Git before 2.39 does not apply `LC_CTYPE` either (case-insensitive
    * matching of non-ASCII text in `grep -i` and `log -i --grep` follows the C locale). The
@@ -432,7 +437,7 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
  * instead of running Git on different words.
  */
 function validateArgv(argv: readonly unknown[]): void {
-  for (const word of argv) {
+  for (const [index, word] of argv.entries()) {
     if (typeof word !== 'string') {
       // Kept local: the runner does not import the operand checks and their constraint tables.
       const got = word === null ? 'null' : Array.isArray(word) ? 'array' : typeof word;
@@ -440,10 +445,18 @@ function validateArgv(argv: readonly unknown[]): void {
     }
     if (word.includes('\0')) {
       throw new GitArgumentError(
-        `an argument must not contain a NUL character (got ${JSON.stringify(word)})`,
+        `an argument must not contain a NUL character (got ${JSON.stringify(redactedWord(argv, index))})`,
       );
     }
   }
+}
+
+/**
+ * The word at `index` of the redacted argv: a word after a bare extraHeader key is a header value,
+ * which the word alone does not show. Words that are not strings count as empty.
+ */
+function redactedWord(argv: readonly unknown[], index: number): string {
+  return redactArgv(argv.map((word) => (typeof word === 'string' ? word : '')))[index] as string;
 }
 
 /** Validate per-call stdin and env before any process starts. */
@@ -511,14 +524,46 @@ export type CliRunnerInternals = {
     executable?: CompanionExecutable,
   ): string[];
   mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null;
+  /** The environment a Git command starts with, before per-call overrides. */
+  gitEnv(): Record<string, string>;
 };
 
 let internalsOf: ((runner: CliRunner) => CliRunnerInternals) | undefined;
 
-/** Reach the runner's internal execution hooks (strict entry point only). */
+/** Reach the runner's internal execution hooks (the strict entry point and untrusted opens). */
 export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
   // biome-ignore lint/style/noNonNullAssertion: assigned by CliRunner's static block at load.
   return internalsOf!(runner);
+}
+
+/** A copy of an execution context for audit events, with URL user information in its path hidden. */
+function redactedTarget(target: ExecutionContext): ExecutionContext {
+  if (target.type === 'worktree') {
+    return { ...target, workdir: redactMessageUrls(target.workdir) };
+  }
+  if (target.type === 'bare') {
+    return { ...target, gitDir: redactMessageUrls(target.gitDir) };
+  }
+  return { ...target };
+}
+
+/**
+ * `value` as a new array of strings, or `[]` when it is undefined or null (as `??` read it before
+ * these checks); another shape is refused.
+ */
+function optionalNames(value: unknown, what: string): string[] {
+  return value === undefined || value === null ? [] : checkedNames(value, what);
+}
+
+/** `value` when it is a boolean, `false` when it is undefined or null; another value is refused. */
+function checkedOptionalBoolean(value: unknown, what: string): boolean {
+  if (value === undefined || value === null) {
+    return false;
+  }
+  if (typeof value !== 'boolean') {
+    throw new GitArgumentError(`${what} must be a boolean`);
+  }
+  return value;
 }
 
 /**
@@ -547,6 +592,7 @@ export class CliRunner {
           ? [runner.companionBinaries[executable], ...args]
           : runner.buildArgv(context, args),
       mapError: runner.mapError.bind(runner),
+      gitEnv: () => runner.buildEnv(),
     });
   }
 
@@ -576,14 +622,17 @@ export class CliRunner {
       gitweb: options?.companionBinaries?.gitweb ?? 'gitweb.cgi',
     };
     this.baseEnv = options?.env ?? {};
-    this.inheritEnv = options?.inheritEnv;
-    this.localizedMessages = options?.localizedMessages ?? false;
-    this.pathPrefix = options?.pathPrefix ?? [];
+    this.inheritEnv = checkedEnvInheritance(options?.inheritEnv);
+    this.localizedMessages = checkedOptionalBoolean(
+      options?.localizedMessages,
+      'localizedMessages',
+    );
+    this.pathPrefix = optionalNames(options?.pathPrefix, 'pathPrefix');
     this.home = options?.home;
     this.credential = options?.credential;
     this.credentialPlan = planCredential(this.credential, this.credentialBridge);
     this.audit = options?.audit;
-    this.configOverrides = options?.configOverrides ?? [];
+    this.configOverrides = optionalNames(options?.configOverrides, 'configOverrides');
   }
 
   /**
@@ -593,8 +642,16 @@ export class CliRunner {
    */
   public withOptions(options: CliRunnerOptions): CliRunner {
     const mergedEnv = { ...this.baseEnv, ...options.env };
-    const mergedPathPrefix = [...this.pathPrefix, ...(options.pathPrefix ?? [])];
-    const inheritEnv = options.inheritEnv ?? this.inheritEnv;
+    // A string would be spread into single characters, so the shapes are checked first.
+    const mergedPathPrefix = [
+      ...this.pathPrefix,
+      ...optionalNames(options.pathPrefix, 'pathPrefix'),
+    ];
+    // A value given here is checked even when it is null, which `??` would replace.
+    const inheritEnv =
+      options.inheritEnv === undefined
+        ? this.inheritEnv
+        : checkedEnvInheritance(options.inheritEnv);
     const home = options.home ?? this.home;
     // A credential configuration given for this runner replaces the parent's as a whole, so a
     // secret meant for one remote is not sent to the remotes of another repository.
@@ -616,12 +673,18 @@ export class CliRunner {
         },
         env: mergedEnv,
         inheritEnv,
-        localizedMessages: options.localizedMessages ?? this.localizedMessages,
+        localizedMessages:
+          options.localizedMessages === undefined || options.localizedMessages === null
+            ? this.localizedMessages
+            : checkedOptionalBoolean(options.localizedMessages, 'localizedMessages'),
         pathPrefix: mergedPathPrefix,
         home,
         credential,
         audit,
-        configOverrides: [...this.configOverrides, ...(options.configOverrides ?? [])],
+        configOverrides: [
+          ...this.configOverrides,
+          ...optionalNames(options.configOverrides, 'configOverrides'),
+        ],
       },
     );
   }
@@ -685,7 +748,8 @@ export class CliRunner {
       ...this.baseEnv,
     };
 
-    if (!this.localizedMessages) {
+    // Internal probes compare Git's English diagnostics, so they stay untranslated.
+    if (!this.localizedMessages || internal) {
       setEnvValue(env, 'GIT_TEXTDOMAINDIR', untranslatedTextDomainDir());
     }
 
@@ -1183,10 +1247,11 @@ export class CliRunner {
       audit.onAudit({
         type: 'start',
         timestamp: startTimestamp,
-        // A copy: a callback that edits the event must not change the validated argv that is spawned.
-        argv: [...argv],
+        // A copy (with credentials redacted): a callback that edits the event must not change the
+        // validated argv that is spawned.
+        argv: redactArgv(argv),
         // A copy: a callback that edits the event must not redirect later commands.
-        context: { ...target },
+        context: redactedTarget(target),
       });
     }
 
@@ -1302,10 +1367,10 @@ export class CliRunner {
         audit.onAudit({
           type: 'end',
           timestamp: endTimestamp,
-          argv: [...argv],
-          context: { ...target },
+          argv: redactArgv(argv),
+          context: redactedTarget(target),
           stdout: '',
-          stderr: error instanceof Error ? error.message : String(error),
+          stderr: redactText(error instanceof Error ? error.message : String(error)),
           exitCode: -1,
           aborted: signal?.aborted ?? false,
           duration: endTimestamp - startTimestamp,
@@ -1337,8 +1402,8 @@ export class CliRunner {
       audit.onAudit({
         type: 'end',
         timestamp: endTimestamp,
-        argv: [...argv],
-        context: { ...target },
+        argv: redactArgv(argv),
+        context: redactedTarget(target),
         // `git credential fill` prints the credential: the caller gets it, the audit log does not.
         ...(redactsStdout
           ? { stdout: '' }
@@ -1348,7 +1413,7 @@ export class CliRunner {
                 ? {}
                 : { stdoutBytes: new Uint8Array(result.stdout) }),
             }),
-        stderr: result.stderr,
+        stderr: redactText(result.stderr),
         exitCode: result.exitCode,
         ...(result.signal ? { signal: result.signal } : {}),
         aborted: result.aborted,
@@ -1417,7 +1482,7 @@ export class CliRunner {
     if (onTrace && GIT_TRACE_PATTERN.test(trimmed)) {
       onTrace({
         timestamp: Date.now(),
-        line: trimmed,
+        line: redactText(trimmed),
       });
       return;
     }
@@ -1445,7 +1510,11 @@ export class CliRunner {
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
       const message = this.extractErrorMessage(result);
-      const category = detectErrorCategory(result.stderr);
+      // rebase, cherry-pick and revert report a conflict on stdout (`CONFLICT (content): ...`)
+      // and only `error: could not apply ...` on stderr.
+      const fromStderr = detectErrorCategory(result.stderr);
+      const category =
+        fromStderr === 'unknown' && /^CONFLICT \(/m.test(result.stdout) ? 'conflict' : fromStderr;
 
       return new GitError(
         kind,
@@ -1488,7 +1557,8 @@ export class CliRunner {
    * Extract user-friendly error message from stderr
    */
   private extractErrorMessage(result: RawResult): string {
-    const stderr = result.stderr.trim();
+    // Trace lines and the commands they echo are not messages.
+    const stderr = messageLines(result.stderr).join('\n').trim();
 
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
@@ -1503,9 +1573,14 @@ export class CliRunner {
       return errorMessage;
     }
 
-    // Return first line or generic message
-    const firstLine = stderr.split('\n')[0];
-    return firstLine || `Git exited with code ${result.exitCode}`;
+    // Return the first line, or a generic message
+    const firstLine = stderr.split('\n').find((line) => line.trim() !== '');
+    if (firstLine) {
+      return firstLine;
+    }
+    // `stash pop`/`stash apply` report a conflict only on stdout.
+    const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
+    return conflict ?? `Git exited with code ${result.exitCode}`;
   }
 
   /**

@@ -27,6 +27,10 @@ import type {
   StashApplyLabelOpts,
   StashApplyOpts,
   StashPushOpts,
+  StashBranchOpts,
+  StashCreateOpts,
+  StashShowOpts,
+  StashStoreOpts,
   StatusOpts,
   SwitchOpts,
 } from '../../src/core/repo.js';
@@ -94,6 +98,7 @@ export const LOG = {
   reverse: true,
   after: '2020-01-01',
   before: '2020-01-01',
+  paths: ['file.txt'],
 } satisfies Samples<LogOpts>;
 
 export const DIFF = {
@@ -366,6 +371,7 @@ export const PULL = {
   autostash: true,
   signoff: true,
   branch: withOptions('main', { remote: 'origin' }),
+  refspec: withOptions(['main', 'next'], { remote: 'origin' }),
   force: true,
   rebase: true,
   shallowSince: '2020-01-01',
@@ -504,6 +510,19 @@ export const STASH_APPLY = {
   index: 1,
   reinstateIndex: true,
 } satisfies Samples<StashApplyOpts>;
+
+export const STASH_SHOW = {
+  index: 1,
+  includeUntracked: true,
+  onlyUntracked: true,
+  findRenames: 50,
+} satisfies Samples<StashShowOpts>;
+
+export const STASH_BRANCH = { index: 1 } satisfies Samples<StashBranchOpts>;
+
+export const STASH_CREATE = { message: 'message' } satisfies Samples<StashCreateOpts>;
+
+export const STASH_STORE = { message: 'message' } satisfies Samples<StashStoreOpts>;
 
 export const STASH_APPLY_WITH_LABELS = {
   ...STASH_APPLY,

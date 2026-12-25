@@ -9,9 +9,10 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import type { ExecAdapter } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { BareRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 
 const env = {
   GIT_AUTHOR_NAME: 'Test',
@@ -119,6 +120,16 @@ describe('bare repository reads and ref updates', () => {
     } else {
       await tg.branchDelete(bare, 'alias', { force: true });
     }
+    // A name ending in Unicode whitespace is compared as Git prints it, not trimmed.
+    await tg.raw(bare, ['update-ref', 'refs/heads/topic\u3000', 'refs/heads/main']);
+    await tg.raw(bare, ['update-ref', 'refs/heads/topic', 'refs/heads/main']);
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/topic\u3000']);
+    await expect(tg.branchDelete(bare, 'topic\u3000', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await tg.branchDelete(bare, 'topic', { force: true });
+    await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    await tg.branchDelete(bare, 'topic\u3000', { force: true });
     // A branch named "HEAD" that HEAD points to is refused too.
     await tg.raw(bare, ['update-ref', 'refs/heads/HEAD', 'refs/heads/main']);
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/HEAD']);
@@ -165,6 +176,19 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.diff(bare, dynamicRange, { nameOnly: true })).toEqual(['a']);
     expect(await tg.hasDiff(bare, 'HEAD^-')).toBe(true);
     expect(await tg.hasDiff(bare, 'HEAD~1...HEAD')).toBe(true);
+    // `M^@` names a merge's two parents.
+    const merge = (
+      await tg.raw(bare, ['commit-tree', 'HEAD^{tree}', '-p', 'HEAD~1', '-p', 'HEAD', '-m', 'm'])
+    ).stdout.trim();
+    expect(await tg.diff(bare, `${merge}^@`, { nameOnly: true })).toEqual(['a']);
+    // On a commit with one parent it names one commit, and Git asks for the missing work tree.
+    await expect(tg.hasDiff(bare, 'HEAD^@')).rejects.not.toBeInstanceOf(GitArgumentError);
+    // An aborted guard run reports the abort, not a refusal.
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      tg.branchDelete(bare, 'topic@{u}', { force: true, signal: controller.signal }),
+    ).rejects.not.toBeInstanceOf(GitArgumentError);
     expect(await tg.hasDiff(bare, 'HEAD', { staged: true })).toBe(true);
     // Git refuses staged with two revisions (usage, exit 129); a non-literal range is refused first.
     const stagedRange: string = 'HEAD~1..HEAD';
@@ -188,5 +212,48 @@ describe('bare repository reads and ref updates', () => {
     const empty: string = '';
     await expect(tg.diff(bare, empty as never)).rejects.toThrow(/target/);
     await expect(tg.hasDiff(bare, 'HEAD~1..HEAD', { paths: [''] })).rejects.toThrow(/paths/);
+  });
+
+  it('a guard run aborted or failing after HEAD was read is reported as such', async () => {
+    const runtime = createNodeAdapters();
+    const controller = new AbortController();
+    let abortOn: string | undefined;
+    let failOn: string | undefined;
+    const exec: ExecAdapter = {
+      getCapabilities: () => runtime.exec.getCapabilities(),
+      spawn: (options, handlers) => {
+        if (failOn !== undefined && options.argv.includes(failOn)) {
+          return Promise.resolve({
+            stdout: '',
+            stderr: 'fatal: listing failed\n',
+            exitCode: 128,
+            aborted: false,
+          });
+        }
+        if (abortOn !== undefined && options.argv.includes(abortOn)) {
+          controller.abort();
+        }
+        return runtime.exec.spawn(options, handlers);
+      },
+    };
+    const watched = await tg.openBareRepo({ runtime: { ...runtime, exec }, env }, bare.gitDir);
+    // Aborted while expanding an "@{" name: the abort, not "cannot tell which branch".
+    abortOn = 'check-ref-format';
+    const aborted = tg.branchDelete(watched, 'main@{0}', {
+      force: true,
+      signal: controller.signal,
+    });
+    await expect(aborted).rejects.toBeInstanceOf(GitError);
+    await expect(aborted).rejects.toMatchObject({ kind: 'Aborted' });
+    abortOn = undefined;
+    // A failed listing of the branch's ref is Git's error, not a guess.
+    await tg.branchCreate(bare, 'other');
+    failOn = 'for-each-ref';
+    await expect(tg.branchDelete(watched, 'other', { force: true })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+    });
+    failOn = undefined;
+    expect(await tg.refExists(bare, 'refs/heads/other')).toBe(true);
+    await tg.branchDelete(watched, 'other', { force: true });
   });
 });

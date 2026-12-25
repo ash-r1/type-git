@@ -2,12 +2,17 @@ import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CleanOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { decodePath, outputLines } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
 /**
  * Remove untracked files from the working tree
  *
  * Wraps: `git clean`
+ *
+ * Returns the removed (or, with `dryRun`, the would-be removed) paths. A name that is not valid
+ * UTF-8 comes back as Git's C-quoted text, such as `"caf\\351"`. The paths are read from Git's
+ * untranslated `Removing` / `Would remove` lines, also in a context with `localizedMessages: true`.
  *
  * @example
  * ```typescript
@@ -18,7 +23,8 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
   const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('clean', opts);
   validatePathInput('clean', opts?.paths ?? []);
-  const args = ['clean'];
+  // core.quotePath: the bytes of a name that is not valid UTF-8 arrive quoted, not as U+FFFD.
+  const args = ['-c', 'core.quotePath=true', 'clean'];
 
   if (opts?.force) {
     args.push('-f');
@@ -54,20 +60,41 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
     args.push('--', ...opts.paths);
   }
 
+  // The paths are read from Git's English lines, which a translation would change.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
 
   // Parse cleaned/would-be-cleaned paths from output
   const cleaned: string[] = [];
-  for (const line of parseLines(result.stdout)) {
+  // Not trimmed: a path may end in spaces.
+  for (const line of outputLines(result.stdout)) {
     // Output is like "Removing file.txt" or "Would remove file.txt"
-    const match = line.match(/^(?:Removing|Would remove) (.+)$/);
+    const match = line.match(/^(?:Removing|Would remove) (.+)$/s);
     const matchedPath = match?.[1];
     if (matchedPath !== undefined) {
-      cleaned.push(matchedPath);
+      // Git C-quotes a path with special characters and, with core.quotePath (set below),
+      // non-ASCII ones. A name that is not valid UTF-8 keeps its quoted form, which tells such
+      // names apart.
+      cleaned.push(decodedOrQuoted(matchedPath));
     }
   }
 
   return cleaned;
+}
+
+/**
+ * The decoded path, or Git's quoted text when it does not decode to valid UTF-8. A valid name that
+ * is literally such quoted text returns the same string.
+ */
+function decodedOrQuoted(path: string): string {
+  try {
+    return decodePath(path, true);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return path;
+    }
+    throw error;
+  }
 }

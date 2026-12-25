@@ -118,3 +118,19 @@ Deno.test('Deno: an aborted commit leaves index.lock on Windows only', () =>
     assertEquals(exists(lock), isWindows);
   }),
 );
+
+Deno.test({
+  name: 'Deno: runs Git from PATH when the repository directory holds git.exe',
+  ignore: !isWindows,
+  fn: () =>
+    inTempDir(async (base) => {
+      const repoPath = `${base}\\repo`;
+      const repo = await tg.init({ runtime: createDenoAdapters() }, repoPath);
+      // A stand-in that only prints the host name.
+      const systemRoot = Deno.env.get('SystemRoot') ?? 'C:\\Windows';
+      await Deno.copyFile(`${systemRoot}\\System32\\hostname.exe`, `${repoPath}\\git.exe`);
+      const result = await tg.raw(repo, ['--version']);
+      console.log(`[platform-probe] deno repository git.exe: ${JSON.stringify(result.stdout)}`);
+      assert(result.stdout.startsWith('git version '), result.stdout);
+    }),
+});

@@ -1,0 +1,8129 @@
+{
+  "git": "2.56.1",
+  "cases": [
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "add",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "add",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '--help-all' did not match any files",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "add",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "add",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "rm",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rm",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '--help-all' did not match any files",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rm",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rm",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "mv",
+        "--",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "usage: usage: git mv [-v] [-f] [-n] [-k] <source> <destination>",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "mv",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "mv",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "clean",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "clean",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: clean.requireForce is true and -f not given: refusing to clean",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "clean",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "clean",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "commit",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "commit",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "error: pathspec '--help-all' did not match any file(s) known to git",
+      "help": false
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "commit",
+      "tokens": [
+        [
+          "-m",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "-m",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "On branch main",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "status",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "status",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "status",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "status",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "error: pathspec '--help-all' did not match any file(s) known to git",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "checkout",
+      "tokens": [
+        [
+          "-b",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "-b",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "branch-name: fatal: '--help-all' is not a valid branch name",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "switch",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "switch",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: --help-all",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "switch",
+      "tokens": [
+        [
+          "-c",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "-c",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "branch-name: fatal: '--help-all' is not a valid branch name",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "error: pathspec '--help-all' did not match any file(s) known to git",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "restore",
+      "tokens": [
+        [
+          "--source",
+          "HEAD"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--source=HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "reset",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "reset",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": false
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "reset",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "merge",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "merge",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "merge: --help-all - not something we can merge",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-m",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-m",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: No remote for the current branch.",
+      "help": false
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-s",
+          "ort"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-s",
+        "ort",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        [
+          "-X",
+          "ours"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-X",
+        "ours",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "merge",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '--help-all'",
+      "help": false
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "--onto",
+          "HEAD"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "--onto=HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-s",
+          "ort"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-s",
+        "ort",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        [
+          "-X",
+          "ours"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-X",
+        "ours",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "rebase",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "HEAD",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "assumed-push: fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token 'zz'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 1,
+      "diagnostic": "error: pathspec ':(prefix:0)--help-all' did not match any file(s) known to git",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "assumed-push: fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token 'zz'",
+      "help": false
+    },
+    {
+      "command": "stash",
+      "tokens": [
+        [
+          "-m",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-m",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "stash-clear-arity: error: git stash clear with arguments is unimplemented",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "stash-clear-arity: error: git stash clear with arguments is unimplemented",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash clear",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: --help-all is not a valid reference",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash apply",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: --help-all is not a valid reference",
+      "help": false
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash drop",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: --help-all is not a valid reference",
+      "help": false
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash pop",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash branch",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash store",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "store",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "Cannot update refs/stash with --help-all",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: pathspec ':(prefix:0)--help-all' did not match any file(s) known to git",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        [
+          "-m",
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-m",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": false
+    },
+    {
+      "command": "stash push",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": false
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash save",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash import",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "import",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `git-completion-helper'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "stash-export-destination: error: exactly one of --print and --to-ref is required",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-al"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-al"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-al'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-a"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-a'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--help-all=x"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--help-all=x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `help-all=x'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "--no-help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "--no-help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown option `no-help-all'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "-q",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash export",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "export",
+        "-q",
+        "zz",
+        "--help-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "unknown-option: error: unknown switch `q'",
+      "help": false
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": false
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "zz"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--help-all",
+        "zz"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        {
+          "operand": "zz"
+        },
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "zz",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "stash show",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "stash",
+        "show",
+        "--",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "No stash entries found.",
+      "help": false
+    }
+  ]
+}

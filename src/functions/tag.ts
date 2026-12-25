@@ -10,7 +10,7 @@ import { validateOptions } from '../core/option-rules.js';
 import type { Repo, TagCreateOpts, TagInfo, TagListOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { parseLines } from '../parsers/index.js';
+import { outputLines, parseLines } from '../parsers/index.js';
 
 /**
  * List tags
@@ -19,12 +19,13 @@ import { parseLines } from '../parsers/index.js';
  */
 export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
-  const args = ['tag', '--list'];
+  // --no-column: column.tag or column.ui would join the names into rows.
+  const args = ['tag', '--list', '--no-column'];
 
   // Existing options
   if (opts?.sort !== undefined) {
     args.push(
-      `--sort=${checkedRefSortKey('tag.list', checkedOptionValue('tag.list', 'sort', opts.sort))}`,
+      `--sort=${checkedRefSortKey('tagList', checkedOptionValue('tagList', 'sort', opts.sort))}`,
     );
   }
 
@@ -34,23 +35,23 @@ export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promis
   }
 
   if (opts?.contains !== undefined) {
-    args.push(`--contains=${checkedOptionValue('tag.list', 'contains', opts.contains)}`);
+    args.push(`--contains=${checkedOptionValue('tagList', 'contains', opts.contains)}`);
   }
 
   if (opts?.noContains !== undefined) {
-    args.push(`--no-contains=${checkedOptionValue('tag.list', 'noContains', opts.noContains)}`);
+    args.push(`--no-contains=${checkedOptionValue('tagList', 'noContains', opts.noContains)}`);
   }
 
   if (opts?.merged !== undefined) {
-    args.push(`--merged=${checkedOptionValue('tag.list', 'merged', opts.merged)}`);
+    args.push(`--merged=${checkedOptionValue('tagList', 'merged', opts.merged)}`);
   }
 
   if (opts?.noMerged !== undefined) {
-    args.push(`--no-merged=${checkedOptionValue('tag.list', 'noMerged', opts.noMerged)}`);
+    args.push(`--no-merged=${checkedOptionValue('tagList', 'noMerged', opts.noMerged)}`);
   }
 
   if (opts?.pointsAt !== undefined) {
-    args.push(`--points-at=${checkedOptionValue('tag.list', 'pointsAt', opts.pointsAt)}`);
+    args.push(`--points-at=${checkedOptionValue('tagList', 'pointsAt', opts.pointsAt)}`);
   }
 
   if (opts?.ignoreCase) {
@@ -59,14 +60,16 @@ export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promis
 
   // An empty pattern is forwarded: `git tag -l ''` lists no tags.
   if (opts?.pattern !== undefined) {
-    args.push(checkedOperand('tag.list', 'pattern', opts.pattern));
+    args.push(checkedOperand('tagList', 'pattern', opts.pattern));
   }
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
 
-  return parseLines(result.stdout);
+  // With `lines` above 0, Git pads each name to a column and indents message lines: trim those.
+  // Plain names (also `-n0`) are not trimmed: a tag name may begin or end in Unicode whitespace.
+  return (opts?.lines ?? 0) > 0 ? parseLines(result.stdout) : outputLines(result.stdout);
 }
 
 /**
@@ -129,10 +132,10 @@ export async function tagCreate(
     args.push('--create-reflog');
   }
 
-  args.push(checkedNewTagName('tag.create', 'name', checkedOperand('tag.create', 'name', name)));
+  args.push(checkedNewTagName('tagCreate', 'name', checkedOperand('tagCreate', 'name', name)));
 
   if (opts?.commit !== undefined) {
-    args.push(checkedRevision('tag.create', 'commit', opts.commit));
+    args.push(checkedRevision('tagCreate', 'commit', opts.commit));
   }
 
   await runner.runOrThrow(context, args, {
@@ -149,7 +152,7 @@ export async function tagDelete(repo: Repo, name: string, opts?: ExecOpts): Prom
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
-    ['tag', '-d', checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name))],
+    ['tag', '-d', checkedTagName('tagDelete', 'name', checkedOperand('tagDelete', 'name', name))],
     {
       signal: opts?.signal,
     },
@@ -167,7 +170,7 @@ export async function tagShow(repo: Repo, name: string, opts?: ExecOpts): Promis
   // Try to get tag info using cat-file
   const typeResult = await runner.runOrThrow(
     context,
-    ['cat-file', '-t', checkedOperand('tag.show', 'name', name)],
+    ['cat-file', '-t', checkedOperand('tagShow', 'name', name)],
     {
       signal: opts?.signal,
     },

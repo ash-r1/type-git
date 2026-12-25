@@ -4,97 +4,136 @@ name: Release
 # typecheck/test gates live in CI rather than prepublishOnly: re-running them
 # inside `changeset publish` duplicates that work and the contract typecheck
 # (three tsc shards) would hold up the publish.
+#
+# scripts/release-plan.mjs decides per commit. A commit without pending changesets (a merged
+# Release PR, or a later commit before the next changeset) is published from that commit itself
+# when npm has neither its version nor a newer one, even if main has moved on: before, a merge that
+# landed while the Release commit's CI ran skipped its publish, and steady merges never published
+# it. A commit with pending changesets only updates the Release PR, and only while it is main's
+# tip, because changesets/action rebuilds that PR from main.
+#
+# npm provenance names the commit the workflow run is for (GITHUB_SHA), which for workflow_run is
+# main's tip. So a commit that is no longer the tip is not published from this run: the handoff
+# job points a release-candidate/<version> tag at it and dispatches this workflow on that tag,
+# whose run (GITHUB_SHA = that commit) checks the commit's CI again and publishes it.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  # Only the handoff job below dispatches it, on a release-candidate/* tag.
+  workflow_dispatch:
 
 jobs:
-  release:
-    name: Release
-    # Job-level so CI completions that skip this job never enter the group and replace a pending
-    # release run.
-    concurrency: ${{ github.workflow }}-${{ github.ref }}
-    # Skip when main has moved on: changesets/action resets to github.sha (main's tip), and the newer
-    # commit's own CI run triggers the release for it.
+  plan:
+    name: Plan
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_sha == github.sha
+      (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push') ||
+      (github.event_name == 'workflow_dispatch' &&
+        startsWith(github.ref, 'refs/tags/release-candidate/'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      version: ${{ steps.plan.outputs.version }}
+      sha: ${{ steps.sha.outputs.sha }}
+      # Whether this run's GITHUB_SHA is the commit, so npm provenance names it.
+      attestable: ${{ steps.sha.outputs.sha == github.sha }}
+    steps:
+      - name: Find the CI-tested commit
+        id: sha
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            echo "sha=$RUN_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A dispatched run publishes only a commit whose push CI run on main succeeded.
+          RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&status=success&per_page=1" --jq '.total_count')
+          if [ "$RUNS" -lt 1 ]; then
+            echo "No successful CI run on main for $GITHUB_SHA"
+            exit 1
+          fi
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Choose what to release
+        id: plan
+        run: node scripts/release-plan.mjs
+        env:
+          HEAD_SHA: ${{ steps.sha.outputs.sha }}
+          # A dispatched run is only for publishing.
+          PUBLISH_ONLY: ${{ github.event_name == 'workflow_dispatch' }}
+
+  # Pending changesets: update the Release PR from main's tip. In changesets pre mode a merged
+  # Release PR keeps its changeset files, so this step also publishes, as it always has.
+  # The jobs that hold release tokens pin their actions and npm to exact versions.
+  version:
+    name: Release PR
+    needs: plan
+    if: needs.plan.outputs.mode == 'version'
+    # Job-level so CI completions that skip this job never enter the group and replace a pending
+    # run.
+    concurrency: ${{ github.workflow }}-version-${{ github.ref }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           token: ${{ secrets.PAT_TOKEN }}
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ needs.plan.outputs.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           cache: 'pnpm'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Update npm for OIDC support
-        run: npm install -g npm@latest
+        run: npm install -g npm@12.2.3
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # main may have moved while this run was queued or installing; leave the release to the
-      # newer commit's own run.
+      # main may have moved while this run was queued or installing; changesets/action resets to
+      # main's tip, so leave the Release PR to the newer commit's own run.
       - name: Confirm CI-tested commit is still main's tip
         id: tip
         # Explicit bash enables pipefail, so a failed ls-remote fails the job instead of skipping
-        # the release with an empty TIP.
+        # with an empty TIP.
         shell: bash
         run: |
           TIP=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
           if [ "$TIP" = "$HEAD_SHA" ]; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           else
-            echo "main moved to $TIP; skipping release for $HEAD_SHA"
+            echo "main moved to $TIP; leaving the Release PR to its run"
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
         env:
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_SHA: ${{ needs.plan.outputs.sha }}
 
-      # With no changesets left, changesets/action runs `changeset publish`, which publishes
-      # package.json's version if `npm info` does not list it. npm 12 prints `npm info --json` as an
-      # array, which @changesets/cli before 2.31.1 read as "no versions", so a commit without a
-      # changeset after a release tried to publish the same version again and failed. The cli is
-      # now past that, but the check stays as a guard against another change to that output: ask
-      # npm directly, without the workflow's auth token, and skip the step when the version is
-      # already there. A failed lookup leaves the step to run, as before.
-      - name: Check whether this version is already on npm
-        id: npm
+      - name: Create or update the Release Pull Request
         if: steps.tip.outputs.current == 'true'
-        shell: bash
-        run: |
-          if [ -n "$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' 2>/dev/null)" ]; then
-            echo "published=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          VERSION=$(node -p "require('./package.json').version")
-          FOUND=$(npm view "type-git@$VERSION" version --userconfig /dev/null \
-            --registry https://registry.npmjs.org 2>/dev/null || true)
-          if [ "$FOUND" = "$VERSION" ]; then
-            echo "type-git@$VERSION is already on npm and no changesets remain; nothing to release"
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Create Release Pull Request or Publish
-        id: changesets
-        if: steps.tip.outputs.current == 'true' && steps.npm.outputs.published != 'true'
-        uses: changesets/action@v1
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         with:
           version: pnpm version-packages
           publish: pnpm release
@@ -103,3 +142,123 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+
+  # A publishable commit that is no longer this run's GITHUB_SHA: hand it to a dispatched run whose
+  # GITHUB_SHA is that commit, so its provenance names the published commit.
+  handoff:
+    name: Hand off the publish
+    needs: plan
+    if: needs.plan.outputs.mode == 'publish' && needs.plan.outputs.attestable != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Tag the commit and dispatch the release on the tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          TAG: release-candidate/${{ needs.plan.outputs.version }}
+        run: |
+          # A tag for this version on another commit means that commit's publish is under way (two
+          # commits without changesets share the version); its run publishes the version.
+          # matching-refs answers [] for a missing tag, so any failed lookup fails the step.
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq "[.[] | select(.ref == \"refs/tags/$TAG\") | .object.sha][0] // \"\"")
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "$SHA" ]; then
+            echo "$TAG already points at $EXISTING; leaving the publish of this version to it"
+            exit 0
+          fi
+          CREATED=false
+          if [ -z "$EXISTING" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null
+            CREATED=true
+          fi
+          # Without a dispatched run nothing would remove a tag this step created, so remove it.
+          if ! gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"; then
+            if [ "$CREATED" = true ]; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null
+            fi
+            exit 1
+          fi
+
+  # No pending changesets and a version npm lacks: publish it from the CI-tested commit.
+  publish:
+    name: Publish
+    needs: plan
+    if: needs.plan.outputs.mode == 'publish' && needs.plan.outputs.attestable == 'true'
+    # One publish at a time across versions, so an older version that re-checked npm before a
+    # newer one was uploaded cannot publish after it and move `latest` back (changeset publish
+    # passes --tag latest). A run that waited re-checks npm first and stops when its version, or
+    # a newer one, is there. A pending run is replaced by a later one; in the rare order where a
+    # late run for an older commit replaces a pending newer publish, re-run the newer commit's
+    # Release run (or let a later commit without changesets publish it).
+    concurrency: ${{ github.workflow }}-publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm for OIDC support
+        run: npm install -g npm@12.2.3
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Another run may have published this version (or a newer one) while this one waited.
+      - name: Check npm again
+        id: plan
+        run: node scripts/release-plan.mjs
+        env:
+          HEAD_SHA: ${{ needs.plan.outputs.sha }}
+          PUBLISH_ONLY: 'true'
+
+      # With no changesets, changesets/action runs `changeset publish`, which publishes
+      # package.json's version, tags this commit and creates the GitHub Release.
+      - name: Publish
+        if: steps.plan.outputs.mode == 'publish'
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        with:
+          publish: pnpm release
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true
+
+
+  # The release-candidate tag only carried the commit to a dispatched run; the release tag that
+  # changeset publish pushes replaces it. It is removed even when the publish failed: to retry,
+  # re-run the original Release run (after CI), whose handoff tags the commit again.
+  cleanup:
+    name: Remove the release-candidate tag
+    needs: [plan, publish]
+    if: always() && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/release-candidate/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A re-run of this run finds the tag already gone; any other failure fails the job.
+        shell: bash
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          FOUND=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq "[.[] | select(.ref == \"refs/tags/$TAG\")] | length")
+          if [ "$FOUND" -gt 0 ]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null
+          fi

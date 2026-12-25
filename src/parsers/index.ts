@@ -25,6 +25,20 @@ const LFS_PROGRESS_REGEX =
   /(\d+)%\s*\((\d+)\/(\d+)\)(?:,\s*([\d.]+\s*(?:B|KB|MB|GB|TB|PB)?)\s*(?:\|\s*([\d.]+\s*(?:B|KB|MB|GB|TB|PB)\/s))?)?/i;
 
 /**
+ * One value Git printed on a line of its own, without the line end. Unlike `trim()`, it keeps
+ * whitespace that belongs to the value: a ref name may end in Unicode whitespace such as U+3000,
+ * and a path or URL may end in spaces.
+ */
+export function outputLine(stdout: string): string {
+  return stdout.replace(/\r?\n$/, '');
+}
+
+/** The non-empty lines of Git's output, each kept whole (see {@link outputLine}). */
+export function outputLines(stdout: string): string[] {
+  return stdout.split(/\r?\n/).filter((line) => line.length > 0);
+}
+
+/**
  * Parse newline-separated output into lines
  *
  * @param stdout - Raw stdout string
@@ -175,8 +189,11 @@ export type PorcelainV2Entry =
       path: string;
     };
 
-/** Decode Git's C-quoted paths for callers parsing non-NUL output. */
-function decodePath(path: string): string {
+/**
+ * Decode Git's C-quoted paths for callers parsing non-NUL output. With `fatal`, bytes that are not
+ * valid UTF-8 throw a TypeError instead of decoding to U+FFFD.
+ */
+export function decodePath(path: string, fatal = false): string {
   if (!path.startsWith('"')) {
     return path;
   }
@@ -217,7 +234,8 @@ function decodePath(path: string): string {
       i += char.length;
     }
   }
-  return new TextDecoder().decode(new Uint8Array(bytes));
+  // ignoreBOM: a name may begin with U+FEFF.
+  return new TextDecoder('utf-8', { fatal, ignoreBOM: true }).decode(new Uint8Array(bytes));
 }
 
 export function parsePorcelainV2(stdout: string): PorcelainV2Entry[] {
