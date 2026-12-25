@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, an untracked directory sub/deeper in its working tree (lfs checkout cases that panic run again there), and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, an untracked directory sub/deeper in its working tree (lfs checkout cases that panic run again there), and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "lfs fetch",

@@ -9,7 +9,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-branch-format-'));
 const directory = join(base, 'repo');
@@ -126,7 +128,7 @@ const sorts = new Set([
 try {
   await mkdir(directory);
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version']).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const args of [
     ['init', '-q', '--template=', '-b', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'one', '-m', 'Signed-off-by: Test <test@example.test>'],
@@ -198,8 +200,8 @@ try {
   // One case per line keeps the fixture reviewable; argv is the tokens serialized as option=value.
   const header = {
     generator: 'scripts/branch-format-corpus.mjs',
-    git: '2.55.0',
-    scope: 'Git 2.55.0 git branch --format and --sort in list mode with and without refs to print, and outside list mode',
+    git: `${baseline}`,
+    scope: `Git ${baseline} git branch --format and --sort in list mode with and without refs to print, and outside list mode`,
   };
   const fixture = `${JSON.stringify(header).slice(0, -1)},"cases":[\n${cases.map((row) => JSON.stringify(row)).join(',\n')}\n]}\n`;
   const target = new URL('test/fixtures/branch-format-corpus.json', root);

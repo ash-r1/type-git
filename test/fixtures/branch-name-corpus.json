@@ -1,7 +1,7 @@
 {
   "generator": "scripts/branch-name-corpus.mjs",
-  "git": "2.55.0",
-  "scope": "Git 2.55.0 check_branch_ref for new branch names: creation and -m/-M/-c/-C targets with one and two operands",
+  "git": "2.56.1",
+  "scope": "Git 2.56.1 check_branch_ref for new branch names: creation and -m/-M/-c/-C targets with one and two operands",
   "cases": [
     {
       "command": "branch",

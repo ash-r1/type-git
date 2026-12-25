@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; TZ=UTC; clock GIT_TEST_DATE_NOW=2026-11-01T00:00:00Z; isolated repository reset to its seed commit before every case; real empty commits and dry runs with --author or --date; empty file-backed stdin",
+  "profile": "Git 2.56.1; TZ=UTC; clock GIT_TEST_DATE_NOW=2026-11-01T00:00:00Z; isolated repository reset to its seed commit before every case; real empty commits and dry runs with --author or --date; empty file-backed stdin",
   "cases": [
     {
       "command": "commit",

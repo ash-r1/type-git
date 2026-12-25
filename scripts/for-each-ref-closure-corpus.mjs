@@ -13,7 +13,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -61,7 +63,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : [`${token[0]}=${token[1]}`],
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^error: invalid --count argument: /, 'count'],
   [/^error: more than one quoting style\?$/, 'quote-style'],
@@ -150,7 +152,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'a'), 'x\n');
   for (const args of [
@@ -170,7 +172,7 @@ try {
     if (!crashed && ![0, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    const help = result.status === 129 && /^usage: git for-each-ref /.test(result.stdout);
+    const help = (result.status === 0 || result.status === 129) && /^usage: git for-each-ref /.test(result.stdout);
     const refused = (crashed || result.status >= 128) && !help;
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
     const delegated = refused ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -257,7 +259,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository with a commit on main and the lightweight tag v1; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one repository with a commit on main and the lightweight tag v1; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

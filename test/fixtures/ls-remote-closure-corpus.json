@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, a second clone whose configuration rewrites the empty URL to that bare repository with an empty url.<base>.insteadOf (state rewrite), or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.56.1; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, a second clone whose configuration rewrites the empty URL to that bare repository with an empty url.<base>.insteadOf (state rewrite), or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "ls-remote",
@@ -16,7 +16,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -34,7 +34,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -599,7 +599,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -1293,7 +1293,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2107,7 +2107,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -2913,7 +2913,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -3599,7 +3599,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4283,7 +4283,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -4975,7 +4975,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -5789,7 +5789,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -6574,7 +6574,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7239,7 +7239,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7261,7 +7261,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7283,7 +7283,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7305,7 +7305,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7327,7 +7327,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7349,7 +7349,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7372,7 +7372,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7395,7 +7395,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7418,7 +7418,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7440,7 +7440,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7462,7 +7462,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7484,7 +7484,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7506,7 +7506,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7528,7 +7528,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7550,7 +7550,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7572,7 +7572,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7594,7 +7594,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7616,7 +7616,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7638,7 +7638,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7660,7 +7660,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7683,7 +7683,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7706,7 +7706,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7729,7 +7729,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7752,7 +7752,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7774,7 +7774,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7796,7 +7796,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7818,7 +7818,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7840,7 +7840,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7864,7 +7864,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7887,7 +7887,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -7909,7 +7909,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -8644,7 +8644,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9309,7 +9309,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -9974,7 +9974,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -10641,7 +10641,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -11336,7 +11336,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12029,7 +12029,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -12722,7 +12722,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -13387,7 +13387,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14052,7 +14052,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -14717,7 +14717,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -15382,7 +15382,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16047,7 +16047,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -16712,7 +16712,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -17377,7 +17377,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18042,7 +18042,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -18707,7 +18707,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -19370,7 +19370,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20037,7 +20037,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -20732,7 +20732,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -21428,7 +21428,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22147,7 +22147,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -22863,7 +22863,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -23528,7 +23528,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -24193,7 +24193,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -24858,7 +24858,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -25527,7 +25527,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -26250,7 +26250,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -26943,7 +26943,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -27591,7 +27591,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28380,7 +28380,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28406,7 +28406,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28432,7 +28432,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28458,7 +28458,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28484,7 +28484,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28510,7 +28510,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28537,7 +28537,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28564,7 +28564,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28591,7 +28591,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28617,7 +28617,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28643,7 +28643,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28669,7 +28669,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28695,7 +28695,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28721,7 +28721,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28747,7 +28747,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28773,7 +28773,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28799,7 +28799,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28825,7 +28825,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28851,7 +28851,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28877,7 +28877,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28904,7 +28904,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28931,7 +28931,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28958,7 +28958,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -28985,7 +28985,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29011,7 +29011,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29037,7 +29037,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29063,7 +29063,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29089,7 +29089,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29117,7 +29117,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29144,7 +29144,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -29170,7 +29170,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -30037,7 +30037,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -30826,7 +30826,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -31615,7 +31615,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -32406,7 +32406,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -33225,7 +33225,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -34042,7 +34042,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -34859,7 +34859,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -35648,7 +35648,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -36437,7 +36437,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -37226,7 +37226,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -38015,7 +38015,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -38804,7 +38804,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -39593,7 +39593,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -40382,7 +40382,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -41171,7 +41171,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -41960,7 +41960,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -42747,7 +42747,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -43538,7 +43538,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -43718,825 +43718,6 @@
       "argv": [
         "ls-remote",
         "--sort=refname",
-        "--upload-pack=bogus-upload-pack",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": true,
-      "status": 128,
-      "diagnostic": "fatal: Could not read from remote repository."
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--exec",
-          "git-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--exec=git-upload-pack",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-upload-pack",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "-t"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "-t",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--tags"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--tags",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-tags"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-tags",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "-b"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "-b",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--branches"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--branches",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--heads"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--heads",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--refs"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--refs",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-refs"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-refs",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--get-url"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--get-url",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-get-url"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-get-url",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--sort=-v:refname",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--sort",
-          "bogus"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--sort=bogus",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown field name: bogus",
-      "site": "sort-values"
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--sort",
-          ""
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--sort=",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": false,
-      "status": 128,
-      "diagnostic": "fatal: malformed field name: ",
-      "site": "sort-values"
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-sort"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-sort",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--exit-code"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--exit-code",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-exit-code"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-exit-code",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--symref"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--symref",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "-o",
-          "x"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "-o",
-        "x",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--server-option",
-          ""
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--server-option=",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "refname"
-        ],
-        [
-          "--no-server-option"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=refname",
-        "--no-server-option",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "-h"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "-h",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--help-all"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "--help-all",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "--git-completion-helper",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "--",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "-q"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "-q",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--quiet"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "--quiet",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--no-quiet"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "--no-quiet",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--upload-pack",
-          "git-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
-        "--upload-pack=git-upload-pack",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        [
-          "--upload-pack",
-          "bogus-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--sort=-v:refname",
         "--upload-pack=bogus-upload-pack",
         "origin"
       ],
@@ -44551,6 +43732,825 @@
       "tokens": [
         [
           "--sort",
+          "refname"
+        ],
+        [
+          "--exec",
+          "git-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--exec=git-upload-pack",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-upload-pack",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "-t"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "-t",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--tags"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--tags",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-tags"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-tags",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "-b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "-b",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--branches"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--branches",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--heads"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--heads",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--refs"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--refs",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-refs"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-refs",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--get-url"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--get-url",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-get-url"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-get-url",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--sort=-v:refname",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--sort",
+          "bogus"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--sort=bogus",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown field name: bogus",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--sort",
+          ""
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--sort=",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed field name: ",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-sort"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-sort",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--exit-code"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--exit-code",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-exit-code"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-exit-code",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--symref"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--symref",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "-o",
+          "x"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "-o",
+        "x",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--server-option",
+          ""
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--server-option=",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        [
+          "--no-server-option"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        "--no-server-option",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "-h",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--help-all",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--git-completion-helper",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "-q",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--quiet",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--no-quiet"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--no-quiet",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--upload-pack",
+          "git-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--upload-pack=git-upload-pack",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        [
+          "--upload-pack",
+          "bogus-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=-v:refname",
+        "--upload-pack=bogus-upload-pack",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Could not read from remote repository."
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
           "-v:refname"
         ],
         [
@@ -45177,7 +45177,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -46020,7 +46020,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -46860,7 +46860,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -47412,795 +47412,6 @@
       "argv": [
         "ls-remote",
         "--no-sort",
-        "--sort=bogus",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown field name: bogus",
-      "site": "sort-values"
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "--sort",
-          ""
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "--sort=",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": false,
-      "status": 128,
-      "diagnostic": "fatal: malformed field name: ",
-      "site": "sort-values"
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "--exit-code"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "--exit-code",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "--no-exit-code"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "--no-exit-code",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "--symref"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "--symref",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "-o",
-          "x"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "-o",
-        "x",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "--server-option",
-          ""
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "--server-option=",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--no-sort"
-        ],
-        [
-          "--no-server-option"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--no-sort",
-        "--no-server-option",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "-h"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "-h",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--help-all"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--help-all",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "exit": "help",
-      "status": 129,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--git-completion-helper"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--git-completion-helper",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": false,
-      "status": 129,
-      "diagnostic": "error: unknown option `git-completion-helper'",
-      "site": "parse-options"
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "-q"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "-q",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--quiet"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--quiet",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--no-quiet"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--no-quiet",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--upload-pack",
-          "git-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--upload-pack=git-upload-pack",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--upload-pack",
-          "bogus-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--upload-pack=bogus-upload-pack",
-        "origin"
-      ],
-      "valid": false,
-      "delegated": true,
-      "status": 128,
-      "diagnostic": "fatal: Could not read from remote repository."
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--exec",
-          "git-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--exec=git-upload-pack",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--no-upload-pack"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--no-upload-pack",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "-t"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "-t",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--tags"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--tags",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--no-tags"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--no-tags",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "-b"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "-b",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--branches"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--branches",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--heads"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--heads",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--refs"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--refs",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--no-refs"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--no-refs",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--get-url"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--get-url",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--no-get-url"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--no-get-url",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--sort",
-          "refname"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--sort=refname",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--sort",
-          "-v:refname"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
-        "--sort=-v:refname",
-        "origin"
-      ],
-      "valid": true,
-      "delegated": false,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "ls-remote",
-      "state": "clone",
-      "tokens": [
-        [
-          "--exit-code"
-        ],
-        [
-          "--sort",
-          "bogus"
-        ],
-        {
-          "operand": "origin"
-        }
-      ],
-      "argv": [
-        "ls-remote",
-        "--exit-code",
         "--sort=bogus",
         "origin"
       ],
@@ -48215,6 +47426,795 @@
       "state": "clone",
       "tokens": [
         [
+          "--no-sort"
+        ],
+        [
+          "--sort",
+          ""
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "--sort=",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed field name: ",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--no-sort"
+        ],
+        [
+          "--exit-code"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "--exit-code",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--no-sort"
+        ],
+        [
+          "--no-exit-code"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "--no-exit-code",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--no-sort"
+        ],
+        [
+          "--symref"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "--symref",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--no-sort"
+        ],
+        [
+          "-o",
+          "x"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "-o",
+        "x",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--no-sort"
+        ],
+        [
+          "--server-option",
+          ""
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "--server-option=",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--no-sort"
+        ],
+        [
+          "--no-server-option"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--no-sort",
+        "--no-server-option",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "-h",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--help-all",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--git-completion-helper",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "-q",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--quiet",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--no-quiet"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--no-quiet",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--upload-pack",
+          "git-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--upload-pack=git-upload-pack",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--upload-pack",
+          "bogus-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--upload-pack=bogus-upload-pack",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Could not read from remote repository."
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--exec",
+          "git-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--exec=git-upload-pack",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--no-upload-pack"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--no-upload-pack",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "-t"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "-t",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--tags"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--tags",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--no-tags"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--no-tags",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "-b"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "-b",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--branches"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--branches",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--heads"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--heads",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--refs"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--refs",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--no-refs"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--no-refs",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--get-url"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--get-url",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--no-get-url"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--no-get-url",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--sort",
+          "refname"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--sort=refname",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--sort",
+          "-v:refname"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--sort=-v:refname",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--exit-code"
+        ],
+        [
+          "--sort",
+          "bogus"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--exit-code",
+        "--sort=bogus",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown field name: bogus",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
           "--exit-code"
         ],
         [
@@ -48438,7 +48438,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -49227,7 +49227,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -50020,7 +50020,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -50867,7 +50867,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -51684,7 +51684,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {
@@ -53942,7 +53942,7 @@
       "valid": true,
       "delegated": false,
       "exit": "help",
-      "status": 129,
+      "status": 0,
       "diagnostic": ""
     },
     {

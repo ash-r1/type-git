@@ -6,14 +6,16 @@
 // that match only blocklisted files (a repository-state refusal left to git-lfs). The corpus
 // witnesses the closures' mappings; it is not a completeness argument.
 //
-//   PATH=<git 2.55.0>:<git-lfs 3.8.0>:$PATH node scripts/lfs-track-closure-corpus.mjs [--check]
+//   PATH=<git ${baseline}>:<git-lfs 3.8.0>:$PATH node scripts/lfs-track-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-lfs-track-closure-'));
@@ -119,7 +121,7 @@ const BLOCKLISTED = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (!git(['lfs', 'version'], base).stdout.startsWith('git-lfs/3.8.0 ')) throw new Error('The oracle requires git-lfs 3.8.0');
   const cases = [];
   const unexpected = [];
@@ -174,7 +176,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0 and git-lfs 3.8.0; a fresh repository for every case (state empty), or one whose index holds .gitignore and a.bin (state blocklisted); no global or system configuration; empty file-backed stdin',
+        `Git ${baseline} and git-lfs 3.8.0; a fresh repository for every case (state empty), or one whose index holds .gitignore and a.bin (state blocklisted); no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,

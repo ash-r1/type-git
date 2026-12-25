@@ -11,7 +11,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-fetch-closure-'));
 const directory = join(base, 'repo');
@@ -49,7 +51,7 @@ const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token) ? [token.operand] : token.length === 1 ? token : token[0].startsWith('--') ? [`${token[0]}=${token[1]}`] : token,
   );
-/** Argument refusals these cases may reach in Git 2.55.0. */
+/** Argument refusals these cases may reach in the baseline Git. */
 const REFUSALS = [
   /^fatal: options '.*' and '.*' cannot be used together$/,
   /^fatal: negative depth in --deepen is not supported$/,
@@ -110,7 +112,7 @@ const OPERANDS = [
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
   await mkdir(join(base, 'work'));
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   for (const [args, cwd] of [
     [['init', '-q', '-b', 'main', '--bare', 'origin.git'], base],
     [['init', '-q', '-b', 'main', '--bare', 'second.git'], base],
@@ -162,7 +164,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; a complete clone of a local bare origin (main and tags v1 and tag) with a second local bare remote and the remote group both = origin second; each case runs on a fresh copy of that clone and starts with --dry-run; mode pairs and mode-modifier pairs crossed with fourteen operand shapes, modifier pairs with up to two operands; empty file-backed stdin',
+        `Git ${baseline}; a complete clone of a local bare origin (main and tags v1 and tag) with a second local bare remote and the remote group both = origin second; each case runs on a fresh copy of that clone and starts with --dry-run; mode pairs and mode-modifier pairs crossed with fourteen operand shapes, modifier pairs with up to two operands; empty file-backed stdin`,
       cases,
     },
     null,

@@ -14,7 +14,9 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+import { gitBaseline } from './upstream-baseline.mjs';
 
+const baseline = await gitBaseline();
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
@@ -49,7 +51,7 @@ function git(args, cwd = directory) {
     });
     if (result.error) throw result.error;
     // diff_get_merge_base passes the NULL commit of a tree or blob to the merge-base walk, so
-    // --merge-base with non-commits crashes Git 2.55.0; that depends on the object kinds.
+    // --merge-base with non-commits crashes the baseline Git; that depends on the object kinds.
     if (result.signal && !(result.signal === 'SIGSEGV' && args.includes('--merge-base'))) {
       throw new Error(`Git terminated: ${result.signal}: ${JSON.stringify(args)}`);
     }
@@ -70,7 +72,7 @@ const serialize = (tokens) =>
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
-/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+/** Refusals decided by argv in the baseline Git, labeled by obligation. */
 const RULES = [
   [/^usage: git diff-tree /, 'usage'],
   [/^fatal: ambiguous argument '': /, 'empty-revision'],
@@ -149,7 +151,7 @@ const OPERANDS = [
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
-  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  if (git(['--version'], base).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'a'), 'x\n');
   for (const args of [
@@ -166,7 +168,7 @@ try {
   const cases = [];
   const unexpected = [];
   const usage = (result) =>
-    result.status === 129 && /^usage: git diff-tree /.test(result.stdout || result.stderr);
+    (result.status === 0 || result.status === 129) && /^usage: git diff-tree /.test(result.stdout || result.stderr);
   // show_usage_if_asked prints usage on stdout for a sole -h or --help-all; any other -h before
   // "--" is a word that setup_revisions leaves over, and cmd_diff_tree prints the same usage on
   // stderr for it, so both are help requests. Another word that setup_revisions leaves over
@@ -282,7 +284,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one repository with two commits on main that change the file a; no global or system configuration; empty file-backed stdin',
+        `Git ${baseline}; one repository with two commits on main that change the file a; no global or system configuration; empty file-backed stdin`,
       cases,
     },
     null,
