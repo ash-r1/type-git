@@ -179,8 +179,10 @@ function asciiLower(text: string): string {
  * A key that names a remote (`branch.<name>.remote`, `extensions.partialClone`, ...) is accepted
  * only for a name in `configuredRemotes`, the remotes whose `remote.<name>.url` the repository
  * sets (and which is checked as a URL). Git reads any other name as a URL or path, or from the
- * legacy `remotes/` and `branches/` files. Without `configuredRemotes`, only the form of the name
- * is checked.
+ * legacy `remotes/` and `branches/` files. For the same reason, any `remote.<name>.*` key of a
+ * remote not in `configuredRemotes` is refused, unless `<name>` is itself a network URL, and so
+ * is any key of `[remote ""]`. Without `configuredRemotes`, only the form of the
+ * name is checked.
  */
 export function isDataOnlyRepoConfigEntry(
   key: string,
@@ -214,6 +216,20 @@ export function isDataOnlyRepoConfigEntry(
   }
   if (section === 'lfs') {
     return variable === 'access';
+  }
+  if (section === 'remote' && subsection === '') {
+    // Git reads each variable of `[remote ""]` as a remote of its own (`.url`, `.fetch`, ...).
+    return false;
+  }
+  if (
+    section === 'remote' &&
+    configuredRemotes !== undefined &&
+    !configuredRemotes.has(subsection) &&
+    !isNetworkRemoteUrl(subsection)
+  ) {
+    // A remote without `remote.<name>.url` is still fetched (`fetch --all`), with its name read
+    // as a URL or path. A filtered fetch from a URL records such a remote named by the URL.
+    return false;
   }
   if (URL_VARIABLES.get(section)?.has(variable) === true) {
     return value !== undefined && isNetworkRemoteUrl(value);
@@ -270,6 +286,10 @@ export function unsafeRepoConfigKeys(entries: readonly ScopedConfigEntry[]): str
       asciiLower(key.slice(0, first)) === 'remote' &&
       asciiLower(key.slice(last + 1)) === 'url'
     ) {
+      // `remote..url` is a remote named `.url`, not one named by the empty subsection.
+      if (last === first + 1) {
+        continue;
+      }
       configuredRemotes.add(key.slice(first + 1, last));
     }
   }

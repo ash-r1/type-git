@@ -11,6 +11,14 @@ export function optionKeys<T>(keys: { [K in OptionKey<T>]-?: true }): readonly O
   return Object.keys(keys) as OptionKey<T>[];
 }
 
+/**
+ * Keys no longer in the option type (Git's output for them cannot be returned typed) that are
+ * still copied, so that validation refuses them when an untyped caller passes them.
+ */
+export function refusedKeys<T>(...keys: string[]): readonly OptionKey<T>[] {
+  return keys as unknown as OptionKey<T>[];
+}
+
 /** The keys of {@link ExecOpts}. */
 export const EXEC_OPTION_KEYS = optionKeys<ExecOpts>({
   signal: true,

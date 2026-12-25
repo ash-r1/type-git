@@ -1705,7 +1705,7 @@ describe('option constraints against independent Git executions', () => {
     await expect(tg.lsTree(repo, 'HEAD', { abbrev: -1 })).resolves.toHaveLength(1);
     await tg.add(repo, 'file');
     await expect(
-      tg.commit(repo, { message: 'unsigned', gpgSign: true, noGpgSign: true }),
+      tg.commitEx(repo, { message: 'unsigned', gpgSign: true, noGpgSign: true }),
     ).resolves.toHaveProperty('hash');
     await tg.raw(repo, ['mv', 'file', 'renamed']);
     expect((await tg.status(repo, { noRenames: true, findRenames: true })).entries).toEqual(

@@ -468,7 +468,7 @@ describe('High-level API with Deno', () => {
       );
 
       // Commit
-      const result = await tg.commit(repo, { message: 'Initial commit' });
+      const result = await tg.commitEx(repo, { message: 'Initial commit' });
       assertExists(result.hash);
       assert(result.hash.length > 0);
     }

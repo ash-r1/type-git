@@ -413,6 +413,12 @@
     "command": "lsRemote",
     "type": "LsRemoteOpts",
     "domains": {
+      "getUrl": [
+        "undefined"
+      ],
+      "symref": [
+        "undefined"
+      ],
       "heads": [
         "undefined",
         "false",
@@ -428,33 +434,29 @@
         "false",
         "true"
       ],
-      "getUrl": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "sort": [
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "symref": [
-        "undefined",
-        "false",
-        "true"
       ]
     },
-    "total": "729",
+    "total": "81",
     "accepted": "81",
-    "nodes": 6,
+    "nodes": 0,
     "isolatedRuleWitnesses": {
-      "lsRemote.unsupported": "{\"symref\":false}"
+      "lsRemote.unsupported": null
     }
   },
   {
     "command": "lsRemote",
     "type": "RepoLsRemoteOpts",
     "domains": {
+      "getUrl": [
+        "undefined"
+      ],
+      "symref": [
+        "undefined"
+      ],
       "heads": [
         "undefined",
         "false",
@@ -470,20 +472,10 @@
         "false",
         "true"
       ],
-      "getUrl": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "sort": [
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "symref": [
-        "undefined",
-        "false",
-        "true"
       ],
       "refs": [
         "undefined",
@@ -492,11 +484,11 @@
         "[\"value\"]"
       ]
     },
-    "total": "2916",
+    "total": "324",
     "accepted": "324",
-    "nodes": 6,
+    "nodes": 0,
     "isolatedRuleWitnesses": {
-      "lsRemote.unsupported": "{\"symref\":false}"
+      "lsRemote.unsupported": null
     }
   },
   {
@@ -573,6 +565,9 @@
     "command": "status",
     "type": "StatusOpts",
     "domains": {
+      "verbose": [
+        "undefined"
+      ],
       "porcelain": [
         "undefined",
         "1",
@@ -583,11 +578,6 @@
         "\"no\"",
         "\"normal\"",
         "\"all\""
-      ],
-      "verbose": [
-        "undefined",
-        "false",
-        "true"
       ],
       "showStash": [
         "undefined",
@@ -634,11 +624,11 @@
         "9007199254740992"
       ]
     },
-    "total": "524880",
+    "total": "174960",
     "accepted": "40500",
-    "nodes": 18,
+    "nodes": 14,
     "isolatedRuleWitnesses": {
-      "status.unsupported": "{\"verbose\":false}",
+      "status.unsupported": null,
       "status.porcelain": "{\"porcelain\":1}",
       "status.nul": "{\"nullTerminated\":false}",
       "status.untracked-value": null,
@@ -652,6 +642,18 @@
     "command": "log",
     "type": "LogOpts",
     "domains": {
+      "stat": [
+        "undefined"
+      ],
+      "shortstat": [
+        "undefined"
+      ],
+      "nameOnly": [
+        "undefined"
+      ],
+      "nameStatus": [
+        "undefined"
+      ],
       "maxCount": [
         "undefined",
         "-1",
@@ -733,26 +735,6 @@
         "false",
         "true"
       ],
-      "stat": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "shortstat": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "nameOnly": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "nameStatus": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "merges": [
         "undefined",
         "false",
@@ -797,11 +779,11 @@
         "[\"value\"]"
       ]
     },
-    "total": "77756841824256",
+    "total": "959961010176",
     "accepted": "172328601600",
-    "nodes": 45,
+    "nodes": 21,
     "isolatedRuleWitnesses": {
-      "log.unsupported": "{\"stat\":false}",
+      "log.unsupported": null,
       "log.decorate": null,
       "log.source": null,
       "log.decorateRefs-decorate": "{\"decorateRefs\":\"\"}",
@@ -814,6 +796,9 @@
     "command": "fetch",
     "type": "FetchOpts",
     "domains": {
+      "multiple": [
+        "undefined"
+      ],
       "remote": [
         "undefined",
         "\"\"",
@@ -884,11 +869,6 @@
         "true"
       ],
       "force": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "multiple": [
         "undefined",
         "false",
         "true"
@@ -1038,9 +1018,9 @@
         "true"
       ]
     },
-    "total": "871660696835906006400",
+    "total": "290553565611968668800",
     "accepted": "3626937513126083520",
-    "nodes": 151,
+    "nodes": 130,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
@@ -1049,7 +1029,7 @@
       "fetch.all-refspec": "{\"all\":true,\"refspec\":\"\"}",
       "fetch.refspec-remote": "{\"refspec\":\"value\"}",
       "fetch.tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
-      "fetch.unsupported": "{\"multiple\":false}",
+      "fetch.unsupported": null,
       "fetch.depth": "{\"depth\":1.5}",
       "fetch.depth-range": "{\"depth\":-1}",
       "fetch.jobs": "{\"jobs\":1.5}",
@@ -1233,6 +1213,12 @@
     "command": "add",
     "type": "AddOpts",
     "domains": {
+      "interactive": [
+        "undefined"
+      ],
+      "patch": [
+        "undefined"
+      ],
       "all": [
         "undefined",
         "false",
@@ -1249,16 +1235,6 @@
         "true"
       ],
       "force": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "interactive": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "patch": [
         "undefined",
         "false",
         "true"
@@ -1319,15 +1295,15 @@
         "true"
       ]
     },
-    "total": "129140163",
+    "total": "14348907",
     "accepted": "7072758",
-    "nodes": 59,
+    "nodes": 41,
     "isolatedRuleWitnesses": {
       "add.all-update": "{\"all\":true,\"update\":true}",
       "add.all-ignoreRemoval": "{\"all\":true,\"ignoreRemoval\":true}",
       "add.ignoreMissing-dryRun": "{\"ignoreMissing\":true}",
       "add.chmod": null,
-      "add.unsupported": "{\"patch\":false}",
+      "add.unsupported": null,
       "add.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
@@ -1484,6 +1460,12 @@
     "command": "commit",
     "type": "CommitOpts",
     "domains": {
+      "dryRun": [
+        "undefined"
+      ],
+      "reeditMessage": [
+        "undefined"
+      ],
       "message": [
         "undefined",
         "\"\"",
@@ -1515,11 +1497,6 @@
         "\"value\"",
         "new Date(\"2000-01-01T00:00:00.000Z\")"
       ],
-      "dryRun": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "noVerify": [
         "undefined",
         "false",
@@ -1546,11 +1523,6 @@
         "true"
       ],
       "file": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "reeditMessage": [
         "undefined",
         "\"\"",
         "\"value\""
@@ -1633,14 +1605,14 @@
         "true"
       ]
     },
-    "total": "162679413013056",
+    "total": "18075490334784",
     "accepted": "668544274944",
-    "nodes": 299,
+    "nodes": 243,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",
       "commit.fixup-squash": "{\"fixup\":\"\",\"squash\":\"\"}",
       "commit.include-only-all": "{\"include\":true,\"only\":true,\"pathspecFromFile\":\"value\"}",
-      "commit.unsupported": "{\"reeditMessage\":\"\"}",
+      "commit.unsupported": null,
       "commit.fixup-message-source": "{\"fixup\":\"\",\"reuseMessage\":\"\"}",
       "commit.author-reset": "{\"author\":\"\",\"resetAuthor\":true}",
       "commit.all-pathspec-file": "{\"all\":true,\"pathspecFromFile\":\"\"}",
@@ -1652,6 +1624,9 @@
     "command": "diff",
     "type": "DiffOpts",
     "domains": {
+      "noIndex": [
+        "undefined"
+      ],
       "staged": [
         "undefined",
         "false",
@@ -1791,11 +1766,6 @@
         "false",
         "true"
       ],
-      "noIndex": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "wordDiff": [
         "undefined",
         "\"color\"",
@@ -1804,12 +1774,12 @@
         "\"none\""
       ]
     },
-    "total": "332213069317500",
+    "total": "110737689772500",
     "accepted": "19131876000000",
-    "nodes": 27,
+    "nodes": 21,
     "isolatedRuleWitnesses": {
       "diff.nameOnly-nameStatus": "{\"nameOnly\":true,\"nameStatus\":true}",
-      "diff.unsupported": "{\"noIndex\":false}",
+      "diff.unsupported": null,
       "diff.nul": "{\"nullTerminated\":false}",
       "diff.context": "{\"context\":1.5}",
       "diff.context-range": "{\"context\":-1}",
@@ -2612,6 +2582,9 @@
     "command": "cherryPick",
     "type": "CherryPickOpts",
     "domains": {
+      "noVerify": [
+        "undefined"
+      ],
       "edit": [
         "undefined",
         "false",
@@ -2661,11 +2634,6 @@
         "true"
       ],
       "quit": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "noVerify": [
         "undefined",
         "false",
         "true"
@@ -2730,12 +2698,12 @@
         "true"
       ]
     },
-    "total": "113643343440",
+    "total": "37881114480",
     "accepted": "2498895360",
-    "nodes": 233,
+    "nodes": 221,
     "isolatedRuleWitnesses": {
       "cherryPick.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
-      "cherryPick.unsupported": "{\"noVerify\":false}",
+      "cherryPick.unsupported": null,
       "cherryPick.mainline": null,
       "cherryPick.mainline-range": "{\"mainline\":-1}",
       "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
@@ -2808,6 +2776,9 @@
     "command": "rebase",
     "type": "RebaseOpts",
     "domains": {
+      "interactive": [
+        "undefined"
+      ],
       "upstream": [
         "undefined",
         "\"\"",
@@ -2817,11 +2788,6 @@
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "interactive": [
-        "undefined",
-        "false",
-        "true"
       ],
       "rebaseMerges": [
         "undefined",
@@ -2989,15 +2955,15 @@
         "[\"value\"]"
       ]
     },
-    "total": "185302018885184100",
+    "total": "61767339628394700",
     "accepted": "3623032589566464",
-    "nodes": 999,
+    "nodes": 910,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",
       "rebase.backend": "{\"apply\":true,\"updateRefs\":true}",
       "rebase.keepBase-onto": "{\"keepBase\":true,\"onto\":\"\"}",
       "rebase.keepBase-root": "{\"keepBase\":true,\"root\":true}",
-      "rebase.unsupported": "{\"interactive\":false}",
+      "rebase.unsupported": null,
       "rebase.root-forkPoint": "{\"forkPoint\":true,\"root\":true}",
       "rebase.whitespace-value": "{\"whitespace\":\"value\"}",
       "rebase.empty-value": null
@@ -3103,6 +3069,9 @@
     "command": "revert",
     "type": "RevertOpts",
     "domains": {
+      "noVerify": [
+        "undefined"
+      ],
       "edit": [
         "undefined",
         "false",
@@ -3142,11 +3111,6 @@
         "true"
       ],
       "quit": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "noVerify": [
         "undefined",
         "false",
         "true"
@@ -3195,12 +3159,12 @@
         "true"
       ]
     },
-    "total": "350751060",
+    "total": "116917020",
     "accepted": "10808640",
-    "nodes": 121,
+    "nodes": 110,
     "isolatedRuleWitnesses": {
       "revert.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
-      "revert.unsupported": "{\"noVerify\":false}",
+      "revert.unsupported": null,
       "revert.mainline": null,
       "revert.mainline-range": "{\"mainline\":-1}",
       "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
@@ -3470,22 +3434,20 @@
     "command": "lfsStatus",
     "type": "LfsStatusOpts",
     "domains": {
-      "json": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "porcelain": [
+        "undefined"
+      ],
+      "json": [
         "undefined",
         "false",
         "true"
       ]
     },
-    "total": "9",
+    "total": "3",
     "accepted": "2",
-    "nodes": 4,
+    "nodes": 1,
     "isolatedRuleWitnesses": {
-      "lfsStatus.unsupported": "{\"porcelain\":false}",
+      "lfsStatus.unsupported": null,
       "lfsStatus.json": "{\"json\":false}"
     }
   },
@@ -3569,17 +3531,18 @@
     "command": "lfsLsFiles",
     "type": "LfsLsFilesOpts",
     "domains": {
+      "debug": [
+        "undefined"
+      ],
+      "nameOnly": [
+        "undefined"
+      ],
       "long": [
         "undefined",
         "false",
         "true"
       ],
       "size": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "debug": [
         "undefined",
         "false",
         "true"
@@ -3610,11 +3573,6 @@
         "[\"\"]",
         "[\"value\"]"
       ],
-      "nameOnly": [
-        "undefined",
-        "false",
-        "true"
-      ],
       "json": [
         "undefined",
         "false",
@@ -3626,11 +3584,11 @@
         "\"value\""
       ]
     },
-    "total": "236196",
+    "total": "26244",
     "accepted": "17496",
-    "nodes": 9,
+    "nodes": 1,
     "isolatedRuleWitnesses": {
-      "lfsLsFiles.unsupported": "{\"nameOnly\":false}",
+      "lfsLsFiles.unsupported": null,
       "lfsLsFiles.json": "{\"json\":false}",
       "lfsLsFiles.include-patterns": null,
       "lfsLsFiles.exclude-patterns": null
@@ -3701,6 +3659,12 @@
     "command": "lfsCheckout",
     "type": "LfsCheckoutOpts",
     "domains": {
+      "include": [
+        "undefined"
+      ],
+      "exclude": [
+        "undefined"
+      ],
       "base": [
         "undefined",
         "false",
@@ -3720,34 +3684,18 @@
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "include": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "[]",
-        "[\"\"]",
-        "[\"value\"]"
-      ],
-      "exclude": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "[]",
-        "[\"\"]",
-        "[\"value\"]"
       ]
     },
-    "total": "2916",
+    "total": "81",
     "accepted": "28",
-    "nodes": 52,
+    "nodes": 41,
     "isolatedRuleWitnesses": {
       "lfsCheckout.stage": "{\"ours\":true,\"theirs\":true,\"to\":\"value\"}",
       "lfsCheckout.destination-stage": "{\"to\":\"value\"}",
       "lfsCheckout.base-destination": "{\"base\":true}",
       "lfsCheckout.ours-destination": "{\"ours\":true}",
       "lfsCheckout.theirs-destination": "{\"theirs\":true}",
-      "lfsCheckout.unknown-options": "{\"include\":\"\"}"
+      "lfsCheckout.unknown-options": null
     }
   },
   {
@@ -3871,6 +3819,18 @@
     "command": "lfsMigrateImport",
     "type": "LfsMigrateImportOpts",
     "domains": {
+      "object": [
+        "undefined"
+      ],
+      "top": [
+        "undefined"
+      ],
+      "unit": [
+        "undefined"
+      ],
+      "pointers": [
+        "undefined"
+      ],
       "include": [
         "undefined",
         "\"\"",
@@ -3965,44 +3925,17 @@
       "files": [
         "undefined",
         "[\"\"]"
-      ],
-      "object": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "[]",
-        "[\"\"]",
-        "[\"value\"]"
-      ],
-      "top": [
-        "undefined",
-        "-1",
-        "0",
-        "1",
-        "2",
-        "1.5",
-        "9007199254740992"
-      ],
-      "unit": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "pointers": [
-        "undefined",
-        "\"\"",
-        "\"value\""
       ]
     },
-    "total": "347128758144",
+    "total": "918330048",
     "accepted": "84776868",
-    "nodes": 225,
+    "nodes": 182,
     "isolatedRuleWitnesses": {
       "lfsMigrateImport.above-filters": "{\"above\":1,\"include\":\"\"}",
       "lfsMigrateImport.everything-includeRef": "{\"everything\":true,\"includeRef\":\"value\"}",
       "lfsMigrateImport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\"}",
       "lfsMigrateImport.everything-refs": "{\"everything\":true,\"refs\":\"value\"}",
-      "lfsMigrateImport.unknown-options": "{\"unit\":\"\"}",
+      "lfsMigrateImport.unknown-options": null,
       "lfsMigrateImport.no-rewrite-fixup": "{\"files\":[\"\"],\"fixup\":true,\"noRewrite\":true}",
       "lfsMigrateImport.files": "{\"noRewrite\":true}",
       "lfsMigrateImport.file-mode": "{\"files\":[\"\"]}",
@@ -4023,6 +3956,21 @@
     "command": "lfsMigrateExport",
     "type": "LfsMigrateExportOpts",
     "domains": {
+      "above": [
+        "undefined"
+      ],
+      "top": [
+        "undefined"
+      ],
+      "unit": [
+        "undefined"
+      ],
+      "pointers": [
+        "undefined"
+      ],
+      "fixup": [
+        "undefined"
+      ],
       "include": [
         "undefined",
         "\"\"",
@@ -4092,52 +4040,17 @@
         "undefined",
         "\"\"",
         "\"value\""
-      ],
-      "above": [
-        "undefined",
-        "\"\"",
-        "\"value\"",
-        "-1",
-        "0",
-        "1",
-        "2",
-        "1.5",
-        "9007199254740992"
-      ],
-      "top": [
-        "undefined",
-        "-1",
-        "0",
-        "1",
-        "2",
-        "1.5",
-        "9007199254740992"
-      ],
-      "unit": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "pointers": [
-        "undefined",
-        "\"\"",
-        "\"value\""
-      ],
-      "fixup": [
-        "undefined",
-        "false",
-        "true"
       ]
     },
-    "total": "9642465504",
+    "total": "5668704",
     "accepted": "892296",
-    "nodes": 69,
+    "nodes": 29,
     "isolatedRuleWitnesses": {
       "lfsMigrateExport.everything-includeRef": "{\"everything\":true,\"include\":\"value\",\"includeRef\":\"value\"}",
       "lfsMigrateExport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\",\"include\":\"value\"}",
       "lfsMigrateExport.everything-refs": "{\"everything\":true,\"include\":\"value\",\"refs\":\"value\"}",
       "lfsMigrateExport.include": "{}",
-      "lfsMigrateExport.unknown-options": "{\"include\":\"value\",\"unit\":\"\"}",
+      "lfsMigrateExport.unknown-options": null,
       "lfsMigrateExport.ref": null,
       "lfsMigrateExport.ref-word": null,
       "lfsMigrateExport.includeRef-csv": null,
@@ -4315,6 +4228,9 @@
     "command": "configList",
     "type": "ConfigListOpts",
     "domains": {
+      "nameOnly": [
+        "undefined"
+      ],
       "showOrigin": [
         "undefined",
         "false",
@@ -4329,18 +4245,13 @@
         "undefined",
         "false",
         "true"
-      ],
-      "nameOnly": [
-        "undefined",
-        "false",
-        "true"
       ]
     },
-    "total": "81",
+    "total": "27",
     "accepted": "27",
-    "nodes": 2,
+    "nodes": 0,
     "isolatedRuleWitnesses": {
-      "configList.unsupported": "{\"nameOnly\":false}"
+      "configList.unsupported": null
     }
   }
 ]

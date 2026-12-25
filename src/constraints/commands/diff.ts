@@ -14,6 +14,7 @@ export const diffConstraints = [
     id: 'diff.unsupported',
     kind: 'unsupported',
     keys: ['noIndex'],
+    removed: true,
     origin: 'type-git',
     reason: 'The repository diff API has no pair of filesystem operands for --no-index.',
     source: contract,

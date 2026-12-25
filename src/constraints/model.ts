@@ -149,7 +149,12 @@ export type Constraint = Evidence & {
     | { kind: 'requires'; when: Predicate; required: readonly Predicate[] }
     | { kind: 'conflicts'; when: Predicate; others: readonly Predicate[] }
     | { kind: 'forbid'; when: readonly Predicate[] }
-    | { kind: 'unsupported'; keys: readonly string[] }
+    | {
+        kind: 'unsupported';
+        keys: readonly string[];
+        /** The keys are left out of the option type; they are still refused at run time. */
+        removed?: true;
+      }
     | { kind: 'value'; key: string; allowed: readonly (string | number | boolean)[] }
     | {
         kind: 'elements';

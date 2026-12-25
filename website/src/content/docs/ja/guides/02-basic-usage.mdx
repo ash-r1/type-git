@@ -67,8 +67,8 @@ for (const entry of status.entries) {
 await git.add(repo, ['file1.txt', 'file2.txt']);
 
 // コミット
-const result = await git.commit(repo, { message: 'feat: add new feature' });
-console.log(result.hash);
+const result = await git.commitEx(repo, { message: 'feat: add new feature' });
+console.log(result.hash); // commit() runs `git commit` once and returns its output as raw
 ```
 
 ### ブランチ操作
@@ -117,7 +117,7 @@ if ((await git.stashList(repo)).length > before) {
 ### マージと競合
 
 ```typescript
-const result = await git.merge(repo, 'feature/new-feature');
+const result = await git.mergeEx(repo, 'feature/new-feature');
 if (!result.success) {
   console.log(result.conflicts); // ['src/app.ts']
   // ファイルを編集して競合を解消し、ステージしてコミットする
@@ -126,7 +126,7 @@ if (!result.success) {
 }
 ```
 
-競合で止まったマージは、例外を投げずに `{ success: false, conflicts }` を返します。競合したファイルの一覧には `result.conflicts` を使ってください。`status()` はGitの未マージの記号で示すので、`index` と `workdir` が `'U'` と `'U'` になるのは両側で変更したファイルだけです（add/add の競合は `'A'` と `'A'`、変更と削除の競合は `'U'` と `'D'`、自分の側で削除したときは `'D'` と `'U'`）。`conflicts` のパスはリポジトリのルートからの相対パスで、`add()` は `repo.workdir` からの相対パスとして読むので、この例はトップレベルのディレクトリで開いたハンドルを前提にしています。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
+`mergeEx()` は結果を読み直すので、競合で止まったマージは例外を投げずに `{ success: false, conflicts }` を返します（`merge()` は `git merge` を1回だけ実行し、競合のときは category が `conflict` の `GitError` を投げます）。競合したファイルの一覧には `result.conflicts` を使ってください。`status()` はGitの未マージの記号で示すので、`index` と `workdir` が `'U'` と `'U'` になるのは両側で変更したファイルだけです（add/add の競合は `'A'` と `'A'`、変更と削除の競合は `'U'` と `'D'`、自分の側で削除したときは `'D'` と `'U'`）。`conflicts` のパスはリポジトリのルートからの相対パスで、`add()` は `repo.workdir` からの相対パスとして読むので、この例はトップレベルのディレクトリで開いたハンドルを前提にしています。マージをやめるときは、`git.merge(repo, 'feature/new-feature', { abort: true })` で `git merge --abort` を実行します（このときブランチの引数は使われません）。
 
 ## 次のステップ
 

@@ -15,6 +15,7 @@ export const revertConstraints = [
     id: 'revert.unsupported',
     kind: 'unsupported',
     keys: ['noVerify'],
+    removed: true,
     origin: 'git',
     reason: 'These options are absent from the command syntax.',
     source: git('builtin/revert.c'),

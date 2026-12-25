@@ -440,7 +440,7 @@ describe('High-level API with Bun', () => {
       expect(status.entries.some((e) => e.path === 'test.txt' && e.index === 'A')).toBe(true);
 
       // Commit
-      const result = await tg.commit(repo, { message: 'Initial commit' });
+      const result = await tg.commitEx(repo, { message: 'Initial commit' });
       expect(result.hash).toBeDefined();
       expect(result.hash.length).toBeGreaterThan(0);
     }
