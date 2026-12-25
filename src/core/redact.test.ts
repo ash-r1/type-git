@@ -10,7 +10,7 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { cloneConfigArgs } from './clone-config.js';
 import { checkedConfigKey } from './operands.js';
-import { redactArgv, redactArgvWord } from './redact.js';
+import { messageLines, redactArgv, redactArgvWord, redactText } from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
 
@@ -330,6 +330,144 @@ describe('URL passwords that hold @, /, ? or ://', () => {
       'status',
       'a',
     ]);
+  });
+
+  it('hides every word after bisect run and for-each-repo', () => {
+    expect(redactArgv(['git', 'bisect', 'run', 'git', 'config', 'a.b', 'S'])).toEqual([
+      'git',
+      'bisect',
+      'run',
+      '***',
+      '***',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['for-each-repo', '--config=maintenance.repo', 'config', 'S'])).toEqual([
+      'for-each-repo',
+      '***',
+      '***',
+      '***',
+    ]);
+    expect(redactArgv(['git', 'bisect', 'start', 'v1'])).toEqual(['git', 'bisect', 'start', 'v1']);
+  });
+
+  it('redacts URL user information and header values in text', () => {
+    expect(redactText("fatal: unable to access 'https://u:pw@h.test/r.git/': 403")).toBe(
+      "fatal: unable to access 'https://***@h.test/r.git/': 403",
+    );
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'http.extraHeader=A: B' fetch\nnext",
+      ),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: git ***\nnext');
+    expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git config user.token S')).toBe(
+      '12:00:00.000000 git.c:460 trace: built-in: git config ***',
+    );
+    expect(
+      redactText("12:00:00.000000 run-command.c:1 trace: run_command: 'unclosed\nS2\nerror: x"),
+    ).toBe('12:00:00.000000 run-command.c:1 trace: run_command: ***\n***\n***');
+    expect(redactText('12:00:00.000000 git.c:460 trace: built-in: git status')).toBe(
+      '12:00:00.000000 git.c:460 trace: built-in: git status',
+    );
+    expect(redactText('12:00:00.000000 common-main.c:58 start git config a.b S')).toBe(
+      '12:00:00.000000 common-main.c:58 start git config ***',
+    );
+    expect(redactText('start /usr/bin/git config a.b S')).toBe('start /usr/bin/git config ***');
+    expect(redactText("12:00:00.000000 run-command.c:654 trace: run_command: 'sh -c x S'")).toBe(
+      '12:00:00.000000 run-command.c:654 trace: run_command: ***',
+    );
+    expect(redactText("12:00:00.000000 git.c:1 child_start[1] 'echo S >&2'")).toBe(
+      '12:00:00.000000 git.c:1 child_start[1] ***',
+    );
+    expect(
+      redactText('12:00:00.000000 trace.c:414 performance: 0.0001 s: git command: git config a S'),
+    ).toBe('12:00:00.000000 trace.c:414 performance: 0.0001 s: git command: git config ***');
+    // Trace lines that echo no command line keep their words.
+    expect(redactText('12:00:00.000000 setup.c:1 setup: git_dir: /tmp/r/.git')).toBe(
+      '12:00:00.000000 setup.c:1 setup: git_dir: /tmp/r/.git',
+    );
+    expect(
+      redactText("12:00:00.000000 http.c:756 == Info: Couldn't find host\nfatal: unable to access"),
+    ).toBe("12:00:00.000000 http.c:756 == Info: Couldn't find host\nfatal: unable to access");
+    // The lines of a multi-line echo end where its quote closes.
+    expect(
+      redactText("12:00:00.000000 git.c:460 trace: built-in: git commit -m 'a\n\nb S'\nfatal: x"),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: ***\n***\n***\nfatal: x');
+    expect(
+      messageLines("12:00:00.000000 git.c:460 trace: built-in: git x 'a\nb'\nfatal: x"),
+    ).toEqual(['fatal: x']);
+    expect(
+      redactText('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config a S'),
+    ).toBe('Rebasing (1/2)\r12:00:00.000000 git.c:1 trace: built-in: git config ***');
+    // An untimed line is an echo only for a Git program, and never continues.
+    expect(redactText("start lint: don't commit\nerror: lint failed")).toBe(
+      "start lint: don't commit\nerror: lint failed",
+    );
+    // After `git-<name>`, the second word is an argument.
+    expect(redactText('12:00:00.000000 git.c:1 trace: exec: git-cfg S')).toBe(
+      '12:00:00.000000 git.c:1 trace: exec: git-cfg ***',
+    );
+    // A trace-shaped line inside an open quote is part of the echo.
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:1 trace: built-in: git commit -m 'a\n12:00:00.000000 git.c:1 trace: x\nfatal: S'\nerror: real",
+      ),
+    ).toBe('12:00:00.000000 git.c:1 trace: built-in: ***\n***\n***\nerror: real');
+    expect(redactText('=> Send header: X-Note: S1 extraheader S2')).toBe('=> Send header:***');
+    expect(redactText('12:00:00.000000 git.c:1 trace: alias expansion: cfg => config a.b S')).toBe(
+      '12:00:00.000000 git.c:1 trace: alias expansion: cfg => config ***',
+    );
+    // Other trace labels echo no command line: an apostrophe there opens nothing.
+    expect(
+      redactText("12:00:00.000000 git.c:1 trace: resolved executable dir: C:/D'Arcy/bin\nfatal: x"),
+    ).toBe("12:00:00.000000 git.c:1 trace: resolved executable dir: C:/D'Arcy/bin\nfatal: x");
+    expect(redactText('12:00:00.000000 run-command.c:1 exec[0] git config a.b S')).toBe(
+      '12:00:00.000000 run-command.c:1 exec[0] git config ***',
+    );
+    expect(redactText('12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key: S]')).toBe(
+      '12:00:00.000000 http.c:845 == Info: [HTTP/2] [1] [x-api-key:***',
+    );
+    expect(redactText('12:00:00.000000 http.c:1 == Info: h2 [x-api-key: S]')).toBe(
+      '12:00:00.000000 http.c:1 == Info: h2 [x-api-key:***',
+    );
+    expect(redactText('child_start[0] git-cf S\nalias cf -> config a.b S')).toBe(
+      'child_start[0] git-cf ***\nalias cf -> config ***',
+    );
+    expect(redactText('12:00:00.000000 http.c:804 <= Recv header: set-cookie: s=S; Path=/')).toBe(
+      '12:00:00.000000 http.c:804 <= Recv header: set-cookie:***',
+    );
+    expect(redactText('12:00:00.000000 http.c:845 == Info: Added cookie s="S" for domain h')).toBe(
+      '12:00:00.000000 http.c:845 == Info: Added cookie ***',
+    );
+    expect(redactText("start 'C:\\Program Files\\Git\\bin\\git.exe' config a.b S")).toBe(
+      'start ***',
+    );
+    expect(redactText("start 'C:/Git/bin/GIT.EXE' config a.b S")).toBe(
+      'start C:/Git/bin/GIT.EXE config ***',
+    );
+    // A key name without a value is kept.
+    expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
+      'not data-only: http.https://h.test/.extraheader, core.sshcommand',
+    );
+    expect(redactText('> Authorization: Basic abc')).toBe('> Authorization:***');
+    expect(redactText('=> Send header: X-Api-Key: S')).toBe('=> Send header:***');
+    expect(redactText('error: no URL here, a@b')).toBe('error: no URL here, a@b');
+  });
+
+  it('redacts the message, stderr and paths of a GitError', () => {
+    const error = new GitError('NonZeroExit', 'failed for https://u:pw@h.test/r', {
+      workdir: 'https://u:pw@h.test/w',
+      gitDir: 'ssh://u:pw@h.test/g',
+      stderr: 'fatal: https://u:pw@h.test/r',
+      stdout: 'https://u:pw@h.test/kept',
+    });
+    expect(error.message).toBe('failed for https://***@h.test/r');
+    expect(error.context).toMatchObject({
+      workdir: 'https://***@h.test/w',
+      gitDir: 'ssh://***@h.test/g',
+      stderr: 'fatal: https://***@h.test/r',
+      stdout: 'https://u:pw@h.test/kept',
+    });
   });
 
   it('finds a git config call after --config-env, and hides words after -- or a pattern', () => {
