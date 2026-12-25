@@ -1,35 +1,42 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { MergeControlOpts, MergeOpts, MergeResult, WorktreeRepo } from '../core/repo.js';
+import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
-import { mergeContinueOptions } from '../internal/continue-editor.js';
+import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
-import { parsePorcelainV2 } from '../parsers/index.js';
 
 /**
  * Merge branches
  *
- * Wraps: `git merge`
+ * Wraps: `git merge` (once)
+ *
+ * Returns what Git printed (`raw`, its standard output). A merge that stops on conflicts throws
+ * `GitError` with category `conflict` (Git's output, with its `CONFLICT` lines, is in the
+ * error's context); read the conflicted paths with `status()`. Use `mergeExtended()` for the
+ * new HEAD, whether it was a fast-forward, and the conflicted paths as a result.
  *
  * To conclude a merge in progress, pass only the options: `merge(repo, { continue: true })`.
+ * `continue` runs `git -c core.editor=: merge --continue`, which commits the prepared message
+ * as it is; with `commit.cleanup` set to `whitespace` or `verbatim`, its comment lines stay in
+ * the message (`mergeExtended()` strips them).
  *
  * @example
  * ```typescript
- * const result = await git.merge(repo, 'feature-branch');
+ * await git.merge(repo, 'feature-branch');
  * await git.merge(repo, { abort: true });
  * ```
  */
-export function merge(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
+export function merge(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeOutput>;
 export function merge(
   repo: WorktreeRepo,
   branch: string,
   opts?: MergeOpts & ExecOpts,
-): Promise<MergeResult>;
+): Promise<MergeOutput>;
 export async function merge(
   repo: WorktreeRepo,
   branchOrOpts: string | MergeControlOpts,
   maybeOpts?: MergeOpts & ExecOpts,
-): Promise<MergeResult> {
+): Promise<MergeOutput> {
   let branch: string;
   let opts: (MergeOpts & ExecOpts) | undefined;
   if (typeof branchOrOpts === 'object' && branchOrOpts !== null) {
@@ -49,26 +56,26 @@ export async function merge(
   const { runner, context } = state;
   validateOptions('merge', opts);
   if (opts?.abort) {
-    await runner.runOrThrow(context, ['merge', '--abort'], {
+    const result = await runner.runOrThrow(context, ['merge', '--abort'], {
       signal: opts?.signal,
     });
-    return { success: true };
+    return { raw: result.stdout };
   }
 
   if (opts?.continue) {
     // Git concludes the merge with `git commit`, which opens an editor for the prepared message;
-    // with no terminal that fails. See mergeContinueOptions.
-    const leading = await mergeContinueOptions(runner, context, opts?.signal);
-    await runner.runOrThrow(context, [...leading, 'merge', '--continue'], {
-      signal: opts?.signal,
-    });
-    const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'])).stdout.trim();
-    return { success: true, hash };
+    // with no terminal that fails. See CONTINUE_WITHOUT_EDITOR.
+    const result = await runner.runOrThrow(
+      context,
+      [...CONTINUE_WITHOUT_EDITOR, 'merge', '--continue'],
+      { signal: opts?.signal },
+    );
+    return { raw: result.stdout };
   }
 
   if (opts?.quit) {
-    await runner.runOrThrow(context, ['merge', '--quit'], opts);
-    return { success: true };
+    const result = await runner.runOrThrow(context, ['merge', '--quit'], opts);
+    return { raw: result.stdout };
   }
   const args = ['merge'];
 
@@ -183,40 +190,11 @@ export async function merge(
 
   args.push(checkedOperand('merge', 'branch', branch));
 
-  const result = await runner.run(context, args, {
+  // A merge that stops on conflicts exits 1 with CONFLICT lines on stdout: the runner classifies
+  // that as category 'conflict'.
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     env: lfsModeEnv(state),
   });
-
-  if (result.aborted) {
-    runner.checkResult(context, args, result);
-  }
-  if (result.exitCode !== 0) {
-    // Only actual merge conflicts are represented as a result. Other failures throw.
-    const statusResult = await runner.runOrThrow(context, ['status', '--porcelain=v2', '-z'], {
-      signal: opts?.signal,
-    });
-    const conflicts = parsePorcelainV2(statusResult.stdout)
-      .filter((entry) => entry.type === 'unmerged')
-      .map((entry) => entry.path);
-    if (conflicts.length === 0) {
-      runner.checkResult(context, args, result);
-    }
-    return { success: false, conflicts };
-  }
-
-  // Get the new HEAD
-  const hashResult = await runner.runOrThrow(context, ['rev-parse', 'HEAD'], {
-    signal: opts?.signal,
-  });
-
-  // Check if it was a fast-forward
-  const fastForward =
-    result.stdout.includes('Fast-forward') || result.stderr.includes('Fast-forward');
-
-  return {
-    success: true,
-    hash: hashResult.stdout.trim(),
-    fastForward,
-  };
+  return { raw: result.stdout };
 }

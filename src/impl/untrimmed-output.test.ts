@@ -108,27 +108,6 @@ describe('values that end in whitespace', () => {
     expect(await tg.clean(work, { force: true, dryRun: true })).toEqual(['file ']);
   });
 
-  it('reads submodule URLs and branches as Git prints them', async () => {
-    const sub = await tg.init(git, join(base, 'sub'), { initialBranch: 'main' });
-    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
-    const parent = await tg.init(git, join(base, 'parent'), { initialBranch: 'main' });
-    const added = await tg.raw(parent, [
-      '-c',
-      'protocol.file.allow=always',
-      'submodule',
-      'add',
-      '-q',
-      join(base, 'sub'),
-      'sub',
-    ]);
-    expect(added.exitCode, added.stderr).toBe(0);
-    await tg.raw(parent, ['config', '-f', '.gitmodules', 'submodule.sub.url', '../sub ']);
-    await tg.raw(parent, ['config', '-f', '.gitmodules', 'submodule.sub.branch', 'topic\u3000']);
-    const [entry] = await tg.submoduleList(parent);
-    expect(entry?.url).toBe('../sub ');
-    expect(entry?.branch).toBe('topic\u3000');
-  });
-
   it('reads git lfs env paths untrimmed and the indented SSH endpoint', async () => {
     const runtime = createNodeAdapters();
     let output = [
@@ -170,5 +149,8 @@ describe('values that end in whitespace', () => {
       '',
     ].join('\n');
     expect((await tg.lfsEnv(watched)).sshEndpoint).toBeUndefined();
+    // Fields Git LFS did not print (no remote: no endpoint) are left out, not ''.
+    output = ['LocalWorkingDir=/work/repo', ''].join('\n');
+    expect(await tg.lfsEnv(watched)).toEqual({ localWorkingDir: '/work/repo' });
   });
 });

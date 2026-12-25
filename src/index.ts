@@ -31,6 +31,7 @@ export {
   branchDelete,
   branchList,
   branchRename,
+  branchSetUpstream,
 } from './functions/branch.js';
 export { cherry } from './functions/cherry.js';
 export { cherryPick } from './functions/cherry-pick.js';
@@ -51,6 +52,14 @@ export {
 } from './functions/config.js';
 export { describe } from './functions/describe.js';
 export { diff, hasDiff } from './functions/diff.js';
+export {
+  commitExtended,
+  type DiffExtendedEntry,
+  type DiffExtendedOpts,
+  type DiffExtendedResult,
+  diffExtended,
+  mergeExtended,
+} from './functions/extended/index.js';
 export { fetch } from './functions/fetch.js';
 // Context-level commands (no repository yet, or none needed)
 export {

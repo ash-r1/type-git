@@ -6,6 +6,7 @@ export const lfsStatusConstraints = [
     id: 'lfsStatus.unsupported',
     kind: 'unsupported',
     keys: ['porcelain'],
+    removed: true,
     origin: 'type-git',
     reason: 'LFS status metadata is parsed from JSON.',
     source: contract,
