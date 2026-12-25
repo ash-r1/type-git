@@ -521,11 +521,13 @@ export type CliRunnerInternals = {
     executable?: CompanionExecutable,
   ): string[];
   mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null;
+  /** The environment a Git command starts with, before per-call overrides. */
+  gitEnv(): Record<string, string>;
 };
 
 let internalsOf: ((runner: CliRunner) => CliRunnerInternals) | undefined;
 
-/** Reach the runner's internal execution hooks (strict entry point only). */
+/** Reach the runner's internal execution hooks (the strict entry point and untrusted opens). */
 export function cliRunnerInternals(runner: CliRunner): CliRunnerInternals {
   // biome-ignore lint/style/noNonNullAssertion: assigned by CliRunner's static block at load.
   return internalsOf!(runner);
@@ -576,6 +578,7 @@ export class CliRunner {
           ? [runner.companionBinaries[executable], ...args]
           : runner.buildArgv(context, args),
       mapError: runner.mapError.bind(runner),
+      gitEnv: () => runner.buildEnv(),
     });
   }
 

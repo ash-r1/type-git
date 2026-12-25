@@ -23,9 +23,13 @@ import {
   createBareRepo,
   createWorktreeRepo,
 } from '../../internal/repo-state.js';
-import { compareVersions } from '../../internal/version.js';
-import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
-import { version } from './version.js';
+import { compareVersions, gitVersionFromOutput } from '../../internal/version.js';
+import {
+  type CliRunner,
+  type CliRunnerOptions,
+  cliRunnerInternals,
+  isRootedPath,
+} from '../../runner/cli-runner.js';
 
 const GIT_OPEN_OPTION_KEYS = optionKeys<GitOpenOptions>({
   home: true,
@@ -534,6 +538,45 @@ function refuseUndecodable(
   }
 }
 
+/**
+ * The variables `git rev-parse --local-env-vars` lists (Git 2.43 and 2.56.1; older releases also
+ * list `GIT_INTERNAL_SUPER_PREFIX`), except the config overrides `GIT_CONFIG_PARAMETERS` and
+ * `GIT_CONFIG_COUNT`, which Git passes on to submodules, and `GIT_PREFIX`, which Git sets for
+ * shell aliases and does not read. They make Git read another repository, configuration, index or
+ * object set than the one at the opened path, and Git clears them when it enters a submodule, so
+ * the checks of untrusted mode would read other files than the commands that follow.
+ */
+const REPOSITORY_ENV = [
+  'GIT_DIR',
+  'GIT_COMMON_DIR',
+  'GIT_WORK_TREE',
+  'GIT_IMPLICIT_WORK_TREE',
+  'GIT_CONFIG',
+  'GIT_INDEX_FILE',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_NO_REPLACE_OBJECTS',
+  'GIT_REPLACE_REF_BASE',
+  'GIT_GRAFT_FILE',
+  'GIT_SHALLOW_FILE',
+  'GIT_INTERNAL_SUPER_PREFIX',
+] as const;
+
+/** Refuse an untrusted open whose environment (inherited or set) redirects the repository. */
+function assertNoRepositoryEnv(runner: CliRunner, label: string): void {
+  // Only Windows treats variable names case-insensitively.
+  const fold = process.platform === 'win32' ? (k: string) => k.toUpperCase() : (k: string) => k;
+  const names = new Set(Object.keys(cliRunnerInternals(runner).gitEnv()).map(fold));
+  const set = REPOSITORY_ENV.filter((name) => names.has(name));
+  if (set.length > 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: the environment sets ${set.join(', ')}, which ` +
+        'would make Git read other files than the ones checked',
+    );
+  }
+}
+
 /** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
 function gitDirRefusal(path: string, exitCode: number, stderr: string): GitError {
   return new GitError(
@@ -711,6 +754,8 @@ async function assertDataOnlySubmoduleConfigs(
   }
   const top = topResult.path;
   const gitDir = gitDirResult.path;
+  // A path that is not valid UTF-8 cannot be listed below, which would skip every submodule.
+  refuseUndecodable(top, label, { workdir });
   if (expectedTop !== undefined && top !== expectedTop) {
     throw new GitError(
       'UnsafeRepoConfig',
@@ -743,7 +788,8 @@ async function assertDataOnlySubmoduleConfigs(
     refuseUndecodable(subpath, label, { workdir });
     const subdir = `${top}/${subpath}`;
     // A submodule that is not checked out is a missing or empty directory.
-    if ((await listDirectory(fs, subdir)).length === 0) {
+    const subEntries = await listDirectory(fs, subdir);
+    if (subEntries.length === 0) {
       continue;
     }
     const sublabel = `${label} (submodule ${subpath})`;
@@ -756,8 +802,23 @@ async function assertDataOnlySubmoduleConfigs(
         { workdir: subdir, exitCode: subGitDir.exitCode, stderr: subGitDir.stderr },
       );
     }
-    // Without a repository of its own, Git finds the superproject: not populated.
+    // Without a repository of its own, Git finds the enclosing repository: not populated. A
+    // directory with its own .git entry (or a link back to a directory with one) that names that
+    // same Git directory is a worktree of its own, though, and Git would enter the submodules of
+    // that index from there, again and again.
     if (subGitDir.path === gitDir) {
+      // The file system may match `.GIT` to `.git`, as Git's own lookup does, so ask it too.
+      if (
+        subEntries.some((name) => name.toLowerCase() === '.git') ||
+        (await fs.exists(`${subdir}/.git`))
+      ) {
+        throw new GitError(
+          'UnsafeRepoConfig',
+          `Refusing untrusted repository ${sublabel}: its .git entry is not a repository of its ` +
+            'own, so Git finds the Git directory of the repository that contains it',
+          { workdir: subdir },
+        );
+      }
       continue;
     }
     await assertDataOnlyRepoConfig(runner, fs, subContext, sublabel, true, 0, budget);
@@ -958,7 +1019,12 @@ async function openRepository(
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
   if (opts?.untrusted === true) {
-    const gitVersion = await version(ctx);
+    // Refused before any process starts.
+    assertNoRepositoryEnv(repoRunner, path);
+    // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
+    // Git than the context's.
+    const versionResult = await repoRunner.runOrThrow({ type: 'global' }, ['--version']);
+    const gitVersion = gitVersionFromOutput(versionResult.stdout);
     if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
       throw new GitError(
         'UnsupportedGitVersion',

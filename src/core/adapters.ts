@@ -258,7 +258,7 @@ export interface FsAdapter {
   deleteDirectory(dirPath: string): Promise<void>;
 
   /**
-   * Check if a file exists
+   * Check if a file or directory exists, following symbolic links
    *
    * @param filePath - Path to check
    * @returns Whether the file exists
