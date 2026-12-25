@@ -265,10 +265,11 @@ const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
 /**
  * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
  * a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE, or the
- * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request.
+ * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request; and a cookie the
+ * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `).
  */
 const CURL_HEADER =
-  /Send header:|^\s*> [\w-]+:|== Info: (?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:/i;
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|== Info: (?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:|(?:Added|Replaced) cookie )/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted

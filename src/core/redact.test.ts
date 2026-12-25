@@ -433,6 +433,12 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(redactText('child_start[0] git-cf S\nalias cf -> config a.b S')).toBe(
       'child_start[0] git-cf ***\nalias cf -> config ***',
     );
+    expect(redactText('12:00:00.000000 http.c:804 <= Recv header: set-cookie: s=S; Path=/')).toBe(
+      '12:00:00.000000 http.c:804 <= Recv header: set-cookie:***',
+    );
+    expect(redactText('12:00:00.000000 http.c:845 == Info: Added cookie s="S" for domain h')).toBe(
+      '12:00:00.000000 http.c:845 == Info: Added cookie ***',
+    );
     // A key name without a value is kept.
     expect(redactText('not data-only: http.https://h.test/.extraheader, core.sshcommand')).toBe(
       'not data-only: http.https://h.test/.extraheader, core.sshcommand',
