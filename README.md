@@ -641,9 +641,10 @@ lists what each API level checks and what stays the caller's responsibility.
   owner (`detected dubious ownership`), fails the open. The default `inheritEnv` leaves out the
   variables that can carry `safe.directory`, such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
   `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>` (which of them Git reads depends
-  on its version), and the `SUDO_UID` that `sudo` sets; pass the ones you need to Git. Pass
-  `probeBare: false` as well to skip that fallback; with `untrusted: true` a bare repository then opens only when Git itself accepts it
-  under `safe.bareRepository=explicit` (newer Git accepts one whose directory is named `.git`).
+  on its version), and the `SUDO_UID` that `sudo` sets; add the ones you need to `inheritEnv`.
+  Pass `probeBare: false` as well to skip that fallback; with `untrusted: true` a bare
+  repository then opens only when Git itself accepts it under `safe.bareRepository=explicit`
+  (newer Git accepts one whose directory is named `.git`).
 
 **Not covered**
 - A cloned repository does not carry the remote's configuration or hooks. Its `.gitattributes`
