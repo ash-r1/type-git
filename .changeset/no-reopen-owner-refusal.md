@@ -6,6 +6,7 @@
 `git -C <path>` refuses a bare repository under `safe.bareRepository=explicit` and accepts it once
 that rule is set aside. Any other refusal of the first probe, such as `detected dubious ownership`
 (see `safe.directory`), now fails the open with `Not a git repository: <path> (<fatal: line>)`
-instead of being bypassed by the explicit `--git-dir`. The first probe runs with untranslated
+instead of being bypassed by the explicit `--git-dir`. So does a `GIT_DIR` in the environment
+that does not lead to a repository, which `git -C <path>` refuses too. The first probe runs with untranslated
 messages, so the refusal is recognized with `localizedMessages` too. Under `sudo`, Git trusts
 repositories owned by `SUDO_UID`; pass `inheritEnv: { add: ['SUDO_UID'] }` to keep that.
