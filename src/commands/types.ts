@@ -2850,7 +2850,102 @@ type CheckedSvnInputs<A extends readonly unknown[], Ctx extends CommandGrammarCo
   ? A
   : never;
 
-/** Select child grammar after precisely the native dispatcher's global options. */
+/** True when a tuple of `Count` operands is at most `Max` long. */
+type OperandIndexWithin<
+  Count extends readonly unknown[],
+  Max extends number,
+  Seen extends readonly unknown[] = readonly [],
+> = Seen['length'] extends Count['length']
+  ? true
+  : Seen['length'] extends Max
+    ? false
+    : OperandIndexWithin<Count, Max, readonly [...Seen, 0]>;
+/** Whether the operand phase reads a "--" after `Count` operands as its own boundary. */
+type OperandPhaseBoundary<
+  C extends GitCommandName,
+  Count extends readonly unknown[],
+> = Spec<C> extends {
+  parserExit: { remainingSeparator: infer Separator };
+}
+  ? Separator extends { maxIndex: infer Max extends number }
+    ? OperandIndexWithin<Count, Max>
+    : true
+  : Spec<C> extends { parserExit: { remainingOperands: 'drop-leading-dashdash' } }
+    ? Count extends readonly []
+      ? true
+      : false
+    : false;
+type LiteralDashDashMember<V> = true extends (V extends '--' ? true : false) ? true : false;
+/**
+ * The ordinary option pass consumes --end-of-options, and the operand phase then reads a "--"
+ * as its boundary only where it looks for one (checkout: the first; reset: index 0 or 1; stash
+ * push: the first word); anywhere else it is an operand word. A typed ["--"] that would be an
+ * operand word, an operand "--" that would be the boundary, or an option after the marker is
+ * refused, as at run time. Help before the marker exits first.
+ */
+type EndOfOptionsBoundaryRejected<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+  Marked extends boolean = false,
+  Ended extends boolean = false,
+  Count extends readonly unknown[] = readonly [],
+> = A extends readonly [infer H, ...infer R]
+  ? H extends { operand: infer V }
+    ? Marked extends true
+      ? Ended extends false
+        ? LiteralDashDashMember<V> extends true
+          ? OperandPhaseBoundary<C, Count> extends true
+            ? true
+            : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
+          : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
+        : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, Count>
+      : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
+    : H extends readonly ['--']
+      ? Marked extends true
+        ? Ended extends false
+          ? OperandPhaseBoundary<C, Count> extends true
+            ? EndOfOptionsBoundaryRejected<C, R, Marked, true, Count>
+            : true
+          : true
+        : TypedMarkerIn<R>
+      : H extends readonly ['--end-of-options']
+        ? Marked extends true
+          ? true
+          : EndOfOptionsBoundaryRejected<C, R, true, Ended, Count>
+        : Marked extends true
+          ? true
+          : H extends readonly [ExitFlag<C, false>]
+            ? false
+            : H extends readonly [infer K extends keyof Options<C>]
+              ? Options<C>[K] extends { lastArgDefault: true }
+                ? R extends readonly [readonly ['--end-of-options'], ...unknown[]]
+                  ? true
+                  : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, Count>
+                : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, Count>
+              : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, Count>
+  : false;
+/** A typed marker after a typed "--" is an operand word to Git, not the marker. */
+type TypedMarkerIn<A extends readonly unknown[]> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--end-of-options']
+    ? true
+    : TypedMarkerIn<R>
+  : false;
+/** The stash parent hands the words after its subcommand word to that child's grammar. */
+type DispatchedEndOfOptionsRejected<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+> = A extends readonly [{ operand: infer W extends string }, ...infer R]
+  ? W extends keyof Dispatch<C>
+    ? Dispatch<C>[W] extends infer T extends GitCommandName
+      ? Spec<T> extends {
+          options: { '--end-of-options': unknown };
+          parserExit: { remainingOperands: string };
+        }
+        ? EndOfOptionsBoundaryRejected<T, R>
+        : false
+      : false
+    : false
+  : false;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -2859,19 +2954,34 @@ type CheckedCommandGrammar<
   ? never
   : number extends A['length']
     ? A
-    : [C] extends ['svn']
-      ? [A] extends [readonly [unknown, ...unknown[]]]
-        ? NoInfer<CheckedSvnInputs<A, Ctx>>
-        : CheckedLocalArguments<C, A, Ctx>
-      : LegacyStashHelp<C, A, Ctx> extends true
-        ? A
-        : Spec<C> extends { parserExit: { mandatorySubcommand: true } }
-          ? CheckedMandatoryArguments<C, A, Ctx>
-          : Spec<C> extends { guiScript: true }
-            ? CheckedLocalArguments<C, A, Ctx>
-            : [Dispatch<C>] extends [never]
-              ? CheckedLocalArguments<C, A, Ctx>
-              : CheckedDispatchedArguments<C, A, A, readonly [], Ctx>;
+    : Spec<C> extends {
+          options: { '--end-of-options': unknown };
+          parserExit: { remainingOperands: string };
+        }
+      ? EndOfOptionsBoundaryRejected<C, A> extends true
+        ? never
+        : CheckedCommandGrammarBody<C, A, Ctx>
+      : DispatchedEndOfOptionsRejected<C, A> extends true
+        ? never
+        : CheckedCommandGrammarBody<C, A, Ctx>;
+/** Select child grammar after precisely the native dispatcher's global options. */
+type CheckedCommandGrammarBody<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+  Ctx extends CommandGrammarContext = {},
+> = [C] extends ['svn']
+  ? [A] extends [readonly [unknown, ...unknown[]]]
+    ? NoInfer<CheckedSvnInputs<A, Ctx>>
+    : CheckedLocalArguments<C, A, Ctx>
+  : LegacyStashHelp<C, A, Ctx> extends true
+    ? A
+    : Spec<C> extends { parserExit: { mandatorySubcommand: true } }
+      ? CheckedMandatoryArguments<C, A, Ctx>
+      : Spec<C> extends { guiScript: true }
+        ? CheckedLocalArguments<C, A, Ctx>
+        : [Dispatch<C>] extends [never]
+          ? CheckedLocalArguments<C, A, Ctx>
+          : CheckedDispatchedArguments<C, A, A, readonly [], Ctx>;
 
 /** Native help exits before later words; a union must guarantee the exit in every arm. */
 type DocumentationExitToken =

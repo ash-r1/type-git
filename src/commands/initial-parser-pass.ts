@@ -14,6 +14,8 @@ type InitialParserPassResult = {
   literalOption?: true;
   /** This pass retained a literal word as an unknown option for a later parser. */
   literalUnknown?: true;
+  /** This pass stopped at a consumed --end-of-options (reported with `literal`); later words are all retained. */
+  consumedEndOfOptions?: true;
 };
 
 /**
@@ -42,15 +44,22 @@ export function initialParserPass(
   const remainingFlags: boolean[] = [];
   let literalOption = false;
   let literalUnknown = false;
+  let consumedEndOfOptions = false;
   /** Attach provenance only for callers that track operand objects. */
   const result = (
-    value: Omit<InitialParserPassResult, 'remainingLiteral' | 'literalOption' | 'literalUnknown'>,
+    value: Omit<
+      InitialParserPassResult,
+      'remainingLiteral' | 'literalOption' | 'literalUnknown' | 'consumedEndOfOptions'
+    >,
     retained: readonly boolean[] = remainingFlags,
   ): InitialParserPassResult => ({
     ...value,
     ...(literal ? { remainingLiteral: retained } : {}),
     ...(literalOption && !value.exited ? { literalOption: true as const } : {}),
     ...(literalUnknown && !value.exited ? { literalUnknown: true as const } : {}),
+    ...(literal && consumedEndOfOptions && !value.exited
+      ? { consumedEndOfOptions: true as const }
+      : {}),
   });
   /** Provenance of the words from `start`. */
   const flagsFrom = (start: number) =>
@@ -124,6 +133,7 @@ export function initialParserPass(
         remaining.push(word);
         remainingFlags.push(flags[index - 1] === true);
       }
+      consumedEndOfOptions = word === '--end-of-options' && exit.keepEndOfOptions === false;
       retainFrom(index);
       break;
     }

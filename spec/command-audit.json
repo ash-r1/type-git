@@ -89,7 +89,10 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -431,6 +434,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary repository or directory word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -603,7 +618,10 @@
         "test/types/global-help-dispatch.ts",
         "scripts/reset-closure-corpus.mjs",
         "src/commands/reset-closure-corpus.test.ts",
-        "src/impl/high-level-api.test.ts"
+        "src/impl/high-level-api.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Native ordinary option tables, prefixes/negations, short clusters, callback/help timing and retained operand separators are modeled; reset recognizes -- only at retained index 0 or 1. Guaranteed path arity without a recognized separator is source-modeled: at most one retained word can be a revision, so two or more necessarily include paths. The closure corpus runs every case in a fresh repository and counts a refusal as state-dependent only when the same argv shape is accepted with path and revision operands swapped or with an empty pathspec file; the wrapper must accept exactly the argv that some such state accepts. --no-pathspec-from-file does not clear an earlier --pathspec-from-file (OPTION_FILENAME ignores unset), which the strict API already reproduces. repo.reset passes its target followed by -- so that a path with the same name cannot turn it into a pathspec.",
@@ -829,6 +847,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). parse_args takes a later \"--\" as the revision/path boundary only at operand index 0 or 1 (the operands before the marker count), spelled [\"--\"]; { operand: '--' } in those positions is refused, and a \"--\" at a later index is a path word ({ operand: '--' }).",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -995,7 +1025,10 @@
         "src/commands/stash-create.test.ts",
         "src/commands/stash-empty-pathspec.test.ts",
         "src/commands/stash-closure-corpus.test.ts",
-        "src/impl/high-level-api.test.ts"
+        "src/impl/high-level-api.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -1120,6 +1153,18 @@
               "test/fixtures/stash-parser-corpus.json",
               "src/commands/stash-parser.test.ts",
               "test/types/stash-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). push_stash drops a later \"--\" only as the first retained word (no operand before the marker), spelled [\"--\"]; { operand: '--' } there is refused, and a \"--\" after an operand is a pathspec word ({ operand: '--' }).",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
             ]
           },
           {
@@ -4402,7 +4447,10 @@
         "src/commands/status-closure-corpus.test.ts",
         "src/impl/option-constraints.test.ts",
         "test/types/generated-command-constraints.ts",
-        "src/commands/parse-options-completion.test.ts"
+        "src/commands/parse-options-completion.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Empty pathspec operands are rejected after option parsing, as parse_pathspec does in cmd_status, while help exits first. This case is checked against 26 independent Git 2.55.0 outcomes in test/fixtures/status-commit-path-corpus.json (scripts/status-commit-path-corpus.mjs), covering porcelain, short and NUL formats, the end marker and help before or after the operand, and against the executing Git in src/commands/status-commit-paths.test.ts. Auto column mode depends on whether standard output is a terminal and is delegated to native Git. Configuration and repository state, pathspec magic and filesystem resolution are delegated to native Git at runtime. Other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness.",
@@ -4550,6 +4598,18 @@
               "test/fixtures/reference-parser-corpus.json",
               "src/commands/reference-parser.test.ts",
               "test/types/reference-parser-status-corpus-1.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
             ]
           },
           {
@@ -5142,7 +5202,10 @@
         "scripts/fetch-closure-corpus.mjs",
         "src/commands/fetch-closure-corpus.test.ts",
         "src/constraints/push-refspecs.test.ts",
-        "test/types/constraint-model.ts"
+        "test/types/constraint-model.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -5478,6 +5541,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary repository or refspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -5639,7 +5714,10 @@
         "test/types/global-help-dispatch.ts",
         "scripts/push-closure-corpus.mjs",
         "src/commands/push-closure-corpus.test.ts",
-        "src/constraints/push-refspecs.test.ts"
+        "src/constraints/push-refspecs.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -5883,6 +5961,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary repository or refspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -6036,7 +6126,10 @@
         "test/types/add-rule-corpus.ts",
         "src/impl/option-constraints.test.ts",
         "test/types/generated-command-constraints.ts",
-        "test/types/command-api.ts"
+        "test/types/command-api.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. Final add rules are modeled with 1,238 independent Git 2.56.1 cases covering the shared -A/--no-all/--ignore-removal/-u last-wins mode, the three-way update/all/--resolved conflict, interactive and edit precedence, empty and negated pathspec-file pointer states, the executable-bit value and context checks, and every typed cli.add rule is reached by a native refusal. Git 2.25.1 filename-pointer differences for these rules are covered by explicit legacy-profile cases. The convenience API rejects --ignore-missing without dry-run, invalid --chmod values and the all/ignoreRemoval pair whose emitted order resets --all, and these combinations are checked against the executing Git. Interactive selection, edit-patch application, --resolved conflict-marker checks, configuration, index/worktree state, pathspec file contents and filesystem resolution are delegated to native Git at runtime. Pathspec magic validity depends on the inherited GIT_*_PATHSPECS environment and is delegated to native Git. Empty-string pathspec operands are rejected in the typed and convenience APIs wherever Git reaches parse_pathspec (final and interactive add; the native convenience-API test was also run against Git 2.25.1); after a final edit mode they go to revision parsing and stay delegated. Completeness rests on the closure below (docs/design/audit-completion.md), not on the corpus size.",
@@ -6311,6 +6404,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -6485,7 +6590,10 @@
         "test/types/global-help-dispatch.ts",
         "src/impl/option-constraints.test.ts",
         "src/commands/checkout-closure-corpus.test.ts",
-        "test/types/checkout-closure-corpus.ts"
+        "test/types/checkout-closure-corpus.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Native ordinary option tables, prefixes/negations, short clusters, callback/help timing and retained operand separators are modeled. Checkout scans for the first --; reset recognizes it only at index 0 or 1; switch/restore consume the initial marker. 7,885 independent native outcomes across the four commands cover these distinctions, including literal subsequent markers and dash-prefixed refs/paths. Repository/configuration state, ref/path ambiguity and resolution, pathspec files and interactive modes are delegated to Git in the closure below; completion output is excluded. Finite corpus and representative-state exploration are not completeness evidence. Existing independently selected source/ABI/callback profiles, original argument context and literal-union safety remain retained; other parser profiles remain partial. A lone option-free operand selects branch or path mode from whether it resolves, so refusals that only one mode reaches are left to native Git; combinations refused in both modes, and every mode decided by argv alone ('--', a second operand, --patch, no operand), are checked. 7,976 independent Git 2.55.0 outcomes (scripts/checkout-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -6975,6 +7083,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). parse_branchname_arg takes the first later \"--\" as the reference/path boundary, spelled [\"--\"]; { operand: '--' } in that position is refused, and a further \"--\" is a path word ({ operand: '--' }).",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -7186,7 +7306,10 @@
         "src/commands/status-commit-path-corpus.test.ts",
         "scripts/commit-closure-corpus.mjs",
         "src/commands/commit-closure-corpus.test.ts",
-        "src/commands/commit-ident-corpus.test.ts"
+        "src/commands/commit-ident-corpus.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Empty pathspec operands are rejected after option parsing, as parse_pathspec does in prepare_index, including dry-run and status-format modes, while help exits first. Only mode without path operands or a pathspec option is rejected unless --allow-empty, --amend or an amend: fixup is active, which matches prepare_index; --amend with a plain fixup is refused by the strict API (cli.commit.only-amend-fixup, pinned to Git 2.55.0, which refuses it as Git 2.32 and later do) and delegated to the executing Git by repo.commit, because Git 2.31 and older accept it; it counts pathspec.nr after parse_pathspec_file reads the file, so only the presence of the pathspec option is modeled. repo.commit emits no paths, so its include mode is rejected without a nonempty pathspecFromFile and its only mode uses the same exemptions, and its reword: fixups are rejected with include, only or all, as runtime checks. These cases are checked against 411 independent Git 2.55.0 dry-run outcomes in test/fixtures/status-commit-path-corpus.json, covering -o/--only/--no-only, last-wins --allow-empty, --amend and --fixup negations, empty and amend: fixups, a pathspec file and empty operands, and every refusal from these rules is reached with its native diagnostic. The executing Git is compared in src/commands/status-commit-paths.test.ts, with the pathspec-file and fixup-prefix cases gated for the legacy Git 2.25.1 job. --reset-author without -C, -c or --amend is valid during an in-progress cherry-pick or rebase pick, so it is delegated to native Git. Pathspec files that name no paths, or cannot be opened, fail natively and are delegated to native Git. Author nickname lookup, amend and merge state, -C/-c/--fixup/--squash object resolution, pathspec file contents, pathspec magic and other configuration/repository state are delegated to native Git at runtime. --fixup suboptions (an ASCII-letter prefix before ':') must be amend or reword in the typed API and in repo.commit, and repo.commit refuses an amend: or reword: fixup with a message at runtime. The closure has no open obligation: the --author ident grammar and the --date approxidate touch rule are modeled in the typed API and in repo.commit, only mode with --amend and a plain fixup is refused as in Git 2.55.0 (Git before 2.32 accepted it, which the legacy job observes natively), and a pathspec file that names no paths, the author nickname lookup and the clock-dependent approxidate range stay with native Git. Other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness.",
@@ -7652,6 +7775,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -8005,7 +8140,7 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The typed API has no --end-of-options spelling, and an operand starting with \"-\" must follow an explicit \"--\". Git accepts --end-of-options before revisions; the typed API refuses it (a restriction).",
+            "summary": "The typed API has no --end-of-options spelling, and an operand starting with \"-\" must follow an explicit \"--\". Git accepts --end-of-options before revisions, but cmd_diff first scans the words before the first \"--\" for --no-index and reads past the marker: `diff --end-of-options --no-index a b` selects the no-index mode, and the marker does not stop the implicit no-index path count either. The typed API refuses the marker (a restriction) rather than model that scan.",
             "evidence": [
               "src/commands/literal-operand.test.ts"
             ]
@@ -8214,7 +8349,10 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "scripts/merge-closure-corpus.mjs",
-        "src/commands/merge-closure-corpus.test.ts"
+        "src/commands/merge-closure-corpus.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -8505,6 +8643,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary commit word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -8677,7 +8827,10 @@
         "src/commands/pull-closure-corpus.test.ts",
         "src/constraints/push-refspecs.test.ts",
         "test/types/constraint-model.ts",
-        "test/types/command-api.ts"
+        "test/types/command-api.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -8899,6 +9052,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). Pull reads a later \"--\" as its repository or refspec word and forwards it to fetch, which reads it again as its own boundary, so neither spelling is accepted there: [\"--\"] is refused as an operand-phase word and { operand: '--' } by the forwarded-operand rule, as is any other dash operand.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -9107,7 +9272,10 @@
         "test/types/global-help-dispatch.ts",
         "src/impl/option-constraints.test.ts",
         "src/commands/switch-restore-closure-corpus.test.ts",
-        "test/types/switch-restore-closure-corpus.ts"
+        "test/types/switch-restore-closure-corpus.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Native ordinary option tables, prefixes/negations, short clusters, callback/help timing and retained operand separators are modeled. Checkout scans for the first --; reset recognizes it only at index 0 or 1; switch/restore consume the initial marker. 7,902 independent Git 2.55.0 outcomes across the four commands cover these distinctions, including literal subsequent markers and dash-prefixed refs/paths. An empty start point is rejected in every switch mode (\"invalid reference\"), and an empty -c/-C/--orphan name fails the branch-name check; both are covered by Git 2.55.0 corpus cases, follow a help exit, and repo.switch rejects an empty target before running Git. Whether a nonempty target names a branch, a remote-tracking guess or a commit depends on repository state and is delegated to native Git at runtime, as are configuration, worktree state and conflicts; a nonempty new branch name is checked against check_branch_ref (closure obligation branch-name-syntax). The typed builder requires an explicit -- before a dash-prefixed operand, so a literal --end-of-options operand is refused as a type-git policy rather than a Git rule. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -9444,6 +9612,18 @@
               "src/commands/checkout-parser.test.ts",
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary branch or start-point word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
             ]
           },
           {
@@ -10191,7 +10371,10 @@
         "test/types/global-help-dispatch.ts",
         "scripts/rebase-closure-corpus.mjs",
         "src/commands/rebase-closure-corpus.test.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -10475,6 +10658,18 @@
             ]
           },
           {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary upstream or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -10639,7 +10834,10 @@
         "src/commands/restore-empty-pathspec.test.ts",
         "src/impl/option-constraints.test.ts",
         "src/commands/switch-restore-closure-corpus.test.ts",
-        "test/types/switch-restore-closure-corpus.ts"
+        "test/types/switch-restore-closure-corpus.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Native ordinary option tables, prefixes/negations, short clusters, callback/help timing and retained operand separators are modeled. Checkout scans for the first --; reset recognizes it only at index 0 or 1; switch/restore consume the initial marker. 7,902 independent Git 2.55.0 outcomes across the four commands cover these distinctions, including literal subsequent markers and dash-prefixed refs/paths. Every restore operand is a pathspec, so an empty operand is rejected as parse_pathspec does after option parsing, in normal, staged, source, patch and pathspec-file modes, while help still exits first; Git 2.55.0 corpus cases cover these modes. repo.restore applies the same check, and an empty pathspecFromFile counts as omitted because it is not emitted. Pathspec magic, pathspec file contents, path matching, interactive patch selection, configuration and index/worktree state are delegated to native Git at runtime. The typed builder requires an explicit -- before a dash-prefixed operand, so a literal --end-of-options operand is refused as a type-git policy rather than a Git rule. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -11001,6 +11199,18 @@
               "src/commands/checkout-parser.test.ts",
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
             ]
           },
           {
@@ -19968,7 +20178,10 @@
         "scripts/branch-closure-corpus.mjs",
         "src/commands/branch-closure-corpus.test.ts",
         "src/commands/branch-name-corpus.test.ts",
-        "src/commands/branch-format-corpus.test.ts"
+        "src/commands/branch-format-corpus.test.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as are --forked, --delete-merged and --set-upstream-to values that no ref can name (checked while parsing and after it); checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
@@ -20387,6 +20600,18 @@
             "evidence": [
               "test/fixtures/reference-parser-corpus.json",
               "src/commands/reference-parser.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary branch-name or start-point word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
             ]
           },
           {
@@ -35073,7 +35298,10 @@
         "test/types/generated-command-constraints.ts",
         "test/types/command-api.ts",
         "src/commands/alias-parity-corpus.test.ts",
-        "test/types/alias-parity-corpus.ts"
+        "test/types/alias-parity-corpus.ts",
+        "scripts/end-of-options-operand-phase-corpus.mjs",
+        "src/commands/end-of-options-operand-phase-corpus.test.ts",
+        "test/types/end-of-options-operand-phase.ts"
       ],
       "typedCommandAPI": true,
       "notes": "git.c dispatches `stage` to cmd_add with the same flags as `add`, so its closure is the `add` closure over the same functions, and its scope and rules are copies of the `add` ones (src/commands/alias-parity-corpus.test.ts checks that they stay equal). scripts/alias-parity-corpus.mjs runs every typed argv of the `add` corpus, plus the help and completion words, under both names with Git 2.56.1 in the corpus' starting state and requires identical status, stdout and stderr; the test checks that the strict builder treats each argv of `stage` exactly like `add` and accepts every argv Git ran successfully except type-git restrictions, and test/types/alias-parity-corpus.ts replays the `add` compiler witnesses for `stage`. Only the first-word global --help differs (git help opens the stage page), which is delegated for both names. Those finite corpora witness the mapping; the completeness argument is the closure.",
@@ -35358,6 +35586,18 @@
               "test/types/worktree-parser-add-corpus.ts",
               "test/fixtures/parser-exit-corpus.json",
               "src/commands/parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The ordinary option pass consumes --end-of-options and leaves every later word to the operand phase. The typed API spells the marker as [\"--end-of-options\"]: an operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-operand-phase-corpus.mjs",
+              "test/fixtures/end-of-options-operand-phase-corpus.json",
+              "src/commands/end-of-options-operand-phase-corpus.test.ts",
+              "test/types/end-of-options-operand-phase.ts"
             ]
           },
           {
