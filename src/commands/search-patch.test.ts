@@ -21,7 +21,7 @@ if (installedGit.error || installedGit.status !== 0 || !gitVersion) {
 }
 const supportsModernComparisons =
   Number(gitVersion[1]) > 2 || (Number(gitVersion[1]) === 2 && Number(gitVersion[2]) >= 47);
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !supportsModernComparisons;
+const legacy = !supportsModernComparisons;
 describe('search, attribution, patch and archive grammars', () => {
   let root: string;
   let repo: WorktreeRepo;

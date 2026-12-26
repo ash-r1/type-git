@@ -17,7 +17,9 @@ const corpus = readJsonFixture<typeof import('../../test/fixtures/stash-create-c
   'stash-create-corpus.json',
 );
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// The parent pass below is gone from Git 2.38, which parses stash subcommands with
+// OPT_SUBCOMMAND; go by the Git that runs, not by TYPE_GIT_USE_LEGACY_VERSION.
+const legacy = !gitAtLeast(2, 38);
 
 /**
  * Git 2.25.1 runs an empty parent parse_options pass over the whole stash argv before it
