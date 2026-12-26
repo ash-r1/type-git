@@ -1,5 +1,11 @@
 # type-git
 
+## 0.12.2
+
+### Patch Changes
+
+- [#586](https://github.com/ash-r1/type-git/pull/586) [`55712d4`](https://github.com/ash-r1/type-git/commit/55712d43a40fed4475cd4de58684c610a4042d96) Thanks [@ash-r1](https://github.com/ash-r1)! - The `worktree` functions (`worktreeAdd`, `worktreeList`, `worktreeLock`, `worktreeUnlock`, `worktreeMove`, `worktreeRemove`, `worktreePrune`, `worktreeRepair`) accept a bare repository handle in their types, as `git worktree` does and as they already did at run time. `worktreeList()` leaves out the entry Git prints for the bare repository itself, which has no HEAD; its documentation now says so.
+
 ## 0.12.1
 
 ### Patch Changes
