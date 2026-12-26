@@ -21,7 +21,7 @@ if (installedGit.error || installedGit.status !== 0 || !gitVersion) {
 }
 const supportsPinnedGit =
   Number(gitVersion[1]) > 2 || (Number(gitVersion[1]) === 2 && Number(gitVersion[2]) >= 55);
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !supportsPinnedGit;
+const legacy = !supportsPinnedGit;
 describe('protocol and text utility grammars', () => {
   let root: string;
   let repo: WorktreeRepo;

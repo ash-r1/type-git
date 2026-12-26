@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { ExecAdapter } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { BareRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
+import { compareVersions } from '../internal/version.js';
 
 const env = {
   GIT_AUTHOR_NAME: 'Test',
@@ -110,9 +112,10 @@ describe('bare repository reads and ref updates', () => {
       'HEAD points to',
     );
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
-    // An alias of HEAD's branch that HEAD does not go through is deleted on Git 2.38+, which can
-    // walk HEAD's chain link by link; older Git refuses it conservatively.
-    if (process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true') {
+    // An alias of HEAD's branch that HEAD does not go through is deleted on Git 2.39+, which can
+    // walk HEAD's chain link by link; older Git refuses it conservatively. Go by the Git that
+    // runs: branchDelete probes --no-recurse, whatever TYPE_GIT_USE_LEGACY_VERSION says.
+    if (!gitAtLeast(2, 39)) {
       await expect(tg.branchDelete(bare, 'alias', { force: true })).rejects.toThrow(
         'HEAD points to',
       );
@@ -255,5 +258,44 @@ describe('bare repository reads and ref updates', () => {
     failOn = undefined;
     expect(await tg.refExists(bare, 'refs/heads/other')).toBe(true);
     await tg.branchDelete(watched, 'other', { force: true });
+  });
+  it('manages linked worktrees of a bare repository', async () => {
+    const head = (await tg.raw(bare, ['rev-parse', 'HEAD'])).stdout.trim();
+    const added = await tg.worktreeAdd(bare, join(base, 'linked'), { branch: 'linked' });
+    expect(await tg.branchCurrent(added)).toBe('linked');
+    // Git lists the bare repository itself as an entry without HEAD, which is left out. Git on
+    // Windows prints the path with forward slashes.
+    const listed = (await tg.worktreeList(bare)).map((w) => ({
+      ...w,
+      path: w.path.replace(/\\/g, '/'),
+    }));
+    expect(listed).toEqual([
+      {
+        path: join(base, 'linked').replace(/\\/g, '/'),
+        head,
+        branch: 'refs/heads/linked',
+        locked: false,
+        prunable: false,
+      },
+    ]);
+    await tg.worktreeLock(bare, join(base, 'linked'), { reason: 'kept' });
+    const gitVersion = await tg.version(git);
+    const atLeast = (want: string): boolean => compareVersions(gitVersion, want) >= 0;
+    // `git worktree list --porcelain` shows the lock from Git 2.31 on.
+    if (atLeast('2.31.0')) {
+      expect((await tg.worktreeList(bare))[0]?.locked).toBe(true);
+    }
+    await tg.worktreeUnlock(bare, join(base, 'linked'));
+    const moved = await tg.worktreeMove(bare, join(base, 'linked'), join(base, 'moved'));
+    expect(await tg.branchCurrent(moved)).toBe('linked');
+    // `git worktree repair` arrived in Git 2.29.
+    if (atLeast('2.29.0')) {
+      await tg.worktreeRepair(bare);
+      await tg.worktreeRepair(bare, [join(base, 'moved')]);
+    }
+    expect(await tg.worktreePrune(bare, { dryRun: true })).toEqual([]);
+    await tg.worktreeRemove(bare, join(base, 'moved'));
+    expect(await tg.worktreeList(bare)).toEqual([]);
+    await tg.branchDelete(bare, 'linked');
   });
 });

@@ -333,7 +333,7 @@ export async function branchRename(
  * `@{upstream}`); a `@{...}` name that cannot be expanded is refused, as its expansion is unknown,
  * and another name it refuses (such as `HEAD`) is used as it is.
  * The expansion is compared with every link of HEAD's symbolic-ref chain, walked one link at a time
- * with `symbolic-ref --no-recurse` (Git 2.38+). Older Git cannot read one link, so there the name
+ * with `symbolic-ref --no-recurse` (Git 2.39+). Older Git cannot read one link, so there the name
  * is refused when its own chain ends where HEAD's does, which also refuses an alias of HEAD's
  * branch that HEAD does not go through. Case folds under `core.ignorecase` (a loose ref in another
  * case is the same file there) and Unicode is composed under `core.precomposeunicode`, as Git

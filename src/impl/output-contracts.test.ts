@@ -4,14 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
-import { lfsAtLeast } from '../../test/support/git-version.js';
+import { gitAtLeast, lfsAtLeast } from '../../test/support/git-version.js';
 import { createContext, createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { parseGitLog, parseLsTree, parsePorcelainV2 } from '../parsers/index.js';
 
-const LEGACY = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// config --show-scope arrived in Git 2.26.
+const LEGACY = !gitAtLeast(2, 26);
 const HAS_LFS = spawnSync('git', ['lfs', 'version']).status === 0;
 const SPECIAL_NAMES =
   process.platform === 'win32'
