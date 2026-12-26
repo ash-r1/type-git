@@ -21,6 +21,39 @@ function accepts(tokens: unknown[], argv: string[]): boolean | string {
   }
 }
 
+const LAST_WORD_DEFAULTS: readonly string[] = [
+  '--contains',
+  '--no-contains',
+  '--with',
+  '--without',
+  '--merged',
+  '--no-merged',
+  '--points-at',
+];
+/**
+ * A bare LASTARG_DEFAULT tuple followed by another token, before any help word: Git takes that
+ * token as the option's value, so the typed API refuses it (a type-git restriction; see
+ * test/fixtures/last-arg-default-corpus.json).
+ */
+function bareLastWordDefault(tokens: unknown[]): boolean {
+  for (const [index, token] of tokens.entries()) {
+    if (!Array.isArray(token)) {
+      continue;
+    }
+    if (['--', '-h', '--help', '--help-all'].includes(token[0])) {
+      return false;
+    }
+    if (
+      (token.length === 1 || token[1] === undefined) &&
+      LAST_WORD_DEFAULTS.includes(token[0]) &&
+      index < tokens.length - 1
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 describe('tag completion closure corpus', () => {
   it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
     const mismatches: string[] = [];
@@ -29,7 +62,7 @@ describe('tag completion closure corpus', () => {
         continue;
       }
       const result = accepts(row.tokens, row.argv);
-      if ((result === true) !== row.valid) {
+      if ((result === true) !== (row.valid && !bareLastWordDefault(row.tokens))) {
         mismatches.push(
           `${JSON.stringify(row.argv)}: native=${row.valid}, ${row.diagnostic}; builder: ${result}`,
         );
@@ -39,7 +72,11 @@ describe('tag completion closure corpus', () => {
   });
 
   it('accepts every argv that Git accepted, including delegated state checks', () => {
-    for (const row of corpus.cases.filter((candidate) => candidate.valid)) {
+    // The refused bare LASTARG_DEFAULT rows are checked by last-arg-default-corpus.test.ts.
+    const accepted = corpus.cases.filter(
+      (candidate) => candidate.valid && !bareLastWordDefault(candidate.tokens),
+    );
+    for (const row of accepted) {
       expect(accepts(row.tokens, row.argv), JSON.stringify(row.argv)).toBe(true);
     }
   });

@@ -23,6 +23,7 @@ const OPTIONS: readonly string[] = [
   '--without',
   '--merged',
   '--no-merged',
+  '--points-at',
 ];
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
@@ -45,13 +46,17 @@ const bare = (row: Row): number =>
 const helpFirst = (row: Row): boolean =>
   row.tokens.slice(0, bare(row)).some((token) => Array.isArray(token) && token[0] === '-h');
 
-describe('LASTARG_DEFAULT options of branch', () => {
+describe('LASTARG_DEFAULT options of branch and tag', () => {
   it('witnesses, for every option, Git taking the next word as the value', () => {
-    for (const option of OPTIONS) {
-      expect(
-        corpus.cases.some((row) => row.valueTaken && row.argv.includes(option)),
-        option,
-      ).toBe(true);
+    for (const command of ['branch', 'tag']) {
+      for (const option of OPTIONS.filter((name) => command === 'tag' || name !== '--points-at')) {
+        expect(
+          corpus.cases.some(
+            (row) => row.command === command && row.valueTaken && row.argv.includes(option),
+          ),
+          `${command} ${option}`,
+        ).toBe(true);
+      }
     }
   });
 
@@ -90,6 +95,22 @@ describe('LASTARG_DEFAULT options of branch', () => {
   });
 });
 
+describe('tag LASTARG_DEFAULT boundaries', () => {
+  it('refuses a following separator or help word, and accepts help before the option', () => {
+    for (const following of [[['--'], { operand: 'v1' }], [['-h']], [['--help-all']]]) {
+      expect(() => commandArguments('tag', [['--contains'], ...following] as never, true)).toThrow(
+        GitArgumentError,
+      );
+    }
+    expect(
+      commandArguments('tag', [['--help-all'], ['--contains'], ['-l']] as never, true),
+    ).toEqual(['tag', '--help-all', '--contains', '-l']);
+    expect(
+      commandArguments('tag', [['--no-points-at'], ['--points-at', 'v1']] as never, true),
+    ).toEqual(['tag', '--no-points-at', '--points-at=v1']);
+  });
+});
+
 describe('a LASTARG_DEFAULT tuple with an undefined value', () => {
   it('is the bare flag, refused before another token and accepted as the last one', () => {
     expect(() =>
@@ -101,6 +122,14 @@ describe('a LASTARG_DEFAULT tuple with an undefined value', () => {
     expect(commandArguments('branch', [['--contains', undefined]] as never, true)).toEqual([
       'branch',
       '--contains',
+    ]);
+    expect(() =>
+      commandArguments('tag', [['--points-at', undefined], ['-l']] as never, true),
+    ).toThrow(GitArgumentError);
+    expect(commandArguments('tag', [['-l'], ['--points-at', undefined]] as never, true)).toEqual([
+      'tag',
+      '-l',
+      '--points-at',
     ]);
   });
 });

@@ -1,5 +1,6 @@
 // Independent native oracle for the PARSE_OPT_LASTARG_DEFAULT options of branch (--contains,
-// --no-contains, --with, --without, --merged and --no-merged). parse-options' get_arg gives such
+// --no-contains, --with, --without, --merged and --no-merged) and tag (the same six and
+// --points-at). parse-options' get_arg gives such
 // an option the next word as its value whenever one follows, an option word or "--" included,
 // and uses the default (HEAD) only when the option is the last word. A row records whether Git
 // took the following word as the value: the diagnostic names it as a malformed object name, or
@@ -69,35 +70,53 @@ must(['branch', 'side']);
 must(['switch', '-q', 'side']);
 must(['commit', '-q', '--allow-empty', '-m', 'two']);
 must(['switch', '-q', 'main']);
+// v1 tags main, v2 tags side; both are valid commits and patterns.
+must(['tag', 'v1', 'main']);
+must(['tag', 'v2', 'side']);
 
-const OPTIONS = ['--contains', '--no-contains', '--with', '--without', '--merged', '--no-merged'];
-/** The words that follow a bare option; `null` leaves it last. */
-const FOLLOWING = [[], [['-a']], [['-r']], [['--list']], [operand('main')], [operand('side')], [operand('ma*')], [['--'], operand('side')], [['--merged']]];
+const SCOPES = [
+  {
+    command: 'branch',
+    options: ['--contains', '--no-contains', '--with', '--without', '--merged', '--no-merged'],
+    /** The words that follow a bare option; none leaves it last. */
+    following: [[], [['-a']], [['-r']], [['--list']], [operand('main')], [operand('side')], [operand('ma*')], [['--'], operand('side')], [['--merged']]],
+    before: [[], [['-a']], [['-h']]],
+  },
+  {
+    command: 'tag',
+    options: ['--contains', '--no-contains', '--with', '--without', '--merged', '--no-merged', '--points-at'],
+    following: [[], [['-l']], [['-n']], [['--list']], [operand('v1')], [operand('v2')], [operand('v*')], [['--'], operand('v2')], [['--merged']]],
+    before: [[], [['-l']], [['-h']]],
+  },
+];
 
 const cases = [];
-for (const option of OPTIONS) {
-  for (const following of FOLLOWING) {
-    for (const before of [[], [['-a']], [['-h']]]) {
-      if (before.length > 0 && following.length > 1) continue;
-      const tokens = [...before, [option], ...following];
-      const argv = ['branch', ...serialize(tokens)];
-      const result = git(argv);
-      const stderr = result.stderr.split('\n').filter((line) => line !== '');
-      const diagnostic = stderr.find((line) => /^(fatal|error|usage):/.test(line)) ?? stderr[0] ?? '';
-      const next = argv[argv.indexOf(option) + 1];
-      let valueTaken = false;
-      if (next !== undefined) {
-        if (diagnostic.endsWith(`malformed object name ${next}`)) valueTaken = true;
-        else if (result.status === 0) {
-          // Same output as the attached spelling of the next word: Git read it as the value.
-          const rest = argv.slice(argv.indexOf(option) + 2);
-          const attached = git(['branch', ...argv.slice(1, argv.indexOf(option)), `${option}=${next}`, ...rest]);
-          const separate = git(['branch', ...argv.slice(1, argv.indexOf(option)), `${option}=HEAD`, next, ...rest]);
-          valueTaken = attached.status === 0 && attached.stdout === result.stdout && separate.stdout !== result.stdout;
+for (const { command, options, following: followingWords, before: beforeWords } of SCOPES) {
+  for (const option of options) {
+    for (const following of followingWords) {
+      for (const before of beforeWords) {
+        if (before.length > 0 && following.length > 1) continue;
+        const tokens = [...before, [option], ...following];
+        const argv = [command, ...serialize(tokens)];
+        const result = git(argv);
+        const stderr = result.stderr.split('\n').filter((line) => line !== '');
+        const diagnostic = stderr.find((line) => /^(fatal|error|usage):/.test(line)) ?? stderr[0] ?? '';
+        const next = argv[argv.indexOf(option) + 1];
+        let valueTaken = false;
+        if (next !== undefined) {
+          // tag --points-at quotes the word.
+          if (diagnostic.endsWith(`malformed object name ${next}`) || diagnostic.endsWith(`malformed object name '${next}'`)) valueTaken = true;
+          else if (result.status === 0) {
+            // Same output as the attached spelling of the next word: Git read it as the value.
+            const rest = argv.slice(argv.indexOf(option) + 2);
+            const attached = git([command, ...argv.slice(1, argv.indexOf(option)), `${option}=${next}`, ...rest]);
+            const separate = git([command, ...argv.slice(1, argv.indexOf(option)), `${option}=HEAD`, next, ...rest]);
+            valueTaken = attached.status === 0 && attached.stdout === result.stdout && separate.stdout !== result.stdout;
+          }
         }
+        const help = result.status === 129 && result.stdout.startsWith('usage: ');
+        cases.push({ command, tokens, argv, valid: result.status === 0 || help, status: result.status, diagnostic, valueTaken, ...(help ? { help } : {}) });
       }
-      const help = result.status === 129 && result.stdout.startsWith('usage: ');
-      cases.push({ command: 'branch', tokens, argv, valid: result.status === 0 || help, status: result.status, diagnostic, valueTaken, ...(help ? { help } : {}) });
     }
   }
 }

@@ -31,6 +31,25 @@ export type LastArgDefaultCases = readonly [
   Check<Accepted<'branch', [['-h'], ['--contains'], ['-a']]>>,
 ];
 
+// tag reads its LASTARG_DEFAULT options the same way, --points-at included.
+export type TagLastArgDefaultCases = readonly [
+  Check<Accepted<'tag', [['--contains']]>>,
+  Check<Accepted<'tag', [['-l'], ['--points-at']]>>,
+  Check<Accepted<'tag', [['--merged', 'v1'], ['-l']]>>,
+  Check<Accepted<'tag', [['--points-at', 'HEAD'], { operand: 'v*' }]>>,
+  Check<Refused<'tag', [['--contains'], ['-l']]>>,
+  Check<Refused<'tag', [['--no-contains'], { operand: 'v*' }]>>,
+  Check<Refused<'tag', [['--merged'], ['--'], { operand: 'v1' }]>>,
+  Check<Refused<'tag', [['--no-merged'], ['-n']]>>,
+  Check<Refused<'tag', [['--points-at'], ['--list']]>>,
+  Check<Refused<'tag', [['--with'], ['-l']]>>,
+  Check<Refused<'tag', [['--without'], ['-l']]>>,
+  Check<Refused<'tag', [['--points-at', undefined], ['-l']]>>,
+  Check<Refused<'tag', [readonly ['--contains', string | undefined], ['-l']]>>,
+  Check<Accepted<'tag', [['--no-points-at'], ['-l']]>>,
+  Check<Accepted<'tag', [['-h'], ['--contains'], ['-l']]>>,
+];
+
 // A tuple whose value may be undefined is emitted as the bare flag, so the same rule applies.
 export type LastArgUndefinedCases = readonly [
   Check<Refused<'branch', [['--merged', undefined], { operand: 'x' }]>>,
