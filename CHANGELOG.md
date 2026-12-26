@@ -1,5 +1,29 @@
 # type-git
 
+## 0.12.1
+
+### Patch Changes
+
+- [#577](https://github.com/ash-r1/type-git/pull/577) [`ad962ad`](https://github.com/ash-r1/type-git/commit/ad962ad0c69b4df8b6f961b9c17ea25c491c8114) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `archive` command now accepts a help word (such as `-h`) after `--remote`, as Git 2.56 does: the help word is sent to the server, which answers with its usage and exits 0. (A `--help` written first, before `--remote`, never reaches the server: Git turns it into `git help`.) Git 2.55 and earlier made the archiver die on that argv, and the strict grammar, pinned to Git 2.56.1, no longer refuses it there.
+
+- [#579](https://github.com/ash-r1/type-git/pull/579) [`0a7f07b`](https://github.com/ash-r1/type-git/commit/0a7f07b25be92f1984caf85ee928427e9eecfba4) Thanks [@ash-r1](https://github.com/ash-r1)! - A bare repository handle opened with `literalPathspecs: true` or an `lfs` mode keeps them, as a
+  worktree handle does, so a worktree that `worktreeAdd` creates from it at run time (its type
+  takes a worktree handle) reads pathspecs literally and uses that LFS mode.
+
+- [#583](https://github.com/ash-r1/type-git/pull/583) [`e5a6321`](https://github.com/ash-r1/type-git/commit/e5a63210913ea939a093c7d43709d279b170e0b4) Thanks [@ash-r1](https://github.com/ash-r1)! - `GitError.pushRejections()` reads a ref Git itself rejected (`[rejected]`) by the last `->` of the line, so a source revision that holds ` -> <word> (` (for example `:/a -> b (c)`) no longer splits early. Git's own reasons never hold `->`. For a ref the remote rejected, whose reason may hold `->`, the first arrow is still used, and the documentation now says so.
+
+- [#577](https://github.com/ash-r1/type-git/pull/577) [`ad962ad`](https://github.com/ash-r1/type-git/commit/ad962ad0c69b4df8b6f961b9c17ea25c491c8114) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict grammar now records that `stash list` exits with the status of its `log` child, as Git 2.56 does, instead of a boolean status.
+
+- [#575](https://github.com/ash-r1/type-git/pull/575) [`4268558`](https://github.com/ash-r1/type-git/commit/4268558b2d9761d9bc34c48745f99788406903d2) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo(ctx, path, { untrusted: true })` checks the configuration each worktree reads: the
+  shared repository configuration with that worktree's own `config.worktree`, not with the
+  `config.worktree` of the worktree that was opened. A key such as `branch.<name>.remote`, in the
+  shared configuration or in a worktree's file, is refused when it names a remote that worktree
+  does not define, even if the opened worktree defines it. Any `remote.<name>.*` key is refused
+  when the repository's own configuration does not set `remote.<name>.url`, unless `<name>` is
+  itself a network URL (as a filtered fetch from a URL records), and so is any key of
+  `[remote ""]`. A directory below `worktrees` that has no `commondir` and is not a Git directory
+  is not read as a worktree.
+
 ## 0.12.0
 
 ### Minor Changes
