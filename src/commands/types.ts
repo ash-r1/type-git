@@ -2958,10 +2958,10 @@ type CheckedCommandGrammar<
           options: { '--end-of-options': unknown };
           parserExit: { remainingOperands: string };
         }
-      ? EndOfOptionsBoundaryRejected<C, A> extends true
+      ? true extends EndOfOptionsBoundaryRejected<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>
-      : DispatchedEndOfOptionsRejected<C, A> extends true
+      : true extends DispatchedEndOfOptionsRejected<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */

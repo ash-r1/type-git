@@ -26,6 +26,12 @@ export type EndOfOptionsOperandPhaseCases = readonly [
   Check<Refused<'status', [E, ['--'], { operand: 'a' }]>>,
   Check<Refused<'status', [{ operand: 'a' }, E, ['--'], { operand: 'b' }]>>,
   Check<Refused<'status', [E, ['-s']]>>,
+  // A union element is refused when any member is refused, and kept when every member is accepted.
+  Check<Refused<'status', [E, readonly ['--'] | { readonly operand: 'a' }]>>,
+  Check<Accepted<'status', [E, { readonly operand: 'a' } | { readonly operand: 'b' }]>>,
+  Check<
+    Refused<'stash', [{ operand: 'push' }, E, { operand: 'x' }, readonly ['--'] | { operand: 'a' }]>
+  >,
   Check<Refused<'status', [E, E, { operand: 'a' }]>>,
   Check<Accepted<'status', [['-h'], E, { operand: '-x' }]>>,
   Check<Accepted<'add', [E, W, { operand: 'a' }]>>,
