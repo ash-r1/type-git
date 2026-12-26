@@ -1,5 +1,11 @@
 # type-git
 
+## 0.12.5
+
+### Patch Changes
+
+- [#596](https://github.com/ash-r1/type-git/pull/596) [`66560c4`](https://github.com/ash-r1/type-git/commit/66560c408dc407d01950f9e102c847f545775a98) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `command()` types now refuse what the builder already refuses after a typed `['--end-of-options']` in `log`, `show`, `whatchanged`, `reflog` (and `reflog show`), `stash show` and `stash list`: an option tuple after the marker, even after `['--']`, and an operand `--` before the separator. These calls type-checked and then failed at run time. Help before the marker still exits, as before.
+
 ## 0.12.4
 
 ### Patch Changes
