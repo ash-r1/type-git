@@ -1674,9 +1674,9 @@ whenever one follows, an option word, an operand or `--` included, and uses the 
 only when the option is the last word. A bare tuple followed by another token would therefore
 not mean what the tokens say (`[['--merged'], { operand: 'main' }]` is `--merged=main` to Git,
 not a pattern), so branch and tag accept a bare tuple only as the last token, or after a help
-word that exits first; the value is spelled in the tuple. tag reads `--points-at` the same way. A tuple whose value is `undefined` (or may be,
-by its type) is emitted as the bare flag, so the same rule applies to it. `node scripts/last-arg-default-corpus.mjs
---check` reproduces 325 Git 2.56.1 outcomes (150 for branch, 175 for tag), each recording whether
+word that exits first; the value is spelled in the tuple. tag reads `--points-at` the same way.
+A tuple whose value is `undefined` (or may be, by its type) is emitted as the bare flag, so the
+same rule applies to it. `node scripts/last-arg-default-corpus.mjs --check` reproduces 325 Git 2.56.1 outcomes (150 for branch, 175 for tag), each recording whether
 Git took the next word as the value. for-each-ref and refs list read these options the same way
 and are deferred.
 

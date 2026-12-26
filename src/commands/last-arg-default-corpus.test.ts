@@ -95,6 +95,22 @@ describe('LASTARG_DEFAULT options of branch and tag', () => {
   });
 });
 
+describe('tag LASTARG_DEFAULT boundaries', () => {
+  it('refuses a following separator or help word, and accepts help before the option', () => {
+    for (const following of [[['--'], { operand: 'v1' }], [['-h']], [['--help-all']]]) {
+      expect(() => commandArguments('tag', [['--contains'], ...following] as never, true)).toThrow(
+        GitArgumentError,
+      );
+    }
+    expect(
+      commandArguments('tag', [['--help-all'], ['--contains'], ['-l']] as never, true),
+    ).toEqual(['tag', '--help-all', '--contains', '-l']);
+    expect(
+      commandArguments('tag', [['--no-points-at'], ['--points-at', 'v1']] as never, true),
+    ).toEqual(['tag', '--no-points-at', '--points-at=v1']);
+  });
+});
+
 describe('a LASTARG_DEFAULT tuple with an undefined value', () => {
   it('is the bare flag, refused before another token and accepted as the last one', () => {
     expect(() =>
