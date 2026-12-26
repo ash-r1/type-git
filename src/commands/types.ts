@@ -2988,9 +2988,9 @@ type EndOfOptionsRejected<
     : OwnEndOfOptionsRejected<C, A>
   : OwnEndOfOptionsRejected<C, A>;
 /**
- * A LASTARG_DEFAULT option (branch --contains, --merged, ...) takes the next word as its value
- * whenever one follows, so a bare tuple is accepted only as the last token, or after help.
- * Checked for branch; tag, for-each-ref and refs list are deferred (see build.ts).
+ * A LASTARG_DEFAULT option (branch or tag --contains, --merged, ...) takes the next word as its
+ * value whenever one follows, so a bare tuple is accepted only as the last token, or after help.
+ * Checked for branch and tag; for-each-ref and refs list are deferred (see build.ts).
  */
 type BareLastArgDefaultRejected<
   C extends GitCommandName,
@@ -3023,7 +3023,9 @@ type BranchBareLastArgDefault<C extends GitCommandName, A extends readonly unkno
   C,
 ] extends ['branch']
   ? BareLastArgDefaultRejected<'branch', A>
-  : false;
+  : [C] extends ['tag']
+    ? BareLastArgDefaultRejected<'tag', A>
+    : false;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],

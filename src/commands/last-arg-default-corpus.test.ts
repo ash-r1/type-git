@@ -23,6 +23,7 @@ const OPTIONS: readonly string[] = [
   '--without',
   '--merged',
   '--no-merged',
+  '--points-at',
 ];
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
@@ -45,13 +46,17 @@ const bare = (row: Row): number =>
 const helpFirst = (row: Row): boolean =>
   row.tokens.slice(0, bare(row)).some((token) => Array.isArray(token) && token[0] === '-h');
 
-describe('LASTARG_DEFAULT options of branch', () => {
+describe('LASTARG_DEFAULT options of branch and tag', () => {
   it('witnesses, for every option, Git taking the next word as the value', () => {
-    for (const option of OPTIONS) {
-      expect(
-        corpus.cases.some((row) => row.valueTaken && row.argv.includes(option)),
-        option,
-      ).toBe(true);
+    for (const command of ['branch', 'tag']) {
+      for (const option of OPTIONS.filter((name) => command === 'tag' || name !== '--points-at')) {
+        expect(
+          corpus.cases.some(
+            (row) => row.command === command && row.valueTaken && row.argv.includes(option),
+          ),
+          `${command} ${option}`,
+        ).toBe(true);
+      }
     }
   });
 
@@ -101,6 +106,14 @@ describe('a LASTARG_DEFAULT tuple with an undefined value', () => {
     expect(commandArguments('branch', [['--contains', undefined]] as never, true)).toEqual([
       'branch',
       '--contains',
+    ]);
+    expect(() =>
+      commandArguments('tag', [['--points-at', undefined], ['-l']] as never, true),
+    ).toThrow(GitArgumentError);
+    expect(commandArguments('tag', [['-l'], ['--points-at', undefined]] as never, true)).toEqual([
+      'tag',
+      '-l',
+      '--points-at',
     ]);
   });
 });

@@ -1334,7 +1334,10 @@
         "src/commands/reference-full-help.test.ts",
         "test/types/reference-full-help.ts",
         "src/commands/tag-closure-corpus.test.ts",
-        "test/types/tag-closure-corpus.ts"
+        "test/types/tag-closure-corpus.ts",
+        "scripts/last-arg-default-corpus.mjs",
+        "src/commands/last-arg-default-corpus.test.ts",
+        "test/types/last-arg-default.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. A tag closure over builtin/tag.c now records every refusal site. 11,635 independent Git 2.55.0 outcomes (scripts/tag-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -1664,6 +1667,18 @@
             ]
           },
           {
+            "id": "last-word-default",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--contains, --no-contains, --with, --without, --merged, --no-merged and --points-at are PARSE_OPT_LASTARG_DEFAULT: get_arg gives them the next word as their value whenever one follows (an option word, an operand or \"--\" included) and the default HEAD only when the option is the last word. The typed API therefore accepts a bare tuple only as the last token (or after a help word, which exits first) and refuses it before any other token, where Git would read that token as the object; the value is spelled in the tuple, as in [\"--contains\", \"v1\"] (a type-git restriction where the next word happens to name an object). A tuple whose value is undefined, or may be by its type, is emitted as the bare flag and follows the same rule. --no-points-at takes no value.",
+            "evidence": [
+              "scripts/last-arg-default-corpus.mjs",
+              "test/fixtures/last-arg-default-corpus.json",
+              "src/commands/last-arg-default-corpus.test.ts",
+              "test/types/last-arg-default.ts"
+            ]
+          },
+          {
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
@@ -1772,7 +1787,7 @@
             "kind": "operands",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "The object to tag and the --contains, --no-contains, --merged, --no-merged and --points-at values must name objects; empty values are refused while parsing.",
+            "summary": "The object to tag and the --contains, --no-contains, --merged, --no-merged and --points-at values must name objects; empty values are refused while parsing. A bare LASTARG_DEFAULT option before another token is refused by the typed API (last-word-default).",
             "reason": "Resolution depends on the refs and objects of the repository."
           }
         ]

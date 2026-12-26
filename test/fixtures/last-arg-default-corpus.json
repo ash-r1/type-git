@@ -3336,6 +3336,3898 @@
       "status": 0,
       "diagnostic": "",
       "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--contains",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-contains",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--with"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--with",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--with",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--with",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--without"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--without",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--without",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--without",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "-l"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "-l"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "-n"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "-n"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "v*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "v*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--merged",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "-l"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "-l"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -l",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "-n"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "-n"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -n",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "v*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "v*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name v*",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--no-merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--no-merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--no-merged",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--points-at"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '-l'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "-l"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '-l'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "-l"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "-l"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '-n'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "-n"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '-n'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "-n"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "-n"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '--list'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '--list'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v1"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "v1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "v2"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name 'v*'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "v*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name 'v*'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        {
+          "operand": "v*"
+        }
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "v*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "v2"
+        }
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "--",
+        "v2"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '--'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "--points-at"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "--points-at",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '--merged'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-l"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-l",
+        "--points-at",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name '--merged'",
+      "valueTaken": true
+    },
+    {
+      "command": "tag",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--points-at"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "tag",
+        "-h",
+        "--points-at",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
     }
   ]
 }

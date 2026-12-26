@@ -275,13 +275,13 @@ export function commandArguments(
 }
 
 /**
- * The priority commands whose LASTARG_DEFAULT options are checked. tag, for-each-ref and refs list
- * read theirs the same way; they are deferred with the other lower-frequency commands.
+ * The commands whose LASTARG_DEFAULT options are checked. for-each-ref and refs list read theirs
+ * the same way; they are deferred with the other lower-frequency commands.
  */
-const LAST_WORD_DEFAULT_COMMANDS: ReadonlySet<GitCommandName> = new Set(['branch']);
+const LAST_WORD_DEFAULT_COMMANDS: ReadonlySet<GitCommandName> = new Set(['branch', 'tag']);
 
 /**
- * A PARSE_OPT_LASTARG_DEFAULT option (branch --contains, --merged, ...) takes the next word as
+ * A PARSE_OPT_LASTARG_DEFAULT option (branch or tag --contains, --merged, ...) takes the next word as
  * its value whenever one follows, even an option word or "--"; only as the last word does it
  * use its default. A bare tuple followed by another token would therefore not mean what the
  * tokens say, so it is refused; spell the value, as in ['--contains', 'HEAD']. Help reached
