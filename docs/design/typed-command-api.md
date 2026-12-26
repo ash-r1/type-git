@@ -1666,6 +1666,19 @@ word; `src/commands/end-of-options-operand-phase-corpus.test.ts` checks that the
 only the matching spelling, and never both for one argv. The type mirror is
 `test/types/end-of-options-operand-phase.ts`.
 
+## LASTARG_DEFAULT options of branch
+
+`--contains`, `--no-contains`, `--with`, `--without`, `--merged` and `--no-merged` are
+`PARSE_OPT_LASTARG_DEFAULT`. parse-options' `get_arg` gives them the next word as their value
+whenever one follows, an option word, an operand or `--` included, and uses the default `HEAD`
+only when the option is the last word. A bare tuple followed by another token would therefore
+not mean what the tokens say (`[['--merged'], { operand: 'main' }]` is `--merged=main` to Git,
+not a pattern), so branch accepts a bare tuple only as the last token, or after a help word that
+exits first; the value is spelled in the tuple. A tuple whose value is `undefined` (or may be,
+by its type) is emitted as the bare flag, so the same rule applies to it. `node scripts/last-arg-default-corpus.mjs
+--check` reproduces 150 Git 2.56.1 outcomes, each recording whether Git took the next word as the
+value. tag, for-each-ref and refs list read these options the same way and are deferred.
+
 ## Native aliases in clone, fetch and push
 
 The long-spelling compiler models `parse-options.c:preprocess_options`,
