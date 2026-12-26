@@ -103,6 +103,17 @@ export function checkClosureShape(scope, closure, exclusions) {
 }
 
 /**
+ * The spec/upstream file that records the refusal sites of closures audited against `release`.
+ * Closures of the baseline of record share git-refusal-sites.json; a closure that still names an
+ * earlier release (between a baseline change and its re-audit) is compared with a snapshot of
+ * that release, so its recorded sites stay checkable while the scope reads as partial.
+ */
+export function refusalSnapshotName(release, baseline) {
+  if (!/^\d+\.\d+\.\d+$/.test(release ?? '')) throw new Error(`Not a Git release: ${release}`);
+  return release === baseline ? 'git-refusal-sites' : `git-refusal-sites-${release}`;
+}
+
+/**
  * Compare a closure with the refusal-site snapshot extracted from the pinned source.
  * Returns problems as strings; an empty list means the closure names exactly the sites
  * and same-file references of the functions it lists.

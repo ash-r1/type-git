@@ -3,6 +3,7 @@ import {
   checkClosureShape,
   closureSourceProblems,
   completionGaps,
+  refusalSnapshotName,
   REQUIRED_KINDS,
   siteLabel,
 } from './audit-completion.mjs';
@@ -204,5 +205,14 @@ static int callback_fn(void) { return 0; }
 
   it('refuses a missing function', () => {
     expect(() => refusalSites(source, 'cmd_missing')).toThrow('expected one definition, found 0');
+  });
+});
+
+describe('refusal-site snapshots per release', () => {
+  it('names the baseline snapshot and one file per earlier release', () => {
+    expect(refusalSnapshotName('2.98.0', '2.98.0')).toBe('git-refusal-sites');
+    expect(refusalSnapshotName('2.56.1', '2.98.0')).toBe('git-refusal-sites-2.56.1');
+    expect(() => refusalSnapshotName('../x', '2.98.0')).toThrow('Not a Git release');
+    expect(() => refusalSnapshotName(undefined, '2.98.0')).toThrow('Not a Git release');
   });
 });
