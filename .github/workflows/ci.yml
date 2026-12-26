@@ -61,12 +61,28 @@ jobs:
           git clone --quiet --depth 1 --branch "v$GIT_VERSION" https://github.com/git/git.git git
           git clone --quiet --depth 1 --branch "v$LFS_VERSION" https://github.com/git-lfs/git-lfs.git lfs
           git clone --quiet --depth 1 --branch "v$COBRA_VERSION" https://github.com/spf13/cobra.git cobra
+          # Closures that still name an earlier release keep a refusal-site snapshot of that release
+          # (spec/upstream/git-refusal-sites-<release>.json); fetch each such source as well.
+          EARLIER=""
+          for file in "$GITHUB_WORKSPACE"/spec/upstream/git-refusal-sites-*.json; do
+            [ -e "$file" ] || continue
+            release="${file##*/git-refusal-sites-}"
+            release="${release%.json}"
+            if ! [[ "$release" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Not a Git release: $file" >&2
+              exit 1
+            fi
+            git clone --quiet --depth 1 --branch "v$release" https://github.com/git/git.git "git-$release"
+            EARLIER="$EARLIER --earlier-git=$RUNNER_TEMP/upstream/git-$release"
+          done
+          echo "EARLIER_GIT=$EARLIER" >> "$GITHUB_ENV"
       - name: Verify source fingerprints and reproduce the extracted snapshots
         # C option tables are checked by source hash only: reproducing their preprocessing needs
         # the compiler/target profile recorded in spec/upstream/git-option-tables.json.
         run: >-
           node scripts/verify-upstream.mjs
           "$RUNNER_TEMP/upstream/git" "$RUNNER_TEMP/upstream/lfs" "$RUNNER_TEMP/upstream/cobra"
+          $EARLIER_GIT
 
   typecheck:
     name: Type Check

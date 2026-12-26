@@ -9,12 +9,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { DiffOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 
 // `--merge-base` was added in Git 2.30; the legacy Git job (2.25) only checks the refusals.
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// diff --merge-base arrived in Git 2.30.
+const USE_LEGACY_VERSION = !gitAtLeast(2, 30);
 
 describe('diff mergeBase', () => {
   let root: string;

@@ -3,10 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
-
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 describe('selected Git diff residual dispatch and raw-word scans', () => {
   let root: string;
@@ -95,9 +94,9 @@ describe('selected Git diff residual dispatch and raw-word scans', () => {
 
   it('records the legacy HEAD-by-hand --merge-base difference explicitly', () => {
     const result = git(['diff', '--cached', '--merge-base']);
-    // Git 2.25 predates diff --merge-base; its diff-index residual loop prints usage.
+    // Git before 2.30 has no diff --merge-base; its diff-index residual loop prints usage.
     // The typed API follows the pinned Git 2.55 grammar and accepts the spelling.
-    expect(result.status).toBe(legacy ? 129 : 0);
+    expect(result.status).toBe(gitAtLeast(2, 30) ? 0 : 129);
     expect(commandArguments('diff', [['--cached'], ['--merge-base']], true)).toEqual([
       'diff',
       '--cached',
@@ -144,10 +143,10 @@ describe('selected Git diff residual dispatch and raw-word scans', () => {
     rejects('diff --no-index', [{ operand: '-' }, { operand: 'b' }, { operand: 'a' }]);
 
     const pathspec = git(['diff', '--no-index', 'd1', 'd2', 'f']);
-    // Git 2.25 (and other releases before no-index pathspecs) requires exactly two paths;
-    // Git 2.55 limits two directories by pathspec. Directory detection is filesystem-dependent,
-    // so the typed API follows the pinned grammar and leaves the decision to the selected Git.
-    if (legacy) {
+    // Git before 2.51 (no-index pathspecs) requires exactly two paths; later Git limits two
+    // directories by pathspec. Directory detection is filesystem-dependent, so the typed API
+    // follows the pinned grammar and leaves the decision to the selected Git.
+    if (!gitAtLeast(2, 51)) {
       expect(pathspec.status).toBe(129);
     } else {
       expect([1, 129]).toContain(pathspec.status);
