@@ -6,11 +6,10 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
-
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 describe('final scalar constraints', () => {
   let root: string;
@@ -143,22 +142,25 @@ describe('final scalar constraints', () => {
     }
   });
 
-  it.skipIf(legacy)(
-    'rejects invalid filters in convenience methods before spawning Git',
-    async () => {
-      const git = createContext({ home: root, inheritEnv: false, env });
-      const repo = await tg.openRepo(git, root);
-      for (const filter of ['', 'invalid', 'tree:-1', 'combine:auto']) {
-        await expect(tg.clone(git, root, join(root, 'unused'), { filter })).rejects.toBeInstanceOf(
-          GitArgumentError,
-        );
-        await expect(tg.submoduleUpdate(repo, { init: true, filter })).rejects.toBeInstanceOf(
-          GitArgumentError,
-        );
-      }
+  it('rejects invalid filters in convenience methods before spawning Git', async () => {
+    const git = createContext({ home: root, inheritEnv: false, env });
+    const repo = await tg.openRepo(git, root);
+    // Git before 2.39 parses `tree:-1` as a huge unsigned depth (git_parse_unsigned took no
+    // sign check), so type-git leaves that filter to such a Git.
+    const filters = ['', 'invalid', 'combine:auto', ...(gitAtLeast(2, 39) ? ['tree:-1'] : [])];
+    for (const filter of filters) {
+      await expect(tg.clone(git, root, join(root, 'unused'), { filter })).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+      await expect(tg.submoduleUpdate(repo, { init: true, filter })).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
+    // `submodule update --filter` needs Git 2.36.
+    if (gitAtLeast(2, 36)) {
       await tg.submoduleUpdate(repo, { init: true, filter: 'blob:none' });
-    },
-  );
+    }
+  });
 
   it.each([
     1, 4294967297, -4294967295,

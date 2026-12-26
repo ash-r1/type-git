@@ -9,7 +9,6 @@ import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // Git 2.54 added the clone/fetch "auto" filter, which the reset sequences below are built around.
 const autoFilter = gitAtLeast(2, 54);
 const valid = [
@@ -118,7 +117,7 @@ const byteCorpus = JSON.parse(
   readFileSync(new URL('../../test/fixtures/object-filter-corpus.json', import.meta.url), 'utf8'),
 ) as { cases: { filter: string; valid: boolean }[] };
 
-describe.skipIf(legacy)('Git 2.55 object-filter callbacks', () => {
+describe('Git 2.55 object-filter callbacks', () => {
   let root: string;
   let env: NodeJS.ProcessEnv;
   let abi: { longBits: 32 | 64; sizeTBits: 32 | 64; binaryIntegers: boolean };

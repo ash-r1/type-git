@@ -13,7 +13,6 @@ import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // Releases (observed on every Git from 2.43 to 2.55) whose native parser these comparisons need:
 // rebase --empty=stop (2.45), --strategy accepted alongside cherry-pick/revert --quit (2.48),
 // and tag listings that accept a cleared --trailer vector (2.54).
@@ -145,7 +144,7 @@ describe('merge, rebase and sequencer parser grammars', () => {
       );
     },
   );
-  it.skipIf(legacy)('treats an empty rebase-merges value as an active merge request', () => {
+  it('treats an empty rebase-merges value as an active merge request', () => {
     for (const tokens of [
       [['--apply'], ['--rebase-merges', '']],
       [['--rebase-merges', ''], ['--apply']],
