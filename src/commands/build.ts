@@ -602,6 +602,18 @@ function buildArguments(
         separatorIndex >= 0 &&
         (spec.parserExit.remainingSeparator?.maxIndex === undefined ||
           separatorIndex <= spec.parserExit.remainingSeparator.maxIndex);
+      // A typed marker that the pass did not stop at was read as something else: the value of a
+      // LASTARG_DEFAULT option (branch --contains takes the next word) or a word after "--".
+      if (
+        spec.parserExit.keepEndOfOptions === false &&
+        Object.hasOwn(spec.options, '--end-of-options') &&
+        !pass.consumedEndOfOptions &&
+        args.some((arg) => Array.isArray(arg) && arg.length === 1 && arg[0] === '--end-of-options')
+      ) {
+        throw new GitArgumentError(
+          `${command}: Git does not read this --end-of-options as the marker; it is the value of the option before it or follows "--"`,
+        );
+      }
       if (
         operandsOnly &&
         (pass.literalOption ||
@@ -610,6 +622,22 @@ function buildArguments(
           (recognizedSeparator && wordsLiteral[separatorIndex] === true))
       ) {
         rejectLiteralOption();
+      }
+      // After a consumed --end-of-options the operand phase reads "--" as its boundary only
+      // where it looks for one (checkout: the first; reset: index 0 or 1; stash push: the first
+      // word). A typed ["--"] anywhere else is an operand word to Git and separates nothing.
+      if (operandsOnly && pass.consumedEndOfOptions) {
+        for (const [index, word] of words.entries()) {
+          if (
+            word === '--' &&
+            wordsLiteral[index] !== true &&
+            !(recognizedSeparator && index === separatorIndex)
+          ) {
+            throw new GitArgumentError(
+              `${command}: Git reads this -- as an operand word, not as a separator; spell a literal word as { operand: '--' }`,
+            );
+          }
+        }
       }
       const revision = operandsOnly ? undefined : revisionParserPass(spec, words, wordsLiteral);
       // A native exit in the retained stream still happens before execution.

@@ -1632,6 +1632,39 @@ selectable numeric/ABI/callback alternatives remain in place. All fixture files
 and source roots stay in the same project, without restoring the old batch
 runner or its incremental cache.
 
+## `--end-of-options` in the priority parse-options commands
+
+Status, add (and its alias stage), commit, switch, restore, branch, checkout, clone, fetch,
+pull, push, merge, rebase, reset and stash push accept `['--end-of-options']`. Their ordinary
+option pass consumes the marker, so every later word reaches the command's operand phase
+unchanged, and that phase alone decides what a later `--` is:
+
+- checkout takes the first one as its reference/path boundary, reset one at operand index 0
+  or 1 (operands before the marker count, because parse-options keeps them in front), and stash
+  push only a first retained word. There the boundary is spelled `['--']`, and
+  `{ operand: '--' }` in that position is refused;
+- everywhere else, and in every position for the other commands, Git reads `--` as an ordinary
+  path, branch, revision or repository word. It is spelled `{ operand: '--' }`, and a typed
+  `['--']` is refused because it would separate nothing. Pull refuses both spellings: it forwards
+  its repository and refspec words to fetch, which reads a forwarded `--` again as its own
+  boundary.
+
+After the marker an operand starting with `-` is a literal word, and an option tuple is refused
+because Git would read that word as an operand (a type-git restriction). Help before the marker
+still exits. A typed marker that the option pass does not stop at is refused: after a bare
+LASTARG_DEFAULT option such as branch `--contains` or `--merged`, Git takes it as the option's
+value. The implicit push `stash --end-of-options ...` stays refused (cmd_stash retains the marker
+for push_stash); spell `stash push`. The rule applies only after a consumed marker: a later `['--']` without one keeps
+the reading described above (reset's later marker is a path). `diff` still refuses the marker:
+`cmd_diff` scans the words before the first `--` for `--no-index` and reads past
+`--end-of-options`, so `diff --end-of-options --no-index a b` selects the no-index mode.
+
+`node scripts/end-of-options-operand-phase-corpus.mjs --check` reproduces 165 Git 2.56.1
+outcomes. Each `--` row runs in a repository where a file named `--` changed, or reads the
+diagnostic that names the word, and records whether Git read the `--` as a boundary or as a
+word; `src/commands/end-of-options-operand-phase-corpus.test.ts` checks that the builder accepts
+only the matching spelling, and never both for one argv. The type mirror is
+`test/types/end-of-options-operand-phase.ts`.
 
 ## Native aliases in clone, fetch and push
 

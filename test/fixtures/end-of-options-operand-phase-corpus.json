@@ -1,0 +1,5676 @@
+{
+  "git": "2.56.1",
+  "cases": [
+    {
+      "command": "status",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "status",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--porcelain"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--porcelain"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "status",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--porcelain"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--porcelain"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "status",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "status",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--porcelain"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "status",
+        "--porcelain",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "add",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "add",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "add",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "add",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "add",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '-q' did not match any files"
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '-q' did not match any files"
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '-h' did not match any files"
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '-h' did not match any files"
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "add",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "add",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "add",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: pathspec '--end-of-options' did not match any files"
+    },
+    {
+      "command": "commit",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "commit",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "commit",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "commit",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "commit",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "x"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "commit",
+        "-q",
+        "-m",
+        "x",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '--end-of-options' did not match any file(s) known to git"
+    },
+    {
+      "command": "restore",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "restore",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "restore",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "restore",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "restore",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "restore",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "restore",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "restore",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "restore",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '--end-of-options' did not match any file(s) known to git"
+    },
+    {
+      "command": "checkout",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "checkout",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "HEAD",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "checkout",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "HEAD",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: only one reference expected, 2 given."
+    },
+    {
+      "command": "checkout",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: a"
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "checkout",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "checkout",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: pathspec '--end-of-options' did not match any file(s) known to git"
+    },
+    {
+      "command": "reset",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "reset",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "HEAD",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "reset",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "HEAD",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "reset",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Failed to resolve 'a' as a valid tree."
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-q' must come before non-option arguments"
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-q' must come before non-option arguments"
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments"
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-h' must come before non-option arguments"
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "reset",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "reset",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments"
+    },
+    {
+      "command": "stash push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "stash push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "stash push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "stash push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "a",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "word"
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: pathspec ':(prefix:0)-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: pathspec ':(prefix:0)-q' did not match any file(s) known to git"
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: pathspec ':(prefix:0)-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: pathspec ':(prefix:0)-h' did not match any file(s) known to git"
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "push",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: pathspec ':(prefix:0)--end-of-options' did not match any file(s) known to git"
+    },
+    {
+      "command": "switch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: --",
+      "reading": "word"
+    },
+    {
+      "command": "switch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: only one reference expected"
+    },
+    {
+      "command": "switch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: only one reference expected"
+    },
+    {
+      "command": "switch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: only one reference expected"
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: -q"
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: -q"
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: -h"
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid reference: -h"
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "switch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "switch",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "other"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: only one reference expected"
+    },
+    {
+      "command": "branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "new"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "new"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "--",
+        "new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--' is not a valid branch name",
+      "reading": "word"
+    },
+    {
+      "command": "branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "new"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "new"
+        }
+      ],
+      "argv": [
+        "branch",
+        "b",
+        "--end-of-options",
+        "--",
+        "new"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
+    },
+    {
+      "command": "branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "new"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "new"
+        }
+      ],
+      "argv": [
+        "branch",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "new"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
+    },
+    {
+      "command": "branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "new"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "new"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "new",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git branch [<options>] [-r | -a] [--merged] [--no-merged] [(--forked <branch>)...]"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "new"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-q' is not a valid branch name"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-q' is not a valid branch name"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-h' is not a valid branch name"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-h' is not a valid branch name"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "new"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--end-of-options",
+        "--end-of-options",
+        "new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '--end-of-options' is not a valid branch name"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "--end-of-options",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --end-of-options"
+    },
+    {
+      "command": "branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "--end-of-options",
+        "main"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --end-of-options"
+    },
+    {
+      "command": "merge",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "--",
+        "other"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: -- - not something we can merge",
+      "reading": "word"
+    },
+    {
+      "command": "merge",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        "other"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: b - not something we can merge"
+    },
+    {
+      "command": "merge",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "other"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: b - not something we can merge"
+    },
+    {
+      "command": "merge",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "other",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: -- - not something we can merge",
+      "reading": "word"
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: -q - not something we can merge"
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: -q - not something we can merge"
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: -h - not something we can merge"
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: -h - not something we can merge"
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "merge",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "merge",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "other"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "merge: --end-of-options - not something we can merge"
+    },
+    {
+      "command": "rebase",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "--",
+        "main"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '--'",
+      "reading": "word"
+    },
+    {
+      "command": "rebase",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]"
+    },
+    {
+      "command": "rebase",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]"
+    },
+    {
+      "command": "rebase",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "main"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "main"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "main",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rebase [-i] [options] [--exec <cmd>] [--onto <newbase> | --keep-base] [<upstream> [<branch>]]"
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "main"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: cannot rebase: You have unstaged changes."
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '-q'"
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '-q'"
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '-h'"
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '-h'"
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rebase",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "rebase",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "main"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid upstream '--end-of-options'"
+    },
+    {
+      "command": "fetch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "--",
+        "."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "fetch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        "."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "fetch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "fetch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        ".",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: couldn't find remote ref --",
+      "reading": "word"
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "."
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: strange pathname '-q' blocked"
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: strange pathname '-q' blocked"
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: strange pathname '-h' blocked"
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: strange pathname '-h' blocked"
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "fetch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "fetch",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'"
+    },
+    {
+      "command": "pull",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        "--",
+        ".",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "pull",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        ".",
+        "main"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "pull",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        ".",
+        "main"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "pull",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        ".",
+        "main",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "fatal: couldn't find remote ref b"
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        ".",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        "-q",
+        "main"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "fatal: 'main' does not appear to be a git repository"
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        "-q",
+        "main"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "fatal: 'main' does not appear to be a git repository"
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: could not open '.git/FETCH_HEAD' for reading: No such file or directory"
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: could not open '.git/FETCH_HEAD' for reading: No such file or directory"
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "pull",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "pull",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        ".",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        "--",
+        ".",
+        "main:pushed"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        ".",
+        "main:pushed"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        ".",
+        "main:pushed"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'",
+      "reading": "word"
+    },
+    {
+      "command": "push",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        ".",
+        "main:pushed",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: src refspec -- does not match any",
+      "reading": "word"
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        ".",
+        "main:pushed"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        "-q",
+        "main:pushed"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: strange pathname '-q' blocked"
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        "-q",
+        "main:pushed"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: strange pathname '-q' blocked"
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: The current branch main has no upstream branch."
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: The current branch main has no upstream branch."
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "push",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "."
+        },
+        {
+          "operand": "main:pushed"
+        }
+      ],
+      "argv": [
+        "push",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        ".",
+        "main:pushed"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid refspec '.'"
+    },
+    {
+      "command": "clone",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "cloned"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "--",
+        "cloned"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: '<tmp>/repo/--' does not look like a v2 or v3 bundle file",
+      "reading": "word"
+    },
+    {
+      "command": "clone",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "cloned"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "b",
+        "--end-of-options",
+        "--",
+        "cloned"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "fatal: Too many arguments."
+    },
+    {
+      "command": "clone",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "cloned"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "b"
+        },
+        {
+          "operand": "b"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "b",
+        "b",
+        "--end-of-options",
+        "--",
+        "cloned"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "fatal: Too many arguments."
+    },
+    {
+      "command": "clone",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "cloned"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "cloned"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "cloned",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "fatal: Too many arguments."
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "../seed"
+        },
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "../seed",
+        "cloned"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        },
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "-q",
+        "cloned"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '-q' does not exist"
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "-q",
+        "cloned"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '-q' does not exist"
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '-h' does not exist"
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '-h' does not exist"
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "clone",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "../seed"
+        },
+        {
+          "operand": "cloned"
+        }
+      ],
+      "argv": [
+        "clone",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "../seed",
+        "cloned"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "fatal: Too many arguments."
+    }
+  ]
+}
