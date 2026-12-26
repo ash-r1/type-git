@@ -71,6 +71,8 @@ describe('remote type-git restrictions', () => {
       ['remote rename', [['--'], { operand: 'o' }, { operand: '--upload-pack=x' }]],
       ['remote update', [['--'], { operand: '--upload-pack=x' }]],
       ['remote update', [['--'], { operand: 'o' }, { operand: '--' }]],
+      // Git 2.56 answers this with fetch's usage and status 0; the corpus tolerates that row.
+      ['remote update', [['--'], { operand: '-h' }]],
     ] as const) {
       expect(accepts(command, [...tokens], []), JSON.stringify(tokens)).toMatch(/fetch/);
     }
