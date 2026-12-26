@@ -12,7 +12,6 @@ import { COMMAND_SPECS } from './generated.js';
 import type { CommandSpec } from './spec.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 const integerError = /expects (?:a numerical|an integer|a non-negative integer) value|not in range/;
 
 describe('compiler-recorded native integer parsers', () => {
@@ -53,7 +52,7 @@ describe('compiler-recorded native integer parsers', () => {
     binaryIntegers =
       (binary.status === 0 || binary.status === 129) &&
       (binary.stdout + binary.stderr).includes('usage:');
-    if (!(legacy || binaryIntegers)) {
+    if (!binaryIntegers) {
       expect(binary.status).toBe(128);
       expect(binary.stderr).toContain('invalid filter-spec');
     }
@@ -90,123 +89,119 @@ describe('compiler-recorded native integer parsers', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it.skipIf(legacy)(
-    'matches native width, radix, sign, unit and whitespace boundaries',
-    () => {
-      const profiles = [
-        { command: 'column', flag: '--width', signed: true, bits: 32, nativeWidth: undefined },
-        { command: 'column', flag: '--raw-mode', signed: false, bits: 32, nativeWidth: undefined },
-        {
-          command: 'pack-objects',
-          flag: '--max-pack-size',
-          signed: false,
-          bits: longBits,
-          nativeWidth: 'long',
-        },
-      ] as const;
-      const lexical = [
-        '',
-        ' ',
-        '+',
-        '-',
-        '0',
-        '-0',
-        '+0',
-        '00',
-        '08',
-        '0x',
-        '0b',
-        '0Xf',
-        '0B11',
-        '  +010k',
-        '\t1M',
-        '1g',
-        '-2G',
-        '1 ',
-        '1.0',
-        '1e3',
-        '1kb',
-        '1K',
-        '0x1g',
-        '0b11k',
-        '1\n',
-        '\u00a01',
-      ];
-      for (const profile of profiles) {
-        const parser = {
-          kind: 'integer',
-          signed: profile.signed,
-          bits: profile.bits,
-          nativeWidth: profile.nativeWidth,
-        } as const;
-        const acceptsNegativeMagnitude = profile.nativeWidth === 'long' && negativeMagnitudes;
-        const limit = 1n << BigInt(profile.bits - (profile.signed ? 1 : 0));
-        const values = [...lexical];
-        for (const boundary of [0n, limit, -limit]) {
-          for (let offset = -2n; offset <= 2n; offset++) {
-            const value = boundary + offset;
-            const sign = value < 0n ? '-' : '';
-            const magnitude = value < 0n ? -value : value;
-            values.push(
-              String(value),
-              `${sign}0x${magnitude.toString(16)}`,
-              `${sign}0${magnitude.toString(8)}`,
-              `${sign}0b${magnitude.toString(2)}`,
-            );
-          }
-        }
-        for (const [unit, power] of [
-          ['k', 10n],
-          ['m', 20n],
-          ['g', 30n],
-        ] as const) {
-          for (const value of [(limit >> power) - 1n, limit >> power, (limit >> power) + 1n]) {
-            values.push(`${value}${unit}`, `-${value}${unit}`);
-          }
-        }
-        for (const value of new Set(values)) {
-          const native = spawnSync(
-            'git',
-            ['-C', root, ...profile.command.split(' '), `${profile.flag}=${value}`, '-h'],
-            { env, encoding: 'utf8', timeout: 5000 },
+  it('matches native width, radix, sign, unit and whitespace boundaries', () => {
+    const profiles = [
+      { command: 'column', flag: '--width', signed: true, bits: 32, nativeWidth: undefined },
+      { command: 'column', flag: '--raw-mode', signed: false, bits: 32, nativeWidth: undefined },
+      {
+        command: 'pack-objects',
+        flag: '--max-pack-size',
+        signed: false,
+        bits: longBits,
+        nativeWidth: 'long',
+      },
+    ] as const;
+    const lexical = [
+      '',
+      ' ',
+      '+',
+      '-',
+      '0',
+      '-0',
+      '+0',
+      '00',
+      '08',
+      '0x',
+      '0b',
+      '0Xf',
+      '0B11',
+      '  +010k',
+      '\t1M',
+      '1g',
+      '-2G',
+      '1 ',
+      '1.0',
+      '1e3',
+      '1kb',
+      '1K',
+      '0x1g',
+      '0b11k',
+      '1\n',
+      '\u00a01',
+    ];
+    for (const profile of profiles) {
+      const parser = {
+        kind: 'integer',
+        signed: profile.signed,
+        bits: profile.bits,
+        nativeWidth: profile.nativeWidth,
+      } as const;
+      const acceptsNegativeMagnitude = profile.nativeWidth === 'long' && negativeMagnitudes;
+      const limit = 1n << BigInt(profile.bits - (profile.signed ? 1 : 0));
+      const values = [...lexical];
+      for (const boundary of [0n, limit, -limit]) {
+        for (let offset = -2n; offset <= 2n; offset++) {
+          const value = boundary + offset;
+          const sign = value < 0n ? '-' : '';
+          const magnitude = value < 0n ? -value : value;
+          values.push(
+            String(value),
+            `${sign}0x${magnitude.toString(16)}`,
+            `${sign}0${magnitude.toString(8)}`,
+            `${sign}0b${magnitude.toString(2)}`,
           );
-          expect(native.error, `${profile.command} ${value}`).toBeUndefined();
-          expect([0, 129], native.stderr).toContain(native.status);
-          const accepted = !integerError.test(native.stderr);
-          if (accepted) {
-            expect(native.stdout + native.stderr).toContain('usage:');
-          }
-          expect(
-            parseGitScalar(
-              parser,
-              value,
-              undefined,
-              longBits,
-              sizeTBits,
-              binaryIntegers,
-              integerProfile,
-              acceptsNegativeMagnitude,
-            ).valid,
-            `${profile.command} ${JSON.stringify(value)}: ${native.stderr}`,
-          ).toBe(accepted);
-          const build = () =>
-            commandArguments(profile.command, [[profile.flag, value], ['-h']], true, {
-              longBits,
-              sizeTBits,
-              binaryIntegers,
-              integerProfile,
-              negativeMagnitudes: acceptsNegativeMagnitude,
-            });
-          if (accepted) {
-            expect(build).not.toThrow();
-          } else {
-            expect(build).toThrow(GitArgumentError);
-          }
         }
       }
-    },
-    30000,
-  );
+      for (const [unit, power] of [
+        ['k', 10n],
+        ['m', 20n],
+        ['g', 30n],
+      ] as const) {
+        for (const value of [(limit >> power) - 1n, limit >> power, (limit >> power) + 1n]) {
+          values.push(`${value}${unit}`, `-${value}${unit}`);
+        }
+      }
+      for (const value of new Set(values)) {
+        const native = spawnSync(
+          'git',
+          ['-C', root, ...profile.command.split(' '), `${profile.flag}=${value}`, '-h'],
+          { env, encoding: 'utf8', timeout: 5000 },
+        );
+        expect(native.error, `${profile.command} ${value}`).toBeUndefined();
+        expect([0, 129], native.stderr).toContain(native.status);
+        const accepted = !integerError.test(native.stderr);
+        if (accepted) {
+          expect(native.stdout + native.stderr).toContain('usage:');
+        }
+        expect(
+          parseGitScalar(
+            parser,
+            value,
+            undefined,
+            longBits,
+            sizeTBits,
+            binaryIntegers,
+            integerProfile,
+            acceptsNegativeMagnitude,
+          ).valid,
+          `${profile.command} ${JSON.stringify(value)}: ${native.stderr}`,
+        ).toBe(accepted);
+        const build = () =>
+          commandArguments(profile.command, [[profile.flag, value], ['-h']], true, {
+            longBits,
+            sizeTBits,
+            binaryIntegers,
+            integerProfile,
+            negativeMagnitudes: acceptsNegativeMagnitude,
+          });
+        if (accepted) {
+          expect(build).not.toThrow();
+        } else {
+          expect(build).toThrow(GitArgumentError);
+        }
+      }
+    }
+  }, 30000);
 
   it('matches native bare-unit magnitudes under the selected sign policy', () => {
     const cases = [
@@ -364,7 +359,7 @@ describe('compiler-recorded native integer parsers', () => {
     }
   });
 
-  it.skipIf(legacy)('checks callback reachability against independent native help paths', () => {
+  it('checks callback reachability against independent native help paths', () => {
     for (const [command, flag, reached] of [
       ['log', '--inter-hunk-context', false],
       ['reflog show', '--inter-hunk-context', false],

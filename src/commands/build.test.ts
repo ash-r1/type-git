@@ -301,11 +301,9 @@ describe('typed commands against Git LFS', () => {
       ],
     ];
     for (const [name, args, argv] of cases) {
-      if (
-        process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' &&
-        name === 'add' &&
-        argv.includes('--interactive')
-      ) {
+      expect(() => commandArguments(name, args), name).toThrow(GitArgumentError);
+      // Git 2.32 refuses --dry-run with --interactive; older Git starts the interactive add.
+      if (!gitAtLeast(2, 32) && name === 'add' && argv.includes('--interactive')) {
         continue;
       }
       const direct = spawnSync('git', ['-C', repo.workdir, name, ...argv], {
@@ -316,7 +314,6 @@ describe('typed commands against Git LFS', () => {
       });
       expect(direct.error).toBeUndefined();
       expect(direct.status, name).not.toBe(0);
-      expect(() => commandArguments(name, args), name).toThrow(GitArgumentError);
     }
     for (const args of [
       [['--all'], ['--ignore-removal'], ['--update']],
