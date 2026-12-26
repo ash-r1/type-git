@@ -34,6 +34,18 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
  *
  * Wraps: `git rebase`
  *
+ * `continue` runs `git -c core.editor=: rebase --continue`, which commits the resolved step with
+ * the message Git prepared, as when it is saved unchanged in the editor. With `commit.cleanup` set
+ * to `whitespace` or `verbatim`, that message keeps Git's comment lines (the instructions and, in
+ * newer Git, the `# Conflicts:` list); with the default or `strip`, they are removed. `scissors`
+ * removes only what follows the scissors line Git wrote when the step stopped, so a `# Conflicts:`
+ * list written under another setting stays when `scissors` is set only after the stop.
+ * The apply backend (`apply`, and the default before Git 2.26) commits the original message
+ * unchanged instead. type-git does not override the setting here, because it would apply to every
+ * later pick of the rebase too. Keep the default cleanup; or, as `continue` also replays the picks
+ * after the resolved step, reword that commit afterwards with an interactive rebase (`amend` only
+ * reaches it when it was the last pick).
+ *
  * @example
  * ```typescript
  * await git.rebase(repo, { onto: 'main' });

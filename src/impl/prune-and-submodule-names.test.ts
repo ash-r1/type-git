@@ -94,6 +94,54 @@ describe('remotePrune dry run and submodule names', () => {
     expect(paren).toEqual({ state: 'uninitialized', commit, pathAndDescribe: 'p (x)' });
   });
 
+  it('lists what git submodule status prints from a subdirectory and without .gitmodules', async () => {
+    const sub = await tg.init(git, join(base, 'sub-where'), { initialBranch: 'main' });
+    await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
+    const parent = await tg.init(git, join(base, 'parent-where'), { initialBranch: 'main' });
+    await tg.raw(parent, ['commit', '--allow-empty', '-m', 'root']);
+    await mkdir(join(base, 'parent-where', 'pkg'));
+    const pkg = await tg.openRepo(git, join(base, 'parent-where', 'pkg'));
+    // No submodules and no .gitmodules: Git prints nothing and exits 0.
+    expect(await tg.submoduleList(parent)).toEqual([]);
+    expect(await tg.submoduleList(pkg)).toEqual([]);
+
+    for (const path of ['top', 'pkg/inner']) {
+      const added = await tg.raw(parent, [
+        '-c',
+        'protocol.file.allow=always',
+        'submodule',
+        'add',
+        '-q',
+        join(base, 'sub-where'),
+        path,
+      ]);
+      expect(added.exitCode, added.stderr).toBe(0);
+    }
+    await tg.raw(parent, ['commit', '-q', '-m', 'subs']);
+    const commit = (await tg.raw(sub, ['rev-parse', 'HEAD'])).stdout.trim();
+    const expectFrom = async (handle: WorktreeRepo, rests: string[]): Promise<void> => {
+      const list = await tg.submoduleList(handle);
+      expect(list.map((e) => e.pathAndDescribe)).toEqual(await printedRests(handle));
+      expect(list).toEqual(
+        rests.map((pathAndDescribe) => ({ state: 'current', commit, pathAndDescribe })),
+      );
+    };
+    // From a subdirectory every submodule is listed, in index order, relative to it.
+    await expectFrom(pkg, ['inner (heads/main)', '../top (heads/main)']);
+    // Without .gitmodules in the working tree Git reads it from the index.
+    await rm(join(base, 'parent-where', '.gitmodules'));
+    await expectFrom(pkg, ['inner (heads/main)', '../top (heads/main)']);
+    // Without it in the index either, Git reads it from HEAD.
+    await tg.raw(parent, ['rm', '-q', '--cached', '.gitmodules']);
+    await expectFrom(parent, ['pkg/inner (heads/main)', 'top (heads/main)']);
+    await expectFrom(pkg, ['inner (heads/main)', '../top (heads/main)']);
+    // With no .gitmodules anywhere Git cannot map the gitlinks and fails, and so does the call.
+    await tg.raw(parent, ['commit', '-q', '-m', 'remove .gitmodules']);
+    const status = await tg.raw(parent, ['submodule', 'status']);
+    expect(status.exitCode).not.toBe(0);
+    await expect(tg.submoduleList(parent)).rejects.toMatchObject({ kind: 'NonZeroExit' });
+  });
+
   it('lists a conflicted submodule without a commit', async () => {
     const sub = await tg.init(git, join(base, 'sub-conflict'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);

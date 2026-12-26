@@ -10,6 +10,8 @@ export type GitPushRejection = {
   /**
    * The local side as it was given (`main`, `HEAD@{1 day ago}`) when Git prints one
    * (`main -> main`). Absent for most deletions; a deletion with a lease prints `(delete)`.
+   * For a ref the remote rejected, a source that itself holds ` -> <word> (` is cut at its own
+   * arrow, since the remote's reason may hold ` -> ` as well.
    */
   source?: string;
   /**
@@ -75,8 +77,19 @@ function rejectionOf(line: string): GitPushRejection | undefined {
   if (deletion && !NOT_IN_REF_NAME.test(deletion.ref)) {
     return { ...deletion, remote };
   }
-  // The source may hold ` -> ` too: take the first arrow that leaves `<ref>[ (<reason>)]`.
-  for (let arrow = rest.indexOf(' -> '); arrow !== -1; arrow = rest.indexOf(' -> ', arrow + 1)) {
+  // The source may hold ` -> ` too. Git's own reasons (`[rejected]`) never do, so there the
+  // last arrow that leaves `<ref>[ (<reason>)]` is the separator. A remote's reason can hold
+  // ` -> `, so for `[remote rejected]` and `[remote failure]` the first such arrow is; a source
+  // that holds ` -> <word> (` is then misread, which needs an unusual revision expression
+  // (`:/a -> b (c)`).
+  const next = remote
+    ? (from: number) => rest.indexOf(' -> ', from + 1)
+    : (from: number) => (from <= 0 ? -1 : rest.lastIndexOf(' -> ', from - 1));
+  for (
+    let arrow = remote ? rest.indexOf(' -> ') : rest.lastIndexOf(' -> ');
+    arrow !== -1;
+    arrow = next(arrow)
+  ) {
     if (arrow === 0 || rest[arrow - 1] === ' ') {
       continue;
     }
