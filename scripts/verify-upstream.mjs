@@ -114,12 +114,17 @@ try {
   // A closure that still names an earlier release keeps a snapshot of that release; it must be
   // reproduced from that release's source, passed with --earlier-git.
   const releases = (await readdir(new URL('spec/upstream/', root)))
-    .map((file) => /^git-refusal-sites-(.+)\.json$/.exec(file)?.[1])
-    .filter(Boolean);
+    .map((file) => /^git-refusal-sites-(.*)\.json$/.exec(file)?.[1])
+    .filter((release) => release !== undefined);
   const { gitSourceVersion } = await import(new URL('scripts/upstream-baseline.mjs', root).href);
   const sources = new Map();
-  for (const source of earlierGit) sources.set(await gitSourceVersion(source), source);
+  for (const source of earlierGit) {
+    const version = await gitSourceVersion(source);
+    if (sources.has(version)) throw new Error(`--earlier-git names Git ${version} twice`);
+    sources.set(version, source);
+  }
   for (const release of releases) {
+    if (!/^\d+\.\d+\.\d+$/.test(release)) throw new Error(`git-refusal-sites-${release}.json is not named after a Git release`);
     if (release === inventory.baselines.git) throw new Error(`git-refusal-sites-${release}.json repeats the baseline; delete it`);
     const source = sources.get(release);
     if (!source) throw new Error(`git-refusal-sites-${release}.json needs --earlier-git=<Git ${release} source>`);

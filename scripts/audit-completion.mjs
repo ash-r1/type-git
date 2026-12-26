@@ -110,7 +110,13 @@ export function checkClosureShape(scope, closure, exclusions) {
  */
 export function refusalSnapshotName(release, baseline) {
   if (!/^\d+\.\d+\.\d+$/.test(release ?? '')) throw new Error(`Not a Git release: ${release}`);
-  return release === baseline ? 'git-refusal-sites' : `git-refusal-sites-${release}`;
+  if (release === baseline) return 'git-refusal-sites';
+  const order = (a, b) => {
+    const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  };
+  if (order(release, baseline) > 0) throw new Error(`Git ${release} is newer than the baseline ${baseline}`);
+  return `git-refusal-sites-${release}`;
 }
 
 /**

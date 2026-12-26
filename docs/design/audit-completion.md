@@ -18,11 +18,15 @@ corpus size:
 
 - the refusal sites (`die()`, usage, `error()` and `exit()` calls) of the audited functions are
   extracted mechanically from the pinned source by `scripts/refusal-sites.mjs`. The result is
-  recorded in `spec/upstream/git-refusal-sites.json`, which `scripts/verify-upstream.mjs`
-  reproduces byte for byte from the source, like the other upstream snapshots;
-- `pnpm constraints:check` (CI) compares every closure with that snapshot: each extracted
-  site must be named by exactly one obligation, each named site must exist, the source file
-  must match a pinned fingerprint, and every same-file function that an audited function
+  recorded in `spec/upstream/git-refusal-sites.json` (for a closure that still names an
+  earlier release, in `spec/upstream/git-refusal-sites-<release>.json`, see step 6 of the
+  workflow), which `scripts/verify-upstream.mjs` reproduces byte for byte from the source, like
+  the other upstream snapshots;
+- `pnpm constraints:check` (CI) compares every closure with the snapshot of its release: each
+  extracted site must be named by exactly one obligation, each named site must exist, the source
+  file must match a pinned fingerprint (the inventory pins the baseline only; an earlier
+  snapshot must record exactly the functions its closures list, and only its reproduction from
+  that release guards its contents), and every same-file function that an audited function
   calls or references (option callbacks appear as bare identifiers in option tables) must be
   audited as well or waived with a reason;
 - obligations that have no refusal site of their own (parse-options behavior, value
@@ -161,8 +165,8 @@ occurrence with its line.
 ## Workflow
 
 1. Write or extend the closure in `spec/command-audit.json`.
-2. Run `node scripts/import-refusal-sites.mjs <git-baseline-source>` to refresh the snapshot
-   (`node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` for an LFS closure).
+2. Run `node scripts/import-refusal-sites.mjs <git-source>` with the source of the closure's
+   release (the baseline, or the earlier release it still names) to refresh the snapshot (`node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` for an LFS closure).
 3. Run `pnpm constraints:check`; it lists uncovered sites, unknown sites and unlisted
    references.
 4. Before publishing, run `pnpm commands:upstream-check <git-baseline-source> <git-lfs-3.8.0>

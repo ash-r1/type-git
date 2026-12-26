@@ -22,7 +22,21 @@ if (refusalSnapshot.baseline !== inventory.baselines.git) throw new Error('Refus
 // reproduces that snapshot from the release's source (verify-upstream.mjs --earlier-git), is
 // what guards its contents.
 const gitSnapshots = new Map([[inventory.baselines.git, { snapshot: refusalSnapshot, pinned: pinnedGit }]]);
-const closureReleases = new Set(Object.values(audit.commands).flatMap((record) => record.closure && !record.closure.lfs ? [record.closure.git] : []));
+// The functions each release's closures list; a snapshot records exactly these.
+const closureFunctions = new Map();
+for (const [command, record] of Object.entries(audit.commands)) {
+  if (!record.closure || record.closure.lfs) continue;
+  const release = record.closure.git;
+  try {
+    refusalSnapshotName(release, inventory.baselines.git);
+  } catch (error) {
+    throw new Error(`${command}: closure.git: ${error.message}`);
+  }
+  const functions = closureFunctions.get(release) ?? new Set();
+  for (const [file, names] of Object.entries(record.closure.sources ?? {})) for (const name of names) functions.add(`${file}:${name}`);
+  closureFunctions.set(release, functions);
+}
+const closureReleases = new Set(closureFunctions.keys());
 for (const release of closureReleases) {
   if (gitSnapshots.has(release)) continue;
   const name = refusalSnapshotName(release, inventory.baselines.git);
@@ -35,9 +49,23 @@ for (const release of closureReleases) {
   if (snapshot.baseline !== release) throw new Error(`${name}.json is for Git ${snapshot.baseline}`);
   gitSnapshots.set(release, { snapshot, pinned: new Map(Object.entries(snapshot.files).map(([file, record]) => [file, record.sha256])) });
 }
+// An earlier snapshot is not pinned by the inventory, so check here, without the source, that it
+// records the functions its closures list and no others (a closure that left the release, or a
+// function a closure dropped, leaves the snapshot stale until it is imported again).
+for (const [release, functions] of closureFunctions) {
+  if (release === inventory.baselines.git) continue;
+  const { snapshot } = gitSnapshots.get(release);
+  const recorded = new Set(Object.entries(snapshot.files).flatMap(([file, record]) => Object.keys(record.functions ?? {}).map((name) => `${file}:${name}`)));
+  const missing = [...functions].filter((key) => !recorded.has(key));
+  const extra = [...recorded].filter((key) => !functions.has(key));
+  if (missing.length || extra.length) {
+    throw new Error(`${refusalSnapshotName(release, inventory.baselines.git)}.json is stale (missing: ${missing.join(', ') || 'none'}; not listed: ${extra.join(', ') || 'none'}); import it again from the Git ${release} source`);
+  }
+}
 for (const file of await readdir(new URL('spec/upstream/', root))) {
-  const release = /^git-refusal-sites-(.+)\.json$/.exec(file)?.[1];
-  if (!release) continue;
+  const release = /^git-refusal-sites-(.*)\.json$/.exec(file)?.[1];
+  if (release === undefined) continue;
+  if (!/^\d+\.\d+\.\d+$/.test(release)) throw new Error(`spec/upstream/${file}: not named after a Git release`);
   if (release === inventory.baselines.git) throw new Error(`spec/upstream/${file}: the baseline's sites belong in git-refusal-sites.json; delete it`);
   if (!closureReleases.has(release)) throw new Error(`spec/upstream/${file}: no closure names Git ${release}; delete it`);
 }

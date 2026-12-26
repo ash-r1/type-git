@@ -214,5 +214,8 @@ describe('refusal-site snapshots per release', () => {
     expect(refusalSnapshotName('2.56.1', '2.98.0')).toBe('git-refusal-sites-2.56.1');
     expect(() => refusalSnapshotName('../x', '2.98.0')).toThrow('Not a Git release');
     expect(() => refusalSnapshotName(undefined, '2.98.0')).toThrow('Not a Git release');
+    expect(() => refusalSnapshotName('2.99.0', '2.98.0')).toThrow('newer than the baseline');
+    expect(() => refusalSnapshotName('2.100.0', '2.98.0')).toThrow('newer than the baseline');
+    expect(refusalSnapshotName('2.9.0', '2.10.0')).toBe('git-refusal-sites-2.9.0');
   });
 });
