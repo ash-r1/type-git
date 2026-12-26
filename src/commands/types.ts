@@ -2930,22 +2930,63 @@ type TypedMarkerIn<A extends readonly unknown[]> = A extends readonly [infer H, 
     ? true
     : TypedMarkerIn<R>
   : false;
-/** The stash parent hands the words after its subcommand word to that child's grammar. */
-type DispatchedEndOfOptionsRejected<
+/**
+ * The revision-walking commands (log, show, reflog, stash show/list, ...) keep --end-of-options
+ * for setup_revisions, which reads every later word as a revision or path and still takes a raw
+ * "--" word as the path separator. So, unless help exits first, an option after a typed marker
+ * (even after ["--"]) and an operand "--" before the separator are refused, as at run time.
+ */
+type KeptEndOfOptionsRejected<
   C extends GitCommandName,
   A extends readonly unknown[],
-> = A extends readonly [{ operand: infer W extends string }, ...infer R]
-  ? W extends keyof Dispatch<C>
-    ? Dispatch<C>[W] extends infer T extends GitCommandName
-      ? Spec<T> extends {
-          options: { '--end-of-options': unknown };
-          parserExit: { remainingOperands: string };
-        }
-        ? EndOfOptionsBoundaryRejected<T, R>
-        : false
-      : false
-    : false
+> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--']
+    ? false
+    : H extends readonly ['--end-of-options']
+      ? AfterKeptEndOfOptions<R>
+      : H extends readonly [ExitFlag<C, false>, ...unknown[]]
+        ? false
+        : KeptEndOfOptionsRejected<C, R>
   : false;
+type AfterKeptEndOfOptions<
+  A extends readonly unknown[],
+  Ended extends boolean = false,
+> = A extends readonly [infer H, ...infer R]
+  ? H extends { operand: infer V }
+    ? Ended extends false
+      ? LiteralDashDashMember<V> extends true
+        ? true
+        : AfterKeptEndOfOptions<R, Ended>
+      : AfterKeptEndOfOptions<R, Ended>
+    : H extends readonly ['--']
+      ? AfterKeptEndOfOptions<R, true>
+      : true
+  : false;
+/** The marker check of a command with --end-of-options, by how its parser treats the marker. */
+type OwnEndOfOptionsRejected<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+> = Spec<C> extends { options: { '--end-of-options': unknown } }
+  ? Spec<C> extends { parserExit: { remainingOperands: string } }
+    ? EndOfOptionsBoundaryRejected<C, A>
+    : KeptEndOfOptionsRejected<C, A>
+  : false;
+/**
+ * A parent (stash, reflog) hands the words after a subcommand word to that child's grammar;
+ * otherwise the command's own marker check applies.
+ */
+type EndOfOptionsRejected<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+> = Spec<C> extends { dispatch: infer D }
+  ? A extends readonly [{ operand: infer W extends string }, ...infer R]
+    ? W extends keyof D
+      ? D[W] extends infer T extends GitCommandName
+        ? OwnEndOfOptionsRejected<T, R>
+        : false
+      : OwnEndOfOptionsRejected<C, A>
+    : OwnEndOfOptionsRejected<C, A>
+  : OwnEndOfOptionsRejected<C, A>;
 /**
  * A LASTARG_DEFAULT option (branch --contains, --merged, ...) takes the next word as its value
  * whenever one follows, so a bare tuple is accepted only as the last token, or after help.
@@ -2991,14 +3032,11 @@ type CheckedCommandGrammar<
   ? never
   : number extends A['length']
     ? A
-    : Spec<C> extends {
-          options: { '--end-of-options': unknown };
-          parserExit: { remainingOperands: string };
-        }
-      ? true extends EndOfOptionsBoundaryRejected<C, A> | BranchBareLastArgDefault<C, A>
+    : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
+      ? true extends BranchBareLastArgDefault<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>
-      : true extends DispatchedEndOfOptionsRejected<C, A>
+      : true extends EndOfOptionsRejected<C, A> | BranchBareLastArgDefault<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */

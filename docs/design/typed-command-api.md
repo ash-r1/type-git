@@ -1679,6 +1679,18 @@ by its type) is emitted as the bare flag, so the same rule applies to it. `node 
 --check` reproduces 150 Git 2.56.1 outcomes, each recording whether Git took the next word as the
 value. tag, for-each-ref and refs list read these options the same way and are deferred.
 
+## `--end-of-options` kept for setup_revisions
+
+Log, show, whatchanged, reflog (and reflog show), stash show and stash list keep the marker for
+`setup_revisions`, which reads every later word before `--` as a revision and still takes a raw
+`--` word as the path separator. After a typed `['--end-of-options']` the builder refuses an
+option tuple, even after `['--']` (a type-git restriction: Git would read the word as a revision
+or path), and an operand `--` before the separator, unless help exits before the marker. The
+command types refuse the same calls, including through the stash and reflog subcommand
+dispatch, and a union element is refused when any member is. The cases are in
+`test/types/kept-end-of-options.ts`, and `src/commands/kept-end-of-options.test.ts` checks that
+the builder makes the same decision for each.
+
 ## Native aliases in clone, fetch and push
 
 The long-spelling compiler models `parse-options.c:preprocess_options`,

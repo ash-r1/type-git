@@ -4794,7 +4794,9 @@
         "src/commands/empty-file-option-corpus.test.ts",
         "test/types/empty-file-option-corpus.ts",
         "src/commands/end-of-options-dash-word-corpus.test.ts",
-        "test/types/end-of-options-dash-word.ts"
+        "test/types/end-of-options-dash-word.ts",
+        "src/commands/kept-end-of-options.test.ts",
+        "test/types/kept-end-of-options.ts"
       ],
       "remaining": "",
       "typedCommandAPI": true,
@@ -4942,13 +4944,15 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The first option pass stops at --end-of-options and retains it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it, an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The marker is an option word that setup_revisions reads, so it is refused after a revision word that never resolves. Raw --default/--end-of-options residual words are witnessed in the residual argv corpus.",
+            "summary": "The first option pass stops at --end-of-options and retains it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it, an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The marker is an option word that setup_revisions reads, so it is refused after a revision word that never resolves. Raw --default/--end-of-options residual words are witnessed in the residual argv corpus. The command types refuse the same calls: an option tuple after a typed marker, even after [\"--\"], and an operand \"--\" before the separator, unless help exits before the marker (also through the reflog show dispatch).",
             "evidence": [
               "src/commands/literal-operand.test.ts",
               "src/commands/residual-argv.test.ts",
               "src/commands/revision-empty-words-native.test.ts",
               "test/fixtures/residual-argv-corpus.json",
-              "test/types/revision-end-of-options.ts"
+              "test/types/revision-end-of-options.ts",
+              "src/commands/kept-end-of-options.test.ts",
+              "test/types/kept-end-of-options.ts"
             ]
           },
           {
@@ -26739,7 +26743,9 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "src/commands/kept-end-of-options.test.ts",
+        "test/types/kept-end-of-options.ts"
       ],
       "remaining": "",
       "evidence": {
@@ -26907,13 +26913,15 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The first option pass stops at --end-of-options and retains it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it, an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The marker is an option word that setup_revisions reads, so it is refused after a revision word that never resolves. Raw --default/--end-of-options residual words are witnessed in the residual argv corpus.",
+            "summary": "The first option pass stops at --end-of-options and retains it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it, an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The marker is an option word that setup_revisions reads, so it is refused after a revision word that never resolves. Raw --default/--end-of-options residual words are witnessed in the residual argv corpus. The command types refuse the same calls: an option tuple after a typed marker, even after [\"--\"], and an operand \"--\" before the separator, unless help exits before the marker (also through the reflog show dispatch).",
             "evidence": [
               "src/commands/literal-operand.test.ts",
               "src/commands/residual-argv.test.ts",
               "src/commands/revision-empty-words-native.test.ts",
               "test/fixtures/residual-argv-corpus.json",
-              "test/types/revision-end-of-options.ts"
+              "test/types/revision-end-of-options.ts",
+              "src/commands/kept-end-of-options.test.ts",
+              "test/types/kept-end-of-options.ts"
             ]
           },
           {
@@ -28930,7 +28938,9 @@
         "test/types/empty-file-option-corpus.ts",
         "src/commands/reflog-show-closure-corpus.test.ts",
         "test/types/reflog-show-closure-corpus.ts",
-        "src/commands/log-show-option-corpus.test.ts"
+        "src/commands/log-show-option-corpus.test.ts",
+        "src/commands/kept-end-of-options.test.ts",
+        "test/types/kept-end-of-options.ts"
       ],
       "remaining": "",
       "evidence": {
@@ -29094,11 +29104,13 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]).",
+            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The command types refuse the same calls: an option tuple after a typed marker, even after [\"--\"], and an operand \"--\" before the separator, unless help exits before the marker (also through the reflog show dispatch).",
             "evidence": [
               "test/fixtures/reflog-show-closure-corpus.json",
               "src/commands/reflog-show-closure-corpus.test.ts",
-              "test/types/reflog-show-closure-corpus.ts"
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/kept-end-of-options.test.ts",
+              "test/types/kept-end-of-options.ts"
             ]
           },
           {
@@ -50248,7 +50260,9 @@
         "test/types/empty-file-option-corpus.ts",
         "src/commands/reflog-show-closure-corpus.test.ts",
         "test/types/reflog-show-closure-corpus.ts",
-        "src/commands/log-show-option-corpus.test.ts"
+        "src/commands/log-show-option-corpus.test.ts",
+        "src/commands/kept-end-of-options.test.ts",
+        "test/types/kept-end-of-options.ts"
       ],
       "remaining": "",
       "evidence": {
@@ -50425,11 +50439,13 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]).",
+            "summary": "The wrapper pass and the first log pass stop at --end-of-options and retain it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it (Git then decides whether it resolves), an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The command types refuse the same calls: an option tuple after a typed marker, even after [\"--\"], and an operand \"--\" before the separator, unless help exits before the marker (also through the reflog show dispatch).",
             "evidence": [
               "test/fixtures/reflog-show-closure-corpus.json",
               "src/commands/reflog-show-closure-corpus.test.ts",
-              "test/types/reflog-show-closure-corpus.ts"
+              "test/types/reflog-show-closure-corpus.ts",
+              "src/commands/kept-end-of-options.test.ts",
+              "test/types/kept-end-of-options.ts"
             ]
           },
           {
