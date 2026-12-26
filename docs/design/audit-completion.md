@@ -166,14 +166,17 @@ occurrence with its line.
 
 1. Write or extend the closure in `spec/command-audit.json`.
 2. Run `node scripts/import-refusal-sites.mjs <git-source>` with the source of the closure's
-   release (the baseline, or the earlier release it still names) to refresh the snapshot (`node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` for an LFS closure).
+   release (the baseline, or the earlier release it still names) to refresh the snapshot
+   (`node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` for an LFS closure).
 3. Run `pnpm constraints:check`; it lists uncovered sites, unknown sites and unlisted
    references.
 4. Before publishing, run `pnpm commands:upstream-check <git-baseline-source> <git-lfs-3.8.0>
-   <cobra-1.10.2>` to reproduce the snapshot from the source. CI runs the same check on pull
-   requests and pushes to main (the `Upstream snapshots` job, with the versions read from
-   `baselines`). It checks the C option tables and numeric options by source hash only;
-   reproducing their preprocessing needs `--c-tables` on the compiler/target profile recorded in
+   <cobra-1.10.2>` to reproduce the snapshot from the source; add `--earlier-git=<git-source>`
+   once for each `spec/upstream/git-refusal-sites-<release>.json`, with the source of that
+   release (none is needed while no such file exists). CI runs the same check on pull requests
+   and pushes to main (the `Upstream snapshots` job, with the versions read from `baselines`).
+   It checks the C option tables and numeric options by source hash only; reproducing their
+   preprocessing needs `--c-tables` on the compiler/target profile recorded in
    `git-option-tables.json` and `git-numeric-options.json`, so run it there when an importer
    or those snapshots change.
 
@@ -220,7 +223,10 @@ importer reads it and refuses a source tree of another release (except that
    previous release. A scope whose functions are all unchanged still needs step 3, but not a new
    enumeration. The source fingerprints of the callback registries (`spec/git-*-callbacks.json`,
    `spec/git-compound-decimals.json`) and of native fixtures that pin sources move too, after the
-   functions they cite are compared.
+   functions they cite are compared. Run `node scripts/import-refusal-sites.mjs <new-source>`
+   after the closures' `git` fields are updated, and again whenever another closure moves: the
+   importer records only the closures that name the release of its source, so a run made before
+   the closures move writes a baseline snapshot without their functions.
 6. A scope whose closure still names the previous release is partial (`closure-baseline`), and
    the README lists it as audited against that release until its re-audit lands. Its refusal
    sites stay checked against the release it names: run `node scripts/import-refusal-sites.mjs
