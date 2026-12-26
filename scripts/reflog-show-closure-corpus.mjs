@@ -14,7 +14,6 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
-import { gitBaseline } from './upstream-baseline.mjs';
 
 const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-reflog-show-'));
@@ -65,7 +64,9 @@ function classify(argv, result) {
 }
 
 try {
-  const version = await gitBaseline();
+  // Pinned to the release this scope was audited against until its re-audit
+  // (docs/design/audit-completion.md, workflow step 4).
+  const version = '2.56.1';
   await writeFile(join(base, 'oracle-input'), '');
   await mkdir(plain);
   if (git(plain, ['--version']).stdout.trim() !== `git version ${version}`) throw new Error(`The oracle requires Git ${version}`);
