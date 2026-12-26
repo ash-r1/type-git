@@ -7,6 +7,7 @@ declare const opaqueColumn: string & { readonly opaqueColumn: unique symbol };
 declare const symbolic: `row,${string}`;
 declare const unsafeColumn: 'never' | 'always';
 declare const unsafeUntracked: 'all' | 'bad';
+// @ts-expect-error A bare --contains takes the next word (-h) as its commit, so it is no help request.
 command(git, 'branch', [['--contains'], ['-h'], ['--color', 'never']]);
 command(git, 'branch', [['--contains']]);
 command(git, 'branch', [['--track'], ['-h']]);

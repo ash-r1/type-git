@@ -2946,6 +2946,43 @@ type DispatchedEndOfOptionsRejected<
       : false
     : false
   : false;
+/**
+ * A LASTARG_DEFAULT option (branch --contains, --merged, ...) takes the next word as its value
+ * whenever one follows, so a bare tuple is accepted only as the last token, or after help.
+ * Checked for branch; tag, for-each-ref and refs list are deferred (see build.ts).
+ */
+type BareLastArgDefaultRejected<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly [infer K extends string, ...infer V]
+    ? K extends '--' | ExitFlag<C, false>
+      ? false
+      : K extends keyof Options<C>
+        ? Options<C>[K] extends { lastArgDefault: true; value: `optional-${string}` }
+          ? // [flag], [flag, undefined] and an optional or undefined-able value emit the bare flag.
+            BareValue<V> extends false
+            ? BareLastArgDefaultRejected<C, R>
+            : R extends readonly []
+              ? false
+              : true
+          : BareLastArgDefaultRejected<C, R>
+        : BareLastArgDefaultRejected<C, R>
+    : BareLastArgDefaultRejected<C, R>
+  : false;
+/** Whether a tuple's value part may be absent or undefined, so the builder emits the bare flag. */
+type BareValue<V extends readonly unknown[]> = 0 extends V['length']
+  ? true
+  : V extends readonly [infer X]
+    ? undefined extends X
+      ? true
+      : false
+    : false;
+type BranchBareLastArgDefault<C extends GitCommandName, A extends readonly unknown[]> = [
+  C,
+] extends ['branch']
+  ? BareLastArgDefaultRejected<'branch', A>
+  : false;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -2958,7 +2995,7 @@ type CheckedCommandGrammar<
           options: { '--end-of-options': unknown };
           parserExit: { remainingOperands: string };
         }
-      ? true extends EndOfOptionsBoundaryRejected<C, A>
+      ? true extends EndOfOptionsBoundaryRejected<C, A> | BranchBareLastArgDefault<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>
       : true extends DispatchedEndOfOptionsRejected<C, A>

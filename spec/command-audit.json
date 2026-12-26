@@ -20181,7 +20181,10 @@
         "src/commands/branch-format-corpus.test.ts",
         "scripts/end-of-options-operand-phase-corpus.mjs",
         "src/commands/end-of-options-operand-phase-corpus.test.ts",
-        "test/types/end-of-options-operand-phase.ts"
+        "test/types/end-of-options-operand-phase.ts",
+        "scripts/last-arg-default-corpus.mjs",
+        "src/commands/last-arg-default-corpus.test.ts",
+        "test/types/last-arg-default.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Existing independently selected ABI, numeric/boolean callback profiles, original argument context and early-exit behavior remain retained; other profiles and parser modes remain partial. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. In list mode the --format and --sort ref-filter grammars (whose atom parsers did not change in Git 2.56) are checked, and the action count with --delete-merged, --forked and --dry-run against Git 2.56.1, as are --forked, --delete-merged and --set-upstream-to values that no ref can name (checked while parsing and after it); checks that only formatting a ref or a commit lookup reaches are left to Git. New branch names are checked against refs.c:check_branch_ref in the strict API and in repo.branch.create and repo.branch.rename. repo.branch.create with setUpstreamTo creates the branch first and sets its upstream with a second command, because --set-upstream-to is a separate action that Git refuses or applies to an existing branch when combined with a name.",
@@ -20612,6 +20615,18 @@
               "test/fixtures/end-of-options-operand-phase-corpus.json",
               "src/commands/end-of-options-operand-phase-corpus.test.ts",
               "test/types/end-of-options-operand-phase.ts"
+              ]
+            },
+            {
+            "id": "last-word-default",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--contains, --no-contains, --with, --without, --merged and --no-merged are PARSE_OPT_LASTARG_DEFAULT: get_arg gives them the next word as their value whenever one follows (an option word, an operand or \"--\" included) and the default HEAD only when the option is the last word. The typed API therefore accepts a bare tuple only as the last token (or after a help word, which exits first) and refuses it before any other token, where Git would read that token as the commit; the value is spelled in the tuple, as in [\"--contains\", \"main\"] (a type-git restriction where the next word happens to name a commit). A tuple whose value is undefined, or may be by its type, is emitted as the bare flag and follows the same rule.",
+            "evidence": [
+              "scripts/last-arg-default-corpus.mjs",
+              "test/fixtures/last-arg-default-corpus.json",
+              "src/commands/last-arg-default-corpus.test.ts",
+              "test/types/last-arg-default.ts"
             ]
           },
           {
@@ -20733,7 +20748,7 @@
             "kind": "operands",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "--contains, --no-contains, --merged, --no-merged and --points-at must name commits; a bare --merged or --contains that is not the last word takes the next word, even an option, as that name.",
+            "summary": "--contains, --no-contains, --merged, --no-merged and --points-at must name commits; Git resolves them while parsing. A bare LASTARG_DEFAULT option before another token is refused by the typed API (last-word-default).",
             "reason": "Names resolve against the object database at runtime."
           },
           {

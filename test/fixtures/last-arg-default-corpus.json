@@ -1,0 +1,3341 @@
+{
+  "git": "2.56.1",
+  "cases": [
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "-a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "-r"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "ma*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "--",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--contains",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "-a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "-r"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "ma*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "--",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-contains",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-contains"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-contains",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--with"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "-a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "-r"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "ma*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "--",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--with"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--with",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--with",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--with"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--with",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--without"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "-a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "-a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "-r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "-r"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "--list"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "ma*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "--",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--without"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--without",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--without",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--without"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--without",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "-a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "-a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "-a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "-r"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "-r"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "-r"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "ma*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "--",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--merged",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "-a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "-a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -a",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-a"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "-a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "-r"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "-r"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name -r",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "-r"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "-r"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "--list"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --list",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--list"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "--list"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "ma*"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name ma*",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        {
+          "operand": "ma*"
+        }
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "ma*"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "--",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "--no-merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "--no-merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-a",
+        "--no-merged",
+        "--merged"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: malformed object name --merged",
+      "valueTaken": true
+    },
+    {
+      "command": "branch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-merged"
+        ],
+        [
+          "--merged"
+        ]
+      ],
+      "argv": [
+        "branch",
+        "-h",
+        "--no-merged",
+        "--merged"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "valueTaken": false
+    }
+  ]
+}

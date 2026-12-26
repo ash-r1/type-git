@@ -270,7 +270,49 @@ export function commandArguments(
       throw new GitArgumentError(`archive: ${problem}`);
     }
   }
+  rejectBareLastArgDefault(command, args);
   return buildArguments(command, args, inRepository, selected, guiGrammar, guiLaunch);
+}
+
+/**
+ * The priority commands whose LASTARG_DEFAULT options are checked. tag, for-each-ref and refs list
+ * read theirs the same way; they are deferred with the other lower-frequency commands.
+ */
+const LAST_WORD_DEFAULT_COMMANDS: ReadonlySet<GitCommandName> = new Set(['branch']);
+
+/**
+ * A PARSE_OPT_LASTARG_DEFAULT option (branch --contains, --merged, ...) takes the next word as
+ * its value whenever one follows, even an option word or "--"; only as the last word does it
+ * use its default. A bare tuple followed by another token would therefore not mean what the
+ * tokens say, so it is refused; spell the value, as in ['--contains', 'HEAD']. Help reached
+ * before it exits first.
+ */
+function rejectBareLastArgDefault(command: GitCommandName, args: readonly unknown[]): void {
+  if (!LAST_WORD_DEFAULT_COMMANDS.has(command)) {
+    return;
+  }
+  const spec: CommandSpec = commandSpecs()[command];
+  for (const [index, arg] of args.entries()) {
+    if (!Array.isArray(arg) || typeof arg[0] !== 'string') {
+      continue;
+    }
+    const flag = arg[0];
+    if (flag === '--' || spec.parserExit?.flags.includes(flag)) {
+      return;
+    }
+    if (
+      // [flag, undefined] is emitted as the bare flag too.
+      (arg.length === 1 || arg[1] === undefined) &&
+      index < args.length - 1 &&
+      Object.hasOwn(spec.options, flag) &&
+      spec.options[flag]?.lastArgDefault === true &&
+      spec.options[flag]?.value.startsWith('optional-') === true
+    ) {
+      throw new GitArgumentError(
+        `${flag}: Git takes the next word as this option's value; spell the value, as in ["${flag}", "HEAD"]`,
+      );
+    }
+  }
 }
 
 /** Serialize shape or validate only the callbacks reached by one parser pass. */
