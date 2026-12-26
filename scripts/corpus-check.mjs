@@ -11,9 +11,9 @@
 //     built with -funsigned-char (the default x86_64 profile has a signed char).
 //
 // The release of a script comes from the version check it makes before running ('git version X',
-// 'git-lfs/X'), or is the baseline of record when it calls gitBaseline(); the scripts listed in
-// OVERRIDES choose it in code instead. A script whose release cannot be read is an error, so a new
-// corpus script is never skipped silently.
+// 'git-lfs/X', or a pinned `const baseline = 'X'`), or is the baseline of record when it calls
+// gitBaseline(); the scripts listed in OVERRIDES choose it in code instead. A script whose release
+// cannot be read is an error, so a new corpus script is never skipped silently.
 //
 // The checks run in a temporary worktree of HEAD, so they check the committed files (the plan of a
 // run is read from that worktree too), and no file of the caller's working tree is written,
@@ -94,7 +94,11 @@ async function corpusPlan(root) {
       for (const variant of OVERRIDES[name]) checks.push({ script: name, ...variant, ...extra });
       continue;
     }
-    const literal = [...text.matchAll(/git version (\d+\.\d+\.\d+)/g)].map((m) => m[1]);
+    // A literal check, or a constant pinned until the scope's re-audit (const baseline = '2.56.1').
+    const literal = [
+      ...text.matchAll(/git version (\d+\.\d+\.\d+)/g),
+      ...text.matchAll(/^\s*const baseline = '(\d+\.\d+\.\d+)';\r?$/gm),
+    ].map((m) => m[1]);
     const git = text.includes('gitBaseline()')
       ? single([...literal, await gitBaseline()], name, 'Git')
       : single(literal, name, 'Git');

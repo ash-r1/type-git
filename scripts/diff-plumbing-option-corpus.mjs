@@ -8,9 +8,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { oracleEnv } from './checkout-oracle.mjs';
-import { gitBaseline } from './upstream-baseline.mjs';
 
-const baseline = await gitBaseline();
+// Pinned to the release this scope was audited against until its re-audit
+// (docs/design/audit-completion.md, workflow step 4).
+const baseline = '2.56.1';
 
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-diff-plumbing-'));

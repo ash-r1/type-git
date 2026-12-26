@@ -13,11 +13,12 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
-import { gitBaseline } from './upstream-baseline.mjs';
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
-const baseline = await gitBaseline();
+// Pinned to the release this scope was audited against until its re-audit
+// (docs/design/audit-completion.md, workflow step 4).
+const baseline = '2.56.1';
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
 const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-read-tree-closure-')));
 const directory = join(base, 'repo');
