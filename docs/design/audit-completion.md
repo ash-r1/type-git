@@ -18,11 +18,15 @@ corpus size:
 
 - the refusal sites (`die()`, usage, `error()` and `exit()` calls) of the audited functions are
   extracted mechanically from the pinned source by `scripts/refusal-sites.mjs`. The result is
-  recorded in `spec/upstream/git-refusal-sites.json`, which `scripts/verify-upstream.mjs`
-  reproduces byte for byte from the source, like the other upstream snapshots;
-- `pnpm constraints:check` (CI) compares every closure with that snapshot: each extracted
-  site must be named by exactly one obligation, each named site must exist, the source file
-  must match a pinned fingerprint, and every same-file function that an audited function
+  recorded in `spec/upstream/git-refusal-sites.json` (for a closure that still names an
+  earlier release, in `spec/upstream/git-refusal-sites-<release>.json`, see step 6 of the
+  workflow), which `scripts/verify-upstream.mjs` reproduces byte for byte from the source, like
+  the other upstream snapshots;
+- `pnpm constraints:check` (CI) compares every closure with the snapshot of its release: each
+  extracted site must be named by exactly one obligation, each named site must exist, the source
+  file must match a pinned fingerprint (the inventory pins the baseline only; an earlier
+  snapshot must record exactly the functions its closures list, and only its reproduction from
+  that release guards its contents), and every same-file function that an audited function
   calls or references (option callbacks appear as bare identifiers in option tables) must be
   audited as well or waived with a reason;
 - obligations that have no refusal site of their own (parse-options behavior, value
@@ -161,15 +165,18 @@ occurrence with its line.
 ## Workflow
 
 1. Write or extend the closure in `spec/command-audit.json`.
-2. Run `node scripts/import-refusal-sites.mjs <git-baseline-source>` to refresh the snapshot
+2. Run `node scripts/import-refusal-sites.mjs <git-source>` with the source of the closure's
+   release (the baseline, or the earlier release it still names) to refresh the snapshot
    (`node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` for an LFS closure).
 3. Run `pnpm constraints:check`; it lists uncovered sites, unknown sites and unlisted
    references.
 4. Before publishing, run `pnpm commands:upstream-check <git-baseline-source> <git-lfs-3.8.0>
-   <cobra-1.10.2>` to reproduce the snapshot from the source. CI runs the same check on pull
-   requests and pushes to main (the `Upstream snapshots` job, with the versions read from
-   `baselines`). It checks the C option tables and numeric options by source hash only;
-   reproducing their preprocessing needs `--c-tables` on the compiler/target profile recorded in
+   <cobra-1.10.2>` to reproduce the snapshot from the source; add `--earlier-git=<git-source>`
+   once for each `spec/upstream/git-refusal-sites-<release>.json`, with the source of that
+   release (none is needed while no such file exists). CI runs the same check on pull requests
+   and pushes to main (the `Upstream snapshots` job, with the versions read from `baselines`).
+   It checks the C option tables and numeric options by source hash only; reproducing their
+   preprocessing needs `--c-tables` on the compiler/target profile recorded in
    `git-option-tables.json` and `git-numeric-options.json`, so run it there when an importer
    or those snapshots change.
 
@@ -180,15 +187,16 @@ A scope with no gaps is complete.
 ## Changing the baseline
 
 The baseline of record is `baselines.git` in `spec/upstream/command-inventory.json`. Every
-importer reads it and refuses a source tree of another release, so the baseline moves in one
-place:
+importer reads it and refuses a source tree of another release (except that
+`import-refusal-sites.mjs` also accepts an earlier release that a closure still names, see step
+6), so the baseline moves in one place:
 
 1. Extract both releases. In two scratch copies of the repository, run the importers that
    write `command-inventory`, `git-option-tables`, `git-numeric-options` and
    `git-revision-options` against the current and the new source (in the new copy, start with
    `node scripts/import-command-inventory.mjs <git> <lfs> <cobra> --rebaseline`). Skip
-   `import-refusal-sites.mjs` in the new copy: it fails while a closure still lists a function
-   the new release removed, which the report below names.
+   `import-refusal-sites.mjs` in the new copy: it only reads closures that name the release of
+   its source, so before step 5 it records no function.
 2. Run `pnpm commands:baseline-diff <old-git> <new-git> --snapshots <old>/spec/upstream
    <new>/spec/upstream`. It lists, for every closure function, added or removed refusal sites,
    added or removed same-file references and signature or body changes (comments and spacing
@@ -215,6 +223,19 @@ place:
    previous release. A scope whose functions are all unchanged still needs step 3, but not a new
    enumeration. The source fingerprints of the callback registries (`spec/git-*-callbacks.json`,
    `spec/git-compound-decimals.json`) and of native fixtures that pin sources move too, after the
-   functions they cite are compared.
+   functions they cite are compared. Run `node scripts/import-refusal-sites.mjs <new-source>`
+   after the closures' `git` fields are updated, and again whenever another closure moves: the
+   importer records only the closures that name the release of its source, so a run made before
+   the closures move writes a baseline snapshot without their functions.
 6. A scope whose closure still names the previous release is partial (`closure-baseline`), and
-   the README lists it as audited against that release until its re-audit lands.
+   the README lists it as audited against that release until its re-audit lands. Its refusal
+   sites stay checked against the release it names: run `node scripts/import-refusal-sites.mjs
+   <previous-source>` to record `spec/upstream/git-refusal-sites-<previous>.json`, and again
+   whenever a closure leaves that release, since its functions then drop out of the file (the
+   baseline run of the importer only reads closures that name the baseline, so a function the new
+   release removed no longer stops it). `command-coverage.mjs` compares each closure with the
+   snapshot of its own release, refuses a closure release without one and a snapshot that no
+   closure names, and the upstream-snapshots CI job fetches that release and reproduces the file
+   (`verify-upstream.mjs --earlier-git=<source>`). The file goes away with the last such closure.
+   A corpus script of such a scope keeps the release it was recorded with instead of
+   `gitBaseline()`, so the native corpus check still runs it with that release.

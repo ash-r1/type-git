@@ -3,7 +3,6 @@ import { oracleEnv, gitRunner, serialize } from './checkout-oracle.mjs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gitBaseline } from './upstream-baseline.mjs';
 const root = new URL('../', import.meta.url);
 const directory = await mkdtemp(join(tmpdir(), 'type-git-ref-subcommands-'));
 const env = oracleEnv(directory);
@@ -11,7 +10,9 @@ const git = gitRunner(directory, env);
 /** Keep native operand words independent of production validation. */
 const operand = value => ({ operand: value });
 
-const baseline = await gitBaseline();
+// Pinned to the release this scope was audited against until its re-audit
+// (docs/design/audit-completion.md, workflow step 4).
+const baseline = '2.56.1';
 try {
   await writeFile(join(directory, 'oracle-input'), 'refs/heads/main\n');
   await writeFile(join(directory, 'oracle-input-nul'), 'refs/heads/main\0');

@@ -1,13 +1,16 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const [gitInput, lfsInput, cobraInput, ...flags] = process.argv.slice(2);
-if (!gitInput || !lfsInput || !cobraInput || flags.some(flag => flag !== '--c-tables')) {
-  throw new Error('Usage: node scripts/verify-upstream.mjs <git-baseline-source> <git-lfs-3.8.0> <cobra-1.10.2> [--c-tables]');
+const isEarlierGit = (flag) => flag.startsWith('--earlier-git=') && flag.length > '--earlier-git='.length;
+if (!gitInput || !lfsInput || !cobraInput || flags.some(flag => flag !== '--c-tables' && !isEarlierGit(flag))) {
+  throw new Error('Usage: node scripts/verify-upstream.mjs <git-baseline-source> <git-lfs-3.8.0> <cobra-1.10.2> [--c-tables] [--earlier-git=<source>]...');
 }
+// Sources of earlier releases that closures still name (spec/upstream/git-refusal-sites-<release>.json).
+const earlierGit = flags.filter(isEarlierGit).map((flag) => resolve(flag.slice('--earlier-git='.length)));
 const git = resolve(gitInput);
 const lfs = resolve(lfsInput);
 const cobra = resolve(cobraInput);
@@ -79,6 +82,7 @@ try {
   await copyFile(new URL('spec/command-audit.json', root), join(temp, 'spec/command-audit.json'));
   await copyFile(new URL('spec/upstream/command-inventory.json', root), join(temp, 'spec/upstream/command-inventory.json'));
   await copyFile(new URL('scripts/refusal-sites.mjs', root), join(temp, 'scripts/refusal-sites.mjs'));
+  await copyFile(new URL('scripts/audit-completion.mjs', root), join(temp, 'scripts/audit-completion.mjs'));
   // Every importer reads the baseline it checks from the copied inventory.
   await copyFile(new URL('scripts/upstream-baseline.mjs', root), join(temp, 'scripts/upstream-baseline.mjs'));
   await copyFile(new URL('scripts/upstream_baseline.py', root), join(temp, 'scripts/upstream_baseline.py'));
@@ -106,6 +110,37 @@ try {
     const saved = await readFile(new URL(`spec/upstream/${snapshot}.json`, root), 'utf8');
     if (actual !== saved) throw new Error(`${snapshot} extraction differs; C tables additionally require the recorded compiler/target profile.`);
     console.log(`Reproduced ${snapshot} byte for byte.`);
+  }
+  // A closure that still names an earlier release keeps a snapshot of that release; it must be
+  // reproduced from that release's source, passed with --earlier-git.
+  const releases = (await readdir(new URL('spec/upstream/', root)))
+    .map((file) => /^git-refusal-sites-(.*)\.json$/.exec(file)?.[1])
+    .filter((release) => release !== undefined);
+  const { gitSourceVersion } = await import(new URL('scripts/upstream-baseline.mjs', root).href);
+  const sources = new Map();
+  for (const source of earlierGit) {
+    const version = await gitSourceVersion(source);
+    if (sources.has(version)) throw new Error(`--earlier-git names Git ${version} twice`);
+    sources.set(version, source);
+  }
+  for (const release of releases) {
+    if (!/^\d+\.\d+\.\d+$/.test(release)) throw new Error(`git-refusal-sites-${release}.json is not named after a Git release`);
+    if (release === inventory.baselines.git) throw new Error(`git-refusal-sites-${release}.json repeats the baseline; delete it`);
+    const source = sources.get(release);
+    if (!source) throw new Error(`git-refusal-sites-${release}.json needs --earlier-git=<Git ${release} source>`);
+    const destination = join(temp, 'scripts', 'import-refusal-sites.mjs');
+    await copyFile(new URL('scripts/import-refusal-sites.mjs', root), destination);
+    const result = spawnSync(process.execPath, [destination, source], { encoding: 'utf8' });
+    if (result.error) throw result.error;
+    if (result.status !== 0 || result.signal) throw new Error(`import-refusal-sites.mjs failed for Git ${release}: ${result.stderr}`);
+    const name = `git-refusal-sites-${release}`;
+    const actual = await readFile(join(temp, 'spec/upstream', `${name}.json`), 'utf8');
+    const saved = await readFile(new URL(`spec/upstream/${name}.json`, root), 'utf8');
+    if (actual !== saved) throw new Error(`${name} extraction differs`);
+    console.log(`Reproduced ${name} byte for byte.`);
+  }
+  for (const release of sources.keys()) {
+    if (!releases.includes(release)) throw new Error(`--earlier-git names Git ${release}, which no snapshot records`);
   }
   if (!flags.includes('--c-tables')) console.log('C table source hashes checked; use --c-tables on the recorded compiler/target profile to reproduce preprocessing.');
 } finally {

@@ -16,9 +16,10 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
-import { gitBaseline } from './upstream-baseline.mjs';
 
-const baseline = await gitBaseline();
+// Pinned to the release this scope was audited against until its re-audit
+// (docs/design/audit-completion.md, workflow step 4).
+const baseline = '2.56.1';
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
 // The real path keeps diagnostics free of a symbolic link in TMPDIR.
