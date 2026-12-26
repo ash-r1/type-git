@@ -1,5 +1,11 @@
 # type-git
 
+## 0.12.6
+
+### Patch Changes
+
+- [#598](https://github.com/ash-r1/type-git/pull/598) [`37121ce`](https://github.com/ash-r1/type-git/commit/37121ce38a44337ec393ad5e3451286701fec718) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` for `tag` now refuses a bare `--contains`, `--no-contains`, `--with`, `--without`, `--merged`, `--no-merged` or `--points-at` followed by another argument, in the types and at runtime. Git takes the next word as the option's value in that position. Spell the value in the tuple, as in `['--contains', 'v1']`. A bare option remains accepted as the last argument, where Git uses `HEAD`.
+
 ## 0.12.5
 
 ### Patch Changes
