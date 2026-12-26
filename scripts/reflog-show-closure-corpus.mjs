@@ -66,10 +66,10 @@ function classify(argv, result) {
 try {
   // Pinned to the release this scope was audited against until its re-audit
   // (docs/design/audit-completion.md, workflow step 4).
-  const version = '2.56.1';
+  const baseline = '2.56.1';
   await writeFile(join(base, 'oracle-input'), '');
   await mkdir(plain);
-  if (git(plain, ['--version']).stdout.trim() !== `git version ${version}`) throw new Error(`The oracle requires Git ${version}`);
+  if (git(plain, ['--version']).stdout.trim() !== `git version ${baseline}`) throw new Error(`The oracle requires Git ${baseline}`);
   if (git(plain, ['init', '-qb', 'main']).status !== 0) throw new Error('Cannot initialize oracle');
   // An untracked -O order file.
   await writeFile(join(plain, 'order'), 'b\na\n');
@@ -318,7 +318,7 @@ try {
     record('operands', tokens, extra(tokens));
   }
 
-  const profile = `Git ${version}, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries), an annotated tag on base; clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction`;
+  const profile = `Git ${baseline}, LC_ALL=C; repository with tag base, a second commit on main and a merged side branch (HEAD is the merge, its reflog has six entries), an annotated tag on base; clean worktree; empty stdin; each row also runs in a copy with a commit-graph; option spellings from spec/upstream diff.c add_diff_options, builtin/log.c cmd_log_init_finish and revision.c extraction`;
   // One case per line keeps the fixture short enough for line-based review tools.
   const cases = [...groups.options, ...groups.combinations, ...groups.operands];
   const fixture = `{\n "profile": ${JSON.stringify(profile)},\n "cases": [\n${cases.map(row => `  ${JSON.stringify(row)}`).join(',\n')}\n ]\n}\n`;

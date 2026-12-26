@@ -97,7 +97,7 @@ async function corpusPlan(root) {
     // A literal check, or a constant pinned until the scope's re-audit (const baseline = '2.56.1').
     const literal = [
       ...text.matchAll(/git version (\d+\.\d+\.\d+)/g),
-      ...text.matchAll(/^\s*const (?:baseline|version) = '(\d+\.\d+\.\d+)';$/gm),
+      ...text.matchAll(/^\s*const baseline = '(\d+\.\d+\.\d+)';\r?$/gm),
     ].map((m) => m[1]);
     const git = text.includes('gitBaseline()')
       ? single([...literal, await gitBaseline()], name, 'Git')
