@@ -1,5 +1,24 @@
 # type-git
 
+## 0.12.9
+
+### Patch Changes
+
+- [#608](https://github.com/ash-r1/type-git/pull/608) [`425de02`](https://github.com/ash-r1/type-git/commit/425de028c142bd676f5a4e88bb39a4046c2a5c67) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `command()` types now check literal values the runtime already refuses: config keys
+  (`config get`, `config set`, `config unset` and the implicit `config` forms), section names of
+  `config rename-section`, values given with `--type=bool`, `--type=bool-or-int` or `--type=int`,
+  `--comment` text, `--expire` dates of `worktree prune` and `worktree list`, and the `--format`
+  strings that `branch`, `tag`, `for-each-ref` and `refs list` parse as ref-filter formats (unknown
+  atoms, `%(rest)` and an unclosed `%(`). Nonliteral strings are still checked at runtime.
+
+- [#608](https://github.com/ash-r1/type-git/pull/608) [`425de02`](https://github.com/ash-r1/type-git/commit/425de028c142bd676f5a4e88bb39a4046c2a5c67) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `command()` types now check more literal arguments that the runtime already refuses:
+  the `git grep` pattern expression (an unmatched `(` or `)`, and `--and` or `--not` without a pattern
+  on each side) and empty words after the pattern, `--type=color` values of `config set` and the
+  implicit `config` form, and the scheme and host of `config get --url` and `config --get-urlmatch`
+  URLs. Nonliteral strings, and the escapes, port and path of a URL, are still checked at runtime.
+
+- [#607](https://github.com/ash-r1/type-git/pull/607) [`79e8456`](https://github.com/ash-r1/type-git/commit/79e8456d36fcac23f25431d0852a0e3ac6d9c0c9) Thanks [@ash-r1](https://github.com/ash-r1)! - `tagShow()` keeps the whitespace a tag message starts and ends with, and removes only the closing newline. It trimmed the message, so a message written with leading spaces (or with `--cleanup=verbatim`) read back changed.
+
 ## 0.12.8
 
 ### Patch Changes
