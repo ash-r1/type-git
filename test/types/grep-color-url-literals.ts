@@ -96,3 +96,32 @@ export type ConfigUrlCases = readonly [
   Check<ConfigUrlLiteral<'git+ssh://host/x'>>,
   Check<ConfigUrlLiteral<'FILE://'>>,
 ];
+
+// A union of argument lists is checked one list at a time: each valid list keeps the union valid,
+// and one refused list refuses it, as in the ordinary command shape checks.
+type GrepListUnion<A extends readonly unknown[]> = [CheckedCommandArguments<'grep', A>] extends [
+  never,
+]
+  ? false
+  : true;
+export type GrepArgumentListUnionCases = readonly [
+  Check<
+    GrepListUnion<
+      | readonly [readonly ['-e', 'x'], { readonly operand: 'file.txt' }]
+      | readonly [{ readonly operand: '' }]
+    >
+  >,
+  Check<
+    GrepListUnion<
+      | readonly [readonly ['-e', 'x']]
+      | readonly [readonly ['-e', 'x'], { readonly operand: '' }]
+    > extends false
+      ? true
+      : false
+  >,
+  Check<
+    GrepListUnion<readonly [readonly ['(']] | readonly [readonly ['-e', 'x']]> extends false
+      ? true
+      : false
+  >,
+];

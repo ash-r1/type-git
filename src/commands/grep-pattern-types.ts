@@ -153,9 +153,17 @@ type AfterFirst<W extends readonly unknown[]> = W extends readonly [unknown, ...
 /**
  * Whether git grep refuses the literal argument list: a malformed pattern expression, or an empty
  * word after the pattern (an empty revision or pathspec). With no -e, parentheses, --and or --not,
- * the first operand is the pattern; with -f alone it may be, so both readings must refuse.
+ * the first operand is the pattern; with -f alone it may be, so both readings must refuse. A union
+ * of argument lists is read one list at a time, and one refused list refuses the union.
  */
-export type GrepArgumentsRefused<O, Exit, A extends readonly unknown[]> = number extends A['length']
+export type GrepArgumentsRefused<O, Exit, A extends readonly unknown[]> = true extends (
+  A extends unknown
+    ? ListRefused<O, Exit, A>
+    : never
+)
+  ? true
+  : false;
+type ListRefused<O, Exit, A extends readonly unknown[]> = number extends A['length']
   ? false
   : Deferred<Exit, A> extends true
     ? false
