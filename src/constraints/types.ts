@@ -1312,9 +1312,35 @@ type Rules<T, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,
   ...infer Rest extends readonly Constraint[],
 ]
-  ? (H extends { kind: 'exclusive' | 'forbid'; guard?: undefined } ? unknown : Apply<T, H>) &
-      Rules<T, Rest>
+  ? (CombinedRule<H> extends true ? unknown : Apply<T, H>) & Rules<T, Rest>
   : unknown;
+// Unguarded forbid rules, and unguarded exclusive rules with a fixed list of keys, are expanded
+// together (CombinedForbids, CombinedExclusive) rather than one by one. The combined exclusive
+// expansion walks the keys one by one, so a rule whose keys are an open list (readonly
+// ('a' | 'b')[], or a tuple with a rest element) is expanded on its own, with every key it names.
+type CombinedRule<H> = H extends { kind: 'forbid'; guard?: undefined }
+  ? true
+  : H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? number extends K['length']
+      ? false
+      : true
+    : false;
+// The rules without exclusive rules whose keys are an open list.
+type FixedExclusiveRules<
+  R extends readonly Constraint[],
+  Acc extends readonly Constraint[] = [],
+> = number extends R['length']
+  ? R
+  : R extends readonly [infer H extends Constraint, ...infer Rest extends readonly Constraint[]]
+    ? FixedExclusiveRules<
+        Rest,
+        H extends { kind: 'exclusive'; keys: infer K extends readonly string[] }
+          ? number extends K['length']
+            ? Acc
+            : [...Acc, H]
+          : [...Acc, H]
+      >
+    : Acc;
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type UnguardedForbids<R extends readonly Constraint[]> = R extends readonly [
   infer H,
@@ -1537,8 +1563,8 @@ type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
   ConflictPairs<T, R>
 >;
 export type Constrained<T, R extends readonly Constraint[]> = T &
-  (UnsatisfiableRule<T, R> extends true ? never : unknown) &
-  CombinedExclusive<T, R> &
+  (UnsatisfiableRule<T, FixedExclusiveRules<R>> extends true ? never : unknown) &
+  CombinedExclusive<T, FixedExclusiveRules<R>> &
   CombinedForbids<T, UnguardedForbids<R>> &
   Rules<T, R>;
 
