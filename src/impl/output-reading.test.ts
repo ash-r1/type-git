@@ -109,6 +109,16 @@ describe('names and paths read independently of short forms and the handle direc
     expect(result.branch).toBe('topic');
   });
 
+  it('keeps the whitespace a tagShow() message starts and ends with', async () => {
+    const work = join(base, 'tag-message');
+    await mkdir(work);
+    initRepo(work, 'main');
+    sh(work, 'commit', '-q', '--allow-empty', '-m', 'initial');
+    sh(work, 'tag', '-a', '--cleanup=verbatim', '-m', '  indented\n\nbody  ', 'v1');
+    const repo = await tg.openRepo(git, work);
+    expect((await tg.tagShow(repo, 'v1'))?.message).toBe('  indented\n\nbody  ');
+  });
+
   it('reads the whole working tree from a subdirectory handle with diff.relative=true', async () => {
     const work = join(base, 'relative');
     await mkdir(join(work, 'sub'), { recursive: true });

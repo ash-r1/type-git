@@ -175,7 +175,8 @@ const TAG_FIELDS = [
  *
  * Wraps: `git for-each-ref --format=... refs/tags/<name>` (one call). `commit` is the object the
  * tag names (for an annotated tag, the object its tag object points to). `message` is the tag
- * object's message as Git stores it, signature included; signatures are not verified.
+ * object's message as Git stores it, without its closing newline and with the signature
+ * included; signatures are not verified.
  *
  * Resolves to `undefined` when `refs/tags/<name>` does not exist. Git reads the refs below the
  * name too (`refs/tags/<name>/...`), so a broken one there makes the call throw.
@@ -209,7 +210,8 @@ export async function tagShow(
       name,
       commit: target ?? '',
       annotated: true,
-      message: contents?.trim() || undefined,
+      // Only the closing newline is removed: the message can start or end with whitespace.
+      message: contents?.replace(/\n$/, '') || undefined,
       tagger:
         tagger && Number.isFinite(seconds)
           ? {
