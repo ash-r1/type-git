@@ -94,6 +94,31 @@ describe('names and paths read independently of short forms and the handle direc
     expect(detached && 'ref' in detached).toBe(false);
   });
 
+  it('returns the bare repository among the worktrees only with includeBare', async () => {
+    const source = join(base, 'bare-source');
+    await mkdir(source);
+    initRepo(source, 'main');
+    sh(source, 'commit', '-q', '--allow-empty', '-m', 'initial');
+    const bareDir = join(base, 'listed.git');
+    sh(base, 'clone', '-q', '--bare', source, bareDir);
+    const linked = join(base, 'linked');
+    sh(bareDir, 'worktree', 'add', '-q', linked, 'main');
+    const bare = await tg.openBareRepo(git, bareDir);
+
+    // Git on Windows prints the paths with forward slashes.
+    const slashes = (path: string): string => path.replace(/\\/g, '/');
+    const plain = await tg.worktreeList(bare);
+    expect(plain.map((w) => slashes(w.path))).toEqual([slashes(linked)]);
+    const all = await tg.worktreeList(bare, { includeBare: true });
+    expect(all[0] && { ...all[0], path: slashes(all[0].path) }).toEqual({
+      path: slashes(bareDir),
+      bare: true,
+    });
+    expect(all.slice(1)).toEqual(plain);
+    const worktrees = all.filter((entry): entry is tg.Worktree => !('bare' in entry));
+    expect(worktrees.map((w) => w.head)).toEqual(plain.map((w) => w.head));
+  });
+
   it('lists every push URL of a remote', async () => {
     const work = join(base, 'remotes');
     await mkdir(work);

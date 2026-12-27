@@ -3145,6 +3145,27 @@ export type Worktree = {
 };
 
 /**
+ * The bare repository itself, as `worktreeList()` returns it with `includeBare`: Git lists it
+ * with no HEAD and no branch. Tell it apart with `'bare' in entry`.
+ */
+export type BareWorktree = {
+  /** The bare repository's directory */
+  path: string;
+  bare: true;
+};
+
+/**
+ * Options for listing worktrees
+ */
+export type WorktreeListOpts = {
+  /**
+   * Also return the bare repository itself, which Git lists first when the repository is bare,
+   * as a {@link BareWorktree}. Left out by default, so that every entry has a `head`.
+   */
+  includeBare?: boolean;
+};
+
+/**
  * Options for adding a worktree
  */
 export type WorktreeAddOpts = CheckedOptions<
