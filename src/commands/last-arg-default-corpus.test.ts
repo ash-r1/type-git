@@ -164,8 +164,8 @@ describe('a bare LASTARG_DEFAULT tuple after another invalid word', () => {
       /^--contains: Git takes the next word/,
     );
     // git branch --end-of-options --contains HEAD: fatal: '--contains' is not a valid branch name
-    expect(
-      refusal('branch', [['--end-of-options'], ['--contains'], { operand: 'HEAD' }]),
-    ).not.toMatch(/Git takes the next word/);
+    const afterEnd = refusal('branch', [['--end-of-options'], ['--contains'], { operand: 'HEAD' }]);
+    expect(afterEnd).not.toBe('accepted');
+    expect(afterEnd).not.toMatch(/Git takes the next word/);
   });
 });
