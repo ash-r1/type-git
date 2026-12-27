@@ -17,7 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 
 describe('convenience APIs keep empty revisions and option values', () => {
   let root: string;
@@ -260,6 +260,15 @@ describe('convenience APIs keep empty revisions and option values', () => {
       expect(snapshot()).toEqual(before);
     });
   }
+
+  it('keeps the legacy merge control call with an empty branch', async () => {
+    // merge(repo, '', { abort: true }) runs `git merge --abort` before the branch is checked, so
+    // Git (not the empty-branch check) reports that no merge is in progress.
+    const error = await tg.merge(repo, '', { abort: true }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).not.toBeInstanceOf(GitArgumentError);
+    expect((error as GitError).message).toMatch(/MERGE_HEAD|no merge to abort/i);
+  });
 
   it('still emits nonempty revisions and option values', async () => {
     const before = snapshot();
