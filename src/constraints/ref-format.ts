@@ -394,6 +394,11 @@ const ATOMS: ReadonlyMap<string, ArgParser> = new Map<string, ArgParser>([
   ['is-base', requiredArg],
 ]);
 
+/** The atom names parse_ref_filter_atom knows; `RefFilterAtomName` in ref-format-types.ts mirrors them. */
+export function refFilterAtomNames(): readonly string[] {
+  return [...ATOMS.keys()];
+}
+
 /** parse_ref_filter_atom: an optional '*', a known name, and an argument its parser accepts. */
 function parseAtom(atom: string): string | undefined {
   const start = atom.startsWith('*') ? 1 : 0;
