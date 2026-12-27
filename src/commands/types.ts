@@ -234,7 +234,36 @@ type ProfileInitial<C extends GitCommandName, A extends readonly unknown[], P> =
   Initial<C>,
   'argumentTokens' | keyof P
 > & { argumentTokens: A } & P;
-type Put<S, K extends PropertyKey, V> = Omit<S, K> & { [P in K]: V };
+type Put<S, K extends PropertyKey, V> = Resolved<{
+  [P in keyof S | K]: P extends K ? V : P extends keyof S ? S[P] : never;
+}>;
+/**
+ * Resolve every property of a new state at once. A state built from the previous one leaves its
+ * properties unresolved, so without this a long argument list resolves a chain of one state per
+ * word on its first read and exceeds the instantiation depth limit.
+ */
+type Resolved<S> = [S[keyof S]] extends [never] ? S : S;
+/** Several Puts as one step, so a long argument list builds a shorter chain of state types. */
+type PutAll<S, U> = Resolved<{
+  [P in keyof S | keyof U]: P extends keyof U ? U[P] : P extends keyof S ? S[P] : never;
+}>;
+type OperandList<S, V> = S extends { ended: true }
+  ? {
+      pathsAfterSeparator: readonly [
+        ...(S extends { pathsAfterSeparator: infer L extends readonly unknown[] }
+          ? L
+          : readonly []),
+        V,
+      ];
+    }
+  : {
+      operandsBeforeSeparator: readonly [
+        ...(S extends { operandsBeforeSeparator: infer L extends readonly unknown[] }
+          ? L
+          : readonly []),
+        V,
+      ];
+    };
 type DefaultValue<D extends OptionSpec> = D extends { clear: true }
   ? undefined
   : D extends { set: infer V }
@@ -819,20 +848,6 @@ type ParsingEnded<C extends GitCommandName, S> = S extends
       ? false
       : true
     : false;
-type AddOperand<
-  S,
-  V,
-  K extends PropertyKey = S extends { ended: true }
-    ? 'pathsAfterSeparator'
-    : 'operandsBeforeSeparator',
-> = Put<
-  S,
-  K,
-  readonly [
-    ...(K extends keyof S ? (S[K] extends readonly unknown[] ? S[K] : readonly []) : readonly []),
-    V,
-  ]
->;
 type Digits<S extends string> = S extends ''
   ? true
   : S extends `${'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'}${infer R}`
@@ -1237,21 +1252,22 @@ type ApplyToken<
         : CobraDashOperandRejected<C, S, V> extends true
           ? never
           : S extends { operands: infer P extends readonly string[] }
-            ? AddOperand<
-                Put<
-                  Put<
-                    Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
-                    'operand1',
-                    P extends readonly [string]
-                      ? V
-                      : S extends { operand1: infer Second }
-                        ? Second
-                        : undefined
-                  >,
-                  'operand0',
-                  P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
-                >,
-                V
+            ? PutAll<
+                S,
+                {
+                  operands: readonly [...P, V];
+                  operandLast: V;
+                  operand1: P extends readonly [string]
+                    ? V
+                    : S extends { operand1: infer Second }
+                      ? Second
+                      : undefined;
+                  operand0: P extends readonly []
+                    ? V
+                    : S extends { operand0: infer F }
+                      ? F
+                      : string;
+                } & OperandList<S, V>
               >
             : never
     : ParsingEnded<C, S> extends true
@@ -3099,6 +3115,12 @@ type GrepMarkerRefused<C extends GitCommandName, A extends readonly unknown[]> =
       A
     >
   : false;
+/**
+ * The index one past the longest argument list the types check: the parser walk builds one state
+ * per argument, and about 80 arguments exceed the compiler's instantiation depth limit
+ * ("Type instantiation is excessively deep"). A longer list is accepted and checked at runtime.
+ */
+type ArgumentLimit = '64';
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3107,16 +3129,18 @@ type CheckedCommandGrammar<
   ? never
   : number extends A['length']
     ? A
-    : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
-      ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
-        ? never
-        : CheckedCommandGrammarBody<C, A, Ctx>
-      : true extends
-            | EndOfOptionsRejected<C, A>
-            | BranchBareLastArgDefault<C, A>
-            | GrepMarkerRefused<C, A>
-        ? never
-        : CheckedCommandGrammarBody<C, A, Ctx>;
+    : ArgumentLimit extends keyof A
+      ? A // A list longer than the type checker can walk is left to the runtime check.
+      : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
+        ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
+          ? never
+          : CheckedCommandGrammarBody<C, A, Ctx>
+        : true extends
+              | EndOfOptionsRejected<C, A>
+              | BranchBareLastArgDefault<C, A>
+              | GrepMarkerRefused<C, A>
+          ? never
+          : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */
 type CheckedCommandGrammarBody<
   C extends GitCommandName,
