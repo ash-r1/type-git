@@ -10,8 +10,11 @@ import { commit } from '../commit.js';
  * Create a commit and read it back
  *
  * Runs `git commit`, then `git rev-parse HEAD`, `git symbolic-ref` (the branch),
- * `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>` (the subject). Use
- * `commit()` to run Git once.
+ * `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>`
+ * (the subject). Use `commit()` to run Git once.
+ *
+ * For a merge commit, `filesChanged`, `insertions` and `deletions` are 0: `git diff-tree` prints
+ * no changes for a merge without `-m` or `-c`, as `git commit` prints no file summary for one.
  *
  * @example
  * ```typescript
