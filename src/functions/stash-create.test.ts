@@ -191,6 +191,7 @@ describe('stashCreate, stashStore and stashBranch', () => {
   });
 
   it('refuses arguments before Git runs', async () => {
+    // @ts-expect-error -- the literal branch name is refused in the types too.
     await expect(stashBranch(repo, '-x')).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashBranch(repo, 'ok', { index: -1 })).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashCreate(repo, { message: '' })).rejects.toBeInstanceOf(GitArgumentError);
