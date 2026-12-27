@@ -75,3 +75,29 @@ export type RefSortKeyLiteral<V> = V extends string
     ? true // Nonliteral templates and dynamic strings remain runtime inputs.
     : RefFilterAtomLiteral<WithoutVersion<V extends `-${infer K}` ? K : V>>
   : false;
+type RefFormatAtom<A extends string> =
+  RefFilterAtomLiteral<A> extends true
+    ? AtomName<A extends `*${infer Rest}` ? Rest : A> extends 'rest'
+      ? false
+      : true
+    : false;
+type RefFormatScan<S extends string> = S extends `${string}%${infer R}`
+  ? R extends `%${infer Tail}`
+    ? RefFormatScan<Tail>
+    : R extends `(${infer Inner}`
+      ? Inner extends `${infer Atom})${infer Tail}`
+        ? RefFormatAtom<Atom> extends true
+          ? RefFormatScan<Tail>
+          : false
+        : false
+      : RefFormatScan<R>
+  : true;
+/**
+ * Literal form of ref-format.ts:validRefFormat (verify_ref_format): every "%(" needs a ')' and an
+ * atom with a known name other than "rest". The atom's argument is checked at runtime.
+ */
+export type RefFormatLiteral<V> = V extends string
+  ? {} extends Record<V, unknown>
+    ? true // Nonliteral templates and dynamic strings remain runtime inputs.
+    : RefFormatScan<V>
+  : false;
