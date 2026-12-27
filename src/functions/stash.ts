@@ -428,9 +428,10 @@ export async function stashBranch(
  * Returns the commit's object name, or `undefined` when Git prints nothing and exits 0 (nothing
  * to stash). Untracked files are never included. Store the commit with `stashStore`.
  *
- * Any other exit throws `GitError` with Git's exit code and stderr. Git exits 1 without a message
- * when it finds only changed file timestamps (there is nothing to stash; once the index is
- * refreshed, for example by `status`, a call answers `undefined`),
+ * Any other exit throws `GitError` with Git's exit code and stderr. Git before 2.98 exits 1
+ * without a message when it finds only changed file timestamps (there is nothing to stash; once
+ * the index is refreshed, for example by `status`, a call answers `undefined`; Git 2.98 refreshes
+ * it itself and answers `undefined` at once),
  * and Git before 2.56 also when it cannot lock the index (`index.lock` held by another
  * process), so such an error does not say which of the two happened.
  *
@@ -465,8 +466,8 @@ export async function stashCreate(
   ) {
     throw new GitError(
       'NonZeroExit',
-      'stashCreate: git stash create exited 1 without a message (only file timestamps changed, ' +
-        'or, before Git 2.56, the index could not be locked)',
+      'stashCreate: git stash create exited 1 without a message (before Git 2.98, only file ' +
+        'timestamps changed; before Git 2.56, also the index could not be locked)',
       {
         argv: ['git', ...args],
         exitCode: result.exitCode,
