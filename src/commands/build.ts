@@ -24,6 +24,7 @@ import {
   grepPatternExpressionProblem,
   grepPatternList,
   grepRevisionWords,
+  grepSeparatorProblem,
 } from './grep-pattern-expression.js';
 import {
   type GuiGrammar,
@@ -1429,8 +1430,14 @@ function buildArguments(
       const withoutRevisions =
         matches({ key: 'no-index', test: 'active' }, state) ||
         matches({ key: 'untracked', test: 'active' }, state);
-      const problems = (grepList ? [grepList.positional] : [false, true]).map((positional) =>
-        grepOperandProblem(grepRevisionWords(gitWords, positional), withoutRevisions),
+      const typedSeparator =
+        state.hasSeparator === true ? operandsBeforeSeparator.length : undefined;
+      const problems = (grepList ? [grepList.positional] : [false, true]).map(
+        (positional) =>
+          grepOperandProblem(grepRevisionWords(gitWords, positional), withoutRevisions) ??
+          (typedEndOfOptions && !parserExited && !helpExited
+            ? grepSeparatorProblem(gitWords, positional, typedSeparator)
+            : undefined),
       );
       const operandProblem = problems.every((found) => found !== undefined)
         ? problems[0]

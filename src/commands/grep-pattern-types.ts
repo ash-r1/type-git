@@ -174,3 +174,84 @@ type ListRefused<O, Exit, A extends readonly unknown[]> = number extends A['leng
         ? true
         : HasEmpty<I extends readonly [] ? AfterFirst<Operands<A>> : Operands<A>>
       : false;
+
+/** The operand words, with each "--" marked as typed (["--"]) or as an operand word. */
+type Words<A extends readonly unknown[], Out extends readonly unknown[] = []> = A extends readonly [
+  infer H,
+  ...infer R,
+]
+  ? H extends readonly ['--']
+    ? Words<R, readonly [...Out, 'typed']>
+    : H extends { operand: infer V }
+      ? Words<R, readonly [...Out, [V] extends ['--'] ? 'word' : 'other']>
+      : Words<R, Out>
+  : Out;
+type FirstDashDashIsWord<W extends readonly unknown[]> = W extends readonly [infer H, ...infer R]
+  ? H extends 'word'
+    ? true
+    : H extends 'typed'
+      ? false
+      : FirstDashDashIsWord<R>
+  : false;
+/**
+ * Whether cmd_grep takes a "--" operand word as its revision/path separator: it skips a "--"
+ * before a positional pattern, takes the next word as the pattern, and the first later "--"
+ * separates revisions from paths.
+ */
+type SeparatorWordRefused<
+  W extends readonly unknown[],
+  Positional extends boolean,
+> = Positional extends true
+  ? FirstDashDashIsWord<AfterFirst<W extends readonly ['typed' | 'word', ...infer R] ? R : W>>
+  : FirstDashDashIsWord<W>;
+type HasPatternFile<O, A extends readonly unknown[]> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly [infer F, ...unknown[]]
+    ? F extends keyof O
+      ? O[F] extends { key: 'pattern-files' }
+        ? true
+        : HasPatternFile<O, R>
+      : HasPatternFile<O, R>
+    : HasPatternFile<O, R>
+  : false;
+/** A union or non-literal token, or a parser exit, leaves the list to the runtime check. */
+type MarkerListDeferred<Exit, A extends readonly unknown[]> = A extends readonly [
+  infer H,
+  ...infer R,
+]
+  ? true extends IsUnion<H>
+    ? true
+    : [H] extends [readonly [infer F, ...unknown[]]]
+      ? [F] extends [string]
+        ? string extends F
+          ? true
+          : true extends IsUnion<F>
+            ? true
+            : [F] extends [Exit]
+              ? true
+              : MarkerListDeferred<Exit, R>
+        : true
+      : MarkerListDeferred<Exit, R>
+  : false;
+
+/**
+ * After --end-of-options, the "--" that cmd_grep reads as its revision/path separator must be the
+ * typed ["--"]: a "--" operand word there is refused, as the runtime does. With -f alone the first
+ * operand may be the pattern, so both readings must refuse.
+ */
+export type GrepMarkerSeparatorRefused<O, Exit, A extends readonly unknown[]> = true extends (
+  A extends unknown
+    ? number extends A['length']
+      ? false
+      : MarkerListDeferred<Exit, A> extends true
+        ? false
+        : Items<O, A> extends readonly []
+          ? HasPatternFile<O, A> extends true
+            ? true extends SeparatorWordRefused<Words<A>, true>
+              ? SeparatorWordRefused<Words<A>, false>
+              : false
+            : SeparatorWordRefused<Words<A>, true>
+          : SeparatorWordRefused<Words<A>, false>
+    : never
+)
+  ? true
+  : false;

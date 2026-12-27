@@ -43,7 +43,7 @@ import type { Repo } from '../core/repo.js';
 import type { GitOutputMode, RawExecOpts, RawResult } from '../core/types.js';
 import type { ArgumentsHaveLiteralNul } from './argument-string-types.js';
 import type { COMMAND_SPECS } from './generated.js';
-import type { GrepArgumentsRefused } from './grep-pattern-types.js';
+import type { GrepArgumentsRefused, GrepMarkerSeparatorRefused } from './grep-pattern-types.js';
 import type { CheckedGuiArguments, CommandGrammarContext } from './gui-syntax.js';
 import type { InitialParserInputs } from './initial-parser-inputs.js';
 import type { InitialParserPass } from './initial-parser-pass-types.js';
@@ -3086,6 +3086,16 @@ type BranchBareLastArgDefault<C extends GitCommandName, A extends readonly unkno
 type GrepRefused<C extends GitCommandName, A extends readonly unknown[]> = [C] extends ['grep']
   ? GrepArgumentsRefused<Spec<'grep'>['options'], Spec<'grep'>['parserExit']['flags'][number], A>
   : false;
+/** After a typed --end-of-options, the separator cmd_grep reads must be the typed ["--"]. */
+type GrepMarkerRefused<C extends GitCommandName, A extends readonly unknown[]> = [C] extends [
+  'grep',
+]
+  ? GrepMarkerSeparatorRefused<
+      Spec<'grep'>['options'],
+      Spec<'grep'>['parserExit']['flags'][number],
+      A
+    >
+  : false;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3098,7 +3108,10 @@ type CheckedCommandGrammar<
       ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>
-      : true extends EndOfOptionsRejected<C, A> | BranchBareLastArgDefault<C, A>
+      : true extends
+            | EndOfOptionsRejected<C, A>
+            | BranchBareLastArgDefault<C, A>
+            | GrepMarkerRefused<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */

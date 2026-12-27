@@ -57,6 +57,14 @@ export type EndOfOptionsMidFrequencyCases = readonly [
   Check<Accepted<'grep', [['-e', 'x'], E, { operand: 'main' }, ['--'], { operand: 'b' }]>>,
   Check<Refused<'grep', [['-e', 'x'], E, { operand: 'main' }, W, { operand: 'b' }]>>,
   Check<Refused<'grep', [['-e', 'x'], { operand: 'main' }, E]>>,
+  // After a skipped ["--"] before the positional pattern, the next "--" is grep's separator.
+  Check<Refused<'grep', [E, ['--'], { operand: 'x' }, W, { operand: 'other' }]>>,
+  Check<Accepted<'grep', [E, ['--'], { operand: 'x' }, { operand: 'other' }]>>,
+  Check<Accepted<'grep', [E, ['--'], W, { operand: 'b' }]>>,
+  // With -e the typed ["--"] is the separator, so a later "--" is a path word.
+  Check<Accepted<'grep', [['-e', 'y'], E, ['--'], { operand: 'a' }, W]>>,
+  // With -f alone the first operand may be the pattern; both readings must refuse.
+  Check<Accepted<'grep', [['-f', 'p'], E, ['--'], { operand: 'x' }, W, { operand: 'b' }]>>,
   // cherry-pick and revert: setup_revisions with assume_dashdash reads "--" as a revision word.
   Check<Accepted<'cherry-pick', [['-n'], E, { operand: 'other' }]>>,
   Check<Refused<'cherry-pick', [['-n'], E, ['--'], { operand: 'other' }]>>,
