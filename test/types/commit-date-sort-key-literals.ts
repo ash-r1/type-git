@@ -35,7 +35,19 @@ export type CommitDateCases = readonly [
   Check<Accepted<'commit', [['--date', `${string}x`]]>>,
   // --dry-run returns before the date is parsed.
   Check<Accepted<'commit', [['--dry-run'], ['--date', 'main']]>>,
+  // The status formats return before the date is parsed too.
+  Check<Accepted<'commit', [['--porcelain'], ['--date', 'main']]>>,
+  Check<Accepted<'commit', [['--short'], ['--date', 'main']]>>,
+  Check<Refused<'commit', [['--date', 'now' | 'main']]>>,
   Check<CommitDateLiteral<''> extends false ? true : false>,
+  Check<CommitDateLiteral<'never'> extends false ? true : false>,
+  Check<CommitDateLiteral<'NEVER'> extends false ? true : false>,
+  Check<CommitDateLiteral<'monday'> extends false ? true : false>,
+  Check<CommitDateLiteral<' '> extends false ? true : false>,
+  // A non-ASCII byte separates words; a digit after "never" leaves the outcome to Git.
+  Check<CommitDateLiteral<'énow'>>,
+  Check<CommitDateLiteral<'Jan-'>>,
+  Check<CommitDateLiteral<'never 1'>>,
   Check<CommitDateLiteral<Date>>,
 ];
 
@@ -52,6 +64,20 @@ export type BranchSortCases = readonly [
   Check<Accepted<'branch', [['--sort', string]]>>,
   // Outside list mode the key is not parsed.
   Check<Accepted<'branch', [['--sort', 'x'], { operand: 'topic' }]>>,
+  Check<Accepted<'branch', [['-d'], ['--sort', 'x'], { operand: 'topic' }]>>,
+  Check<Refused<'branch', [['-a'], ['--sort', 'x']]>>,
+  // tag parses its sort keys outside list mode too.
+  Check<Refused<'tag', [['--sort', 'x'], { operand: 'v2' }]>>,
   Check<RefSortKeyLiteral<'HEAD'>>,
+  Check<RefSortKeyLiteral<'refname:'>>,
+  Check<RefSortKeyLiteral<'v:*objectsize'>>,
+  Check<RefSortKeyLiteral<'-version:refname'>>,
+  Check<RefSortKeyLiteral<''> extends false ? true : false>,
+  Check<RefSortKeyLiteral<'-'> extends false ? true : false>,
+  Check<RefSortKeyLiteral<'v:'> extends false ? true : false>,
+  Check<RefSortKeyLiteral<'version:-refname'> extends false ? true : false>,
+  Check<RefSortKeyLiteral<'**refname'> extends false ? true : false>,
+  Check<RefSortKeyLiteral<'-v:version:refname'> extends false ? true : false>,
+  Check<RefSortKeyLiteral<'Refname'> extends false ? true : false>,
   Check<RefSortKeyLiteral<'head'> extends false ? true : false>,
 ];
