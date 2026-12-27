@@ -84,4 +84,15 @@ export type EndOfOptionsMidFrequencyCases = readonly [
   // A "--" word before the marker ends the option pass, so the typed marker is a word there.
   Check<Refused<'rm', [{ operand: '--' }, E]>>,
   Check<Refused<'status', [{ operand: '--' }, E]>>,
+  // stash apply, drop, pop, branch, clear and save consume the marker; store and create do not.
+  Check<Accepted<'stash drop', [['-q'], E, { operand: 'stash@{0}' }]>>,
+  Check<Refused<'stash pop', [E, ['--'], { operand: 'stash@{0}' }]>>,
+  Check<Accepted<'stash apply', [E, { operand: '-q' }]>>,
+  Check<Accepted<'stash branch', [E, { operand: 'nb' }, { operand: 'stash@{0}' }]>>,
+  Check<Accepted<'stash clear', [E]>>,
+  Check<Accepted<'stash save', [E, { operand: '-q' }, W]>>,
+  Check<Refused<'stash save', [E, ['--'], { operand: 'msg' }]>>,
+  // @ts-expect-error -- stash store has no --end-of-options option.
+  Check<Refused<'stash store', [E, { operand: 'other' }]>>,
+  Check<Accepted<'stash', [{ operand: 'drop' }, E]>>,
 ];

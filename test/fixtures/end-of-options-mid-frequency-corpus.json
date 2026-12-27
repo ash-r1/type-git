@@ -14134,6 +14134,1983 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "stash apply",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "--",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--' 'stash@{0}'",
+      "reading": "word"
+    },
+    {
+      "command": "stash apply",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--' 'b'",
+      "reading": "word"
+    },
+    {
+      "command": "stash apply",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "stash@{0}",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--'",
+      "reading": "word"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: Your local changes to the following files would be overwritten by merge:"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -q is not a valid reference"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -q is not a valid reference"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -h is not a valid reference"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -h is not a valid reference"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--end-of-options' 'stash@{0}'"
+    },
+    {
+      "command": "stash apply",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "apply",
+        "-q",
+        "stash@{0}",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: Your local changes to the following files would be overwritten by merge:"
+    },
+    {
+      "command": "stash drop",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "--",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--' 'stash@{0}'",
+      "reading": "word"
+    },
+    {
+      "command": "stash drop",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--' 'b'",
+      "reading": "word"
+    },
+    {
+      "command": "stash drop",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "stash@{0}",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--'",
+      "reading": "word"
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -q is not a valid reference"
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -q is not a valid reference"
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -h is not a valid reference"
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -h is not a valid reference"
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--end-of-options' 'stash@{0}'"
+    },
+    {
+      "command": "stash drop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "drop",
+        "-q",
+        "stash@{0}",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash pop",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "--",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--' 'stash@{0}'",
+      "reading": "word"
+    },
+    {
+      "command": "stash pop",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--' 'b'",
+      "reading": "word"
+    },
+    {
+      "command": "stash pop",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "stash@{0}",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--'",
+      "reading": "word"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: Your local changes to the following files would be overwritten by merge:"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -q is not a valid reference"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -q is not a valid reference"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -h is not a valid reference"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: -h is not a valid reference"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--end-of-options' 'stash@{0}'"
+    },
+    {
+      "command": "stash pop",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "pop",
+        "-q",
+        "stash@{0}",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: Your local changes to the following files would be overwritten by merge:"
+    },
+    {
+      "command": "stash branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "--",
+        "nb",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'nb' 'stash@{0}'",
+      "reading": "word"
+    },
+    {
+      "command": "stash branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "stash@{0}"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "nb",
+        "stash@{0}",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'stash@{0}' '--' 'b'",
+      "reading": "word"
+    },
+    {
+      "command": "stash branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        {
+          "operand": "nb"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "wordTokens": [
+        {
+          "operand": "nb"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "nb",
+        "--end-of-options",
+        "--",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--' 'stash@{0}'",
+      "reading": "word"
+    },
+    {
+      "command": "stash branch",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "nb"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "nb",
+        "--",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: '--' 'stash@{0}'",
+      "reading": "word"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "nb",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: Your local changes to the following files would be overwritten by merge:"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "-q",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-q' is not a valid branch name"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "-q",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-q' is not a valid branch name"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-h' is not a valid branch name"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '-h' is not a valid branch name"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "nb"
+        },
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "--end-of-options",
+        "--end-of-options",
+        "nb",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "Too many revisions specified: 'nb' 'stash@{0}'"
+    },
+    {
+      "command": "stash branch",
+      "kind": "plain",
+      "tokens": [
+        {
+          "operand": "nb"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "branch",
+        "nb",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: Your local changes to the following files would be overwritten by merge:"
+    },
+    {
+      "command": "stash clear",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented",
+      "reading": "word"
+    },
+    {
+      "command": "stash clear",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "--",
+        "b"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented"
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented"
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented"
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented"
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented"
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash clear",
+      "kind": "plain",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "clear",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "error: git stash clear with arguments is unimplemented"
+    },
+    {
+      "command": "stash save",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "msg"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "msg"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "--",
+        "msg"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "msg"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "msg"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "msg",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "msg"
+        },
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "msg"
+        },
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "msg",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "msg"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "msg"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "msg"
+        }
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "--end-of-options",
+        "--end-of-options",
+        "msg"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash save",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "msg"
+        },
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "save",
+        "-q",
+        "msg",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }

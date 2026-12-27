@@ -106,6 +106,8 @@ must(['remote', 'add', 'o', '.'], seed);
 must(['fetch', '-q', 'o'], seed);
 must(['worktree', 'add', '-q', '../wt', 'other'], seed);
 must(['worktree', 'add', '-q', '--lock', '../wtl', 'v1'], seed);
+// A stash entry that leaves the working tree as it is: the stash subcommands act on it.
+must(['stash', 'store', '-m', 's', must(['stash', 'create'], seed).trim()], seed);
 // The diff that apply reads: the changed "a".
 await writeFile(join(seedTree, 'p.diff'), must(['diff'], seed));
 
@@ -161,6 +163,14 @@ const COMMANDS = {
   'worktree remove': { options: [], target: ['../wt'] },
   'worktree repair': { options: [], target: [] },
   'worktree unlock': { options: [], target: ['../wtl'] },
+  // The stash subcommands whose parser consumes the marker. store keeps it (KEEP_UNKNOWN_OPT) and
+  // create reads no options, so Git refuses or keeps the marker there.
+  'stash apply': { options: [['-q']], target: ['stash@{0}'] },
+  'stash drop': { options: [['-q']], target: ['stash@{0}'] },
+  'stash pop': { options: [['-q']], target: ['stash@{0}'] },
+  'stash branch': { options: [], target: ['nb', 'stash@{0}'] },
+  'stash clear': { options: [], target: [] },
+  'stash save': { options: [['-q']], target: ['msg'] },
 };
 
 /** Token shapes after the command's fixed words; `X` is the "--" spelling under test. */

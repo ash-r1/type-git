@@ -146,7 +146,7 @@ describe('words after --end-of-options in the mid-frequency commands', () => {
       .some((token) => Array.isArray(token) && token.length === 1 && token[0] === '-h');
 
   it('records every command of the corpus', () => {
-    expect(new Set(corpus.cases.map((row) => row.command)).size).toBe(41);
+    expect(new Set(corpus.cases.map((row) => row.command)).size).toBe(47);
   });
 
   it('accepts every operand spelling Git accepts', () => {

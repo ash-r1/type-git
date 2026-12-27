@@ -20011,10 +20011,10 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20024,6 +20024,10 @@
       "rules": 1,
       "domains": {
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -20044,8 +20048,8 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "12",
+      "total": "120",
+      "accepted": "24",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "stash-clear-arity": "{\"operands\":[\"value\"]}"
@@ -20226,10 +20230,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20282,6 +20286,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -20303,8 +20311,8 @@
           "true"
         ]
       },
-      "total": "648000",
-      "accepted": "216000",
+      "total": "1296000",
+      "accepted": "432000",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-apply-arity": "{\"operands\":[\"value\",\"value\"]}",
@@ -20375,10 +20383,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20405,6 +20413,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -20426,8 +20438,8 @@
           "true"
         ]
       },
-      "total": "1728",
-      "accepted": "576",
+      "total": "3456",
+      "accepted": "1152",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-drop-arity": "{\"operands\":[\"value\",\"value\"]}",
@@ -20521,10 +20533,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20556,6 +20568,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -20577,8 +20593,8 @@
           "true"
         ]
       },
-      "total": "5184",
-      "accepted": "1728",
+      "total": "10368",
+      "accepted": "3456",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-pop-arity": "{\"operands\":[\"value\",\"value\"]}",
@@ -20618,10 +20634,10 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20635,6 +20651,10 @@
           "\"\""
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -20678,8 +20698,8 @@
           "true"
         ]
       },
-      "total": "5712",
-      "accepted": "864",
+      "total": "11424",
+      "accepted": "1728",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-branch-arity": "{\"operand1\":\"\",\"operands\":[]}",
@@ -21773,10 +21793,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -21843,6 +21863,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21860,8 +21884,8 @@
           "true"
         ]
       },
-      "total": "10497600",
-      "accepted": "2080800",
+      "total": "20995200",
+      "accepted": "4161600",
       "nodes": 49,
       "isolatedRuleWitnesses": {
         "stash-save-unified-range": "{\"operands\":[],\"patch\":true,\"unified\":-2}",

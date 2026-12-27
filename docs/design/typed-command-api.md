@@ -1669,13 +1669,15 @@ only the matching spelling, and never both for one argv. The type mirror is
 ## `--end-of-options` in the audited mid-frequency commands
 
 am, apply, cherry-pick, revert, clean, config and its subcommands, describe, format-patch, grep,
-ls-files, ls-remote, mv, notes and notes add, rm, tag, remote and its subcommands, and the
-worktree subcommands accept `['--end-of-options']`, as Git 2.56.1 does. The scope option records
+ls-files, ls-remote, mv, notes and notes add, rm, tag, remote and its subcommands, the
+worktree subcommands, and stash apply, drop, pop, branch, clear and save accept
+`['--end-of-options']`, as Git 2.56.1 does. The scope option records
 how the command reads a later `--` (`laterDashDash`), and the builder and the types follow it:
 
 - the ordinary passes consume the marker, and the operand phase of most of these commands reads
-  a later `--` as an ordinary path, key, remote, worktree or object word. It is spelled
-  `{ operand: '--' }`, and a typed `['--']` is refused there;
+  a later `--` as an ordinary path, key, remote, worktree, object, stash revision or message
+  word. It is spelled `{ operand: '--' }`, and a typed `['--']` is refused there. stash clear
+  refuses any later word, as before;
 - grep consumes the marker, then skips a `--` before a positional pattern and takes the first
   `--` after the pattern as the revision/path boundary, so a `--` right after the marker is
   spelled `['--']` and `{ operand: '--' }` is refused there. A second `--` after a skipped one
@@ -1698,9 +1700,11 @@ builder already refused, in these and the priority commands: an option tuple aft
 that follows a typed `['--']` (the marker is a path word there), and a typed marker after an
 operand `--`, which ends the option pass itself. submodule (its script refuses the marker),
 blame (see its option entry), rev-parse and the low-frequency commands are not part of this
-change, and `stash --end-of-options` stays refused as described above.
+change. The implicit push `stash --end-of-options` stays refused as described above; stash store
+keeps the marker (`PARSE_OPT_KEEP_UNKNOWN_OPT`) and counts it as its commit argument, and stash
+create reads no options, so both refuse the marker as before.
 
-`node scripts/end-of-options-mid-frequency-corpus.mjs --check` reproduces 476 Git 2.56.1
+`node scripts/end-of-options-mid-frequency-corpus.mjs --check` reproduces 541 Git 2.56.1
 outcomes. Each `--` row runs the argv as written, without the `--` and with the `--` replaced by
 an ordinary word, in fresh copies of a seeded repository, and records which of the two the
 outcome (exit status, output and repository state) matches; a row that matches both or neither
