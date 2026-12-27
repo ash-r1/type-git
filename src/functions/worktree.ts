@@ -47,6 +47,12 @@ export function worktreeList(
   repo: Repo,
   opts?: WorktreeListOpts & ExecOpts,
 ): Promise<(Worktree | BareWorktree)[]>;
+// Never selected (the second signature matches first): `ReturnType<typeof worktreeList>` and a
+// `worktreeList` passed as a value read the last signature, which keeps them `Worktree[]`.
+export function worktreeList(
+  repo: Repo,
+  opts?: WorktreeListOpts & { includeBare?: false | undefined } & ExecOpts,
+): Promise<Worktree[]>;
 export async function worktreeList(
   repo: Repo,
   opts?: WorktreeListOpts & ExecOpts,

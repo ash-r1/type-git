@@ -9,8 +9,8 @@ import { commit } from '../commit.js';
 /**
  * Create a commit and read it back
  *
- * Runs `git commit`, then `git rev-parse HEAD`, `git symbolic-ref` (the branch),
- * `git diff-tree -m --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>`
+ * Runs `git commit`, then `git rev-parse HEAD HEAD^@` (the commit and its parents),
+ * `git symbolic-ref` (the branch), `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>`
  * (the subject). Use `commit()` to run Git once.
  *
  * For a merge commit, `filesChanged`, `insertions` and `deletions` count the changes against the
@@ -40,32 +40,31 @@ export async function commitEx(
   await commit(repo, opts);
   const signal = opts?.signal;
 
-  const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
+  // HEAD^@ lists the parents (none for a root commit), in order.
+  const [hash = '', firstParent] = (
+    await runner.runOrThrow(context, ['rev-parse', 'HEAD', 'HEAD^@'], { signal })
+  ).stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
   const branch = (await branchCurrent(repo, { signal })) ?? 'HEAD';
 
   const stats = await runner.runOrThrow(
     context,
-    // -m: a merge has one diff per parent, each after a record holding the commit hash; only the
-    // first (against the first parent) is counted. --diff-merges=first-parent needs Git 2.31.
-    ['diff-tree', '--root', '-m', '--numstat', '-r', '-z', '-M', hash],
+    // Against the first parent: a merge counts what it brought into the branch, and Git prints no
+    // diff for a merge given alone. --diff-merges=first-parent would need Git 2.31.
+    firstParent === undefined
+      ? ['diff-tree', '--root', '--no-commit-id', '--numstat', '-r', '-z', '-M', hash]
+      : ['diff-tree', '--numstat', '-r', '-z', '-M', firstParent, hash],
     { signal },
   );
   let filesChanged = 0;
   let insertions = 0;
   let deletions = 0;
   const records = parseRecords(stats.stdout);
-  let parents = 0;
   // biome-ignore lint/style/useForOf: rename records consume two additional paths
   for (let i = 0; i < records.length; i++) {
     const record = records[i]!;
-    if (record === hash) {
-      // A numstat record holds tabs, so this is the record before one parent's diff.
-      parents++;
-      if (parents > 1) {
-        break;
-      }
-      continue;
-    }
     const match = record.match(/^(\d+|-)\t(\d+|-)\t([\s\S]*)$/);
     if (!match) {
       throw new GitError('ParseError', 'Invalid commit numstat record');
