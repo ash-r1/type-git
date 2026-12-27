@@ -10,11 +10,11 @@ import { commit } from '../commit.js';
  * Create a commit and read it back
  *
  * Runs `git commit`, then `git rev-parse HEAD`, `git symbolic-ref` (the branch),
- * `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>`
+ * `git diff-tree -m --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>`
  * (the subject). Use `commit()` to run Git once.
  *
- * For a merge commit, `filesChanged`, `insertions` and `deletions` are 0: `git diff-tree` prints
- * no changes for a merge without `-m` or `-c`, as `git commit` prints no file summary for one.
+ * For a merge commit, `filesChanged`, `insertions` and `deletions` count the changes against the
+ * first parent: what the merge brought into the branch, as `git merge` prints in its summary.
  *
  * @example
  * ```typescript
@@ -45,16 +45,27 @@ export async function commitEx(
 
   const stats = await runner.runOrThrow(
     context,
-    ['diff-tree', '--root', '--no-commit-id', '--numstat', '-r', '-z', '-M', hash],
+    // -m: a merge has one diff per parent, each after a record holding the commit hash; only the
+    // first (against the first parent) is counted. --diff-merges=first-parent needs Git 2.31.
+    ['diff-tree', '--root', '-m', '--numstat', '-r', '-z', '-M', hash],
     { signal },
   );
   let filesChanged = 0;
   let insertions = 0;
   let deletions = 0;
   const records = parseRecords(stats.stdout);
+  let parents = 0;
   // biome-ignore lint/style/useForOf: rename records consume two additional paths
   for (let i = 0; i < records.length; i++) {
     const record = records[i]!;
+    if (record === hash) {
+      // A numstat record holds tabs, so this is the record before one parent's diff.
+      parents++;
+      if (parents > 1) {
+        break;
+      }
+      continue;
+    }
     const match = record.match(/^(\d+|-)\t(\d+|-)\t([\s\S]*)$/);
     if (!match) {
       throw new GitError('ParseError', 'Invalid commit numstat record');
