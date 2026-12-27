@@ -904,7 +904,7 @@ type TrackStartPointCheck<V extends string> = string extends V
  * --track without -c/-C/--orphan needs a start point with a nonempty valid branch name after its
  * first '/'.
  */
-type TrackStartPointLiteral<V> = [V] extends [string]
+export type TrackStartPointLiteral<V> = [V] extends [string]
   ? false extends (V extends string ? TrackStartPointCheck<V> : false)
     ? false
     : true
