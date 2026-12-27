@@ -1,0 +1,195 @@
+{
+  "note": "Rows of the Git-derived type corpora whose argv Git accepts only because it reads an operand-spelled dash word as an option; the strict API refuses them (see scripts/type-literal-operand-refusals.mjs).",
+  "rows": [
+    [
+      "push",
+      [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "--all"
+        },
+        {
+          "operand": "origin"
+        }
+      ]
+    ],
+    [
+      "push",
+      [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "--branches"
+        },
+        {
+          "operand": "origin"
+        }
+      ]
+    ],
+    [
+      "push",
+      [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "--bra"
+        },
+        {
+          "operand": "origin"
+        }
+      ]
+    ],
+    [
+      "push",
+      [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "--no-branches"
+        },
+        {
+          "operand": "origin"
+        }
+      ]
+    ],
+    [
+      "push",
+      [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "--no-bra"
+        },
+        {
+          "operand": "origin"
+        }
+      ]
+    ],
+    [
+      "stash list",
+      [
+        {
+          "operand": "--unknown"
+        }
+      ]
+    ],
+    [
+      "stash store",
+      [
+        {
+          "operand": "--git-completion-helper=1"
+        }
+      ]
+    ],
+    [
+      "stash store",
+      [
+        {
+          "operand": "--git-completion-helper-all=1"
+        }
+      ]
+    ],
+    [
+      "branch",
+      [
+        {
+          "operand": "--contains"
+        }
+      ]
+    ],
+    [
+      "branch",
+      [
+        {
+          "operand": "--no-contains"
+        }
+      ]
+    ],
+    [
+      "branch",
+      [
+        {
+          "operand": "--merged"
+        }
+      ]
+    ],
+    [
+      "branch",
+      [
+        {
+          "operand": "--no-merged"
+        }
+      ]
+    ],
+    [
+      "tag",
+      [
+        {
+          "operand": "--contains"
+        }
+      ]
+    ],
+    [
+      "tag",
+      [
+        {
+          "operand": "--no-contains"
+        }
+      ]
+    ],
+    [
+      "tag",
+      [
+        {
+          "operand": "--merged"
+        }
+      ]
+    ],
+    [
+      "tag",
+      [
+        {
+          "operand": "--no-merged"
+        }
+      ]
+    ],
+    [
+      "tag",
+      [
+        {
+          "operand": "--points-at"
+        }
+      ]
+    ],
+    [
+      "stash show",
+      [
+        {
+          "operand": "--include-untracked"
+        }
+      ]
+    ],
+    [
+      "stash show",
+      [
+        {
+          "operand": "--no-include-untracked"
+        }
+      ]
+    ],
+    [
+      "stash show",
+      [
+        {
+          "operand": "--only-untracked"
+        }
+      ]
+    ]
+  ]
+}

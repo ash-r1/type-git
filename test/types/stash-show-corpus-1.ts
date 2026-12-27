@@ -311,7 +311,7 @@ export type NativeStashShowCases1 = readonly [
   Check<Accepted<"stash", [{"operand":"show"},["--"],{"operand":"--include-untracke=1"}]> extends true ? true : false>,
   Check<Accepted<"stash show", [{"operand":"--include-untracked"},["-h"]]> extends true ? true : false>,
   Check<Accepted<"stash", [{"operand":"show"},{"operand":"--include-untracked"},["-h"]]> extends true ? true : false>,
-  Check<Accepted<"stash show", [{"operand":"--include-untracked"}]> extends true ? true : false>,
+  Check<Accepted<"stash show", [{"operand":"--include-untracked"}]> extends false ? true : false>,
   Check<Accepted<"stash", [{"operand":"show"},{"operand":"--include-untracked"}]> extends true ? true : false>,
   Check<Accepted<"stash show", [["--"],{"operand":"--include-untracked"}]> extends true ? true : false>,
   Check<Accepted<"stash", [{"operand":"show"},["--"],{"operand":"--include-untracked"}]> extends true ? true : false>,
