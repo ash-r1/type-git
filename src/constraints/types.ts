@@ -6,7 +6,11 @@ import type {
   ExpiryDateLiteral,
   IdentLineLiteral,
 } from './commit-ident-types.js';
-import type { ConfigKeyLiteral, ConfigSectionNameLiteral } from './config-key-types.js';
+import type {
+  ConfigKeyLiteral,
+  ConfigSectionNameLiteral,
+  ConfigUrlLiteral,
+} from './config-key-types.js';
 import type { ConfigParameterLiteral } from './config-parameter-types.js';
 import type { ConfigParameterParser } from './config-parameters.js';
 import type { DepthInitialLiteral } from './depth-types.js';
@@ -16,6 +20,7 @@ import type {
   GitBooleanLiteral,
   GitBooleanValue,
 } from './git-boolean-types.js';
+import type { GitColorLiteral } from './git-color-types.js';
 import type { GitEnabledLiteral } from './git-enabled-types.js';
 import type { GitIntegerLiteral } from './git-integer-types.js';
 import type { GitNumericLiteral, GitNumericParser } from './git-numeric-types.js';
@@ -1170,59 +1175,67 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                                                                   ? ConfigSectionNameLiteral<V> extends true
                                                                     ? V
                                                                     : never
-                                                                  : P extends 'config-comment'
-                                                                    ? V extends `${string}\n${string}`
-                                                                      ? never
-                                                                      : V
-                                                                    : P extends 'config-value-bool'
-                                                                      ? GitBooleanLiteral<V> extends true
+                                                                  : P extends 'config-value-color'
+                                                                    ? GitColorLiteral<V> extends true
+                                                                      ? V
+                                                                      : never
+                                                                    : P extends 'config-url'
+                                                                      ? ConfigUrlLiteral<V> extends true
                                                                         ? V
                                                                         : never
-                                                                      : P extends 'config-value-int'
-                                                                        ? GitIntegerLiteral<
-                                                                            V,
-                                                                            ConfigInt64
-                                                                          > extends true
-                                                                          ? V
-                                                                          : never
-                                                                        : P extends
-                                                                              | 'object-filter'
-                                                                              | 'object-filter-auto'
-                                                                          ? V extends undefined
+                                                                      : P extends 'config-comment'
+                                                                        ? V extends `${string}\n${string}`
+                                                                          ? never
+                                                                          : V
+                                                                        : P extends 'config-value-bool'
+                                                                          ? GitBooleanLiteral<V> extends true
                                                                             ? V
-                                                                            : V extends string
-                                                                              ? ObjectFilterLiteral<
-                                                                                  V,
-                                                                                  P extends 'object-filter-auto'
-                                                                                    ? true
-                                                                                    : false,
-                                                                                  Negative
-                                                                                > extends true
-                                                                                ? V
-                                                                                : never
-                                                                              : never
-                                                                          : P extends StringCallbackParser
-                                                                            ? StringCallbackLiteral<
+                                                                            : never
+                                                                          : P extends 'config-value-int'
+                                                                            ? GitIntegerLiteral<
                                                                                 V,
-                                                                                P
+                                                                                ConfigInt64
                                                                               > extends true
                                                                               ? V
                                                                               : never
-                                                                            : P extends PushRefspecParser
-                                                                              ? PushRefspecLiteral<
-                                                                                  V,
-                                                                                  P
-                                                                                > extends true
+                                                                            : P extends
+                                                                                  | 'object-filter'
+                                                                                  | 'object-filter-auto'
+                                                                              ? V extends undefined
                                                                                 ? V
-                                                                                : never
-                                                                              : P extends ConfigParameterParser
-                                                                                ? ConfigParameterLiteral<
+                                                                                : V extends string
+                                                                                  ? ObjectFilterLiteral<
+                                                                                      V,
+                                                                                      P extends 'object-filter-auto'
+                                                                                        ? true
+                                                                                        : false,
+                                                                                      Negative
+                                                                                    > extends true
+                                                                                    ? V
+                                                                                    : never
+                                                                                  : never
+                                                                              : P extends StringCallbackParser
+                                                                                ? StringCallbackLiteral<
                                                                                     V,
                                                                                     P
                                                                                   > extends true
                                                                                   ? V
                                                                                   : never
-                                                                                : V;
+                                                                                : P extends PushRefspecParser
+                                                                                  ? PushRefspecLiteral<
+                                                                                      V,
+                                                                                      P
+                                                                                    > extends true
+                                                                                    ? V
+                                                                                    : never
+                                                                                  : P extends ConfigParameterParser
+                                                                                    ? ConfigParameterLiteral<
+                                                                                        V,
+                                                                                        P
+                                                                                      > extends true
+                                                                                      ? V
+                                                                                      : never
+                                                                                    : V;
 type ScalarList<V, P, Single extends boolean = false> = V extends undefined
   ? V
   : V extends readonly unknown[]

@@ -76,3 +76,41 @@ export type ConfigSectionNameLiteral<V> = V extends string
       ? false
       : KeyWord<V extends `${infer Head}.${string}` ? Head : V>
   : false;
+type SchemeCharacter = KeyCharacter | '+' | '.';
+type SchemeWord<S extends string> = S extends ''
+  ? true
+  : S extends `${infer C}${infer R}`
+    ? C extends SchemeCharacter
+      ? SchemeWord<R>
+      : false
+    : false;
+/** The authority: the text before the first '/', '?' or '#'. */
+type Authority<S extends string, Out extends string = ''> = S extends `${infer C}${infer R}`
+  ? C extends '/' | '?' | '#'
+    ? Out
+    : Authority<R, `${Out}${C}`>
+  : Out;
+type HostPart<A extends string> = A extends `${string}@${infer Host}` ? Host : A;
+/**
+ * The prefix of config-values.ts:validConfigUrl (urlmatch.c url_normalize) that a literal type can
+ * check cheaply: a scheme of an ASCII letter then letters, digits, '+', '.' or '-', then "://", and
+ * a host unless the scheme is file. Escapes, host characters, the port and the path are checked at
+ * runtime.
+ */
+export type ConfigUrlLiteral<V> = V extends string
+  ? {} extends Record<V, unknown>
+    ? true // Nonliteral templates and dynamic strings remain runtime inputs.
+    : V extends `${infer Scheme}:${infer Rest}`
+      ? Scheme extends `${KeyLetter}${infer SchemeTail}`
+        ? SchemeWord<SchemeTail> extends true
+          ? Rest extends `//${infer Tail}`
+            ? Lowercase<Scheme> extends 'file'
+              ? true
+              : HostPart<Authority<Tail>> extends '' | `:${string}`
+                ? false
+                : true
+            : false
+          : false
+        : false
+      : false
+  : false;
