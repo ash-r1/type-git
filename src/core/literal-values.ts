@@ -22,8 +22,21 @@ declare const refusedLiteral: unique symbol;
  */
 export type RefusedLiteral<Reason extends string> = string & { readonly [refusedLiteral]: Reason };
 
-/** Whether `T` is a finite union of string literals, the only values these types check. */
-type IsLiteral<T> = [T] extends [string] ? ({} extends Record<T, 1> ? false : true) : false;
+/**
+ * Whether `T` is a finite union of string literals, the only values these types check. Each member
+ * is tested on its own, so a union with one non-finite member (``'HEAD' | `feature/${string}` ``) is
+ * not a literal.
+ */
+type IsLiteral<T> = [T] extends [never]
+  ? false
+  : [T] extends [string]
+    ? true extends IsNonFinite<T>
+      ? false
+      : true
+    : false;
+
+/** For each member of `T`, whether it is not a literal (`string`, a branded string, a template hole). */
+type IsNonFinite<T> = T extends unknown ? ({} extends Record<T & string, 1> ? true : false) : never;
 
 /** `T`, or `RefusedLiteral<Reason>` when `T` is a literal and `Valid` (computed from it) is not `true`. */
 type Checked<T, Valid, Reason extends string> = IsLiteral<T> extends true

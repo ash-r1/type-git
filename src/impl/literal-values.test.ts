@@ -214,6 +214,14 @@ async function acceptedLiterals(
   // Checked only when the flag is the literal true, as an `as const` object gives.
   await tg.switch(repo, 'topic', { create: true, quiet: true } as const);
   await tg.switch(repo, 'main', { track: true });
+  // A union with a non-finite member is left to the runtime check; a finite union is checked.
+  const mixed = name as 'HEAD' | `feature/${string}`;
+  await tg.branchCreate(repo, mixed);
+  await tg.switch(repo, mixed, { create: true });
+  await tg.commit(repo, { author: name as '>' | `${string} <${string}>` });
+  await tg.branchList(repo, { sort: name as 'date' | `-${string}` });
+  // @ts-expect-error -- Every member is a literal and HEAD is not a branch name.
+  await tg.branchCreate(repo, name as 'HEAD' | 'main');
   // A caller generic over the value passes the type argument explicitly.
   const generic = async <S extends string>(value: S) => {
     await tg.branchCreate<string>(repo, value);
