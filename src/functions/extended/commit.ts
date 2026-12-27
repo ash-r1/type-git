@@ -1,7 +1,7 @@
 import type { CommitOpts, CommitResult, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitError } from '../../core/types.js';
 import { repoStateOf } from '../../internal/repo-state.js';
-import { parseRecords } from '../../parsers/index.js';
+import { outputLine, parseRecords } from '../../parsers/index.js';
 import { branchCurrent } from '../branch.js';
 import { commit } from '../commit.js';
 
@@ -9,7 +9,7 @@ import { commit } from '../commit.js';
  * Create a commit and read it back
  *
  * Runs `git commit`, then `git rev-parse HEAD`, `git symbolic-ref` (the branch),
- * `git diff-tree --numstat` (the counts) and `git log -1 --format=%s` (the subject). Use
+ * `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>` (the subject). Use
  * `commit()` to run Git once.
  *
  * @example
@@ -57,11 +57,17 @@ export async function commitEx(
     }
   }
 
-  const summary = (
-    await runner.runOrThrow(context, ['log', '-1', '--no-show-signature', '--format=%s'], {
-      signal,
-    })
-  ).stdout.trim();
+  // --encoding=UTF-8: i18n.logOutputEncoding would print the subject in another encoding, which
+  // reads back garbled. Only the line ending is removed: the subject can start with whitespace.
+  const summary = outputLine(
+    (
+      await runner.runOrThrow(
+        context,
+        ['log', '-1', '--no-show-signature', '--encoding=UTF-8', '--format=%s', hash],
+        { signal },
+      )
+    ).stdout,
+  );
 
   return { hash, branch, summary, filesChanged, insertions, deletions };
 }
