@@ -110,6 +110,11 @@ const CLEAN_MESSAGES = {
   gone: 'TRANSLATED-GONE',
 };
 
+/** builtin/push.c's report of a failed push, which follows the ` ! [rejected]` lines. */
+const PUSH_MESSAGES = {
+  "failed to push some refs to '%s'": "TRANSLATED-PUSH '%s'",
+};
+
 /** A GNU gettext `.mo` file holding `messages` (no hash table, ids sorted). */
 function compileCatalog(messages: Record<string, string>): Buffer {
   const entries = Object.entries({
@@ -170,7 +175,7 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     await mkdir(catalogDir, { recursive: true });
     await writeFile(
       join(catalogDir, 'git.mo'),
-      compileCatalog({ [MSGID]: MSGSTR, ...CLEAN_MESSAGES }),
+      compileCatalog({ [MSGID]: MSGSTR, ...CLEAN_MESSAGES, ...PUSH_MESSAGES }),
     );
     // `lsRemote` runs in the test's working directory; an empty repository of our own keeps the
     // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands. An empty
@@ -300,5 +305,40 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     const repo = await tg.openRepo(git, work);
     const [main] = await tg.branchList(repo);
     expect(main?.gone).toBe(true);
+  });
+
+  it('reads the refs a push rejects with localizedMessages: true', async () => {
+    // transport.c prints the ` ! [rejected]` lines without gettext, so they stay English.
+    const remote = join(tempDir, 'push-remote.git');
+    const work = join(tempDir, 'push-work');
+    execFileSync('git', ['init', '-q', '--bare', '--template=', remote]);
+    execFileSync('git', ['init', '-q', '--template=', work]);
+    const run = (args: string[]): string =>
+      execFileSync('git', ['-C', work, '-c', 'user.name=F', '-c', 'user.email=f@e.com', ...args], {
+        // HOME: a developer's own push settings stay out.
+        env: { ...process.env, ...cleanEnvOf(env), HOME: tempDir },
+        encoding: 'utf8',
+      });
+    run(['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    run(['commit', '-q', '--allow-empty', '-m', 'a']);
+    run(['push', '-q', remote, 'main']);
+    run(['commit', '-q', '--amend', '--allow-empty', '-m', 'b']);
+    const git: GitContext = {
+      runtime: createNodeAdapters(),
+      home: tempDir,
+      env: cleanEnvOf(env),
+      localizedMessages: true,
+    };
+    const repo = await tg.openRepo(git, work);
+    const error = await tg.push(repo, { remote, refspec: 'main' }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    // The control: the catalog translates push's own report.
+    expect((error as GitError).context.stderr).toContain('TRANSLATED-PUSH');
+    expect((error as GitError).pushRejections()).toEqual([
+      { ref: 'main', source: 'main', reason: 'non-fast-forward', remote: false },
+    ]);
   });
 });

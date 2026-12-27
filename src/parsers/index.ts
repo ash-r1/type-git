@@ -821,7 +821,9 @@ export type ParsedWorktree = {
   head: string;
   branch?: string;
   locked: boolean;
+  lockReason?: string;
   prunable: boolean;
+  prunableReason?: string;
 };
 
 /**
@@ -830,9 +832,11 @@ export type ParsedWorktree = {
  * Format:
  * worktree /path/to/worktree
  * HEAD <sha>
- * branch refs/heads/main
- * [locked [reason]]
- * [prunable]
+ * branch refs/heads/main | detached
+ * [locked [<reason>]]          (the reason C-quoted when it needs quoting)
+ * [prunable <reason>]
+ *
+ * An entry without a HEAD line (the `bare` entry of a bare repository) is left out.
  *
  * @param stdout - Raw stdout from `git worktree list --porcelain`
  * @returns Parsed worktrees
@@ -842,58 +846,54 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
   const lines = parseLines(stdout, { keepEmpty: true, trim: false });
 
   let current: Partial<ParsedWorktree> | null = null;
-
-  for (const line of lines) {
-    if (line.startsWith('worktree ')) {
-      // Save previous worktree if exists
-      if (current?.path && current.head) {
-        worktrees.push({
-          path: current.path,
-          head: current.head,
-          branch: current.branch,
-          locked: current.locked ?? false,
-          prunable: current.prunable ?? false,
-        });
-      }
-      // Start new worktree
-      current = {
-        path: decodePath(line.slice('worktree '.length)),
-        locked: false,
-        prunable: false,
-      };
-    } else if (line.startsWith('HEAD ') && current) {
-      current.head = line.slice('HEAD '.length);
-    } else if (line.startsWith('branch ') && current) {
-      current.branch = line.slice('branch '.length);
-    } else if (line.startsWith('detached') && current) {
-      // Detached HEAD - no branch
-    } else if (line.startsWith('locked') && current) {
-      current.locked = true;
-    } else if (line.startsWith('prunable') && current) {
-      current.prunable = true;
-    } else if (line === '' && current && current.path && current.head) {
-      // Empty line marks end of worktree entry
+  const finish = (): void => {
+    if (current?.path && current.head) {
       worktrees.push({
         path: current.path,
         head: current.head,
         branch: current.branch,
         locked: current.locked ?? false,
+        ...(current.lockReason !== undefined ? { lockReason: current.lockReason } : {}),
         prunable: current.prunable ?? false,
+        ...(current.prunableReason !== undefined ? { prunableReason: current.prunableReason } : {}),
       });
-      current = null;
+    }
+    current = null;
+  };
+
+  for (const line of lines) {
+    if (line.startsWith('worktree ')) {
+      finish();
+      current = {
+        path: decodePath(line.slice('worktree '.length)),
+        locked: false,
+        prunable: false,
+      };
+    } else if (!current) {
+      // Nothing outside an entry.
+    } else if (line.startsWith('HEAD ')) {
+      current.head = line.slice('HEAD '.length);
+    } else if (line.startsWith('branch ')) {
+      current.branch = line.slice('branch '.length);
+    } else if (line === 'locked' || line.startsWith('locked ')) {
+      current.locked = true;
+      if (line.length > 'locked '.length) {
+        // The reason is text the user gave `worktree lock --reason`; Git quotes it like a path.
+        current.lockReason = decodePath(line.slice('locked '.length));
+      }
+    } else if (line === 'prunable' || line.startsWith('prunable ')) {
+      current.prunable = true;
+      if (line.length > 'prunable '.length) {
+        current.prunableReason = line.slice('prunable '.length);
+      }
+    } else if (line === '') {
+      // Empty line marks end of worktree entry
+      finish();
     }
   }
 
   // Don't forget the last worktree
-  if (current?.path && current.head) {
-    worktrees.push({
-      path: current.path,
-      head: current.head,
-      branch: current.branch,
-      locked: current.locked ?? false,
-      prunable: current.prunable ?? false,
-    });
-  }
+  finish();
 
   return worktrees;
 }
