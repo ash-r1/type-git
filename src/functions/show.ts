@@ -7,7 +7,10 @@ import { repoStateOf } from '../internal/repo-state.js';
 /**
  * Show various types of objects
  *
- * Wraps: `git show`
+ * Wraps: `git -c diff.relative=false show --no-color [...]`
+ *
+ * The diff of a commit lists paths from the top of the working tree, changes outside the
+ * handle's directory included, whatever `diff.relative` says.
  *
  * @example
  * ```typescript
@@ -23,7 +26,9 @@ export async function show(
   const { runner, context } = repoStateOf(repo);
   validateOptions('show', opts);
   // --no-color: color.ui=always (or color.diff) in the user's config would add escape codes.
-  const args = ['show', '--no-color'];
+  // diff.relative=false: from a subdirectory handle, diff.relative=true would leave out the
+  // changes outside it and shorten the paths.
+  const args = ['-c', 'diff.relative=false', 'show', '--no-color'];
 
   if (opts?.stat) {
     args.push('--stat');
