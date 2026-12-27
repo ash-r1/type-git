@@ -40,8 +40,10 @@ type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M
 /**
  * Show changes between commits, commit and working tree, etc.
  *
- * Wraps: `git diff`
+ * Wraps: `git -c diff.relative=false diff --no-ext-diff --no-textconv --no-color [...]`
  *
+ * Paths are from the top of the working tree, and changes outside the handle's directory are
+ * included, whatever `diff.relative` says; `paths` are still read from the handle's directory.
  * The result follows the options: `nameOnly` gives the paths, `nameStatus` gives `files` (each
  * path with its status), and otherwise `raw` is Git's output as printed for the options (the
  * patch by default, or the `stat`, `numstat`, ... text). No output format is added that was not
@@ -176,7 +178,16 @@ export async function diff(
       'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
     );
   }
-  const args = ['diff', '--no-ext-diff', '--no-textconv', '--no-color'];
+  // diff.relative=false: the handle can be a subdirectory, where diff.relative=true in the user's
+  // configuration would leave out every change outside it and shorten the paths.
+  const args = [
+    '-c',
+    'diff.relative=false',
+    'diff',
+    '--no-ext-diff',
+    '--no-textconv',
+    '--no-color',
+  ];
   if (opts?.nameOnly || opts?.nameStatus) {
     args.push('-z');
   }
@@ -344,13 +355,14 @@ export async function diff(
 /**
  * Whether `git diff` finds any difference
  *
- * Wraps: `git diff --quiet --no-ext-diff --no-textconv --no-renames [--staged] [-w] [<target>]
- * -- [<paths>]`
+ * Wraps: `git -c diff.relative=false diff --quiet --no-ext-diff --no-textconv --no-renames
+ * [--staged] [-w] [<target>] -- [<paths>]`
  *
  * Compares the working tree with the index by default, the index with `target` (or `HEAD`)
  * with `staged`, and the working tree with `target` when `target` is given without `staged`.
  * A range target such as `A..B` compares those two commits (with `staged`, Git refuses it and
  * this throws). `target` is always a revision, never a path: `--` follows it.
+ * Changes outside the handle's directory count, whatever `diff.relative` says.
  * Untracked files are not differences. Renames are not detected (`--no-renames`), so a renamed
  * file always counts as a difference, even with `ignoreWhitespace`. Git answers with its exit code: 1 is `true` and 0 is
  * `false`. Any other failure, such as an unknown revision (exit 128) or a cancelled call,
@@ -391,7 +403,17 @@ export async function hasDiff(
   checkedBareDiff('hasDiff', repoStateOf(repo).context.type === 'bare', target, opts);
   // `--no-renames`: with `-w`, a pure rename compares equal contents and would answer "no
   // difference"; a yes/no answer needs no rename detection anyway.
-  const args = ['diff', '--quiet', '--no-ext-diff', '--no-textconv', '--no-renames'];
+  // diff.relative=false: from a subdirectory handle, diff.relative=true would ignore every change
+  // outside it and answer `false`.
+  const args = [
+    '-c',
+    'diff.relative=false',
+    'diff',
+    '--quiet',
+    '--no-ext-diff',
+    '--no-textconv',
+    '--no-renames',
+  ];
   if (opts?.staged) {
     args.push('--staged');
   }

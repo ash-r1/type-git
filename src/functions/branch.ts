@@ -59,10 +59,12 @@ function branchObjectNameAtom(abbrev: number | undefined): string {
 export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Promise<BranchInfo[]> {
   const { runner, context } = repoStateOf(repo);
   // A --format replaces the -v/--abbrev columns, so the format carries what they would show.
+  // Full names, shortened below: `:short` gives the shortest unambiguous name, so a branch `foo`
+  // reads `heads/foo` when a tag `foo` exists, and `refs/remotes/origin/HEAD` reads `origin`.
   const fields = [
-    '%(refname:short)',
+    '%(refname)',
     branchObjectNameAtom(opts?.abbrev),
-    '%(upstream:short)',
+    '%(upstream)',
     '%(upstream:track,nobracket)',
     '%(HEAD)',
     ...(opts?.verbose ? ['%(contents:subject)'] : []),
@@ -142,10 +144,10 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
     const subject = parts[5];
     if (name !== undefined && commit !== undefined) {
       branches.push({
-        name,
+        name: branchName(name),
         commit,
         current: head === '*',
-        upstream: upstream || undefined,
+        upstream: upstream ? branchName(upstream) : undefined,
         gone: trackInfo?.includes('gone'),
         ...(opts?.verbose ? { subject: subject ?? '' } : {}),
       });
@@ -156,19 +158,38 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
 }
 
 /**
+ * A full ref name as `git branch` lists it: `refs/heads/` and `refs/remotes/` are removed, and
+ * any other name (the detached-HEAD record, such as `(HEAD detached at 1a2b3c4)`) is kept.
+ */
+function branchName(ref: string): string {
+  for (const prefix of ['refs/heads/', 'refs/remotes/']) {
+    if (ref.startsWith(prefix)) {
+      return ref.slice(prefix.length);
+    }
+  }
+  return ref;
+}
+
+/**
  * Get current branch name
  *
- * Wraps: `git branch --show-current`
+ * Wraps: `git symbolic-ref --quiet HEAD`
+ *
+ * Returns the branch HEAD points to without `refs/heads/` (also for an unborn branch), or `null`
+ * when HEAD is detached. The name is the branch's own even when a tag or another ref has the same
+ * name (`git symbolic-ref --short` would print `heads/<name>` then). A HEAD that points outside
+ * `refs/heads/` is returned as its full ref name.
  */
 export async function branchCurrent(repo: Repo, opts?: ExecOpts): Promise<string | null> {
   const { runner, context } = repoStateOf(repo);
-  const args = ['symbolic-ref', '--quiet', '--short', 'HEAD'];
+  const args = ['symbolic-ref', '--quiet', 'HEAD'];
   const result = await runner.run(context, args, opts);
   if (result.exitCode === 1 && !result.aborted) {
     return null;
   }
   runner.checkResult(context, args, result);
-  return outputLine(result.stdout);
+  const ref = outputLine(result.stdout);
+  return ref.startsWith('refs/heads/') ? ref.slice('refs/heads/'.length) : ref;
 }
 
 /**
