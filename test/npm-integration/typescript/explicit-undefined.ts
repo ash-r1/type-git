@@ -139,6 +139,7 @@ import type {
   NodeContextOptions,
   NodeExecAdapterOptions,
 } from 'type-git/node';
+import type { DenoContextOptions } from 'type-git/deno';
 import * as git from 'type-git';
 import * as lfs from 'type-git/lfs';
 import * as plumbing from 'type-git/plumbing';
@@ -165,6 +166,7 @@ type RefusesUndefined<O> = O extends unknown
   : never;
 type NoneRefuse<O> = [RefusesUndefined<O>] extends [never] ? true : RefusesUndefined<O>;
 
+expectType<true>(true as NoneRefuse<DenoContextOptions>);
 expectType<true>(true as NoneRefuse<AddOpts>);
 expectType<true>(true as NoneRefuse<BlameOpts>);
 expectType<true>(true as NoneRefuse<BranchCreateOpts>);
