@@ -330,6 +330,7 @@ describe('status and commit path operands', () => {
     expect(native.stderr).toContain(
       fixupPrefixes ? 'unknown option: --fixup=x:HEAD' : 'could not lookup commit',
     );
+    // @ts-expect-error -- the literal fixup suboption is refused in the types too.
     await expect(tg.commit(repo, { fixup: 'x:HEAD' })).rejects.toThrow(GitArgumentError);
     await expect(tg.commit(repo, { fixup: '', amend: true, resetAuthor: true })).rejects.toThrow(
       GitArgumentError,
