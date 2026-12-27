@@ -148,6 +148,36 @@ export type ExpiryDateLiteral<V> = V extends string
       ? true
       : ExpiryScan<V>
   : false;
+/**
+ * A word that touches for builtin/commit.c:parse_force_date. "never" resets the date to the
+ * epoch instead (see validCommitDate in commit-ident.ts).
+ */
+type CommitDateWordTouches<W extends string> = W extends 'never' ? false : ExpiryWordTouches<W>;
+/** Whether a word after the last "never" touches, or any digit appears. */
+type CommitDateScan<
+  S extends string,
+  W extends string = '',
+  Touched extends boolean = false,
+> = S extends `${infer C}${infer R}`
+  ? C extends ExpiryDigit
+    ? true
+    : C extends ExpiryLetter
+      ? CommitDateScan<R, `${W}${Lowercase<C>}`, Touched>
+      : CommitDateScan<R, '', CommitDateWord<W, Touched>>
+  : CommitDateWord<W, Touched>;
+type CommitDateWord<W extends string, Touched extends boolean> = W extends ''
+  ? Touched
+  : W extends 'never'
+    ? false
+    : CommitDateWordTouches<W> extends true
+      ? true
+      : Touched;
+/** builtin/commit.c:parse_force_date for a literal value; see validCommitDate in commit-ident.ts. */
+export type CommitDateLiteral<V> = V extends string
+  ? {} extends Record<V, unknown>
+    ? true // Nonliteral templates and dynamic strings remain runtime inputs.
+    : CommitDateScan<V>
+  : true; // A Date (repo.commit writes ISO 8601 text) and other values are checked at runtime.
 /** Literal form of commit-ident.ts:validIdentLine for `format-patch --from=<ident>`. */
 export type IdentLineLiteral<V> = V extends string
   ? // `string` and template types with holes are nonliteral: their checks run at runtime.

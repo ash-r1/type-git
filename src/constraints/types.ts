@@ -2,6 +2,7 @@ import type { ArchiveOutputLiteral } from './archive-types.js';
 import type { BlameLineRangeLiteral } from './blame-line-range.js';
 import type {
   CommitAuthorLiteral,
+  CommitDateLiteral,
   ExpiryDateLiteral,
   IdentLineLiteral,
 } from './commit-ident-types.js';
@@ -28,6 +29,7 @@ import type {
 import type { ObjectFilterLiteral } from './object-filter-types.js';
 import type { PushRefspecLiteral } from './push-refspec-types.js';
 import type { PushRefspecParser } from './push-refspecs.js';
+import type { RefSortKeyLiteral } from './ref-format-types.js';
 import type {
   BisectTermLiteral,
   BranchNameLiteral,
@@ -1144,44 +1146,52 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                                                         ? CommitAuthorLiteral<V> extends true
                                                           ? V
                                                           : never
-                                                        : P extends
-                                                              | 'object-filter'
-                                                              | 'object-filter-auto'
-                                                          ? V extends undefined
+                                                        : P extends 'commit-date'
+                                                          ? CommitDateLiteral<V> extends true
                                                             ? V
-                                                            : V extends string
-                                                              ? ObjectFilterLiteral<
-                                                                  V,
-                                                                  P extends 'object-filter-auto'
-                                                                    ? true
-                                                                    : false,
-                                                                  Negative
-                                                                > extends true
-                                                                ? V
-                                                                : never
-                                                              : never
-                                                          : P extends StringCallbackParser
-                                                            ? StringCallbackLiteral<
-                                                                V,
-                                                                P
-                                                              > extends true
+                                                            : never
+                                                          : P extends 'ref-sort-key'
+                                                            ? RefSortKeyLiteral<V> extends true
                                                               ? V
                                                               : never
-                                                            : P extends PushRefspecParser
-                                                              ? PushRefspecLiteral<
-                                                                  V,
-                                                                  P
-                                                                > extends true
+                                                            : P extends
+                                                                  | 'object-filter'
+                                                                  | 'object-filter-auto'
+                                                              ? V extends undefined
                                                                 ? V
-                                                                : never
-                                                              : P extends ConfigParameterParser
-                                                                ? ConfigParameterLiteral<
+                                                                : V extends string
+                                                                  ? ObjectFilterLiteral<
+                                                                      V,
+                                                                      P extends 'object-filter-auto'
+                                                                        ? true
+                                                                        : false,
+                                                                      Negative
+                                                                    > extends true
+                                                                    ? V
+                                                                    : never
+                                                                  : never
+                                                              : P extends StringCallbackParser
+                                                                ? StringCallbackLiteral<
                                                                     V,
                                                                     P
                                                                   > extends true
                                                                   ? V
                                                                   : never
-                                                                : V;
+                                                                : P extends PushRefspecParser
+                                                                  ? PushRefspecLiteral<
+                                                                      V,
+                                                                      P
+                                                                    > extends true
+                                                                    ? V
+                                                                    : never
+                                                                  : P extends ConfigParameterParser
+                                                                    ? ConfigParameterLiteral<
+                                                                        V,
+                                                                        P
+                                                                      > extends true
+                                                                      ? V
+                                                                      : never
+                                                                    : V;
 type ScalarList<V, P, Single extends boolean = false> = V extends undefined
   ? V
   : V extends readonly unknown[]
@@ -1312,9 +1322,35 @@ type Rules<T, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,
   ...infer Rest extends readonly Constraint[],
 ]
-  ? (H extends { kind: 'exclusive' | 'forbid'; guard?: undefined } ? unknown : Apply<T, H>) &
-      Rules<T, Rest>
+  ? (CombinedRule<H> extends true ? unknown : Apply<T, H>) & Rules<T, Rest>
   : unknown;
+// Unguarded forbid rules, and unguarded exclusive rules with a fixed list of keys, are expanded
+// together (CombinedForbids, CombinedExclusive) rather than one by one. The combined exclusive
+// expansion walks the keys one by one, so a rule whose keys are an open list (readonly
+// ('a' | 'b')[], or a tuple with a rest element) is expanded on its own, with every key it names.
+type CombinedRule<H> = H extends { kind: 'forbid'; guard?: undefined }
+  ? true
+  : H extends { kind: 'exclusive'; guard?: undefined; keys: infer K extends readonly string[] }
+    ? number extends K['length']
+      ? false
+      : true
+    : false;
+// The rules without exclusive rules whose keys are an open list.
+type FixedExclusiveRules<
+  R extends readonly Constraint[],
+  Acc extends readonly Constraint[] = [],
+> = number extends R['length']
+  ? R
+  : R extends readonly [infer H extends Constraint, ...infer Rest extends readonly Constraint[]]
+    ? FixedExclusiveRules<
+        Rest,
+        H extends { kind: 'exclusive'; keys: infer K extends readonly string[] }
+          ? number extends K['length']
+            ? Acc
+            : [...Acc, H]
+          : [...Acc, H]
+      >
+    : Acc;
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type UnguardedForbids<R extends readonly Constraint[]> = R extends readonly [
   infer H,
@@ -1537,8 +1573,8 @@ type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
   ConflictPairs<T, R>
 >;
 export type Constrained<T, R extends readonly Constraint[]> = T &
-  (UnsatisfiableRule<T, R> extends true ? never : unknown) &
-  CombinedExclusive<T, R> &
+  (UnsatisfiableRule<T, FixedExclusiveRules<R>> extends true ? never : unknown) &
+  CombinedExclusive<T, FixedExclusiveRules<R>> &
   CombinedForbids<T, UnguardedForbids<R>> &
   Rules<T, R>;
 

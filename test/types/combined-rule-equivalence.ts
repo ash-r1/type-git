@@ -68,4 +68,23 @@ export type Cases = [
   Check<Equivalent<Opts, readonly [Fb<[]>, Ex<['a', 'b']>]>>,
   Check<Equivalent<Opts, readonly [Fb<readonly Predicate[]>, Ex<['a', 'b']>]>>,
   Check<Equivalent<Opts, readonly [Fb<[]>, ...Constraint[]]>>,
+  // Exclusive rules whose keys are an open list stay rule by rule, with every key they name.
+  Check<Equivalent<Opts, readonly [Ex<readonly ('a' | 'b')[]>]>>,
+  Check<Equivalent<Opts, readonly [Ex<readonly ['a', ...'b'[]]>]>>,
+  Check<Equivalent<Opts, readonly [Ex<readonly [...'a'[], 'b']>]>>,
+  Check<Equivalent<Opts, readonly [Ex<['a', 'b']>, Ex<readonly ('b' | 'c')[]>, Ex<['d', 'e']>]>>,
+  Check<Equivalent<Opts, readonly [Ex<readonly ('missing' | 'other')[]>, Ex<['a', 'b']>]>>,
+];
+
+// The same rules, checked against concrete option objects.
+type Allows<O, R extends readonly Constraint[]> = [O] extends [Constrained<Opts, R>] ? true : false;
+type OpenPair = readonly [Ex<readonly ['a', ...'b'[]]>];
+type OpenList = readonly [Ex<['a', 'b']>, Ex<readonly ('b' | 'c')[]>];
+export type OpenKeyCases = [
+  Check<Allows<{ a: true; b: true }, OpenPair> extends false ? true : false>,
+  Check<Allows<{ a: true; c: true }, OpenPair>>,
+  Check<Allows<{ b: true }, readonly [Ex<readonly ('a' | 'b')[]>]>>,
+  Check<Allows<{ b: true; c: true }, OpenList> extends false ? true : false>,
+  Check<Allows<{ a: true; b: true }, OpenList> extends false ? true : false>,
+  Check<Allows<{ a: true; c: true }, OpenList>>,
 ];

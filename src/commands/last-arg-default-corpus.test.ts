@@ -133,3 +133,39 @@ describe('a LASTARG_DEFAULT tuple with an undefined value', () => {
     ]);
   });
 });
+
+describe('a bare LASTARG_DEFAULT tuple after another invalid word', () => {
+  // Git parses the words before the option first and stops at the first problem; the checks it
+  // makes after parsing (such as a --sort key or -d with --contains) come after the option's.
+  it('reports the earlier word first, as Git 2.43 and 2.55 do', () => {
+    const refusal = (command: string, tokens: unknown[]): string => {
+      try {
+        commandArguments(command as never, tokens as never, true);
+      } catch (error) {
+        if (error instanceof GitArgumentError) {
+          return error.message;
+        }
+        throw error;
+      }
+      return 'accepted';
+    };
+    // git branch --bogus --contains -a: error: unknown option `bogus'
+    expect(refusal('branch', [['--bogus'], ['--contains'], ['-a']])).toMatch(/--bogus/);
+    // git branch --abbrev=x --merged -a: error: option `abbrev' expects a numerical value
+    expect(refusal('branch', [['--abbrev', 'x'], ['--merged'], ['-a']])).toMatch(/^--abbrev:/);
+    // git tag -nx --points-at -l: error: switch `n' expects a numerical value
+    expect(refusal('tag', [['-n', 'x'], ['--points-at'], ['-l']])).toMatch(/^-n:/);
+    // git branch --sort=nope --contains -a: error: malformed object name -a
+    expect(refusal('branch', [['--sort', 'nope'], ['--contains'], ['-a']])).toMatch(
+      /^--contains: Git takes the next word/,
+    );
+    // git branch -d --contains -a: error: malformed object name -a
+    expect(refusal('branch', [['-d'], ['--contains'], ['-a']])).toMatch(
+      /^--contains: Git takes the next word/,
+    );
+    // git branch --end-of-options --contains HEAD: fatal: '--contains' is not a valid branch name
+    const afterEnd = refusal('branch', [['--end-of-options'], ['--contains'], { operand: 'HEAD' }]);
+    expect(afterEnd).not.toBe('accepted');
+    expect(afterEnd).not.toMatch(/Git takes the next word/);
+  });
+});
