@@ -11,8 +11,10 @@ import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
  * Wraps: `git clean`
  *
  * Returns the removed (or, with `dryRun`, the would-be removed) paths. A name that is not valid
- * UTF-8 comes back as Git's C-quoted text, such as `"caf\\351"`. The paths are read from Git's
- * untranslated `Removing` / `Would remove` lines, also in a context with `localizedMessages: true`.
+ * UTF-8 comes back as Git's C-quoted text, such as `"caf\\351"`; a valid name that is itself such
+ * text (beginning with `"`) comes back as the same string, so the two cannot be told apart. The
+ * paths are read from Git's untranslated `Removing` / `Would remove` lines, also in a context
+ * with `localizedMessages: true`.
  *
  * @example
  * ```typescript

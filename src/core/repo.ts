@@ -3115,14 +3115,27 @@ export type LfsPreDownloadResult = {
 export type Worktree = {
   /** Worktree path */
   path: string;
-  /** HEAD commit hash */
+  /**
+   * HEAD commit hash; Git prints all zeros for a branch that has no commit yet (an empty
+   * repository, or a worktree added with `orphan`)
+   */
   head: string;
   /** Branch name (if checked out) */
   branch?: string;
   /** Whether the worktree is locked */
   locked: boolean;
+  /**
+   * The reason given to `worktree lock --reason`, when there is one (Git 2.31 and later list it)
+   */
+  lockReason?: string;
   /** Whether the worktree is prunable */
   prunable: boolean;
+  /**
+   * Why `worktree prune` would remove the worktree, such as
+   * `gitdir file points to non-existent location`, as Git prints it (Git 2.31 and later; the
+   * text is translated in a context with `localizedMessages: true`)
+   */
+  prunableReason?: string;
 };
 
 /**

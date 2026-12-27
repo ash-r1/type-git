@@ -283,7 +283,7 @@ describe('bare repository reads and ref updates', () => {
     const atLeast = (want: string): boolean => compareVersions(gitVersion, want) >= 0;
     // `git worktree list --porcelain` shows the lock from Git 2.31 on.
     if (atLeast('2.31.0')) {
-      expect((await tg.worktreeList(bare))[0]?.locked).toBe(true);
+      expect(await tg.worktreeList(bare)).toMatchObject([{ locked: true, lockReason: 'kept' }]);
     }
     await tg.worktreeUnlock(bare, join(base, 'linked'));
     const moved = await tg.worktreeMove(bare, join(base, 'linked'), join(base, 'moved'));
@@ -296,6 +296,16 @@ describe('bare repository reads and ref updates', () => {
     expect(await tg.worktreePrune(bare, { dryRun: true })).toEqual([]);
     await tg.worktreeRemove(bare, join(base, 'moved'));
     expect(await tg.worktreeList(bare)).toEqual([]);
+    // A worktree whose directory is gone is listed as prunable, with Git's reason (Git 2.31 on).
+    await tg.worktreeAdd(bare, join(base, 'gone'), { branch: 'gone' });
+    await rm(join(base, 'gone'), { recursive: true, force: true });
+    if (atLeast('2.31.0')) {
+      expect(await tg.worktreeList(bare)).toMatchObject([
+        { prunable: true, prunableReason: 'gitdir file points to non-existent location' },
+      ]);
+    }
+    await tg.worktreePrune(bare);
+    await tg.branchDelete(bare, 'gone', { force: true });
     await tg.branchDelete(bare, 'linked');
   });
 });

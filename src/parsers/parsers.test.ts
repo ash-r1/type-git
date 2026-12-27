@@ -167,6 +167,46 @@ detached
   });
 });
 
+describe('parseWorktreeList reasons and the bare entry', () => {
+  it('reads the lock and prune reasons and leaves out the bare entry', () => {
+    // git worktree list --porcelain of a bare repository (Git 2.55)
+    const stdout = [
+      'worktree /r/b.git',
+      'bare',
+      '',
+      'worktree /r/l',
+      'HEAD 0000000000000000000000000000000000000000',
+      'branch refs/heads/l',
+      'locked "on usb\\ndrive \\"a\\""',
+      '',
+      'worktree /r/m',
+      'HEAD abc123',
+      'detached',
+      'locked',
+      'prunable gitdir file points to non-existent location',
+      '',
+    ].join('\n');
+    expect(parseWorktreeList(stdout)).toEqual([
+      {
+        path: '/r/l',
+        head: '0000000000000000000000000000000000000000',
+        branch: 'refs/heads/l',
+        locked: true,
+        lockReason: 'on usb\ndrive "a"',
+        prunable: false,
+      },
+      {
+        path: '/r/m',
+        head: 'abc123',
+        branch: undefined,
+        locked: true,
+        prunable: true,
+        prunableReason: 'gitdir file points to non-existent location',
+      },
+    ]);
+  });
+});
+
 describe('parseGitProgress', () => {
   it('should parse progress with percentage', () => {
     const progress = parseGitProgress('Counting objects: 100% (10/10), done.');

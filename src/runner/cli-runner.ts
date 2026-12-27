@@ -338,8 +338,9 @@ export type CliRunnerOptions = {
    * By default type-git sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git
    * leaves its messages untranslated whatever the locale is. The error category
    * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
-   * messages, so a translated message would leave it `unknown`; `isLockConflict()` and
-   * `pushRejections()` read them too. Functions whose result is parsed from Git's messages
+   * messages, so a translated message would leave it `unknown`; `isLockConflict()` reads them
+   * too. `pushRejections()` is not affected: Git does not translate the ` ! [rejected]` lines.
+   * Functions whose result is parsed from Git's messages
    * (`branchList`, `clean`, `grep`, `nameRev`, ...) and type-git's own probes keep them
    * untranslated in either case, so their errors are reported in English. Git skips the rest of its
    * translation setup too: it does not apply `LC_TIME` (`%a`, `%b` and `%c` in date formats
