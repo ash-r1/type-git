@@ -1626,5 +1626,14 @@ export type Constrained<T, R extends readonly Constraint[]> = T &
   CombinedForbids<T, UnguardedForbids<R>> &
   Rules<T, R>;
 
+/**
+ * An optional key of a requirement also accepts `undefined`, as it does without
+ * `exactOptionalPropertyTypes`: an option that was not given is `undefined` in the state
+ * (`Empty`), and `{ key?: never }` would otherwise refuse it under that setting.
+ */
+type OptionalAcceptsUndefined<R> = R extends object
+  ? { [K in keyof R]: Partial<Pick<R, K>> extends Pick<R, K> ? R[K] | undefined : R[K] }
+  : R;
+
 /** The requirement of one rule, without intersecting the entire input state again. */
-export type ConstraintRequirement<T, R extends Constraint> = Apply<T, R>;
+export type ConstraintRequirement<T, R extends Constraint> = OptionalAcceptsUndefined<Apply<T, R>>;

@@ -105,6 +105,10 @@ npx tsc --noEmit
 # Explicit undefined options under exactOptionalPropertyTypes
 npx tsc --noEmit -p tsconfig.exact-optional.json
 log_success "TypeScript type definitions are valid"
+# The same file under the stricter settings applications turn on, such as
+# exactOptionalPropertyTypes: correct calls must still compile there.
+npx tsc --noEmit -p tsconfig.strictest.json
+log_success "TypeScript type definitions are valid under the strictest settings"
 
 echo ""
 echo "========================================"

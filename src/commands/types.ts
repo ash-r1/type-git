@@ -92,11 +92,14 @@ type Value<S extends OptionSpec, MayBeIgnored extends boolean> = S extends {
         ? string | Exclude<A[number], string>
         : A[number]
       : PrimitiveValue<S['value']>;
-/** Share argument tuples by their public shape rather than complete option metadata. */
+/**
+ * Share argument tuples by their public shape rather than complete option metadata. An optional
+ * value may be given as `undefined` (no value) also under `exactOptionalPropertyTypes`.
+ */
 type Token<K, Kind extends OptionSpec['value'], V> = [Kind] extends ['flag']
   ? readonly [flag: K]
   : [Kind] extends ['boolean' | 'optional-string' | 'optional-integer']
-    ? readonly [flag: K, value?: V]
+    ? readonly [flag: K, value?: V | undefined]
     : readonly [flag: K, value: V];
 /** Tuples identify options; objects identify positional operands. Their order is preserved. */
 /**
