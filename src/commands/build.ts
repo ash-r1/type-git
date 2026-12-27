@@ -701,7 +701,9 @@ function buildArguments(
             !(recognizedSeparator && index === separatorIndex)
           ) {
             throw new GitArgumentError(
-              `${command}: Git reads this -- as an operand word, not as a separator; spell a literal word as { operand: '--' }`,
+              spec.forwardedOperands
+                ? `${command}: ${spec.forwardedOperands.reason} [a -- after --end-of-options]`
+                : `${command}: Git reads this -- as an operand word, not as a separator; spell a literal word as { operand: '--' }`,
             );
           }
         }
@@ -871,6 +873,18 @@ function buildArguments(
           `${command}: ${spec.leadingSeparatorOperand.reason} [operand ${JSON.stringify(operand)} after a leading --]`,
         );
       }
+      if (
+        operand === '--' &&
+        typedEndOfOptions &&
+        !ended &&
+        !parserExited &&
+        !helpExited &&
+        spec.options['--end-of-options']?.laterDashDash === 'separator'
+      ) {
+        throw new GitArgumentError(
+          `${command}: Git reads a -- word after --end-of-options as its separator; spell it ["--"]`,
+        );
+      }
       if (!retainedWords.has(arg as object)) {
         operandIndexes?.push(argv.length);
       }
@@ -887,6 +901,18 @@ function buildArguments(
     // The raw words of a three-word --cacheinfo are operands only; an option word ends them.
     rawOperands = 0;
     if (
+      arg[0] === '--' &&
+      arg.length === 1 &&
+      typedEndOfOptions &&
+      !parserExited &&
+      !helpExited &&
+      spec.options['--end-of-options']?.laterDashDash === 'operand'
+    ) {
+      throw new GitArgumentError(
+        `${command}: Git reads this -- after --end-of-options as an operand word, not as a separator; spell a literal word as { operand: '--' }`,
+      );
+    }
+    if (
       !(
         parserExited ||
         (replay && index >= replay.firstCount && arg[0] === '--' && arg.length === 1) ||
@@ -894,7 +920,8 @@ function buildArguments(
         (arg[0] === '--' &&
           arg.length === 1 &&
           !ended &&
-          Object.hasOwn(spec.options, '--end-of-options'))
+          Object.hasOwn(spec.options, '--end-of-options') &&
+          spec.options['--end-of-options']!.laterDashDash !== 'operand')
       ) &&
       (literalOperands || (spec.optionParsing === 'stop-at-operand' && operands.length > 0))
     ) {

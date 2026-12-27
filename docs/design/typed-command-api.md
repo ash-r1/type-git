@@ -1666,6 +1666,49 @@ word; `src/commands/end-of-options-operand-phase-corpus.test.ts` checks that the
 only the matching spelling, and never both for one argv. The type mirror is
 `test/types/end-of-options-operand-phase.ts`.
 
+## `--end-of-options` in the audited mid-frequency commands
+
+am, apply, cherry-pick, revert, clean, config and its subcommands, describe, format-patch, grep,
+ls-files, ls-remote, mv, notes and notes add, rm, tag, remote and its subcommands, and the
+worktree subcommands accept `['--end-of-options']`, as Git 2.56.1 does. The scope option records
+how the command reads a later `--` (`laterDashDash`), and the builder and the types follow it:
+
+- the ordinary passes consume the marker, and the operand phase of most of these commands reads
+  a later `--` as an ordinary path, key, remote, worktree or object word. It is spelled
+  `{ operand: '--' }`, and a typed `['--']` is refused there;
+- grep consumes the marker, then skips a `--` before a positional pattern and takes the first
+  `--` after the pattern as the revision/path boundary, so a `--` right after the marker is
+  spelled `['--']` and `{ operand: '--' }` is refused there. A second `--` after a skipped one
+  follows grep's grammar without the marker (see the remaining grep items);
+- cherry-pick and revert keep the marker for `setup_revisions`, which runs with
+  `assume_dashdash` and never looks for `--`: a later `--` is a revision word that cannot
+  resolve, so `['--']` is refused. format-patch keeps it for `setup_revisions` too, which still
+  takes a raw `--` as its path separator, as log does;
+- remote update forwards its words to `git fetch --multiple`, which parses them again, so both
+  spellings of `--` and dash operands stay refused after the marker;
+- the remote and notes roots accept the marker only as the last word: a later word would be an
+  unknown subcommand. The worktree root requires a subcommand before it, as before;
+- config and its subcommands, grep and ls-remote stop at their first operand, so a marker after
+  an operand is an operand word, and the typed marker tuple is refused there. A tag marker after a
+  bare LASTARG_DEFAULT list option is that option's value and is refused.
+
+An operand starting with `-` may follow the marker; an option tuple may not (a type-git
+restriction), and help before the marker still exits. The types now also refuse two shapes the
+builder already refused, in these and the priority commands: an option tuple after a typed marker
+that follows a typed `['--']` (the marker is a path word there), and a typed marker after an
+operand `--`, which ends the option pass itself. submodule (its script refuses the marker),
+blame (see its option entry), rev-parse and the low-frequency commands are not part of this
+change, and `stash --end-of-options` stays refused as described above.
+
+`node scripts/end-of-options-mid-frequency-corpus.mjs --check` reproduces 476 Git 2.56.1
+outcomes. Each `--` row runs the argv as written, without the `--` and with the `--` replaced by
+an ordinary word, in fresh copies of a seeded repository, and records which of the two the
+outcome (exit status, output and repository state) matches; a row that matches both or neither
+records no reading and only requires that the two spellings are not both accepted;
+`src/commands/end-of-options-mid-frequency-corpus.test.ts` checks that the builder accepts only
+the matching spelling and never both for one argv. The type mirror is
+`test/types/end-of-options-mid-frequency.ts`.
+
 ## LASTARG_DEFAULT options of branch and tag
 
 `--contains`, `--no-contains`, `--with`, `--without`, `--merged` and `--no-merged` are

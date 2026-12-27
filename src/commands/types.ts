@@ -1217,9 +1217,11 @@ type ApplyToken<
 > = T extends readonly ['--']
   ? (
       '--end-of-options' extends keyof O
-        ? S extends { ended: true }
-          ? true
-          : false
+        ? O['--end-of-options'] extends { laterDashDash: 'operand' }
+          ? ParsingEnded<C, S>
+          : S extends { ended: true }
+            ? true
+            : false
         : ParsingEnded<C, S>
     ) extends true
     ? never
@@ -2900,7 +2902,12 @@ type EndOfOptionsBoundaryRejected<
             : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
           : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
         : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, Count>
-      : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
+      : LiteralDashDashMember<V> extends true
+        ? // The option pass stops at this "--" word, so a typed marker after it is a word too.
+          true extends TypedMarkerIn<R>
+          ? true
+          : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
+        : EndOfOptionsBoundaryRejected<C, R, Marked, Ended, readonly [...Count, V]>
     : H extends readonly ['--']
       ? Marked extends true
         ? Ended extends false
@@ -2942,7 +2949,7 @@ type KeptEndOfOptionsRejected<
   A extends readonly unknown[],
 > = A extends readonly [infer H, ...infer R]
   ? H extends readonly ['--']
-    ? false
+    ? TupleAfterTypedMarker<R>
     : H extends readonly ['--end-of-options']
       ? AfterKeptEndOfOptions<R>
       : H extends readonly [ExitFlag<C, false>, ...unknown[]]
@@ -2963,6 +2970,50 @@ type AfterKeptEndOfOptions<
       ? AfterKeptEndOfOptions<R, true>
       : true
   : false;
+/**
+ * Where the operand phase reads a later "--" as an ordinary word (am, apply, config, describe,
+ * ls-files, ls-remote, notes add, ...), or setup_revisions runs with assume_dashdash (cherry-pick,
+ * revert), any tuple after a typed marker is refused, ["--"] included, unless help exits first.
+ */
+type WordEndOfOptionsRejected<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--']
+    ? TupleAfterTypedMarker<R, true>
+    : H extends readonly ['--end-of-options']
+      ? TupleIn<R>
+      : H extends readonly [ExitFlag<C, false>, ...unknown[]]
+        ? false
+        : WordEndOfOptionsRejected<C, R>
+  : false;
+/**
+ * After a typed "--" the words are paths, a typed marker among them too, but the builder still
+ * refuses an option tuple after any typed marker, as Git would read it as a word there (with
+ * `AnyTuple`, a later ["--"] too: a second separator, or a revision word to cherry-pick).
+ */
+type TupleAfterTypedMarker<
+  A extends readonly unknown[],
+  AnyTuple extends boolean = false,
+> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--end-of-options']
+    ? AnyTuple extends true
+      ? TupleIn<R>
+      : OptionTupleIn<R>
+    : TupleAfterTypedMarker<R, AnyTuple>
+  : false;
+type OptionTupleIn<A extends readonly unknown[]> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--']
+    ? OptionTupleIn<R>
+    : H extends readonly unknown[]
+      ? true
+      : OptionTupleIn<R>
+  : false;
+type TupleIn<A extends readonly unknown[]> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly unknown[]
+    ? true
+    : TupleIn<R>
+  : false;
 /** The marker check of a command with --end-of-options, by how its parser treats the marker. */
 type OwnEndOfOptionsRejected<
   C extends GitCommandName,
@@ -2970,7 +3021,11 @@ type OwnEndOfOptionsRejected<
 > = Spec<C> extends { options: { '--end-of-options': unknown } }
   ? Spec<C> extends { parserExit: { remainingOperands: string } }
     ? EndOfOptionsBoundaryRejected<C, A>
-    : KeptEndOfOptionsRejected<C, A>
+    : Spec<C> extends
+          | { options: { '--end-of-options': { laterDashDash: 'operand' } } }
+          | { parserExit: { splitRemainingPaths: false } }
+      ? WordEndOfOptionsRejected<C, A>
+      : KeptEndOfOptionsRejected<C, A>
   : false;
 /**
  * A parent (stash, reflog) hands the words after a subcommand word to that child's grammar;
