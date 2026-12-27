@@ -1680,8 +1680,9 @@ how the command reads a later `--` (`laterDashDash`), and the builder and the ty
   refuses any later word, as before;
 - grep consumes the marker, then skips a `--` before a positional pattern and takes the first
   `--` after the pattern as the revision/path boundary, so a `--` right after the marker is
-  spelled `['--']` and `{ operand: '--' }` is refused there. A second `--` after a skipped one
-  follows grep's grammar without the marker (see the remaining grep items);
+  spelled `['--']` and `{ operand: '--' }` is refused there. After a skipped `['--']` before a
+  positional pattern, the next `--` is the separator too, so its word spelling is refused; a
+  second typed `['--']` is refused as well, so spell the pattern with `-e` there;
 - cherry-pick and revert keep the marker for `setup_revisions`, which runs with
   `assume_dashdash` and never looks for `--`: a later `--` is a revision word that cannot
   resolve, so `['--']` is refused. format-patch keeps it for `setup_revisions` too, which still

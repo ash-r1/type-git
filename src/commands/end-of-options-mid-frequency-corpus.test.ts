@@ -114,6 +114,16 @@ describe('--end-of-options in the mid-frequency commands', () => {
     expect(accepted.map(([row]) => row.argv)).toEqual([]);
   });
 
+  it('refuses the grep separator spelled as a word after a skipped -- and the pattern', () => {
+    // git grep --end-of-options -- x -- other: the second "--" separates revisions from paths.
+    const argv = ['grep', '--end-of-options', '--', 'x', '--', 'other'];
+    const word = [['--end-of-options'], ['--'], { operand: 'x' }, { operand: '--' }];
+    expect(accepts('grep', [...word, { operand: 'other' }], argv)).toMatch(/separator/);
+    expect(accepts('grep', [['-e', 'y'], ...word], ['grep', '-e', 'y', ...argv.slice(1, 5)])).toBe(
+      true,
+    );
+  });
+
   it('refuses a typed marker after the first operand of a parser that stops there', () => {
     const pairs = corpus.cases.flatMap((row) =>
       (row.kind === 'dash-dash' ? [row.boundaryTokens, row.wordTokens] : [row.tokens]).map(
