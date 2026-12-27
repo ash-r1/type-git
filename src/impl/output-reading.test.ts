@@ -72,6 +72,12 @@ describe('names and paths read independently of short forms and the handle direc
       ['main', 'origin/main', false],
       ['origin/main', 'origin/main', false],
     ]);
+    // `ref` tells the local `origin/main` from the remote-tracking one.
+    const all = await tg.branchList(repo, { all: true });
+    expect(all.filter((b) => b.name === 'origin/main').map((b) => b.ref)).toEqual([
+      'refs/heads/origin/main',
+      'refs/remotes/origin/main',
+    ]);
     // `refs/remotes/origin/HEAD` is `origin/HEAD`, not the remote's name alone.
     const remote = await tg.branchList(repo, { remotes: true });
     expect(remote.map((b) => b.name)).toEqual(['origin/HEAD', 'origin/feature', 'origin/main']);
@@ -85,6 +91,33 @@ describe('names and paths read independently of short forms and the handle direc
     expect(await tg.branchCurrent(repo)).toBeNull();
     const detached = (await tg.branchList(repo)).find((b) => b.current);
     expect(detached?.name).toMatch(DETACHED_RECORD);
+    expect(detached && 'ref' in detached).toBe(false);
+  });
+
+  it('lists every push URL of a remote', async () => {
+    const work = join(base, 'remotes');
+    await mkdir(work);
+    initRepo(work, 'main');
+    sh(work, 'remote', 'add', 'urls', 'https://example.test/1.git');
+    sh(work, 'remote', 'set-url', '--add', 'urls', 'https://example.test/2.git');
+    sh(work, 'remote', 'add', 'push', 'https://example.test/fetch.git');
+    sh(work, 'config', 'remote.push.pushurl', 'https://example.test/p1.git');
+    sh(work, 'config', '--add', 'remote.push.pushurl', 'https://example.test/p2.git');
+    const repo = await tg.openRepo(git, work);
+    expect(await tg.remoteList(repo)).toEqual([
+      {
+        name: 'push',
+        fetchUrl: 'https://example.test/fetch.git',
+        pushUrl: 'https://example.test/p2.git',
+        pushUrls: ['https://example.test/p1.git', 'https://example.test/p2.git'],
+      },
+      {
+        name: 'urls',
+        fetchUrl: 'https://example.test/1.git',
+        pushUrl: 'https://example.test/2.git',
+        pushUrls: ['https://example.test/1.git', 'https://example.test/2.git'],
+      },
+    ]);
   });
 
   it('reads the commitEx() subject and branch back as written', async () => {
