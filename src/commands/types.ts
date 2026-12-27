@@ -2714,7 +2714,9 @@ type CheckedDispatchedArguments<
   Ctx extends CommandGrammarContext = {},
 > = Remaining extends readonly [{ readonly operand: infer W extends string }, ...infer Rest]
   ? [InvalidDispatchAlternative<C, W, Rest, Prefix, Ctx>] extends [never]
-    ? A
+    ? // The list this branch checked, not A: Remaining is distributed over a union of argument
+      // lists, and one list that names a subcommand must not accept the others.
+      readonly [...Prefix, { readonly operand: W }, ...Rest]
     : never
   : Remaining extends readonly [infer H, ...infer Rest]
     ? H extends readonly [infer K, ...unknown[]]
