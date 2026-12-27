@@ -3162,7 +3162,7 @@ export type WorktreeListOpts = {
    * Also return the bare repository itself, which Git lists first when the repository is bare,
    * as a {@link BareWorktree}. Left out by default, so that every entry has a `head`.
    */
-  includeBare?: boolean;
+  includeBare?: boolean | undefined;
 };
 
 /**

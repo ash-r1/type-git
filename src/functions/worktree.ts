@@ -41,7 +41,7 @@ export function worktreeList(
 ): Promise<(Worktree | BareWorktree)[]>;
 export function worktreeList(
   repo: Repo,
-  opts?: WorktreeListOpts & { includeBare?: false } & ExecOpts,
+  opts?: WorktreeListOpts & { includeBare?: false | undefined } & ExecOpts,
 ): Promise<Worktree[]>;
 export function worktreeList(
   repo: Repo,
