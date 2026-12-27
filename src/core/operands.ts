@@ -219,6 +219,22 @@ export function checkedRevision(command: string, name: string, value: string): s
 }
 
 /**
+ * Return a branch-name operand unchanged, or throw when it is empty or option-like.
+ *
+ * For the existing branch that `branch -d`, `branch -m` and `--set-upstream-to` name: Git finds no
+ * branch named '' in any repository.
+ */
+export function checkedBranchOperand(command: string, name: string, value: string): string {
+  requireString(command, name, value);
+  if (value === '') {
+    throw new GitArgumentError(
+      `${command}: ${name} must not be empty; Git finds no branch with an empty name.`,
+    );
+  }
+  return checkedOperand(command, name, value);
+}
+
+/**
  * Return an option value unchanged, or throw when it is empty.
  *
  * Used for values Git resolves as a commit, tree or file (`--source`, `--onto`, `--fixup`, `--file`),

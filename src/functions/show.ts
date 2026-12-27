@@ -1,4 +1,4 @@
-import { checkedOperand } from '../core/operands.js';
+import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Repo, ShowOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -66,7 +66,8 @@ export async function show(
     args.push(`--decorate=${opts.decorate}`);
   }
 
-  args.push(checkedOperand('show', 'object', object));
+  // Git reads an empty object as neither a revision nor a path, in every repository.
+  args.push(checkedRevision('show', 'object', object));
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,

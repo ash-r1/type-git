@@ -91,6 +91,39 @@ describe('convenience APIs keep empty revisions and option values', () => {
     ],
     ['diff target', (r) => tg.diff(r, empty), ['diff', '']],
     ['log ref', (r) => tg.log(r, { ref: '' }), ['log', '']],
+    ['show object', (r) => tg.show(r, ''), ['show', '--no-color', '']],
+    [
+      'show object with a format',
+      (r) => tg.show(r, '', { format: '%H' }),
+      ['show', '--format=%H', ''],
+    ],
+    ['merge branch', (r) => tg.merge(r, ''), ['merge', '']],
+    [
+      'merge branch with squash',
+      (r) => tg.merge(r, '', { squash: true }),
+      ['merge', '--squash', ''],
+    ],
+    ['branch delete name', (r) => tg.branchDelete(r, ''), ['branch', '-d', '']],
+    [
+      'branch force delete name',
+      (r) => tg.branchDelete(r, '', { force: true }),
+      ['branch', '-D', ''],
+    ],
+    [
+      'remote-tracking branch delete name',
+      (r) => tg.branchDelete(r, '', { remote: true }),
+      ['branch', '-r', '-d', ''],
+    ],
+    [
+      'branch rename old name',
+      (r) => tg.branchRename(r, '', 'renamed'),
+      ['branch', '-m', '', 'renamed'],
+    ],
+    [
+      'branch upstream',
+      (r) => tg.branchSetUpstream(r, 'main', ''),
+      ['branch', '--set-upstream-to=', 'main'],
+    ],
     ['rebase upstream', (r) => tg.rebase(r, { upstream: '' }), ['rebase', '']],
     [
       'rebase onto',
@@ -267,6 +300,16 @@ describe('convenience APIs keep empty revisions and option values', () => {
       native(['remote', 'add', 'self', '.']);
       expect(native(['pull', 'self']).status).not.toBe(0);
       await expect(tg.pull(repo, { remote: 'self', branch: '' })).resolves.toBeUndefined();
+      // `git branch --set-upstream-to=<upstream> ''` sets the current branch's upstream.
+      native(['branch', 'upstream-base']);
+      expect(native(['branch', '--set-upstream-to=upstream-base', '']).status).toBe(0);
+      native(['branch', '--unset-upstream']);
+      await expect(tg.branchSetUpstream(repo, '', 'upstream-base')).resolves.toBeUndefined();
+      expect(native(['rev-parse', '--abbrev-ref', '@{upstream}']).stdout.trim()).toBe(
+        'upstream-base',
+      );
+      native(['branch', '--unset-upstream']);
+      native(['branch', '-D', 'upstream-base']);
       // `git remote add -t ''` writes the refspec for an empty branch name, which later Git
       // commands then refuse as invalid.
       await tg.remoteAdd(repo, 'empty-track', '.', { track: '' });
