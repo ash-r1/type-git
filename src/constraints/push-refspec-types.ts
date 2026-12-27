@@ -37,19 +37,70 @@ type DeleteWordInvalid<W> = W extends string
       ? true
       : RefnameTailInvalid<W>
   : false;
+/** The text before and after the last ':' of a refspec, or never without one. */
+type LastColon<S extends string, Pre extends string = ''> = S extends `${infer A}:${infer B}`
+  ? B extends `${string}:${string}`
+    ? LastColon<B, `${Pre}${A}:`>
+    : readonly [`${Pre}${A}`, B]
+  : never;
+/** A side of a refspec check_refname_format certainly refuses (one level allowed, no glob). */
+type RefspecNameInvalid<N extends string> = N extends '@' | `${string}:${string}`
+  ? true
+  : RefnameTailInvalid<N>;
+/** parse_refspec for a literal without '*': fetch allows an empty side, push needs a destination. */
+type RefspecSidesInvalid<Src extends string, Dst, Fetch extends boolean> = Fetch extends true
+  ? Src extends ''
+    ? Dst extends string
+      ? Dst extends ''
+        ? false
+        : RefspecNameInvalid<Dst>
+      : false
+    : true extends
+          | RefspecNameInvalid<Src extends '@' ? 'HEAD' : Src>
+          | (Dst extends string ? (Dst extends '' ? false : RefspecNameInvalid<Dst>) : false)
+      ? true
+      : false
+  : Dst extends string
+    ? Dst extends ''
+      ? true
+      : RefspecNameInvalid<Dst>
+    : RefspecNameInvalid<Src extends '@' ? 'HEAD' : Src>;
+type RefspecBodyInvalid<L extends string, Fetch extends boolean> = [Fetch, L] extends [false, ':']
+  ? false
+  : [LastColon<L>] extends [never]
+    ? RefspecSidesInvalid<L, undefined, Fetch>
+    : LastColon<L> extends readonly [infer Src extends string, infer Dst extends string]
+      ? RefspecSidesInvalid<Src, Dst, Fetch>
+      : false;
+/**
+ * A literal refspec word parse_refspec certainly refuses. A pattern (with '*') and a negative
+ * refspec other than an empty one or one with ':' stay runtime, as do wide strings.
+ */
+type RefspecWordInvalid<W, Fetch extends boolean> = W extends string
+  ? string extends W
+    ? false
+    : W extends `${string}*${string}`
+      ? false
+      : W extends `^${infer L}`
+        ? L extends '' | `${string}:${string}`
+          ? true
+          : false
+        : RefspecBodyInvalid<W extends `+${infer L}` ? L : W, Fetch>
+  : false;
 /**
  * Walk refspec words: `tag` consumes the next word. A word that may be `tag` (a wide string or
  * a union that includes it) and unknown lengths stay accepted for the runtime check.
  */
-type Words<W extends readonly unknown[], D extends boolean> = W extends readonly [
-  infer H,
-  ...infer R,
-]
+type Words<
+  W extends readonly unknown[],
+  D extends boolean,
+  Fetch extends boolean = false,
+> = W extends readonly [infer H, ...infer R]
   ? [H] extends ['tag']
     ? R extends readonly [infer T, ...infer Rest]
       ? TagNameInvalid<T> extends true
         ? false
-        : Words<Rest, D>
+        : Words<Rest, D, Fetch>
       : R extends readonly []
         ? false
         : true
@@ -58,8 +109,10 @@ type Words<W extends readonly unknown[], D extends boolean> = W extends readonly
       : D extends true
         ? DeleteWordInvalid<H> extends true
           ? false
-          : Words<R, D>
-        : Words<R, D>
+          : Words<R, D, Fetch>
+        : true extends RefspecWordInvalid<H, Fetch>
+          ? false
+          : Words<R, D, Fetch>
   : true;
 type Skip<W extends readonly unknown[], N extends number> = N extends 1
   ? W extends readonly [unknown, ...infer R]
@@ -239,7 +292,8 @@ export type PushRefspecLiteral<V, P extends PushRefspecParser> = P extends 'remo
                           ? 1
                           : 0
                       >,
-                      P extends 'push-delete-operands' | 'push-delete-refspecs' ? true : false
+                      P extends 'push-delete-operands' | 'push-delete-refspecs' ? true : false,
+                      P extends 'fetch-refspec-operands' | 'fetch-refspec-words' ? true : false
                     > extends true
                   ? true
                   : false;
