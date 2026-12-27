@@ -3123,28 +3123,42 @@ type GrepMarkerRefused<C extends GitCommandName, A extends readonly unknown[]> =
     >
   : false;
 /**
- * The index one past the longest argument list the types check. The parser walk builds one state
- * per list element, and a long list exceeds the compiler's instantiation depth limit ("Type
- * instantiation is excessively deep"): about 80 elements for the commands measured here, and
+ * The longest argument list the types check; a longer one is left to the runtime check. The
+ * parser walk builds one state per list element, and a long list exceeds the compiler's
+ * instantiation depth limit ("Type instantiation is excessively deep"): about 80 elements for the
+ * commands measured here, and
  * about 40 repeated options for the revision and diff option parsers. A longer list is accepted
  * and checked at runtime.
  */
-type ArgumentLimit<C extends GitCommandName> = C extends
-  | 'add'
-  | 'branch'
-  | 'clone'
-  | 'commit'
-  | 'fetch'
-  | 'merge'
-  | 'pull'
-  | 'push'
-  | 'reset'
-  | 'restore'
-  | 'stash'
-  | 'status'
-  | 'switch'
-  ? '64'
-  : '32';
+type ArgumentLimit<C extends GitCommandName, A extends readonly unknown[]> = C extends 'stash'
+  ? [Extract<A[number], { readonly operand: 'show' }>] extends [never]
+    ? 64
+    : 20 // stash show walks the diff option parser inside the dispatcher.
+  : C extends
+        | 'add'
+        | 'branch'
+        | 'clone'
+        | 'commit'
+        | 'fetch'
+        | 'merge'
+        | 'pull'
+        | 'push'
+        | 'reset'
+        | 'restore'
+        | 'status'
+        | 'switch'
+    ? 64
+    : 32;
+/** The lengths up to N, so the usual lists are measured without splitting a union. */
+type UpTo<N extends number, T extends readonly unknown[] = [], U = never> = T['length'] extends N
+  ? U | N
+  : UpTo<N, [...T, unknown], U | T['length']>;
+/** The lists of a union that are short enough to check; each list is measured on its own. */
+type CheckableLists<C extends GitCommandName, A extends readonly unknown[]> = A extends unknown
+  ? A['length'] extends UpTo<ArgumentLimit<C, A>>
+    ? A
+    : never
+  : never;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3153,18 +3167,29 @@ type CheckedCommandGrammar<
   ? never
   : number extends A['length']
     ? A
-    : ArgumentLimit<C> extends keyof A
-      ? A // A list longer than the type checker can walk is left to the runtime check.
-      : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
-        ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
-          ? never
-          : CheckedCommandGrammarBody<C, A, Ctx>
-        : true extends
-              | EndOfOptionsRejected<C, A>
-              | BranchBareLastArgDefault<C, A>
-              | GrepMarkerRefused<C, A>
-          ? never
-          : CheckedCommandGrammarBody<C, A, Ctx>;
+    : A['length'] extends UpTo<ArgumentLimit<C, A>>
+      ? CheckedListsGrammar<C, A, Ctx>
+      : CheckableLists<C, A> extends infer L extends readonly unknown[]
+        ? [L] extends [never]
+          ? A // A list longer than the type checker can walk is left to the runtime check.
+          : [L] extends [CheckedCommandGrammar<C, L, Ctx>]
+            ? A // The long lists of a union are left to the runtime check.
+            : never
+        : never;
+type CheckedListsGrammar<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+  Ctx extends CommandGrammarContext,
+> = [Extract<A[number], readonly ['--end-of-options']>] extends [never]
+  ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
+    ? never
+    : CheckedCommandGrammarBody<C, A, Ctx>
+  : true extends
+        | EndOfOptionsRejected<C, A>
+        | BranchBareLastArgDefault<C, A>
+        | GrepMarkerRefused<C, A>
+    ? never
+    : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */
 type CheckedCommandGrammarBody<
   C extends GitCommandName,
