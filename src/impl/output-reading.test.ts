@@ -32,6 +32,12 @@ describe('names and paths read independently of short forms and the handle direc
   const sh = (cwd: string, ...args: string[]): string =>
     execFileSync('git', args, { cwd, env: { ...process.env, ...env, HOME: home } }).toString();
 
+  // `init -b` arrived in Git 2.28; the legacy job runs Git 2.25.
+  const initRepo = (cwd: string, branch: string): void => {
+    sh(cwd, 'init', '-q');
+    sh(cwd, 'symbolic-ref', 'HEAD', `refs/heads/${branch}`);
+  };
+
   beforeAll(async () => {
     base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-output-reading-')));
     home = join(base, 'home');
@@ -46,7 +52,7 @@ describe('names and paths read independently of short forms and the handle direc
   it('returns branch and upstream names without the heads/ or remotes/ disambiguation', async () => {
     const origin = join(base, 'origin');
     await mkdir(origin);
-    sh(origin, 'init', '-q', '-b', 'main');
+    initRepo(origin, 'main');
     sh(origin, 'commit', '-q', '--allow-empty', '-m', 'initial');
     sh(origin, 'branch', 'feature');
     const work = join(base, 'clone');
@@ -84,15 +90,16 @@ describe('names and paths read independently of short forms and the handle direc
   it('reads the commitEx() subject and branch back as written', async () => {
     const work = join(base, 'summary');
     await mkdir(work);
-    sh(work, 'init', '-q', '-b', 'topic');
+    initRepo(work, 'topic');
     sh(work, 'commit', '-q', '--allow-empty', '-m', 'initial');
     sh(work, 'tag', 'topic');
     // Latin-1 can spell the subject, so Git would print it in Latin-1 without --encoding.
     sh(work, 'config', 'i18n.logOutputEncoding', 'ISO-8859-1');
     const repo = await tg.openRepo(git, work);
-    sh(work, 'switch', '-q', '--orphan', 'topic2');
+    // An unborn branch.
+    sh(work, 'symbolic-ref', 'HEAD', 'refs/heads/topic2');
     expect(await tg.branchCurrent(repo)).toBe('topic2');
-    sh(work, 'switch', '-q', 'topic');
+    sh(work, 'symbolic-ref', 'HEAD', 'refs/heads/topic');
     const result = await tg.commitEx(repo, {
       message: '  café',
       allowEmpty: true,
@@ -105,7 +112,7 @@ describe('names and paths read independently of short forms and the handle direc
   it('reads the whole working tree from a subdirectory handle with diff.relative=true', async () => {
     const work = join(base, 'relative');
     await mkdir(join(work, 'sub'), { recursive: true });
-    sh(work, 'init', '-q', '-b', 'main');
+    initRepo(work, 'main');
     await writeFile(join(work, 'top.txt'), 'top\n');
     await writeFile(join(work, 'sub', 'inner.txt'), 'inner\n');
     sh(work, 'add', '.');
