@@ -1,3 +1,4 @@
+import type { CommitLiterals } from '../../core/literal-values.js';
 import type { CommitOpts, CommitResult, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitError } from '../../core/types.js';
 import { repoStateOf } from '../../internal/repo-state.js';
@@ -17,7 +18,17 @@ import { commit } from '../commit.js';
  * const result = await git.commitEx(repo, { message: 'feat: add new feature' });
  * console.log(result.hash, result.filesChanged);
  * ```
+ *
+ * Literal option values are checked as in `commit()`.
  */
+export function commitEx<
+  Author extends string | undefined = string | undefined,
+  CommitDate extends string | undefined = string | undefined,
+  Fixup extends string | undefined = string | undefined,
+>(
+  repo: WorktreeRepo,
+  opts?: CommitOpts & ExecOpts & CommitLiterals<Author, CommitDate, Fixup>,
+): Promise<CommitResult>;
 export async function commitEx(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,

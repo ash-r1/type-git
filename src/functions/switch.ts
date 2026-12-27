@@ -1,3 +1,4 @@
+import type { SwitchTarget } from '../core/literal-values.js';
 import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { SwitchOpts, WorktreeRepo } from '../core/repo.js';
@@ -18,12 +19,28 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
  * await git.switch(repo, 'main');
  * await git.switch(repo, 'new-branch', { create: true });
  * ```
+ *
+ * A literal `branch` that Git refuses in every repository is a type error (see `SwitchTarget`):
+ * `''`, and an invalid new branch name with `create`, `forceCreate` or `orphan` set to `true`.
+ * A caller generic over the target passes the type argument explicitly: `switch<string>(...)`.
  */
+export function switchBranch<
+  T extends string,
+  Create extends boolean | undefined = boolean | undefined,
+  ForceCreate extends boolean | undefined = boolean | undefined,
+  Orphan extends boolean | undefined = boolean | undefined,
+>(
+  repo: WorktreeRepo,
+  branch: SwitchTarget<T, Create, ForceCreate, Orphan>,
+  opts?: SwitchOpts & ExecOpts & { create?: Create; forceCreate?: ForceCreate; orphan?: Orphan },
+): Promise<void>;
 export async function switchBranch(
   repo: WorktreeRepo,
   branch: string,
-  opts?: SwitchOpts & ExecOpts,
+  options?: object,
 ): Promise<void> {
+  // TypeScript cannot relate the overload (flag type parameters) to SwitchOpts & ExecOpts.
+  const opts = options as (SwitchOpts & ExecOpts) | undefined;
   const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   // An empty startPoint is refused below by checkedRevision, before Git runs.

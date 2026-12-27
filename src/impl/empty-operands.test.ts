@@ -177,6 +177,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
     ],
     [
       'commit date',
+      // @ts-expect-error -- the literal empty date is refused in the types too.
       (r) => tg.commit(r, { message: 'm', allowEmpty: true, date: '' }),
       ['commit', '-m', 'm', '--allow-empty', '--date', ''],
     ],

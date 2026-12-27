@@ -162,6 +162,7 @@ describe('High-level API', () => {
         await expect(tg.branchCreate(repo, name)).rejects.toThrow(GitArgumentError);
       }
       await tg.branchCreate(repo, 'topic');
+      // @ts-expect-error -- the literal branch name is refused in the types too.
       await expect(tg.branchRename(repo, 'topic', 'bad/')).rejects.toThrow(GitArgumentError);
       // Only the exact name HEAD is reserved.
       await tg.branchCreate(repo, 'x/HEAD');
