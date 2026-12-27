@@ -103,8 +103,8 @@ function rejectionOf(line: string): GitPushRejection | undefined {
 
 /**
  * The refs that a `git push` reports as rejected on `stderr`, in the order Git prints them.
- * Git prints these lines in English only when messages are untranslated, which is the default
- * unless the runner enables localized messages. A remote's message is copied into these lines
+ * Git does not translate these lines (transport.c prints them without gettext), so they read the
+ * same with `localizedMessages: true`. A remote's message is copied into these lines
  * as it sent it, so a remote can also make up entries: treat them as data the remote controls.
  */
 export function parsePushRejections(stderr: string): GitPushRejection[] {

@@ -1,4 +1,4 @@
-import { nativeCLongBits } from '../constraints/c-abi.js';
+import { nativeCLongBits, nativeSizeTBits } from '../constraints/c-abi.js';
 import { isCompoundDecimal } from '../constraints/compound-decimal.js';
 import {
   type GitBooleanCapabilities,
@@ -270,7 +270,29 @@ export function commandArguments(
       throw new GitArgumentError(`archive: ${problem}`);
     }
   }
-  rejectBareLastArgDefault(command, args);
+  const bareIndex = bareLastArgDefaultIndex(command, args);
+  if (bareIndex !== undefined) {
+    // Git reaches the bare option only after parsing the words before it, so a problem in those
+    // words is reported first; the rules Git checks after parsing come after the option's own.
+    buildArguments(
+      command,
+      args.slice(0, bareIndex),
+      inRepository,
+      {
+        // The widths the main pass would use when none is selected.
+        longBits: nativeCLongBits(process.platform, process.arch),
+        sizeTBits: nativeSizeTBits(process.arch),
+        ...selected,
+        deferFinalRules: true,
+      },
+      guiGrammar,
+      guiLaunch,
+    );
+    const flag = (args[bareIndex] as readonly string[])[0];
+    throw new GitArgumentError(
+      `${flag}: Git takes the next word as this option's value; spell the value, as in ["${flag}", "HEAD"]`,
+    );
+  }
   return buildArguments(command, args, inRepository, selected, guiGrammar, guiLaunch);
 }
 
@@ -285,11 +307,14 @@ const LAST_WORD_DEFAULT_COMMANDS: ReadonlySet<GitCommandName> = new Set(['branch
  * its value whenever one follows, even an option word or "--"; only as the last word does it
  * use its default. A bare tuple followed by another token would therefore not mean what the
  * tokens say, so it is refused; spell the value, as in ['--contains', 'HEAD']. Help reached
- * before it exits first.
+ * before it exits first. Returns the index of the first such tuple, or undefined.
  */
-function rejectBareLastArgDefault(command: GitCommandName, args: readonly unknown[]): void {
+function bareLastArgDefaultIndex(
+  command: GitCommandName,
+  args: readonly unknown[],
+): number | undefined {
   if (!LAST_WORD_DEFAULT_COMMANDS.has(command)) {
-    return;
+    return undefined;
   }
   const spec: CommandSpec = commandSpecs()[command];
   for (const [index, arg] of args.entries()) {
@@ -297,8 +322,9 @@ function rejectBareLastArgDefault(command: GitCommandName, args: readonly unknow
       continue;
     }
     const flag = arg[0];
-    if (flag === '--' || spec.parserExit?.flags.includes(flag)) {
-      return;
+    // After --end-of-options the option is an operand, refused by the main pass.
+    if (flag === '--' || flag === '--end-of-options' || spec.parserExit?.flags.includes(flag)) {
+      return undefined;
     }
     if (
       // [flag, undefined] is emitted as the bare flag too.
@@ -308,11 +334,10 @@ function rejectBareLastArgDefault(command: GitCommandName, args: readonly unknow
       spec.options[flag]?.lastArgDefault === true &&
       spec.options[flag]?.value.startsWith('optional-') === true
     ) {
-      throw new GitArgumentError(
-        `${flag}: Git takes the next word as this option's value; spell the value, as in ["${flag}", "HEAD"]`,
-      );
+      return index;
     }
   }
+  return undefined;
 }
 
 /** Serialize shape or validate only the callbacks reached by one parser pass. */
