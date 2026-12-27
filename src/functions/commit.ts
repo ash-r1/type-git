@@ -1,3 +1,4 @@
+import type { CommitLiterals } from '../core/literal-values.js';
 import { checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
@@ -16,7 +17,18 @@ import { repoStateOf } from '../internal/repo-state.js';
  * ```typescript
  * await git.commit(repo, { message: 'feat: add new feature' });
  * ```
+ *
+ * A literal `author`, `date` or `fixup` that Git refuses in every repository is a type error (see
+ * `CommitLiterals`); a value typed as plain `string` is checked at runtime instead.
  */
+export function commit<
+  Author extends string | undefined = string | undefined,
+  CommitDate extends string | undefined = string | undefined,
+  Fixup extends string | undefined = string | undefined,
+>(
+  repo: WorktreeRepo,
+  opts?: CommitOpts & ExecOpts & CommitLiterals<Author, CommitDate, Fixup>,
+): Promise<CommitOutput>;
 export async function commit(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,

@@ -582,6 +582,7 @@ describe('option constraints against independent Git executions', () => {
       // Kept independent of the rule table: Git never accepts an empty target.
       expect(result.status, label).toBe(128);
       expect(violations(INPUT_CONSTRAINTS.switchTarget, { branch: '' }), label).toHaveLength(1);
+      // @ts-expect-error -- the literal empty target is refused in the types too.
       await expect(tg.switch(repo, '', opts), label).rejects.toBeInstanceOf(GitArgumentError);
     }
     expect(violations(INPUT_CONSTRAINTS.switchTarget, { branch: 'main' })).toHaveLength(0);

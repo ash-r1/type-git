@@ -1,5 +1,43 @@
 # type-git
 
+## 0.12.8
+
+### Patch Changes
+
+- [#605](https://github.com/ash-r1/type-git/pull/605) [`b699869`](https://github.com/ash-r1/type-git/commit/b699869d5dbc8a0a680ae6413341ac9c9e1628c2) Thanks [@ash-r1](https://github.com/ash-r1)! - The convenience API now refuses, at compile time, literal values that Git refuses in every repository and that the runtime already refused before Git runs:
+
+  - `commit()` and `commitEx()`: an `author` that contains `>` but is not `Name <email>` with a nonempty name, a `date` Git cannot read (no digit and no date word, as in `'main'`), and a `fixup` with a suboption other than `amend:` or `reword:`.
+  - `branchCreate()` `name`, `branchRename()` `newName` and `stashBranch()` `branch`: a literal that is not a valid branch name (`git check-ref-format --branch`, `HEAD`, or a leading `-`).
+  - `switch()`: an empty target, and with `create`, `forceCreate` or `orphan` set to `true`, an invalid branch name.
+  - `branchList()` `sort`: a key whose field name Git does not know (as in `'date'`).
+
+  The error names the reason through the `RefusedLiteral<Reason>` parameter type; it and the checking types (`NewBranchName`, `SwitchTarget`, `CommitLiterals`, `RefSortKey`, ...) are exported. Values typed as `string`, a template literal type with a hole, or a union with such a member (`` 'HEAD' | `feature/${string}`  ``) still compile and are refused at runtime. Code that is generic over the value no longer compiles as written (`<S extends string>(name: S) => branchCreate(repo, name)` is a type error, because TypeScript cannot check a type parameter); it passes the type arguments explicitly, as with `reset()`: `branchCreate<string>(repo, name)`, `switch<string>(repo, name, opts)`, `branchList<string>(repo, { sort })`, and `commit<string, string, string>(repo, opts)` for a generic `author`, `date` and `fixup`.
+
+- [#606](https://github.com/ash-r1/type-git/pull/606) [`305c918`](https://github.com/ash-r1/type-git/commit/305c918b5d792cce70a42142c946bef0682a18b6) Thanks [@ash-r1](https://github.com/ash-r1)! - `show()` passes `-c diff.relative=false`, like `diff()` and `hasDiff()`: from a subdirectory handle, `diff.relative=true` in the user's configuration left the changes outside the directory out of a commit's diff (`nameOnly`, `nameStatus`, `stat` or the patch) and shortened the paths.
+
+## 0.12.7
+
+### Patch Changes
+
+- [#601](https://github.com/ash-r1/type-git/pull/601) [`2b56f05`](https://github.com/ash-r1/type-git/commit/2b56f05b49663662d24270caaab7822089a3f7f6) Thanks [@ash-r1](https://github.com/ash-r1)! - The types now refuse a literal `commit --date` value that Git cannot read as a date (no digit and no date word, as in `'main'`), and a literal `branch --sort` key in list mode whose atom name Git does not know (as in `'x'`). The runtime already refused both, and so does Git 2.56.1 ("invalid date format", "unknown field name"). Values typed as `string` are still checked at runtime only, and so are the arguments of a known sort atom.
+
+- [#602](https://github.com/ash-r1/type-git/pull/602) [`1d8d324`](https://github.com/ash-r1/type-git/commit/1d8d324e359b54e11cb5b08cb2a07d96497226cc) Thanks [@ash-r1](https://github.com/ash-r1)! - `show()` `object`, `merge()` `branch`, `branchDelete()` `name`, `branchRename()` `oldName` and `branchSetUpstream()` `upstream` refuse an empty string with `GitArgumentError` before Git runs. Git refuses each of them in every repository (`git show ''`: ambiguous argument; `git merge ''`: not something we can merge; `git branch -d ''` and `git branch -m '' <new>`: no such branch; `git branch --set-upstream-to= <branch>`: no such upstream), so these calls failed before as a `GitError` from Git. The empty `branch` of `branchSetUpstream()` is still forwarded: `git branch --set-upstream-to=<upstream> ''` sets the upstream of the current branch.
+
+- [#601](https://github.com/ash-r1/type-git/pull/601) [`2b56f05`](https://github.com/ash-r1/type-git/commit/2b56f05b49663662d24270caaab7822089a3f7f6) Thanks [@ash-r1](https://github.com/ash-r1)! - The internal option-rule types expand an exclusive rule whose keys are an open list (such as `readonly ('a' | 'b')[]` or a tuple with a rest element) on its own, with every key it names. The combined expansion used for fixed key lists had dropped the keys after a rest element and refused valid options for open lists. The command catalogue uses fixed key lists, so the option types of the public functions do not change.
+
+- [#604](https://github.com/ash-r1/type-git/pull/604) [`fb271dc`](https://github.com/ash-r1/type-git/commit/fb271dc322e8bfc7944feeeef041fc82ff64d11e) Thanks [@ash-r1](https://github.com/ash-r1)! - Read branch names, diff paths and the `commitEx()` subject the same way whatever the configuration and the handle's directory:
+
+  - `branchList()` returns each branch's own name and upstream: a branch `foo` no longer reads `heads/foo` when a tag `foo` exists, a local branch named like a remote-tracking branch no longer reads `heads/...` (nor its upstream `remotes/...`), and `refs/remotes/origin/HEAD` reads `origin/HEAD` instead of `origin`. An upstream outside `refs/heads/` and `refs/remotes/` is returned as its full ref name (`refs/foo/bar`, not `foo/bar`).
+  - `branchCurrent()` (and the `branch` of `commitEx()`) returns `foo` instead of `heads/foo` when a tag or another ref has the same short name. A HEAD that points outside `refs/heads/` is returned as its full ref name.
+  - `diff()` and `hasDiff()` pass `-c diff.relative=false`: from a subdirectory handle, `diff.relative=true` in the user's configuration left out every change outside the directory (so `hasDiff()` could answer `false` for a modified file) and shortened the paths.
+  - `commitEx()` reads the subject with `--encoding=UTF-8` and keeps its leading whitespace: `i18n.logOutputEncoding` turned a non-ASCII subject into replacement characters.
+
+- [#600](https://github.com/ash-r1/type-git/pull/600) [`67c10f7`](https://github.com/ash-r1/type-git/commit/67c10f7a294e8b81194a31e921163d8f0d8a8544) Thanks [@ash-r1](https://github.com/ash-r1)! - `worktreeList()` now returns `lockReason` (the reason given to `worktree lock --reason`) and `prunableReason` (Git's reason, such as `gitdir file points to non-existent location`) when Git lists one (Git 2.31 and later). Previously both were dropped. The documentation of `head` now says that Git prints all zeros for a branch with no commit yet.
+
+  Strict `command('branch' | 'tag', ...)`: when a bare `--contains`, `--merged`, `--points-at` (and the other LASTARG_DEFAULT options) is followed by another token, a problem in an earlier word, such as an unknown option or an invalid integer, is now reported first, as Git reports it. The call is refused either way.
+
+  Documentation: `GitError.pushRejections()` also works with `localizedMessages: true`, because Git does not translate the ` ! [rejected]` lines; the previous text said otherwise. `clean()` now states in its public documentation that a valid name that is itself C-quoted text reads the same as a name that is not valid UTF-8.
+
 ## 0.12.6
 
 ### Patch Changes

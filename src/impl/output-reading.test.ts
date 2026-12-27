@@ -1,7 +1,7 @@
 /**
  * Results that read the same whatever names share a short form and whichever directory the
  * repository handle was opened at: branchList() and branchCurrent() return a branch's own name
- * when a tag or a remote-tracking branch has the same short name, and diff() / hasDiff() see the
+ * when a tag or a remote-tracking branch has the same short name, and diff() / hasDiff() / show() see the
  * whole working tree from a subdirectory handle even with diff.relative=true.
  */
 
@@ -147,5 +147,9 @@ describe('names and paths read independently of short forms and the handle direc
       'sub/inner.txt',
     ]);
     expect(await tg.hasDiff(repo, undefined, { paths: ['top.txt'] })).toBe(false);
+
+    sh(work, 'commit', '-q', '-a', '-m', 'both');
+    const shown = await tg.show(repo, 'HEAD', { nameOnly: true, format: '' });
+    expect(shown.split('\n').filter((line) => line !== '')).toEqual(['sub/inner.txt', 'top.txt']);
   });
 });

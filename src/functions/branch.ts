@@ -1,3 +1,4 @@
+import type { NewBranchName, RefSortKey } from '../core/literal-values.js';
 import {
   checkedBranchOperand,
   checkedNewBranchName,
@@ -56,7 +57,13 @@ function branchObjectNameAtom(abbrev: number | undefined): string {
  * List branches
  *
  * Wraps: `git branch --list`
+ *
+ * A literal `sort` that names no field Git knows is a type error (see `RefSortKey`).
  */
+export function branchList<Sort extends string | undefined = string | undefined>(
+  repo: Repo,
+  opts?: BranchOpts & ExecOpts & { sort?: RefSortKey<Sort> },
+): Promise<BranchInfo[]>;
 export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Promise<BranchInfo[]> {
   const { runner, context } = repoStateOf(repo);
   // A --format replaces the -v/--abbrev columns, so the format carries what they would show.
@@ -197,7 +204,15 @@ export async function branchCurrent(repo: Repo, opts?: ExecOpts): Promise<string
  * Create a new branch
  *
  * Wraps: `git branch <name>`
+ *
+ * A literal `name` that Git refuses as a branch name in every repository is a type error (see
+ * `NewBranchName`); a value typed as plain `string` is checked at runtime instead.
  */
+export function branchCreate<T extends string>(
+  repo: Repo,
+  name: NewBranchName<T>,
+  options?: BranchCreateOpts & ExecOpts,
+): Promise<void>;
 export async function branchCreate(
   repo: Repo,
   name: string,
@@ -323,7 +338,16 @@ export async function branchDelete(
  * Rename a branch
  *
  * Wraps: `git branch -m <old> <new>`
+ *
+ * A literal `newName` that Git refuses as a branch name in every repository is a type error (see
+ * `NewBranchName`).
  */
+export function branchRename<T extends string>(
+  repo: Repo,
+  oldName: string,
+  newName: NewBranchName<T>,
+  opts?: BranchRenameOpts & ExecOpts,
+): Promise<void>;
 export async function branchRename(
   repo: Repo,
   oldName: string,
