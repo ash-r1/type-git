@@ -77,7 +77,7 @@ type RefspecBodyInvalid<L extends string, Fetch extends boolean> = [Fetch, L] ex
  * refspec other than an empty one or one with ':' stay runtime, as do wide strings.
  */
 type RefspecWordInvalid<W, Fetch extends boolean> = W extends string
-  ? string extends W
+  ? {} extends Record<W, unknown> // A template can hide the ':' that splits its sides.
     ? false
     : W extends `${string}*${string}`
       ? false

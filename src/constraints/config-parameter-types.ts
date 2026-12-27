@@ -14,7 +14,16 @@ type Split<P extends string> = P extends `${infer K}=${infer T}`
  */
 type ParameterInvalid<P> = P extends string
   ? {} extends Record<P, unknown>
-    ? false
+    ? // A template still names its key when the text before its first '=' is literal.
+      P extends `${infer K}=${string}`
+      ? {} extends Record<K, unknown>
+        ? false
+        : K extends ''
+          ? true
+          : ConfigKeyLiteral<K> extends false
+            ? true
+            : false
+      : false
     : Split<P> extends readonly [infer K extends string, infer T]
       ? K extends ''
         ? true

@@ -31,3 +31,11 @@ export type CloneConfigCases = readonly [
   Check<Refused<readonly [readonly ['--origin', 'a b'], readonly ['--no-origin'], readonly ['-c', 'clone.defaultRemoteName=a b'], S]>>,
   Check<Accepted<readonly [readonly ['-c', 'clone.defaultRemoteName=unknown'], S]>>,
 ];
+
+export type CloneConfigTemplateCases = readonly [
+  Check<Refused<readonly [readonly ['-c', `noDot=${string}`], S]>>,
+  Check<Refused<readonly [readonly ['-c', `=${string}`], S]>>,
+  Check<Accepted<readonly [readonly ['-c', `user.name=${string}`], S]>>,
+  Check<Accepted<readonly [readonly ['-c', `${string}=x`], S]>>,
+  Check<Accepted<readonly [readonly ['-c', `clone.defaultRemoteName=${string}`], S]>>,
+];
