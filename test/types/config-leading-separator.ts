@@ -12,10 +12,11 @@ export type ConfigLeadingSeparatorCases = readonly [
   Check<Accepted<[['--'], { operand: '--get' }, { operand: 'a.k' }]> extends false ? true : false>,
   Check<Accepted<[['--'], { operand: '--' }, { operand: 'a.k' }]> extends false ? true : false>,
   // A lone dash is an operand, and parsing stops at the first operand that is not an option.
-  Check<Accepted<[['--'], { operand: '-' }]>>,
+  // As a key it has no section, which Git refuses ("key does not contain a section: -").
+  Check<Accepted<[['--'], { operand: '-' }]> extends false ? true : false>,
   Check<Accepted<[['--'], { operand: 'a.k' }, { operand: '-l' }]>>,
   // After an option, -- ends the options as usual.
-  Check<Accepted<[['--get'], ['--'], { operand: '-x' }]>>,
+  Check<Accepted<[['--get'], ['--'], { operand: '-x.k' }]>>,
   Check<Accepted<[['--global'], ['--'], { operand: 'a.k' }, { operand: '-v' }]>>,
   // Non-literal operands stay accepted by the type; the runtime check refuses dash prefixes.
   Check<Accepted<[['--'], { operand: string }]>>,

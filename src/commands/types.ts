@@ -43,6 +43,7 @@ import type { Repo } from '../core/repo.js';
 import type { GitOutputMode, RawExecOpts, RawResult } from '../core/types.js';
 import type { ArgumentsHaveLiteralNul } from './argument-string-types.js';
 import type { COMMAND_SPECS } from './generated.js';
+import type { GrepArgumentsRefused } from './grep-pattern-types.js';
 import type { CheckedGuiArguments, CommandGrammarContext } from './gui-syntax.js';
 import type { InitialParserInputs } from './initial-parser-inputs.js';
 import type { InitialParserPass } from './initial-parser-pass-types.js';
@@ -3026,6 +3027,10 @@ type BranchBareLastArgDefault<C extends GitCommandName, A extends readonly unkno
   : [C] extends ['tag']
     ? BareLastArgDefaultRejected<'tag', A>
     : false;
+/** git grep compiles its pattern expression and reads its revisions after option parsing. */
+type GrepRefused<C extends GitCommandName, A extends readonly unknown[]> = [C] extends ['grep']
+  ? GrepArgumentsRefused<Spec<'grep'>['options'], Spec<'grep'>['parserExit']['flags'][number], A>
+  : false;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3035,7 +3040,7 @@ type CheckedCommandGrammar<
   : number extends A['length']
     ? A
     : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
-      ? true extends BranchBareLastArgDefault<C, A>
+      ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
         ? never
         : CheckedCommandGrammarBody<C, A, Ctx>
       : true extends EndOfOptionsRejected<C, A> | BranchBareLastArgDefault<C, A>
