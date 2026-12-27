@@ -6,8 +6,20 @@ import { checkTypedScalar } from '../constraints/typed-scalars.js';
 import type { Constrained } from '../constraints/types.js';
 import { GitArgumentError } from './types.js';
 
+/**
+ * Each optional key also accepts `undefined`, which the functions treat as the key left out, so
+ * that an option object built with `exactOptionalPropertyTypes` (`{ author: maybeAuthor }`) is
+ * accepted. Without that setting nothing changes. A key typed `never` becomes `undefined`: it keeps
+ * refusing every value, and an explicit `undefined` is an option not given, as it is at run time.
+ */
+export type OptionalUndefined<T> = T extends unknown
+  ? {
+      [K in keyof T]: Partial<Pick<T, K>> extends Pick<T, K> ? T[K] | undefined : T[K];
+    }
+  : never;
+
 export type CheckedOptions<T, N extends CommandName> = Constrained<
-  T,
+  OptionalUndefined<T>,
   (typeof COMMAND_CONSTRAINTS)[N]
 >;
 
@@ -54,7 +66,7 @@ export const REV_PARSE_QUERY_KEYS = [
   'localEnvVars',
 ] as const;
 export type ExclusiveQuery<T> = T extends unknown
-  ? T & { [K in Exclude<(typeof REV_PARSE_QUERY_KEYS)[number], keyof T>]?: never }
+  ? T & { [K in Exclude<(typeof REV_PARSE_QUERY_KEYS)[number], keyof T>]?: undefined }
   : never;
 export function validateRevParseQuery(query: object): void {
   const values = query as Record<string, unknown>;

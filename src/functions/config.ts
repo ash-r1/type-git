@@ -141,7 +141,7 @@ export function configGetRaw(
 export function configGetRaw(
   repo: Repo,
   key: string,
-  opts?: ConfigGetOpts & ConfigReadLocationOpts & { all?: false } & ExecOpts,
+  opts?: ConfigGetOpts & ConfigReadLocationOpts & { all?: false | undefined } & ExecOpts,
 ): Promise<string | undefined>;
 
 export function configGetRaw(

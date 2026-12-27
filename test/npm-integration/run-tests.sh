@@ -102,6 +102,8 @@ log_info "Running TypeScript type definition tests..."
 cd "$SCRIPT_DIR/typescript"
 npm install "$TARBALL_PATH" --silent --no-save --include=dev
 npx tsc --noEmit
+# Explicit undefined options under exactOptionalPropertyTypes
+npx tsc --noEmit -p tsconfig.exact-optional.json
 log_success "TypeScript type definitions are valid"
 
 echo ""

@@ -787,7 +787,7 @@ type Reject<T, P extends Predicate> = P['key'] extends keyof T
                                             : P['test'] extends 'inactive'
                                               ? Active<T, P['key']>
                                               : P['test'] extends 'present'
-                                                ? { [K in P['key']]?: never }
+                                                ? { [K in P['key']]?: undefined }
                                                 : P['test'] extends 'nonzero'
                                                   ? {
                                                       [K in P['key']]?: Extract<
@@ -880,7 +880,7 @@ type BoundedArray<V, R extends { min: number; max?: number }> = V extends readon
   : V; // Scalar operand representations are checked at runtime.
 type Arity<T, R extends { key: string; min: number; max?: number }> = R['key'] extends keyof T
   ? R['min'] extends 0
-    ? { [K in R['key']]?: BoundedArray<Exclude<T[K], undefined>, R> }
+    ? { [K in R['key']]?: BoundedArray<Exclude<T[K], undefined>, R> | undefined }
     : { [K in R['key']]-?: BoundedArray<Exclude<T[K], undefined>, R> }
   : never;
 type Unless<T, W> = W extends Predicate
@@ -1345,7 +1345,11 @@ type ApplyBody<T, R extends Constraint> = R extends {
                                 key: infer K extends keyof T;
                                 allowed: infer V extends readonly unknown[];
                               }
-                            ? { [P in K]?: AllowedElements<Exclude<T[P], undefined>, V[number]> }
+                            ? {
+                                [P in K]?:
+                                  | AllowedElements<Exclude<T[P], undefined>, V[number]>
+                                  | undefined;
+                              }
                             : R extends { kind: 'unsupported'; removed: true }
                               ? // Keys removed from the option type stay out of it (still refused at run time).
                                 unknown
@@ -1353,13 +1357,13 @@ type ApplyBody<T, R extends Constraint> = R extends {
                                     kind: 'unsupported';
                                     keys: infer K extends readonly string[];
                                   }
-                                ? { [P in K[number]]?: never }
+                                ? { [P in K[number]]?: undefined }
                                 : R extends {
                                       kind: 'value';
                                       key: infer K extends keyof T;
                                       allowed: infer V extends readonly unknown[];
                                     }
-                                  ? { [P in K]?: Extract<V[number], T[P]> }
+                                  ? { [P in K]?: Extract<V[number], T[P]> | undefined }
                                   : unknown; // Unmodeled scalar languages remain runtime checks.
 
 type Rules<T, R extends readonly Constraint[]> = R extends readonly [

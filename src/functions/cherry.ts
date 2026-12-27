@@ -20,7 +20,7 @@ import { repoStateOf } from '../internal/repo-state.js';
 export async function cherry(
   repo: Repo,
   upstream: string,
-  opts?: { head?: string; limit?: string } & ExecOpts,
+  opts?: { head?: string | undefined; limit?: string | undefined } & ExecOpts,
 ): Promise<CherryEntry[]> {
   const { runner, context } = repoStateOf(repo);
   const args = ['cherry', checkedRevision('cherry', 'upstream', upstream)];

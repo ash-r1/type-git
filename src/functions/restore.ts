@@ -24,7 +24,7 @@ export function restore(
 export function restore(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: RestoreOpts & { pathspecFromFile?: never } & ExecOpts,
+  opts?: RestoreOpts & { pathspecFromFile?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function restore(

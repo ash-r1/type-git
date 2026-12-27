@@ -21,12 +21,12 @@ const MINIMUM_VERSION = /^(\d+\.\d+)(\.\d+)?$/;
 /** Options for {@link checkVersion}. */
 export type CheckVersionOpts = ExecOpts & {
   /** Accept Git from {@link LEGACY_GIT_VERSION} instead of {@link MIN_GIT_VERSION}. */
-  legacy?: boolean;
+  legacy?: boolean | undefined;
   /**
    * Require this version instead (for example `'2.38.0'` or `'2.38'`). Takes precedence over
    * `legacy`.
    */
-  minimum?: string;
+  minimum?: string | undefined;
 };
 
 /**

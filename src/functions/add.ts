@@ -23,7 +23,7 @@ export function add(
 export function add(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: AddOpts & { pathspecFromFile?: never } & ExecOpts,
+  opts?: AddOpts & { pathspecFromFile?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function add(

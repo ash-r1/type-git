@@ -102,10 +102,10 @@ export type CommitDate<T> = Checked<
 
 /** The `commit` and `commitEx` options whose literal values are checked. */
 export type CommitLiterals<Author, DateValue, Fixup> = {
-  author?: CommitAuthor<Author>;
+  author?: CommitAuthor<Author> | undefined;
   // A Date is matched on its own, so that it adds no candidate for the literal check.
-  date?: CommitDate<DateValue> | Date;
-  fixup?: CommitFixup<Fixup>;
+  date?: CommitDate<DateValue> | Date | undefined;
+  fixup?: CommitFixup<Fixup> | undefined;
 };
 
 /**

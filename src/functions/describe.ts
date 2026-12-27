@@ -82,7 +82,7 @@ export function describe(
 export function describe(
   repo: Repo,
   commitish?: string,
-  opts?: DescribeOpts & { long?: false } & ExecOpts,
+  opts?: DescribeOpts & { long?: false | undefined } & ExecOpts,
 ): Promise<DescribeOutput>;
 export function describe(
   repo: Repo,

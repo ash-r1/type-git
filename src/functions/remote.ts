@@ -169,7 +169,7 @@ export async function remoteRename(
 export function remoteGetUrl(
   repo: Repo,
   name: string,
-  opts?: RemoteGetUrlOpts & { allowMissing?: false } & ExecOpts,
+  opts?: RemoteGetUrlOpts & { allowMissing?: false | undefined } & ExecOpts,
 ): Promise<string>;
 export function remoteGetUrl(
   repo: Repo,

@@ -790,7 +790,7 @@ export function lfsCheckout(
 export function lfsCheckout(
   repo: WorktreeRepo,
   patterns?: string | string[],
-  opts?: LfsCheckoutOpts & { to?: '' } & ExecOpts,
+  opts?: LfsCheckoutOpts & { to?: '' | undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function lfsCheckout(
