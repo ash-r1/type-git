@@ -4,7 +4,7 @@ import type { GitCommandArgument } from '../../src/commands/types.js';
 declare const git: GitContext;
 command(git, 'hash-object', [{ operand: 'file' }]);
 command(git, 'log', [['--format', 'text'], ['-h']]);
-command(git, 'config', [{ operand: 'get' }, { operand: 'key' }]);
+command(git, 'config', [{ operand: 'get' }, { operand: 'a.key' }]);
 // @ts-expect-error An operand cannot contain NUL even when help suppresses semantic rules.
 command(git, 'log', [['-h'], { operand: 'a\0b' }]);
 // @ts-expect-error A long option value cannot contain NUL.
