@@ -1,0 +1,141 @@
+/**
+ * Results that read the same whatever names share a short form and whichever directory the
+ * repository handle was opened at: branchList() and branchCurrent() return a branch's own name
+ * when a tag or a remote-tracking branch has the same short name, and diff() / hasDiff() see the
+ * whole working tree from a subdirectory handle even with diff.relative=true.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
+
+const DETACHED_RECORD = /^\(HEAD detached at [0-9a-f]+\)$/;
+
+const env = {
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.test',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.test',
+};
+
+describe('names and paths read independently of short forms and the handle directory', () => {
+  let base: string;
+  let home: string;
+  let git: GitContext;
+
+  const sh = (cwd: string, ...args: string[]): string =>
+    execFileSync('git', args, { cwd, env: { ...process.env, ...env, HOME: home } }).toString();
+
+  // `init -b` arrived in Git 2.28; the legacy job runs Git 2.25.
+  const initRepo = (cwd: string, branch: string): void => {
+    sh(cwd, 'init', '-q');
+    sh(cwd, 'symbolic-ref', 'HEAD', `refs/heads/${branch}`);
+  };
+
+  beforeAll(async () => {
+    base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-output-reading-')));
+    home = join(base, 'home');
+    await mkdir(home);
+    git = { runtime: createNodeAdapters(), home, env };
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('returns branch and upstream names without the heads/ or remotes/ disambiguation', async () => {
+    const origin = join(base, 'origin');
+    await mkdir(origin);
+    initRepo(origin, 'main');
+    sh(origin, 'commit', '-q', '--allow-empty', '-m', 'initial');
+    sh(origin, 'branch', 'feature');
+    const work = join(base, 'clone');
+    sh(base, 'clone', '-q', origin, work);
+    // A tag with the name of a local branch: `--short` would print `heads/feature`.
+    sh(work, 'switch', '-q', 'feature');
+    sh(work, 'tag', 'feature');
+    // A local branch with the name of a remote-tracking branch: `:short` would print
+    // `heads/origin/main` and `remotes/origin/main`.
+    sh(work, 'branch', '--track', 'origin/main', 'refs/remotes/origin/main');
+    const repo = await tg.openRepo(git, work);
+
+    expect(await tg.branchCurrent(repo)).toBe('feature');
+    const local = await tg.branchList(repo);
+    expect(local.map((b) => [b.name, b.upstream, b.current])).toEqual([
+      ['feature', 'origin/feature', true],
+      ['main', 'origin/main', false],
+      ['origin/main', 'origin/main', false],
+    ]);
+    // `refs/remotes/origin/HEAD` is `origin/HEAD`, not the remote's name alone.
+    const remote = await tg.branchList(repo, { remotes: true });
+    expect(remote.map((b) => b.name)).toEqual(['origin/HEAD', 'origin/feature', 'origin/main']);
+
+    // An upstream that is a local branch, with a tag of the same name.
+    sh(work, 'branch', '--track', 'local-up', 'main');
+    sh(work, 'tag', 'main', 'origin/main');
+    expect((await tg.branchList(repo)).find((b) => b.name === 'local-up')?.upstream).toBe('main');
+
+    sh(work, 'switch', '-q', '--detach');
+    expect(await tg.branchCurrent(repo)).toBeNull();
+    const detached = (await tg.branchList(repo)).find((b) => b.current);
+    expect(detached?.name).toMatch(DETACHED_RECORD);
+  });
+
+  it('reads the commitEx() subject and branch back as written', async () => {
+    const work = join(base, 'summary');
+    await mkdir(work);
+    initRepo(work, 'topic');
+    sh(work, 'commit', '-q', '--allow-empty', '-m', 'initial');
+    sh(work, 'tag', 'topic');
+    // Latin-1 can spell the subject, so Git would print it in Latin-1 without --encoding.
+    sh(work, 'config', 'i18n.logOutputEncoding', 'ISO-8859-1');
+    const repo = await tg.openRepo(git, work);
+    // An unborn branch.
+    sh(work, 'symbolic-ref', 'HEAD', 'refs/heads/topic2');
+    expect(await tg.branchCurrent(repo)).toBe('topic2');
+    sh(work, 'symbolic-ref', 'HEAD', 'refs/heads/topic');
+    const result = await tg.commitEx(repo, {
+      message: '  café',
+      allowEmpty: true,
+      cleanup: 'verbatim',
+    });
+    expect(result.summary).toBe('  café');
+    expect(result.branch).toBe('topic');
+  });
+
+  it('reads the whole working tree from a subdirectory handle with diff.relative=true', async () => {
+    const work = join(base, 'relative');
+    await mkdir(join(work, 'sub'), { recursive: true });
+    initRepo(work, 'main');
+    await writeFile(join(work, 'top.txt'), 'top\n');
+    await writeFile(join(work, 'sub', 'inner.txt'), 'inner\n');
+    sh(work, 'add', '.');
+    sh(work, 'commit', '-q', '-m', 'initial');
+    sh(work, 'config', 'diff.relative', 'true');
+    const repo = await tg.openRepo(git, join(work, 'sub'));
+
+    await writeFile(join(work, 'top.txt'), 'changed\n');
+    expect(await tg.hasDiff(repo)).toBe(true);
+    expect(await tg.diff(repo, undefined, { nameOnly: true })).toEqual(['top.txt']);
+    await writeFile(join(work, 'sub', 'inner.txt'), 'changed\n');
+    expect(await tg.diff(repo, 'HEAD', { nameStatus: true })).toEqual({
+      files: [
+        { status: 'M', path: 'sub/inner.txt' },
+        { status: 'M', path: 'top.txt' },
+      ],
+    });
+    const { raw } = await tg.diff(repo, 'HEAD', { stat: true });
+    expect(raw).toContain('top.txt');
+    // `paths` are still pathspecs read from the handle's directory.
+    expect(await tg.diff(repo, undefined, { nameOnly: true, paths: ['inner.txt'] })).toEqual([
+      'sub/inner.txt',
+    ]);
+    expect(await tg.hasDiff(repo, undefined, { paths: ['top.txt'] })).toBe(false);
+  });
+});
