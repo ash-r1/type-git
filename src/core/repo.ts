@@ -576,6 +576,12 @@ export type AddOpts = CheckedOptions<
  */
 export type BranchInfo = {
   name: string;
+  /**
+   * The full ref name (`refs/heads/<name>` or `refs/remotes/<name>`), which tells a local branch
+   * from a remote-tracking branch of the same `name`. `branchList()` sets it for every branch;
+   * the detached-HEAD record has none.
+   */
+  ref?: string;
   current: boolean;
   commit: string;
   upstream?: string;
@@ -3265,8 +3271,13 @@ export type RemoteInfo = {
   name: string;
   /** Fetch URL */
   fetchUrl: string;
-  /** Push URL (may differ from fetchUrl) */
+  /** Push URL (may differ from fetchUrl); with several push URLs, the last one Git lists */
   pushUrl: string;
+  /**
+   * Every URL `git push` pushes to, in Git's order: the `pushurl` values, or every `url` when
+   * the remote has no `pushurl`. `remoteList()` always sets it.
+   */
+  pushUrls?: string[];
 };
 
 /**
