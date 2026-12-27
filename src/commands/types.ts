@@ -234,6 +234,11 @@ type ProfileInitial<C extends GitCommandName, A extends readonly unknown[], P> =
   Initial<C>,
   'argumentTokens' | keyof P
 > & { argumentTokens: A } & P;
+/**
+ * A flat mapped type rather than Omit & {...}: a chain of intersections is walked again by every
+ * later conditional type. The mapping is not homomorphic, so an optional key of S becomes a
+ * required key whose value may be undefined; state reads treat undefined as unset.
+ */
 type Put<S, K extends PropertyKey, V> = Resolved<{
   [P in keyof S | K]: P extends K ? V : P extends keyof S ? S[P] : never;
 }>;
@@ -3116,11 +3121,28 @@ type GrepMarkerRefused<C extends GitCommandName, A extends readonly unknown[]> =
     >
   : false;
 /**
- * The index one past the longest argument list the types check: the parser walk builds one state
- * per argument, and about 80 arguments exceed the compiler's instantiation depth limit
- * ("Type instantiation is excessively deep"). A longer list is accepted and checked at runtime.
+ * The index one past the longest argument list the types check. The parser walk builds one state
+ * per list element, and a long list exceeds the compiler's instantiation depth limit ("Type
+ * instantiation is excessively deep"): about 80 elements for the commands measured here, and
+ * about 40 repeated options for the revision and diff option parsers. A longer list is accepted
+ * and checked at runtime.
  */
-type ArgumentLimit = '64';
+type ArgumentLimit<C extends GitCommandName> = C extends
+  | 'add'
+  | 'branch'
+  | 'clone'
+  | 'commit'
+  | 'fetch'
+  | 'merge'
+  | 'pull'
+  | 'push'
+  | 'reset'
+  | 'restore'
+  | 'stash'
+  | 'status'
+  | 'switch'
+  ? '64'
+  : '32';
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3129,7 +3151,7 @@ type CheckedCommandGrammar<
   ? never
   : number extends A['length']
     ? A
-    : ArgumentLimit extends keyof A
+    : ArgumentLimit<C> extends keyof A
       ? A // A list longer than the type checker can walk is left to the runtime check.
       : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
         ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
