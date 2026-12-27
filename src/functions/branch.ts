@@ -1,4 +1,5 @@
 import {
+  checkedBranchOperand,
   checkedNewBranchName,
   checkedOperand,
   checkedOptionValue,
@@ -245,7 +246,7 @@ export async function branchSetUpstream(
     context,
     [
       'branch',
-      `--set-upstream-to=${checkedOperand('branchSetUpstream', 'upstream', upstream)}`,
+      `--set-upstream-to=${checkedRevision('branchSetUpstream', 'upstream', upstream)}`,
       checkedOperand('branchSetUpstream', 'branch', branch),
     ],
     { signal: opts?.signal },
@@ -275,7 +276,7 @@ export async function branchDelete(
     args.push('-d');
   }
 
-  args.push(checkedOperand('branchDelete', 'name', name));
+  args.push(checkedBranchOperand('branchDelete', 'name', name));
 
   // In a work tree Git refuses to delete the checked-out branch; in a bare repository it deletes
   // the branch HEAD points to, even with -d, and leaves HEAD unborn. Refuse that here.
@@ -314,7 +315,7 @@ export async function branchRename(
     [
       'branch',
       opts?.force ? '-M' : '-m',
-      checkedOperand('branchRename', 'oldName', oldName),
+      checkedBranchOperand('branchRename', 'oldName', oldName),
       checkedNewBranchName(
         'branchRename',
         'newName',

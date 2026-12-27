@@ -1,4 +1,4 @@
-import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -188,7 +188,8 @@ export async function merge(
     args.push(`--into-name=${opts.intoName}`);
   }
 
-  args.push(checkedOperand('merge', 'branch', branch));
+  // Git cannot merge an empty word ("not something we can merge").
+  args.push(checkedRevision('merge', 'branch', branch));
 
   // A merge that stops on conflicts exits 1 with CONFLICT lines on stdout: the runner classifies
   // that as category 'conflict'.

@@ -17,7 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 
 describe('convenience APIs keep empty revisions and option values', () => {
   let root: string;
@@ -91,6 +91,39 @@ describe('convenience APIs keep empty revisions and option values', () => {
     ],
     ['diff target', (r) => tg.diff(r, empty), ['diff', '']],
     ['log ref', (r) => tg.log(r, { ref: '' }), ['log', '']],
+    ['show object', (r) => tg.show(r, ''), ['show', '--no-color', '']],
+    [
+      'show object with a format',
+      (r) => tg.show(r, '', { format: '%H' }),
+      ['show', '--format=%H', ''],
+    ],
+    ['merge branch', (r) => tg.merge(r, ''), ['merge', '']],
+    [
+      'merge branch with squash',
+      (r) => tg.merge(r, '', { squash: true }),
+      ['merge', '--squash', ''],
+    ],
+    ['branch delete name', (r) => tg.branchDelete(r, ''), ['branch', '-d', '']],
+    [
+      'branch force delete name',
+      (r) => tg.branchDelete(r, '', { force: true }),
+      ['branch', '-D', ''],
+    ],
+    [
+      'remote-tracking branch delete name',
+      (r) => tg.branchDelete(r, '', { remote: true }),
+      ['branch', '-r', '-d', ''],
+    ],
+    [
+      'branch rename old name',
+      (r) => tg.branchRename(r, '', 'renamed'),
+      ['branch', '-m', '', 'renamed'],
+    ],
+    [
+      'branch upstream',
+      (r) => tg.branchSetUpstream(r, 'main', ''),
+      ['branch', '--set-upstream-to=', 'main'],
+    ],
     ['rebase upstream', (r) => tg.rebase(r, { upstream: '' }), ['rebase', '']],
     [
       'rebase onto',
@@ -228,6 +261,15 @@ describe('convenience APIs keep empty revisions and option values', () => {
     });
   }
 
+  it('keeps the legacy merge control call with an empty branch', async () => {
+    // merge(repo, '', { abort: true }) runs `git merge --abort` before the branch is checked, so
+    // Git (not the empty-branch check) reports that no merge is in progress.
+    const error = await tg.merge(repo, '', { abort: true }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).not.toBeInstanceOf(GitArgumentError);
+    expect((error as GitError).message).toMatch(/MERGE_HEAD|no merge to abort/i);
+  });
+
   it('still emits nonempty revisions and option values', async () => {
     const before = snapshot();
     await tg.restore(repo, 'tracked', { source: 'HEAD', worktree: true });
@@ -267,6 +309,16 @@ describe('convenience APIs keep empty revisions and option values', () => {
       native(['remote', 'add', 'self', '.']);
       expect(native(['pull', 'self']).status).not.toBe(0);
       await expect(tg.pull(repo, { remote: 'self', branch: '' })).resolves.toBeUndefined();
+      // `git branch --set-upstream-to=<upstream> ''` sets the current branch's upstream.
+      native(['branch', 'upstream-base']);
+      expect(native(['branch', '--set-upstream-to=upstream-base', '']).status).toBe(0);
+      native(['branch', '--unset-upstream']);
+      await expect(tg.branchSetUpstream(repo, '', 'upstream-base')).resolves.toBeUndefined();
+      expect(native(['rev-parse', '--abbrev-ref', '@{upstream}']).stdout.trim()).toBe(
+        'upstream-base',
+      );
+      native(['branch', '--unset-upstream']);
+      native(['branch', '-D', 'upstream-base']);
       // `git remote add -t ''` writes the refspec for an empty branch name, which later Git
       // commands then refuse as invalid.
       await tg.remoteAdd(repo, 'empty-track', '.', { track: '' });
