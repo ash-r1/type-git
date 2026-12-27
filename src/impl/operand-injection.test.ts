@@ -147,6 +147,7 @@ describe('convenience APIs reject option-like operands', () => {
       ['switch', (r: WorktreeRepo) => tg.switch(r, '--orphan=x')],
       ['merge', (r: WorktreeRepo) => tg.merge(r, '--no-verify')],
       ['reset', (r: WorktreeRepo) => tg.reset(r, '--hard')],
+      // @ts-expect-error -- the literal branch name is refused in the types too.
       ['branchCreate', (r: WorktreeRepo) => tg.branchCreate(r, '--force')],
       ['branchDelete', (r: WorktreeRepo) => tg.branchDelete(r, '--all')],
       ['tagCreate', (r: WorktreeRepo) => tg.tagCreate(r, '--force')],
@@ -159,6 +160,7 @@ describe('convenience APIs reject option-like operands', () => {
     });
 
     it.each([
+      // @ts-expect-error -- the literal branch name is refused in the types too.
       ['branchRename', (r: WorktreeRepo) => tg.branchRename(r, 'main', '--force')],
       [
         'checkout startPoint',

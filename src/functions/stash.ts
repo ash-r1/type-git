@@ -1,3 +1,4 @@
+import type { NewBranchName } from '../core/literal-values.js';
 import { checkedNewBranchName, checkedRevision } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type {
@@ -394,7 +395,15 @@ export async function stashShow(
  * Git checks the new branch out, so the working tree changes. When the entry does not apply
  * (local changes in the way, or conflicts), Git keeps the entry and this throws, leaving the new
  * branch checked out.
+ *
+ * A literal `branch` that Git refuses as a branch name in every repository is a type error (see
+ * `NewBranchName`).
  */
+export function stashBranch<T extends string>(
+  repo: WorktreeRepo,
+  branch: NewBranchName<T>,
+  opts?: StashBranchOpts & ExecOpts,
+): Promise<void>;
 export async function stashBranch(
   repo: WorktreeRepo,
   branch: string,
