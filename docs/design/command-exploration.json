@@ -1497,10 +1497,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -1565,6 +1564,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -1584,8 +1587,8 @@
           "true"
         ]
       },
-      "total": "6531840",
-      "accepted": "1492992",
+      "total": "13063680",
+      "accepted": "2985984",
       "nodes": 18,
       "isolatedRuleWitnesses": {
         "cli.rm.pathspec-file-nul": "{\"operands\":[],\"pathspec-file-nul\":true}",
@@ -1750,10 +1753,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -1792,6 +1794,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -1809,8 +1815,8 @@
           "true"
         ]
       },
-      "total": "17280",
-      "accepted": "10368",
+      "total": "34560",
+      "accepted": "20736",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.mv.paths": "{\"operands\":[]}"
@@ -2005,10 +2011,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -2066,6 +2071,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -2085,8 +2094,8 @@
           "true"
         ]
       },
-      "total": "967680",
-      "accepted": "622080",
+      "total": "1935360",
+      "accepted": "1244160",
       "nodes": 14,
       "isolatedRuleWitnesses": {
         "cli.clean.ignored": "{\"X\":true,\"operands\":[],\"x\":true}",
@@ -2649,10 +2658,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -2689,6 +2697,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -2706,8 +2718,8 @@
           "true"
         ]
       },
-      "total": "240",
-      "accepted": "48",
+      "total": "480",
+      "accepted": "96",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.remote.operands": "{\"operands\":[\"value\"]}"
@@ -2866,10 +2878,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -2923,6 +2934,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -2947,8 +2962,8 @@
           "true"
         ]
       },
-      "total": "1944000",
-      "accepted": "58176",
+      "total": "3888000",
+      "accepted": "116352",
       "nodes": 43,
       "isolatedRuleWitnesses": {
         "cli.remote add.operands": "{\"operands\":[]}",
@@ -3034,10 +3049,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3060,6 +3074,10 @@
           "[]",
           "[true]",
           "[true,true]"
+        ],
+        "end-of-options": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
@@ -3085,8 +3103,8 @@
           "true"
         ]
       },
-      "total": "3600",
-      "accepted": "576",
+      "total": "7200",
+      "accepted": "1152",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "cli.remote rename.operands": "{\"operand1\":\"\",\"operands\":[]}",
@@ -3126,10 +3144,9 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3148,6 +3165,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -3165,8 +3186,8 @@
           "true"
         ]
       },
-      "total": "240",
-      "accepted": "48",
+      "total": "480",
+      "accepted": "96",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.remote rm.operands": "{\"operands\":[]}"
@@ -3337,10 +3358,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3369,6 +3389,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -3391,8 +3415,8 @@
           "true"
         ]
       },
-      "total": "7560",
-      "accepted": "1104",
+      "total": "15120",
+      "accepted": "2208",
       "nodes": 47,
       "isolatedRuleWitnesses": {
         "cli.remote set-head.mode": "{\"auto\":true,\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
@@ -3458,10 +3482,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3485,6 +3508,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -3502,8 +3529,8 @@
           "true"
         ]
       },
-      "total": "720",
-      "accepted": "576",
+      "total": "1440",
+      "accepted": "1152",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.remote set-branches.remote": "{\"operands\":[]}"
@@ -3582,10 +3609,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3614,6 +3640,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -3631,8 +3661,8 @@
           "true"
         ]
       },
-      "total": "2160",
-      "accepted": "432",
+      "total": "4320",
+      "accepted": "864",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.remote get-url.operands": "{\"operands\":[]}"
@@ -3738,10 +3768,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3775,6 +3804,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -3802,8 +3835,8 @@
           "true"
         ]
       },
-      "total": "51840",
-      "accepted": "13056",
+      "total": "103680",
+      "accepted": "26112",
       "nodes": 34,
       "isolatedRuleWitnesses": {
         "cli.remote set-url.mode": "{\"add\":true,\"delete\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"push\":true}",
@@ -3846,10 +3879,9 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3872,6 +3904,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -3889,8 +3925,8 @@
           "true"
         ]
       },
-      "total": "480",
-      "accepted": "480",
+      "total": "960",
+      "accepted": "960",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
@@ -3965,10 +4001,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -3992,6 +4027,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -4009,8 +4048,8 @@
           "true"
         ]
       },
-      "total": "720",
-      "accepted": "576",
+      "total": "1440",
+      "accepted": "1152",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.remote prune.remote": "{\"operands\":[]}"
@@ -4079,10 +4118,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -4106,6 +4144,10 @@
           "[true]",
           "[true,true]"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -4123,8 +4165,8 @@
           "true"
         ]
       },
-      "total": "720",
-      "accepted": "720",
+      "total": "1440",
+      "accepted": "1440",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
@@ -7113,6 +7155,11 @@
             "value": "flag",
             "set": false
           },
+          "--end-of-options": {
+            "key": "end-of-options",
+            "value": "flag",
+            "consumesRest": true
+          },
           "--dry-run": {
             "key": "dry-run",
             "value": "flag"
@@ -7565,10 +7612,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -7677,6 +7723,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -7715,8 +7765,8 @@
           "true"
         ]
       },
-      "total": "151585344000",
-      "accepted": "418328064",
+      "total": "303170688000",
+      "accepted": "836656128",
       "nodes": 216,
       "isolatedRuleWitnesses": {
         "cli.worktree add.operands": "{\"operand0\":\"\",\"operands\":[]}",
@@ -7866,10 +7916,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -7933,6 +7982,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -7950,8 +8003,8 @@
           "true"
         ]
       },
-      "total": "3600",
-      "accepted": "720",
+      "total": "7200",
+      "accepted": "1440",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.worktree prune.operands": "{\"operands\":[\"value\"]}"
@@ -8095,10 +8148,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -8166,6 +8218,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -8183,8 +8239,8 @@
           "true"
         ]
       },
-      "total": "7200",
-      "accepted": "720",
+      "total": "14400",
+      "accepted": "1440",
       "nodes": 14,
       "isolatedRuleWitnesses": {
         "cli.worktree list.operands": "{\"operands\":[\"value\"]}",
@@ -8258,10 +8314,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -8278,6 +8333,10 @@
           "\"1kb\""
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -8298,8 +8357,8 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "60",
+      "total": "600",
+      "accepted": "120",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.worktree lock.operands": "{\"operands\":[]}"
@@ -8337,10 +8396,9 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -8350,6 +8408,10 @@
       "rules": 1,
       "domains": {
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -8370,8 +8432,8 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "12",
+      "total": "120",
+      "accepted": "24",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.worktree unlock.operands": "{\"operands\":[]}"
@@ -8499,10 +8561,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -8526,6 +8587,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -8543,8 +8608,8 @@
           "true"
         ]
       },
-      "total": "720",
-      "accepted": "144",
+      "total": "1440",
+      "accepted": "288",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.worktree move.operands": "{\"operands\":[]}"
@@ -8613,10 +8678,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -8632,6 +8696,10 @@
           "[true,true]"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -8652,8 +8720,8 @@
           "true"
         ]
       },
-      "total": "240",
-      "accepted": "48",
+      "total": "480",
+      "accepted": "96",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.worktree remove.operands": "{\"operands\":[]}"
@@ -8757,10 +8825,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -8775,6 +8842,10 @@
           "false"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -8795,8 +8866,8 @@
           "true"
         ]
       },
-      "total": "180",
-      "accepted": "180",
+      "total": "360",
+      "accepted": "360",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
@@ -19251,10 +19322,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -19705,6 +19775,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -19762,8 +19836,8 @@
           "true"
         ]
       },
-      "total": "29206950871891968000000",
-      "accepted": "252045106506385920",
+      "total": "58413901743783936000000",
+      "accepted": "504090213012771840",
       "nodes": 3274,
       "isolatedRuleWitnesses": {
         "tag-list-annotate": "{\"annotate\":true,\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
@@ -19937,10 +20011,10 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -19950,6 +20024,10 @@
       "rules": 1,
       "domains": {
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -19970,8 +20048,8 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "12",
+      "total": "120",
+      "accepted": "24",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "stash-clear-arity": "{\"operands\":[\"value\"]}"
@@ -20152,10 +20230,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20208,6 +20286,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -20229,8 +20311,8 @@
           "true"
         ]
       },
-      "total": "648000",
-      "accepted": "216000",
+      "total": "1296000",
+      "accepted": "432000",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-apply-arity": "{\"operands\":[\"value\",\"value\"]}",
@@ -20301,10 +20383,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20331,6 +20413,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -20352,8 +20438,8 @@
           "true"
         ]
       },
-      "total": "1728",
-      "accepted": "576",
+      "total": "3456",
+      "accepted": "1152",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-drop-arity": "{\"operands\":[\"value\",\"value\"]}",
@@ -20447,10 +20533,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20482,6 +20568,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -20503,8 +20593,8 @@
           "true"
         ]
       },
-      "total": "5184",
-      "accepted": "1728",
+      "total": "10368",
+      "accepted": "3456",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-pop-arity": "{\"operands\":[\"value\",\"value\"]}",
@@ -20544,10 +20634,10 @@
         "firstPassLongNames": [],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -20561,6 +20651,10 @@
           "\"\""
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -20604,8 +20698,8 @@
           "true"
         ]
       },
-      "total": "5712",
-      "accepted": "864",
+      "total": "11424",
+      "accepted": "1728",
       "nodes": 16,
       "isolatedRuleWitnesses": {
         "stash-branch-arity": "{\"operand1\":\"\",\"operands\":[]}",
@@ -21699,10 +21793,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -21769,6 +21863,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21786,8 +21884,8 @@
           "true"
         ]
       },
-      "total": "10497600",
-      "accepted": "2080800",
+      "total": "20995200",
+      "accepted": "4161600",
       "nodes": 49,
       "isolatedRuleWitnesses": {
         "stash-save-unified-range": "{\"operands\":[],\"patch\":true,\"unified\":-2}",
@@ -22206,6 +22304,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -22223,8 +22325,8 @@
           "true"
         ]
       },
-      "total": "2834352000",
-      "accepted": "49268736",
+      "total": "5668704000",
+      "accepted": "98537472",
       "nodes": 87,
       "isolatedRuleWitnesses": {
         "config-list-arity0": "{\"operands\":[\"value\"]}",
@@ -22426,6 +22528,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -22452,8 +22558,8 @@
           "true"
         ]
       },
-      "total": "303048915840000",
-      "accepted": "167981755392",
+      "total": "606097831680000",
+      "accepted": "335963510784",
       "nodes": 425,
       "isolatedRuleWitnesses": {
         "config-get-arity0": "{\"operand0\":\"\",\"operands\":[],\"url\":\"https://h/x\"}",
@@ -22616,6 +22722,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -22654,8 +22764,8 @@
           "true"
         ]
       },
-      "total": "277136640000",
-      "accepted": "406425600",
+      "total": "554273280000",
+      "accepted": "812851200",
       "nodes": 429,
       "isolatedRuleWitnesses": {
         "config-set-arity0": "{\"operand1\":\"\",\"operands\":[]}",
@@ -22795,6 +22905,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -22821,8 +22935,8 @@
           "true"
         ]
       },
-      "total": "144342000",
-      "accepted": "451584",
+      "total": "288684000",
+      "accepted": "903168",
       "nodes": 129,
       "isolatedRuleWitnesses": {
         "config-unset-arity0": "{\"operands\":[]}",
@@ -22939,6 +23053,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -22966,8 +23084,8 @@
           "true"
         ]
       },
-      "total": "4665600",
-      "accepted": "32256",
+      "total": "9331200",
+      "accepted": "64512",
       "nodes": 101,
       "isolatedRuleWitnesses": {
         "config-rename-section-arity0": "{\"operands\":[]}",
@@ -23083,6 +23201,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -23100,8 +23222,8 @@
           "true"
         ]
       },
-      "total": "583200",
-      "accepted": "5376",
+      "total": "1166400",
+      "accepted": "10752",
       "nodes": 92,
       "isolatedRuleWitnesses": {
         "config-remove-section-arity0": "{\"operands\":[]}",
@@ -23310,10 +23432,10 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [],
@@ -23349,6 +23471,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -23366,8 +23492,8 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "60",
+      "total": "600",
+      "accepted": "120",
       "nodes": 1,
       "isolatedRuleWitnesses": {
         "cli.notes.operands": "{\"operands\":[\"value\"]}"
@@ -23627,6 +23753,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -23646,8 +23776,8 @@
           "true"
         ]
       },
-      "total": "3538080000",
-      "accepted": "777600000",
+      "total": "7076160000",
+      "accepted": "1555200000",
       "nodes": 11,
       "isolatedRuleWitnesses": {
         "notes-add-arity0": "{\"operands\":[\"value\",\"value\"]}",
@@ -102132,10 +102262,10 @@
             ]
           },
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [
@@ -103958,6 +104088,10 @@
           "\"drop\"",
           "\"keep\""
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -103995,8 +104129,8 @@
           "[{\"operand\":\"value\"},[\"--\"],{\"operand\":\"--not\"},{\"operand\":\"value\"}]"
         ]
       },
-      "total": "217471848032832266201565378254221481575930569465116908113127032242904760320000000000000000000000000000000000000",
-      "accepted": "11671109221985655612540620073982134788732669029217498959086143628214769025024000000000000000000000000000000",
+      "total": "434943696065664532403130756508442963151861138930233816226254064485809520640000000000000000000000000000000000000",
+      "accepted": "23342218443971311225081240147964269577465338058434997918172287256429538050048000000000000000000000000000000",
       "nodes": 66746,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
@@ -107283,10 +107417,10 @@
             ]
           },
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "ignore": true
+            "laterDashDash": "operand"
           }
         },
         "remainingShortOptions": [
@@ -109084,6 +109218,10 @@
           "true",
           "false"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -109121,8 +109259,8 @@
           "[{\"operand\":\"value\"},[\"--\"],{\"operand\":\"--not\"},{\"operand\":\"value\"}]"
         ]
       },
-      "total": "1006814111263112343525765640065840192481160043819985685708921445569003520000000000000000000000000000000000000",
-      "accepted": "75591941982153049827796418204745813290891838292305964166322056396946800640000000000000000000000000000000",
+      "total": "2013628222526224687051531280131680384962320087639971371417842891138007040000000000000000000000000000000000000",
+      "accepted": "151183883964306099655592836409491626581783676584611928332644112793893601280000000000000000000000000000000",
       "nodes": 50062,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
@@ -109825,6 +109963,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -109844,8 +109986,8 @@
           "true"
         ]
       },
-      "total": "327961696634320896000",
-      "accepted": "79821365318406144000",
+      "total": "655923393268641792000",
+      "accepted": "159642730636812288000",
       "nodes": 46,
       "isolatedRuleWitnesses": {
         "cli.apply.reject-threeway": "{\"3way\":true,\"operands\":[],\"reject\":true}",
@@ -110266,6 +110408,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -110283,8 +110429,8 @@
           "true"
         ]
       },
-      "total": "21422803359744000000000",
-      "accepted": "16067102519808000000000",
+      "total": "42845606719488000000000",
+      "accepted": "32134205039616000000000",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "wrapper.am.aborting-apply-negation": "{\"operands\":[],\"unsafe-apply-negation\":true}"
@@ -110560,6 +110706,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -110579,8 +110729,8 @@
           "true"
         ]
       },
-      "total": "121495065350400000",
-      "accepted": "6752663409364992",
+      "total": "242990130700800000",
+      "accepted": "13505326818729984",
       "nodes": 527,
       "isolatedRuleWitnesses": {
         "cli.ls-files.format": "{\"format\":\"\",\"operands\":[],\"t\":true}",
@@ -110763,6 +110913,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -110780,8 +110934,8 @@
           "true"
         ]
       },
-      "total": "15221520000",
-      "accepted": "7523280000",
+      "total": "30443040000",
+      "accepted": "15046560000",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "cli.ls-remote.sort": "{\"operands\":[],\"sort\":[\"\"]}"
@@ -114694,6 +114848,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -114716,8 +114874,8 @@
           "true"
         ]
       },
-      "total": "952342272000",
-      "accepted": "315767808000",
+      "total": "1904684544000",
+      "accepted": "631535616000",
       "nodes": 58,
       "isolatedRuleWitnesses": {
         "cli.describe.dirty": "{\"dirty\":\"\",\"operands\":[\"value\"]}",
@@ -143211,6 +143369,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -143235,8 +143397,8 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "9443137938071169018101760000",
-      "accepted": "4067538833049273324719308800",
+      "total": "18886275876142338036203520000",
+      "accepted": "8135077666098546649438617600",
       "nodes": 212,
       "isolatedRuleWitnesses": {
         "cli.grep.pattern": "{\"argumentTokens\":[],\"operands\":[]}",
@@ -145192,10 +145354,9 @@
             "clear": true
           },
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [
@@ -147199,6 +147360,10 @@
           "true",
           "false"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -147234,8 +147399,8 @@
           "[{\"operand\":\"value\"},[\"--\"],{\"operand\":\"--not\"},{\"operand\":\"value\"}]"
         ]
       },
-      "total": "11611595010932718900947838921923397954261722544438737256919160632696111104000000000000000000000000000000000000000000000000000",
-      "accepted": "135015845400509686767220170801513609132052125946940010535929422765754777191055360000000000000000000000000000000000000000",
+      "total": "23223190021865437801895677843846795908523445088877474513838321265392222208000000000000000000000000000000000000000000000000000",
+      "accepted": "270031690801019373534440341603027218264104251893880021071858845531509554382110720000000000000000000000000000000000000000",
       "nodes": 12625,
       "isolatedRuleWitnesses": {
         "diff.output-formats": null,
@@ -207788,6 +207953,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -207837,8 +208006,8 @@
           "true"
         ]
       },
-      "total": "707114136960000",
-      "accepted": "157971492864",
+      "total": "1414228273920000",
+      "accepted": "315942985728",
       "nodes": 1752,
       "isolatedRuleWitnesses": {
         "cli.config.implicit-arity": "{\"operand1\":\"\",\"operands\":[]}",

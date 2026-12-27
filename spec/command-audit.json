@@ -1337,7 +1337,11 @@
         "test/types/tag-closure-corpus.ts",
         "scripts/last-arg-default-corpus.mjs",
         "src/commands/last-arg-default-corpus.test.ts",
-        "test/types/last-arg-default.ts"
+        "test/types/last-arg-default.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. A tag closure over builtin/tag.c now records every refusal site. 11,635 independent Git 2.55.0 outcomes (scripts/tag-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -1789,6 +1793,18 @@
             "basis": "object-resolution",
             "summary": "The object to tag and the --contains, --no-contains, --merged, --no-merged and --points-at values must name objects; empty values are refused while parsing. A bare LASTARG_DEFAULT option before another token is refused by the typed API (last-word-default).",
             "reason": "Resolution depends on the refs and objects of the repository."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary tag name or pattern word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. A marker after a LASTARG_DEFAULT list option (--contains, --merged, --points-at, ...) is that option's value and is refused, as a bare such option before another argument already is.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -1806,7 +1822,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -2051,6 +2071,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -4009,7 +4041,11 @@
         "test/types/ls-remote-help.ts",
         "src/commands/ls-remote-closure-corpus.test.ts",
         "test/types/ls-remote-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "An ls-remote closure over builtin/ls-remote.c records every refusal site. 2,262 independent Git 2.55.0 outcomes (scripts/ls-remote-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct words with no operand and with the configured remote, 16 sort keys with and without --get-url and a failing transport, and runs outside any repository. The transport is a local bare repository, so no network is used. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
@@ -4184,6 +4220,18 @@
             "basis": "platform",
             "summary": "Local repository paths and Windows command-line encoding of operands.",
             "reason": "They depend on the file system and platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary repository or pattern word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -9825,7 +9873,11 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -10054,6 +10106,18 @@
             "evidence": [
               "src/commands/git-2-56-additions.test.ts"
             ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The option pass keeps the marker for setup_revisions, which runs with assume_dashdash: it never looks for \"--\", so a later \"--\" is a revision word that cannot resolve and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       },
@@ -10109,7 +10173,11 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/path-commands-closure-corpus.test.ts",
         "test/types/path-commands-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -10321,6 +10389,18 @@
             "basis": "platform",
             "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
             "reason": "They depend on the platform and the file system."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       },
@@ -11402,7 +11482,11 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -11630,6 +11714,18 @@
             "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less revert is still refused by the --no-walk/--graph conflict unless a range clears it.",
             "evidence": [
               "src/commands/git-2-56-additions.test.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The option pass keeps the marker for setup_revisions, which runs with assume_dashdash: it never looks for \"--\", so a later \"--\" is a revision word that cannot resolve and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
             ]
           }
         ]
@@ -12874,7 +12970,11 @@
         "src/commands/worktree-closure-corpus.test.ts",
         "test/types/worktree-closure-corpus.ts",
         "src/impl/option-constraints.test.ts",
-        "test/types/worktree-restrictions.ts"
+        "test/types/worktree-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -13194,6 +13294,18 @@
             "basis": "platform",
             "summary": "worktree_basename splits on '\\\\' too on Windows; type-git treats both separators alike, which refuses nothing that POSIX Git accepts because '\\\\' is invalid in a branch name.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -13211,7 +13323,11 @@
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
         "test/types/remote-restrictions.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -13425,6 +13541,18 @@
             "basis": "platform",
             "summary": "Whether a ref name with a backslash is safe to delete differs on Windows, where normalize_path_copy treats '\\\\' as a separator; type-git does not refuse it.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -13443,7 +13571,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/config-closure-corpus.test.ts",
         "test/types/config-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -13722,6 +13854,18 @@
               "src/commands/config-closure-corpus.test.ts",
               "test/types/config-closure-corpus.ts"
             ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary key or value word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -13739,7 +13883,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/config-closure-corpus.test.ts",
-        "test/types/config-closure-corpus.ts"
+        "test/types/config-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -13952,6 +14100,18 @@
             "basis": "platform",
             "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
             "reason": "File locations and path syntax differ by platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary extra word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -14146,7 +14306,11 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/path-commands-closure-corpus.test.ts",
         "test/types/path-commands-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -14363,6 +14527,18 @@
             "basis": "platform",
             "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
             "reason": "They depend on the platform and the file system."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       },
@@ -14416,7 +14592,11 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/path-commands-closure-corpus.test.ts",
         "test/types/path-commands-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "closure": {
@@ -14609,6 +14789,18 @@
             "basis": "platform",
             "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
             "reason": "They depend on the platform and the file system."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary source or destination word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       },
@@ -14657,7 +14849,11 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -14800,6 +14996,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The marker ends the optional subcommand search, so the root accepts it only as the last word; a later word would be an unknown subcommand.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -14815,7 +15023,11 @@
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
         "test/types/remote-restrictions.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -15017,6 +15229,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -15031,7 +15255,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -15201,6 +15429,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -15399,7 +15639,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -15544,6 +15788,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -15558,7 +15814,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -15698,6 +15958,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -15712,7 +15984,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -15902,6 +16178,18 @@
             "basis": "platform",
             "summary": "The old URL and --delete patterns are POSIX extended regular expressions compiled by the platform's regcomp(), so their syntax errors and which patterns match every URL are decided by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -15916,7 +16204,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -16082,6 +16374,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -16096,7 +16400,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -16258,6 +16566,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary remote, URL or branch word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -16272,7 +16592,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/remote-closure-corpus.test.ts",
         "test/types/remote-closure-corpus.ts",
-        "test/types/remote-restrictions.ts"
+        "test/types/remote-restrictions.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -16397,6 +16721,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
             "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The pass consumes the marker, but remote update forwards its remaining words to git fetch --multiple, which parses them again: a forwarded \"--\" or dash word would be read by fetch, so both \"--\" spellings and dash operands stay refused after the marker.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -18978,7 +19314,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
         "test/types/worktree-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -19122,6 +19462,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -19137,7 +19489,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
-        "test/types/worktree-closure-corpus.ts"
+        "test/types/worktree-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -19296,6 +19652,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -19311,7 +19679,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
-        "test/types/worktree-closure-corpus.ts"
+        "test/types/worktree-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -19461,6 +19833,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -19476,7 +19860,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
-        "test/types/worktree-closure-corpus.ts"
+        "test/types/worktree-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -19625,6 +20013,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -19640,7 +20040,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
-        "test/types/worktree-closure-corpus.ts"
+        "test/types/worktree-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -19832,6 +20236,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -19847,7 +20263,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
-        "test/types/worktree-closure-corpus.ts"
+        "test/types/worktree-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -20029,6 +20449,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -20044,7 +20476,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/worktree-closure-corpus.test.ts",
-        "test/types/worktree-closure-corpus.ts"
+        "test/types/worktree-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -20157,6 +20593,18 @@
             "basis": "platform",
             "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
             "reason": "File systems and directory separators differ by platform and are used at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary worktree path or commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -20634,9 +21082,9 @@
               "test/fixtures/end-of-options-operand-phase-corpus.json",
               "src/commands/end-of-options-operand-phase-corpus.test.ts",
               "test/types/end-of-options-operand-phase.ts"
-              ]
-            },
-            {
+            ]
+          },
+          {
             "id": "last-word-default",
             "kind": "parser",
             "disposition": "modeled",
@@ -20883,7 +21331,11 @@
         "test/types/stash-parser-corpus.ts",
         "test/types/stash-parser-api.ts",
         "src/commands/legacy-stash-parent.test.ts",
-        "src/commands/stash-closure-corpus.test.ts"
+        "src/commands/stash-closure-corpus.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -21025,6 +21477,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"], and consumes it, so a bare marker clears the stash list as Git does. Clear refuses any later word, including \"--\", as before.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -21044,7 +21508,11 @@
         "test/types/stash-parser-api.ts",
         "src/commands/legacy-stash-parent.test.ts",
         "src/commands/stash-closure-corpus.test.ts",
-        "src/impl/high-level-api.test.ts"
+        "src/impl/high-level-api.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -21272,6 +21740,18 @@
             "basis": "repository-state",
             "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The pass consumes the marker and the subcommand reads a later \"--\" as a stash revision word (\"Too many revisions specified\"), so it is spelled { operand: '--' } and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -21291,7 +21771,11 @@
         "test/types/stash-parser-api.ts",
         "src/commands/legacy-stash-parent.test.ts",
         "src/commands/stash-closure-corpus.test.ts",
-        "src/impl/high-level-api.test.ts"
+        "src/impl/high-level-api.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -21502,6 +21986,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The pass consumes the marker and the subcommand reads a later \"--\" as a stash revision word (\"Too many revisions specified\"), so it is spelled { operand: '--' } and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -21521,7 +22017,11 @@
         "test/types/stash-parser-api.ts",
         "src/commands/legacy-stash-parent.test.ts",
         "src/commands/stash-closure-corpus.test.ts",
-        "src/impl/high-level-api.test.ts"
+        "src/impl/high-level-api.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -21776,6 +22276,18 @@
             "basis": "repository-state",
             "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The pass consumes the marker and the subcommand reads a later \"--\" as a stash revision word (\"Too many revisions specified\"), so it is spelled { operand: '--' } and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -21794,7 +22306,11 @@
         "test/types/stash-parser-corpus.ts",
         "test/types/stash-parser-api.ts",
         "src/commands/legacy-stash-parent.test.ts",
-        "src/commands/stash-closure-corpus.test.ts"
+        "src/commands/stash-closure-corpus.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -22026,6 +22542,18 @@
             "basis": "repository-state",
             "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The pass consumes the marker and the subcommand reads a later \"--\" as the branch name or stash revision word, so it is spelled { operand: '--' } and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -22226,7 +22754,11 @@
         "test/types/stash-parser-corpus.ts",
         "test/types/stash-parser-api.ts",
         "src/commands/legacy-stash-parent.test.ts",
-        "src/commands/stash-closure-corpus.test.ts"
+        "src/commands/stash-closure-corpus.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -22455,6 +22987,18 @@
             "basis": "repository-state",
             "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The pass consumes the marker and the subcommand reads a later \"--\" as a message word, so it is spelled { operand: '--' } and [\"--\"] is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -22859,7 +23403,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/config-closure-corpus.test.ts",
         "test/types/config-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -23174,6 +23722,18 @@
               "src/commands/config-closure-corpus.test.ts",
               "test/types/config-closure-corpus.ts"
             ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary key or value word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -23190,7 +23750,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/config-closure-corpus.test.ts",
         "test/types/config-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -23411,6 +23975,18 @@
             "basis": "platform",
             "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
             "reason": "File locations and path syntax differ by platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary key or value word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -23427,7 +24003,11 @@
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/config-closure-corpus.test.ts",
         "test/types/config-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -23637,6 +24217,18 @@
             "basis": "platform",
             "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
             "reason": "File locations and path syntax differ by platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary key or value word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -23652,7 +24244,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/config-closure-corpus.test.ts",
-        "test/types/config-closure-corpus.ts"
+        "test/types/config-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -23861,6 +24457,18 @@
             "basis": "platform",
             "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
             "reason": "File locations and path syntax differ by platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary key or value word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -24124,7 +24732,11 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/parent-scopes-closure-corpus.test.ts",
-        "test/types/parent-scopes-closure-corpus.ts"
+        "test/types/parent-scopes-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "evidence": {
@@ -24193,7 +24805,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the root table (--ref and help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately. type-git restriction: --end-of-options is not typed at the root, although Git consumes it like --.",
+            "summary": "Ordinary parse-options behavior of the root table (--ref and help): long prefixes and negations, unknown options, single-dash long words, a consumed -- after which no subcommand is selected, and help timing (-h and --help-all exit before later words; a first-word --help belongs to git help). Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
             "evidence": [
               "test/fixtures/parent-scopes-closure-corpus.json",
               "src/commands/parent-scopes-closure-corpus.test.ts",
@@ -24262,6 +24874,18 @@
             "basis": "platform",
             "summary": "No argv refusal of the notes root depends on the platform; Windows command-line encoding of words is handled by native Git.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The marker ends the optional subcommand search, so the root accepts it only as the last word; a later word would be an unknown subcommand.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -24466,7 +25090,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/notes-closure-corpus.test.ts",
-        "test/types/notes-closure-corpus.ts"
+        "test/types/notes-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A notes add closure over builtin/notes.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/notes-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository/configuration and object-dependent behavior, callback value grammars, option abbreviations, and independent witnesses for every combination.",
@@ -24718,7 +25346,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the notes add table (flags 0): internal -h, --help and --help-all exit at their position before later callbacks, negations, and unknown-option errors. cmd_notes dispatches the subcommand first, so a leading --help is internal help. type-git restriction: abbreviated long names and --end-of-options, which Git accepts here, are not typed spellings and are refused.",
+            "summary": "Ordinary parse-options behavior of the notes add table (flags 0): internal -h, --help and --help-all exit at their position before later callbacks, negations, and unknown-option errors. cmd_notes dispatches the subcommand first, so a leading --help is internal help. type-git restriction: abbreviated long names, which Git accepts here, are not typed spellings and are refused.",
             "evidence": [
               "test/fixtures/notes-closure-corpus.json",
               "src/commands/notes-closure-corpus.test.ts",
@@ -24768,6 +25396,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary object word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -30054,7 +30694,11 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/apply-closure-corpus.test.ts",
         "test/types/apply-closure-corpus.ts",
-        "src/constraints/apply-directory.test.ts"
+        "src/constraints/apply-directory.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "An apply closure over builtin/apply.c and apply.c records every refusal site. Independent Git 2.56.1 outcomes (scripts/apply-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Patch content/index/repository conditions, path normalization, numeric lexical spellings, abbreviations and binary I/O. Git 2.55 negated whitespace/directory callbacks abort the process; these two spellings are deliberately omitted (documented wrapper exception). Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open.",
@@ -30468,7 +31112,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the apply table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and separate values, OPT_UNSIGNED -C, NONEG callbacks and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names, --end-of-options and the NONEG negations (--no-exclude, --no-include, --no-ours, --no-theirs, --no-union), which Git refuses only where it reaches them, are refused regardless of an earlier help word.",
+            "summary": "Ordinary parse-options behavior of the apply table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and separate values, OPT_UNSIGNED -C, NONEG callbacks and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names and the NONEG negations (--no-exclude, --no-include, --no-ours, --no-theirs, --no-union), which Git refuses only where it reaches them, are refused regardless of an earlier help word.",
             "evidence": [
               "test/fixtures/apply-closure-corpus.json",
               "src/commands/apply-closure-corpus.test.ts",
@@ -30552,6 +31196,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary patch file word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -30569,7 +31225,11 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/am-closure-corpus.test.ts",
-        "test/types/am-closure-corpus.ts"
+        "test/types/am-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "An am closure over builtin/am.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/am-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Session/configuration-dependent operands and defaults, delegated apply parser (only reached for actual patch application), mail/patch formats, binary I/O and abbreviations. Interactive operand requirements depend on session state; no unconditional rule is imposed. Negated whitespace/directory are permitted only with quit, abort or show-current-patch modes which return before apply; otherwise the typed wrapper rejects them to avoid Git 2.55 aborting callbacks.",
@@ -30809,7 +31469,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the am table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and optional values, OPT_CMDMODE conflicts between --continue, --resolved, --skip, --abort, --quit, --show-current-patch, --retry and --allow-empty, passthrough apply options, and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names, --end-of-options and the NONEG negations, which Git refuses only where it reaches them, are refused regardless of an earlier help word; negated --whitespace and --directory are refused unless an internal help exit (-h, --help when not first, --help-all) or a quit, abort or show-current-patch mode returns before any patch is applied (wrapper.am.aborting-apply-negation); after a help exit neither Git nor the builder reaches the apply parser. The resume modes are refused with these spellings too (a type-git restriction): with --skip, Git reloads the saved session options before applying the next patch and does not abort, but type-git does not model the session state.",
+            "summary": "Ordinary parse-options behavior of the am table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and optional values, OPT_CMDMODE conflicts between --continue, --resolved, --skip, --abort, --quit, --show-current-patch, --retry and --allow-empty, passthrough apply options, and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names and the NONEG negations, which Git refuses only where it reaches them, are refused regardless of an earlier help word; negated --whitespace and --directory are refused unless an internal help exit (-h, --help when not first, --help-all) or a quit, abort or show-current-patch mode returns before any patch is applied (wrapper.am.aborting-apply-negation); after a help exit neither Git nor the builder reaches the apply parser. The resume modes are refused with these spellings too (a type-git restriction): with --skip, Git reloads the saved session options before applying the next patch and does not abort, but type-git does not model the session state.",
             "evidence": [
               "test/fixtures/am-closure-corpus.json",
               "src/commands/am-closure-corpus.test.ts",
@@ -30880,6 +31540,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of values.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary mailbox word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -31750,7 +32422,11 @@
         "src/commands/naming-help.test.ts",
         "test/types/naming-help.ts",
         "src/commands/describe-closure-corpus.test.ts",
-        "test/types/describe-closure-corpus.ts"
+        "test/types/describe-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A describe closure over builtin/describe.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/describe-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Operands ignored by native Git are deliberately retained; conditional delegated parsers require further audit. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Finite ordered-help and sole-completion controls retain reached numeric callbacks and bypass only later or final checks. Naming, revision, repository/configuration and full platform coverage remain partial.",
@@ -32082,6 +32758,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and patterns.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary commit-ish word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -32353,7 +33041,11 @@
         "src/commands/ls-files-help-native.test.ts",
         "test/types/ls-files-help.ts",
         "src/commands/ls-files-closure-corpus.test.ts",
-        "test/types/ls-files-closure-corpus.ts"
+        "test/types/ls-files-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "notes": "An ls-files closure over builtin/ls-files.c records every refusal site. 4,916 independent Git 2.55.0 outcomes (scripts/ls-files-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct known words with no operand and with one path, and fixed sequences for final mode, exclude and format states, and rows that the literal checks always keep (an empty --with-tree replaced or negated, an empty path after another path, an empty exclude file before and after -h). An unresolvable --with-tree, a missing exclude file or an unknown format placeholder is re-run with HEAD, a readable file or %(path) in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
@@ -32623,7 +33315,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the ls-files table: help exits, negations, final states of negated words (--no-ignored, --no-cached, --no-recurse-submodules, --no-exclude-per-directory), short values as their own word, options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly (a type-git restriction).",
+            "summary": "Ordinary parse-options behavior of the ls-files table: help exits, negations, final states of negated words (--no-ignored, --no-cached, --no-recurse-submodules, --no-exclude-per-directory), short values as their own word, options after operands and a consumed -- end marker. Git also accepts long prefixes and short clusters; the typed arguments name each option exactly (a type-git restriction).",
             "evidence": [
               "test/fixtures/ls-files-closure-corpus.json",
               "src/commands/ls-files-closure-corpus.test.ts",
@@ -32681,6 +33373,18 @@
             "basis": "platform",
             "summary": "Path case folding and Windows command-line encoding of paths and patterns.",
             "reason": "They depend on the file system and platform."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary pathspec word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -38724,7 +39428,11 @@
         "src/commands/grep-help.test.ts",
         "test/types/grep-help.ts",
         "src/commands/grep-closure-corpus.test.ts",
-        "test/types/grep-closure-corpus.ts"
+        "test/types/grep-closure-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A grep closure over builtin/grep.c records every refusal site; pattern compilation (grep.c) and pathspec parsing are addressed through obligations. Independent Git 2.55.0 outcomes (scripts/grep-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Repository/configuration/ref resolution, delegated value languages, callback side effects, abbreviations, combined short options, numeric lexical edge cases and independent witnesses for every rule. Pattern expression trees, file-supplied patterns, ref/path partitioning, configured no-index fallback and early return on max-count zero remain state-dependent. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Internal --help callback/final-check preemption is modeled for the finite native corpus; short -h filename suppression with other arguments remains ordinary parsing. The exact one-word grep -h shortcut is modeled from native inside/outside-repository controls. Other builtin shortcuts, arbitrary parser interactions, repository/config and platform profiles remain audit obligations. Full --help-all timing is modeled from finite native inside/outside-repository and value/operand controls; other completion and parser modes remain open. Exact one-word completion helper shapes and ordered multiword rejection are modeled; older unsupportedhelper exits retained. Broader completion/argv/config/platform profiles remain open.",
@@ -39125,6 +39833,18 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of patterns and paths, and case folding of paths.",
             "reason": "It depends on the platform and the file system."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker; grep then skips a \"--\" before a positional pattern and takes the first \"--\" after the pattern as the revision/path boundary, so a \"--\" right after the marker is spelled [\"--\"] and { operand: '--' } is refused there. A second \"--\" after a skipped one follows the grammar without the marker, which still accepts { operand: '--' } there and refuses [\"--\"] (an open grep operand item). The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
@@ -39171,7 +39891,11 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "typedCommandAPI": true,
       "notes": "A format-patch closure over builtin/log.c from cmd_format_patch records every refusal site. Independent Git 2.55.0 outcomes (scripts/format-patch-closure-corpus.mjs, scripts/format-patch-parser-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: The native format-patch option pass, local help timing and retained revision/diff argv are modeled with 187 independent native cases. Subject/cover rules cannot be changed by the later dictionary; rejection is modeled without promising precedence between diagnostics. Repository/configuration/ref resolution, identity/object-name callback grammars, callback side effects, output files, completion/global help and independent witnesses for every rule remain open. Creation-factor/range-diff checks depend on the resolved nonempty series. Other ABI profiles and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
@@ -39498,11 +40222,12 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The typed API has no --end-of-options spelling and an operand starting with \"-\" must follow an explicit \"--\" (a restriction where Git accepts --end-of-options before revisions).",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The option pass keeps the marker for setup_revisions, which still takes a later raw \"--\" as its path separator, so a \"--\" before the separator is spelled [\"--\"] and { operand: '--' } is refused there.",
             "evidence": [
-              "src/commands/literal-operand.test.ts",
-              "test/fixtures/residual-argv-corpus.json",
-              "src/commands/residual-argv.test.ts"
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
             ]
           },
           {
@@ -49459,7 +50184,11 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/config-closure-corpus.test.ts",
         "test/types/config-closure-corpus.ts",
-        "src/impl/option-constraints.test.ts"
+        "src/impl/option-constraints.test.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "evidence": {
         "option-grammar": [
@@ -49914,6 +50643,18 @@
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
               "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The option pass stops at --end-of-options, spelled [\"--end-of-options\"]. An operand starting with \"-\" may follow it; an option tuple may not, because Git would read that word as an operand (a type-git restriction). The ordinary pass consumes the marker, and the operand phase reads a later \"--\" as an ordinary key or value word, so it is spelled { operand: '--' } and [\"--\"] is refused there: it would separate nothing. The parser stops at its first operand, so a marker after an operand is an operand word itself and the typed marker tuple is refused there.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
             ]
           }
         ]

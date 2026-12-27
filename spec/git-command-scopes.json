@@ -152,6 +152,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     }
   },
@@ -189,6 +194,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     }
   },
@@ -229,6 +239,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     }
   },
@@ -296,6 +311,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -361,6 +381,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -415,6 +440,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -469,6 +499,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -577,6 +612,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -631,6 +671,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -685,6 +730,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -739,6 +789,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -793,6 +848,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -847,6 +907,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -901,6 +966,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "forwardedOperands": {
@@ -1218,6 +1288,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1268,6 +1343,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1318,6 +1398,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1353,6 +1438,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1388,6 +1478,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1423,6 +1518,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1458,6 +1558,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -1493,6 +1598,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -2269,6 +2379,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "optionGroups": [
@@ -2312,6 +2427,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2347,6 +2468,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2386,6 +2513,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2425,6 +2558,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2464,6 +2603,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2613,6 +2758,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2825,6 +2976,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -2954,6 +3111,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "optionParsing": "stop-at-operand",
@@ -3084,6 +3247,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "optionParsing": "stop-at-operand",
@@ -3144,6 +3313,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "optionParsing": "stop-at-operand",
@@ -3204,6 +3379,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "optionParsing": "stop-at-operand",
@@ -3264,6 +3445,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "optionParsing": "stop-at-operand",
@@ -3367,6 +3554,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -3564,6 +3757,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "initial": {
@@ -7568,6 +7767,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "initial": {
@@ -7671,6 +7876,12 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "initial": {
@@ -7939,6 +8150,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -8095,6 +8312,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -8194,6 +8417,12 @@
             ]
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -8259,6 +8488,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -9254,6 +9489,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "parserExit": {
@@ -14071,6 +14312,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "separator"
       }
     },
     "parserExit": {
@@ -14169,6 +14416,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "parserExit": {
@@ -20452,6 +20704,12 @@
             "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "dispatch": {
