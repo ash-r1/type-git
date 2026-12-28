@@ -19232,6 +19232,23 @@ const commandSpec19 = {
       guard: sharedPredicates19 as typeof sharedPredicates19,
     },
     {
+      id: 'cli.commit.trailer-nonempty',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'trailer',
+          test: 'includes',
+          valueKey: 'empty-pathspec',
+        },
+      ],
+      guard: sharedPredicates19 as typeof sharedPredicates19,
+      origin: 'git',
+      reason:
+        'An empty --trailer value that a later --no-trailer has not cleared is refused: prepare_to_commit passes the values to amend_file_with_trailers, whose validate_trailer_args rejects an empty one (from Git 2.54; earlier releases ignore it). --dry-run and the status formats return before prepare_to_commit.',
+      source:
+        'Git 2.55.0 builtin/commit.c:prepare_to_commit -> trailer.c:amend_file_with_trailers/validate_trailer_args',
+    },
+    {
       id: 'cli.commit.reword-paths',
       kind: 'arity',
       key: 'operands',
