@@ -43,6 +43,9 @@ This library wraps Git CLI with a focus on:
   the type check from about 5.6 s and 640 MB to 0.7 s and 115 MB with the main entry, and from
   about 19 s and 1.3 GB to 5 s and 660 MB when the application also imports `type-git/strict`.
   Your own code is still checked against the declarations with it on.
+- **`strictNullChecks` (part of `strict: true`) for `type-git/strict`.** An option not given is
+  `undefined` in the state `command()` checks, so without the setting most `command()` calls are
+  refused. The other entry points type-check either way.
 
 ### Git Version Compatibility
 
