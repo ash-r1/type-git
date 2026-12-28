@@ -80,7 +80,8 @@ class GitError extends Error {
 }
 ```
 
-Invalid arguments are rejected before Git runs, with a `GitArgumentError`.
+Invalid arguments are rejected before Git runs, with a `GitArgumentError`: a `GitError` of kind
+`'InvalidArgument'`.
 
 ## Grouped Operations
 
@@ -117,7 +118,7 @@ await git.tagCreate(repo, 'v1.0.0', {
   message: 'Release 1.0',
 });
 await git.tagDelete(repo, 'old-tag'); // Delete tag
-await git.tagShow(repo, 'v1.0.0'); // Get tag info
+await git.tagShow(repo, 'v1.0.0'); // Get tag info (undefined when missing)
 ```
 
 ### LFS
@@ -155,7 +156,7 @@ await git.worktreeRemove(repo, './wt'); // Remove worktree
 
 ## Function Index
 
-Every function, grouped by what it does. The API reference in the sidebar has the options,
+Every export, grouped by what it does. The API reference in the sidebar has the options,
 results and errors of the main entry's functions; the other entries are documented in their
 JSDoc.
 
@@ -193,7 +194,8 @@ JSDoc.
 - **Versions and environment:** `MIN_GIT_VERSION`, `LEGACY_GIT_VERSION`,
   `DEFAULT_ENV_ALLOWLIST`, `resolveInheritedEnv`
 - **Helpers:** `nonEmpty`, `isNonEmpty` (non-empty strings), `cloneConfigArgs`,
-  `isCloneConfigKey` (the configuration `clone` accepts), `CliRunner`
+  `isCloneConfigKey` (the configuration `clone` accepts), `CliRunner` (the low-level runner:
+  `new CliRunner(adapters, opts)`)
 - **Parsers for `raw()` output:** `parseGitLog` (with `GIT_LOG_FORMAT`), `parsePorcelainV2`,
   `parseLsRemote`, `parseLsTree`, `parseWorktreeList`, `parseGitProgress`, `parseLfsProgress`,
   `parseKeyValue`, `parseLines`, `parseRecords`, `parseJson`
@@ -201,11 +203,12 @@ JSDoc.
 ### `type-git/lfs`
 
 - **Transfer:** `lfsPull`, `lfsPush`, `lfsFetch`, `lfsCheckout`, `lfsPreUpload`, `lfsPreDownload`
-- **State:** `lfsStatus`, `lfsLsFiles`, `lfsEnv`, `lfsVersion`
+- **State:** `lfsStatus`, `lfsLsFiles`, `lfsEnv`, `lfsVersion` (also from a context)
 - **Tracking:** `lfsTrack`, `lfsTrackList`, `lfsUntrack`
 - **Locks:** `lfsLock`, `lfsUnlock`, `lfsLocks`
 - **Maintenance:** `lfsPrune`, `lfsMigrateInfo`, `lfsMigrateImport`, `lfsMigrateExport`
 - **Hooks and filters:** `lfsInstall`, `lfsUninstall`, `globalLfsInstall`, `globalLfsUninstall`
+  (the last two from a context)
 
 ### `type-git/plumbing`
 
@@ -221,7 +224,7 @@ JSDoc.
 `BunExecAdapter`, `BunFsAdapter`, `currentBunRuntime`; `deno`, `createDenoAdapters`,
 `DenoExecAdapter`, `DenoFsAdapter`, `currentDenoRuntime`).
 
-## Other Entries
+### `type-git/legacy` and `type-git/strict`
 
 - `type-git/legacy`: `checkout`, kept for compatibility
 - `type-git/strict`: `command(target, name, args)`, checked against Git's option grammar

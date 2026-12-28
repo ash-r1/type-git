@@ -3,13 +3,13 @@ title: 0.12への移行
 description: Gitが出力するとおりの結果、…Ex() 関数、GitError になった GitArgumentError
 ---
 
-0.12では、結果とエラーをGitのコマンド自身が出力するとおりの形にしました。関数は包んでいるGitコマンドを実行してその出力を返し、より詳しい結果を組み立てるために別のコマンドを実行することはしません。詳しい結果に価値がある場合（`commit`・`merge`・`diff`）は、別の `…Ex()`（拡張）関数に移しました。また、どの呼び出しでも拒否されていたオプションキーを削除しました。
+0.12では、結果とエラーをGitのコマンド自身が出力するとおりの形にしました。関数はラップしているGitコマンドを実行してその出力を返し、より詳しい結果を組み立てるために別のコマンドを実行することはしません。詳しい結果に価値がある場合（`commit`・`merge`・`diff`）は、別の `…Ex()`（拡張）関数に移しました。また、どの呼び出しでも拒否されていたオプションキーを削除しました。
 
 ほとんどの変更は、古い形を読んでいるコードで型エラーとして現れます。次の点は型エラーにならないので、先に確かめてください。
 
 - `GitArgumentError` を受ける `catch` の順序
 - 存在しないタグで例外を投げなくなった `tagShow()`
-- マージが衝突で止まったときに category が `conflict` の `GitError` を投げるようになった `merge()`（`mergeEx()` は従来どおり `{ success: false, conflicts }` を返します）
+- マージが競合で止まったときに category が `conflict` の `GitError` を投げるようになった `merge()`（`mergeEx()` は従来どおり `{ success: false, conflicts }` を返します）
 - `git submodule status` が失敗したときに `[]` を返さず例外を投げるようになった `submoduleList()`
 
 ## 新しい関数
@@ -18,13 +18,13 @@ description: Gitが出力するとおりの結果、…Ex() 関数、GitError �
 
 - `describe()`（`git describe`）、`blame()`（`git blame --porcelain`）、`grep()` と `grepFiles()`（`git grep`）、`shortlog()`、`nameRev()`、`cherry()`
 - `git stash` の残りの操作として `stashShow()`、`stashCreate()`、`stashStore()`、`stashBranch()`
-- `diffNoIndex(ctx, a, b)` は、リポジトリの外で2つのパスを比べます（`git diff --no-index`）。
-- `commitEx()`、`mergeEx()`、`diffEx()`：後述します。
+- `diffNoIndex(ctx, a, b)` は、リポジトリの外で2つのパスを比べます（`git diff --no-index`）
+- `commitEx()`、`mergeEx()`、`diffEx()`（後述）
 - `branchSetUpstream(repo, branch, upstream)`（`git branch --set-upstream-to`）
 
 ## `GitArgumentError` は `GitError` になった
 
-`GitArgumentError`（要求されたコマンドを実行する前にtype-gitが拒否した引数）は、kind が `'InvalidArgument'` の `GitError` を継承するようになりました。すべての `GitError` を「Gitが実行されて失敗した」と扱う `catch` には、これらのエラーも届きます。先にサブクラスを確かめてください。
+`GitArgumentError`（要求されたコマンドを実行する前にtype-gitが引数を拒否したことを表すエラー）は、kind が `'InvalidArgument'` の `GitError` を継承するようになりました。すべての `GitError` を「Gitが実行されて失敗した」と扱う `catch` には、これらのエラーも届きます。先にサブクラスを確かめてください。
 
 ```ts
 try {
@@ -69,7 +69,7 @@ const { hash } = await git.commit(repo, { message: 'Fix' });
 const { hash } = await git.commitEx(repo, { message: 'Fix' });
 ```
 
-`merge()` は `git merge` を1回実行し、`{ raw }` を返します。マージが衝突で止まると、category が `conflict` の `GitError` で失敗します（Gitの `CONFLICT` の行は `stdout` にあります）。`abort`・`continue`・`quit` も `{ raw }` を返します。従来の `MergeResult`（`success`、`hash`、`fastForward`、`conflicts`）が必要なら、同じ引数で `mergeEx()` を呼んでください。
+`merge()` は `git merge` を1回実行し、`{ raw }` を返します。マージが競合で止まると、category が `conflict` の `GitError` で失敗します（Gitの `CONFLICT` の行は `stdout` にあります）。`abort`・`continue`・`quit` も `{ raw }` を返します。従来の `MergeResult`（`success`、`hash`、`fastForward`、`conflicts`）が必要なら、同じ引数で `mergeEx()` を呼んでください。
 
 ```ts
 // 0.11
@@ -80,7 +80,7 @@ const result = await git.mergeEx(repo, 'feature');
 if (!result.success) console.log(result.conflicts);
 ```
 
-`mergeEx()` は、HEAD がマージしたコミットに移ったかどうかで fast-forward を判定するようになりました。そのため、`quiet: true` や、出力に現れる `Fast-forward` という名前のファイルで `fastForward` を誤ることはなくなりました。マージは成功したものの、autostash（`autostash: true` または `merge.autostash`）を戻すときに衝突した場合、Gitは終了コード0で終わり、スタッシュを残します。`mergeEx()` は `success: true` を返し、衝突したパスを新しい `autostashConflicts` に入れます。0.11は単なる成功として報告していました。
+`mergeEx()` は、HEAD がマージしたコミットに移ったかどうかで fast-forward を判定するようになりました。そのため、`quiet: true` や、出力に現れる `Fast-forward` という名前のファイルで 誤った `fastForward` を返すことはなくなりました。マージは成功したものの、autostash（`autostash: true` または `merge.autostash`）を再適用するときに競合した場合、Gitは終了コード0で終わり、スタッシュを残します。`mergeEx()` は `success: true` を返し、競合したパスを新しい `autostashConflicts` に入れます。0.11は単なる成功として報告していました。
 
 `merge(repo, { continue: true })` は `git -c core.editor=: merge --continue` だけを実行します。`commit.cleanup` が `whitespace` か `verbatim` なら、コミットメッセージにGitのコメント行が残ります。`mergeEx(repo, { continue: true })` は、0.11と同じく `--cleanup=strip` でメッセージをコミットします。
 
@@ -96,7 +96,7 @@ await git.branchCreate(repo, 'topic', { startPoint: 'origin/topic' });
 await git.branchSetUpstream(repo, 'topic', 'origin/topic');
 ```
 
-型のないコードから `setUpstreamTo` を渡すと、`GitArgumentError` で拒否されます。
+型検査のないコード（JavaScriptなど）から `setUpstreamTo` を渡すと、`GitArgumentError` で拒否されます。
 
 ## `submoduleList()` は `git submodule status` の行を返す
 
@@ -126,7 +126,7 @@ await git.raw(repo, ['config', '-z', '-f', '.gitmodules', '--get-regexp', '^subm
 
 ## どの呼び出しでも拒否されていたオプションキーを削除
 
-常に `GitArgumentError` を投げていたキー（たとえば `log({ stat: true })`、`status({ verbose: true })`、`commit({ dryRun: true })`、`lsRemote({ symref: true })`）を、オプションの型から削除しました。それでも渡した呼び出しは、従来どおり拒否されます。これらの出力には `raw()` を使ってください。一覧は変更履歴にあります。
+常に `GitArgumentError` を投げていたキー（たとえば `log({ stat: true })`、`status({ verbose: true })`、`commit({ dryRun: true })`、`lsRemote({ symref: true })`）を、オプションの型から削除しました。それでもこれらのキーを渡すと、従来どおり拒否されます。これらの出力には `raw()` を使ってください。一覧は変更履歴にあります。
 
 ## `tagShow()` は存在しないタグで `undefined` を返す
 

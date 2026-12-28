@@ -72,7 +72,7 @@ await git.add(repo, ['file1.txt', 'file2.txt']);
 
 // Commit
 const result = await git.commitEx(repo, { message: 'feat: add new feature' });
-console.log(result.hash); // commit() runs `git commit` once and returns its output as raw
+console.log(result.hash); // commitEx() reads the new commit back; commit() returns only { raw }
 ```
 
 ### Branch Operations
@@ -143,7 +143,7 @@ a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` a
 `'D'` and `'U'` when your side deleted the file).
 The paths in `conflicts` are relative to the repository root, while `add()` reads paths
 relative to `repo.workdir`, so the example assumes a handle opened at the top-level directory.
-To give up instead, `git.merge(repo, 'feature/new-feature', { abort: true })` runs
+To give up instead, `git.merge(repo, { abort: true })` runs
 `git merge --abort` (the branch argument is not used then).
 
 ## Next Steps

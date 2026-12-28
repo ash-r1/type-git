@@ -77,7 +77,7 @@ class GitError extends Error {
 }
 ```
 
-不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
+不正な引数は、Gitを起動する前に `GitArgumentError`（kind が `'InvalidArgument'` の `GitError`）で拒否されます。
 
 ## グループ化された操作
 
@@ -114,7 +114,7 @@ await git.tagCreate(repo, 'v1.0.0', {
   message: 'Release 1.0',
 });
 await git.tagDelete(repo, 'old-tag'); // タグ削除
-await git.tagShow(repo, 'v1.0.0'); // タグ情報を取得
+await git.tagShow(repo, 'v1.0.0'); // タグ情報を取得（存在しなければ undefined）
 ```
 
 ### LFS
@@ -151,11 +151,11 @@ await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 
 ## 関数の一覧
 
-すべての関数を、働きごとにまとめています。メインエントリーの関数のオプション・結果・エラーは、サイドバーの API リファレンスにあります。ほかのエントリーの説明は JSDoc にあります。
+すべての公開要素を、機能ごとに分類しています。メインエントリーの関数のオプション・結果・エラーは、サイドバーの API リファレンスにあります。ほかのエントリーの説明は JSDoc にあります。
 
 ### メインエントリー（`type-git`）
 
-- **コンテキストとリポジトリ：** `openRepo`、`openBareRepo`、`openAnyRepo`、`clone`、`init`、`version`、`checkVersion`、`raw`、`lsRemote`（コンテキストからURLを、またはリポジトリのリモートを）、`diffNoIndex`（リポジトリなしで2つのパスを比べる）、`isWorktree`、`isBare`（ハンドルが今どちらかをGitに問い合わせる）
+- **コンテキストとリポジトリ：** `openRepo`、`openBareRepo`、`openAnyRepo`、`clone`、`init`、`version`、`checkVersion`、`raw`、`lsRemote`（コンテキストならURL、リポジトリならそのリモートを指定）、`diffNoIndex`（リポジトリなしで2つのパスを比べる）、`isWorktree`、`isBare`（ハンドルが今どちらかをGitに問い合わせる）
 - **作業ツリーとインデックス：** `status`、`add`、`rm`、`mv`、`restore`、`reset`、`clean`、`switch`
 - **コミットと履歴：** `commit`、`commitEx`、`log`、`show`、`diff`、`diffEx`、`hasDiff`、`blame`、`grep`、`grepFiles`、`describe`、`shortlog`、`nameRev`、`cherry`
 - **マージと書き換え：** `merge`、`mergeEx`、`rebase`、`cherryPick`、`revert`
@@ -171,17 +171,17 @@ await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 - **LFSモード：** `setLfsMode`
 - **エラー：** `GitError`、`GitArgumentError`、`detectErrorCategory`
 - **バージョンと環境変数：** `MIN_GIT_VERSION`、`LEGACY_GIT_VERSION`、`DEFAULT_ENV_ALLOWLIST`、`resolveInheritedEnv`
-- **補助：** `nonEmpty`、`isNonEmpty`（空でない文字列）、`cloneConfigArgs`、`isCloneConfigKey`（`clone` が受け付ける設定）、`CliRunner`
+- **補助：** `nonEmpty`、`isNonEmpty`（空でない文字列）、`cloneConfigArgs`、`isCloneConfigKey`（`clone` が受け付ける設定）、`CliRunner`（低レベルの実行器：`new CliRunner(adapters, opts)`）
 - **`raw()` の出力を読むパーサー：** `parseGitLog`（`GIT_LOG_FORMAT` と組み合わせる）、`parsePorcelainV2`、`parseLsRemote`、`parseLsTree`、`parseWorktreeList`、`parseGitProgress`、`parseLfsProgress`、`parseKeyValue`、`parseLines`、`parseRecords`、`parseJson`
 
 ### `type-git/lfs`
 
 - **転送：** `lfsPull`、`lfsPush`、`lfsFetch`、`lfsCheckout`、`lfsPreUpload`、`lfsPreDownload`
-- **状態：** `lfsStatus`、`lfsLsFiles`、`lfsEnv`、`lfsVersion`
+- **状態：** `lfsStatus`、`lfsLsFiles`、`lfsEnv`、`lfsVersion`（コンテキストからも）
 - **追跡：** `lfsTrack`、`lfsTrackList`、`lfsUntrack`
 - **ロック：** `lfsLock`、`lfsUnlock`、`lfsLocks`
 - **保守：** `lfsPrune`、`lfsMigrateInfo`、`lfsMigrateImport`、`lfsMigrateExport`
-- **フックとフィルター：** `lfsInstall`、`lfsUninstall`、`globalLfsInstall`、`globalLfsUninstall`
+- **フックとフィルター：** `lfsInstall`、`lfsUninstall`、`globalLfsInstall`、`globalLfsUninstall`（最後の2つはコンテキストから）
 
 ### `type-git/plumbing`
 
@@ -191,7 +191,7 @@ await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 
 `type-git/node` には `createContext`、`node`（ランタイムのアダプター）、`createNodeAdapters`、`NodeExecAdapter`、`NodeFsAdapter`、`currentNodeRuntime`、`SocketCredentialBridge` があります。`type-git/bun` と `type-git/deno` にも、それぞれのランタイム向けに同じものがあります（`bun`、`createBunAdapters`、`BunExecAdapter`、`BunFsAdapter`、`currentBunRuntime`／`deno`、`createDenoAdapters`、`DenoExecAdapter`、`DenoFsAdapter`、`currentDenoRuntime`）。
 
-## その他のエントリー
+### `type-git/legacy` と `type-git/strict`
 
 - `type-git/legacy`：互換性のために残している `checkout`
 - `type-git/strict`：Gitのオプション文法と照合する `command(target, name, args)`
