@@ -1,5 +1,0 @@
----
-'type-git': patch
----
-
-Fix for a valid call refused at compile time: strict `command()` no longer fails to compile with "Type instantiation is excessively deep and possibly infinite" on long literal argument lists that Git accepts. Before, eight literal operands (for example eight `push` refspecs or eight `add` paths) or about forty options were enough. The types now check lists of up to 64 elements for `status`, `add`, `commit`, `switch`, `restore`, `branch`, `clone`, `fetch`, `pull`, `push`, `merge`, `reset` and `stash` (20 for `stash show`, which walks the diff option parser inside the dispatcher), and up to 32 elements for other commands, whose revision and diff option parsers reach the limit at about 40 repeated options. An option with many effects, such as `--no-patch`, now updates the parser state once rather than once per effect. A longer list is accepted by the types and checked at runtime, as a list typed as `string[]` already was; in a union each list is measured on its own.
