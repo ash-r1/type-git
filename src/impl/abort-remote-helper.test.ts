@@ -6,7 +6,9 @@
  * adapter stops Git's descendants in its process group with it (see `internal/process-tree.ts`).
  * The server here accepts connections and never answers; the test waits for the helper's
  * connection to close. On Windows, where Windows PowerShell ends the helper after Git, the wait is
- * longer.
+ * longer: the first PowerShell start on a fresh runner took up to 5 seconds in CI (later ones
+ * about half a second), and once apparently more than 20, so PowerShell is started once
+ * beforehand and the wait allows a minute.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -31,6 +33,24 @@ const PROXY_VARIABLES = [
   'NO_PROXY',
   'no_proxy',
 ];
+
+const HELPER_STOP_MS = process.platform === 'win32' ? 60_000 : 3000;
+
+/** Start Windows PowerShell once, so that the first abort does not pay for its cold start. */
+function warmWindowsPowerShell(): void {
+  if (process.platform === 'win32') {
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
+    execFileSync(
+      join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      [
+        '-NoProfile',
+        '-Command',
+        '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+      ],
+      { stdio: 'ignore' },
+    );
+  }
+}
 
 async function waitUntil(condition: () => boolean, ms: number): Promise<boolean> {
   const deadline = Date.now() + ms;
@@ -88,7 +108,8 @@ describe('aborting a transfer stops the remote helper', () => {
     );
     execFileSync('git', ['-C', work, 'remote', 'add', 'origin', url]);
     repo = (await tg.openRepo(ctx, work)) as tg.WorktreeRepo;
-  });
+    warmWindowsPowerShell();
+  }, 120_000);
 
   afterAll(async () => {
     for (const socket of sockets) {
@@ -111,9 +132,7 @@ describe('aborting a transfer stops the remote helper', () => {
     expect(error).toBeInstanceOf(GitError);
     expect((error as GitError).kind).toBe('Aborted');
     // The helper's connection closes with it.
-    expect(
-      await waitUntil(() => sockets.size === 0, process.platform === 'win32' ? 20_000 : 3000),
-    ).toBe(true);
+    expect(await waitUntil(() => sockets.size === 0, HELPER_STOP_MS)).toBe(true);
   }
 
   it('clone', async () => {
@@ -123,15 +142,15 @@ describe('aborting a transfer stops the remote helper', () => {
     if (process.platform !== 'win32') {
       expect(existsSync(dest)).toBe(false);
     }
-  }, 30_000);
+  }, 90_000);
 
   it('fetch', async () => {
     await abortOnceConnected((signal) => tg.fetch(repo, { remote: 'origin', signal }));
-  }, 30_000);
+  }, 90_000);
 
   it('push', async () => {
     await abortOnceConnected((signal) =>
       tg.push(repo, { remote: 'origin', refspec: 'HEAD:refs/heads/main', signal }),
     );
-  }, 30_000);
+  }, 90_000);
 });
