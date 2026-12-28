@@ -1,5 +1,72 @@
 # type-git
 
+## 0.12.13
+
+### Patch Changes
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - An abort, `SpawnHandle.kill()` and disposing a handle leave Git's own background processes
+  running: `git fsmonitor--daemon` and `git credential-cache--daemon`, which can stay in Git's
+  process group on POSIX (the fsmonitor daemon before Git 2.55) and were signalled with it, as a
+  terminal's Ctrl-C would, and on Windows also the automatic `git maintenance run --detach`, which
+  Git for Windows runs under Git and which would leave its lock files if ended. They are recognized
+  also when Git is installed at a path with spaces.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - On Windows, aborting a command (and `SpawnHandle.kill()` or disposing a handle) also ends the
+  processes Git started that would keep running, such as the remote helper of an aborted `clone`,
+  `fetch` or `push` over HTTP, which kept its connection open. After ending Git as before, the
+  built-in Node, Bun and Deno adapters start Windows PowerShell without waiting for it; it ends
+  only the descendants created while the aborted process ran, checked by their creation times,
+  so a process that merely names a reused pid as its parent is left alone (within the 20 ms before
+  the spawn that Windows' coarser creation times need, only Git's own processes are taken). Deno does this only
+  with an unscoped `--allow-run` and access to the `SystemRoot` variable.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - An aborted `clone` or `init` rejects with the `Aborted` error even when the directory it created
+  cannot be removed right away. On Windows, aborting `clone` with `recurseSubmodules` failed with
+  `EBUSY` (Node and Bun) or a sharing violation (Deno) instead, and left the half-cloned directory
+  behind, because the submodules' `git clone` processes, which are ended a moment after Git itself,
+  still held files in it open. The removal is now retried for about three seconds, on every
+  platform, when it fails with an error that can pass (busy, permission denied, not empty or too
+  many open files); if it still fails, the destination is left in place and the call rejects with
+  `Aborted` all the same.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - The Node, Bun and Deno adapters now behave alike in three more places:
+
+  - Stopping the iteration of a `spawnStreaming` handle's `stdout` or `stderr` early closes that pipe under Bun and Deno too, as under Node, instead of collecting the rest of the output for `wait()`. Git is not signalled: its next write to that pipe fails (`SIGPIPE`; under Bun on macOS, which starts its children with `SIGPIPE` blocked, a write error, after which Git exits with code 141). A Git that does not write there again keeps running; call `kill()` to stop it.
+  - A process stopped by a signal reports `exitCode: -1` under Bun and Deno too, as the adapter contract says (they reported `128 + n`).
+  - Under Deno, `openRepo()` of a missing directory rejects with `NonZeroExit` and `Not a git repository: <path> (cannot change to '<path>': No such file or directory)`, as under Node and Bun, instead of `SpawnFailed`.
+
+  In every runtime, the error for a Git run that a signal stopped without a message on stderr now says `Git was stopped by SIGKILL` (for example) instead of `Git exited with code -1` (or `137` under Bun and Deno).
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone()` refuses `noTags` together with `mirror`, at compile time and at runtime (`clone.mirror-noTags`). Git accepts the pair but still copies every tag, because a mirror fetches `+refs/*:refs/*`, and later fetches of the mirror keep copying them. Since Git 2.49 every mirror already records `tagOpt=--no-tags`, so `noTags` changed nothing; before 2.49 it only stopped tag auto-following on later fetches with an explicit refspec.
+
+  A `boolean` variable for `noTags` or `mirror` (`{ mirror: flag, noTags: true }`) no longer compiles, because the types cannot tell whether it turns the option on; narrow it first. So does spreading a variable annotated with the option type (`const base: CloneOpts = ...`) and adding the other key, such as `{ ...base, noTags: true }`, since `mirror` may then be set.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `fetch()` and `pull()` refuse `depth`, a nonzero `deepen` or `unshallow` together with `shallowSince` or `shallowExclude`, at compile time and at runtime (`fetch.depth-shallow-since-exclude`, `pull.depth-shallow-since-exclude`). Git sends both to the server, and `git upload-pack` has refused the pair with "deepen and deepen-since (or deepen-not) cannot be used together" since Git 2.11, which added `--shallow-since`. `clone()` still accepts the pair: a clone from a local path ignores both with a warning, while a clone through a transport (including `file://`) is refused by `git upload-pack` as above. An empty `shallowSince`, which type-git does not send, does not count.
+
+  A variable of a wide type for one of these options, such as `boolean`, `number`, `string`, `string | Date` or `string[]` (`{ depth: n, shallowSince: since }` with `n: number | undefined`), no longer compiles, because the types cannot tell whether it sends the option; narrow it first.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - Option combinations that `grep()`, `grepFiles()`, `describe()`, `stashShow()` and `submoduleSummary()` refused only at runtime are now refused at compile time as well, by the same rules: `cached` with `untracked`, `revs` with `cached` or `untracked`, `recurseSubmodules` with `untracked`, `excludeStandard` without `untracked`, `onlyMatching` with `invertMatch` (grep); `contains` with `long`, `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` or `tags`, `contains` with `all` and `match` or `exclude` (describe); `includeUntracked` with `onlyUntracked` (stashShow); `cached` with `files` (submoduleSummary). The runtime errors now name the rule, such as `grep.cached-untracked`. `describe()` still refuses `dirty` or `broken` together with a commit only at runtime, because the commit is a separate argument, and `abbrev: 0` with `long` only at runtime, because a number type cannot leave out 0.
+
+  A variable of a wide type for one of these options, such as `boolean`, `string`, `string[]` or `number | undefined` (`{ cached: flag, untracked: true }`, `{ contains: true, abbrev: n }`), no longer compiles, because the types cannot tell whether it turns the option on; narrow it first.
+
+  The same holds for spreading a variable annotated with the option type (such as `const base: GrepOpts = ...`) and adding a key that a rule pairs with one of its options, such as `{ ...base, untracked: true }`: every option of `base` may then be set, so the call no longer compiles. This applies to `grep()`, `grepFiles()`, `describe()`, `stashShow()` and `submoduleSummary()`.
+
+- [#625](https://github.com/ash-r1/type-git/pull/625) [`cab0bb0`](https://github.com/ash-r1/type-git/commit/cab0bb07a5e8a8e60fb7b0db88a7ba8669392cb6) Thanks [@ash-r1](https://github.com/ash-r1)! - Corrected option descriptions that said something other than what the call does. `push()` `prune` deletes branches on the remote, not only remote-tracking refs. `rebase()` `noFf` replays every commit (Git's `--no-ff`, a synonym of `--force-rebase`) and does not create a merge commit. `clone()` `shared` borrows objects from the source repository, not from a reference repository. `status()` `porcelain` and `nullTerminated` change nothing, because `status()` always reads `--porcelain=v2 -z`; as before, a `porcelain` other than `2` and a `nullTerminated` other than `true` are refused. The descriptions of `push()` `forceWithLease: true`, `fetch()` `setUpstream`, `rebase()` `keepBase`, `reset()` `intentToAdd` and `branchCreate()` `recurseSubmodules` now say what Git does with them. `remoteAdd()` `fetch` fetches right after adding the remote, and `track` limits the fetch refspec to one branch; neither does what their descriptions said. `checkout()` `overlay`, `cherryPick()` `empty`, `lfsFetch()` `recent`, `lfsPrune()` `force` and `recent` (which also remove objects that the current checkout or the recent-files settings would keep), `lfsTrack()` `noExcluded`, `merge()` `noVerify`, `commit()` `verbose` and `restore()` `ours` and `theirs` are described as Git and Git LFS treat them. `status()` `porcelain` and `nullTerminated` are marked `@deprecated`.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `rebase()` now refuses at compile time, as it already did at runtime, an apply option (`apply` or `whitespace`) together with an option that makes Git choose the merge backend: `root` without `onto`, `reapplyCherryPicks` without `keepBase`, or `ignoreWhitespace` without `apply` next to `whitespace`. Git refuses these with "requires the merge backend" or "apply options and merge options cannot be used together". The runtime error now names the specific rule (for example `rebase.apply-root-without-onto`, formerly `rebase.apply-implied-merge`).
+
+  A variable of a wide type for one of these options, such as `boolean`, `string` or `boolean | undefined` (`{ apply: flag, root: true }`, `{ reapplyCherryPicks: r, apply: true }`), no longer compiles, because the types cannot tell whether it turns the option on; narrow it first. So does spreading a variable annotated with the option type (`const base: RebaseOpts = ...`) and adding a key that a rule pairs with one of its options, such as `{ ...base, apply: true }`, since every option of `base` may then be set.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `submoduleSetBranch()` refuses `default: true` with a non-empty branch, at compile time for a literal branch and at runtime otherwise. It used to drop the branch and run `--default`, which removes the branch setting the call asked to write; Git refuses `--default` with `--branch`. Pass an empty branch with `default: true`. The option type is stricter: with a non-empty literal branch, `default` accepts only `false` or `undefined`, so a `boolean` variable there no longer compiles. An empty branch without `default: true` is refused at runtime only, before running Git, which refuses an empty `--branch`.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - Fix: a command whose text output grows past the longest string V8 can hold (about 536 million characters, for example `show` of a commit with very large files) no longer crashes the process with an uncaught "RangeError: Invalid string length" under Node.js, and no longer leaves Git blocked on a full pipe (keeping the process alive) under Deno, where the call failed as `SpawnFailed`. The adapter stops Git (with its descendants) and the call rejects with a `GitError` of the new kind `OutputTooLarge` that names the command. A `spawnStreaming()` handle keeps streaming the lines instead, and only its `wait()` rejects with `OutputTooLarge`; Git is not stopped then. Read such output as bytes with strict `command()` and `{ stdout: 'bytes' }`, or narrow the command.
+
+  `GitErrorKind` gains the member `'OutputTooLarge'`, so code that switches over every kind with an exhaustive `never` check needs a case for it.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `worktreeAdd()` refuses `guessRemote: true` together with `branch` or `forceBranch`, at compile time and at runtime (`worktreeAdd.guessRemote-branch`). Git reads `--guess-remote` only for the branch it names after the path; with `-b` or `-B` it ignores the option and starts the new branch at HEAD instead of at the same-named remote-tracking branch, without an upstream. To start a named branch there, leave `guessRemote` out and pass the remote-tracking branch as `commitish`. `guessRemote: false` is still accepted with them.
+
+  A variable typed `boolean` for `guessRemote`, such as `{ guessRemote: flag, branch: 'x' }`, no longer compiles with `branch` or `forceBranch`, because the types cannot tell whether it turns the option on; narrow it first.
+
 ## 0.12.12
 
 ### Patch Changes
