@@ -99,6 +99,9 @@ describe('Git LFS include and exclude filters', () => {
     ['a pattern with outer whitespace', [' a.bin'], /must not start or end with whitespace/],
     ['a string with an empty pattern', '*.bin,', /must not hold an empty pattern between commas/],
     ['a string of commas', ',', /must not hold an empty pattern between commas/],
+    ['a pattern of a separator alone', ['*.bin', '/'], /pattern must not be empty \(got "\/"\)/],
+    ['a backslash pattern alone', ['\\'], /pattern must not be empty/],
+    ['a string with a separator pattern', '*.bin, /', /empty pattern between commas/],
   ];
   for (const [what, value, message] of refused) {
     // An empty or blank string is only refused for the string-typed options; lfsPull takes a list.

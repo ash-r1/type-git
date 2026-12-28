@@ -87,11 +87,19 @@ export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
  *
  * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
  * `lfs.fetchinclude` / `lfs.fetchexclude`), splits the value at commas and trims each pattern; an
- * empty pattern matches nothing. A blank list or string, a string with an empty comma-separated
- * pattern, a blank list item, a list item with a comma and a list item that starts or ends with
+ * empty pattern (also `/` or `\` alone, whose trailing separator it strips) matches nothing. A
+ * blank list or string, a string with an empty comma-separated pattern, a blank list item, a list item with a comma and a list item that starts or ends with
  * whitespace are refused, so that the filter Git LFS applies is the one the caller wrote. Other
  * strings are passed as written: their commas separate patterns. `lfsPull` takes a list only.
  */
+/**
+ * Whether Git LFS reads a trimmed pattern as empty: it strips one trailing `/` or `\`, so `/`
+ * and `\` become empty patterns, which match nothing.
+ */
+function lfsEmptyPattern(pattern: string): boolean {
+  return pattern === '' || pattern === '/' || pattern === '\\';
+}
+
 function lfsFilter(
   method: string,
   name: string,
@@ -109,7 +117,7 @@ function lfsFilter(
         `${method}: ${name} must not be empty; Git LFS reads an empty filter as no filter. Leave it out instead.`,
       );
     }
-    if (value.split(',').some((pattern) => pattern.trim() === '')) {
+    if (value.split(',').some((pattern) => lfsEmptyPattern(pattern.trim()))) {
       throw new GitArgumentError(
         `${method}: ${name} must not hold an empty pattern between commas (got ${JSON.stringify(value)})`,
       );
@@ -128,8 +136,10 @@ function lfsFilter(
     );
   }
   for (const pattern of patterns) {
-    if (pattern.trim() === '') {
-      throw new GitArgumentError(`${method}: an ${name} pattern must not be empty`);
+    if (lfsEmptyPattern(pattern.trim())) {
+      throw new GitArgumentError(
+        `${method}: an ${name} pattern must not be empty (got ${JSON.stringify(pattern)})`,
+      );
     }
     if (pattern.trim() !== pattern) {
       throw new GitArgumentError(
