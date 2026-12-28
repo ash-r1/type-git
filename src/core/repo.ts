@@ -1387,7 +1387,7 @@ export type PullOpts = CheckedOptions<
     /**
      * Rebase instead of merge: `true` (`--rebase`), `'merges'` (`--rebase=merges`) or
      * `'interactive'` (`--rebase=interactive`). `'no'` merges (`--no-rebase`) whatever
-     * `pull.rebase` and `branch.<name>.rebase` say; without it, Git 2.33 and later refuse to
+     * `pull.rebase` and `branch.<name>.rebase` say; without it, Git 2.34 and later refuse to
      * reconcile divergent branches when neither those nor `pull.ff` are configured. `false`
      * passes nothing and leaves the choice to that configuration, as an absent option does.
      */

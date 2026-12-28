@@ -202,7 +202,7 @@ describe('usability fixes', () => {
     const parents = async (target: WorktreeRepo): Promise<number> =>
       (await run(target, ['log', '-1', '--format=%P'])).split(' ').length;
 
-    // No pull.rebase or pull.ff: 'no' merges, where Git 2.33 and later refuse a bare pull.
+    // No pull.rebase or pull.ff: 'no' merges, where Git 2.34 and later refuse a bare pull.
     const plain = await diverged();
     await pull(plain, { remote: 'origin', branch: 'main', rebase: 'no' });
     expect(await parents(plain)).toBe(2);
