@@ -161,10 +161,26 @@ export type StatusEntry = {
  */
 export type StatusPorcelain = {
   entries: StatusEntry[];
+  /**
+   * The branch HEAD is on, also before its first commit, or `'(detached)'` when HEAD is
+   * detached (Git's `# branch.head` line)
+   */
   branch?: string;
+  /** The upstream branch, such as `origin/main`, when one is configured */
   upstream?: string;
+  /**
+   * Commits ahead of the upstream. Absent with no upstream and when the upstream branch does
+   * not exist (gone). With `aheadBehind: false` (or `status.aheadBehind=false`), 0 when the
+   * branch and its upstream point at the same commit, and absent when they differ.
+   */
   ahead?: number;
+  /** Commits behind the upstream; absent in the same cases as `ahead` */
   behind?: number;
+  /**
+   * `true` when Git did not count the commits (`aheadBehind: false`) and the branch and its
+   * upstream point at different commits (Git's `# branch.ab +? -?`); absent otherwise.
+   */
+  aheadBehindUnknown?: true;
   /** Number of stashed entries, when requested (Git 2.35+). */
   stash?: number;
 };
@@ -208,6 +224,11 @@ export type StatusOpts = CheckedOptions<
 export type Commit = {
   hash: string;
   abbrevHash: string;
+  /**
+   * Parent commits as Git lists them (`%P`): empty for a root commit, and also for the boundary
+   * commit of a shallow clone, whose parents were not fetched (its `decorations` then include
+   * `{ kind: 'grafted' }`)
+   */
   parents: string[];
   author: {
     name: string;
@@ -583,6 +604,7 @@ export type BranchInfo = {
    */
   ref?: string;
   current: boolean;
+  /** The tip commit, abbreviated unless `abbrev` is 0 (`abbrev` sets the length) */
   commit: string;
   upstream?: string;
   gone?: boolean;
@@ -1115,7 +1137,7 @@ export type CommitOutput = {
 export type CommitResult = {
   /** Commit hash */
   hash: string;
-  /** Branch name */
+  /** Branch name, or `'HEAD'` when HEAD is detached */
   branch: string;
   /** Commit message summary */
   summary: string;
@@ -1246,6 +1268,11 @@ export type DiffEntry = {
   status: 'A' | 'D' | 'M' | 'R' | 'C' | 'T' | 'U' | 'X' | 'B';
   /** Rename/copy similarity percentage. */
   similarity?: number;
+  /**
+   * Dissimilarity percentage of a modification or type change, when Git scores one (`M100`,
+   * `T100`): with `detectRewrites`, for a file rewritten enough to count as a complete rewrite.
+   */
+  dissimilarity?: number;
   oldPath?: string;
 };
 
@@ -1572,6 +1599,11 @@ export type RmOpts = CheckedOptions<
 export type StashEntry = {
   index: number;
   message: string;
+  /**
+   * The branch from the entry's `On <branch>:` or `WIP on <branch>:` prefix: `'(no branch)'` for
+   * a stash made on a detached HEAD, and absent when the message has no such prefix (as with
+   * `git stash store -m`)
+   */
   branch?: string;
   commit: string;
 };
@@ -1756,7 +1788,16 @@ export type SwitchOpts = CheckedOptions<
  */
 export type TagInfo = {
   name: string;
+  /**
+   * The object the tag points to, not peeled: usually a commit, but a tree, a blob or another
+   * tag object when the tag was made on one
+   */
   commit: string;
+  /**
+   * The tag message as Git stores it, with the closing line ending removed. For a signed tag it
+   * ends with the signature block (`-----BEGIN PGP SIGNATURE-----` ... `-----END PGP
+   * SIGNATURE-----`, or the SSH or X.509 equivalent).
+   */
   message?: string;
   tagger?: {
     name: string;
@@ -3296,9 +3337,15 @@ export type WorktreeLockOpts = {
 export type RemoteInfo = {
   /** Remote name */
   name: string;
-  /** Fetch URL */
+  /**
+   * Fetch URL: the first `url`, after `url.<base>.insteadOf` rewriting. Empty when the remote has no `url` (Git lists such a remote
+   * without a fetch URL, even when it has a `pushurl`).
+   */
   fetchUrl: string;
-  /** Push URL (may differ from fetchUrl); with several push URLs, the last one Git lists */
+  /**
+   * Push URL (may differ from fetchUrl); with several push URLs, the last one Git lists. Empty
+   * when the remote has neither a `url` nor a `pushurl`.
+   */
   pushUrl: string;
   /**
    * Every URL `git push` pushes to, in Git's order: the `pushurl` values, or every `url` when

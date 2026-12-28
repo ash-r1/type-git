@@ -36,6 +36,12 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
     // Format: origin	https://github.com/user/repo.git (push)
     // A promisor remote's fetch line ends in its filter, such as " [blob:none]".
     const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)(?: \[.*\])?$/s);
+    // A remote without a URL (only a pushurl, or only other keys such as a fetch refspec) gets a
+    // line with its name and nothing after the tab in place of the fetch line.
+    const bare = match ? undefined : line.match(/^(.+)\t$/);
+    if (bare?.[1] !== undefined && !remotes.has(bare[1])) {
+      remotes.set(bare[1], { name: bare[1], fetchUrl: '', pushUrl: '', pushUrls: [] });
+    }
     if (match) {
       const name = match[1];
       const url = match[2];
@@ -61,11 +67,10 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
     }
   }
 
-  // Fill in missing URLs (they're often the same)
+  // Git prints a push line for every URL it pushes to, so these fill nothing in for a remote
+  // that has a URL. A remote with no URL keeps an empty `fetchUrl`: its `pushurl` is not where
+  // `git fetch` fetches from.
   for (const remote of remotes.values()) {
-    if (!remote.fetchUrl && remote.pushUrl) {
-      remote.fetchUrl = remote.pushUrl;
-    }
     if (!remote.pushUrl && remote.fetchUrl) {
       remote.pushUrl = remote.fetchUrl;
     }
