@@ -1,0 +1,70 @@
+/**
+ * The website's function index lists every runtime export of the main, LFS, plumbing, legacy,
+ * strict and runtime entries, in English and in Japanese, so a new function cannot be left out
+ * of the user-facing list, and names nothing that is not exported.
+ */
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import * as bun from './adapters/bun/index.js';
+import * as deno from './adapters/deno/index.js';
+import * as node from './adapters/node/index.js';
+import * as main from './index.js';
+import * as legacy from './legacy/index.js';
+import * as lfs from './lfs/index.js';
+import * as plumbing from './plumbing/index.js';
+import * as strict from './strict/index.js';
+
+const docs = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'website',
+  'src',
+  'content',
+  'docs',
+);
+/** Each page and the heading of its index, which runs to the end of the page. */
+const PAGES = {
+  en: [join(docs, 'guides', '05-git-operations.mdx'), '## Function Index'],
+  ja: [join(docs, 'ja', 'guides', '05-git-operations.mdx'), '## 関数の一覧'],
+} as const;
+const ENTRIES = {
+  'type-git': main,
+  'type-git/lfs': lfs,
+  'type-git/plumbing': plumbing,
+  'type-git/legacy': legacy,
+  'type-git/strict': strict,
+  'type-git/node': node,
+  'type-git/bun': bun,
+  'type-git/deno': deno,
+} as const;
+const EXPORTS = new Set(Object.values(ENTRIES).flatMap((module) => Object.keys(module)));
+const NAME = /`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g;
+
+describe('website function index', () => {
+  for (const [locale, [page, heading]] of Object.entries(PAGES)) {
+    const whole = readFileSync(page, 'utf8');
+    const start = whole.indexOf(heading);
+    const index = whole.slice(start);
+
+    it(`names every runtime export (${locale})`, () => {
+      expect(start).toBeGreaterThan(-1);
+      const listed = new Set([...index.matchAll(NAME)].map((match) => match[1]));
+      const missing = Object.entries(ENTRIES).flatMap(([entry, module]) =>
+        Object.keys(module)
+          .filter((name) => !listed.has(name))
+          .map((name) => `${entry}: ${name}`),
+      );
+      expect(missing).toEqual([]);
+    });
+
+    it(`names only exports (${locale})`, () => {
+      const stale = [...index.matchAll(NAME)]
+        .map((match) => match[1] as string)
+        .filter((name) => !EXPORTS.has(name));
+      expect(stale).toEqual([]);
+    });
+  }
+});
