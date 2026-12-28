@@ -13,8 +13,12 @@ Options whose default Git's configuration can turn on accept `'no'`, which passe
 - `merge()`: `autostash`, `verifySignatures`, `log`. Unlike `rebase()`, where `autostash: false`
   passes `--no-autostash`, `false` passes nothing here.
 - `push()`: `followTags`, `forceIfIncludes`, `signed`.
-- `branchCreate()` and `switch()`: `track` (`branch.autoSetupMerge`).
+- `branchCreate()`, `switch()`, `checkout()` and `worktreeAdd()`: `track` (`branch.autoSetupMerge`).
+  `worktreeAdd()` accepts `track: 'no'` with `detach`, as Git does from 2.35.
 - `switch()` and `reset()`: `recurseSubmodules` (`submodule.recurse`).
 - `rebase()`: `rebaseMerges` (`rebase.rebaseMerges`); `'no'` is accepted with `apply`, as Git does.
 - `commit()`: `verbose` (`commit.verbose`); `status()`: `showStash` (`status.showStash`);
   `show()`: `useMailmap` (`log.mailmap`); `add()`: `ignoreErrors` (`add.ignoreErrors`).
+- `merge()`, `pull()`, `cherryPick()`, `revert()` and `rebase()`: `gpgSign: 'no'` (`--no-gpg-sign`,
+  overriding `commit.gpgSign`). The string `'no'` was passed as a key ID (`-Sno`) before.
+  `commit()` already has `noGpgSign`.

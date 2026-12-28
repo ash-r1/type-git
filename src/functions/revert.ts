@@ -123,7 +123,9 @@ export async function revert(
     }
   }
 
-  if (opts?.gpgSign === true) {
+  if (opts?.gpgSign === 'no') {
+    args.push('--no-gpg-sign');
+  } else if (opts?.gpgSign === true) {
     args.push('-S');
   } else if (typeof opts?.gpgSign === 'string') {
     args.push(`-S${opts.gpgSign}`);

@@ -997,8 +997,11 @@ export type CheckoutBranchOpts = CheckedOptions<
     createBranch?: boolean;
     /** Start point for new branch */
     startPoint?: string;
-    /** Track remote branch */
-    track?: boolean;
+    /**
+     * Track remote branch. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false`
+     * passes nothing and leaves the default to that configuration.
+     */
+    track?: boolean | 'no';
     /** Create or reset and checkout branch (like -b but forces) */
     forceCreateBranch?: boolean;
     /** Create reflog for new branch */
@@ -1366,8 +1369,12 @@ export type MergeOpts = CheckedOptions<
     quit?: boolean;
     /** Allow merging histories that do not share a common ancestor */
     allowUnrelatedHistories?: boolean;
-    /** GPG-sign the merge commit (optionally with key id) */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the merge commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
+     * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
+     * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /**
      * Automatically stash before merge and unstash after. `'no'` passes `--no-autostash`,
      * overriding `merge.autoStash`; `false` passes nothing and leaves the default to that
@@ -1494,8 +1501,12 @@ export type PullOpts = CheckedOptions<
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
-    /** GPG-sign the merge commit (optionally with key id) */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the merge commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
+     * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
+     * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /** Allow merging histories that do not share a common ancestor */
     allowUnrelatedHistories?: boolean;
     /** Fetch from all remotes */
@@ -1980,8 +1991,12 @@ export type CherryPickOpts = CheckedOptions<
     rerereAutoupdate?: boolean;
     /** Strategy options */
     strategyOption?: string | string[];
-    /** GPG-sign the commit (optionally with key id) */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
+     * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
+     * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /** Append (cherry picked from ...) line to original message */
     appendCommitName?: boolean;
     /** Fast-forward if possible */
@@ -2118,8 +2133,12 @@ export type RebaseOpts = CheckedOptions<
     autosquash?: boolean;
     /** Update refs that point to rebased commits */
     updateRefs?: boolean;
-    /** GPG-sign commits */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign commits. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false` passes
+     * nothing and leaves the default to that configuration. A key ID of `no` cannot be given here
+     * (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /** Automatically stash/unstash */
     autostash?: boolean;
     /** Execute command after each commit */
@@ -2226,8 +2245,12 @@ export type RevertOpts = CheckedOptions<
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
-    /** GPG-sign the commit */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the commit. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false`
+     * passes nothing and leaves the default to that configuration. A key ID of `no` cannot be given
+     * here (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /** Add reference to reverted commit */
     reference?: boolean;
   },
@@ -3245,8 +3268,11 @@ export type WorktreeAddOpts = CheckedOptions<
     branch?: string;
     /** Create detached HEAD */
     detach?: boolean;
-    /** Track remote branch */
-    track?: boolean;
+    /**
+     * Track remote branch. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false`
+     * passes nothing and leaves the default to that configuration.
+     */
+    track?: boolean | 'no';
 
     // New options
     /** Force creation even if branch is already checked out */

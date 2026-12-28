@@ -393,6 +393,50 @@ describe('light option types stay in step with the strict grammar', () => {
 });
 
 /**
+ * `'no'` values: options whose default Git's configuration can turn on take `'no'` for their
+ * `--no-` form. Each must build a `--no-` word that the strict grammar accepts.
+ */
+const NO_VALUES: Record<string, Record<string, unknown>> = {
+  status: { showStash: 'no' },
+  show: { useMailmap: 'no' },
+  add: { ignoreErrors: 'no' },
+  commit: { verbose: 'no' },
+  switch: { track: { with: { create: true }, value: 'no' }, recurseSubmodules: 'no' },
+  branchCreate: { track: 'no' },
+  fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no' },
+  pull: {
+    rebase: 'no',
+    prune: 'no',
+    autostash: 'no',
+    verifySignatures: 'no',
+    log: 'no',
+    gpgSign: 'no',
+  },
+  push: { followTags: 'no', forceIfIncludes: 'no', signed: 'no' },
+  merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no' },
+  rebase: { rebaseMerges: 'no', gpgSign: 'no' },
+  reset: { recurseSubmodules: 'no' },
+};
+
+describe("an option's 'no' value builds a --no- form the strict grammar accepts", () => {
+  it.each(Object.entries(NO_VALUES))('%s', async (method, samples) => {
+    const c = CASES.find((candidate) => candidate.method === method);
+    if (c === undefined) {
+      throw new Error(`no case for ${method}`);
+    }
+    expect(Object.fromEntries(await problemsFor({ ...c, samples }))).toEqual({});
+    for (const [key, sample] of Object.entries(samples)) {
+      const options = isWith(sample) ? { ...sample.with, [key]: sample.value } : { [key]: sample };
+      const words = (await argvFor(c, options)).calls.flat();
+      expect(
+        words.some((word) => word.startsWith('--no-')),
+        `${method}.${key}`,
+      ).toBe(true);
+    }
+  });
+});
+
+/**
  * Every option key given as `undefined` builds the same commands, and fails the same way, as the
  * key left out: the option types accept an explicit `undefined` (`?: T | undefined`) for callers
  * that use `exactOptionalPropertyTypes`.

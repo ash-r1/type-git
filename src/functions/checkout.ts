@@ -118,7 +118,9 @@ export async function checkout(
       args.push('--force');
     }
 
-    if (branchOpts?.track) {
+    if (branchOpts?.track === 'no') {
+      args.push('--no-track');
+    } else if (branchOpts?.track) {
       args.push('--track');
     }
 

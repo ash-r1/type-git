@@ -338,6 +338,75 @@ describe("light options with 'no'", () => {
     expect(await tg.show(repo, 'HEAD', { useMailmap: 'no' })).toContain('Author: Test');
   });
 
+  it('merge, pull, cherryPick, revert and rebase: gpgSign', async () => {
+    // commit.gpgSign=true with a signing program that always fails: a signed commit fails.
+    const signing = (repo: WorktreeRepo): void => {
+      sh(repo.workdir, 'config', 'commit.gpgSign', 'true');
+      sh(repo.workdir, 'config', 'gpg.program', 'false');
+    };
+    const head = (repo: WorktreeRepo): string => sh(repo.workdir, 'log', '-1', '--format=%s');
+
+    const a = await diverged();
+    signing(a);
+    await failure(tg.merge(a, 'side', { gpgSign: false }));
+    sh(a.workdir, 'merge', '--abort');
+    await tg.merge(a, 'side', { gpgSign: 'no' });
+    expect(head(a)).toBe("Merge branch 'side'");
+    sh(a.workdir, 'reset', '-q', '--hard', 'HEAD^');
+    await failure(tg.pull(a, { remote: '.', branch: 'side', rebase: 'no', gpgSign: false }));
+    sh(a.workdir, 'merge', '--abort');
+    await tg.pull(a, { remote: '.', branch: 'side', rebase: 'no', gpgSign: 'no' });
+    expect(sh(a.workdir, 'log', '-1', '--format=%P').split(' ')).toHaveLength(2);
+
+    const b = await diverged();
+    signing(b);
+    await failure(tg.cherryPick(b, 'side', { gpgSign: false }));
+    sh(b.workdir, 'cherry-pick', '--abort');
+    await tg.cherryPick(b, 'side', { gpgSign: 'no' });
+    expect(head(b)).toBe('side');
+    await failure(tg.revert(b, 'HEAD', { gpgSign: false }));
+    sh(b.workdir, 'reset', '-q', '--hard');
+    await tg.revert(b, 'HEAD', { gpgSign: 'no' });
+    expect(head(b)).toBe('Revert "side"');
+
+    const c = await diverged();
+    signing(c);
+    sh(c.workdir, 'switch', '-q', 'side');
+    await failure(tg.rebase(c, { upstream: 'main', gpgSign: false }));
+    sh(c.workdir, 'rebase', '--abort');
+    await tg.rebase(c, { upstream: 'main', gpgSign: 'no' });
+    expect(sh(c.workdir, 'log', '-2', '--format=%s')).toBe('side\nmain');
+  });
+
+  it('checkout and worktreeAdd: track', async () => {
+    const { repo } = await cloned();
+    const dir = repo.workdir;
+    sh(dir, 'config', 'branch.autoSetupMerge', 'always');
+    const upstream = (branch: string): string => {
+      try {
+        return sh(dir, 'config', `branch.${branch}.merge`);
+      } catch {
+        return '';
+      }
+    };
+    await tg.checkout(repo, 'a', { createBranch: true, startPoint: 'origin/main', track: 'no' });
+    expect(upstream('a')).toBe('');
+    await tg.checkout(repo, 'b', { createBranch: true, startPoint: 'origin/main', track: false });
+    expect(upstream('b')).toBe('refs/heads/main');
+    await tg.worktreeAdd(repo, join(tempDir, `wt-c-${counter}`), {
+      branch: 'c',
+      commitish: 'origin/main',
+      track: 'no',
+    });
+    expect(upstream('c')).toBe('');
+    await tg.worktreeAdd(repo, join(tempDir, `wt-d-${counter}`), {
+      branch: 'd',
+      commitish: 'origin/main',
+      track: false,
+    });
+    expect(upstream('d')).toBe('refs/heads/main');
+  });
+
   // An unreadable file makes `add` fail; root reads every file, so as root Git runs as nobody.
   const root = process.getuid?.() === 0;
   const setpriv = root && existsSync('/usr/bin/setpriv');
