@@ -62,7 +62,9 @@ export async function switchBranch(
     args.push('--discard-changes');
   }
 
-  if (opts?.track) {
+  if (opts?.track === 'no') {
+    args.push('--no-track');
+  } else if (opts?.track) {
     args.push('--track');
   }
 
@@ -79,7 +81,9 @@ export async function switchBranch(
     args.push('--quiet');
   }
 
-  if (opts?.recurseSubmodules) {
+  if (opts?.recurseSubmodules === 'no') {
+    args.push('--no-recurse-submodules');
+  } else if (opts?.recurseSubmodules) {
     args.push('--recurse-submodules');
   }
 

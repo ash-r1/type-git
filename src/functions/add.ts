@@ -76,7 +76,9 @@ export async function add(
     args.push('--refresh');
   }
 
-  if (opts?.ignoreErrors) {
+  if (opts?.ignoreErrors === 'no') {
+    args.push('--no-ignore-errors');
+  } else if (opts?.ignoreErrors) {
     args.push('--ignore-errors');
   }
 

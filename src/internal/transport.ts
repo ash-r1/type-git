@@ -111,11 +111,15 @@ export async function fetch(
   // Multiple remotes
 
   // Prune options
-  if (opts?.prune) {
+  if (opts?.prune === 'no') {
+    args.push('--no-prune');
+  } else if (opts?.prune) {
     args.push('--prune');
   }
 
-  if (opts?.pruneTags) {
+  if (opts?.pruneTags === 'no') {
+    args.push('--no-prune-tags');
+  } else if (opts?.pruneTags) {
     args.push('--prune-tags');
   }
 
@@ -231,7 +235,9 @@ export async function fetch(
   }
 
   // Write commit graph
-  if (opts?.writeCommitGraph) {
+  if (opts?.writeCommitGraph === 'no') {
+    args.push('--no-write-commit-graph');
+  } else if (opts?.writeCommitGraph) {
     args.push('--write-commit-graph');
   }
 
@@ -351,7 +357,9 @@ export async function push(
     }
   }
 
-  if (opts?.forceIfIncludes) {
+  if (opts?.forceIfIncludes === 'no') {
+    args.push('--no-force-if-includes');
+  } else if (opts?.forceIfIncludes) {
     args.push('--force-if-includes');
   }
 
@@ -380,7 +388,9 @@ export async function push(
     args.push('--tags');
   }
 
-  if (opts?.followTags) {
+  if (opts?.followTags === 'no') {
+    args.push('--no-follow-tags');
+  } else if (opts?.followTags) {
     args.push('--follow-tags');
   }
 
@@ -413,6 +423,8 @@ export async function push(
       args.push('--signed');
     } else if (opts.signed === 'if-asked') {
       args.push('--signed=if-asked');
+    } else if (opts.signed === 'no') {
+      args.push('--no-signed');
     }
   }
 

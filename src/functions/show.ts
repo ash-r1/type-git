@@ -55,7 +55,9 @@ export async function show(
     args.push('--source');
   }
 
-  if (opts?.useMailmap) {
+  if (opts?.useMailmap === 'no') {
+    args.push('--no-use-mailmap');
+  } else if (opts?.useMailmap) {
     args.push('--use-mailmap');
   }
 

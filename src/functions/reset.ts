@@ -63,7 +63,9 @@ export async function reset(
     args.push('--no-refresh');
   }
 
-  if (opts?.recurseSubmodules) {
+  if (opts?.recurseSubmodules === 'no') {
+    args.push('--no-recurse-submodules');
+  } else if (opts?.recurseSubmodules) {
     args.push('--recurse-submodules');
   }
 

@@ -45,7 +45,9 @@ export async function status(
   args.push('--branch');
 
   // Show stash information
-  if (opts?.showStash) {
+  if (opts?.showStash === 'no') {
+    args.push('--no-show-stash');
+  } else if (opts?.showStash) {
     args.push('--show-stash');
   }
 

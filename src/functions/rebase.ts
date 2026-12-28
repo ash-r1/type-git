@@ -77,7 +77,9 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--onto', checkedOptionValue('rebase', 'onto', opts.onto));
   }
 
-  if (opts?.rebaseMerges) {
+  if (opts?.rebaseMerges === 'no') {
+    args.push('--no-rebase-merges');
+  } else if (opts?.rebaseMerges) {
     args.push('--rebase-merges');
   }
 

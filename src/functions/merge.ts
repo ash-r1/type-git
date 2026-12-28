@@ -133,7 +133,9 @@ export async function merge(
   }
 
   if (opts?.log !== undefined) {
-    if (opts.log === true) {
+    if (opts.log === 'no') {
+      args.push('--no-log');
+    } else if (opts.log === true) {
       args.push('--log');
     } else if (typeof opts.log === 'number') {
       args.push(`--log=${opts.log}`);
@@ -148,7 +150,9 @@ export async function merge(
     args.push(opts.rerereAutoupdate ? '--rerere-autoupdate' : '--no-rerere-autoupdate');
   }
 
-  if (opts?.verifySignatures) {
+  if (opts?.verifySignatures === 'no') {
+    args.push('--no-verify-signatures');
+  } else if (opts?.verifySignatures) {
     args.push('--verify-signatures');
   }
 
@@ -172,7 +176,9 @@ export async function merge(
     }
   }
 
-  if (opts?.autostash) {
+  if (opts?.autostash === 'no') {
+    args.push('--no-autostash');
+  } else if (opts?.autostash) {
     args.push('--autostash');
   }
 

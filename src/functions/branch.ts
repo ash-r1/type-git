@@ -234,7 +234,9 @@ export async function branchCreate(
     args.push('--force');
   }
 
-  if (opts?.track) {
+  if (opts?.track === 'no') {
+    args.push('--no-track');
+  } else if (opts?.track) {
     args.push('--track');
   }
 

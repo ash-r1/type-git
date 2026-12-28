@@ -47,7 +47,9 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--tags');
   }
 
-  if (opts?.prune) {
+  if (opts?.prune === 'no') {
+    args.push('--no-prune');
+  } else if (opts?.prune) {
     args.push('--prune');
   }
 
@@ -81,7 +83,9 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   }
 
   if (opts?.log !== undefined) {
-    if (opts.log === true) {
+    if (opts.log === 'no') {
+      args.push('--no-log');
+    } else if (opts.log === true) {
       args.push('--log');
     } else if (typeof opts.log === 'number') {
       args.push(`--log=${opts.log}`);
@@ -108,11 +112,15 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(opts.verify ? '--verify' : '--no-verify');
   }
 
-  if (opts?.verifySignatures) {
+  if (opts?.verifySignatures === 'no') {
+    args.push('--no-verify-signatures');
+  } else if (opts?.verifySignatures) {
     args.push('--verify-signatures');
   }
 
-  if (opts?.autostash) {
+  if (opts?.autostash === 'no') {
+    args.push('--no-autostash');
+  } else if (opts?.autostash) {
     args.push('--autostash');
   }
 

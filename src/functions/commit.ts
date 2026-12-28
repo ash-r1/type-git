@@ -83,7 +83,9 @@ export async function commit(
     args.push('--quiet');
   }
 
-  if (opts?.verbose) {
+  if (opts?.verbose === 'no') {
+    args.push('--no-verbose');
+  } else if (opts?.verbose) {
     args.push('--verbose');
   }
 
