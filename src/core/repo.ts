@@ -388,9 +388,17 @@ export type FetchOpts = CheckedOptions<
     keep?: boolean;
     /** Allow updating the current branch head */
     updateHeadOk?: boolean;
-    /** Deepen a shallow repository by date */
+    /**
+     * Deepen a shallow repository by date (`--shallow-since`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowSince?: string | Date;
-    /** Deepen a shallow repository excluding specified revision */
+    /**
+     * Deepen a shallow repository excluding specified revision (`--shallow-exclude`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowExclude?: string | string[];
     /** Deepen a shallow repository by specified number of commits */
     deepen?: number;
@@ -1473,9 +1481,17 @@ export type PullOpts = CheckedOptions<
     keep?: boolean;
     /** Limit fetching depth */
     depth?: number;
-    /** Deepen shallow clone since date */
+    /**
+     * Deepen shallow clone since date (`--shallow-since`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowSince?: string | Date;
-    /** Deepen shallow clone excluding revision */
+    /**
+     * Deepen shallow clone excluding revision (`--shallow-exclude`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowExclude?: string | string[];
     /** Deepen shallow clone by specified commits */
     deepen?: number;

@@ -1019,12 +1019,13 @@
       ]
     },
     "total": "290553565611968668800",
-    "accepted": "3626937513126083520",
-    "nodes": 130,
+    "accepted": "941608777446194760",
+    "nodes": 160,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
       "fetch.deepen-unshallow": "{\"deepen\":1,\"unshallow\":true}",
+      "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "fetch.all-remote": "{\"all\":true,\"remote\":\"\"}",
       "fetch.all-refspec": "{\"all\":true,\"refspec\":\"\"}",
       "fetch.refspec-remote": "{\"refspec\":\"value\"}",
@@ -2535,13 +2536,14 @@
       ]
     },
     "total": "123557903776489676407200000",
-    "accepted": "298855096058024916480000",
-    "nodes": 220,
+    "accepted": "95467600129646848320000",
+    "nodes": 267,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",
       "pull.refspec-remote": "{\"refspec\":\"value\"}",
       "pull.branch-refspec": "{\"branch\":\"\",\"refspec\":\"\",\"remote\":\"value\"}",
       "pull.refspec-tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
+      "pull.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "pull.all-remote": "{\"all\":true,\"remote\":\"value\"}",
       "pull.tag-shorthand": "{\"branch\":\"tag\",\"remote\":\"value\"}",
       "pull.cleanup": "{\"cleanup\":\"value\"}",

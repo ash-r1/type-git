@@ -42,6 +42,18 @@ export const pullConstraints = [
     source: git('builtin/fetch.c'),
   },
   {
+    id: 'pull.depth-shallow-since-exclude',
+    kind: 'exclusiveGroups',
+    groups: [
+      [present('depth'), { key: 'deepen', test: 'nonzero' }, active('unshallow')],
+      [present('shallowSince'), { key: 'shallowExclude', test: 'nonempty' }],
+    ],
+    origin: 'git',
+    reason:
+      'Git sends a depth (--depth, --deepen or --unshallow) and --shallow-since or --shallow-exclude to the server, and git upload-pack refuses the two together (since Git 2.11, the release that added --shallow-since).',
+    source: 'https://github.com/git/git/blob/v2.56.1/upload-pack.c',
+  },
+  {
     id: 'pull.all-remote',
     kind: 'forbid',
     when: [active('all'), { key: 'remote', test: 'nonempty' }],

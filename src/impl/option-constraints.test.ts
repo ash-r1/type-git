@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
@@ -1669,6 +1670,34 @@ describe('option constraints against independent Git executions', () => {
     await expect(
       tg.clone(git, repo.workdir, join(root, 'typed-shallow'), options),
     ).resolves.toHaveProperty('kind', 'worktree');
+  });
+
+  it('refuses a fetch or pull depth with shallowSince or shallowExclude, which upload-pack refuses', async () => {
+    const url = pathToFileURL(repo.workdir).href;
+    const shallow = (await tg.clone(git, url, join(root, 'shallow'), { depth: 1 })) as WorktreeRepo;
+    for (const [flags, options] of [
+      [['--depth=1', '--shallow-since=2000-01-01'], { depth: 1, shallowSince: '2000-01-01' }],
+      [['--deepen=1', '--shallow-exclude=main'], { deepen: 1, shallowExclude: 'main' }],
+      [['--unshallow', '--shallow-exclude=main'], { unshallow: true, shallowExclude: ['main'] }],
+    ] as const) {
+      const result = raw(['-C', shallow.workdir, 'fetch', ...flags, 'origin']);
+      expect(result.status, result.stderr).not.toBe(0);
+      expect(result.stderr).toContain('cannot be used together');
+      await expect(tg.fetch(shallow, options as never)).rejects.toThrow(
+        /fetch\.depth-shallow-since-exclude/,
+      );
+      await expect(tg.pull(shallow, options as never)).rejects.toThrow(
+        /pull\.depth-shallow-since-exclude/,
+      );
+    }
+    // deepen: 0 sends no depth, so Git accepts it next to shallowSince.
+    expect(
+      raw(['-C', shallow.workdir, 'fetch', '--deepen=0', '--shallow-since=2000-01-01', 'origin'])
+        .status,
+    ).toBe(0);
+    await expect(
+      tg.fetch(shallow, { deepen: 0, shallowSince: '2000-01-01' }),
+    ).resolves.toBeUndefined();
   });
 
   it('preserves Git precedence for diff output, status rename controls, date aliases, and signing', async () => {
