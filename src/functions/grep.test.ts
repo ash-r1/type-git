@@ -304,6 +304,14 @@ describe('grep', () => {
     }
     await expect(grep(repo, [])).rejects.toBeInstanceOf(GitArgumentError);
     await expect(grepFiles(repo, [])).rejects.toBeInstanceOf(GitArgumentError);
+    // @ts-expect-error -- the types refuse this combination too
+    await expect(grepFiles(repo, 'foo', { cached: true, untracked: true })).rejects.toThrow(
+      /grepFiles\.cached-untracked/,
+    );
+    // @ts-expect-error -- the types refuse this combination too
+    await expect(grepFiles(repo, 'foo', { excludeStandard: true })).rejects.toThrow(
+      /grepFiles\.excludeStandard-untracked/,
+    );
   });
 
   it('reports output it cannot parse', () => {

@@ -32,10 +32,9 @@ const sharedGrepConstraints = <const N extends 'grep' | 'grepFiles'>(command: N)
       kind: 'requires',
       when: present('excludeStandard'),
       required: [active('untracked')],
-      origin: 'type-git',
-      reason:
-        'excludeStandard only changes which untracked files are searched, so it needs untracked.',
-      source: contract,
+      origin: 'git',
+      reason: 'Git refuses --[no-]exclude-standard for tracked contents.',
+      source: git('builtin/grep.c'),
     },
   ] as const satisfies readonly Constraint[];
 
