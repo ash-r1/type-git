@@ -1,4 +1,4 @@
-import { checkedRevision } from '../core/operands.js';
+import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
   BareDiffRange,
@@ -248,6 +248,13 @@ export async function diff(
     args.push('-R');
   }
 
+  checkedOptionChoice(
+    'diff',
+    'detectRewrites',
+    opts?.detectRewrites,
+    typeof opts?.detectRewrites === 'boolean' || typeof opts?.detectRewrites === 'string',
+    "a boolean or a similarity such as '50%'",
+  );
   if (opts?.detectRewrites !== undefined) {
     if (opts.detectRewrites === true) {
       args.push('-B');
@@ -256,6 +263,13 @@ export async function diff(
     }
   }
 
+  checkedOptionChoice(
+    'diff',
+    'detectRenames',
+    opts?.detectRenames,
+    typeof opts?.detectRenames === 'boolean' || typeof opts?.detectRenames === 'string',
+    "a boolean or a similarity such as '50%'",
+  );
   if (opts?.detectRenames !== undefined) {
     if (opts.detectRenames === true) {
       args.push('-M');
@@ -264,6 +278,13 @@ export async function diff(
     }
   }
 
+  checkedOptionChoice(
+    'diff',
+    'detectCopies',
+    opts?.detectCopies,
+    typeof opts?.detectCopies === 'boolean' || typeof opts?.detectCopies === 'string',
+    "a boolean or a similarity such as '50%'",
+  );
   if (opts?.detectCopies !== undefined) {
     if (opts.detectCopies === true) {
       args.push('-C');
@@ -299,8 +320,8 @@ export async function diff(
     args.push('--merge-base');
   }
 
-  if (opts?.wordDiff) {
-    args.push(`--word-diff=${opts.wordDiff}`);
+  if (opts?.wordDiff !== undefined) {
+    args.push(`--word-diff=${checkedOptionValue('diff', 'wordDiff', opts.wordDiff)}`);
   }
 
   if (target !== undefined) {

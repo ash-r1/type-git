@@ -184,8 +184,11 @@ export type StatusOpts = CheckedOptions<
     untracked?: 'no' | 'normal' | 'all';
 
     // New options
-    /** Show stash information */
-    showStash?: boolean;
+    /**
+     * Show stash information. `'no'` passes `--no-show-stash`, overriding `status.showStash`;
+     * `false` passes nothing and leaves the default to that configuration.
+     */
+    showStash?: boolean | 'no';
     /** Compute ahead/behind counts for the branch */
     aheadBehind?: boolean;
     /**
@@ -348,8 +351,12 @@ export type FetchOpts = CheckedOptions<
     remote?: string;
     /** Refspec(s) to fetch */
     refspec?: string | string[];
-    /** Remove remote-tracking refs that no longer exist on the remote */
-    prune?: boolean;
+    /**
+     * Remove remote-tracking refs that no longer exist on the remote. `'no'` passes `--no-prune`,
+     * overriding `fetch.prune` and `remote.<name>.prune`; `false` passes nothing and leaves the
+     * default to that configuration.
+     */
+    prune?: boolean | 'no';
     /** Fetch all tags from the remote */
     tags?: boolean;
     /** Limit fetching to the specified number of commits */
@@ -385,8 +392,12 @@ export type FetchOpts = CheckedOptions<
     jobs?: number;
     /** Modify the configured refspec to place all refs into refs/prefetch/ */
     prefetch?: boolean;
-    /** Also prune tags that are no longer on the remote */
-    pruneTags?: boolean;
+    /**
+     * Also prune tags that are no longer on the remote. `'no'` passes `--no-prune-tags`, overriding
+     * `fetch.pruneTags` and `remote.<name>.pruneTags`; `false` passes nothing and leaves the
+     * default to that configuration.
+     */
+    pruneTags?: boolean | 'no';
     /** Fetch submodules recursively */
     recurseSubmodules?: boolean | 'yes' | 'on-demand' | 'no';
     /** Dry run - show what would be done without making changes */
@@ -431,8 +442,12 @@ export type FetchOpts = CheckedOptions<
     filter?: string;
     /** Check for forced updates */
     showForcedUpdates?: boolean;
-    /** Write commit graph after fetching */
-    writeCommitGraph?: boolean;
+    /**
+     * Write commit graph after fetching. `'no'` passes `--no-write-commit-graph`, overriding
+     * `fetch.writeCommitGraph`; `false` passes nothing and leaves the default to that
+     * configuration.
+     */
+    writeCommitGraph?: boolean | 'no';
     /**
      * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
      * server as is; a line feed is refused because it would split the protocol line. Needs
@@ -498,8 +513,10 @@ export type PushOpts = CheckedOptions<
      * GPG-sign the push (for signed pushes)
      * - true: sign with default key
      * - 'if-asked': sign only if server supports and requests it
+     * `'no'` passes `--no-signed`, overriding `push.gpgSign`; `false` passes nothing and leaves
+     * the default to that configuration.
      */
-    signed?: boolean | 'if-asked';
+    signed?: boolean | 'if-asked' | 'no';
 
     // New options
     /** Be more verbose */
@@ -518,8 +535,12 @@ export type PushOpts = CheckedOptions<
     deleteRefs?: boolean;
     /** Dry run - show what would be pushed without pushing */
     dryRun?: boolean;
-    /** Force only if the remote tip is included in local history */
-    forceIfIncludes?: boolean;
+    /**
+     * Force only if the remote tip is included in local history. `'no'` passes
+     * `--no-force-if-includes`, overriding `push.useForceIfIncludes`; `false` passes nothing and
+     * leaves the default to that configuration.
+     */
+    forceIfIncludes?: boolean | 'no';
     /** Push submodules recursively */
     recurseSubmodules?: 'check' | 'on-demand' | 'only' | 'no';
     /** Use thin pack transfer */
@@ -529,8 +550,11 @@ export type PushOpts = CheckedOptions<
      * (`--prune`). This removes refs from the remote repository, not only remote-tracking refs.
      */
     prune?: boolean;
-    /** Push all refs under refs/tags with the commits */
-    followTags?: boolean;
+    /**
+     * Push all refs under refs/tags with the commits. `'no'` passes `--no-follow-tags`, overriding
+     * `push.followTags`; `false` passes nothing and leaves the default to that configuration.
+     */
+    followTags?: boolean | 'no';
     /** Use atomic transaction to update refs */
     atomic?: boolean;
     /** Transmit push options to the server */
@@ -573,8 +597,12 @@ export type AddOpts = CheckedOptions<
     ignoreRemoval?: boolean;
     /** Don't add files, just refresh their stat info in the index */
     refresh?: boolean;
-    /** If some files could not be added, continue adding others */
-    ignoreErrors?: boolean;
+    /**
+     * If some files could not be added, continue adding others. `'no'` passes `--no-ignore-errors`,
+     * overriding `add.ignoreErrors`; `false` passes nothing and leaves the default to that
+     * configuration.
+     */
+    ignoreErrors?: boolean | 'no';
     /** Don't report missing files (with --dry-run) */
     ignoreMissing?: boolean;
     /** Allow updating index entries outside of sparse-checkout cone */
@@ -958,8 +986,11 @@ export type BranchCreateOpts = {
   startPoint?: string | undefined;
   /** Force creation (overwrite existing) */
   force?: boolean | undefined;
-  /** Set up tracking */
-  track?: boolean | undefined;
+  /**
+   * Set up tracking. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false` passes
+   * nothing and leaves the default to that configuration.
+   */
+  track?: boolean | 'no' | undefined;
 
   // New options
   /** Create the branch's reflog */
@@ -1006,8 +1037,11 @@ export type CheckoutBranchOpts = CheckedOptions<
     createBranch?: boolean;
     /** Start point for new branch */
     startPoint?: string;
-    /** Track remote branch */
-    track?: boolean;
+    /**
+     * Track remote branch. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false`
+     * passes nothing and leaves the default to that configuration.
+     */
+    track?: boolean | 'no';
     /** Create or reset and checkout branch (like -b but forces) */
     forceCreateBranch?: boolean;
     /** Create reflog for new branch */
@@ -1103,9 +1137,11 @@ export type CommitOpts = CheckedOptions<
     quiet?: boolean;
     /**
      * Show the diff of the changes to be committed in the message editor (`--verbose`); with
-     * `message` or `file` no editor runs, so nothing is shown
+     * `message` or `file` no editor runs, so nothing is shown. `'no'` passes `--no-verbose`,
+     * overriding `commit.verbose`; `false` passes nothing and leaves the default to that
+     * configuration.
      */
-    verbose?: boolean;
+    verbose?: boolean | 'no';
     /** Read commit message from file */
     file?: string;
     /** Take existing commit message and reuse it */
@@ -1357,14 +1393,21 @@ export type MergeOpts = CheckedOptions<
     stat?: boolean;
     /** Show compact summary of changed files */
     compactSummary?: boolean;
-    /** Add log of commits being merged (optionally with count) */
-    log?: boolean | number;
+    /**
+     * Add log of commits being merged (optionally with count). `'no'` passes `--no-log`, overriding
+     * `merge.log`; `false` passes nothing and leaves the default to that configuration.
+     */
+    log?: boolean | number | 'no';
     /** How to clean up the commit message */
     cleanup?: 'strip' | 'whitespace' | 'verbatim' | 'scissors' | 'default';
     /** Automatically update rerere state */
     rerereAutoupdate?: boolean;
-    /** Verify that commit is signed with a valid key */
-    verifySignatures?: boolean;
+    /**
+     * Verify that commit is signed with a valid key. `'no'` passes `--no-verify-signatures`,
+     * overriding `merge.verifySignatures`; `false` passes nothing and leaves the default to that
+     * configuration.
+     */
+    verifySignatures?: boolean | 'no';
     /** Be verbose */
     verbose?: boolean;
     /** Be quiet */
@@ -1373,10 +1416,20 @@ export type MergeOpts = CheckedOptions<
     quit?: boolean;
     /** Allow merging histories that do not share a common ancestor */
     allowUnrelatedHistories?: boolean;
-    /** GPG-sign the merge commit (optionally with key id) */
-    gpgSign?: boolean | string;
-    /** Automatically stash before merge and unstash after */
-    autostash?: boolean;
+    /**
+     * GPG-sign the merge commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
+     * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
+     * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     * Git does not keep `--no-gpg-sign` after a conflict stops the merge: `merge({ continue: true })`
+     * then signs, so conclude with `commit({ noGpgSign: true })` instead.
+     */
+    gpgSign?: boolean | string | 'no';
+    /**
+     * Automatically stash before merge and unstash after. `'no'` passes `--no-autostash`,
+     * overriding `merge.autoStash`; `false` passes nothing and leaves the default to that
+     * configuration. Unlike `rebase`, `false` passes nothing here.
+     */
+    autostash?: boolean | 'no';
     /** Silently overwrite ignored files */
     overwriteIgnore?: boolean;
     /** Add Signed-off-by trailer */
@@ -1433,8 +1486,14 @@ export type PullOpts = CheckedOptions<
      * Git needs `remote` with them.
      */
     refspec?: string | string[];
-    /** Rebase instead of merge */
-    rebase?: boolean | 'merges' | 'interactive';
+    /**
+     * Rebase instead of merge: `true` (`--rebase`), `'merges'` (`--rebase=merges`) or
+     * `'interactive'` (`--rebase=interactive`). `'no'` merges (`--no-rebase`) whatever
+     * `pull.rebase` and `branch.<name>.rebase` say; without it, Git 2.33.1 and later refuse to
+     * reconcile divergent branches when neither those nor `pull.ff` are configured. `false`
+     * passes nothing and leaves the choice to that configuration, as an absent option does.
+     */
+    rebase?: boolean | 'merges' | 'interactive' | 'no';
     /**
      * Fast-forward behavior: `'only'` adds `--ff-only`, `'no'` or `false` adds `--no-ff`. `true`
      * adds no flag, so it does not override `merge.ff=false` in the configuration.
@@ -1442,8 +1501,11 @@ export type PullOpts = CheckedOptions<
     ff?: 'only' | 'no' | boolean;
     /** Fetch tags */
     tags?: boolean;
-    /** Prune remote-tracking refs */
-    prune?: boolean;
+    /**
+     * Prune remote-tracking refs. `'no'` passes `--no-prune`, overriding `fetch.prune` and
+     * `remote.<name>.prune`; `false` passes nothing and leaves the default to that configuration.
+     */
+    prune?: boolean | 'no';
     /** Progress callback */
     onProgress?: (progress: GitProgress) => void;
 
@@ -1460,8 +1522,11 @@ export type PullOpts = CheckedOptions<
     stat?: boolean;
     /** Show compact summary of changed files */
     compactSummary?: boolean;
-    /** Add log of commits being merged (optionally with count) */
-    log?: boolean | number;
+    /**
+     * Add log of commits being merged (optionally with count). `'no'` passes `--no-log`, overriding
+     * `merge.log`; `false` passes nothing and leaves the default to that configuration.
+     */
+    log?: boolean | number | 'no';
     /** Add Signed-off-by trailer */
     signoff?: boolean;
     /** Squash merge */
@@ -1472,16 +1537,29 @@ export type PullOpts = CheckedOptions<
     cleanup?: string;
     /** Run hooks or not */
     verify?: boolean;
-    /** Verify that commit is signed with a valid key */
-    verifySignatures?: boolean;
-    /** Automatically stash before pull and unstash after */
-    autostash?: boolean;
+    /**
+     * Verify that commit is signed with a valid key. `'no'` passes `--no-verify-signatures`,
+     * overriding `merge.verifySignatures`; `false` passes nothing and leaves the default to that
+     * configuration.
+     */
+    verifySignatures?: boolean | 'no';
+    /**
+     * Automatically stash before pull and unstash after. `'no'` passes `--no-autostash`, overriding
+     * `pull.autoStash` (Git 2.51 and later, which takes precedence when set), `merge.autoStash` and
+     * `rebase.autoStash`; `false` passes nothing and leaves the default to that configuration.
+     * Unlike `rebase`, `false` passes nothing here.
+     */
+    autostash?: boolean | 'no';
     /** Merge strategy to use */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
-    /** GPG-sign the merge commit (optionally with key id) */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the merge commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
+     * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
+     * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /** Allow merging histories that do not share a common ancestor */
     allowUnrelatedHistories?: boolean;
     /** Fetch from all remotes */
@@ -1566,8 +1644,11 @@ export type ResetOpts = CheckedOptions<
     quiet?: boolean;
     /** Skip refreshing the index after reset */
     noRefresh?: boolean;
-    /** Reset submodules */
-    recurseSubmodules?: boolean;
+    /**
+     * Reset submodules. `'no'` passes `--no-recurse-submodules`, overriding `submodule.recurse`;
+     * `false` passes nothing and leaves the default to that configuration.
+     */
+    recurseSubmodules?: boolean | 'no';
     /**
      * Keep the paths that the reset removes from the index as intent-to-add entries (`-N`);
      * only with `mode: 'mixed'` or no mode
@@ -1777,8 +1858,11 @@ export type SwitchOpts = CheckedOptions<
     discard?: boolean;
     /** Start point for new branch */
     startPoint?: string;
-    /** Track remote branch */
-    track?: boolean;
+    /**
+     * Track remote branch. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false`
+     * passes nothing and leaves the default to that configuration.
+     */
+    track?: boolean | 'no';
     /** Detach HEAD */
     detach?: boolean;
 
@@ -1787,8 +1871,11 @@ export type SwitchOpts = CheckedOptions<
     guess?: boolean;
     /** Suppress progress reporting */
     quiet?: boolean;
-    /** Update submodules */
-    recurseSubmodules?: boolean;
+    /**
+     * Update submodules. `'no'` passes `--no-recurse-submodules`, overriding `submodule.recurse`;
+     * `false` passes nothing and leaves the default to that configuration.
+     */
+    recurseSubmodules?: boolean | 'no';
     /** Merge local modifications with the new branch */
     merge?: boolean;
     /** Conflict style for merge conflicts */
@@ -1971,8 +2058,14 @@ export type CherryPickOpts = CheckedOptions<
     rerereAutoupdate?: boolean;
     /** Strategy options */
     strategyOption?: string | string[];
-    /** GPG-sign the commit (optionally with key id) */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
+     * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
+     * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved pick
+     * with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
+     */
+    gpgSign?: boolean | string | 'no';
     /** Append (cherry picked from ...) line to original message */
     appendCommitName?: boolean;
     /** Fast-forward if possible */
@@ -2056,8 +2149,11 @@ export type RebaseOpts = CheckedOptions<
     upstream?: string;
     /** Onto target */
     onto?: string;
-    /** Preserve merges */
-    rebaseMerges?: boolean;
+    /**
+     * Preserve merges. `'no'` passes `--no-rebase-merges`, overriding `rebase.rebaseMerges` (Git
+     * 2.41 and later); `false` passes nothing and leaves the default to that configuration.
+     */
+    rebaseMerges?: boolean | 'no';
     /** Abort rebase */
     abort?: boolean;
     /**
@@ -2116,8 +2212,12 @@ export type RebaseOpts = CheckedOptions<
     autosquash?: boolean;
     /** Update refs that point to rebased commits */
     updateRefs?: boolean;
-    /** GPG-sign commits */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign commits. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign` (Git before 2.27
+     * accepts the option but still signs); `false` passes nothing and leaves the default to that
+     * configuration. A key ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     */
+    gpgSign?: boolean | string | 'no';
     /** Automatically stash/unstash */
     autostash?: boolean;
     /** Execute command after each commit */
@@ -2225,8 +2325,14 @@ export type RevertOpts = CheckedOptions<
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
-    /** GPG-sign the commit */
-    gpgSign?: boolean | string;
+    /**
+     * GPG-sign the commit. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false`
+     * passes nothing and leaves the default to that configuration. A key ID of `no` cannot be given
+     * here (`'no'` was passed as `-Sno` before).
+     * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved
+     * revert with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
+     */
+    gpgSign?: boolean | string | 'no';
     /** Add reference to reverted commit */
     reference?: boolean;
   },
@@ -2253,8 +2359,12 @@ export type ShowOpts = CheckedOptions<
     quiet?: boolean;
     /** Show source ref for each commit */
     source?: boolean;
-    /** Use mailmap for author/committer names */
-    useMailmap?: boolean;
+    /**
+     * Use mailmap for author/committer names. `'no'` passes `--no-use-mailmap`, overriding
+     * `log.mailmap` (on by default); `false` passes nothing and leaves the default
+     * to that configuration.
+     */
+    useMailmap?: boolean | 'no';
     /** Only decorate refs matching pattern */
     decorateRefs?: string;
     /** Exclude refs matching pattern from decoration */
@@ -3285,8 +3395,11 @@ export type WorktreeAddOpts = CheckedOptions<
     branch?: string;
     /** Create detached HEAD */
     detach?: boolean;
-    /** Track remote branch */
-    track?: boolean;
+    /**
+     * Track remote branch. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false`
+     * passes nothing and leaves the default to that configuration.
+     */
+    track?: boolean | 'no';
 
     // New options
     /** Force creation even if branch is already checked out */

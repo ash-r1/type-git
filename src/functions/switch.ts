@@ -1,5 +1,11 @@
 import type { SwitchTarget } from '../core/literal-values.js';
-import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedNewBranchName,
+  checkedOperand,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { SwitchOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -37,7 +43,7 @@ export function switchBranch<
   Create extends boolean | undefined = undefined,
   ForceCreate extends boolean | undefined = undefined,
   Orphan extends boolean | undefined = undefined,
-  Track extends boolean | undefined = undefined,
+  Track extends boolean | 'no' | undefined = undefined,
 >(
   repo: WorktreeRepo,
   branch: SwitchTarget<T, Create, ForceCreate, Orphan, Track>,
@@ -77,7 +83,10 @@ export async function switchBranch(
     args.push('--discard-changes');
   }
 
-  if (opts?.track) {
+  checkedBooleanOrNo('switch', 'track', opts?.track);
+  if (opts?.track === 'no') {
+    args.push('--no-track');
+  } else if (opts?.track) {
     args.push('--track');
   }
 
@@ -94,7 +103,10 @@ export async function switchBranch(
     args.push('--quiet');
   }
 
-  if (opts?.recurseSubmodules) {
+  checkedBooleanOrNo('switch', 'recurseSubmodules', opts?.recurseSubmodules);
+  if (opts?.recurseSubmodules === 'no') {
+    args.push('--no-recurse-submodules');
+  } else if (opts?.recurseSubmodules) {
     args.push('--recurse-submodules');
   }
 
@@ -102,8 +114,8 @@ export async function switchBranch(
     args.push('--merge');
   }
 
-  if (opts?.conflict) {
-    args.push(`--conflict=${opts.conflict}`);
+  if (opts?.conflict !== undefined) {
+    args.push(`--conflict=${checkedOptionValue('switch', 'conflict', opts.conflict)}`);
   }
 
   if (opts?.force) {

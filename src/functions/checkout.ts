@@ -1,4 +1,10 @@
-import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedNewBranchName,
+  checkedOperand,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CheckoutBranchOpts, CheckoutPathOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -118,7 +124,10 @@ export async function checkout(
       args.push('--force');
     }
 
-    if (branchOpts?.track) {
+    checkedBooleanOrNo('checkout', 'track', branchOpts?.track);
+    if (branchOpts?.track === 'no') {
+      args.push('--no-track');
+    } else if (branchOpts?.track) {
       args.push('--track');
     }
 
@@ -142,8 +151,8 @@ export async function checkout(
       args.push('--merge');
     }
 
-    if (branchOpts?.conflict) {
-      args.push(`--conflict=${branchOpts.conflict}`);
+    if (branchOpts?.conflict !== undefined) {
+      args.push(`--conflict=${checkedOptionValue('checkout', 'conflict', branchOpts.conflict)}`);
     }
 
     if (branchOpts?.detach) {

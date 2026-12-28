@@ -1,5 +1,11 @@
 import { validRefnameFormat } from '../constraints/refname.js';
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOperand,
+  checkedOperands,
+  checkedOptionChoice,
+  checkedOptionValue,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
@@ -115,11 +121,17 @@ export async function fetch(
   // Multiple remotes
 
   // Prune options
-  if (opts?.prune) {
+  checkedBooleanOrNo('fetch', 'prune', opts?.prune);
+  if (opts?.prune === 'no') {
+    args.push('--no-prune');
+  } else if (opts?.prune) {
     args.push('--prune');
   }
 
-  if (opts?.pruneTags) {
+  checkedBooleanOrNo('fetch', 'pruneTags', opts?.pruneTags);
+  if (opts?.pruneTags === 'no') {
+    args.push('--no-prune-tags');
+  } else if (opts?.pruneTags) {
     args.push('--prune-tags');
   }
 
@@ -142,6 +154,13 @@ export async function fetch(
   }
 
   // Submodule recursion
+  checkedOptionChoice(
+    'fetch',
+    'recurseSubmodules',
+    opts?.recurseSubmodules,
+    [true, false, 'yes', 'on-demand', 'no'].includes(opts?.recurseSubmodules as never),
+    "true, false, 'yes', 'on-demand' or 'no'",
+  );
   if (opts?.recurseSubmodules !== undefined) {
     if (opts.recurseSubmodules === true || opts.recurseSubmodules === 'yes') {
       args.push('--recurse-submodules=yes');
@@ -183,12 +202,12 @@ export async function fetch(
     args.push(`--shallow-since=${since}`);
   }
 
-  if (opts?.shallowExclude) {
+  if (opts?.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push(`--shallow-exclude=${exclude}`);
+      args.push(`--shallow-exclude=${checkedOptionValue('fetch', 'shallowExclude', exclude)}`);
     }
   }
 
@@ -225,8 +244,8 @@ export async function fetch(
   }
 
   // Partial clone filter
-  if (opts?.filter) {
-    args.push(`--filter=${opts.filter}`);
+  if (opts?.filter !== undefined) {
+    args.push(`--filter=${checkedOptionValue('fetch', 'filter', opts.filter)}`);
   }
 
   // Show forced updates
@@ -235,7 +254,10 @@ export async function fetch(
   }
 
   // Write commit graph
-  if (opts?.writeCommitGraph) {
+  checkedBooleanOrNo('fetch', 'writeCommitGraph', opts?.writeCommitGraph);
+  if (opts?.writeCommitGraph === 'no') {
+    args.push('--no-write-commit-graph');
+  } else if (opts?.writeCommitGraph) {
     args.push('--write-commit-graph');
   }
 
@@ -357,7 +379,10 @@ export async function push(
     }
   }
 
-  if (opts?.forceIfIncludes) {
+  checkedBooleanOrNo('push', 'forceIfIncludes', opts?.forceIfIncludes);
+  if (opts?.forceIfIncludes === 'no') {
+    args.push('--no-force-if-includes');
+  } else if (opts?.forceIfIncludes) {
     args.push('--force-if-includes');
   }
 
@@ -367,6 +392,13 @@ export async function push(
   }
 
   // Submodule recursion
+  checkedOptionChoice(
+    'push',
+    'recurseSubmodules',
+    opts?.recurseSubmodules,
+    ['check', 'on-demand', 'only', 'no'].includes(opts?.recurseSubmodules as never),
+    "'check', 'on-demand', 'only' or 'no'",
+  );
   if (opts?.recurseSubmodules) {
     args.push(`--recurse-submodules=${opts.recurseSubmodules}`);
   }
@@ -386,7 +418,10 @@ export async function push(
     args.push('--tags');
   }
 
-  if (opts?.followTags) {
+  checkedBooleanOrNo('push', 'followTags', opts?.followTags);
+  if (opts?.followTags === 'no') {
+    args.push('--no-follow-tags');
+  } else if (opts?.followTags) {
     args.push('--follow-tags');
   }
 
@@ -414,11 +449,20 @@ export async function push(
   }
 
   // GPG signing
+  checkedOptionChoice(
+    'push',
+    'signed',
+    opts?.signed,
+    [true, false, 'if-asked', 'no'].includes(opts?.signed as never),
+    "true, false, 'if-asked' or 'no'",
+  );
   if (opts?.signed !== undefined) {
     if (opts.signed === true) {
       args.push('--signed');
     } else if (opts.signed === 'if-asked') {
       args.push('--signed=if-asked');
+    } else if (opts.signed === 'no') {
+      args.push('--no-signed');
     }
   }
 
