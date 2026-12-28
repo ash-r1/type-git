@@ -1,0 +1,20 @@
+/** Recognition of Git LFS failures that a retry cannot fix, for `GitError.isRetryable()`. */
+
+/**
+ * git-lfs's messages for a server that is out of space (a 507 answer to an upload without a
+ * message of its own, and a 507 error for one object of a batch response:
+ * `[<oid>] <server's message>: [507] <server's message>`) and for a downloaded object whose
+ * content does not match its ID. They keep the `lfs` category, but a retry sends or fetches the
+ * whole object again and fails the same way until someone frees space or repairs the object.
+ */
+export const LFS_STORAGE_FULL: readonly RegExp[] = [
+  /^LFS: Insufficient server storage: /m,
+  /^\[[0-9a-f]{64}\] .*: \[507\] /m,
+];
+export const LFS_CONTENT_MISMATCH: RegExp =
+  /^expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \d+ bytes written$/m;
+
+/** Whether `stderr` holds one of the git-lfs failures above. */
+export function hasPermanentLfsFailure(stderr: string): boolean {
+  return LFS_CONTENT_MISMATCH.test(stderr) || LFS_STORAGE_FULL.some((p) => p.test(stderr));
+}

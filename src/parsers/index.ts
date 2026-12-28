@@ -1,3 +1,4 @@
+import { LFS_CONTENT_MISMATCH, LFS_STORAGE_FULL } from '../core/lfs-permanent.js';
 import type { CommitDecoration } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 
@@ -1149,15 +1150,10 @@ const ERROR_PATTERNS: Array<{
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
-  // git-lfs: a 507 answer to an upload without a message of its own, and a 507 error for one
-  // object in a batch response (`[<oid>] <server's message>: [507] <server's message>`).
-  { pattern: /^LFS: Insufficient server storage: /m, category: 'lfs' },
-  { pattern: /^\[[0-9a-f]{64}\] .*: \[507\] /m, category: 'lfs' },
-  // A downloaded object whose content does not match its ID; downloading it again can succeed.
-  {
-    pattern: /^expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \d+ bytes written$/m,
-    category: 'lfs',
-  },
+  // git-lfs: a server out of space and a downloaded object whose content does not match its ID
+  // (core/lfs-permanent.ts, where `isRetryable()` reads them too).
+  ...LFS_STORAGE_FULL.map((pattern) => ({ pattern, category: 'lfs' as const })),
+  { pattern: LFS_CONTENT_MISMATCH, category: 'lfs' },
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
 

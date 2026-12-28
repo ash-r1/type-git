@@ -22,6 +22,7 @@ category.
   `batch response: ... connection refused`, and Windows' wording of a reset) is now `network`
   instead of `unknown`. A full server (`LFS: Insufficient server storage`, or a 507 error for one
   object of a batch) and a downloaded object whose content does not match its ID are now `lfs`
-  instead of `unknown`.
+  instead of `unknown`; `isRetryable()` stays `false` for them, as a retry transfers the whole
+  object again and fails the same way.
 - A pack from the server with a damaged object in it (`fatal: pack has bad object at offset`) is
   now `corruption` instead of `unknown`.

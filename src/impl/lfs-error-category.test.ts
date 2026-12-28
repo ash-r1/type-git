@@ -76,9 +76,10 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     return error as GitError;
   }
 
-  function expectCategory(error: GitError, category: GitErrorCategory): void {
+  /** A server out of space and corrupted content stay `lfs` but are not retryable. */
+  function expectCategory(error: GitError, category: GitErrorCategory, retryable = true): void {
     expect(error.category, `stderr: ${error.context.stderr}`).toBe(category);
-    expect(error.isRetryable()).toBe(category === 'network' || category === 'lfs');
+    expect(error.isRetryable()).toBe(retryable);
   }
 
   beforeAll(async () => {
@@ -120,15 +121,16 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     expectCategory(error, 'network');
   });
 
-  it('classifies a 507 for an uploaded object as lfs', async () => {
+  it('classifies a 507 for an uploaded object as lfs, not retryable', async () => {
     server.fault = 'store-full';
     expectCategory(
       await failure(() => tg.lfsPush(source, { remote: 'origin', ref: 'main' })),
       'lfs',
+      false,
     );
   });
 
-  it('classifies a download the server cuts off as network, and corrupted content as lfs', async () => {
+  it('classifies a download the server cuts off as network, and corrupted content as lfs (not retryable)', async () => {
     server.fault = undefined;
     await tg.lfsPush(source, { remote: 'origin', ref: 'main' });
     await tg.push(source, { remote: 'origin', refspec: 'main' });
@@ -147,7 +149,7 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     server.fault = 'corrupt-download';
     const corrupt = await failure(() => tg.lfsPull(target));
     expect(corrupt.context.stderr).toMatch(CORRUPT_LINE);
-    expectCategory(corrupt, 'lfs');
+    expectCategory(corrupt, 'lfs', false);
 
     server.fault = undefined;
     await tg.lfsPull(target);
