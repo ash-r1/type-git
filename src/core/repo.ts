@@ -175,7 +175,10 @@ export type StatusPorcelain = {
 export type StatusOpts = CheckedOptions<
   {
     // Existing options
-    /** Porcelain output format version (1 or 2) */
+    /**
+     * Ignored: `status` always reads `--porcelain=v2 -z` and returns the parsed entries, so this
+     * does not change the format. Kept so that existing code still type-checks.
+     */
     porcelain?: 1 | 2;
     /** How to show untracked files */
     untracked?: 'no' | 'normal' | 'all';
@@ -185,7 +188,7 @@ export type StatusOpts = CheckedOptions<
     showStash?: boolean;
     /** Compute ahead/behind counts for the branch */
     aheadBehind?: boolean;
-    /** Use NUL as line terminator */
+    /** Ignored: `status` always reads NUL-terminated output (`-z`). Kept for existing code. */
     nullTerminated?: boolean;
     /** How to show ignored files */
     ignored?: 'traditional' | 'no' | 'matching';
@@ -356,7 +359,10 @@ export type FetchOpts = CheckedOptions<
     quiet?: boolean;
     /** Fetch from all remotes */
     all?: boolean;
-    /** Set upstream tracking for the fetched branches */
+    /**
+     * Set the upstream of the current branch to the fetched branch (`--set-upstream`), as
+     * `git pull` without arguments then uses. It does not change the fetched branches.
+     */
     setUpstream?: boolean;
     /** Append ref names and object names of fetched refs to .git/FETCH_HEAD */
     append?: boolean;
@@ -466,7 +472,8 @@ export type PushOpts = CheckedOptions<
     force?: boolean;
     /**
      * Force with lease - safer force push that fails if remote has been updated
-     * - true: use default behavior (check current remote ref)
+     * - true: `--force-with-lease`; each ref is updated only if the remote's value still equals
+     *   this repository's remote-tracking ref for it (a fetch since then moves that expectation)
      * - ForceWithLeaseOpts: specify refname and optional expected value
      */
     forceWithLease?: boolean | ForceWithLeaseOpts;
@@ -506,7 +513,10 @@ export type PushOpts = CheckedOptions<
     recurseSubmodules?: 'check' | 'on-demand' | 'only' | 'no';
     /** Use thin pack transfer */
     thin?: boolean;
-    /** Prune remote-tracking branches that are deleted locally */
+    /**
+     * Delete branches on the remote that have no local counterpart under the pushed refspecs
+     * (`--prune`). This removes refs from the remote repository, not only remote-tracking refs.
+     */
     prune?: boolean;
     /** Push all refs under refs/tags with the commits */
     followTags?: boolean;
@@ -927,7 +937,10 @@ export type BranchCreateOpts = {
   // New options
   /** Create the branch's reflog */
   createReflog?: boolean | undefined;
-  /** Also update submodules */
+  /**
+   * Also create the branch in each submodule (`--recurse-submodules`; Git marks it experimental
+   * and needs `submodule.propagateBranches`). It does not update the submodules' checkouts.
+   */
   recurseSubmodules?: boolean | undefined;
 };
 
@@ -1514,7 +1527,7 @@ export type ResetOpts = CheckedOptions<
     noRefresh?: boolean;
     /** Reset submodules */
     recurseSubmodules?: boolean;
-    /** Record intention to add unstaged files */
+    /** Keep the paths that the reset removes from the index as intent-to-add entries (`-N`) */
     intentToAdd?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
@@ -2016,7 +2029,10 @@ export type RebaseOpts = CheckedOptions<
     noVerify?: boolean;
 
     // New options
-    /** Keep the commits at the base unchanged */
+    /**
+     * Rebase onto the merge base of `upstream` and the branch (`--keep-base`), so the commits stay
+     * on their current base instead of moving to the tip of `upstream`
+     */
     keepBase?: boolean;
     /** Be quiet */
     quiet?: boolean;
@@ -2034,7 +2050,10 @@ export type RebaseOpts = CheckedOptions<
     whitespace?: string;
     /** Force rebase even if already up-to-date */
     forceRebase?: boolean;
-    /** Create merge commit instead of rebasing */
+    /**
+     * Replay every commit even when it could be kept unchanged (`--no-ff`, Git's synonym of
+     * `--force-rebase` for the merge backend). It does not create a merge commit.
+     */
     noFf?: boolean;
     /** Use apply strategy */
     apply?: boolean;

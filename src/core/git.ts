@@ -36,7 +36,10 @@ export type CloneOpts = CheckedOptions<
     local?: boolean;
     /** Don't use hard links for local clone */
     noHardlinks?: boolean;
-    /** Share objects with a reference repository */
+    /**
+     * Borrow objects from the source repository through `objects/info/alternates` instead of
+     * copying them (`--shared`, local clones only). The clone breaks if the source loses them.
+     */
     shared?: boolean;
     /**
      * Number of submodules to clone in parallel
