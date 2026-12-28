@@ -776,6 +776,42 @@ describe('detectErrorCategory', () => {
     ).toBe('permission');
   });
 
+  it('should classify a credential Git may not ask for as auth', () => {
+    // Git 2.56 with credential.interactive=false, for a server that answers 401: alone (ls-remote)
+    // and before the lazy fetch line of a partial clone.
+    for (const stderr of [
+      'fatal: unable to get password from user\n',
+      'fatal: unable to get password from user\n' +
+        'fatal: could not fetch 9f658bc95815cd52d9d6296309f0d8ca0d356bd2 from promisor remote\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('auth');
+    }
+  });
+
+  it('should keep a failed lazy fetch of a partial clone in its transfer category', () => {
+    // Git 2.43 and 2.56 in a blob:none clone whose promisor remote refuses the connection, breaks
+    // off the transfer, or asks for credentials that cannot be prompted for.
+    const tail =
+      'fatal: could not fetch 9f658bc95815cd52d9d6296309f0d8ca0d356bd2 from promisor remote\n';
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://127.0.0.1:43059/repo.git/': Failed to connect to " +
+          `127.0.0.1 port 43059 after 0 ms: Couldn't connect to server\n${tail}`,
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 18 transfer closed with outstanding read data remaining\n' +
+          `fatal: protocol error: bad pack header\n${tail}`,
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        `fatal: could not read Username for 'http://127.0.0.1:43059': terminal prompts disabled\n${tail}`,
+      ),
+    ).toBe('auth');
+  });
+
   it('should detect corruption errors', () => {
     expect(detectErrorCategory('fatal: bad object abc123')).toBe('corruption');
     expect(detectErrorCategory('fatal: loose object abc123 is corrupt')).toBe('corruption');

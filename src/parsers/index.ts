@@ -1045,6 +1045,9 @@ const ERROR_PATTERNS: Array<{
     pattern: /^fatal: could not read (?:Username|Password) for '.*': [^'\n]*$/m,
     category: 'auth',
   },
+  // The same refusal when Git may not ask at all (`credential.interactive` false or `never`,
+  // Git 2.46 and later) and no credential helper had an answer.
+  { pattern: /^fatal: unable to get password from user\r?$/m, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   // PuTTY's plink when the server accepts none of the keys or methods it offered.
   { pattern: /^FATAL ERROR: No supported authentication methods available/m, category: 'auth' },
