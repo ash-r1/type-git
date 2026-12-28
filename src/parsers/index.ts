@@ -1044,6 +1044,10 @@ const ERROR_PATTERNS: Array<{
     category: 'auth',
   },
   { pattern: /^(?:conq: )?repository access denied\./m, category: 'auth' },
+  // OpenSSH refuses a server whose host key is unknown (with strict checking) or has changed. The
+  // user has to check and record the key; retrying cannot help, and a changed key may mean the
+  // connection is being intercepted.
+  { pattern: /^Host key verification failed\.\r?$/m, category: 'auth' },
 
   // A missing repository is not a network failure: Git prints "Could not read from remote
   // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
@@ -1093,6 +1097,17 @@ const ERROR_PATTERNS: Array<{
   },
   // git:// remotes: "fatal: unable to connect to <host>:" followed by the errno line.
   { pattern: /^fatal: unable to connect to /m, category: 'network' },
+  // An ssh connection that breaks off after Git started talking to the server: Git does not print
+  // "Could not read from remote repository" then. OpenSSH reports the server closing the connection
+  // or not answering its keepalives (ServerAliveInterval), and Git reports the stream ending inside
+  // a packfile (also after an HTTP `RPC failed` line, which counts above already).
+  { pattern: /^Connection to .* closed by remote host\.\r?$/m, category: 'network' },
+  { pattern: /^Timeout, server .* not responding\.\r?$/m, category: 'network' },
+  { pattern: /^client_loop: send disconnect: /m, category: 'network' },
+  {
+    pattern: /^(?:fetch-pack|send-pack): unexpected disconnect while reading sideband packet$/m,
+    category: 'network',
+  },
   // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 

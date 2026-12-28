@@ -403,6 +403,57 @@ describe('detectErrorCategory', () => {
     ).toBe('network');
   });
 
+  it('should classify an ssh host key OpenSSH refuses as an auth error', () => {
+    // OpenSSH 9.6 output (lines end in CRLF), unknown key with strict checking and changed key.
+    for (const stderr of [
+      'No ED25519 host key is known for [127.0.0.1]:2222 and you have requested strict checking.\r\n' +
+        'Host key verification failed.\r\n' +
+        'fatal: Could not read from remote repository.\n\n' +
+        'Please make sure you have the correct access rights\nand the repository exists.\n',
+      '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n' +
+        '@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\r\n' +
+        '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n' +
+        'Host key for [127.0.0.1]:2222 has changed and you have requested strict checking.\r\n' +
+        'Host key verification failed.\r\n' +
+        'fatal: Could not read from remote repository.\n',
+      'Host key verification failed.\nfatal: Could not read from remote repository.\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('auth');
+    }
+    // The words alone in hook output are not ssh's refusal.
+    expect(
+      detectErrorCategory(
+        'remote: Host key verification failed.\nerror: failed to push some refs\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should classify an ssh connection that breaks off mid-transfer as a network error', () => {
+    for (const stderr of [
+      // The server closed the connection (OpenSSH 9.6, Git 2.43): clone/fetch and push.
+      "Cloning into 'c'...\nConnection to 127.0.0.1 closed by remote host.\r\n" +
+        'fetch-pack: unexpected disconnect while reading sideband packet\n' +
+        'fatal: early EOF\nfatal: fetch-pack: invalid index-pack output\n',
+      'Connection to 127.0.0.1 closed by remote host.\r\n' +
+        'send-pack: unexpected disconnect while reading sideband packet\n' +
+        'fatal: the remote end hung up unexpectedly\n',
+      // The server stopped answering keepalives (ServerAliveInterval).
+      'Timeout, server 127.0.0.1 not responding.\r\n' +
+        'fetch-pack: unexpected disconnect while reading sideband packet\n' +
+        'fatal: early EOF\n',
+      'client_loop: send disconnect: Broken pipe\r\nfatal: early EOF\n',
+      // Git's own line, without the ssh line (a proxy command or another ssh client).
+      'fetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('network');
+    }
+    expect(
+      detectErrorCategory(
+        'remote: Connection to db closed by remote host.\nerror: hook declined\n',
+      ),
+    ).toBe('unknown');
+  });
+
   it('should classify TLS and HTTP/2 transport breaks as network errors', () => {
     for (const curlError of [
       'OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',

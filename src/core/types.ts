@@ -306,9 +306,9 @@ export type GitErrorKind =
  * Categorizes errors by their nature to enable appropriate handling strategies.
  */
 export type GitErrorCategory =
-  /** Authentication errors (401, credential related) */
+  /** Authentication errors (401, credential related, an ssh key or ssh host key refused) */
   | 'auth'
-  /** Network errors (timeout, DNS resolution failure, etc.) */
+  /** Network errors (timeout, DNS resolution failure, a connection that broke off, etc.) */
   | 'network'
   /** Merge/rebase conflicts */
   | 'conflict'

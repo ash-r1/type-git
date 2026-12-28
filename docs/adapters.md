@@ -451,8 +451,17 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   through an intermediate process that exits, so their parent process id names no running
   process and the abort cannot tell them from unrelated processes. The `sh` itself is ended. In
   the check, the `sleep` a helper script was waiting on kept running.
-- Not checked: a real ssh client (OpenSSH, including connection sharing with `ControlMaster`,
-  or PuTTY's `plink`) and transfers through a proxy.
+- With a real ssh client, checked on Linux only (OpenSSH 9.6 client and `sshd` on localhost,
+  Git 2.43, each of the three adapters): `clone`, `fetch` and `push` aborted while the server had
+  not answered yet and while data was flowing rejected with kind `Aborted`, and no `ssh` or Git
+  process of the call was left. With connection sharing, both a master started beforehand
+  (`ssh -M -S <socket> -fN`) and one that the aborted call itself started
+  (`ControlMaster=auto` with `ControlPersist`) kept running, and the next `fetch` through it
+  succeeded: the master puts itself in a session of its own, which the abort leaves alone.
+  On the server, `sshd` does not end the command when the client goes away: `git upload-pack`
+  and `git receive-pack` end when they next read or write, and an aborted `push` leaves
+  `objects/tmp_objdir-incoming-*` (`git receive-pack`'s quarantine) in the server repository.
+- Not checked: OpenSSH on macOS or Windows, PuTTY's `plink`, and transfers through a proxy.
 
 ## Without `spawnBytes`
 
