@@ -402,23 +402,48 @@ updated part of the worktree), so check the state with `git status` before going
 ### Aborting a transfer
 
 The following was checked with real Git (2.43 on Linux, 2.56.1 on macOS and Windows) and
-git-lfs 3.8.1, with each of the Node, Bun and Deno adapters, by aborting while data was flowing:
-`clone`, `fetch` and `push` over smart HTTP and over ssh (with a `GIT_SSH_COMMAND` script in
-place of an ssh client), and `lfsPull` and `lfsPush` over HTTP. In every case the call rejected
-with kind `Aborted`; no Git process, remote helper, ssh command or git-lfs process of the call
-was left running; the repository held no lock files and no `tmp_*` pack files; an aborted
-`clone` removed its destination; and running the same command again in the same repository
-succeeded (`git fsck` reported no errors afterwards).
+git-lfs 3.8.1, with each of the Node, Bun and Deno adapters, by aborting while data was flowing
+or while Git waited for a credential: `clone`, `fetch` and `push` over smart HTTP and over ssh
+(with a `GIT_SSH_COMMAND` script in place of an ssh client), `lfsPull` and `lfsPush` over HTTP,
+`clone` with `recurseSubmodules` and `submoduleUpdate` (both with `jobs: 3`), `clone` and `fetch`
+while a credential helper or `GIT_ASKPASS` program had not answered, and `restore` and `diff` in
+a partial clone (`filter: 'blob:none'`) while Git fetched the missing objects. In every case the
+call rejected with kind `Aborted`, no Git process, remote helper, ssh command, credential helper
+or git-lfs process of the call was left running (except as noted for Windows below), an aborted
+`clone` removed its destination (on Windows with `recurseSubmodules` after retrying, see below),
+and on Linux and macOS running the same command again in the
+same repository succeeded (`git fsck` reported no errors afterwards).
 
+- Git can leave a temporary pack, `objects/pack/tmp_pack_*`, when it writes what it receives
+  with `git index-pack`: a fetch of at least `fetch.unpackLimit` objects (100 by default) and the
+  fetch of a partial clone's missing objects. Git leaves it on a terminal's Ctrl-C as well. It
+  does not get in the way of later commands; `git count-objects -v` counts it as garbage, and
+  `git gc` removes it once it is older than `gc.pruneExpire` (two weeks by default), or at once
+  with `--prune=now`. A smaller fetch is unpacked into loose objects and leaves nothing.
+- git-lfs keeps the part of each object it had downloaded when `git lfs pull` was aborted, under
+  `.git/lfs/incomplete/`. A later pull that succeeds does not remove them, nor does
+  `git lfs prune`, and type-git leaves them too. They can be deleted when no git-lfs process is
+  running in the repository.
 - The server is a separate matter. A smart HTTP server can keep its `git receive-pack` running
   after the client has gone, until it notices that the connection is closed.
-- git-lfs keeps the part of each object it had downloaded when `git lfs pull` was aborted, under
-  `.git/lfs/incomplete/` (seen on Linux and macOS). A later pull that succeeds does not remove
-  them, nor does `git lfs prune`, and type-git leaves them too. They can be deleted when no
-  git-lfs process is running in the repository.
+- On Windows, where Git is ended without a chance to clean up, the abort also leaves what an
+  interrupted Git leaves (see [Lock files left by an abort](#lock-files-left-by-an-abort)): for
+  example `index.lock` after `restore` in a partial clone, and, after `submoduleUpdate`, a
+  submodule whose clone was cut short, for which the next `submoduleUpdate` fails with
+  `Unable to find current revision in submodule path`. Remove that submodule's Git directory
+  (`.git/modules/<name>`) and its directory in the worktree, then update again. `clone` removes
+  its destination as elsewhere; with `recurseSubmodules` the submodules' Git processes still
+  hold files open for a moment after the abort, so the removal is retried for about three
+  seconds and is given up (leaving the destination) if it still fails. A submodule's Git that has
+  not been ended yet can also create files in the destination again after it was removed.
+- On Windows, a program started by a shell script that Git runs (a credential helper or
+  `GIT_ASKPASS` program written as a script, and likewise a hook or a `GIT_SSH_COMMAND` script)
+  is left running: Git for Windows runs the script with its MSYS2 `sh`, which starts programs
+  through an intermediate process that exits, so their parent process id names no running
+  process and the abort cannot tell them from unrelated processes. The `sh` itself is ended. In
+  the check, the `sleep` a helper script was waiting on kept running.
 - Not checked: a real ssh client (OpenSSH, including connection sharing with `ControlMaster`,
-  or PuTTY's `plink`), a credential helper that is waiting for input, transfers through a
-  proxy, partial clones, and `clone --recurse-submodules`.
+  or PuTTY's `plink`) and transfers through a proxy.
 
 ## Without `spawnBytes`
 
@@ -433,7 +458,10 @@ already aborted returns `aborted: true` first. Text-output calls are unaffected.
 The runner and command functions call these `FsAdapter` methods:
 
 - `exists` / `deleteDirectory`: `clone` and `init` check whether the destination already
-  exists, and remove a destination they created if the call is aborted.
+  exists, and remove a destination they created if the call is aborted. That removal is
+  best-effort: a failure with `EBUSY`, `EPERM`, `EACCES`, `ENOTEMPTY`, `EMFILE` or `ENFILE`
+  (or Deno's `Busy` or `PermissionDenied`) is retried for about three seconds, and a removal that
+  still fails, or fails otherwise, is given up and the call rejects with `Aborted` all the same.
 
 - `createTempFile` / `deleteFile`: `deleteFile` on a path returned by `createTempFile` should
   release everything that call allocated (the built-in adapters also remove the private
