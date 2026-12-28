@@ -1414,6 +1414,12 @@ function buildArguments(
         `${command}: ${errors.map((rule) => `[${rule.id}] ${rule.reason}`).join('; ')}`,
       );
     }
+    const hiddenProblem = spec.options['--exclude-hidden']
+      ? excludeHiddenOrderProblem(state.argumentTokens as readonly unknown[])
+      : undefined;
+    if (hiddenProblem) {
+      throw new GitArgumentError(`${command}: [revision.exclude-hidden-order] ${hiddenProblem}`);
+    }
     // git grep compiles its pattern expression after option parsing, unless a zero max count
     // returns first; the runtime checks the expression grammar, the compiler accepts it.
     // With -f the pattern list also holds the file's lines (an empty file adds none), so the
@@ -1467,6 +1473,39 @@ function buildArguments(
     }
   }
   return argv;
+}
+
+/**
+ * revision.c:handle_revision_pseudo_opt reads the pseudo-options in order: --exclude-hidden
+ * holds until --all, --glob, --branches, --tags or --remotes consumes it, a second one before
+ * that dies, and --branches, --tags or --remotes (with or without a pattern) refuse a pending
+ * one. Git marks it pending in every repository (the config callback runs for any entry), so the
+ * order alone decides. Checked at run time only; the option types do not track the order.
+ */
+function excludeHiddenOrderProblem(tokens: readonly unknown[]): string | undefined {
+  let pending = false;
+  for (const token of tokens) {
+    if (!Array.isArray(token)) {
+      continue;
+    }
+    const flag = token[0];
+    if (flag === '--' || flag === '--end-of-options') {
+      return undefined;
+    }
+    if (flag === '--exclude-hidden') {
+      if (pending) {
+        return '--exclude-hidden must not be passed again before --all, --glob, --branches, --tags or --remotes consumes the first one.';
+      }
+      pending = true;
+    } else if (flag === '--branches' || flag === '--tags' || flag === '--remotes') {
+      if (pending) {
+        return `--exclude-hidden cannot be used with a following ${flag}; Git applies it only to --all and --glob.`;
+      }
+    } else if (flag === '--all' || flag === '--glob') {
+      pending = false;
+    }
+  }
+  return undefined;
 }
 
 /** Rules that read only the partitioned operand key, such as stash show's stash_args checks. */

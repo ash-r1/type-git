@@ -9279,6 +9279,15 @@
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
       "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "cli.tag.trailer",
+      "kind": "eachScalar",
+      "key": "trailer",
+      "parser": "rebase-trailer",
+      "origin": "git",
+      "reason": "Each --trailer value that a later --no-trailer has not cleared must be nonempty and must not start with '=': a trailer makes git tag create a tag object (any other mode refuses it as a usage error), and create_tag passes the values to amend_file_with_trailers, whose validate_trailer_args refuses them (from Git 2.54; earlier releases ignore them).",
+      "source": "Git 2.55.0 builtin/tag.c:cmd_tag/create_tag -> trailer.c:amend_file_with_trailers/validate_trailer_args"
     }
   ],
   "stash clear": [

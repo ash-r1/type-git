@@ -7,6 +7,11 @@
  * native parser probes) before executing it. Its catalogue and types are loaded only when
  * imported.
  *
+ * Some rules are checked at run time only, because they depend on the order of the arguments,
+ * which the types do not track: a `--exclude-hidden` given again before `--all` or `--glob`
+ * consumes it, or followed by `--branches`, `--tags` or `--remotes`, is refused when
+ * `command()` runs, not when it compiles.
+ *
  * @example
  * ```typescript
  * import * as git from 'type-git';
