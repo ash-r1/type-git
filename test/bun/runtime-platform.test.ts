@@ -1,12 +1,14 @@
 /**
- * Bun platform behavior: a file used as the repository path, and the lock files an aborted Git
- * leaves behind. Runs on Linux and Windows CI.
+ * Bun platform behavior: a file used as the repository path, the lock files an aborted Git
+ * leaves behind, and the remote helper an aborted transfer leaves running. Runs on Linux, macOS
+ * and Windows CI.
  * Run with: bun test test/bun/runtime-platform.test.ts
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { type AddressInfo, createServer, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GitError } from '../../src/core/types.js';
@@ -113,4 +115,150 @@ describe('Bun on this platform', () => {
     console.log(`[platform-probe] bun repository git.exe: ${JSON.stringify(result.stdout)}`);
     expect(result.stdout).toMatch(/^git version /);
   });
+});
+
+const PROXY_VARIABLES = [
+  'HTTP_PROXY',
+  'HTTPS_PROXY',
+  'http_proxy',
+  'https_proxy',
+  'ALL_PROXY',
+  'all_proxy',
+  'NO_PROXY',
+  'no_proxy',
+];
+
+/**
+ * On Windows the descendants are ended from Windows PowerShell, whose first start on a fresh
+ * runner took up to 5 seconds in CI (later ones about half a second), and once apparently more
+ * than 20. Start it once beforehand, and allow a minute.
+ */
+const HELPER_STOP_MS = isWindows ? 60_000 : 3000;
+
+function warmWindowsPowerShell(): void {
+  if (isWindows) {
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
+    Bun.spawnSync([
+      join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      '-NoProfile',
+      '-Command',
+      '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+    ]);
+  }
+}
+
+/** The Git and PowerShell processes, for a failure on Windows. */
+function windowsProcesses(): string {
+  const listing = Bun.spawnSync([
+    'powershell.exe',
+    '-NoProfile',
+    '-Command',
+    'Get-CimInstance Win32_Process | ForEach-Object { ' +
+      '"$($_.ProcessId) ppid=$($_.ParentProcessId) ' +
+      "$($_.CreationDate.ToString('HH:mm:ss.fff')) $($_.CommandLine)\" }",
+  ]);
+  return listing.stdout
+    .toString()
+    .split(/\r?\n/)
+    .filter((line) => /git|powershell/i.test(line))
+    .join('\n');
+}
+
+async function waitUntil(condition: () => boolean, ms: number): Promise<boolean> {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (condition()) {
+      return true;
+    }
+    await Bun.sleep(25);
+  }
+  return condition();
+}
+
+// Git does not stop its remote helper when it is stopped, so the adapter stops Git's descendants
+// too: by process group on POSIX, and from Windows PowerShell after Git on Windows. The server
+// accepts connections and never answers; each abort must close the helper's connection. A process
+// the test started before Git must keep running (a coarse check: it is not Git's descendant).
+describe('Bun aborting a transfer', () => {
+  test('stops the remote helper of clone, fetch and push, and nothing else', async () => {
+    const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-bun-helper-')));
+    const sockets = new Set<Socket>();
+    const server = createServer((socket) => {
+      sockets.add(socket);
+      socket.on('close', () => sockets.delete(socket));
+      socket.on('error', () => undefined);
+      socket.resume();
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/stall.git`;
+    const sibling = Bun.spawn([process.execPath, '-e', 'setInterval(() => {}, 60000)']);
+    let controller = new AbortController();
+    try {
+      const home = join(base, 'home');
+      await mkdir(home);
+      const ctx = {
+        runtime: createBunAdapters(),
+        home,
+        inheritEnv: { remove: PROXY_VARIABLES },
+        env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
+      };
+      const work = join(base, 'work');
+      const repo = await tg.init(ctx, work);
+      await tg.raw(repo, [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.com',
+        'commit',
+        '-q',
+        '--allow-empty',
+        '-m',
+        'initial',
+      ]);
+      await tg.raw(repo, ['remote', 'add', 'origin', url]);
+      warmWindowsPowerShell();
+
+      const runs: [string, (signal: AbortSignal) => Promise<unknown>][] = [
+        ['clone', (signal) => tg.clone(ctx, url, join(base, 'clone'), { signal })],
+        ['fetch', (signal) => tg.fetch(repo, { remote: 'origin', signal })],
+        [
+          'push',
+          (signal) => tg.push(repo, { remote: 'origin', refspec: 'HEAD:refs/heads/main', signal }),
+        ],
+      ];
+      for (const [name, run] of runs) {
+        controller = new AbortController();
+        const pending = run(controller.signal).then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+        expect(await waitUntil(() => sockets.size > 0, 10_000)).toBe(true);
+        const abortedAt = Date.now();
+        controller.abort();
+        const error = await pending;
+        expect(error).toBeInstanceOf(GitError);
+        expect((error as GitError).kind).toBe('Aborted');
+        const closed = await waitUntil(() => sockets.size === 0, HELPER_STOP_MS);
+        const after = Date.now() - abortedAt;
+        console.log(
+          `[platform-probe] bun ${process.platform} ${name}: closed=${closed} after ${after} ms`,
+        );
+        if (!closed && isWindows) {
+          console.log(`[platform-probe] bun pid ${process.pid}:\n${windowsProcesses()}`);
+        }
+        expect(closed).toBe(true);
+      }
+      expect(sibling.exitCode).toBeNull();
+    } finally {
+      // A failed check leaves no Git running.
+      controller.abort();
+      sibling.kill();
+      await sibling.exited;
+      for (const socket of sockets) {
+        socket.destroy();
+      }
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      await rm(base, { recursive: true, force: true }).catch(() => undefined);
+    }
+  }, 240_000);
 });

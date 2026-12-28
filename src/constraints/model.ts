@@ -259,7 +259,11 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
           .length > 0
       );
     case 'nonempty':
-      return (typeof value === 'string' || Array.isArray(value)) && value.length > 0;
+      // A Date (such as shallowSince) is always sent, so it counts as a nonempty value.
+      return (
+        ((typeof value === 'string' || Array.isArray(value)) && value.length > 0) ||
+        value instanceof Date
+      );
     case 'bytesPositive':
       return (lfsBytes(value) ?? 0) > 0;
     case 'timestampNotDefault':

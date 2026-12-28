@@ -220,6 +220,7 @@ describe('stashShow', () => {
     const refused: StashShowOpts[] = [
       { index: -1 },
       { index: 1.5 },
+      // @ts-expect-error -- the types refuse this combination too
       { includeUntracked: true, onlyUntracked: true },
       { findRenames: 101 },
       { findRenames: -1 },

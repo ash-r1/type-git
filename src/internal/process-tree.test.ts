@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   groupDescendants,
+  isGitBackgroundProcess,
   type ProcessEntry,
   parseProcStat,
   parsePsTable,
@@ -34,11 +35,60 @@ describe('parseProcStat', () => {
 });
 
 describe('parsePsTable', () => {
+  it('reads the command line after the numbers, split on whitespace', () => {
+    expect(
+      parsePsTable('  7  1  7 /usr/bin/git  credential-cache--daemon /tmp/s\n 8 7 7 \n'),
+    ).toEqual([
+      { pid: 7, ppid: 1, pgid: 7, argv: ['/usr/bin/git', 'credential-cache--daemon', '/tmp/s'] },
+      { pid: 8, ppid: 7, pgid: 7 },
+    ]);
+  });
+
   it('reads three numbers per line and skips the rest', () => {
     expect(parsePsTable('    1     0     1\n  300   1  300\nPID PPID PGID\n 5 4\n\n')).toEqual([
       { pid: 1, ppid: 0, pgid: 1 },
       { pid: 300, ppid: 1, pgid: 300 },
     ]);
+  });
+});
+
+describe('isGitBackgroundProcess', () => {
+  it('recognizes the daemons Git starts to outlive the command', () => {
+    for (const argv of [
+      ['git', 'fsmonitor--daemon', 'run', '--detach', '--ipc-threads=8'],
+      ['/usr/libexec/git-core/git', 'credential-cache--daemon', '/home/u/.cache/git/socket'],
+      ['/usr/libexec/git-core/git-credential-cache--daemon', '/tmp/s'],
+    ]) {
+      expect(isGitBackgroundProcess(argv, false)).toBe(true);
+      expect(isGitBackgroundProcess(argv, true)).toBe(true);
+    }
+  });
+
+  it('recognizes a detached maintenance run only on Windows', () => {
+    const argv = ['git', 'maintenance', 'run', '--auto', '--no-quiet', '--detach'];
+    expect(isGitBackgroundProcess(argv, false)).toBe(false);
+    expect(isGitBackgroundProcess(argv, true)).toBe(true);
+    expect(isGitBackgroundProcess(['C:\\Git\\mingw64\\bin\\GIT.EXE', ...argv.slice(1)], true)).toBe(
+      true,
+    );
+    expect(isGitBackgroundProcess(['git', 'maintenance', 'run', '--no-detach'], true)).toBe(false);
+    expect(isGitBackgroundProcess(['git', 'maintenance', 'start', '--detach'], true)).toBe(false);
+  });
+
+  it('leaves out everything else', () => {
+    for (const argv of [
+      [],
+      ['git'],
+      ['git', 'fetch', 'fsmonitor--daemon'],
+      ['git', '-c', 'x=y', 'fsmonitor--daemon'],
+      ['git-remote-https', 'origin', 'https://example.com/fsmonitor--daemon'],
+      ['sh', 'fsmonitor--daemon'],
+      ['/opt/notgit', 'credential-cache--daemon'],
+      ['GIT', 'fsmonitor--daemon'],
+    ]) {
+      expect(isGitBackgroundProcess(argv, false)).toBe(false);
+    }
+    expect(isGitBackgroundProcess(['git.exe', 'fsmonitor--daemon'], false)).toBe(false);
   });
 });
 
@@ -62,6 +112,39 @@ describe('groupDescendants', () => {
   it('finds nothing for a pid that is not a child of the caller, or is not listed', () => {
     expect(groupDescendants(300, 100, table)).toEqual([]);
     expect(groupDescendants(999, 100, table)).toEqual([]);
+  });
+
+  it("leaves out Git's background processes and their descendants", () => {
+    const withDaemon: ProcessEntry[] = [
+      ...table,
+      { pid: 800, ppid: 200, pgid: 100, argv: ['git', 'credential-cache--daemon', '/tmp/s'] },
+      { pid: 801, ppid: 800, pgid: 100, argv: ['sleep', '1'] },
+      { pid: 900, ppid: 300, pgid: 100 },
+    ];
+    expect(groupDescendants(200, 100, withDaemon)).toEqual([300, 400, 900]);
+    // A reader for the command lines the table does not hold; one it cannot read is signalled.
+    const argvOf = (entry: ProcessEntry): readonly string[] | undefined => {
+      if (entry.pid === 400) {
+        throw new Error('gone');
+      }
+      return entry.pid === 900 ? ['git', 'fsmonitor--daemon', 'run'] : entry.argv;
+    };
+    expect(groupDescendants(200, 100, withDaemon, argvOf)).toEqual([300, 400]);
+  });
+
+  it('recognizes a background process at a program path that ps split on its spaces', () => {
+    const withDaemon: ProcessEntry[] = [
+      { pid: 200, ppid: 100, pgid: 100 },
+      {
+        pid: 300,
+        ppid: 200,
+        pgid: 100,
+        argv: ['/Applications/Git', 'Client.app/bin/git', 'credential-cache--daemon', '/tmp/s'],
+      },
+      { pid: 301, ppid: 300, pgid: 100, argv: ['sleep', '1'] },
+      { pid: 400, ppid: 200, pgid: 100, argv: ['/opt/My', 'Tools/git-remote-https', 'origin'] },
+    ];
+    expect(groupDescendants(200, 100, withDaemon)).toEqual([400]);
   });
 
   it('stops on a cycle', () => {

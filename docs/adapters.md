@@ -186,14 +186,44 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
 
 Resolve with `SpawnResult`:
 
-- `exitCode`: the process exit code, or `-1` when unknown (for example, killed by a signal).
+- `exitCode`: the process exit code, or `-1` when unknown or when a signal stopped the process
+  (the built-in adapters report `-1` then, not the shell's `128 + n`, wherever the runtime reports
+  the signal; Deno on Windows reports none, so a killed process there has an ordinary code).
 - `signal`: the terminating signal name, if any.
 - `aborted`: `true` when the process was stopped because `signal` fired.
 - `stdout` / `stderr`: the complete output. `stderr` is always text.
 
-A non-zero exit is **not** an adapter error: resolve normally and let the caller decide.
-Reject only when the process could not be started or driven (the runner wraps the rejection
-in a `GitError` with kind `SpawnFailed`, or `Aborted` if the call's signal had fired).
+A non-zero exit is **not** an adapter error: resolve normally and let the caller decide. Reject only
+when the process could not be started or driven (the runner wraps the rejection in a `GitError` with
+kind `SpawnFailed`, or `Aborted` if the call's signal had fired). The Node and Deno adapters also
+stop Git (with its descendants, as for an abort) and reject with a `GitError` of kind
+`OutputTooLarge` when text stdout grows past the longest string V8 can hold
+(`buffer.constants.MAX_STRING_LENGTH` in Node, about 536 million characters); in Node appending past
+it would throw where no caller can catch it, and in Deno Git would be left blocked on the full pipe.
+The runner adds the command to that error. Bytes output (`spawnBytes`) is not bound by the string
+length. `spawnStreaming` keeps streaming the lines in that case, and only its `wait()` rejects.
+
+A caller that stops iterating a `spawnStreaming` handle's `stdout` or `stderr` early (`break`)
+closes that pipe in all three built-in adapters, so Git stops at its next write to it (`SIGPIPE`)
+instead of running on while the adapter collects the rest for `wait()`. (Bun on macOS starts its
+children with `SIGPIPE` blocked: Git then gets `EPIPE` and exits with code 141 instead.) Git is not
+signalled then, so a process it started that keeps running, such as the remote helper of a `fetch`,
+is left running as when Git exits on its own; call `kill()` or dispose the handle to stop them too.
+(The adapters do not do this themselves: a closed `stdout` stops Git only if it writes there again,
+so a `fetch` whose output is abandoned still runs to the end, and once Git has exited its
+descendants can no longer be told from other processes.)
+
+All three adapters keep a `spawnStreaming` handle's whole output for `wait()`, read or not. Bun
+and Deno split each stream in two (`ReadableStream.tee()`), one for the iteration and one for
+`wait()`, so output on a stream that is never iterated is also queued for the iteration until
+the handle settles, about twice the memory Node needs. Iterate both streams, or stop iterating
+the one you do not need, when the output can be large.
+
+When a built-in adapter cannot start the program, the error it rejects with is the runtime's
+own, and its message differs: Node `spawn <program> ENOENT`, Bun
+`ENOENT: no such file or directory, posix_spawn '<program>'`, Deno
+`Failed to spawn '<program>': No such file or directory (os error 2)` (a `NotFound`). Through
+type-git's functions every one of them becomes a `GitError` of kind `SpawnFailed`.
 
 `handlers.onStderr` is supplied only when progress callbacks or trace hooks need incremental
 stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used by the runner.
@@ -248,7 +278,15 @@ command's output. Empty input is never written, so it is never reported.
   disposing a handle do the same. Besides remote helpers, this reaches every descendant in the
   group at that moment, as Ctrl-C would: hooks, credential helpers, editors, askpass programs,
   `git-lfs filter-process`, and a background process that has not left the group, with
-  `SIGKILL` when `killSignal` is `SIGKILL`. Not signalled: a descendant that left the group (one
+  `SIGKILL` when `killSignal` is `SIGKILL`. Not signalled either: Git's own background processes,
+  which Git starts to outlive the command, recognized by their command line (`git` or
+  `git-<command>` as the program, then `fsmonitor--daemon` or `credential-cache--daemon`), and
+  their descendants. Before Git 2.55, `git fsmonitor--daemon` stays in Git's group (Git 2.55 and
+  later start it in a session of its own), and `git credential-cache--daemon` does too, though it
+  stops being Git's descendant once the `git credential-cache` that started it exits. Automatic
+  `gc` and `maintenance` (`git maintenance run --auto --detach`) start a new session of their own
+  after their foreground tasks, which are part of the command and are signalled, as by Ctrl-C;
+  Git removes its lock files on `SIGTERM`. Not signalled: a descendant that left the group (one
   that called `setsid()`, as the ssh ControlPersist background process does) and everything
   below it; processes the spawned process left behind when it exited before the
   abort (they are no longer its descendants); and every descendant when the table cannot be read
@@ -258,10 +296,53 @@ command's output. Empty input is never written, so it is never reported.
   longer only while a `ps` blocked in the kernel finishes its system call (no signal can cut that
   short). Node and Bun read the table synchronously in the abort listener (on Linux, a `/proc` scan
   that takes about a millisecond per hundred processes); Deno can only run `ps` asynchronously,
-  so it signals the process once `ps` has answered, usually some tens of milliseconds later. On
-  Windows only the spawned process is signalled, so the helper keeps running there. The process
-  itself is started as before (no new session or process group), so Ctrl-C and Git's terminal
-  prompts are unchanged.
+  so it signals the process once `ps` has answered, usually some tens of milliseconds later.
+  The process itself is started as before (no new session or process group), so Ctrl-C and
+  Git's terminal prompts are unchanged.
+- On Windows the helper (`git-remote-http.exe`, under one or two `git.exe` wrappers) also keeps
+  running after Git is ended, with its connection open (checked on the GitHub Actions Windows
+  runner with Git for Windows 2.56 for `clone`, `fetch` and `push` in Node, Bun and Deno).
+  Windows has no process groups to signal and does not reparent: a process keeps the pid of
+  its exited parent as its parent pid, and Windows reuses pids, so a parent pid alone does not
+  tell Git's helper from an unrelated process (this is why `taskkill /T` is not used). The
+  built-in adapters first end the spawned process, as before, and then start Windows
+  PowerShell (`%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`, never looked up
+  on `PATH`) without waiting for it. It lists the processes with their creation times
+  (`Win32_Process`) and ends the processes that name the ended process as their parent and were
+  created between its start and its end (the window opens 20 ms before the start, since Windows
+  stamps creation times from a coarser clock; a process stamped in those 20 ms is taken only
+  when it is Git, `git.exe` or `git-<command>.exe`, since it may also be a child of the pid's
+  previous holder), and, below those, every process created after the
+  parent it names. It ends each one through a handle it opens first, and only when the process
+  behind that handle still has the listed creation time, so a pid freed and reused in the
+  meantime is left alone. Nothing is started when the wall clock and the monotonic clock
+  disagree by more than a second on the time since the spawn (the clock was changed, or `Date`
+  is faked, as by test fake timers). Git's background processes and their descendants are left
+  running, as on POSIX, and so is `git maintenance run --detach` (the automatic maintenance after
+  `fetch`, `commit`, `merge` and others): Git for Windows cannot detach it, so it runs under Git,
+  and ending it would leave its lock files. They are recognized by the process name (`git.exe` or
+  `git-<command>.exe`) and the command line after the program, split on whitespace. The abort
+  is not delayed by it; the helper is usually gone within a second or two, the time PowerShell
+  takes to start. `SpawnHandle.kill()` and disposing a handle do the same. Nothing more than
+  before happens when PowerShell is missing, cannot start, fails or is slow: the call has already
+  resolved (checked on the GitHub Actions runner: with the execution policy set to `Restricted`
+  by group policy the script runs as usual, since it is passed with `-EncodedCommand`; in
+  Constrained Language Mode it runs without an error in about half a second but ends nothing;
+  with `powershell.exe` disallowed by a software restriction policy, starting it fails at
+  once). It gets Windows PowerShell's own `PSModulePath`, since one inherited from PowerShell 7 can keep its modules from loading. Deno
+  starts it only with an unscoped `--allow-run` and access to the `SystemRoot` variable (checked
+  with `Deno.permissions.querySync`). Not ended: descendants of processes the spawned process
+  left behind when it exited before the abort, processes created after PowerShell has listed
+  them, and everything when the program exits right after the abort, before PowerShell is done
+  (seen under Node, Bun and Deno; started detached, without a console, PowerShell does not run
+  the script).
+  Not ruled out, though narrow (not observed): under Bun and Deno, when the spawned process
+  exits by itself and Windows hands its pid to a new process in the few milliseconds before the
+  runtime reports the exit, an abort in that moment also ends the new process's children
+  created by then, since they name the pid and fall in the window (Node keeps the process handle
+  open until it reports the exit, so the pid cannot be reused before). Below the first level, a
+  process created in the same timer tick (15.6 ms by default) as the parent it names, by an
+  earlier holder of that parent's pid, is not told apart either.
 - A descendant that keeps running holds the output pipes open. So that the call does not wait
   for it, the built-in adapters stop waiting for output 100 ms after the aborted process has
   exited (or, when the abort comes later, 100 ms after the abort):
@@ -327,6 +408,52 @@ committed, so deleting it does not lose the file it locks. The aborted operation
 have stopped half way (a commit object written but the branch not moved, or a checkout that
 updated part of the worktree), so check the state with `git status` before going on.
 
+### Aborting a transfer
+
+The following was checked with real Git (2.43 on Linux, 2.56.1 on macOS and Windows) and
+git-lfs 3.8.1, with each of the Node, Bun and Deno adapters, by aborting while data was flowing
+or while Git waited for a credential: `clone`, `fetch` and `push` over smart HTTP and over ssh
+(with a `GIT_SSH_COMMAND` script in place of an ssh client), `lfsPull` and `lfsPush` over HTTP,
+`clone` with `recurseSubmodules` and `submoduleUpdate` (both with `jobs: 3`), `clone` and `fetch`
+while a credential helper or `GIT_ASKPASS` program had not answered, and `restore` and `diff` in
+a partial clone (`filter: 'blob:none'`) while Git fetched the missing objects. In every case the
+call rejected with kind `Aborted`, no Git process, remote helper, ssh command, credential helper
+or git-lfs process of the call was left running (except as noted for Windows below), an aborted
+`clone` removed its destination (on Windows with `recurseSubmodules` after retrying, see below),
+and on Linux and macOS running the same command again in the
+same repository succeeded (`git fsck` reported no errors afterwards).
+
+- Git can leave a temporary pack, `objects/pack/tmp_pack_*`, when it writes what it receives
+  with `git index-pack`: a fetch of at least `fetch.unpackLimit` objects (100 by default) and the
+  fetch of a partial clone's missing objects. Git leaves it on a terminal's Ctrl-C as well. It
+  does not get in the way of later commands; `git count-objects -v` counts it as garbage, and
+  `git gc` removes it once it is older than `gc.pruneExpire` (two weeks by default), or at once
+  with `--prune=now`. A smaller fetch is unpacked into loose objects and leaves nothing.
+- git-lfs keeps the part of each object it had downloaded when `git lfs pull` was aborted, under
+  `.git/lfs/incomplete/`. A later pull that succeeds does not remove them, nor does
+  `git lfs prune`, and type-git leaves them too. They can be deleted when no git-lfs process is
+  running in the repository.
+- The server is a separate matter. A smart HTTP server can keep its `git receive-pack` running
+  after the client has gone, until it notices that the connection is closed.
+- On Windows, where Git is ended without a chance to clean up, the abort also leaves what an
+  interrupted Git leaves (see [Lock files left by an abort](#lock-files-left-by-an-abort)): for
+  example `index.lock` after `restore` in a partial clone, and, after `submoduleUpdate`, a
+  submodule whose clone was cut short, for which the next `submoduleUpdate` fails with
+  `Unable to find current revision in submodule path`. Remove that submodule's Git directory
+  (`.git/modules/<name>`) and its directory in the worktree, then update again. `clone` removes
+  its destination as elsewhere; with `recurseSubmodules` the submodules' Git processes still
+  hold files open for a moment after the abort, so the removal is retried for about three
+  seconds and is given up (leaving the destination) if it still fails. A submodule's Git that has
+  not been ended yet can also create files in the destination again after it was removed.
+- On Windows, a program started by a shell script that Git runs (a credential helper or
+  `GIT_ASKPASS` program written as a script, and likewise a hook or a `GIT_SSH_COMMAND` script)
+  is left running: Git for Windows runs the script with its MSYS2 `sh`, which starts programs
+  through an intermediate process that exits, so their parent process id names no running
+  process and the abort cannot tell them from unrelated processes. The `sh` itself is ended. In
+  the check, the `sleep` a helper script was waiting on kept running.
+- Not checked: a real ssh client (OpenSSH, including connection sharing with `ControlMaster`,
+  or PuTTY's `plink`) and transfers through a proxy.
+
 ## Without `spawnBytes`
 
 `spawnBytes` is optional. Without it, any call that requests byte output
@@ -340,7 +467,10 @@ already aborted returns `aborted: true` first. Text-output calls are unaffected.
 The runner and command functions call these `FsAdapter` methods:
 
 - `exists` / `deleteDirectory`: `clone` and `init` check whether the destination already
-  exists, and remove a destination they created if the call is aborted.
+  exists, and remove a destination they created if the call is aborted. That removal is
+  best-effort: a failure with `EBUSY`, `EPERM`, `EACCES`, `ENOTEMPTY`, `EMFILE` or `ENFILE`
+  (or Deno's `Busy` or `PermissionDenied`) is retried for about three seconds, and a removal that
+  still fails, or fails otherwise, is given up and the call rejects with `Aborted` all the same.
 
 - `createTempFile` / `deleteFile`: `deleteFile` on a path returned by `createTempFile` should
   release everything that call allocated (the built-in adapters also remove the private

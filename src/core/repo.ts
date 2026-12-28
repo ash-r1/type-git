@@ -397,9 +397,17 @@ export type FetchOpts = CheckedOptions<
     keep?: boolean;
     /** Allow updating the current branch head */
     updateHeadOk?: boolean;
-    /** Deepen a shallow repository by date */
+    /**
+     * Deepen a shallow repository by date (`--shallow-since`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowSince?: string | Date;
-    /** Deepen a shallow repository excluding specified revision */
+    /**
+     * Deepen a shallow repository excluding specified revision (`--shallow-exclude`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowExclude?: string | string[];
     /** Deepen a shallow repository by specified number of commits */
     deepen?: number;
@@ -688,18 +696,24 @@ export type GrepOpts = {
 };
 
 /** Options for `grep`. */
-export type GrepLinesOpts = GrepOpts & {
-  /** Stop after this many matching lines in each file (`-m`, Git 2.38+) */
-  maxCount?: number | undefined;
-  /** Report each match on its own instead of the whole line (`-o`); refused with `invertMatch` */
-  onlyMatching?: boolean | undefined;
-};
+export type GrepLinesOpts = CheckedOptions<
+  GrepOpts & {
+    /** Stop after this many matching lines in each file (`-m`, Git 2.38+) */
+    maxCount?: number | undefined;
+    /** Report each match on its own instead of the whole line (`-o`); refused with `invertMatch` */
+    onlyMatching?: boolean | undefined;
+  },
+  'grep'
+>;
 
 /** Options for `grepFiles`. */
-export type GrepFilesOpts = GrepOpts & {
-  /** List the files that do not match instead (`-L`) */
-  withoutMatch?: boolean | undefined;
-};
+export type GrepFilesOpts = CheckedOptions<
+  GrepOpts & {
+    /** List the files that do not match instead (`-L`) */
+    withoutMatch?: boolean | undefined;
+  },
+  'grepFiles'
+>;
 
 /** A file reported by `grep` or `grepFiles`. */
 export type GrepFile = {
@@ -741,60 +755,64 @@ export type GrepResult = {
 /**
  * Options for git describe
  */
-export type DescribeOpts = {
-  /** Use any ref, not only annotated tags (`--all`). The name (`DescribeResult.name` with `long`) then has its kind, such as `heads/main` or `tags/v1.0`. */
-  all?: boolean | undefined;
-  /** Use lightweight tags too (`--tags`) */
-  tags?: boolean | undefined;
-  /**
-   * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
-   * as `v1.0~2` (`--contains`). Git ignores `long`,
-   * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
-   * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
-   * which Git before 2.56 ignores.
-   */
-  contains?: boolean | undefined;
-  /**
-   * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
-   * commit by the tag alone. Git refuses it with `long`.
-   */
-  abbrev?: number | undefined;
-  /**
-   * Consider this many most recent tags (`--candidates=<n>`, Git's default is 10). 0 means
-   * `exactMatch`, and `exactMatch` wins when both are set.
-   */
-  candidates?: number | undefined;
-  /** Only describe a commit that a tag points at; Git fails otherwise (`--exact-match`) */
-  exactMatch?: boolean | undefined;
-  /**
-   * Print the long form `<tag>-<n>-g<hash>` even when a tag points at the commit (`--long`), and
-   * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
-   */
-  long?: boolean | undefined;
-  /** Only use tags matching these shell globs (`--match`, repeated) */
-  match?: string | readonly string[] | undefined;
-  /** Do not use tags matching these shell globs (`--exclude`, repeated) */
-  exclude?: string | readonly string[] | undefined;
-  /** Describe by the abbreviated object name when no tag can (`--always`) */
-  always?: boolean | undefined;
-  /** Follow only the first parent of merge commits (`--first-parent`) */
-  firstParent?: boolean | undefined;
-  /**
-   * Describe the working tree and append a mark when it has changes (`--dirty[=<mark>]`, mark
-   * `-dirty` for `true`). Cannot be combined with a commit. `DescribeResult.dirty` reports the
-   * state only with `long`. A custom mark must not be empty or hold a line feed or `:` (it could
-   * not be told apart from a blob path), nor, with `long`, start with a hexadecimal digit or end
-   * like `-g<hash>` (it could not be told apart from the object name).
-   */
-  dirty?: boolean | string | undefined;
-  /**
-   * Like `dirty`, and also append a mark when the working tree cannot be checked
-   * (`--broken[=<mark>]`, mark `-broken` for `true`). Cannot be combined with a commit. The
-   * same rules as for `dirty` apply to a custom mark, and with `long` neither mark may end with
-   * the other. `DescribeResult.broken` reports the state only with `long`.
-   */
-  broken?: boolean | string | undefined;
-};
+export type DescribeOpts = CheckedOptions<
+  {
+    /** Use any ref, not only annotated tags (`--all`). The name (`DescribeResult.name` with `long`) then has its kind, such as `heads/main` or `tags/v1.0`. */
+    all?: boolean | undefined;
+    /** Use lightweight tags too (`--tags`) */
+    tags?: boolean | undefined;
+    /**
+     * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
+     * as `v1.0~2` (`--contains`). Git ignores `long`,
+     * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
+     * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
+     * which Git before 2.55 ignores (refused on every release, so the result does not depend on
+     * the Git version).
+     */
+    contains?: boolean | undefined;
+    /**
+     * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
+     * commit by the tag alone. Git refuses it with `long`.
+     */
+    abbrev?: number | undefined;
+    /**
+     * Consider this many most recent tags (`--candidates=<n>`, Git's default is 10). 0 means
+     * `exactMatch`, and `exactMatch` wins when both are set.
+     */
+    candidates?: number | undefined;
+    /** Only describe a commit that a tag points at; Git fails otherwise (`--exact-match`) */
+    exactMatch?: boolean | undefined;
+    /**
+     * Print the long form `<tag>-<n>-g<hash>` even when a tag points at the commit (`--long`), and
+     * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
+     */
+    long?: boolean | undefined;
+    /** Only use tags matching these shell globs (`--match`, repeated) */
+    match?: string | readonly string[] | undefined;
+    /** Do not use tags matching these shell globs (`--exclude`, repeated) */
+    exclude?: string | readonly string[] | undefined;
+    /** Describe by the abbreviated object name when no tag can (`--always`) */
+    always?: boolean | undefined;
+    /** Follow only the first parent of merge commits (`--first-parent`) */
+    firstParent?: boolean | undefined;
+    /**
+     * Describe the working tree and append a mark when it has changes (`--dirty[=<mark>]`, mark
+     * `-dirty` for `true`). Cannot be combined with a commit. `DescribeResult.dirty` reports the
+     * state only with `long`. A custom mark must not be empty or hold a line feed or `:` (it could
+     * not be told apart from a blob path), nor, with `long`, start with a hexadecimal digit or end
+     * like `-g<hash>` (it could not be told apart from the object name).
+     */
+    dirty?: boolean | string | undefined;
+    /**
+     * Like `dirty`, and also append a mark when the working tree cannot be checked
+     * (`--broken[=<mark>]`, mark `-broken` for `true`). Cannot be combined with a commit. The
+     * same rules as for `dirty` apply to a custom mark, and with `long` neither mark may end with
+     * the other. `DescribeResult.broken` reports the state only with `long`.
+     */
+    broken?: boolean | string | undefined;
+  },
+  'describe'
+>;
 
 /** The result of `describe` without `long`: the description as Git prints it. */
 export type DescribeOutput = {
@@ -1486,9 +1504,17 @@ export type PullOpts = CheckedOptions<
     keep?: boolean;
     /** Limit fetching depth */
     depth?: number;
-    /** Deepen shallow clone since date */
+    /**
+     * Deepen shallow clone since date (`--shallow-since`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowSince?: string | Date;
-    /** Deepen shallow clone excluding revision */
+    /**
+     * Deepen shallow clone excluding revision (`--shallow-exclude`).
+     * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
+     * `unshallow`, so that combination is refused before Git runs.
+     */
     shallowExclude?: string | string[];
     /** Deepen shallow clone by specified commits */
     deepen?: number;
@@ -1631,23 +1657,26 @@ export type StashStoreOpts = {
 };
 
 /** Options for `stashShow`. */
-export type StashShowOpts = {
-  /**
-   * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
-   * larger numbers as timestamps. The latest entry by default.
-   */
-  index?: number | undefined;
-  /** Also show the untracked files saved in the entry (`--include-untracked`, Git 2.32+) */
-  includeUntracked?: boolean | undefined;
-  /** Show only the untracked files saved in the entry (`--only-untracked`, Git 2.32+) */
-  onlyUntracked?: boolean | undefined;
-  /**
-   * Detect renames (`-M`, or `-M<n>%` with a minimum similarity percentage from 1 to 100). `false`
-   * sends `--no-renames`. Defaults to `true` (50%, Git's default), whatever `diff.renames` says;
-   * copies are never reported.
-   */
-  findRenames?: boolean | number | undefined;
-};
+export type StashShowOpts = CheckedOptions<
+  {
+    /**
+     * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
+     * larger numbers as timestamps. The latest entry by default.
+     */
+    index?: number | undefined;
+    /** Also show the untracked files saved in the entry (`--include-untracked`, Git 2.32+) */
+    includeUntracked?: boolean | undefined;
+    /** Show only the untracked files saved in the entry (`--only-untracked`, Git 2.32+) */
+    onlyUntracked?: boolean | undefined;
+    /**
+     * Detect renames (`-M`, or `-M<n>%` with a minimum similarity percentage from 1 to 100). `false`
+     * sends `--no-renames`. Defaults to `true` (50%, Git's default), whatever `diff.renames` says;
+     * copies are never reported.
+     */
+    findRenames?: boolean | number | undefined;
+  },
+  'stashShow'
+>;
 
 /** A file changed by a stash entry. */
 export type StashShowEntry = {
@@ -2467,19 +2496,22 @@ export type SubmoduleStatusOpts = {
 /**
  * Options for submodule summary
  */
-export type SubmoduleSummaryOpts = {
-  /** Limit to the specified number of commits */
-  limit?: number | undefined;
-  /** Compare the index with the submodule HEAD (`--files`). Cannot be combined with `cached`. */
-  files?: boolean | undefined;
-  /**
-   * Use the commit recorded in the index instead of the submodule HEAD (`--cached`).
-   * Cannot be combined with `files`.
-   */
-  cached?: boolean | undefined;
-  /** Skip submodules whose `ignore` setting is `all` (`--for-status`) */
-  forStatus?: boolean | undefined;
-};
+export type SubmoduleSummaryOpts = CheckedOptions<
+  {
+    /** Limit to the specified number of commits */
+    limit?: number | undefined;
+    /** Compare the index with the submodule HEAD (`--files`). Cannot be combined with `cached`. */
+    files?: boolean | undefined;
+    /**
+     * Use the commit recorded in the index instead of the submodule HEAD (`--cached`).
+     * Cannot be combined with `files`.
+     */
+    cached?: boolean | undefined;
+    /** Skip submodules whose `ignore` setting is `all` (`--for-status`) */
+    forStatus?: boolean | undefined;
+  },
+  'submoduleSummary'
+>;
 
 /**
  * Options for submodule foreach
@@ -2506,11 +2538,23 @@ export type SubmoduleAbsorbGitDirsOpts = {
 };
 
 /**
- * Options for submodule set-branch
+ * Options for submodule set-branch. `Branch` is the branch argument of `submoduleSetBranch`: when
+ * it is a non-empty literal (a union that includes `''` is checked at runtime only), `default` must
+ * be `false` or left out, because Git refuses `--default` together with `--branch`. An empty
+ * branch without `default: true` is refused at runtime only.
  */
-export type SubmoduleSetBranchOpts = {
-  /** Set the default tracking branch */
-  default?: boolean | undefined;
+export type SubmoduleSetBranchOpts<Branch extends string = string> = {
+  /**
+   * `--default`: remove `submodule.<name>.branch` from `.gitmodules`, so that the submodule follows
+   * the default branch of its remote again. Pass an empty branch with it, as in
+   * `submoduleSetBranch(repo, path, '', { default: true })`; a non-empty branch is refused. Git
+   * fails when the submodule has no branch set.
+   */
+  default?: string extends Branch
+    ? boolean | undefined
+    : Branch extends ''
+      ? boolean | undefined
+      : false | undefined;
 };
 
 /**
@@ -3265,7 +3309,8 @@ export type WorktreeAddOpts = CheckedOptions<
      * Base the branch named after the path on a same-named remote-tracking branch
      * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
      * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
-     * ignores it otherwise.
+     * ignores it otherwise. `true` is refused with `branch` or `forceBranch`, where Git would start
+     * the new branch at HEAD instead; leave it out and pass the remote-tracking branch as `commitish`.
      */
     guessRemote?: boolean;
     /**
