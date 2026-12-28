@@ -3305,7 +3305,7 @@
     },
     "total": "61767339628394700",
     "accepted": "3618134829310464",
-    "nodes": 1033,
+    "nodes": 1031,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",
       "rebase.backend": "{\"apply\":true,\"updateRefs\":true}",

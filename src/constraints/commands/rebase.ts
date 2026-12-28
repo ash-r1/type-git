@@ -71,7 +71,7 @@ export const rebaseConstraints = [
   {
     id: 'rebase.apply-root-without-onto',
     kind: 'forbid',
-    when: [active('apply'), active('root'), { key: 'onto', test: 'inactive' }],
+    when: [active('root'), { key: 'onto', test: 'inactive' }, active('apply')],
     origin: 'git',
     reason: '--root without --onto implies the merge backend, which --apply cannot use.',
     source: git('builtin/rebase.c'),
@@ -80,9 +80,9 @@ export const rebaseConstraints = [
     id: 'rebase.whitespace-root-without-onto',
     kind: 'forbid',
     when: [
-      { key: 'whitespace', test: 'nonempty' },
       active('root'),
       { key: 'onto', test: 'inactive' },
+      { key: 'whitespace', test: 'nonempty' },
     ],
     origin: 'git',
     reason: '--root without --onto implies the merge backend, which --whitespace cannot use.',
@@ -91,7 +91,7 @@ export const rebaseConstraints = [
   {
     id: 'rebase.apply-reapply-without-keepBase',
     kind: 'forbid',
-    when: [active('apply'), present('reapplyCherryPicks'), { key: 'keepBase', test: 'inactive' }],
+    when: [present('reapplyCherryPicks'), { key: 'keepBase', test: 'inactive' }, active('apply')],
     origin: 'git',
     reason:
       '--[no-]reapply-cherry-picks without --keep-base implies the merge backend, which --apply cannot use.',
@@ -101,9 +101,9 @@ export const rebaseConstraints = [
     id: 'rebase.whitespace-reapply-without-keepBase',
     kind: 'forbid',
     when: [
-      { key: 'whitespace', test: 'nonempty' },
       present('reapplyCherryPicks'),
       { key: 'keepBase', test: 'inactive' },
+      { key: 'whitespace', test: 'nonempty' },
     ],
     origin: 'git',
     reason:
