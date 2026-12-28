@@ -185,7 +185,7 @@ This means type-git's parsing is:
 ## Error Handling
 
 Git failures are thrown as a typed `GitError`. Invalid arguments are refused with
-`GitArgumentError` before Git starts.
+`GitArgumentError`, a `GitError` subclass, before Git starts.
 
 ```typescript
 import { GitError } from 'type-git';
@@ -216,6 +216,8 @@ try {
 | `UnsupportedGitVersion` | The installed Git is older than required |
 | `UnsafeRepoConfig` | An untrusted repository sets configuration that could run a program |
 | `StdinWriteFailed` | Git closed standard input before reading all of it (with `failOnStdinError: true`) |
+| `InvalidArgument` | An argument was refused before the command ran (`GitArgumentError`) |
+| `OutputTooLarge` | Git's text output was longer than a JavaScript string can hold (Node.js, Deno), so Git was stopped (with `spawnStreaming`, the lines keep coming and only `wait()` rejects) |
 
 The `category` property provides semantic error classification, making it easy to handle specific error types.
 

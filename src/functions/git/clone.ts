@@ -4,6 +4,7 @@ import type { CloneOpts } from '../../core/git.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { removeAbortedDestination } from '../../internal/aborted-destination.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 import { serverOptionArgs } from '../../internal/transport.js';
@@ -248,7 +249,7 @@ export async function clone(
       !destinationExisted &&
       !alreadyAborted
     ) {
-      await ctx.runtime.fs.deleteDirectory(path);
+      await removeAbortedDestination(ctx.runtime.fs, path);
     }
     throw error;
   }

@@ -197,7 +197,7 @@ Different JavaScript runtimes have different APIs:
 |-----------|---------|------|-----|
 | Spawn process | `child_process.spawn` | `Deno.Command` | `Bun.spawn` |
 | Read file | `fs.readFile` | `Deno.readTextFile` | `Bun.file().text()` |
-| Temp file | `os.tmpdir()` + `fs` | `Deno.makeTempFile` | `Bun.file` |
+| Temp file | `fs.mkdtemp` in `os.tmpdir()` | `Deno.makeTempDir` | `fs.mkdtemp` in `os.tmpdir()` |
 
 ### Adapter Architecture
 

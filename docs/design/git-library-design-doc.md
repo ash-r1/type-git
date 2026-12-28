@@ -569,7 +569,7 @@ await repo.lfs.prune()
 
 #### 10.3.4 実装方針
 
-```typescript
+```text
 async preUpload(opts?: LfsPreUploadOpts): Promise<LfsPreUploadResult> {
   // 1. アップロード対象の OID を取得
   const oids = opts?.oids ?? await this.detectPendingLfsObjects()
