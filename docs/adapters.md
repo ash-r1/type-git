@@ -229,17 +229,31 @@ command's output. Empty input is never written, so it is never reported.
   `aborted: true`. The built-in adapters send `killSignal` (`SIGTERM` when unset) and remove
   their abort listener when the process closes. They do not escalate to `SIGKILL`, because a
   killed Git leaves its lock files behind (see `killSignal` above): a child that ignores
-  `SIGTERM` keeps running, and the call resolves when it exits. Only the lock files of the
-  signalled Git process are removed, not those of its child processes. On Windows the process
+  `SIGTERM` keeps running, and the call resolves when it exits. Each signalled Git process
+  removes its own lock files; a descendant that is not signalled (see below) keeps its own. On Windows the process
   is ended forcefully whichever signal is sent, so an aborted Git leaves its lock files there
   (checked in CI for Bun and Deno with `git commit`; Node documents the same for `kill()`). A `killSignal`
   other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
   handle do not use `killSignal`. See [Lock files left by an abort](#lock-files-left-by-an-abort).
-- The signal reaches the spawned process only, not its descendants. An aborted `git fetch`
-  over HTTP, for example, leaves `git-remote-http` and `fetch-pack` running until the server
-  answers or closes the connection, and they keep the output pipes open. So that the call does
-  not wait for them, the built-in adapters stop waiting for output 100 ms after the aborted
-  process has exited (or, when the abort comes later, 100 ms after the abort):
+- Git does not stop every process it starts: it leaves its remote helper (`git remote-http`)
+  running when it is signalled, so an aborted `clone`, `fetch` or `push` over HTTP would keep
+  the helper and its connection open until the server answers or closes it. A terminal's Ctrl-C
+  does not have this problem, since it signals the whole foreground process group. On Linux,
+  macOS and the other POSIX systems, the built-in adapters do the same for the process they
+  stop: right before they signal it, they read the process table, and then send the same signal
+  to its descendants that are still in its process group. Node and Bun read `/proc` on Linux and
+  run `/bin/ps` elsewhere; Deno runs `/bin/ps`, and only when it has an unscoped `--allow-run`
+  (it checks with `Deno.permissions.querySync`, which never prompts). `SpawnHandle.kill()` and
+  disposing a handle do the same. Not signalled: a descendant that left the group (a daemon that
+  called `setsid()`, such as a `git maintenance` or ssh ControlPersist background process) and
+  everything below it; processes the spawned process left behind when it exited before the
+  abort (they are no longer its descendants); and every descendant when the table cannot be read
+  (no `/bin/ps`, or Deno without that permission). On Windows only the spawned process is
+  signalled, so the helper keeps running there. The process itself is started as before (no new
+  session or process group), so Ctrl-C and Git's terminal prompts are unchanged.
+- A descendant that keeps running holds the output pipes open. So that the call does not wait
+  for it, the built-in adapters stop waiting for output 100 ms after the aborted process has
+  exited (or, when the abort comes later, 100 ms after the abort):
   - Node closes the pipes and resolves with the output read so far, in `spawn`, `spawnBytes`
     and `spawnStreaming` (whose `stdout`/`stderr` iterations then end).
   - Bun and Deno resolve `spawn`/`spawnBytes` with empty `stdout` and `stderr` (the whole output

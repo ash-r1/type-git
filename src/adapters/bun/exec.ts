@@ -1,5 +1,8 @@
+import process from 'node:process';
 import { readBytes } from '../../internal/bytes.js';
 import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
+import { signalWithGroupDescendants } from '../../internal/process-tree.js';
+import { readProcessTable } from '../process-table.js';
 import { spawnProgram, windowsChildEnv } from '../windows-program.js';
 /**
  * Bun ExecAdapter implementation
@@ -36,6 +39,7 @@ export type BunExecGlobal = {
   ): {
     readonly stdout: ReadableStream<Uint8Array>;
     readonly stderr: ReadableStream<Uint8Array>;
+    readonly pid: number;
     readonly exited: Promise<number>;
     readonly exitCode: number | null;
     readonly signalCode: string | null;
@@ -43,6 +47,28 @@ export type BunExecGlobal = {
   };
 };
 declare const Bun: BunExecGlobal;
+
+/**
+ * Signal the process and its descendants that are still in its process group (Git's remote
+ * helpers, for example, which Git does not stop itself); see `internal/process-tree.ts`.
+ */
+function killCommand(
+  proc: ReturnType<BunExecGlobal['spawn']>,
+  signal: 'SIGTERM' | 'SIGKILL',
+): void {
+  signalWithGroupDescendants({
+    pid: proc.pid,
+    running: proc.exitCode === null && proc.signalCode === null,
+    parentPid: process.pid,
+    readTable: readProcessTable,
+    signalChild: (): void => {
+      proc.kill(signal);
+    },
+    signalPid: (pid: number): void => {
+      process.kill(pid, signal);
+    },
+  });
+}
 
 /**
  * Resolve the environment passed to the child process.
@@ -244,7 +270,7 @@ export class BunExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      proc.kill(killSignal);
+      killCommand(proc, killSignal);
     };
 
     if (signal) {
@@ -372,7 +398,7 @@ export class BunExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      proc.kill(killSignal);
+      killCommand(proc, killSignal);
     };
 
     if (signal) {
@@ -420,11 +446,11 @@ export class BunExecAdapter implements ExecAdapter {
       stderr: streamToAsyncIterable(stderr1),
       wait: (): Promise<SpawnResult> => waitPromise,
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
-        proc.kill(sig ?? 'SIGTERM');
+        killCommand(proc, sig ?? 'SIGTERM');
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (proc.exitCode === null) {
-          proc.kill('SIGTERM');
+          killCommand(proc, 'SIGTERM');
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup
