@@ -260,3 +260,29 @@ describe('values that cannot be printed as JSON', () => {
     await expect(argvOf(call)).rejects.toThrow('(got bigint).');
   });
 });
+
+describe('empty values in context-level functions', () => {
+  it.each([
+    [
+      'clone shallowExclude',
+      (git: tg.GitContext) =>
+        tg.clone(git, '../up.git', '/tmp/type-git-dropped/clone', { shallowExclude: '' }),
+      'clone: shallowExclude must not be empty',
+    ],
+    [
+      'clone shallowExclude item',
+      (git: tg.GitContext) =>
+        tg.clone(git, '../up.git', '/tmp/type-git-dropped/clone', { shallowExclude: ['v1', ''] }),
+      'clone: shallowExclude must not be empty',
+    ],
+    [
+      'globalConfigGetRaw type',
+      (git: tg.GitContext) => tg.globalConfigGetRaw(git, 'core.bare', { type: '' as never }),
+      'configGet: type must not be empty',
+    ],
+  ])('refuses %s before Git runs', async (_name, call, message) => {
+    const calls: string[][] = [];
+    await expect(call({ runtime: recording(calls) })).rejects.toThrow(message);
+    expect(calls).toEqual([]);
+  });
+});
