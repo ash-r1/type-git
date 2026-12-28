@@ -86,12 +86,13 @@ describe('for-each-repo internal help and callback order', () => {
       ['--help-all', '--git-completion-helper'],
     );
   });
-  // Git before 2.41 accepts an invalid key such as `--help-all` (exit 0) instead of refusing it.
-  it.skipIf(!gitAtLeast(2, 41))(
+  // Git before 2.41 accepts an invalid key such as `--help-all` (exit 0) instead of refusing it;
+  // Git 2.30 crashes (SIGSEGV) on it.
+  it.skipIf(!gitAtLeast(2, 31))(
     'keeps help-looking config values and final config lookup separate',
     async () => {
       const value = await compare([['--config', '--help-all']], ['--config=--help-all']);
-      expect(value.status).not.toBe(0);
+      expect(value.status !== 0).toBe(gitAtLeast(2, 41));
       await compare(
         [['--config', '--help-all'], ['--help-all']],
         ['--config=--help-all', '--help-all'],
@@ -101,7 +102,7 @@ describe('for-each-repo internal help and callback order', () => {
         ['--config=invalid-key', '--help-all'],
       );
       const invalid = await compare([['--config', 'invalid-key']], ['--config=invalid-key']);
-      expect(invalid.status).not.toBe(0);
+      expect(invalid.status !== 0).toBe(gitAtLeast(2, 41));
     },
   );
   // Git 2.30 crashes (SIGSEGV) on a key with no values.

@@ -65,3 +65,8 @@ jobs:
 
       - name: Run tests
         run: pnpm test:ci
+        env:
+          # The hosted image ships git-lfs, localedef and the locale sources; fail instead of
+          # skipping the real git-lfs and translated-message tests.
+          TYPE_GIT_REQUIRE_LFS: 'true'
+          TYPE_GIT_REQUIRE_LOCALEDEF: 'true'

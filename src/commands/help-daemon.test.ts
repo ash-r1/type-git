@@ -51,7 +51,7 @@ describe('help and daemon entrypoint grammars', () => {
     expect(version.status).toBe(0);
     const match = /git version (\d+)\.(\d+)/.exec(version.stdout);
     expect(match).not.toBe(null);
-    native255 = Number(match?.[1]) > 2 || (Number(match?.[1]) === 2 && Number(match?.[2]) >= 55);
+    native255 = Number(match?.[1]) > 2 || (Number(match?.[1]) === 2 && Number(match?.[2]) >= 48);
     const help = direct(['help', '-h']);
     expect(help.error).toBeUndefined();
     expect(help.signal).toBe(null);
@@ -267,8 +267,8 @@ describe('help and daemon entrypoint grammars', () => {
         const old = direct(['daemon', ...argv], packet);
         expect(old.error).toBeUndefined();
         expect(old.signal).toBe(null);
-        // Git 2.48 to 2.54 refuse the overflowing value (128); earlier releases wrap it.
-        expect(old.status, old.stderr).toBe(gitAtLeast(2, 48) ? 128 : 0);
+        // Releases before Git 2.48 wrap the overflowing value instead of refusing it.
+        expect(old.status, old.stderr).toBe(0);
         continue;
       }
       // These modern callbacks fail before a service request is consumed. Send
