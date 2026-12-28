@@ -196,8 +196,11 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
     sshd.stderr?.on('data', (data: Buffer) => {
       sshdLog += data.toString();
     });
-    for (let i = 0; i < 100 && !(await accepts(port)); i++) {
+    for (let i = 0; i < 100 && sshd.exitCode === null && !(await accepts(port)); i++) {
       await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (sshd.exitCode !== null || !(await accepts(port))) {
+      throw new Error(`sshd did not start (exit code ${sshd.exitCode}):\n${sshdLog}`);
     }
     const hostPub = execFileSync(SSH_KEYGEN, ['-y', '-f', hostKey], { encoding: 'utf8' }).trim();
     await writeFile(knownHosts, `[127.0.0.1]:${port} ${hostPub}\n`);
@@ -290,31 +293,37 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
         '-o ControlPersist=60',
       ]),
     );
-    const small = bareRepository('shared', { 'a.txt': 'shared\n' });
-    const stall = bareRepository('shared-stall', { 'a.txt': 'x\n' });
-    const clone = await tg.clone(shared, url(small), join(tempDir, 'shared-clone'));
-    await tg.remoteAdd(clone, 'stall', url(stall));
-    const controller = new AbortController();
-    setTimeout(() => controller.abort(), 1500);
-    const error = await rejection(() =>
-      tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
-    );
-    expect(error.kind).toBe('Aborted');
-    const check = () =>
-      execFileSync(
-        SSH,
-        ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'check', '127.0.0.1'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    try {
+      const small = bareRepository('shared', { 'a.txt': 'shared\n' });
+      const stall = bareRepository('shared-stall', { 'a.txt': 'x\n' });
+      const clone = await tg.clone(shared, url(small), join(tempDir, 'shared-clone'));
+      await tg.remoteAdd(clone, 'stall', url(stall));
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), 1500);
+      const error = await rejection(() =>
+        tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
       );
-    expect(() => check()).not.toThrow();
-    await tg.fetch(clone, { remote: 'origin' });
-    execFileSync(
-      SSH,
-      ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'exit', '127.0.0.1'],
-      {
-        stdio: 'ignore',
-      },
-    );
+      expect(error.kind).toBe('Aborted');
+      const check = () =>
+        execFileSync(
+          SSH,
+          ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'check', '127.0.0.1'],
+          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+        );
+      expect(() => check()).not.toThrow();
+      await tg.fetch(clone, { remote: 'origin' });
+    } finally {
+      try {
+        execFileSync(
+          SSH,
+          ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'exit', '127.0.0.1'],
+          { stdio: 'ignore' },
+        );
+      } catch {
+        // No master was left.
+      }
+      await rm(controlDir, { recursive: true, force: true });
+    }
   }, 60_000);
 
   it('classifies ssh failures', async () => {

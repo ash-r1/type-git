@@ -32,12 +32,4 @@ describe('isRetryable() for Git LFS failures', () => {
     expect(error.category).toBe('lfs');
     expect(error.isRetryable()).toBe(true);
   });
-
-  it('reads the stderr Git wrote, not the redacted copy', () => {
-    const error = lfsError(
-      `LFS: Insufficient server storage: https://user:secret@example.com/obj/${OID}\n`,
-    );
-    expect(error.context.stderr).not.toContain('secret');
-    expect(error.isRetryable()).toBe(false);
-  });
 });

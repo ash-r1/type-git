@@ -102,7 +102,8 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
             'bash',
             '-c',
             `cd '${dir}' || exit 1; (exec -a git sh fsmonitor--daemon) & sleep 30 & h=$!; ` +
-              `until [ -s pid ]; do sleep 0.05; done; echo "$(cat pid) $h"; wait`,
+              `i=0; until [ -s pid ] || [ $i -ge 200 ]; do sleep 0.05; i=$((i+1)); done; ` +
+              `echo "$(cat pid) $h"; wait`,
           ],
           signal: controller.signal,
         },
