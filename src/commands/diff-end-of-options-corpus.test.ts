@@ -4,6 +4,7 @@ import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
 type Row = {
+  command: 'diff' | 'diff --no-index';
   tokens: unknown[];
   argv: string[];
   valid: boolean;
