@@ -16111,6 +16111,330 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "stash",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "reading": "boundary"
+    },
+    {
+      "command": "stash",
+      "kind": "dash-dash",
+      "boundaryTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "wordTokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-q"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token '-q'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "-q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token '-q'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token '-h'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token '-h'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-h"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "-h",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token '--end-of-options'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token 'a'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-k"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "-k",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: subcommand wasn't specified; 'push' can't be assumed due to unexpected token 'a'"
+    },
+    {
+      "command": "stash",
+      "kind": "plain",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-m",
+          "msg"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "-q",
+        "-m",
+        "msg",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }
