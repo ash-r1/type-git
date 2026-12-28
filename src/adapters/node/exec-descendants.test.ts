@@ -89,7 +89,10 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
     // stays its child while that Git runs. A shell script named like it, run with `git` as argv[0],
     // stands for it; a `sleep` in the group stands for a helper.
     const dir = mkdtempSync(join(tmpdir(), 'tg-daemon-'));
-    writeFileSync(join(dir, 'fsmonitor--daemon'), 'while :; do sleep 1; done\n');
+    // It writes its pid once it runs as `git fsmonitor--daemon`: until the exec, the process still
+    // looks like the shell that forked it, which the abort would end as a helper (a slow machine
+    // can abort in between).
+    writeFileSync(join(dir, 'fsmonitor--daemon'), 'echo $$ > pid; while :; do sleep 1; done\n');
     try {
       const controller = new AbortController();
       let pids: number[] = [];
@@ -98,7 +101,8 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
           argv: [
             'bash',
             '-c',
-            `cd '${dir}' || exit 1; (exec -a git sh fsmonitor--daemon) & d=$!; sleep 30 & echo "$d $!"; wait`,
+            `cd '${dir}' || exit 1; (exec -a git sh fsmonitor--daemon) & sleep 30 & h=$!; ` +
+              `until [ -s pid ]; do sleep 0.05; done; echo "$(cat pid) $h"; wait`,
           ],
           signal: controller.signal,
         },
