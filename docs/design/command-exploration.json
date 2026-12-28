@@ -6254,8 +6254,8 @@
         ]
       },
       "total": "1505688344887507200000000000",
-      "accepted": "28904962165434895564800",
-      "nodes": 4801,
+      "accepted": "28659376680228775526400",
+      "nodes": 4610,
       "isolatedRuleWitnesses": {
         "cli.commit.long-nul": "{\"format\":\"long\",\"null\":true,\"operands\":[]}",
         "cli.commit.untracked": "{\"operands\":[],\"untracked-files\":\"value\"}",
@@ -6276,7 +6276,7 @@
         "cli.commit.fixup-reword-message": "{\"fixup\":\"reword:\",\"message\":\"\",\"operands\":[]}",
         "cli.commit.author-ident": "{\"author\":\"x>\",\"operands\":[]}",
         "cli.commit.date": "{\"date\":\"\",\"operands\":[]}",
-        "cli.commit.trailer-nonempty": "{\"empty-pathspec\":\"\",\"operands\":[],\"trailer\":[\"\"]}",
+        "cli.commit.trailer": "{\"operands\":[],\"trailer\":[\"\"]}",
         "cli.commit.reword-paths": "{\"fixup\":\"reword:\",\"operands\":[\"value\"]}",
         "cli.commit.reword-content": "{\"fixup\":\"reword:\",\"operands\":[],\"patch\":true}",
         "cli.commit.unified-minimum": "{\"operands\":[],\"patch\":true,\"unified\":-2}",

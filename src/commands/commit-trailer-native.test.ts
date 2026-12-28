@@ -8,8 +8,12 @@ import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
 // Found by comparing random option combinations with Git 2.56.1: an empty --trailer value
-// reaches trailer.c:validate_trailer_args, which refuses it from Git 2.54.
-const CASES: { tokens: unknown[]; valid: boolean }[] = [
+// reaches trailer.c:validate_trailer_args, which refuses it, and one that starts with '=', from
+// Git 2.54.
+const TRAILER_REFUSAL =
+  /^error: (empty --trailer argument|invalid trailer '=[^']*': missing key before separator)\nfatal: unable to pass trailers to --trailers\n$/;
+
+const CASES: { tokens: unknown[]; valid: boolean; delegated?: true }[] = [
   { tokens: [['--trailer', '']], valid: false },
   {
     tokens: [
@@ -20,7 +24,15 @@ const CASES: { tokens: unknown[]; valid: boolean }[] = [
   },
   { tokens: [['--no-trailer'], ['--trailer', '']], valid: false },
   { tokens: [['--trailer', ''], ['--short'], ['--no-short']], valid: false },
+  { tokens: [['--trailer', '=value']], valid: false },
+  { tokens: [['--trailer', '=']], valid: false },
+  { tokens: [['--trailer', ''], ['-z'], ['--no-null']], valid: false },
+  { tokens: [['--trailer', ''], ['--long'], ['--no-long']], valid: false },
+  { tokens: [['--trailer', ''], ['--dry-run'], ['--no-dry-run']], valid: false },
   { tokens: [['--trailer', 'Key: value']], valid: true },
+  // ':' is a separator only under the default trailer.separators (configuration can change
+  // them), so it is left to Git, which refuses it with the default configuration used here.
+  { tokens: [['--trailer', ':value']], valid: true, delegated: true },
   // --no-trailer clears the earlier values.
   { tokens: [['--trailer', ''], ['--no-trailer']], valid: true },
   // --dry-run and the status formats return before the trailers are read.
@@ -28,6 +40,7 @@ const CASES: { tokens: unknown[]; valid: boolean }[] = [
   { tokens: [['--trailer', ''], ['--short']], valid: true },
   { tokens: [['--trailer', ''], ['--long']], valid: true },
   { tokens: [['--trailer', ''], ['-z']], valid: true },
+  { tokens: [['--trailer', ''], ['--porcelain']], valid: true },
 ];
 
 describe('commit --trailer values', () => {
@@ -70,7 +83,7 @@ describe('commit --trailer values', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('refuses an empty value that Git reads when it writes the commit', () => {
+  it('refuses an empty value, or one starting with =, that Git reads when it writes the commit', () => {
     for (const { tokens, valid } of CASES) {
       let accepted = true;
       try {
@@ -79,7 +92,7 @@ describe('commit --trailer values', () => {
         if (!(error instanceof GitArgumentError)) {
           throw error;
         }
-        expect(error.message).toContain('[cli.commit.trailer-nonempty]');
+        expect(error.message).toContain('[cli.commit.trailer]');
         accepted = false;
       }
       expect({ tokens, accepted }).toEqual({ tokens, accepted: valid });
@@ -89,24 +102,20 @@ describe('commit --trailer values', () => {
   it.skipIf(!gitAtLeast(2, 54))(
     'matches Git, with a change staged so the commit is written',
     async () => {
-      for (const [index, { tokens, valid }] of CASES.entries()) {
+      for (const [index, { tokens, valid, delegated }] of CASES.entries()) {
+        if (delegated) {
+          continue;
+        }
         await writeFile(join(root, 'file'), `${index}\n`);
         expect(native(['add', 'file']).status).toBe(0);
         const words = (tokens as string[][]).map((token) =>
           token.length === 2 ? `${token[0]}=${token[1]}` : (token[0] as string),
         );
         const result = native(['commit', ...words, '-m', 'message']);
-        expect({
-          tokens,
-          accepted: result.status === 0,
-          stderr: valid ? '' : result.stderr,
-        }).toEqual({
-          tokens,
-          accepted: valid,
-          stderr: valid
-            ? ''
-            : 'error: empty --trailer argument\nfatal: unable to pass trailers to --trailers\n',
-        });
+        expect({ tokens, accepted: result.status === 0 }).toEqual({ tokens, accepted: valid });
+        if (!valid) {
+          expect(result.stderr).toMatch(TRAILER_REFUSAL);
+        }
       }
     },
   );
