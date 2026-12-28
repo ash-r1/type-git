@@ -175,7 +175,10 @@ export type StatusPorcelain = {
 export type StatusOpts = CheckedOptions<
   {
     // Existing options
-    /** Porcelain output format version (1 or 2) */
+    /**
+     * @deprecated Changes nothing: `status` always reads `--porcelain=v2 -z` and returns the parsed
+     * entries. Only `2` is accepted; other values are refused before Git runs.
+     */
     porcelain?: 1 | 2;
     /** How to show untracked files */
     untracked?: 'no' | 'normal' | 'all';
@@ -185,7 +188,10 @@ export type StatusOpts = CheckedOptions<
     showStash?: boolean;
     /** Compute ahead/behind counts for the branch */
     aheadBehind?: boolean;
-    /** Use NUL as line terminator */
+    /**
+     * @deprecated Changes nothing: `status` always reads NUL-terminated output (`-z`). Only `true`
+     * is accepted; `false` is refused before Git runs.
+     */
     nullTerminated?: boolean;
     /** How to show ignored files */
     ignored?: 'traditional' | 'no' | 'matching';
@@ -356,7 +362,10 @@ export type FetchOpts = CheckedOptions<
     quiet?: boolean;
     /** Fetch from all remotes */
     all?: boolean;
-    /** Set upstream tracking for the fetched branches */
+    /**
+     * Set the upstream of the current branch to the fetched branch (`--set-upstream`), as
+     * `git pull` without arguments then uses. It does not change the fetched branches.
+     */
     setUpstream?: boolean;
     /** Append ref names and object names of fetched refs to .git/FETCH_HEAD */
     append?: boolean;
@@ -466,7 +475,8 @@ export type PushOpts = CheckedOptions<
     force?: boolean;
     /**
      * Force with lease - safer force push that fails if remote has been updated
-     * - true: use default behavior (check current remote ref)
+     * - true: `--force-with-lease`; each ref is updated only if the remote's value still equals
+     *   this repository's remote-tracking ref for it (a fetch since then moves that expectation)
      * - ForceWithLeaseOpts: specify refname and optional expected value
      */
     forceWithLease?: boolean | ForceWithLeaseOpts;
@@ -506,7 +516,10 @@ export type PushOpts = CheckedOptions<
     recurseSubmodules?: 'check' | 'on-demand' | 'only' | 'no';
     /** Use thin pack transfer */
     thin?: boolean;
-    /** Prune remote-tracking branches that are deleted locally */
+    /**
+     * Delete branches on the remote that have no local counterpart under the pushed refspecs
+     * (`--prune`). This removes refs from the remote repository, not only remote-tracking refs.
+     */
     prune?: boolean;
     /** Push all refs under refs/tags with the commits */
     followTags?: boolean;
@@ -933,7 +946,10 @@ export type BranchCreateOpts = {
   // New options
   /** Create the branch's reflog */
   createReflog?: boolean | undefined;
-  /** Also update submodules */
+  /**
+   * Also create the branch in each submodule (`--recurse-submodules`; Git marks it experimental
+   * and needs `submodule.propagateBranches`). It does not update the submodules' checkouts.
+   */
   recurseSubmodules?: boolean | undefined;
 };
 
@@ -1013,7 +1029,10 @@ export type CheckoutPathOpts = CheckedOptions<
     source?: string;
     /** Suppress progress reporting */
     quiet?: boolean;
-    /** Allow overlapping paths when checking out from tree-ish */
+    /**
+     * Overlay mode (`--overlay`, Git's default for `checkout`) keeps tracked files that `source`
+     * does not have; `false` (`--no-overlay`) removes them from the index and the working tree
+     */
     overlay?: boolean;
     /** Check out 'our' version for unmerged files */
     ours?: boolean;
@@ -1064,7 +1083,10 @@ export type CommitOpts = CheckedOptions<
     // New options
     /** Suppress commit summary message */
     quiet?: boolean;
-    /** Show unified diff between HEAD and working tree */
+    /**
+     * Show the diff of the changes to be committed in the message editor (`--verbose`); with
+     * `message` or `file` no editor runs, so nothing is shown
+     */
     verbose?: boolean;
     /** Read commit message from file */
     file?: string;
@@ -1307,7 +1329,7 @@ export type MergeOpts = CheckedOptions<
      * `GIT_EDITOR` passed in the environment still runs.
      */
     continue?: boolean;
-    /** Bypass pre-merge-commit hook */
+    /** Bypass the pre-merge-commit and commit-msg hooks */
     noVerify?: boolean;
 
     // New options
@@ -1520,7 +1542,10 @@ export type ResetOpts = CheckedOptions<
     noRefresh?: boolean;
     /** Reset submodules */
     recurseSubmodules?: boolean;
-    /** Record intention to add unstaged files */
+    /**
+     * Keep the paths that the reset removes from the index as intent-to-add entries (`-N`);
+     * only with `mode: 'mixed'` or no mode
+     */
     intentToAdd?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
@@ -1927,7 +1952,11 @@ export type CherryPickOpts = CheckedOptions<
     allowEmpty?: boolean;
     /** Allow empty commit messages */
     allowEmptyMessage?: boolean;
-    /** How to handle originally empty commits */
+    /**
+     * How to handle a commit that becomes empty because its changes are already in `HEAD`
+     * (`--empty`); a commit that was empty to begin with is kept only with `allowEmpty` or
+     * `empty: 'keep'`
+     */
     empty?: 'drop' | 'keep' | 'stop';
     /**
      * Keep commits that become empty (`--keep-redundant-commits`, Git's deprecated spelling of
@@ -2022,7 +2051,10 @@ export type RebaseOpts = CheckedOptions<
     noVerify?: boolean;
 
     // New options
-    /** Keep the commits at the base unchanged */
+    /**
+     * Rebase onto the merge base of `upstream` and the branch (`--keep-base`), so the commits stay
+     * on their current base instead of moving to the tip of `upstream`
+     */
     keepBase?: boolean;
     /** Be quiet */
     quiet?: boolean;
@@ -2040,7 +2072,10 @@ export type RebaseOpts = CheckedOptions<
     whitespace?: string;
     /** Force rebase even if already up-to-date */
     forceRebase?: boolean;
-    /** Create merge commit instead of rebasing */
+    /**
+     * Replay every commit even when it could be kept unchanged (`--no-ff`, Git's synonym of
+     * `--force-rebase`). It does not create a merge commit.
+     */
     noFf?: boolean;
     /** Use apply strategy */
     apply?: boolean;
@@ -2093,8 +2128,9 @@ export type RestoreOpts = CheckedOptions<
     worktree?: boolean;
     /** Source to restore from */
     source?: string;
-    /** Ours or theirs for conflicts */
+    /** Restore the unmerged paths from our side of the conflict (`--ours`); see also `theirs` */
     ours?: boolean;
+    /** Restore the unmerged paths from their side of the conflict (`--theirs`) */
     theirs?: boolean;
 
     // New options
@@ -2574,7 +2610,10 @@ export type LfsStatusOpts = CheckedOptions<
  * Options for LFS prune
  */
 export type LfsPruneOpts = {
-  /** Force prune (remove unreferenced objects immediately) */
+  /**
+   * Prune every object that has been pushed, including those the current checkout needs
+   * (`--force`, implies `recent`); they are downloaded again when next needed
+   */
   force?: boolean | undefined;
   /** Dry run - show what would be pruned without actually pruning */
   dryRun?: boolean | undefined;
@@ -2592,7 +2631,10 @@ export type LfsPruneOpts = {
   verifyUnreferenced?: boolean | undefined;
 
   // New options
-  /** Only prune objects not accessed recently */
+  /**
+   * Also prune objects that the `lfs.fetchrecent*` settings would keep (`--recent`), not only
+   * the older ones
+   */
   recent?: boolean | undefined;
   /** Show verbose output */
   verbose?: boolean | undefined;
@@ -2615,7 +2657,10 @@ export type LfsFetchOpts = CheckedOptions<
     include?: string | string[];
     /** Exclude patterns */
     exclude?: string | string[];
-    /** Only fetch recent objects */
+    /**
+     * Also fetch the objects of recent branches and commits (`--recent`), in addition to the
+     * ones fetched anyway
+     */
     recent?: boolean;
     /** Prune old objects after fetch */
     prune?: boolean;
@@ -2751,7 +2796,7 @@ export type LfsTrackOpts = {
   lockable?: boolean | undefined;
   /** Make files not lockable */
   notLockable?: boolean | undefined;
-  /** Don't exclude from export */
+  /** In the listing of patterns, leave out the excluded ones (`--no-excluded`) */
   noExcluded?: boolean | undefined;
   /** Don't modify .gitattributes */
   noModifyAttrs?: boolean | undefined;
@@ -3312,9 +3357,12 @@ export type RemoteInfo = {
  */
 export type RemoteAddOpts = CheckedOptions<
   {
-    /** Set up tracking for default branch */
+    /**
+     * Fetch only this branch: the remote's fetch refspec covers just `refs/heads/<track>`
+     * instead of every branch (`-t`)
+     */
     track?: string;
-    /** Only fetch specified branches */
+    /** Fetch from the new remote right after adding it (`-f`) */
     fetch?: boolean;
     /** Set up as mirror */
     mirror?: 'fetch' | 'push';
