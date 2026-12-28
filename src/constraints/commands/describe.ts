@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, git, present } from './helpers.js';
+import { active, contract, present } from './helpers.js';
 
 export const describeConstraints = [
   {
@@ -38,13 +38,5 @@ export const describeConstraints = [
     origin: 'type-git',
     reason: 'Git before 2.56 ignores exclude with contains and all.',
     source: contract,
-  },
-  {
-    id: 'describe.abbrev-zero-long',
-    kind: 'forbid',
-    when: [{ key: 'abbrev', test: 'equals', value: 0 }, active('long')],
-    origin: 'git',
-    reason: 'Git refuses --abbrev=0 with --long.',
-    source: git('builtin/describe.c'),
   },
 ] as const satisfies readonly Constraint[];

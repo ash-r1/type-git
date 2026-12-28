@@ -117,6 +117,11 @@ export async function describe(
     );
   }
 
+  if (opts?.abbrev === 0 && opts.long) {
+    // A number type cannot leave out 0, so this rule stays runtime-only.
+    throw new GitArgumentError('describe: Git refuses abbrev 0 with long');
+  }
+
   const args = ['describe'];
   if (opts?.all) {
     args.push('--all');

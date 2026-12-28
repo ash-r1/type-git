@@ -254,6 +254,7 @@ describe('submodule options', () => {
     const repo = await initialized();
     const result = await raw(repo, ['submodule', 'summary', '--cached', '--files']);
     expect(result.exitCode).not.toBe(0);
+    // @ts-expect-error -- the types refuse cached with files too
     await expect(submoduleSummary(repo, { cached: true, files: true })).rejects.toBeInstanceOf(
       GitArgumentError,
     );
