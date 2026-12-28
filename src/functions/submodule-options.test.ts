@@ -330,4 +330,29 @@ describe('submodule options', () => {
     await submoduleSetBranch(repo, 'sub', '', { default: true });
     expect((await branchOf()).exitCode).toBe(1);
   });
+
+  it('setBranch refuses an empty branch without default, which Git refuses', async () => {
+    const repo = await initialized();
+    expect(
+      (await raw(repo, ['submodule', 'set-branch', '--branch', '', '--', 'sub'])).exitCode,
+    ).not.toBe(0);
+    await expect(submoduleSetBranch(repo, 'sub', '')).rejects.toThrow(/pass default: true/);
+    await expect(submoduleSetBranch(repo, 'sub', '', { default: false })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+
+  it('setBranch types: default follows the branch argument', () => {
+    const typesOnly = (repo: WorktreeRepo, dynamic: string, flag: boolean, either: '' | 'dev') => {
+      void submoduleSetBranch(repo, 'sub', 'dev', { default: false });
+      void submoduleSetBranch(repo, 'sub', 'dev', { default: undefined });
+      void submoduleSetBranch(repo, 'sub', '', { default: true });
+      void submoduleSetBranch(repo, 'sub', dynamic, { default: flag });
+      // A union that includes '' is checked at runtime only.
+      void submoduleSetBranch(repo, 'sub', either, { default: true });
+      // @ts-expect-error -- a boolean flag with a non-empty literal branch may be true
+      void submoduleSetBranch(repo, 'sub', 'dev', { default: flag });
+    };
+    expect(typeof typesOnly).toBe('function');
+  });
 });

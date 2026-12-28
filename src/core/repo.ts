@@ -2503,8 +2503,8 @@ export type SubmoduleAbsorbGitDirsOpts = {
 
 /**
  * Options for submodule set-branch. `Branch` is the branch argument of `submoduleSetBranch`: when
- * it is a non-empty literal, `default: true` is refused, because Git refuses `--default` together
- * with `--branch`.
+ * it is a non-empty literal (a union that includes `''` is checked at runtime only), `default` must
+ * be `false` or left out, because Git refuses `--default` together with `--branch`.
  */
 export type SubmoduleSetBranchOpts<Branch extends string = string> = {
   /**

@@ -449,7 +449,8 @@ export async function submoduleAbsorbGitDirs(
  * Wraps: `git submodule set-branch --branch <branch> -- <path>`, or
  * `git submodule set-branch --default -- <path>` with `default: true` and an empty branch.
  *
- * @throws GitArgumentError when `default: true` comes with a non-empty branch. Git refuses
+ * @throws GitArgumentError when the branch is empty without `default: true` (Git refuses an empty
+ * `--branch`), or when `default: true` comes with a non-empty branch. Git refuses
  * `--default` together with `--branch`; dropping the branch would remove the setting the caller
  * asked to write.
  */
@@ -470,6 +471,11 @@ export async function submoduleSetBranch<Branch extends string>(
     }
     args.push('--default');
   } else {
+    if (branch === '') {
+      throw new GitArgumentError(
+        'submoduleSetBranch: branch is empty; pass default: true to remove the branch setting.',
+      );
+    }
     args.push('--branch', branch);
   }
 
