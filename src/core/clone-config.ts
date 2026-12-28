@@ -81,8 +81,10 @@ export type CloneConfigKey = keyof CloneConfigSchema | `http.${string}.${CloneHt
  * Only data-only keys are accepted, so a key from untrusted input cannot make Git run a
  * program. Section and variable names match case-insensitively, as in Git.
  */
-export type CloneConfig = { [K in keyof CloneConfigSchema]?: CloneConfigSchema[K] } & {
-  [K in `http.${string}.${CloneHttpVariable}`]?: string;
+export type CloneConfig = {
+  [K in keyof CloneConfigSchema]?: CloneConfigSchema[K] | undefined;
+} & {
+  [K in `http.${string}.${CloneHttpVariable}`]?: string | undefined;
 };
 
 const HTTP_VARIABLES: readonly CloneHttpVariable[] = [

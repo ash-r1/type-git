@@ -41,7 +41,7 @@ export function init(
 export function init(
   ctx: GitContext,
   path: string,
-  opts?: InitOpts & { bare?: false } & ExecOpts,
+  opts?: InitOpts & { bare?: false | undefined } & ExecOpts,
 ): Promise<WorktreeRepo>;
 
 export function init(

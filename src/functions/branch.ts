@@ -62,7 +62,7 @@ function branchObjectNameAtom(abbrev: number | undefined): string {
  */
 export function branchList<Sort extends string | undefined = string | undefined>(
   repo: Repo,
-  opts?: BranchOpts & ExecOpts & { sort?: RefSortKey<Sort> },
+  opts?: BranchOpts & ExecOpts & { sort?: RefSortKey<Sort> | undefined },
 ): Promise<BranchInfo[]>;
 export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Promise<BranchInfo[]> {
   const { runner, context } = repoStateOf(repo);

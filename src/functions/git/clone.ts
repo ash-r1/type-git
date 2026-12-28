@@ -188,7 +188,7 @@ export function clone(
   ctx: GitContext,
   url: string,
   path: string,
-  opts?: CloneOpts & { bare?: false; mirror?: false } & ExecOpts,
+  opts?: CloneOpts & { bare?: false | undefined; mirror?: false | undefined } & ExecOpts,
 ): Promise<WorktreeRepo>;
 
 export function clone(

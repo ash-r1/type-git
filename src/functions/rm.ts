@@ -23,7 +23,7 @@ export function rm(
 export function rm(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: RmOpts & { pathspecFromFile?: never } & ExecOpts,
+  opts?: RmOpts & { pathspecFromFile?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function rm(

@@ -317,11 +317,11 @@ function setEnvValue(env: Record<string, string>, name: string, value: string): 
  */
 export type CliRunnerOptions = {
   /** Paths for upstream standalone programs; gitweb defaults to gitweb.cgi on PATH. */
-  companionBinaries?: Partial<Record<CompanionExecutable, string>>;
+  companionBinaries?: { [K in CompanionExecutable]?: string | undefined } | undefined;
   /** Git binary path (default: 'git') */
-  gitBinary?: string;
+  gitBinary?: string | undefined;
   /** Additional environment variables */
-  env?: Record<string, string>;
+  env?: Record<string, string> | undefined;
   /**
    * Controls how the parent process environment is inherited by spawned Git commands.
    *
@@ -331,7 +331,7 @@ export type CliRunnerOptions = {
    *
    * @default undefined (inherit the default allowlist)
    */
-  inheritEnv?: EnvInheritance;
+  inheritEnv?: EnvInheritance | undefined;
   /**
    * Let Git print its own messages in the language of `LANG` / `LC_*`.
    *
@@ -352,20 +352,20 @@ export type CliRunnerOptions = {
    *
    * @default false
    */
-  localizedMessages?: boolean;
+  localizedMessages?: boolean | undefined;
   /** Directories to prepend to PATH */
-  pathPrefix?: string[];
+  pathPrefix?: string[] | undefined;
   /** Custom HOME directory for git config isolation */
-  home?: string;
+  home?: string | undefined;
   /** Credential configuration; see {@link CredentialConfig} */
-  credential?: CredentialConfig;
+  credential?: CredentialConfig | undefined;
   /** Audit configuration for command tracking and tracing */
-  audit?: AuditConfig;
+  audit?: AuditConfig | undefined;
   /**
    * `key=value` configuration passed with `-c` to every command (and to companion programs
    * through `GIT_CONFIG_PARAMETERS`). Merged runners append to the parent's list.
    */
-  configOverrides?: readonly string[];
+  configOverrides?: readonly string[] | undefined;
 };
 
 /**
@@ -379,19 +379,19 @@ export type CliRunnerOptions = {
  */
 export type RunOptions = ExecOpts & {
   /** Data written to standard input (UTF-8 for a string, bytes unchanged), then closed. */
-  stdin?: string | Uint8Array;
+  stdin?: string | Uint8Array | undefined;
   /** Throw `StdinWriteFailed` when the adapter reports `stdinError` (see `CommandExecOpts`). */
-  failOnStdinError?: boolean;
+  failOnStdinError?: boolean | undefined;
   /**
    * Extra environment variables merged on top of the resolved environment for
    * this single command. Values here take precedence over the configured
    * environment but do not persist across calls.
    */
-  env?: Record<string, string>;
+  env?: Record<string, string> | undefined;
 };
 
 /** Run options accepted by grammar-checked command execution. */
-export type CommandRunOptions = RunOptions & { stdout?: GitOutputMode };
+export type CommandRunOptions = RunOptions & { stdout?: GitOutputMode | undefined };
 
 /** Reject per-call environment entries that a process environment cannot represent. */
 function validateEnv(env: unknown): void {

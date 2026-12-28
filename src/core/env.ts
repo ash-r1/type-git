@@ -25,9 +25,9 @@ import { GitArgumentError } from './types.js';
  */
 export type EnvAllowlistAdjustment = {
   /** Variable names to add to the default allowlist. */
-  add?: string[];
+  add?: string[] | undefined;
   /** Variable names to remove from the (default + add) allowlist. */
-  remove?: string[];
+  remove?: string[] | undefined;
 };
 
 /**

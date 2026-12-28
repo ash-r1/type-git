@@ -181,16 +181,16 @@ export type LsRemoteResult = {
  */
 export type DiffNoIndexOpts = {
   /** Also return the unified patch in `DiffNoIndexResult.patch` (`--patch-with-raw`) */
-  patch?: boolean;
+  patch?: boolean | undefined;
   /** Lines of context in the patch (`-U<n>`); needs `patch` */
-  context?: number;
+  context?: number | undefined;
   /** Treat every file as text in the patch (`--text`); needs `patch` */
-  text?: boolean;
+  text?: boolean | undefined;
   /**
    * Pair a deleted and an added file as a rename (`-M`, or `-M<n>%` for a minimum similarity from
    * 1 to 100). Off by default whatever `diff.renames` says (`--no-renames`).
    */
-  findRenames?: boolean | number;
+  findRenames?: boolean | number | undefined;
 };
 
 /** A file that differs, as `diffNoIndex` reports it. */
@@ -238,7 +238,7 @@ export type DiffNoIndexResult = {
  */
 export type GlobalLfsInstallOpts = {
   /** Overwrite existing hooks */
-  force?: boolean;
+  force?: boolean | undefined;
   /**
    * Install for all users (system-wide)
    *
@@ -246,13 +246,13 @@ export type GlobalLfsInstallOpts = {
    * Internally adds `--system` flag to install to /etc/gitconfig
    * instead of ~/.gitconfig. Requires appropriate permissions.
    */
-  system?: boolean;
+  system?: boolean | undefined;
   /** Skip smudge filter (don't download during checkout) */
-  skipSmudge?: boolean;
+  skipSmudge?: boolean | undefined;
   /** Skip repository setup (only install filters) */
-  skipRepo?: boolean;
+  skipRepo?: boolean | undefined;
   /** Print commands instead of executing */
-  manual?: boolean;
+  manual?: boolean | undefined;
 };
 
 /**
@@ -273,9 +273,9 @@ export type GlobalLfsUninstallOpts = {
    * Internally adds `--system` flag to modify /etc/gitconfig
    * instead of ~/.gitconfig. Requires appropriate permissions.
    */
-  system?: boolean;
+  system?: boolean | undefined;
   /** Skip repository cleanup */
-  skipRepo?: boolean;
+  skipRepo?: boolean | undefined;
 };
 
 // =============================================================================
@@ -287,7 +287,7 @@ export type GlobalLfsUninstallOpts = {
  */
 export type GlobalConfigListOpts = {
   /** Show origin of each value */
-  showOrigin?: boolean;
+  showOrigin?: boolean | undefined;
   /** Show scope of each value */
-  showScope?: boolean;
+  showScope?: boolean | undefined;
 };

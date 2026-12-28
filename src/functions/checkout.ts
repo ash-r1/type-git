@@ -31,7 +31,7 @@ export function checkout(
 export function checkout(
   repo: WorktreeRepo,
   paths: string[],
-  opts?: CheckoutPathOpts & { pathspecFromFile?: never } & ExecOpts,
+  opts?: CheckoutPathOpts & { pathspecFromFile?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function checkout(

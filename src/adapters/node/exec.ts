@@ -104,7 +104,7 @@ export type NodeExecAdapterOptions = {
    *
    * @default false (Node's default)
    */
-  windowsHide?: boolean;
+  windowsHide?: boolean | undefined;
 };
 
 export class NodeExecAdapter implements ExecAdapter {

@@ -160,11 +160,11 @@ export type LfsProgress = {
  */
 export type ExecOpts = {
   /** AbortSignal for cancellation */
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
   /** Git progress callback (for operations like fetch, push, clone) */
-  onProgress?: (progress: GitProgress) => void;
+  onProgress?: ((progress: GitProgress) => void) | undefined;
   /** LFS progress callback (for LFS transfer operations) */
-  onLfsProgress?: (progress: LfsProgress) => void;
+  onLfsProgress?: ((progress: LfsProgress) => void) | undefined;
 };
 
 /**
@@ -182,7 +182,7 @@ export type CommandExecOpts = ExecOpts & {
    * const { stdout } = await git.raw(repo, ['hash-object', '-w', '--stdin'], { stdin: 'hello\n' });
    * ```
    */
-  stdin?: string | Uint8Array;
+  stdin?: string | Uint8Array | undefined;
   /**
    * Throw a {@link GitError} with kind `StdinWriteFailed` when writing `stdin` failed because
    * Git closed its standard input before reading all of it and Git then exited with 0. A
@@ -202,7 +202,7 @@ export type CommandExecOpts = ExecOpts & {
    * await git.raw(repo, ['lfs', 'push', '--stdin', 'origin'], { stdin: oidList, failOnStdinError: true });
    * ```
    */
-  failOnStdinError?: boolean;
+  failOnStdinError?: boolean | undefined;
   /**
    * Extra environment variables for this call only, applied on top of the environment
    * resolved from context and open options (`env`, `inheritEnv`, `home`, `pathPrefix`).
@@ -215,7 +215,7 @@ export type CommandExecOpts = ExecOpts & {
    * await git.raw(repo, ['checkout', 'main'], { env: { GIT_LFS_SKIP_SMUDGE: '1' } });
    * ```
    */
-  env?: Record<string, string>;
+  env?: Record<string, string> | undefined;
 };
 
 /**
@@ -238,7 +238,7 @@ export type RawExecOpts = CommandExecOpts & {
    * const { stdout } = await git.raw(repo, ['rev-parse', 'HEAD'], { throwOnNonZero: true });
    * ```
    */
-  throwOnNonZero?: boolean;
+  throwOnNonZero?: boolean | undefined;
 };
 
 /**
@@ -555,9 +555,9 @@ export type LfsMode =
   | 'disabled'
   | {
       /** Skip smudge filter (don't download LFS files on checkout). */
-      skipSmudge?: boolean;
+      skipSmudge?: boolean | undefined;
       /** Skip download, keeping pointer files (also implies skip-smudge). */
-      skipDownload?: boolean;
+      skipDownload?: boolean | undefined;
     };
 
 // =============================================================================
@@ -624,14 +624,14 @@ export type ExecutionContext =
  */
 export type GitOpenOptions = {
   /** Custom HOME directory (~/.gitconfig source) */
-  home?: string;
+  home?: string | undefined;
   /**
    * Skip the system configuration file (`$(prefix)/etc/gitconfig`) when Git reads its
    * configuration: sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. `false` only does
    * not set it; an inherited `GIT_CONFIG_NOSYSTEM` still applies. A value other than a boolean
    * throws `GitArgumentError`.
    */
-  ignoreSystemConfig?: boolean;
+  ignoreSystemConfig?: boolean | undefined;
   /**
    * Have Git read every path argument of the repository's commands literally: sets
    * `GIT_LITERAL_PATHSPECS=1` (and `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
@@ -650,15 +650,15 @@ export type GitOpenOptions = {
    * `raw()` or `command()` get the setting unchanged. A value other than a
    * boolean throws `GitArgumentError`.
    */
-  literalPathspecs?: boolean;
+  literalPathspecs?: boolean | undefined;
   /**
    * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
    * `credential.helper` (so it also replaces the context's credential configuration). Setting
    * both to different values throws `GitArgumentError`.
    */
-  credentialHelper?: string;
+  credentialHelper?: string | undefined;
   /** Additional environment variables */
-  env?: Record<string, string>;
+  env?: Record<string, string> | undefined;
   /**
    * Controls how the parent process environment is inherited by spawned Git commands.
    *
@@ -670,19 +670,19 @@ export type GitOpenOptions = {
    * - `{ add?, remove? }` — adjust the default allowlist (e.g. drop `SSH_AUTH_SOCK`).
    * - `(name) => boolean` — decide each variable individually.
    */
-  inheritEnv?: EnvInheritance;
+  inheritEnv?: EnvInheritance | undefined;
   /**
    * Let Git print its own messages in the language of `LANG` / `LC_*` for this repository.
    * Defaults to the context's `localizedMessages` (`false` unless set there). Translated
    * messages leave `GitError.category` `unknown`; see `localizedMessages` on the context.
    */
-  localizedMessages?: boolean;
+  localizedMessages?: boolean | undefined;
   /** Directories to prepend to PATH */
-  pathPrefix?: string[];
+  pathPrefix?: string[] | undefined;
   /** Credential configuration (§6.4) */
-  credential?: CredentialConfig;
+  credential?: CredentialConfig | undefined;
   /** LFS mode configuration */
-  lfs?: LfsMode;
+  lfs?: LfsMode | undefined;
   /**
    * Treat the repository directory as written by someone else.
    *
@@ -719,7 +719,7 @@ export type GitOpenOptions = {
    *
    * @default false
    */
-  untrusted?: boolean;
+  untrusted?: boolean | undefined;
   /**
    * Whether `openRepo` / `openAnyRepo` / `openBareRepo` may fall back to opening `path` as a Git directory.
    *
@@ -746,7 +746,7 @@ export type GitOpenOptions = {
    *
    * @default true
    */
-  probeBare?: boolean;
+  probeBare?: boolean | undefined;
 };
 
 // =============================================================================
@@ -866,32 +866,34 @@ export type CredentialProviderContext = {
  */
 export type CredentialConfig = {
   /** Git credential helper, such as `store`, `cache`, `manager` or `!<shell command>` */
-  helper?: 'store' | 'cache' | 'manager-core' | string;
+  helper?: 'store' | 'cache' | 'manager-core' | string | undefined;
 
   /** Path to a custom helper binary; its directory is prepended to `PATH` */
-  helperPath?: string;
+  helperPath?: string | undefined;
 
   /**
    * Answer Git's credential requests from JavaScript. Return `undefined` to let Git ask the next
    * helper. A rejection is reported when the command fails: the call rejects with that error.
    */
-  provider?: (
-    request: CredentialRequest,
-    context: CredentialProviderContext,
-  ) => Promise<Credential | undefined> | Credential | undefined;
+  provider?:
+    | ((
+        request: CredentialRequest,
+        context: CredentialProviderContext,
+      ) => Promise<Credential | undefined> | Credential | undefined)
+    | undefined;
 
   /**
    * User name. Passed as `-c credential.username=<name>` (the default user name Git sends), and
    * used with `password` or `token`.
    */
-  username?: string;
+  username?: string | undefined;
   /** Static password, sent with `username` (or the user name in the URL) */
-  password?: string;
+  password?: string | undefined;
   /**
    * Static access token, sent as the password. The user name is `username`, else the one in
    * the URL, else `token` (accepted by servers that ignore it for token authentication).
    */
-  token?: string;
+  token?: string | undefined;
 
   /**
    * Limit this configuration (its `provider`, static credentials, `helper` and `username`) to
@@ -901,16 +903,16 @@ export type CredentialConfig = {
    * LFS endpoint in a committed `.lfsconfig`, a submodule URL, a redirect). Set it whenever
    * `password` or `token` is meant for one server. Must not contain `=`.
    */
-  url?: string;
+  url?: string | undefined;
 
   /** Asked after this configuration's provider, static credentials and helper */
-  fallback?: CredentialConfig;
+  fallback?: CredentialConfig | undefined;
 
   /**
    * Called when Git rejects a credential that `provider`, `password` or `token` gave (Git asks
    * the helper to `erase` it, for example after HTTP 401).
    */
-  onAuthFailure?: (error: Error, request: CredentialRequest) => void;
+  onAuthFailure?: ((error: Error, request: CredentialRequest) => void) | undefined;
 
   /**
    * Whether the credential helpers from Git's configuration files are asked first (`'keep'`) or
@@ -918,7 +920,7 @@ export type CredentialConfig = {
    * Defaults to `'replace'` when `provider`, `password` or `token` is set anywhere in this
    * configuration, else `'keep'`.
    */
-  configuredHelpers?: 'keep' | 'replace';
+  configuredHelpers?: 'keep' | 'replace' | undefined;
 };
 
 // =============================================================================
@@ -1051,7 +1053,7 @@ export type AuditConfig = {
    *
    * Receives 'start' event before command execution and 'end' event after.
    */
-  onAudit?: (event: AuditEvent) => void;
+  onAudit?: ((event: AuditEvent) => void) | undefined;
 
   /**
    * Callback invoked for GIT_TRACE output
@@ -1059,7 +1061,7 @@ export type AuditConfig = {
    * When provided, GIT_TRACE=1 is automatically set.
    * Trace output is parsed from stderr lines.
    */
-  onTrace?: (trace: TraceEvent) => void;
+  onTrace?: ((trace: TraceEvent) => void) | undefined;
 };
 
 /** Standalone upstream programs that `command()` from `type-git/strict` can launch next to Git. */

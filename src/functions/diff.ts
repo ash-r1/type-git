@@ -22,16 +22,16 @@ import { checkedPathList, exitCodeAnswer } from './shared.js';
 /** `nameOnly`: the paths alone. */
 type NameOnly = { nameOnly: true };
 /** `nameStatus`: each path with its status. */
-type NameStatus = { nameStatus: true; nameOnly?: false };
+type NameStatus = { nameStatus: true; nameOnly?: false | undefined };
 /** Neither: Git's output as printed for the options. */
-type AsPrinted = { nameOnly?: false; nameStatus?: false };
+type AsPrinted = { nameOnly?: false | undefined; nameStatus?: false | undefined };
 /** `nameOnly` left out but `nameStatus` not known: one of the two result objects, never names. */
-type NotNameOnly = { nameOnly?: false };
+type NotNameOnly = { nameOnly?: false | undefined };
 
 const TWO_COMMIT_SUFFIX = /\^(!|-\d*)$/;
 
 /** Options of a bare-repository `diff()` whose target is a range: `staged` and `mergeBase` refuse it. */
-type BareRangeDiffOpts = DiffOpts & { staged?: false; mergeBase?: false };
+type BareRangeDiffOpts = DiffOpts & { staged?: false | undefined; mergeBase?: false | undefined };
 /** Options of a bare-repository `diff()` that compares the index: `staged` is required. */
 type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M> & {
   staged: true;
@@ -387,7 +387,7 @@ export function hasDiff<T extends string>(
 export function hasDiff<T extends string>(
   repo: BareRepo | Repo,
   target: BareDiffRange<T>,
-  opts?: HasDiffOpts & { staged?: false } & ExecOpts,
+  opts?: HasDiffOpts & { staged?: false | undefined } & ExecOpts,
 ): Promise<boolean>;
 export function hasDiff<T extends string>(
   repo: BareRepo | Repo,

@@ -58,19 +58,19 @@ export type LsTreeEntry = {
  */
 export type ShowRefOpts = {
   /** List branches (`refs/heads/`). Combined with `tags`, lists both. (`--heads`) */
-  branches?: boolean;
+  branches?: boolean | undefined;
   /** List tags (`refs/tags/`). Combined with `branches`, lists both. (`--tags`) */
-  tags?: boolean;
+  tags?: boolean | undefined;
   /** Also list `HEAD`, whatever the patterns, unless it is unborn (`--head`) */
-  head?: boolean;
+  head?: boolean | undefined;
   /** Also read the object each annotated tag points to into `peeled` (`--dereference`) */
-  dereference?: boolean;
+  dereference?: boolean | undefined;
   /**
    * Only list refs whose name ends with one of these patterns at a `/` boundary: `main`
    * matches `refs/heads/main` and `refs/remotes/origin/main`, but not `refs/heads/domain`.
    * `HEAD` also matches `refs/remotes/origin/HEAD`.
    */
-  patterns?: string[];
+  patterns?: string[] | undefined;
 };
 
 /**
@@ -90,12 +90,12 @@ export type ShowRefEntry = {
  */
 export type SymbolicRefReadOpts = {
   /** Shorten the result to the shortest unambiguous name, such as `main` (`--short`) */
-  short?: boolean;
+  short?: boolean | undefined;
   /**
    * Follow a chain of symbolic refs to the last one (the default), or stop after one level with
    * `false` (`--no-recurse`, Git 2.39+).
    */
-  recurse?: boolean;
+  recurse?: boolean | undefined;
 };
 
 /**
@@ -103,7 +103,7 @@ export type SymbolicRefReadOpts = {
  */
 export type SymbolicRefSetOpts = {
   /** Reflog message for the update (`-m`). Git refuses an empty message. */
-  reason?: string;
+  reason?: string | undefined;
 };
 
 /**
@@ -111,7 +111,7 @@ export type SymbolicRefSetOpts = {
  */
 export type MergeBaseOpts = {
   /** Return every best common ancestor instead of one (`--all`) */
-  all?: boolean;
+  all?: boolean | undefined;
 };
 
 /**
@@ -449,7 +449,7 @@ export type ForceWithLeaseOpts = {
    */
   refname: string;
   /** Expected value of the ref (commit hash) */
-  expect?: string;
+  expect?: string | undefined;
 };
 
 /**
@@ -590,35 +590,35 @@ export type BranchInfo = {
 export type BranchOpts = {
   // Existing options
   /** List all branches (including remote) */
-  all?: boolean;
+  all?: boolean | undefined;
   /** List remote branches only (with `all`, which includes them, `all` wins) */
-  remotes?: boolean;
+  remotes?: boolean | undefined;
   /** Also return the subject of each branch's tip commit (`BranchInfo.subject`), as `-v` shows */
-  verbose?: boolean;
+  verbose?: boolean | undefined;
 
   // New options
   /** Suppress informational messages */
-  quiet?: boolean;
+  quiet?: boolean | undefined;
   /** Only list branches that contain the specified commit */
-  contains?: string;
+  contains?: string | undefined;
   /** Only list branches that don't contain the specified commit */
-  noContains?: string;
+  noContains?: string | undefined;
   /**
    * Minimum length of `BranchInfo.commit`, as `--abbrev` sets it for `-v` (with or without
    * `verbose`): 0 returns the full object name, a value below 4 means 4, and the name is longer
    * when a shorter prefix would be ambiguous. Must be a 32-bit integer.
    */
-  abbrev?: number;
+  abbrev?: number | undefined;
   /** Only list branches whose tips are reachable from the specified commit */
-  merged?: string;
+  merged?: string | undefined;
   /** Only list branches whose tips are not reachable from the specified commit */
-  noMerged?: string;
+  noMerged?: string | undefined;
   /** Sorting key (e.g., -committerdate, refname) */
-  sort?: string;
+  sort?: string | undefined;
   /** Only list branches that point at the specified object */
-  pointsAt?: string;
+  pointsAt?: string | undefined;
   /** Sorting and filtering are case insensitive */
-  ignoreCase?: boolean;
+  ignoreCase?: boolean | undefined;
 };
 
 /** Options shared by `grep` and `grepFiles`. */
@@ -628,58 +628,58 @@ export type GrepOpts = {
    * opened at a subdirectory searches only that subdirectory, also inside a tree such as
    * `HEAD:dir`, where it usually matches nothing; search trees from a top-level handle.
    */
-  revs?: string | readonly string[];
+  revs?: string | readonly string[] | undefined;
   /** Only search these pathspecs, relative to the directory the repository handle was opened at */
-  paths?: string | readonly string[];
+  paths?: string | readonly string[] | undefined;
   /** Match without regard to case (`-i`) */
-  ignoreCase?: boolean;
+  ignoreCase?: boolean | undefined;
   /** Match only whole words (`-w`) */
-  wordRegexp?: boolean;
+  wordRegexp?: boolean | undefined;
   /** Select lines that do not match (`-v`) */
-  invertMatch?: boolean;
+  invertMatch?: boolean | undefined;
   /**
    * How patterns are read: `basic` (`-G`, the default), `extended` (`-E`), `fixed` (`-F`) or
    * `perl` (`-P`, needs a Git built with PCRE). One is always sent, so `grep.patternType` and
    * `grep.extendedRegexp` do not apply.
    */
-  patternType?: 'basic' | 'extended' | 'fixed' | 'perl';
+  patternType?: 'basic' | 'extended' | 'fixed' | 'perl' | undefined;
   /** With several patterns, only report files that match every pattern (`--all-match`) */
-  allMatch?: boolean;
+  allMatch?: boolean | undefined;
   /** Search the index instead of the working tree (`--cached`) */
-  cached?: boolean;
+  cached?: boolean | undefined;
   /** Also search untracked files (`--untracked`) */
-  untracked?: boolean;
+  untracked?: boolean | undefined;
   /** With `untracked`, `false` also searches ignored files (`--no-exclude-standard`) */
-  excludeStandard?: boolean;
+  excludeStandard?: boolean | undefined;
   /**
    * Also search submodules (`--recurse-submodules`). Otherwise `--no-recurse-submodules` is sent,
    * so `submodule.recurse` does not apply.
    */
-  recurseSubmodules?: boolean;
+  recurseSubmodules?: boolean | undefined;
   /**
    * Descend at most this many directory levels below each pathspec (`--max-depth`); -1 means no
    * limit. Git ignores it for pathspecs with wildcards.
    */
-  maxDepth?: number;
+  maxDepth?: number | undefined;
   /**
    * Binary files: `report` (Git's default) reports a binary file that matches without its lines,
    * `skip` leaves binary files out (`-I`), `text` searches them as text (`-a`)
    */
-  binary?: 'report' | 'skip' | 'text';
+  binary?: 'report' | 'skip' | 'text' | undefined;
 };
 
 /** Options for `grep`. */
 export type GrepLinesOpts = GrepOpts & {
   /** Stop after this many matching lines in each file (`-m`, Git 2.38+) */
-  maxCount?: number;
+  maxCount?: number | undefined;
   /** Report each match on its own instead of the whole line (`-o`); refused with `invertMatch` */
-  onlyMatching?: boolean;
+  onlyMatching?: boolean | undefined;
 };
 
 /** Options for `grepFiles`. */
 export type GrepFilesOpts = GrepOpts & {
   /** List the files that do not match instead (`-L`) */
-  withoutMatch?: boolean;
+  withoutMatch?: boolean | undefined;
 };
 
 /** A file reported by `grep` or `grepFiles`. */
@@ -724,9 +724,9 @@ export type GrepResult = {
  */
 export type DescribeOpts = {
   /** Use any ref, not only annotated tags (`--all`). The name (`DescribeResult.name` with `long`) then has its kind, such as `heads/main` or `tags/v1.0`. */
-  all?: boolean;
+  all?: boolean | undefined;
   /** Use lightweight tags too (`--tags`) */
-  tags?: boolean;
+  tags?: boolean | undefined;
   /**
    * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
    * as `v1.0~2` (`--contains`). Git ignores `long`,
@@ -734,32 +734,32 @@ export type DescribeOpts = {
    * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
    * which Git before 2.56 ignores.
    */
-  contains?: boolean;
+  contains?: boolean | undefined;
   /**
    * Length of the abbreviated object name (`--abbrev=<n>`; below 4 means 4). 0 describes the
    * commit by the tag alone. Git refuses it with `long`.
    */
-  abbrev?: number;
+  abbrev?: number | undefined;
   /**
    * Consider this many most recent tags (`--candidates=<n>`, Git's default is 10). 0 means
    * `exactMatch`, and `exactMatch` wins when both are set.
    */
-  candidates?: number;
+  candidates?: number | undefined;
   /** Only describe a commit that a tag points at; Git fails otherwise (`--exact-match`) */
-  exactMatch?: boolean;
+  exactMatch?: boolean | undefined;
   /**
    * Print the long form `<tag>-<n>-g<hash>` even when a tag points at the commit (`--long`), and
    * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
    */
-  long?: boolean;
+  long?: boolean | undefined;
   /** Only use tags matching these shell globs (`--match`, repeated) */
-  match?: string | readonly string[];
+  match?: string | readonly string[] | undefined;
   /** Do not use tags matching these shell globs (`--exclude`, repeated) */
-  exclude?: string | readonly string[];
+  exclude?: string | readonly string[] | undefined;
   /** Describe by the abbreviated object name when no tag can (`--always`) */
-  always?: boolean;
+  always?: boolean | undefined;
   /** Follow only the first parent of merge commits (`--first-parent`) */
-  firstParent?: boolean;
+  firstParent?: boolean | undefined;
   /**
    * Describe the working tree and append a mark when it has changes (`--dirty[=<mark>]`, mark
    * `-dirty` for `true`). Cannot be combined with a commit. `DescribeResult.dirty` reports the
@@ -767,14 +767,14 @@ export type DescribeOpts = {
    * not be told apart from a blob path), nor, with `long`, start with a hexadecimal digit or end
    * like `-g<hash>` (it could not be told apart from the object name).
    */
-  dirty?: boolean | string;
+  dirty?: boolean | string | undefined;
   /**
    * Like `dirty`, and also append a mark when the working tree cannot be checked
    * (`--broken[=<mark>]`, mark `-broken` for `true`). Cannot be combined with a commit. The
    * same rules as for `dirty` apply to a custom mark, and with `long` neither mark may end with
    * the other. `DescribeResult.broken` reports the state only with `long`.
    */
-  broken?: boolean | string;
+  broken?: boolean | string | undefined;
 };
 
 /** The result of `describe` without `long`: the description as Git prints it. */
@@ -804,14 +804,14 @@ export type DescribeResult = DescribeOutput & {
  */
 export type BlameOpts = {
   /** Blame the file as of this revision instead of the working tree */
-  rev?: string;
+  rev?: string | undefined;
   /**
    * Only blame these line ranges (`-L`, repeated), in Git's form: `10,20`, `10,+5`, `/regex/,+3`
    * or `:funcname`
    */
-  lines?: string | readonly string[];
+  lines?: string | readonly string[] | undefined;
   /** Pass over these commits, blaming the lines they changed on earlier commits (`--ignore-rev`) */
-  ignoreRev?: string | readonly string[];
+  ignoreRev?: string | readonly string[] | undefined;
   /**
    * Files listing commits to pass over (`--ignore-revs-file`). `false` sends
    * `--no-ignore-revs-file`, which also drops the files that `blame.ignoreRevsFile` names and,
@@ -819,35 +819,35 @@ export type BlameOpts = {
    * A relative path is read from the top of the working tree, not from the handle's directory
    * as the blamed path is; prefer an absolute path.
    */
-  ignoreRevsFile?: string | readonly string[] | false;
+  ignoreRevsFile?: string | readonly string[] | false | undefined;
   /**
    * Follow lines moved within the file (`-M`, or `-M<n>` for a minimum number of alphanumeric
    * characters; 0 means Git's default of 20)
    */
-  detectMoves?: boolean | number;
+  detectMoves?: boolean | number | undefined;
   /**
    * Follow lines copied from other files (`-C`): 1 looks at files changed in the same commit, 2
    * also at the commit that created the file, 3 at every commit (`-C` given that many times).
    * `true` means 1.
    */
-  detectCopies?: boolean | 1 | 2 | 3;
+  detectCopies?: boolean | 1 | 2 | 3 | undefined;
   /** Follow only the first parent of merge commits (`--first-parent`) */
-  firstParent?: boolean;
+  firstParent?: boolean | undefined;
   /** Ignore whitespace changes when finding where lines came from (`-w`) */
-  ignoreWhitespace?: boolean;
+  ignoreWhitespace?: boolean | undefined;
   /** Do not look at commits older than this date (`--since`) */
-  since?: string;
+  since?: string | undefined;
   /**
    * Treat root commits as normal commits, not boundaries (`--root`). `false` sends `--no-root`,
    * overriding `blame.showRoot`.
    */
-  root?: boolean;
+  root?: boolean | undefined;
   /**
    * Blame this file's contents as if they replaced the file (`--contents`). `-` (standard input) is
    * refused because no input is given to Git. A relative path is read from the top of the
    * working tree, not from the handle's directory as the blamed path is; prefer an absolute path.
    */
-  contents?: string;
+  contents?: string | undefined;
 };
 
 /** A person and time in a blame commit. */
@@ -918,17 +918,17 @@ export type BlameResult = {
 export type BranchCreateOpts = {
   // Existing options
   /** Start point (commit, branch, or tag) */
-  startPoint?: string;
+  startPoint?: string | undefined;
   /** Force creation (overwrite existing) */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Set up tracking */
-  track?: boolean;
+  track?: boolean | undefined;
 
   // New options
   /** Create the branch's reflog */
-  createReflog?: boolean;
+  createReflog?: boolean | undefined;
   /** Also update submodules */
-  recurseSubmodules?: boolean;
+  recurseSubmodules?: boolean | undefined;
 };
 
 /**
@@ -936,9 +936,9 @@ export type BranchCreateOpts = {
  */
 export type BranchDeleteOpts = {
   /** Force delete (even if not merged) */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Delete remote-tracking branch */
-  remote?: boolean;
+  remote?: boolean | undefined;
 };
 
 /**
@@ -950,7 +950,7 @@ export type BranchRenameOpts = {
    * and its reflog are deleted, so commits only it reached become unreachable. Git still refuses
    * to replace a branch checked out in any worktree.
    */
-  force?: boolean;
+  force?: boolean | undefined;
 };
 
 /**
@@ -1570,7 +1570,7 @@ export type StashBranchOpts = {
    * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
    * larger numbers as timestamps. The latest entry by default.
    */
-  index?: number;
+  index?: number | undefined;
 };
 
 /** Options for `stashCreate`. */
@@ -1579,7 +1579,7 @@ export type StashCreateOpts = {
    * Message of the stash commit; Git writes `On <branch>: <message>` in place of
    * `WIP on <branch>: ...`. An empty message is refused, because Git would treat it as none.
    */
-  message?: string;
+  message?: string | undefined;
 };
 
 /** Options for `stashStore`. */
@@ -1590,7 +1590,7 @@ export type StashStoreOpts = {
    * Git before 2.38 reads a message starting with `-h`, or `--help`/`--help-all`, as a request
    * for help and fails.
    */
-  message?: string;
+  message?: string | undefined;
 };
 
 /** Options for `stashShow`. */
@@ -1599,17 +1599,17 @@ export type StashShowOpts = {
    * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
    * larger numbers as timestamps. The latest entry by default.
    */
-  index?: number;
+  index?: number | undefined;
   /** Also show the untracked files saved in the entry (`--include-untracked`, Git 2.32+) */
-  includeUntracked?: boolean;
+  includeUntracked?: boolean | undefined;
   /** Show only the untracked files saved in the entry (`--only-untracked`, Git 2.32+) */
-  onlyUntracked?: boolean;
+  onlyUntracked?: boolean | undefined;
   /**
    * Detect renames (`-M`, or `-M<n>%` with a minimum similarity percentage from 1 to 100). `false`
    * sends `--no-renames`. Defaults to `true` (50%, Git's default), whatever `diff.renames` says;
    * copies are never reported.
    */
-  findRenames?: boolean | number;
+  findRenames?: boolean | number | undefined;
 };
 
 /** A file changed by a stash entry. */
@@ -1679,9 +1679,9 @@ export type StashApplyOpts = {
    * Stash entry number (`stash@{<index>}`): an integer from 0 to 99999999, because Git reads
    * larger numbers as timestamps.
    */
-  index?: number;
+  index?: number | undefined;
   /** Try to reinstate index */
-  reinstateIndex?: boolean;
+  reinstateIndex?: boolean | undefined;
 };
 
 /**
@@ -1690,11 +1690,11 @@ export type StashApplyOpts = {
  */
 export type StashApplyLabelOpts = {
   /** Label of the working-tree side (Git's default is `Updated upstream`) */
-  labelOurs?: string;
+  labelOurs?: string | undefined;
   /** Label of the stashed side (Git's default is `Stashed changes`) */
-  labelTheirs?: string;
+  labelTheirs?: string | undefined;
   /** Label of the base in diff3/zdiff3 conflict style (Git's default is `Stash base`) */
-  labelBase?: string;
+  labelBase?: string | undefined;
 };
 
 /**
@@ -1760,25 +1760,25 @@ export type TagInfo = {
 export type TagListOpts = {
   // Existing options
   /** List pattern */
-  pattern?: string;
+  pattern?: string | undefined;
   /** Sort by */
-  sort?: string;
+  sort?: string | undefined;
 
   // New options
   /** Print n lines of tag message */
-  lines?: number;
+  lines?: number | undefined;
   /** Only list tags that contain the specified commit */
-  contains?: string;
+  contains?: string | undefined;
   /** Only list tags that don't contain the specified commit */
-  noContains?: string;
+  noContains?: string | undefined;
   /** Only list tags whose tips are reachable from the specified commit */
-  merged?: string;
+  merged?: string | undefined;
   /** Only list tags whose tips are not reachable from the specified commit */
-  noMerged?: string;
+  noMerged?: string | undefined;
   /** Only list tags that point at the specified object */
-  pointsAt?: string;
+  pointsAt?: string | undefined;
   /** Sorting and filtering are case insensitive */
-  ignoreCase?: boolean;
+  ignoreCase?: boolean | undefined;
 };
 
 /**
@@ -1824,21 +1824,21 @@ export type TagCreateOpts = CheckedOptions<
 /** Options for `shortlog`. */
 export type ShortlogOpts = {
   /** Revisions or ranges to summarise (`HEAD` when not given) */
-  revs?: string | readonly string[];
+  revs?: string | readonly string[] | undefined;
   /** Only count commits touching these pathspecs, relative to the handle's directory */
-  paths?: string | readonly string[];
+  paths?: string | readonly string[] | undefined;
   /** Group by committer instead of author (`--committer`) */
-  committer?: boolean;
+  committer?: boolean | undefined;
   /** Also return each author's email (`--email`) */
-  email?: boolean;
+  email?: boolean | undefined;
   /** Sort by number of commits, most first, instead of by name (`--numbered`) */
-  numbered?: boolean;
+  numbered?: boolean | undefined;
   /** Leave out merge commits (`--no-merges`) */
-  noMerges?: boolean;
+  noMerges?: boolean | undefined;
   /** Only commits more recent than this date (`--since`) */
-  since?: string;
+  since?: string | undefined;
   /** Only commits older than this date (`--until`) */
-  until?: string;
+  until?: string | undefined;
 };
 
 /** One author (or committer) in the result of `shortlog`, after `.mailmap` is applied. */
@@ -1863,11 +1863,11 @@ export type CherryEntry = {
 /** Options for `nameRev`. */
 export type NameRevOpts = {
   /** Only use tags (`--tags`); the name is then the tag name without `tags/` */
-  tags?: boolean;
+  tags?: boolean | undefined;
   /** Only use refs matching these shell globs (`--refs`, repeated) */
-  refs?: string | readonly string[];
+  refs?: string | readonly string[] | undefined;
   /** Do not use refs matching these shell globs (`--exclude`, repeated) */
-  exclude?: string | readonly string[];
+  exclude?: string | readonly string[] | undefined;
 };
 
 /**
@@ -1961,17 +1961,17 @@ export type CleanOpts = CheckedOptions<
 export type MvOpts = {
   // Existing options
   /** Force move */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Dry run */
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 
   // New options
   /** Be verbose */
-  verbose?: boolean;
+  verbose?: boolean | undefined;
   /** Skip errors */
-  skipErrors?: boolean;
+  skipErrors?: boolean | undefined;
   /** Allow moving files outside of sparse-checkout cone */
-  sparse?: boolean;
+  sparse?: boolean | undefined;
 };
 
 /**
@@ -2227,14 +2227,14 @@ export type RevParseBooleanQuery = ExclusiveQuery<
  */
 export type RevParseListOpts = {
   /** Exclude refs matching pattern */
-  exclude?: string;
+  exclude?: string | undefined;
   /**
    * Exclude refs that would be hidden by the specified operation.
    * - 'fetch': hidden by `transfer.hideRefs` for fetch
    * - 'receive': hidden by `receive.hideRefs`
    * - 'uploadpack': hidden by `uploadpack.hideRefs`
    */
-  excludeHidden?: 'fetch' | 'receive' | 'uploadpack';
+  excludeHidden?: 'fetch' | 'receive' | 'uploadpack' | undefined;
 };
 
 /**
@@ -2257,15 +2257,15 @@ export type RevParseListQuery = ExclusiveQuery<
  */
 export type RevParseRefBaseOpts = {
   /** Verify that the parameter can be turned into a raw SHA-1 (stricter parsing) */
-  verify?: boolean;
+  verify?: boolean | undefined;
   /** Shorten to unique prefix (true for default length, number for specific length) */
-  short?: boolean | number;
+  short?: boolean | number | undefined;
   /** Output abbreviated ref name (e.g., "main" instead of SHA) */
-  abbrevRef?: boolean | 'strict' | 'loose';
+  abbrevRef?: boolean | 'strict' | 'loose' | undefined;
   /** Output in a form as close to the original input as possible */
-  symbolic?: boolean;
+  symbolic?: boolean | undefined;
   /** Output full refname (e.g., "refs/heads/main" instead of "main") */
-  symbolicFullName?: boolean;
+  symbolicFullName?: boolean | undefined;
 };
 
 /**
@@ -2274,7 +2274,7 @@ export type RevParseRefBaseOpts = {
  * Resolution failures throw a `GitError`. Use {@link RevParseQuietRefOpts} to get
  * `undefined` instead.
  */
-export type RevParseRefOpts = RevParseRefBaseOpts & { quiet?: false };
+export type RevParseRefOpts = RevParseRefBaseOpts & { quiet?: false | undefined };
 
 /**
  * Options for resolving a ref that may not exist (`git rev-parse --verify --quiet`)
@@ -2295,7 +2295,7 @@ export type RevParseQuietRefOpts = RevParseRefBaseOpts & {
  */
 export type RevParseAnyRefOpts =
   | RevParseRefOpts
-  | (RevParseRefBaseOpts & { verify: true; quiet?: boolean });
+  | (RevParseRefBaseOpts & { verify: true; quiet?: boolean | undefined });
 
 /**
  * Options that return other information from rev-parse
@@ -2316,7 +2316,7 @@ export type RevParsePathFormat = 'absolute' | 'relative';
  */
 export type RevParsePathOpts = {
   /** Control whether paths are output as absolute or relative */
-  pathFormat?: RevParsePathFormat;
+  pathFormat?: RevParsePathFormat | undefined;
 };
 
 /**
@@ -2378,22 +2378,22 @@ export type SubmoduleOpts = CheckedOptions<
  */
 export type SubmoduleAddOpts = {
   /** Branch to track */
-  branch?: string;
+  branch?: string | undefined;
   /** Force addition */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Submodule name (if different from path) */
-  name?: string;
+  name?: string | undefined;
   /** Reference repository */
-  reference?: string;
+  reference?: string | undefined;
   /** Depth for shallow clone */
-  depth?: number;
+  depth?: number | undefined;
   /** Copy objects from the `reference` repository after cloning (`--dissociate`). */
-  dissociate?: boolean;
+  dissociate?: boolean | undefined;
   /**
    * Ref storage format of the cloned submodule (`--ref-format`, Git 2.47+). Other values are
    * refused before Git runs.
    */
-  refFormat?: 'files' | 'reftable';
+  refFormat?: 'files' | 'reftable' | undefined;
 };
 
 /**
@@ -2401,9 +2401,9 @@ export type SubmoduleAddOpts = {
  */
 export type SubmoduleDeinitOpts = {
   /** Force deinitialization */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Deinitialize all submodules */
-  all?: boolean;
+  all?: boolean | undefined;
 };
 
 /**
@@ -2411,9 +2411,9 @@ export type SubmoduleDeinitOpts = {
  */
 export type SubmoduleStatusOpts = {
   /** Check submodules recursively */
-  recursive?: boolean;
+  recursive?: boolean | undefined;
   /** Show the commit recorded in the index instead of the submodule's HEAD (`--cached`) */
-  cached?: boolean;
+  cached?: boolean | undefined;
 };
 
 /**
@@ -2421,16 +2421,16 @@ export type SubmoduleStatusOpts = {
  */
 export type SubmoduleSummaryOpts = {
   /** Limit to the specified number of commits */
-  limit?: number;
+  limit?: number | undefined;
   /** Compare the index with the submodule HEAD (`--files`). Cannot be combined with `cached`. */
-  files?: boolean;
+  files?: boolean | undefined;
   /**
    * Use the commit recorded in the index instead of the submodule HEAD (`--cached`).
    * Cannot be combined with `files`.
    */
-  cached?: boolean;
+  cached?: boolean | undefined;
   /** Skip submodules whose `ignore` setting is `all` (`--for-status`) */
-  forStatus?: boolean;
+  forStatus?: boolean | undefined;
 };
 
 /**
@@ -2438,7 +2438,7 @@ export type SubmoduleSummaryOpts = {
  */
 export type SubmoduleForeachOpts = {
   /** Run the command recursively in nested submodules */
-  recursive?: boolean;
+  recursive?: boolean | undefined;
 };
 
 /**
@@ -2446,7 +2446,7 @@ export type SubmoduleForeachOpts = {
  */
 export type SubmoduleSyncOpts = {
   /** Sync recursively in nested submodules */
-  recursive?: boolean;
+  recursive?: boolean | undefined;
 };
 
 /**
@@ -2454,7 +2454,7 @@ export type SubmoduleSyncOpts = {
  */
 export type SubmoduleAbsorbGitDirsOpts = {
   /** Limit to the submodules at these paths (all submodules when omitted) */
-  paths?: string[];
+  paths?: string[] | undefined;
 };
 
 /**
@@ -2462,7 +2462,7 @@ export type SubmoduleAbsorbGitDirsOpts = {
  */
 export type SubmoduleSetBranchOpts = {
   /** Set the default tracking branch */
-  default?: boolean;
+  default?: boolean | undefined;
 };
 
 /**
@@ -2563,33 +2563,33 @@ export type LfsStatusOpts = CheckedOptions<
  */
 export type LfsPruneOpts = {
   /** Force prune (remove unreferenced objects immediately) */
-  force?: boolean;
+  force?: boolean | undefined;
   /** Dry run - show what would be pruned without actually pruning */
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
   /** Verify remote copies before pruning */
-  verifyRemote?: boolean;
+  verifyRemote?: boolean | undefined;
   /**
    * With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`,
    * Git LFS 3.5.0+)
    */
-  verifyUnreachable?: boolean;
+  verifyUnreachable?: boolean | undefined;
   /**
    * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
    * option now sends `--verify-unreachable`.
    */
-  verifyUnreferenced?: boolean;
+  verifyUnreferenced?: boolean | undefined;
 
   // New options
   /** Only prune objects not accessed recently */
-  recent?: boolean;
+  recent?: boolean | undefined;
   /** Show verbose output */
-  verbose?: boolean;
+  verbose?: boolean | undefined;
   /**
    * What to do when objects are not found on the remote during verification
    * (`--when-unverified`): `halt` stops, `continue` goes on without pruning them. The
    * deprecated `panic` and `ignore`, which Git LFS refuses, now send `halt` and `continue`.
    */
-  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore';
+  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore' | undefined;
 };
 
 /**
@@ -2639,7 +2639,7 @@ export type LfsFetchOpts = CheckedOptions<
  */
 export type RepoLfsInstallOpts = {
   /** Overwrite existing hooks */
-  force?: boolean;
+  force?: boolean | undefined;
   /**
    * Install for worktree only (instead of repository)
    *
@@ -2647,9 +2647,9 @@ export type RepoLfsInstallOpts = {
    * Internally uses `--worktree` flag instead of `--local`.
    * Requires Git 2.20.0+ with worktreeConfig extension enabled.
    */
-  worktree?: boolean;
+  worktree?: boolean | undefined;
   /** Skip smudge filter (don't download during checkout) */
-  skipSmudge?: boolean;
+  skipSmudge?: boolean | undefined;
 };
 
 /**
@@ -2671,7 +2671,7 @@ export type RepoLfsUninstallOpts = {
    * Internally uses `--worktree` flag instead of `--local`.
    * Requires Git 2.20.0+ with worktreeConfig extension enabled.
    */
-  worktree?: boolean;
+  worktree?: boolean | undefined;
 };
 
 /**
@@ -2730,19 +2730,19 @@ export type LfsTrackEntry = {
  */
 export type LfsTrackOpts = {
   /** Show verbose output */
-  verbose?: boolean;
+  verbose?: boolean | undefined;
   /** Dry run - show what would be tracked */
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
   /** Treat pattern as filename, not glob */
-  filename?: boolean;
+  filename?: boolean | undefined;
   /** Make files lockable */
-  lockable?: boolean;
+  lockable?: boolean | undefined;
   /** Make files not lockable */
-  notLockable?: boolean;
+  notLockable?: boolean | undefined;
   /** Don't exclude from export */
-  noExcluded?: boolean;
+  noExcluded?: boolean | undefined;
   /** Don't modify .gitattributes */
-  noModifyAttrs?: boolean;
+  noModifyAttrs?: boolean | undefined;
 };
 
 /**
@@ -2768,9 +2768,9 @@ export type LfsLockEntry = {
  */
 export type LfsLockOpts = {
   /** Remote name */
-  remote?: string;
+  remote?: string | undefined;
   /** Output in JSON format */
-  json?: boolean;
+  json?: boolean | undefined;
 };
 
 /**
@@ -2778,16 +2778,16 @@ export type LfsLockOpts = {
  */
 export type LfsUnlockOpts = {
   /** Remote name */
-  remote?: string;
+  remote?: string | undefined;
   /** Force unlock (even if owned by another user) */
-  force?: boolean;
+  force?: boolean | undefined;
   /**
    * Unlock the lock with this ID instead of a path. It is sent as `--id=<id>`; `pathOrId` must
    * then be the same ID or empty.
    */
-  id?: string;
+  id?: string | undefined;
   /** Output in JSON format */
-  json?: boolean;
+  json?: boolean | undefined;
 };
 
 /**
@@ -2986,7 +2986,7 @@ export type LfsEnvInfo = {
  */
 export type LfsPreUploadOpts = {
   /** Object IDs to upload (if omitted, auto-detect pending objects) */
-  oids?: string[];
+  oids?: string[] | undefined;
   /**
    * Number of OIDs per `git lfs push --object-id` invocation (default: 200).
    *
@@ -2995,7 +2995,7 @@ export type LfsPreUploadOpts = {
    * binding limit is the Windows CreateProcess limit (32,767 characters);
    * the default stays around 40% of it.
    */
-  batchSize?: number;
+  batchSize?: number | undefined;
   /**
    * Maximum number of batches uploaded concurrently (default: 4).
    *
@@ -3014,9 +3014,9 @@ export type LfsPreUploadOpts = {
    * parallelism is `concurrency` times that value. With `concurrency` > 1,
    * progress callbacks from different batches may interleave.
    */
-  concurrency?: number;
+  concurrency?: number | undefined;
   /** Remote name (default: 'origin') */
-  remote?: string;
+  remote?: string | undefined;
 };
 
 /**
@@ -3052,9 +3052,9 @@ type LfsPreDownloadCommonOpts = {
    * patterns would pass 24,000 characters once quoted for a Windows command line, and a requested object whose path alone is longer
    * throws `GitArgumentError`.
    */
-  batchSize?: number;
+  batchSize?: number | undefined;
   /** Remote name (default: 'origin') */
-  remote?: string;
+  remote?: string | undefined;
 };
 
 /**
@@ -3076,7 +3076,7 @@ export type LfsPreDownloadOpts = LfsPreDownloadCommonOpts &
          * ID that `ref` does not hold is counted in `skippedCount`; an empty list downloads
          * nothing.
          */
-        oids?: string[];
+        oids?: string[] | undefined;
       }
     | { ref?: undefined; oids?: undefined }
   );
@@ -3204,7 +3204,7 @@ export type WorktreeAddOpts = CheckedOptions<
  */
 export type WorktreeRemoveOpts = {
   /** Force removal even if dirty */
-  force?: boolean;
+  force?: boolean | undefined;
 };
 
 /**
@@ -3212,13 +3212,13 @@ export type WorktreeRemoveOpts = {
  */
 export type WorktreePruneOpts = {
   /** Show what would be pruned without actually pruning */
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
   /** Show more details */
-  verbose?: boolean;
+  verbose?: boolean | undefined;
 
   // New options
   /** Expire worktrees older than the given time */
-  expire?: string;
+  expire?: string | undefined;
 };
 
 /**
@@ -3226,12 +3226,12 @@ export type WorktreePruneOpts = {
  */
 export type WorktreeMoveOpts = {
   /** Force move even if destination exists */
-  force?: boolean;
+  force?: boolean | undefined;
   /**
    * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
    * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
    */
-  relativePaths?: boolean;
+  relativePaths?: boolean | undefined;
 };
 
 /**
@@ -3242,7 +3242,7 @@ export type WorktreeRepairOpts = {
    * Rewrite the worktree links with relative paths (`--relative-paths`, Git 2.48+), or with
    * absolute paths (`false`, `--no-relative-paths`) whatever `worktree.useRelativePaths` says.
    */
-  relativePaths?: boolean;
+  relativePaths?: boolean | undefined;
 };
 
 /**
@@ -3250,7 +3250,7 @@ export type WorktreeRepairOpts = {
  */
 export type WorktreeLockOpts = {
   /** Reason for locking */
-  reason?: string;
+  reason?: string | undefined;
 };
 
 // =============================================================================
@@ -3306,7 +3306,7 @@ export type RemoteSetHeadOpts = CheckedOptions<
  */
 export type RemoteShowOpts = {
   /** Do not query remote heads */
-  noQuery?: boolean;
+  noQuery?: boolean | undefined;
 };
 
 /**
@@ -3314,7 +3314,7 @@ export type RemoteShowOpts = {
  */
 export type RemotePruneOpts = {
   /** Dry run - show what would be pruned */
-  dryRun?: boolean;
+  dryRun?: boolean | undefined;
 };
 
 /**
@@ -3322,7 +3322,7 @@ export type RemotePruneOpts = {
  */
 export type RemoteUpdateOpts = {
   /** Prune remote-tracking branches */
-  prune?: boolean;
+  prune?: boolean | undefined;
 };
 
 /**
@@ -3330,7 +3330,7 @@ export type RemoteUpdateOpts = {
  */
 export type RemoteSetBranchesOpts = {
   /** Add branches instead of replacing */
-  add?: boolean;
+  add?: boolean | undefined;
 };
 
 /**
@@ -3338,7 +3338,7 @@ export type RemoteSetBranchesOpts = {
  */
 export type CheckIgnoreOpts = {
   /** Also report tracked files that match an ignore rule (`--no-index`) */
-  noIndex?: boolean;
+  noIndex?: boolean | undefined;
 };
 
 /**
@@ -3346,14 +3346,14 @@ export type CheckIgnoreOpts = {
  */
 export type HasDiffOpts = {
   /** Compare the index instead of the working tree (`--staged`) */
-  staged?: boolean;
+  staged?: boolean | undefined;
   /** Ignore whitespace when comparing lines (`-w`) */
-  ignoreWhitespace?: boolean;
+  ignoreWhitespace?: boolean | undefined;
   /**
    * Limit the comparison to these pathspecs (after `--`). Unlike `checkIgnore()`, pathspec magic
    * such as `:(exclude)dist` applies. A path that holds a NUL character throws `GitArgumentError`.
    */
-  paths?: string[];
+  paths?: string[] | undefined;
 };
 
 /**
@@ -3361,7 +3361,7 @@ export type HasDiffOpts = {
  */
 export type RemoteUrlOpts = {
   /** Target push URL instead of fetch URL */
-  push?: boolean;
+  push?: boolean | undefined;
 };
 
 /**
@@ -3375,7 +3375,7 @@ export type RemoteGetUrlOpts = RemoteUrlOpts & {
    * 2.30 exits with 128 instead; then the name counts as missing when `git remote` does not list
    * it, so on those versions a remote defined only in global or system configuration throws.
    */
-  allowMissing?: boolean;
+  allowMissing?: boolean | undefined;
 };
 
 // =============================================================================
@@ -3417,7 +3417,7 @@ export type ConfigGetOpts = CheckedOptions<
  */
 export type ConfigSetOpts = {
   /** Add value to multi-valued key instead of replacing */
-  add?: boolean;
+  add?: boolean | undefined;
 };
 
 /**
@@ -3453,23 +3453,23 @@ export type ConfigReadLocationOpts =
        * exist. `worktree` reads `.git/config` unless `extensions.worktreeConfig` is enabled, and
        * Git refuses it in a repository with several worktrees without that extension.
        */
-      location?: ConfigLocation;
-      file?: never;
-      blob?: never;
+      location?: ConfigLocation | undefined;
+      file?: undefined;
+      blob?: undefined;
     }
   | {
-      location?: never;
+      location?: undefined;
       /**
        * Read only this file (`--file=<path>`). Git resolves a relative path against the directory
        * it runs in (the directory the repository was opened at, or a bare repository's git
        * directory), so prefer an absolute path. A missing file reads as unset keys.
        */
       file: string;
-      blob?: never;
+      blob?: undefined;
     }
   | {
-      location?: never;
-      file?: never;
+      location?: undefined;
+      file?: undefined;
       /**
        * Read the configuration stored in this blob (`--blob=<blob>`, e.g. `HEAD:.gitmodules`). A
        * blob Git cannot resolve is an error, not an unset key.
@@ -3489,15 +3489,15 @@ export type ConfigWriteLocationOpts =
        * `.git/config` unless `extensions.worktreeConfig` is enabled, and Git refuses it in a
        * repository with several worktrees without that extension.
        */
-      location?: ConfigLocation;
-      file?: never;
-      blob?: never;
+      location?: ConfigLocation | undefined;
+      file?: undefined;
+      blob?: undefined;
     }
   | {
-      location?: never;
+      location?: undefined;
       /** Write this file (`--file=<path>`); a relative path resolves as for reads. */
       file: string;
-      blob?: never;
+      blob?: undefined;
     };
 
 // =============================================================================

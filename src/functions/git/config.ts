@@ -126,7 +126,7 @@ export function globalConfigGetRaw(
 export function globalConfigGetRaw(
   ctx: GitContext,
   key: string,
-  opts?: ConfigGetOpts & { all?: false } & ExecOpts,
+  opts?: ConfigGetOpts & { all?: false | undefined } & ExecOpts,
 ): Promise<string | undefined>;
 
 export function globalConfigGetRaw(
