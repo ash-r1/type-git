@@ -14,11 +14,40 @@
  * taken as Git's child only when it was created while Git held the pid (between the spawn and the
  * stop), and a deeper descendant only when it was created after the parent it names.
  *
+ * Git's background processes (see `isGitBackgroundProcess` in `process-tree.ts`, here with
+ * `git maintenance run --detach`, which Git for Windows cannot detach) are left running with their
+ * descendants.
+ *
  * Windows PowerShell does the work, in a process of its own: it lists the processes with their
- * creation times, selects the descendants as above and ends them. The adapters start it without
- * waiting for it, so the abort is not delayed; when it cannot run, nothing more than before
- * happens.
+ * creation times, selects the descendants as above and ends each one through a handle, after
+ * checking that the handle still holds the listed process. The adapters start it without waiting
+ * for it, so the abort is not delayed; when it cannot run, nothing more than before happens. The
+ * script stays within Constrained Language Mode, and the listing gives up after 10 seconds.
  */
+
+/**
+ * The PowerShell function `Test-Background`, true for a `Win32_Process` that is one of Git's
+ * background processes, as {@link isGitBackgroundProcess} decides with `windows` true: the
+ * program from the process name, the arguments from the command line (after the program, quoted
+ * or not, split on whitespace). Exported for the tests that run it on Windows.
+ */
+export const WINDOWS_BACKGROUND_FUNCTION: readonly string[] = [
+  'function Test-Background($p) {',
+  '  try {',
+  '    $line = [string]$p.CommandLine',
+  '    if (-not $line) { return $false }',
+  // The program (quoted or not), then the arguments split on whitespace.
+  `    if (-not ($line -match '^\\s*("[^"]*"|\\S+)\\s*(.*)$')) { return $false }`,
+  "    $words = @($Matches[2] -split '\\s+' | Where-Object { $_ -ne '' })",
+  '    $name = ([string]$p.Name).ToLowerInvariant()',
+  "    if ($name -eq 'git.exe') { $command = $words[0]; $rest = @($words | Select-Object -Skip 1) }",
+  "    elseif ($name.StartsWith('git-') -and $name.EndsWith('.exe')) { $command = $name.Substring(4, $name.Length - 8); $rest = $words }",
+  '    else { return $false }',
+  "    if ($command -ceq 'fsmonitor--daemon' -or $command -ceq 'credential-cache--daemon') { return $true }",
+  "    return ($command -ceq 'maintenance' -and $rest.Count -gt 0 -and $rest[0] -ceq 'run' -and ($rest -ccontains '--detach'))",
+  '  } catch { return $true }',
+  '}',
+];
 
 /** Windows FILETIME (100 ns units since 1601-01-01 UTC) of a time in milliseconds since 1970. */
 function fileTime(ms: number): string {
@@ -66,28 +95,36 @@ export function windowsDescendantStopScript(
   }
   const from = fileTime(spawnedAt - CREATION_LAG_MS);
   const to = fileTime(stoppedAt);
-  // Only integers are interpolated. Windows PowerShell 5.1 syntax: no ternary, no ??.
+  // Only integers are interpolated. Windows PowerShell 5.1 syntax (no ternary, no ??), and only
+  // what Constrained Language Mode allows: cmdlets, core types and property access.
   return [
     "$ErrorActionPreference = 'Stop'",
     `$root = [uint32]${rootPid}`,
     `$from = [DateTime]::FromFileTimeUtc([long]${from})`,
     `$to = [DateTime]::FromFileTimeUtc([long]${to})`,
-    '$all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId,CreationDate)',
+    // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
+    ...WINDOWS_BACKGROUND_FUNCTION,
+    '$all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine -OperationTimeoutSec 10)',
     '$created = @{}',
     'foreach ($p in $all) { if ($p.CreationDate) { $created[[uint32]$p.ProcessId] = $p.CreationDate.ToUniversalTime() } }',
-    '$found = New-Object System.Collections.Generic.List[uint32]',
+    '$found = @()',
     '$seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
-    '$queue = New-Object System.Collections.Generic.Queue[uint32]',
-    '$queue.Enqueue($root)',
-    'while ($queue.Count -gt 0) {',
-    '  $parent = $queue.Dequeue()',
+    '$queue = @($root)',
+    '$next = 0',
+    'while ($next -lt $queue.Count) {',
+    '  $parent = $queue[$next]',
+    '  $next += 1',
     '  foreach ($p in $all) {',
     '    $id = [uint32]$p.ProcessId',
     '    if ([uint32]$p.ParentProcessId -ne $parent -or $seen.ContainsKey($id) -or -not $created.ContainsKey($id)) { continue }',
     '    $t = $created[$id]',
     '    if ($parent -eq $root) { $ok = ($t -ge $from) -and ($t -le $to) }',
     '    else { $ok = $created.ContainsKey($parent) -and ($t -ge $created[$parent]) }',
-    '    if ($ok) { $seen[$id] = $true; $found.Add($id); $queue.Enqueue($id) }',
+    '    if (-not $ok) { continue }',
+    '    $seen[$id] = $true',
+    '    if (Test-Background $p) { continue }',
+    '    $found += $id',
+    '    $queue += $id',
     '  }',
     '}',
     // A listed process may exit and its pid be reused before it is ended: open it, and end it
@@ -95,9 +132,9 @@ export function windowsDescendantStopScript(
     // times have microseconds, process start times 100 ns).
     'foreach ($id in $found) {',
     '  try {',
-    '    $pr = [System.Diagnostics.Process]::GetProcessById([int]$id)',
+    '    $pr = Get-Process -Id ([int]$id)',
     '    $null = $pr.Handle',
-    '    if ([Math]::Abs(($pr.StartTime.ToUniversalTime() - $created[$id]).TotalMilliseconds) -lt 1) { $pr.Kill() }',
+    '    if ([Math]::Abs(($pr.StartTime.ToUniversalTime() - $created[$id]).TotalMilliseconds) -lt 1) { Stop-Process -InputObject $pr -Force }',
     '  } catch { }',
     '}',
   ].join('\n');

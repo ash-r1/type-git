@@ -8,7 +8,7 @@ import {
   windowsDescendantStopArgs,
   windowsPowerShellPath,
 } from '../../internal/windows-descendants.js';
-import { readProcessTable } from '../process-table.js';
+import { readArgv, readProcessTable } from '../process-table.js';
 import { spawnProgram } from '../windows-program.js';
 /**
  * Node.js ExecAdapter implementation
@@ -76,6 +76,7 @@ function killCommand(
     running: child.exitCode === null && child.signalCode === null,
     parentPid: process.pid,
     readTable: readProcessTable,
+    argvOf: readArgv,
     signalChild: (): void => {
       child.kill(signal);
     },

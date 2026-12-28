@@ -1,6 +1,10 @@
+import { execFileSync } from 'node:child_process';
+import process from 'node:process';
 import { describe, expect, it } from 'vitest';
+import { isGitBackgroundProcess } from './process-tree.js';
 import {
   spawnMark,
+  WINDOWS_BACKGROUND_FUNCTION,
   windowsDescendantStopArgs,
   windowsDescendantStopScript,
   windowsPowerShellPath,
@@ -14,8 +18,8 @@ describe('windowsDescendantStopScript', () => {
     expect(script).toContain('FromFileTimeUtc([long]116444736009800000)');
     expect(script).toContain('FromFileTimeUtc([long]116444736020000000)');
     // Ends a process only through a handle, after checking its creation time again.
-    expect(script).toContain('$pr.Kill()');
-    expect(script).not.toContain('Stop-Process');
+    expect(script).toContain('Stop-Process -InputObject $pr -Force');
+    expect(script).not.toContain('Stop-Process -Id');
     expect(script).not.toContain('taskkill');
   });
 
@@ -87,5 +91,71 @@ describe('windowsPowerShellPath', () => {
     ]) {
       expect(windowsPowerShellPath(value)).toBeUndefined();
     }
+  });
+});
+
+const LINE_BREAK = /\r?\n/;
+
+describe.runIf(process.platform === 'win32')('the PowerShell script on Windows', () => {
+  const powershell = `${process.env.SystemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+  const run = (script: string): string =>
+    execFileSync(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', '-'], {
+      input: script,
+      encoding: 'utf8',
+      windowsHide: true,
+    });
+
+  it('decides as isGitBackgroundProcess does', () => {
+    const cases: [name: string, commandLine: string, argv: string[]][] = [
+      [
+        'git.exe',
+        'git fsmonitor--daemon run --detach --ipc-threads=4',
+        ['git', 'fsmonitor--daemon'],
+      ],
+      [
+        'git.exe',
+        '"C:\\Program Files\\Git\\mingw64\\bin\\git.exe" maintenance run --auto --no-quiet --detach',
+        ['git', 'maintenance', 'run', '--auto', '--no-quiet', '--detach'],
+      ],
+      [
+        'git.exe',
+        'git maintenance run --auto --no-detach',
+        ['git', 'maintenance', 'run', '--no-detach'],
+      ],
+      [
+        'git-credential-cache--daemon.exe',
+        'git-credential-cache--daemon s',
+        ['git-credential-cache--daemon', 's'],
+      ],
+      [
+        'git.exe',
+        '"C:\\Git\\cmd\\git.exe" fetch origin fsmonitor--daemon',
+        ['git', 'fetch', 'origin'],
+      ],
+      [
+        'git-remote-https.exe',
+        'git-remote-https origin https://e/x',
+        ['git-remote-https', 'origin'],
+      ],
+      ['node.exe', 'node fsmonitor--daemon', ['node', 'fsmonitor--daemon']],
+      ['git.exe', '', []],
+    ];
+    const lines = cases.map(
+      ([name, commandLine]) =>
+        `Test-Background ([pscustomobject]@{ Name = '${name}'; CommandLine = '${commandLine.replaceAll("'", "''")}' })`,
+    );
+    const output = run([...WINDOWS_BACKGROUND_FUNCTION, ...lines].join('\n'))
+      .trim()
+      .split(LINE_BREAK);
+    expect(output).toEqual(
+      cases.map(([, , argv]) => (isGitBackgroundProcess(argv, true) ? 'True' : 'False')),
+    );
+  });
+
+  it('runs without an error when the process has no descendants', () => {
+    // A pid no process holds: the script lists the processes and ends none.
+    const args = windowsDescendantStopArgs(4_294_967_291, spawnMark());
+    const output = execFileSync(powershell, args, { encoding: 'utf8', windowsHide: true });
+    expect(output).toBe('');
   });
 });

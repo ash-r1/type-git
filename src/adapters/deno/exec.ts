@@ -24,6 +24,7 @@ import type { Capabilities } from '../../core/types.js';
 import {
   PROCESS_TABLE_TIMEOUT_MS,
   type ProcessEntry,
+  PS_TABLE_ARGS,
   parsePsTable,
   signalWithGroupDescendants,
 } from '../../internal/process-tree.js';
@@ -98,7 +99,7 @@ async function readDenoProcessTable(): Promise<readonly ProcessEntry[] | undefin
     return undefined;
   }
   const ps = new Deno.Command('/bin/ps', {
-    args: ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid='],
+    args: [...PS_TABLE_ARGS],
     stdin: 'null',
     stdout: 'piped',
     stderr: 'null',

@@ -260,7 +260,15 @@ command's output. Empty input is never written, so it is never reported.
   disposing a handle do the same. Besides remote helpers, this reaches every descendant in the
   group at that moment, as Ctrl-C would: hooks, credential helpers, editors, askpass programs,
   `git-lfs filter-process`, and a background process that has not left the group, with
-  `SIGKILL` when `killSignal` is `SIGKILL`. Not signalled: a descendant that left the group (one
+  `SIGKILL` when `killSignal` is `SIGKILL`. Not signalled either: Git's own background processes,
+  which Git starts to outlive the command, recognized by their command line (`git` or
+  `git-<command>` as the program, then `fsmonitor--daemon` or `credential-cache--daemon`), and
+  their descendants. Before Git 2.55, `git fsmonitor--daemon` stays in Git's group (Git 2.55 and
+  later start it in a session of its own), and `git credential-cache--daemon` does too, though it
+  stops being Git's descendant once the `git credential-cache` that started it exits. Automatic
+  `gc` and `maintenance` (`git maintenance run --auto --detach`) start a new session of their own
+  after their foreground tasks, which are part of the command and are signalled, as by Ctrl-C;
+  Git removes its lock files on `SIGTERM`. Not signalled: a descendant that left the group (one
   that called `setsid()`, as the ssh ControlPersist background process does) and everything
   below it; processes the spawned process left behind when it exited before the
   abort (they are no longer its descendants); and every descendant when the table cannot be read
@@ -289,9 +297,11 @@ command's output. Empty input is never written, so it is never reported.
   behind that handle still has the listed creation time, so a pid freed and reused in the
   meantime is left alone. Nothing is started when the wall clock and the monotonic clock
   disagree by more than a second on the time since the spawn (the clock was changed, or `Date`
-  is faked, as by test fake timers). Like the POSIX group signal, this also ends a descendant
-  Git started for itself during the run that would otherwise outlive it, such as
-  `git fsmonitor--daemon` (Git starts it again when needed). The abort
+  is faked, as by test fake timers). Git's background processes and their descendants are left
+  running, as on POSIX, and so is `git maintenance run --detach` (the automatic maintenance after
+  `fetch`, `commit`, `merge` and others): Git for Windows cannot detach it, so it runs under Git,
+  and ending it would leave its lock files. They are recognized by the process name (`git.exe` or
+  `git-<command>.exe`) and the command line after the program, split on whitespace. The abort
   is not delayed by it; the helper is usually gone within a second or two, the time PowerShell
   takes to start. `SpawnHandle.kill()` and disposing a handle do the same. Nothing more than
   before happens when PowerShell is missing, cannot start, fails or is slow: the call has already

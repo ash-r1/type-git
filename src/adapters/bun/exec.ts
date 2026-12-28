@@ -9,7 +9,7 @@ import {
   windowsDescendantStopArgs,
   windowsPowerShellPath,
 } from '../../internal/windows-descendants.js';
-import { readProcessTable } from '../process-table.js';
+import { readArgv, readProcessTable } from '../process-table.js';
 import { spawnProgram, windowsChildEnv } from '../windows-program.js';
 /**
  * Bun ExecAdapter implementation
@@ -77,6 +77,7 @@ function killCommand(
     running: proc.exitCode === null && proc.signalCode === null,
     parentPid: process.pid,
     readTable: readProcessTable,
+    argvOf: readArgv,
     signalChild: (): void => {
       proc.kill(signal);
     },

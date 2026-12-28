@@ -1,9 +1,12 @@
 /**
  * Which descendants the Node adapter stops with the process it stops (see
- * `internal/process-tree.ts`). POSIX only: on Windows the adapter signals only the process.
+ * `internal/process-tree.ts` and `internal/windows-descendants.ts`).
  */
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NodeExecAdapter } from './exec.js';
 
@@ -79,6 +82,42 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
     const pid = await abortAfterPid(OUT_OF_GROUP);
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(isRunning(pid)).toBe(true);
+  });
+
+  it('leaves running a Git background process that stays in the process group', async () => {
+    // Before Git 2.55, `git fsmonitor--daemon` stays in the group of the Git that started it, and
+    // stays its child while that Git runs. A shell script named like it, run with `git` as argv[0],
+    // stands for it; a `sleep` in the group stands for a helper.
+    const dir = mkdtempSync(join(tmpdir(), 'tg-daemon-'));
+    writeFileSync(join(dir, 'fsmonitor--daemon'), 'while :; do sleep 1; done\n');
+    try {
+      const controller = new AbortController();
+      let pids: number[] = [];
+      const result = await adapter.spawn(
+        {
+          argv: [
+            'bash',
+            '-c',
+            `cd '${dir}' || exit 1; (exec -a git sh fsmonitor--daemon) & d=$!; sleep 30 & echo "$d $!"; wait`,
+          ],
+          signal: controller.signal,
+        },
+        {
+          onStdout: (chunk) => {
+            pids = chunk.trim().split(' ').map(Number);
+            started.push(...pids);
+            controller.abort();
+          },
+        },
+      );
+      expect(result.aborted).toBe(true);
+      const [daemon = 0, helper = 0] = pids;
+      expect(await waitUntil(() => !isRunning(helper), 2000)).toBe(true);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(isRunning(daemon)).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('leaves running a process that a command left behind before it exited', async () => {
