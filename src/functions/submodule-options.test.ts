@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { SubmoduleSetBranchOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
@@ -352,6 +352,10 @@ describe('submodule options', () => {
       void submoduleSetBranch(repo, 'sub', either, { default: true });
       // @ts-expect-error -- a boolean flag with a non-empty literal branch may be true
       void submoduleSetBranch(repo, 'sub', 'dev', { default: flag });
+      // Options typed by annotation do not widen the branch argument.
+      const annotated: SubmoduleSetBranchOpts = { default: true };
+      // @ts-expect-error -- default with a non-empty literal branch, through an annotated variable
+      void submoduleSetBranch(repo, 'sub', 'dev', annotated);
     };
     expect(typeof typesOnly).toBe('function');
   });

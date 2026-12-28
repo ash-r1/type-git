@@ -2510,7 +2510,8 @@ export type SubmoduleSetBranchOpts<Branch extends string = string> = {
   /**
    * `--default`: remove `submodule.<name>.branch` from `.gitmodules`, so that the submodule follows
    * the default branch of its remote again. Pass an empty branch with it, as in
-   * `submoduleSetBranch(repo, path, '', { default: true })`; a non-empty branch is refused.
+   * `submoduleSetBranch(repo, path, '', { default: true })`; a non-empty branch is refused. Git
+   * fails when the submodule has no branch set.
    */
   default?: string extends Branch
     ? boolean | undefined

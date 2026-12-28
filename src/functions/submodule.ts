@@ -458,7 +458,7 @@ export async function submoduleSetBranch<Branch extends string>(
   repo: WorktreeRepo,
   path: string,
   branch: Branch,
-  opts?: SubmoduleSetBranchOpts<Branch> & ExecOpts,
+  opts?: SubmoduleSetBranchOpts<NoInfer<Branch>> & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'set-branch'];
