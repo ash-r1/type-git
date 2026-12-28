@@ -128,6 +128,7 @@ import type {
   WorktreePruneOpts,
   WorktreeRemoveOpts,
   WorktreeRepairOpts,
+  WorktreeListOpts,
 } from 'type-git';
 import type {
   BunAdaptersOptions,
@@ -167,6 +168,7 @@ type RefusesUndefined<O> = O extends unknown
 type NoneRefuse<O> = [RefusesUndefined<O>] extends [never] ? true : RefusesUndefined<O>;
 
 expectType<true>(true as NoneRefuse<DenoContextOptions>);
+expectType<true>(true as NoneRefuse<WorktreeListOpts>);
 expectType<true>(true as NoneRefuse<AddOpts>);
 expectType<true>(true as NoneRefuse<BlameOpts>);
 expectType<true>(true as NoneRefuse<BranchCreateOpts>);
@@ -330,6 +332,9 @@ export async function calls(): Promise<void> {
   const entriesBase = await plumbing.lsTree(bareRepo, 'HEAD');
   expectType<true>(true as Equal<typeof entries, typeof entriesBase>);
   await lfs.lfsCheckout(repo, 'x', { to: undefined });
+  const worktrees = await git.worktreeList(repo, { includeBare: undefined });
+  const worktreesBase = await git.worktreeList(repo);
+  expectType<true>(true as Equal<typeof worktrees, typeof worktreesBase>);
 
   // Keys that exclude each other still refuse a value
   // @ts-expect-error message and file exclude each other

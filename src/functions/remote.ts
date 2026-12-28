@@ -12,7 +12,7 @@ import type {
   RemoteUrlOpts,
   Repo,
 } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine, outputLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
@@ -47,12 +47,14 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
             existing.fetchUrl = url;
           } else if (type === 'push') {
             existing.pushUrl = url;
+            existing.pushUrls?.push(url);
           }
         } else {
           remotes.set(name, {
             name,
             fetchUrl: type === 'fetch' ? url : '',
             pushUrl: type === 'push' ? url : '',
+            pushUrls: type === 'push' ? [url] : [],
           });
         }
       }
@@ -66,6 +68,9 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
     }
     if (!remote.pushUrl && remote.fetchUrl) {
       remote.pushUrl = remote.fetchUrl;
+    }
+    if (remote.pushUrls?.length === 0 && remote.pushUrl) {
+      remote.pushUrls.push(remote.pushUrl);
     }
   }
 
@@ -96,6 +101,11 @@ export async function remoteAdd(
     args.push('-f');
   }
 
+  if (opts?.mirror !== undefined && opts.mirror !== 'fetch' && opts.mirror !== 'push') {
+    throw new GitArgumentError(
+      `remoteAdd: mirror must be 'fetch' or 'push' (got ${JSON.stringify(opts.mirror)})`,
+    );
+  }
   if (opts?.mirror === 'fetch') {
     args.push('--mirror=fetch');
   } else if (opts?.mirror === 'push') {

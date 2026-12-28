@@ -90,6 +90,12 @@ export async function merge(
     args.push('--file', checkedOptionValue('merge', 'file', opts.file));
   }
 
+  // A value outside the type would otherwise be dropped, leaving Git's configured behavior.
+  if (opts?.ff !== undefined && !['only', 'no', true, false].includes(opts.ff)) {
+    throw new GitArgumentError(
+      `merge: ff must be 'only', 'no', true or false (got ${JSON.stringify(opts.ff)})`,
+    );
+  }
   if (opts?.ff === 'only') {
     args.push('--ff-only');
   } else if (opts?.ff === 'no' || opts?.ff === false) {
