@@ -1,0 +1,86 @@
+/**
+ * The editor cost of a strict `command()` call: the type instantiations TypeScript spends on one
+ * call, and the option words an editor completes inside an unfinished argument list.
+ *
+ * A check written inline in a `command()` parameter was evaluated against every command name
+ * while TypeScript inferred the call (about 1.3 million instantiations for the first call in a
+ * file), and the first overload, for usage-only commands, left an editor nothing to complete.
+ * The bounds below are several times the current counts, so they catch such a change without
+ * tracking ordinary growth of the grammar.
+ */
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ts from '@typescript/typescript6';
+import { describe, expect, it } from 'vitest';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const file = join(here, '__editor_cost__.ts');
+
+/** A language service over the source tree with one in-memory file. */
+function service(text: string): ts.LanguageService {
+  const options: ts.CompilerOptions = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    lib: ['lib.es2022.d.ts'],
+    strict: true,
+    skipLibCheck: true,
+    noEmit: true,
+    types: [],
+  };
+  const host: ts.LanguageServiceHost = {
+    getCompilationSettings: () => options,
+    getScriptFileNames: () => [file],
+    getScriptVersion: () => '1',
+    getScriptSnapshot: (name) => {
+      if (name === file) {
+        return ts.ScriptSnapshot.fromString(text);
+      }
+      try {
+        return ts.ScriptSnapshot.fromString(readFileSync(name, 'utf8'));
+      } catch {
+        return undefined;
+      }
+    },
+    getCurrentDirectory: () => here,
+    getDefaultLibFileName: (o) => ts.getDefaultLibFilePath(o),
+    fileExists: (name) => name === file || ts.sys.fileExists(name),
+    readFile: (name) => (name === file ? text : ts.sys.readFile(name)),
+    readDirectory: ts.sys.readDirectory,
+    directoryExists: ts.sys.directoryExists,
+    getDirectories: ts.sys.getDirectories,
+  };
+  return ts.createLanguageService(host);
+}
+
+const header = [
+  "import type { GitCommandTarget } from './index.js';",
+  "import { command } from './index.js';",
+  'declare const repo: GitCommandTarget;',
+].join('\n');
+
+describe('strict command() editor cost', () => {
+  it('spends a bounded number of type instantiations on one call', () => {
+    const text = `${header}\nexport const run = command(repo, 'status', [['--porcelain'], ['-z']]);\n`;
+    const languageService = service(text);
+    expect(languageService.getSemanticDiagnostics(file).map((d) => d.messageText)).toEqual([]);
+    const program = languageService.getProgram() as ts.Program & {
+      getInstantiationCount(): number;
+    };
+    // About 0.17 million with the check deferred to the inferred call; 1.3 million inline.
+    expect(program.getInstantiationCount()).toBeLessThan(600_000);
+  });
+
+  it('completes the option words of the named command', () => {
+    const text = `${header}\nexport const run = command(repo, 'status', [['--porcelain'], ['']]);\n`;
+    const languageService = service(text);
+    const position = text.lastIndexOf("['']") + 2;
+    const names = (languageService.getCompletionsAtPosition(file, position, {})?.entries ?? []).map(
+      (entry) => entry.name,
+    );
+    expect(names).toContain('--short');
+    expect(names).toContain('--untracked-files');
+  });
+});
