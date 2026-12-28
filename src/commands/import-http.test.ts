@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -245,7 +246,8 @@ describe('import and HTTP entrypoint grammars', () => {
     expect(result.status).toBe(0);
   });
   it('accepts import signature callbacks without invoking a signer', (context) => {
-    if (!signingModes) {
+    // --signed-tags takes strip-if-invalid from Git 2.53 and sign-if-invalid from 2.54.
+    if (!(signingModes && gitAtLeast(2, 54))) {
       context.skip();
       return;
     }
