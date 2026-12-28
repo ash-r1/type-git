@@ -1020,6 +1020,8 @@ const ERROR_PATTERNS: Array<{
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   // PuTTY's plink when the server accepts none of the keys or methods it offered.
   { pattern: /^FATAL ERROR: No supported authentication methods available/m, category: 'auth' },
+  // plink in batch mode cannot ask for a password or a key's passphrase.
+  { pattern: /^FATAL ERROR: Cannot answer interactive prompts in batch mode/m, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
@@ -1074,8 +1076,12 @@ const ERROR_PATTERNS: Array<{
   // default `StrictHostKeyChecking=ask`, `BatchMode` or `yes`) or changed. Someone has to check and
   // record the key, so retrying cannot help, and new credentials cannot either.
   { pattern: /^Host key verification failed\.\r?$/m, category: 'unknown' },
-  // PuTTY's plink in batch mode (`-batch`, which Git needs), for an unknown or a changed key.
-  { pattern: /^FATAL ERROR: Cannot confirm a host key in batch mode\r?$/m, category: 'unknown' },
+  // PuTTY's plink in batch mode (`-batch`, which Git needs) refuses an unknown or changed host
+  // key, a weak cached host key or weak cryptography: `FATAL ERROR: Cannot confirm a ... in batch
+  // mode`, after `Connection abandoned.`, which also covers a release that words the last line
+  // differently.
+  { pattern: /^FATAL ERROR: Cannot confirm a .* in batch mode\r?$/m, category: 'unknown' },
+  { pattern: /^Connection abandoned\.\r?$/m, category: 'unknown' },
   // Bitbucket Cloud, Bitbucket Data Center and Azure DevOps, which do not say whether the
   // repository is missing or hidden from the user.
   {
@@ -1125,11 +1131,12 @@ const ERROR_PATTERNS: Array<{
   },
   // git-lfs reports a transfer that broke off, or a server it cannot reach, with Go's network
   // errors on its own lines: `LFS: Put "<url>": write tcp ...: connection reset by peer`,
-  // `cannot write data to temporary file "<path>": LFS: unexpected EOF` and
-  // `batch response: Post "<url>": dial tcp ...: connect: connection refused`.
+  // `cannot write data to temporary file "<path>": LFS: unexpected EOF` (`tempfile` before
+  // git-lfs 3.1) and `batch response: Post "<url>": dial tcp ...: connect: connection refused`.
+  // Windows words a reset or abort in its own way.
   {
     pattern:
-      /^(?:LFS: |batch (?:request|response): |cannot write data to temporary file ).*(?:dial tcp |connection refused|connection reset by peer|broken pipe|i\/o timeout|no such host|unexpected EOF)/im,
+      /^(?:LFS: |batch (?:request|response): |cannot write data to temp(?:orary )?file ).*(?:dial tcp |connection refused|connection reset by peer|broken pipe|i\/o timeout|no such host|unexpected EOF|: EOF$|use of closed network connection|forcibly closed by the remote host|established connection was aborted|actively refused it|TLS handshake timeout|Client\.Timeout exceeded|connection timed out|could not resolve hostname)/im,
     category: 'network',
   },
   // ssh remotes print their own error, then "Could not read from remote repository" below.
@@ -1142,9 +1149,10 @@ const ERROR_PATTERNS: Array<{
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
-  // git-lfs 3: a 507 answer to an upload, and a 507 error for one object in a batch response.
+  // git-lfs: a 507 answer to an upload without a message of its own, and a 507 error for one
+  // object in a batch response (`[<oid>] <server's message>: [507] <server's message>`).
   { pattern: /^LFS: Insufficient server storage: /m, category: 'lfs' },
-  { pattern: /^\[[0-9a-f]{64}\] Insufficient Storage: \[507\] /m, category: 'lfs' },
+  { pattern: /^\[[0-9a-f]{64}\] .*: \[507\] /m, category: 'lfs' },
   // A downloaded object whose content does not match its ID; downloading it again can succeed.
   {
     pattern: /^expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \d+ bytes written$/m,

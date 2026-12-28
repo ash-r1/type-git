@@ -476,6 +476,11 @@ describe('detectErrorCategory', () => {
         "Failed to fetch some objects from 'http://127.0.0.1:43169/lfs'\n",
       'batch response: Post "https://127.0.0.1/r.git/info/lfs/objects/batch": dial tcp 127.0.0.1:443: connect: connection refused\n' +
         "Failed to fetch some objects from 'https://127.0.0.1/r.git/info/lfs'\n",
+      `LFS: Put "http://127.0.0.1:45849/objects/${oid}": set tcp 127.0.0.1:45716: use of closed network connection\n`,
+      `LFS: Put "http://127.0.0.1:45849/objects/${oid}": EOF\n`,
+      `cannot write data to tempfile "/r/.git/lfs/incomplete/${oid}": LFS: unexpected EOF\n`,
+      `LFS: Put "http://h/objects/${oid}": write tcp 10.0.0.2:50000->10.0.0.1:443: wsasend: An existing connection was forcibly closed by the remote host.\n`,
+      'batch request: ssh: connect to host example.com port 22: Connection refused: exit status 255\n',
     ]) {
       expect(detectErrorCategory(stderr)).toBe('network');
     }
@@ -483,6 +488,7 @@ describe('detectErrorCategory', () => {
     for (const stderr of [
       `LFS: Insufficient server storage: http://127.0.0.1:46277/obj/${oid}\n`,
       `[${oid}] Insufficient Storage: [507] Insufficient Storage\n`,
+      `[${oid}] Repository quota exceeded: [507] Repository quota exceeded\n`,
       `expected OID ${oid}, got 70ff3746fef0f655797a4b67519cd47128158c55341687737f86c86107b41a65 after 314572800 bytes written\n` +
         "Failed to fetch some objects from 'http://127.0.0.1:43169/lfs'\n",
     ]) {
@@ -524,6 +530,18 @@ describe('detectErrorCategory', () => {
           'FATAL ERROR: No supported authentication methods available (server sent: publickey)\n' +
           tail,
       ),
+    ).toBe('auth');
+    for (const refusal of [
+      'Cannot confirm a weak crypto primitive in batch mode',
+      'Cannot confirm a weak cached host key in batch mode',
+    ]) {
+      expect(detectErrorCategory(`Connection abandoned.\nFATAL ERROR: ${refusal}\n${tail}`)).toBe(
+        'unknown',
+      );
+    }
+    expect(detectErrorCategory(`Connection abandoned.\n${tail}`)).toBe('unknown');
+    expect(
+      detectErrorCategory(`FATAL ERROR: Cannot answer interactive prompts in batch mode\n${tail}`),
     ).toBe('auth');
     expect(detectErrorCategory(`FATAL ERROR: Connection refused\n${tail}`)).toBe('network');
     expect(

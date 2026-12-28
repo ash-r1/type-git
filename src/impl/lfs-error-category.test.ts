@@ -101,9 +101,9 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     await tg.add(source, ['.gitattributes', '.lfsconfig', 'data.bin']);
     await tg.commit(source, { message: 'Add LFS file' });
     await tg.remoteAdd(source, 'origin', pathToFileURL(originPath).href);
-    // git-lfs retries a broken transfer eight times with a growing delay; once is enough here.
+    // git-lfs retries a broken transfer eight times with a growing delay; once is enough here
+    // (the delay before it is a quarter of a second).
     await tg.configSetRaw(source, 'lfs.transfer.maxretries', '1');
-    await tg.configSetRaw(source, 'lfs.transfer.maxretrydelay', '0');
   });
 
   afterAll(async () => {
@@ -140,7 +140,6 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
       ),
     );
     await tg.configSetRaw(target, 'lfs.transfer.maxretries', '1');
-    await tg.configSetRaw(target, 'lfs.transfer.maxretrydelay', '0');
 
     server.fault = 'cut-download';
     expectCategory(await failure(() => tg.lfsPull(target)), 'network');
@@ -157,7 +156,11 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
   it('classifies an LFS server that refuses the connection as network', async () => {
     const port = await closedPort();
     await tg.configSetRaw(target, 'lfs.url', `http://127.0.0.1:${port}/repo.git/info/lfs`);
-    await rm(join(target.workdir, '.git', 'lfs', 'objects'), { recursive: true, force: true });
+    await rm(join(target.workdir, '.git', 'lfs', 'objects'), {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+    });
     const error = await failure(() => tg.lfsPull(target));
     expect(error.context.stderr).toMatch(BATCH_LINE);
     expectCategory(error, 'network');

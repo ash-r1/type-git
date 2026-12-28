@@ -436,8 +436,11 @@ same repository succeeded (`git fsck` reported no errors afterwards).
 - Large LFS objects, checked on Linux only (git-lfs 3.8.1, a 4.6 GiB object, a local LFS server,
   each of the three adapters): `lfsPush` and `lfsPull` complete, `onLfsProgress` reports byte
   counts past 4 GiB, and an abort part way rejects with kind `Aborted` and
-  leaves no git-lfs process. git-lfs does not resume an interrupted download: the next
-  `lfsPull` starts the object again from its first byte. A transfer the server breaks off is
+  leaves no git-lfs process. An aborted download is not resumed: git-lfs leaves its part in
+  `.git/lfs/incomplete/` under a name the next `lfsPull` does not look for, and that call
+  starts the object again from its first byte. (When the server breaks a download off, git-lfs
+  keeps the part as `<oid>.part` and asks for the rest with a `Range` header next time, if the
+  server supports it.) A transfer the server breaks off is
   retried by git-lfs itself (`lfs.transfer.maxretries`, eight by default, with growing delays)
   before the call fails, so it can take a minute to fail.
 - The server is a separate matter. A smart HTTP server can keep its `git receive-pack` running
@@ -470,7 +473,9 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   On the server, `sshd` does not end the command when the client goes away: `git upload-pack`
   and `git receive-pack` end when they next read or write, and an aborted `push` leaves
   `objects/tmp_objdir-incoming-*` (`git receive-pack`'s quarantine) in the server repository.
-- Not checked: OpenSSH on macOS or Windows, PuTTY's `plink`, and transfers through a proxy.
+- PuTTY's `plink` (0.81, on Linux) was checked for its error output only (see the error
+  categories), not for aborts.
+- Not checked: OpenSSH on macOS or Windows, aborts with `plink`, and transfers through a proxy.
 
 ## Without `spawnBytes`
 
