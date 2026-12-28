@@ -84,7 +84,7 @@ describe('NodeExecAdapter text output limit', () => {
   });
 
   // A remote helper that lists many refs and then keeps running: Git prints the refs and waits
-  // for it. Git does not stop the helper itself, so the adapter must signal it with Git.
+  // for it. Enough refs to fill Git's stdio buffer, which holds 16 KiB or more on macOS. Git does not stop the helper itself, so the adapter must signal it with Git.
   it.skipIf(process.platform === 'win32')(
     'stops the remote helper of a command it stops',
     async () => {
@@ -100,7 +100,7 @@ describe('NodeExecAdapter text output limit', () => {
             'while read line; do',
             '  case "$line" in',
             "    capabilities) printf 'list\\n\\n' ;;",
-            '    list*) i=0; while [ $i -lt 200 ]; do',
+            '    list*) i=0; while [ $i -lt 2000 ]; do',
             "      printf '%040d refs/heads/b%d\\n' 1 $i; i=$((i+1)); done; printf '\\n' ;;",
             '  esac',
             'done',

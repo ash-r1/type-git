@@ -310,8 +310,9 @@ describe('BunExecAdapter', () => {
 
     test('stops the process when the caller stops reading stdout', async () => {
       const handle = adapter.spawnStreaming({
-        // Bounded, so that a writer that is not stopped fails the test instead of hanging it.
-        argv: ['sh', '-c', 'i=0; while [ $i -lt 1000000 ]; do echo line; i=$((i+1)); done'],
+        // Bounded, so that a writer that is not stopped fails the test instead of hanging it. Perl
+        // exits on a write error (a shell loop ignores it and runs on), as Git does.
+        argv: ['perl', '-e', 'print "line\\n" for 1 .. 1_000_000'],
       });
       let count = 0;
       for await (const _line of handle.stdout) {
@@ -321,8 +322,14 @@ describe('BunExecAdapter', () => {
       }
       // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
       const result = await handle.wait();
-      expect(result.signal).toBe('SIGPIPE');
-      expect(result.exitCode).toBe(-1);
+      if (process.platform === 'darwin') {
+        // Bun on macOS starts its children with SIGPIPE blocked: the writer gets EPIPE instead and
+        // exits on it (Git with exit code 141).
+        expect(result.exitCode).not.toBe(0);
+      } else {
+        expect(result.signal).toBe('SIGPIPE');
+        expect(result.exitCode).toBe(-1);
+      }
     });
 
     test('returns at once when the caller stops reading stderr', async () => {

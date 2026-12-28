@@ -205,7 +205,8 @@ adds the command to that error. Bytes output (`spawnBytes`) is not bound by the 
 
 A caller that stops iterating a `spawnStreaming` handle's `stdout` or `stderr` early (`break`)
 closes that pipe in all three built-in adapters, so Git stops at its next write to it (`SIGPIPE`)
-instead of running on while the adapter collects the rest for `wait()`. Git is not signalled
+instead of running on while the adapter collects the rest for `wait()`. (Bun on macOS starts its
+children with `SIGPIPE` blocked: Git then gets `EPIPE` and exits with code 141 instead.) Git is not signalled
 then, so a process it started that keeps running, such as the remote helper of a `fetch`, is left
 running as when Git exits on its own; call `kill()` or dispose the handle to stop them too.
 
