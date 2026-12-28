@@ -12,3 +12,6 @@
   `--graph` while `--no-walk` holds (as in `show`) and no `--not` precedes it.
 - They also refuse, at run time only, a `--exclude-hidden` given again before `--all` or `--glob`
   consumes it, or followed by `--branches`, `--tags` or `--remotes`.
+- `pull` refuses a final `--no-ipv4` or `--no-ipv6`, which it passes to fetch, where Git 2.42 and
+  later have no negative form, and a `--signoff` with a value, which it passes to merge or rebase,
+  whose `--signoff` takes none.

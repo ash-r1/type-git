@@ -25682,6 +25682,61 @@
       "origin": "type-git",
       "reason": "A valueless --jobs or -j is forwarded without a value; fetch then consumes the next forwarded word as the count, failing on an option word or no word and otherwise reinterpreting the repository operand.",
       "source": "Git 2.25.1/2.55.0 builtin/pull.c:run_fetch; builtin/fetch.c:cmd_fetch"
+    },
+    {
+      "id": "cli.pull.no-ipv4",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ipv4",
+          "test": "equals",
+          "value": false
+        }
+      ],
+      "origin": "git",
+      "reason": "Pull keeps the last --ipv4 or --no-ipv4 it was given and passes it to fetch, which takes --ipv4 without a negative form, so a final --no-ipv4 makes fetch fail with an unknown option (from Git 2.42; earlier fetch also took the negative form).",
+      "source": "Git 2.55.0 builtin/pull.c:run_fetch (OPT_PASSTHRU); builtin/fetch.c OPT_IPVERSION"
+    },
+    {
+      "id": "cli.pull.no-ipv6",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ipv6",
+          "test": "equals",
+          "value": false
+        }
+      ],
+      "origin": "git",
+      "reason": "Pull keeps the last --ipv6 or --no-ipv6 it was given and passes it to fetch, which takes --ipv6 without a negative form, so a final --no-ipv6 makes fetch fail with an unknown option (from Git 2.42; earlier fetch also took the negative form).",
+      "source": "Git 2.55.0 builtin/pull.c:run_fetch (OPT_PASSTHRU); builtin/fetch.c OPT_IPVERSION"
+    },
+    {
+      "id": "cli.pull.signoff-value",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "signoff",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "reason": "Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value.",
+      "source": "Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c"
+    },
+    {
+      "id": "cli.pull.signoff-value-empty",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "signoff",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value.",
+      "source": "Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c"
     }
   ],
   "rev-parse": [
