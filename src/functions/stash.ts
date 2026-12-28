@@ -18,6 +18,7 @@ import { withoutStaleAlternates } from '../internal/git-stderr.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
+import { checkedPathList } from './shared.js';
 
 /**
  * The `stash@{<n>}` operand for a stash entry index. Git reads digits below 100000000 as an
@@ -123,16 +124,15 @@ export async function stashPush(
     }
   }
 
-  if (opts?.paths && opts.paths.length > 0) {
+  // A string spread into argv would become one path per character, such as `.` for every file.
+  const paths = opts?.paths === undefined ? [] : checkedPathList('stashPush', 'paths', opts.paths);
+  if (paths.length > 0) {
     // Every listed path reaches parse_pathspec, which refuses an empty one.
-    validatePathInput('stashPush', opts.paths, opts);
+    validatePathInput('stashPush', [...paths], opts);
     // With GIT_LITERAL_PATHSPECS, `git stash push` run in a subdirectory resolves the paths it
     // hands to its own commands from the top level instead. `:(literal)` keeps the paths literal
     // without that setting, which is turned off below.
-    args.push(
-      '--',
-      ...(literalPathspecs ? opts.paths.map((path) => `:(literal)${path}`) : opts.paths),
-    );
+    args.push('--', ...(literalPathspecs ? paths.map((path) => `:(literal)${path}`) : paths));
   }
 
   await runner.runOrThrow(context, args, {
