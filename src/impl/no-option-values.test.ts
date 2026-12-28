@@ -6,7 +6,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { chmod, chown, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -93,7 +93,9 @@ describe("light options with 'no'", () => {
     };
     await writeFile(
       join(tempDir, '.gitconfig'),
-      '[protocol "file"]\n\tallow = always\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n',
+      // safe.directory: the add test hands a repository to another user (Git 2.36 and 2.37
+      // ignore it with -c).
+      '[protocol "file"]\n\tallow = always\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n[safe]\n\tdirectory = *\n',
     );
     git = { runtime: createNodeAdapters(), env };
   });
@@ -353,18 +355,20 @@ describe("light options with 'no'", () => {
       const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
       await writeFile(
         join(wrapper, 'git'),
-        `#!/bin/sh\nexec /usr/bin/setpriv --reuid=65534 --regid=65534 --clear-groups '${real}' -c safe.directory='*' "$@"\n`,
+        `#!/bin/sh\nexec /usr/bin/setpriv --reuid=65534 --regid=65534 --clear-groups '${real}' "$@"\n`,
       );
       await chmod(join(wrapper, 'git'), 0o755);
-      execFileSync('chown', ['-R', '65534:65534', tempDir]);
-      await chown(tempDir, 65534, 65534);
+      // Only this repository changes owner; the shared directory (also HOME) just becomes
+      // readable for the other user.
+      await chmod(tempDir, 0o755);
+      execFileSync('chown', ['-R', '65534:65534', dir]);
       context = { ...git, pathPrefix: [wrapper] };
     }
     const asUser = (await tg.openRepo(context, dir)) as WorktreeRepo;
     await failure(tg.add(asUser, ['a', 'b'], { ignoreErrors: 'no' }));
-    expect(sh(dir, '-c', 'safe.directory=*', 'ls-files')).toBe('f');
+    expect(sh(dir, 'ls-files')).toBe('f');
     // add.ignoreErrors adds what it can and still exits 1.
     await failure(tg.add(asUser, ['a', 'b'], { ignoreErrors: false }));
-    expect(sh(dir, '-c', 'safe.directory=*', 'ls-files').split('\n')).toEqual(['a', 'f']);
+    expect(sh(dir, 'ls-files').split('\n')).toEqual(['a', 'f']);
   });
 });
