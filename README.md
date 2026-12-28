@@ -213,6 +213,10 @@ unknown option the detail can compare it with an unrelated option. Check the tup
 or run the call: the runtime check throws a `GitArgumentError` whose message names the option or
 rule, such as `log: unknown option --max-count=5`.
 
+With TypeScript 5.9 and 6.0, a literal written after a spread tuple, as in
+`[...words, { operand: 'main' }]`, is widened to `string` and the call is refused; write the
+literal `{ operand: 'main' } as const`. TypeScript 7 keeps it a literal.
+
 Option tuples and operand objects retain ordering and repeated flags. Literal combinations are
 checked against Git's option grammar at compile time; dynamic input is validated at runtime,
 including probes of the selected Git executable where its parser behavior differs between
