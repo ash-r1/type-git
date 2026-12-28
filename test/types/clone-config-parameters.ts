@@ -29,6 +29,7 @@ export type CloneConfigCases = readonly [
   Check<Refused<readonly [readonly ['-c', '.x'], S]>>,
   Check<Refused<readonly [readonly ['-c', 'clone.filterSubmodules=maybe'], readonly ['-c', 'clone.defaultRemoteName=a b'], S]>>,
   Check<Refused<readonly [readonly ['--origin', 'a b'], readonly ['--no-origin'], readonly ['-c', 'clone.defaultRemoteName=a b'], S]>>,
+  Check<Accepted<readonly [readonly ['--origin', 'a b'], readonly ['--no-origin'], readonly ['-c', 'clone.defaultRemoteName=up'], S]>>,
   Check<Accepted<readonly [readonly ['-c', 'clone.defaultRemoteName=unknown'], S]>>,
 ];
 

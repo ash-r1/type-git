@@ -3187,9 +3187,12 @@ type CheckedCommandGrammar<
       : CheckableLists<C, A> extends infer L extends readonly unknown[]
         ? [L] extends [never]
           ? A // A list longer than the type checker can walk is left to the runtime check.
-          : [L] extends [CheckedCommandGrammar<C, L, Ctx>]
-            ? A // The long lists of a union are left to the runtime check.
-            : never
+          : [A] extends [L]
+            ? // Every list is within its own limit, though not within the limit of the union.
+              CheckedListsGrammar<C, A, Ctx>
+            : [L] extends [CheckedCommandGrammar<C, L, Ctx>]
+              ? A // The long lists of a union are left to the runtime check.
+              : never
         : never;
 type CheckedListsGrammar<
   C extends GitCommandName,
