@@ -113,7 +113,9 @@ describe('a revision named like a file', () => {
   it('checkout with guess off does not restore a file named like a remote branch', async () => {
     const ctx = createContext({ env: { GIT_CONFIG_GLOBAL: join(tempDir, 'global') } });
     const clone = await tg.clone(ctx, repo.workdir, join(tempDir, 'clone'));
-    if (clone.kind !== 'worktree') throw new Error('expected a worktree clone');
+    if (clone.kind !== 'worktree') {
+      throw new Error('expected a worktree clone');
+    }
     // `refonly` is only a remote-tracking branch in the clone; make it a tracked file too.
     await writeFile(join(clone.workdir, 'refonly'), 'tracked\n');
     await tg.add(clone, 'refonly');
