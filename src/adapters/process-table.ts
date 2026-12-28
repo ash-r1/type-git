@@ -7,10 +7,12 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import process from 'node:process';
-import { type ProcessEntry, parseProcStat, parsePsTable } from '../internal/process-tree.js';
-
-/** How long `ps` may take before the adapter gives up and signals only Git. */
-const PS_TIMEOUT_MS = 2000;
+import {
+  PROCESS_TABLE_TIMEOUT_MS,
+  type ProcessEntry,
+  parseProcStat,
+  parsePsTable,
+} from '../internal/process-tree.js';
 
 /** A `/proc` entry name that is a process id. */
 const PID_NAME = /^[1-9][0-9]*$/;
@@ -47,7 +49,7 @@ export function readProcessTable(): ProcessEntry[] | undefined {
   const output = execFileSync('/bin/ps', ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid='], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
-    timeout: PS_TIMEOUT_MS,
+    timeout: PROCESS_TABLE_TIMEOUT_MS,
     windowsHide: true,
   });
   return parsePsTable(output);

@@ -252,10 +252,14 @@ command's output. Empty input is never written, so it is never reported.
   that called `setsid()`, as the ssh ControlPersist background process does) and everything
   below it; processes the spawned process left behind when it exited before the
   abort (they are no longer its descendants); and every descendant when the table cannot be read
-  (no `/bin/ps`, or Deno without that permission). Deno's `ps` run has no timeout, so a `ps`
-  that hangs holds the abort; Node and Bun give it 2 seconds. On Windows only the spawned process is
-  signalled, so the helper keeps running there. The process itself is started as before (no new
-  session or process group), so Ctrl-C and Git's terminal prompts are unchanged.
+  (no `/bin/ps`, or Deno without that permission). `ps` gets 1 second: past it, it is killed and
+  only the spawned process is signalled, so a `ps` that hangs delays the abort by at most that
+  long. Node and Bun read the table synchronously in the abort listener (on Linux, a `/proc` scan
+  that takes about a millisecond per hundred processes); Deno can only run `ps` asynchronously,
+  so it signals the process once `ps` has answered, usually some tens of milliseconds later. On
+  Windows only the spawned process is signalled, so the helper keeps running there. The process
+  itself is started as before (no new session or process group), so Ctrl-C and Git's terminal
+  prompts are unchanged.
 - A descendant that keeps running holds the output pipes open. So that the call does not wait
   for it, the built-in adapters stop waiting for output 100 ms after the aborted process has
   exited (or, when the abort comes later, 100 ms after the abort):

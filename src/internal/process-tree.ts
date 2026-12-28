@@ -18,6 +18,12 @@
  * This module only parses and selects; the adapters read the table with their runtime's API.
  */
 
+/**
+ * How long reading the table with `ps` may take. Past it, the adapter gives up and signals only
+ * the child, so that a `ps` that hangs delays an abort by at most this long.
+ */
+export const PROCESS_TABLE_TIMEOUT_MS = 1000;
+
 /** One row of the process table. */
 export type ProcessEntry = {
   readonly pid: number;
