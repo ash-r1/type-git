@@ -1562,11 +1562,13 @@ describe('option constraints against independent Git executions', () => {
         );
       }
     }
-    // An empty cleanup is not emitted, so the tag is created with Git's default cleanup.
+    // Git refuses an empty cleanup too, so it is refused rather than dropped.
+    expect(raw(['-C', repo.workdir, 'tag', '-a', '-m', 'm', '--cleanup=', 'c']).stderr).toMatch(
+      /Invalid cleanup mode/,
+    );
     await expect(
       tg.tagCreate(repo, 'c', { message: 'm', cleanup: '' } as never),
-    ).resolves.toBeUndefined();
-    raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+    ).rejects.toBeInstanceOf(GitArgumentError);
     expect(raw(['-C', repo.workdir, 'tag', '-l', '--sort=bogus']).stderr).toMatch(
       /unknown field name: bogus/,
     );

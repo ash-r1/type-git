@@ -1,4 +1,9 @@
-import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
+import {
+  checkedNewBranchName,
+  checkedOperand,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CheckoutBranchOpts, CheckoutPathOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -144,8 +149,8 @@ export async function checkout(
       args.push('--merge');
     }
 
-    if (branchOpts?.conflict) {
-      args.push(`--conflict=${branchOpts.conflict}`);
+    if (branchOpts?.conflict !== undefined) {
+      args.push(`--conflict=${checkedOptionValue('checkout', 'conflict', branchOpts.conflict)}`);
     }
 
     if (branchOpts?.detach) {

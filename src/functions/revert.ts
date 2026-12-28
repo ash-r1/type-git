@@ -96,8 +96,8 @@ export async function revert(
   }
 
   // New options
-  if (opts?.cleanup) {
-    args.push('--cleanup', opts.cleanup);
+  if (opts?.cleanup !== undefined) {
+    args.push('--cleanup', checkedOptionValue('revert', 'cleanup', opts.cleanup));
   }
 
   if (opts?.signoff) {

@@ -109,8 +109,8 @@ export async function cherryPick(
   }
 
   // New options
-  if (opts?.cleanup) {
-    args.push('--cleanup', opts.cleanup);
+  if (opts?.cleanup !== undefined) {
+    args.push('--cleanup', checkedOptionValue('cherryPick', 'cleanup', opts.cleanup));
   }
 
   if (opts?.rerereAutoupdate === true) {

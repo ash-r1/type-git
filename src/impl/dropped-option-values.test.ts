@@ -163,6 +163,32 @@ describe('option values outside the type', () => {
       (r) => tg.pull(r, { shallowExclude: ['v1', ''] }),
       'pull: shallowExclude must not be empty',
     ],
+    [
+      'cherryPick cleanup',
+      (r) => tg.cherryPick(r, 'topic', { cleanup: '' as never }),
+      'cherryPick: cleanup must not be empty',
+    ],
+    ['revert cleanup', (r) => tg.revert(r, 'HEAD', { cleanup: '' as never }), 'revert: cleanup'],
+    [
+      'tagCreate cleanup',
+      (r) => tg.tagCreate(r, 'v1', { message: 'm', cleanup: '' as never }),
+      'tagCreate: cleanup must not be empty',
+    ],
+    [
+      'tagCreate trailer item',
+      (r) => tg.tagCreate(r, 'v1', { message: 'm', trailer: ['A: b', ''] }),
+      'tagCreate: trailer must not be empty',
+    ],
+    [
+      'checkout conflict',
+      (r) => tg.checkout(r, 'topic', { conflict: '' as never }),
+      'checkout: conflict must not be empty',
+    ],
+    [
+      'configGetRaw type',
+      (r) => tg.configGetRaw(r, 'core.bare', { type: '' as never }),
+      'configGet: type must not be empty',
+    ],
   ];
 
   for (const [name, call, message] of refused) {
