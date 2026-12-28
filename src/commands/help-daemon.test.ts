@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -121,7 +122,9 @@ describe('help and daemon entrypoint grammars', () => {
       const oldModes = direct(['help', '--guides', '--all']);
       expect(oldModes.error).toBeUndefined();
       expect(oldModes.signal).toBe(null);
-      expect(oldModes.status).toBe(0);
+      // Git before 2.34 lists both (exit 0); Git 2.34 and 2.35 already refuse the pair (129)
+      // but do not list --aliases and --external-commands in the help yet.
+      expect(oldModes.status).toBe(gitAtLeast(2, 34) ? 129 : 0);
       context.skip();
       return;
     }

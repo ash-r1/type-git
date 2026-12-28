@@ -103,8 +103,9 @@ describe('import and HTTP entrypoint grammars', () => {
       const packProbe = direct(['http-fetch', '--stdin', '--index-pack-arg=--keep', url]);
       expect(packProbe.error).toBeUndefined();
       expect(packProbe.signal).toBe(null);
-      packedFetch =
-        packProbe.stderr.includes('requires') && packProbe.stderr.includes('--packfile');
+      // Git 2.31 to 2.37 say "--index-pack-args can only be used with --packfile"; later releases
+      // say "the option '--index-pack-args' requires '--packfile'".
+      packedFetch = packProbe.stderr.includes('--packfile');
       if (packedFetch) {
         expect(packProbe.status).toBe(128);
       } else {

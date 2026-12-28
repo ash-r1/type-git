@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -209,7 +210,10 @@ describe('history walking, bundles and repository inspection grammars', () => {
     compare('bundle verify', [{ operand: file }, { operand: 'ignored' }], [file, 'ignored'], true);
     compare('bundle list-heads', [{ operand: file }], [file], true);
     compare('bundle unbundle', [{ operand: file }], [file], true);
-    compare('bundle verify', [], [], false);
+    // Git 2.38 and 2.39 crash (SIGSEGV) on bundle verify without a file.
+    if (!gitAtLeast(2, 38) || gitAtLeast(2, 40)) {
+      compare('bundle verify', [], [], false);
+    }
     if (!legacy) {
       compare(
         'bundle create',
