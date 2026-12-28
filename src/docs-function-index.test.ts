@@ -61,6 +61,7 @@ describe('website function index', () => {
     });
 
     it(`names only exports (${locale})`, () => {
+      expect(start).toBeGreaterThan(-1);
       const stale = [...index.matchAll(NAME)]
         .map((match) => match[1] as string)
         .filter((name) => !EXPORTS.has(name));
