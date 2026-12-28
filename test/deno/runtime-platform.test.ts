@@ -239,7 +239,7 @@ Deno.test('Deno: an aborted transfer stops the remote helper, and nothing else',
     })();
     const url = `http://127.0.0.1:${(listener.addr as Deno.NetAddr).port}/stall.git`;
     const sibling = new Deno.Command(Deno.execPath(), {
-      args: ['eval', 'setTimeout(() => {}, 120000)'],
+      args: ['eval', 'setInterval(() => {}, 60000)'],
       stdout: 'null',
       stderr: 'null',
     }).spawn();

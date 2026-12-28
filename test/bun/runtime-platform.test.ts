@@ -191,7 +191,7 @@ describe('Bun aborting a transfer', () => {
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/stall.git`;
-    const sibling = Bun.spawn([process.execPath, '-e', 'setTimeout(() => {}, 120000)']);
+    const sibling = Bun.spawn([process.execPath, '-e', 'setInterval(() => {}, 60000)']);
     let controller = new AbortController();
     try {
       const home = join(base, 'home');

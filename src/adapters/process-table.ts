@@ -51,6 +51,9 @@ export function readProcessTable(): ProcessEntry[] | undefined {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
     timeout: PROCESS_TABLE_TIMEOUT_MS,
+    // Every command line is listed: the default 1 MiB can be too small on a busy machine, and an
+    // overflow would leave only Git signalled.
+    maxBuffer: 64 * 1024 * 1024,
     // execFileSync waits for the killed ps to exit; SIGTERM could be ignored, SIGKILL cannot (a ps
     // blocked in the kernel still finishes its system call first).
     killSignal: 'SIGKILL',

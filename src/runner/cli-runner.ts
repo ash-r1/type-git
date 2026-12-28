@@ -1390,10 +1390,10 @@ export class CliRunner {
         throw new GitError(error.kind, error.message, {
           argv,
           ...(error.context.stderr === undefined ? {} : { stderr: error.context.stderr }),
-          ...(context.type === 'worktree'
-            ? { workdir: context.workdir }
-            : context.type === 'bare'
-              ? { gitDir: context.gitDir }
+          ...(target.type === 'worktree'
+            ? { workdir: target.workdir }
+            : target.type === 'bare'
+              ? { gitDir: target.gitDir }
               : {}),
         });
       }
@@ -1405,10 +1405,10 @@ export class CliRunner {
         error instanceof Error ? error.message : String(error),
         {
           argv,
-          ...(context.type === 'worktree'
-            ? { workdir: context.workdir }
-            : context.type === 'bare'
-              ? { gitDir: context.gitDir }
+          ...(target.type === 'worktree'
+            ? { workdir: target.workdir }
+            : target.type === 'bare'
+              ? { gitDir: target.gitDir }
               : {}),
         },
       );
@@ -1468,8 +1468,8 @@ export class CliRunner {
           ...(result.signal ? { signal: result.signal } : {}),
           stdout: typeof result.stdout === 'string' ? result.stdout : '',
           stderr: result.stderr,
-          ...(context.type === 'worktree' && { workdir: context.workdir }),
-          ...(context.type === 'bare' && { gitDir: context.gitDir }),
+          ...(target.type === 'worktree' && { workdir: target.workdir }),
+          ...(target.type === 'bare' && { gitDir: target.gitDir }),
         },
       );
     }
