@@ -6,6 +6,7 @@ import { signalWithGroupDescendants } from '../../internal/process-tree.js';
 import {
   type SpawnMark,
   spawnMark,
+  windowsCleanerEnv,
   windowsDescendantStopArgs,
   windowsPowerShellPath,
 } from '../../internal/windows-descendants.js';
@@ -92,14 +93,19 @@ function killCommand(
  * just ended (see `internal/windows-descendants.ts`). Does nothing when it cannot be started.
  */
 function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
-  const powershell = windowsPowerShellPath(process.env.SystemRoot ?? process.env.SYSTEMROOT);
+  const systemRoot = process.env.SystemRoot ?? process.env.SYSTEMROOT;
+  const powershell = windowsPowerShellPath(systemRoot);
   if (powershell === undefined) {
     return;
   }
   try {
     const cleaner = spawnDetachedCleaner(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
+      env: windowsCleanerEnv(process.env, systemRoot),
       stdio: 'ignore',
       windowsHide: true,
+      // Not detached: Windows PowerShell started without a console exits without running the
+      // script. So the cleaner stays in the job object libuv puts children in, and a program
+      // that exits right after the abort can end it before it is done.
     });
     cleaner.on('error', () => undefined);
     // The program may exit before it finishes; the cleaner then still runs by itself.

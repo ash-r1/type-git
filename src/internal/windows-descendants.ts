@@ -193,3 +193,36 @@ export function windowsPowerShellPath(systemRoot: string | undefined): string | 
   const base = systemRoot.endsWith('\\') ? systemRoot.slice(0, -1) : systemRoot;
   return `${base}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
 }
+
+/**
+ * The `PSModulePath` for Windows PowerShell under `systemRoot` (checked as in
+ * {@link windowsPowerShellPath}): its own modules only. A `PSModulePath` inherited from PowerShell 7
+ * puts that version's modules first, which Windows PowerShell can fail to load.
+ */
+export function windowsPowerShellModulePath(systemRoot: string | undefined): string | undefined {
+  const powershell = windowsPowerShellPath(systemRoot);
+  return powershell === undefined
+    ? undefined
+    : `${powershell.slice(0, -'powershell.exe'.length)}Modules`;
+}
+
+/**
+ * `env` with `PSModulePath` (under any case, as Windows reads names) replaced by
+ * {@link windowsPowerShellModulePath}, for a runtime whose spawn takes the whole environment.
+ */
+export function windowsCleanerEnv(
+  env: Readonly<Record<string, string | undefined>>,
+  systemRoot: string | undefined,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (value !== undefined && name.toUpperCase() !== 'PSMODULEPATH') {
+      result[name] = value;
+    }
+  }
+  const modulePath = windowsPowerShellModulePath(systemRoot);
+  if (modulePath !== undefined) {
+    result.PSModulePath = modulePath;
+  }
+  return result;
+}

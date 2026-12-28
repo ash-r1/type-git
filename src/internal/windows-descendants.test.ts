@@ -5,6 +5,7 @@ import { isGitBackgroundProcess } from './process-tree.js';
 import {
   spawnMark,
   WINDOWS_BACKGROUND_FUNCTION,
+  windowsCleanerEnv,
   windowsDescendantStopArgs,
   windowsDescendantStopScript,
   windowsPowerShellPath,
@@ -70,6 +71,21 @@ describe('windowsDescendantStopArgs', () => {
   });
 });
 
+describe('windowsCleanerEnv', () => {
+  it('replaces PSModulePath under any case and keeps the rest', () => {
+    expect(
+      windowsCleanerEnv(
+        { Path: 'C:\\bin', PSMODULEPATH: 'C:\\pwsh7', psmodulepath: 'x', EMPTY: undefined },
+        'C:\\Windows',
+      ),
+    ).toEqual({
+      Path: 'C:\\bin',
+      PSModulePath: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules',
+    });
+    expect(windowsCleanerEnv({ PSModulePath: 'x' }, 'relative')).toEqual({});
+  });
+});
+
 describe('windowsPowerShellPath', () => {
   it('builds the System32 path from an absolute drive path', () => {
     expect(windowsPowerShellPath('C:\\Windows')).toBe(
@@ -98,12 +114,19 @@ const LINE_BREAK = /\r?\n/;
 
 describe.runIf(process.platform === 'win32')('the PowerShell script on Windows', () => {
   const powershell = `${process.env.SystemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+  // -EncodedCommand, as the adapters run it (`-Command -` reads a multi-line function differently).
   const run = (script: string): string =>
-    execFileSync(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', '-'], {
-      input: script,
-      encoding: 'utf8',
-      windowsHide: true,
-    });
+    execFileSync(
+      powershell,
+      [
+        '-NoLogo',
+        '-NoProfile',
+        '-NonInteractive',
+        '-EncodedCommand',
+        Buffer.from(script, 'utf16le').toString('base64'),
+      ],
+      { encoding: 'utf8', windowsHide: true },
+    );
 
   it('decides as isGitBackgroundProcess does', () => {
     const cases: [name: string, commandLine: string, argv: string[]][] = [

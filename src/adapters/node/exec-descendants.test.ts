@@ -183,8 +183,10 @@ function isAlive(pid: number): boolean {
 describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Windows', () => {
   const adapter = new NodeExecAdapter();
   const keepAlive = 'setTimeout(() => {}, 60000)';
-  // Starts a grandchild that outlives its parent, prints its pid and waits.
-  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore' }); console.log(c.pid); ${keepAlive}`;
+  // Starts a grandchild that outlives its parent, prints its pid and waits. Detached, so that it
+  // leaves the job object of its parent's libuv, which would end it with its parent anyway (Git
+  // does not put its children in one).
+  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore', detached: true }); console.log(c.pid); ${keepAlive}`;
   // Processes the test started directly; ended through their handles, never by a bare pid that
   // may have been reused.
   const owned: ChildProcess[] = [];

@@ -305,10 +305,17 @@ command's output. Empty input is never written, so it is never reported.
   is not delayed by it; the helper is usually gone within a second or two, the time PowerShell
   takes to start. `SpawnHandle.kill()` and disposing a handle do the same. Nothing more than
   before happens when PowerShell is missing, cannot start, fails or is slow: the call has already
-  resolved. Deno starts it only with an unscoped `--allow-run` and access to the `SystemRoot`
-  variable (checked with `Deno.permissions.querySync`). Not ended: descendants of processes the
-  spawned process left behind when it exited before the abort, and processes created after
-  PowerShell has listed them.
+  resolved (checked on the GitHub Actions runner with Constrained Language Mode, with the
+  execution policy set to `Restricted` by group policy, where the script runs as usual since it
+  is passed with `-EncodedCommand`, and with `powershell.exe` disallowed by a software
+  restriction policy, where starting it fails at once). It gets Windows PowerShell's own
+  `PSModulePath`, since one inherited from PowerShell 7 can keep its modules from loading. Deno
+  starts it only with an unscoped `--allow-run` and access to the `SystemRoot` variable (checked
+  with `Deno.permissions.querySync`). Not ended: descendants of processes the spawned process
+  left behind when it exited before the abort, processes created after PowerShell has listed
+  them, and, under Node and Bun, everything when the program exits within about a second of the
+  abort: libuv ends the child processes it started when the program exits, PowerShell included
+  (started detached, without a console, it does not run the script).
 - A descendant that keeps running holds the output pipes open. So that the call does not wait
   for it, the built-in adapters stop waiting for output 100 ms after the aborted process has
   exited (or, when the abort comes later, 100 ms after the abort):

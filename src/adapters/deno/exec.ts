@@ -32,6 +32,7 @@ import {
   type SpawnMark,
   spawnMark,
   windowsDescendantStopArgs,
+  windowsPowerShellModulePath,
   windowsPowerShellPath,
 } from '../../internal/windows-descendants.js';
 
@@ -144,12 +145,16 @@ function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
     ) {
       return;
     }
-    const powershell = windowsPowerShellPath(Deno.env.get('SystemRoot'));
-    if (powershell === undefined) {
+    const systemRoot = Deno.env.get('SystemRoot');
+    const powershell = windowsPowerShellPath(systemRoot);
+    const modulePath = windowsPowerShellModulePath(systemRoot);
+    if (powershell === undefined || modulePath === undefined) {
       return;
     }
     const cleaner = new Deno.Command(powershell, {
       args: windowsDescendantStopArgs(pid, spawnedAt),
+      env: { PSModulePath: modulePath },
+      // Not detached: Windows PowerShell started without a console exits without running it.
       stdin: 'null',
       stdout: 'null',
       stderr: 'null',
