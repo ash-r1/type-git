@@ -92,6 +92,11 @@ export type OptionSpec = {
   firstOnly?: boolean;
   /** The native callback consumes all remaining words as literal operands. */
   consumesRest?: boolean;
+  /**
+   * How the command's own operand phase reads a later -- after this marker: `operand` (an ordinary
+   * word, spelled { operand: '--' } only) or `separator` (its boundary, spelled ["--"] only).
+   */
+  laterDashDash?: 'operand' | 'separator';
   /** Before-token constraints: $value is incoming; $remaining contains subsequent API tokens; $tail is $value followed by them. */
   checks?: readonly Constraint[];
   /** Ordered callback side effects after assigning the option. `all` tests the current state. */
