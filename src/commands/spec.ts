@@ -122,109 +122,121 @@ export type ConditionalCommand = Evidence & {
 };
 export type CommandSpec = {
   /** Git GUI has a raw-word Tcl grammar, independently versioned from Git. */
-  guiScript?: boolean;
+  guiScript?: boolean | undefined;
   /** Standalone upstream program instead of a git subcommand. */
-  executable?: CompanionExecutable;
+  executable?: CompanionExecutable | undefined;
   argv: readonly string[];
   /** Dispatch only an exact first operand; otherwise use this scope's fallback grammar. */
-  dispatch?: Readonly<Record<string, string>>;
+  dispatch?: Readonly<Record<string, string>> | undefined;
   /** Global options consumed before selecting a dispatched operation. */
-  dispatchOptions?: readonly string[];
+  dispatchOptions?: readonly string[] | undefined;
   /** Parser defaults supplied by the command before consuming user options. */
-  initial?: Readonly<Record<string, string | number | boolean>>;
+  initial?: Readonly<Record<string, string | number | boolean>> | undefined;
   options: Readonly<Record<string, OptionSpec>>;
   /** Native OPTION_NUMBER callback for a token such as -12. */
-  numericOption?: OptionSpec;
+  numericOption?: OptionSpec | undefined;
   rules: readonly Constraint[];
   source: string;
   /** Whether `--` is recognized as an end-of-options marker. */
   separator: boolean;
   /** Native parser dispatch can stop at the first operand or treat all words as operands. */
-  optionParsing?: 'stop-at-operand' | 'none';
+  optionParsing?: 'stop-at-operand' | 'none' | undefined;
   /**
    * Operands are forwarded to a child parser that reinterprets dash-prefixed words as options,
    * so they are rejected even after this command's own `--`. Operands before `firstForwarded`
    * (default 0) are consumed by this command and never forwarded.
    */
-  forwardedOperands?: Evidence & { firstForwarded?: 1 };
+  forwardedOperands?: (Evidence & { firstForwarded?: 1 | undefined }) | undefined;
   /**
    * Git drops a leading `--` and still parses the following words as options, up to the first
    * word that is not one, so a dash-prefixed first operand after a leading `--` is rejected.
    */
-  leadingSeparatorOperand?: Evidence;
+  leadingSeparatorOperand?: Evidence | undefined;
   /** After the empty first parser, repository state selects a child command or success. */
-  conditionalCommand?: ConditionalCommand;
+  conditionalCommand?: ConditionalCommand | undefined;
   /** A usage exit with an explicitly checked prefix and uninterpreted following words. */
-  usageExit?: Evidence & { flags: readonly string[]; exceptFirst?: readonly string[] };
+  usageExit?:
+    | (Evidence & { flags: readonly string[]; exceptFirst?: readonly string[] | undefined })
+    | undefined;
   /** Audited parser exits; ignored words are serialized but not interpreted. */
-  parserExit?: Evidence & {
-    flags: readonly string[];
-    /** A first --help is rewritten by Git's dispatcher before this parser runs. */
-    exceptFirst?: readonly string[];
-    /** Handwritten entrypoints may exit on their exact first raw word, including a tagged operand. */
-    firstWordExits?: readonly string[];
-    /** Native lone-help or completion exits only when this parser invocation has exactly one word. */
-    singleWordExits?: readonly string[];
-    /** ONE_SHOT diff parsing can exit on the final retained option word. */
-    remainingSingleWordExits?: readonly string[];
-    /** After parsing all initial options, a final boolean can return before delegation. */
-    postParseBooleanExit?: { key: string; value: boolean };
-    /** KEEP_UNKNOWN_OPT pass: only these options execute before an exit in this pass. */
-    firstPassOptions?: readonly string[];
-    /** Native long names used by the initial parser's single-dash typo check. */
-    firstPassLongNames?: readonly string[];
-    /** PARSE_OPT_KEEP_DASHDASH: retain -- for the next phase. */
-    keepDashDash?: boolean;
-    /** Ordinary parsers consume --end-of-options; KEEP_UNKNOWN_OPT retains it. */
-    keepEndOfOptions?: boolean;
-    unknownOptions?: 'error' | 'keep';
-    /** OPTION_SUBCOMMAND is required; selection stops this pass and invokes dispatch. */
-    mandatorySubcommand?: true;
-    /** Serialization shapes for parent and child tuples; not parent option recognition. */
-    argumentOptions?: Readonly<Record<string, OptionSpec>>;
-    stopAtOperand?: boolean;
-    /** Compiled native long spellings; null denotes ambiguity. */
-    longForms?: {
-      plain: Readonly<Record<string, string | null>>;
-      attached: Readonly<Record<string, string | null>>;
-    };
-    /** Native diff long-name resolution before the final unknown-word check. */
-    remainingLongForms?: {
-      plain: Readonly<Record<string, string | null>>;
-      attached: Readonly<Record<string, string | null>>;
-    };
-    /** Commands which consume the retained argv as operands, without a revision parser. */
-    remainingOperands?: 'all' | 'drop-leading-dashdash';
-    /** Native operand phase recognizes its own -- boundary at selected positions. */
-    remainingSeparator?: Evidence & { maxIndex?: number };
-    /** Rule ids checked after the option pass, before the revision parser can exit. */
-    firstPassRules?: readonly string[];
-    /** Partition retained words before revision parsing; nonmatching words are separate operands. */
-    remainingPartition?: Evidence & {
-      optionPrefix: string;
-      operandKey: string;
-    };
-    /** Stop at the first unknown option or operand (SUBCOMMAND_OPTIONAL fallback). */
-    stopAtUnknown?: boolean;
-    /** Ordered native wrappers with no option callbacks, before the first value parser. */
-    wrappers?: readonly (Evidence & {
-      kind: 'empty-options';
-      keepDashDash?: boolean;
-      stopAtUnknown?: boolean;
-      /** Native subcommand names also participate in check_typos. */
-      firstPassLongNames?: readonly string[];
-    })[];
-    /** Separate option definitions for the subsequent revision/diff parser. */
-    remainingOptions?: Readonly<Record<string, OptionSpec>>;
-    /** setup_revisions searches for -- before consuming values, unless assume_dashdash. */
-    splitRemainingPaths?: boolean;
-    /** Sequencer translates a leading retained - into the previous checkout. */
-    leadingDashReplacement?: string;
-    /** Single-letter diff options recognized while decoding retained clusters. */
-    remainingShortOptions?: readonly string[];
-    /** Native long names used by the later parser's single-dash typo check. */
-    remainingLongNames?: readonly string[];
-    /** Later-phase options whose values may occupy the next argv word. */
-    remainingDetachedOptions?: readonly string[];
-  };
+  parserExit?:
+    | (Evidence & {
+        flags: readonly string[];
+        /** A first --help is rewritten by Git's dispatcher before this parser runs. */
+        exceptFirst?: readonly string[] | undefined;
+        /** Handwritten entrypoints may exit on their exact first raw word, including a tagged operand. */
+        firstWordExits?: readonly string[] | undefined;
+        /** Native lone-help or completion exits only when this parser invocation has exactly one word. */
+        singleWordExits?: readonly string[] | undefined;
+        /** ONE_SHOT diff parsing can exit on the final retained option word. */
+        remainingSingleWordExits?: readonly string[] | undefined;
+        /** After parsing all initial options, a final boolean can return before delegation. */
+        postParseBooleanExit?: { key: string; value: boolean } | undefined;
+        /** KEEP_UNKNOWN_OPT pass: only these options execute before an exit in this pass. */
+        firstPassOptions?: readonly string[] | undefined;
+        /** Native long names used by the initial parser's single-dash typo check. */
+        firstPassLongNames?: readonly string[] | undefined;
+        /** PARSE_OPT_KEEP_DASHDASH: retain -- for the next phase. */
+        keepDashDash?: boolean | undefined;
+        /** Ordinary parsers consume --end-of-options; KEEP_UNKNOWN_OPT retains it. */
+        keepEndOfOptions?: boolean | undefined;
+        unknownOptions?: 'error' | 'keep' | undefined;
+        /** OPTION_SUBCOMMAND is required; selection stops this pass and invokes dispatch. */
+        mandatorySubcommand?: true | undefined;
+        /** Serialization shapes for parent and child tuples; not parent option recognition. */
+        argumentOptions?: Readonly<Record<string, OptionSpec>> | undefined;
+        stopAtOperand?: boolean | undefined;
+        /** Compiled native long spellings; null denotes ambiguity. */
+        longForms?:
+          | {
+              plain: Readonly<Record<string, string | null>>;
+              attached: Readonly<Record<string, string | null>>;
+            }
+          | undefined;
+        /** Native diff long-name resolution before the final unknown-word check. */
+        remainingLongForms?:
+          | {
+              plain: Readonly<Record<string, string | null>>;
+              attached: Readonly<Record<string, string | null>>;
+            }
+          | undefined;
+        /** Commands which consume the retained argv as operands, without a revision parser. */
+        remainingOperands?: 'all' | 'drop-leading-dashdash' | undefined;
+        /** Native operand phase recognizes its own -- boundary at selected positions. */
+        remainingSeparator?: (Evidence & { maxIndex?: number | undefined }) | undefined;
+        /** Rule ids checked after the option pass, before the revision parser can exit. */
+        firstPassRules?: readonly string[] | undefined;
+        /** Partition retained words before revision parsing; nonmatching words are separate operands. */
+        remainingPartition?:
+          | (Evidence & {
+              optionPrefix: string;
+              operandKey: string;
+            })
+          | undefined;
+        /** Stop at the first unknown option or operand (SUBCOMMAND_OPTIONAL fallback). */
+        stopAtUnknown?: boolean | undefined;
+        /** Ordered native wrappers with no option callbacks, before the first value parser. */
+        wrappers?:
+          | readonly (Evidence & {
+              kind: 'empty-options';
+              keepDashDash?: boolean | undefined;
+              stopAtUnknown?: boolean | undefined;
+              /** Native subcommand names also participate in check_typos. */
+              firstPassLongNames?: readonly string[] | undefined;
+            })[]
+          | undefined;
+        /** Separate option definitions for the subsequent revision/diff parser. */
+        remainingOptions?: Readonly<Record<string, OptionSpec>> | undefined;
+        /** setup_revisions searches for -- before consuming values, unless assume_dashdash. */
+        splitRemainingPaths?: boolean | undefined;
+        /** Sequencer translates a leading retained - into the previous checkout. */
+        leadingDashReplacement?: string | undefined;
+        /** Single-letter diff options recognized while decoding retained clusters. */
+        remainingShortOptions?: readonly string[] | undefined;
+        /** Native long names used by the later parser's single-dash typo check. */
+        remainingLongNames?: readonly string[] | undefined;
+        /** Later-phase options whose values may occupy the next argv word. */
+        remainingDetachedOptions?: readonly string[] | undefined;
+      })
+    | undefined;
 };

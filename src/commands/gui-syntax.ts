@@ -30,26 +30,26 @@ export function strictArgumentMessage(arg: unknown): string {
 export type GuiGrammar = 'path-loop' | 'positional';
 export type GuiLaunch = 'shell-prelude' | 'direct-tcl';
 export type CommandGrammarContext = {
-  filenameProfile?: 'legacy' | 'intermediate' | 'optional';
-  filenameIgnoredValues?: string;
-  guiGrammar?: GuiGrammar;
-  guiLaunch?: GuiLaunch;
-  conflictStyle?: 'immediate' | 'deferred';
+  filenameProfile?: 'legacy' | 'intermediate' | 'optional' | undefined;
+  filenameIgnoredValues?: string | undefined;
+  guiGrammar?: GuiGrammar | undefined;
+  guiLaunch?: GuiLaunch | undefined;
+  conflictStyle?: 'immediate' | 'deferred' | undefined;
   /** Pin max-pack-size callback timing when a later repack help exit is reached. */
-  repackMaxPackSize?: 'immediate' | 'deferred';
-  readTreeExclude?: 'legacy' | 'modern';
-  lsTreeModes?: 'bits' | 'cmdmode';
-  booleanSource?: GitBooleanSource;
-  firstPassEmpty?: boolean;
+  repackMaxPackSize?: 'immediate' | 'deferred' | undefined;
+  readTreeExclude?: 'legacy' | 'modern' | undefined;
+  lsTreeModes?: 'bits' | 'cmdmode' | undefined;
+  booleanSource?: GitBooleanSource | undefined;
+  firstPassEmpty?: boolean | undefined;
   /** Pin the parent stash dispatch pass when validating a source-specific corpus. */
-  stashParent?: 'legacy' | 'modern';
+  stashParent?: 'legacy' | 'modern' | undefined;
   /** Pin named decimal callback families while leaving unspecified parser axes selectable. */
-  decimalCallbacks?: GitDecimalCallbacks;
+  decimalCallbacks?: GitDecimalCallbacks | undefined;
   /** Pin observed native integer storage/range handling independently of decimal callbacks. */
-  integerProfile?: GitIntegerProfile;
-  submoduleInitAlias?: boolean;
+  integerProfile?: GitIntegerProfile | undefined;
+  submoduleInitAlias?: boolean | undefined;
   /** Pin whether the selected diff callback rejects every empty pattern. */
-  emptyPickaxeRejected?: boolean;
+  emptyPickaxeRejected?: boolean | undefined;
 };
 export function guiLaunchFromSource(source: string): GuiLaunch | undefined {
   const normalized = source.replaceAll('\r\n', '\n');
