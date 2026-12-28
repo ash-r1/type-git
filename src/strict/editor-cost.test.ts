@@ -23,8 +23,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const file = join(here, '__editor_cost__.ts');
 
 /** A language service over the source tree with one in-memory file. */
-function service(text: string): ts.LanguageService {
+function service(text: string, extra: ts.CompilerOptions = {}): ts.LanguageService {
   const options: ts.CompilerOptions = {
+    ...extra,
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -76,6 +77,33 @@ describe('strict command() editor cost', () => {
     // About 0.17 million with the check deferred to the inferred call; 1.4 million inline.
     expect(program.getInstantiationCount()).toBeLessThan(600_000);
   });
+
+  it('walks rule requirements for undefined only under exactOptionalPropertyTypes', () => {
+    // Each distinct argument list is checked anew. Making every optional key of every rule
+    // requirement accept undefined is needed only under exactOptionalPropertyTypes; without it
+    // that walk added about 40% to each call.
+    const perCall = (exactOptionalPropertyTypes: boolean): number => {
+      const count = (calls: number): number => {
+        const lines = Array.from(
+          { length: calls },
+          (_, i) => `export const run${i} = command(repo, 'commit', [['-m', 'message ${i}']]);`,
+        );
+        const languageService = service(`${header}\n${lines.join('\n')}\n`, {
+          exactOptionalPropertyTypes,
+        });
+        expect(languageService.getSemanticDiagnostics(file).map((d) => d.messageText)).toEqual([]);
+        const program = languageService.getProgram() as ts.Program & {
+          getInstantiationCount(): number;
+        };
+        return program.getInstantiationCount();
+      };
+      return (count(3) - count(1)) / 2;
+    };
+    const plain = perCall(false);
+    const exact = perCall(true);
+    // About 15 thousand and 19 thousand.
+    expect(plain).toBeLessThan(exact * 0.9);
+  }, 120_000);
 
   it('names the broken rule in the TypeScript 7 error of a refused call', () => {
     // TypeScript 7 prints only the error of the last overload, so that one must carry the reason.

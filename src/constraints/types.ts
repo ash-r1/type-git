@@ -1629,11 +1629,24 @@ export type Constrained<T, R extends readonly Constraint[]> = T &
 /**
  * An optional key of a requirement also accepts `undefined`, as it does without
  * `exactOptionalPropertyTypes`: an option that was not given is `undefined` in the state
- * (`Empty`), and `{ key?: never }` would otherwise refuse it under that setting.
+ * (`Empty`), and `{ key?: never }` would otherwise refuse it under that setting. A key is
+ * optional when `R` is not a `Record` of it; `Record<K, unknown>` depends only on the key, so the
+ * checker reuses it across calls (a `Pick<R, K>` would be new for every requirement).
  */
 type OptionalAcceptsUndefined<R> = R extends object
-  ? { [K in keyof R]: Partial<Pick<R, K>> extends Pick<R, K> ? R[K] | undefined : R[K] }
+  ? { [K in keyof R]: R extends Record<K, unknown> ? R[K] : R[K] | undefined }
   : R;
+/**
+ * Whether an optional key may refuse `undefined`, as it does under `exactOptionalPropertyTypes`.
+ * Otherwise an optional key already accepts `undefined`, so the requirement is used as it is and
+ * its keys are not walked again for every call. (Without `strictNullChecks` this is also true;
+ * the walk then changes nothing.)
+ */
+type ExactOptionalPropertyTypes = { readonly key?: undefined } extends { readonly key?: never }
+  ? false
+  : true;
 
 /** The requirement of one rule, without intersecting the entire input state again. */
-export type ConstraintRequirement<T, R extends Constraint> = OptionalAcceptsUndefined<Apply<T, R>>;
+export type ConstraintRequirement<T, R extends Constraint> = ExactOptionalPropertyTypes extends true
+  ? OptionalAcceptsUndefined<Apply<T, R>>
+  : Apply<T, R>;
