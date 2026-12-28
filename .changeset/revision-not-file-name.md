@@ -2,6 +2,8 @@
 'type-git': patch
 ---
 
+**`checkout()` (`type-git/legacy`) no longer throws away local changes to a file whose name was passed as the branch.** Calling `checkout(repo, 'x')` to switch to a branch `x` used to restore the file `x` from the index instead, silently discarding its uncommitted changes, when no branch, tag or commit was named `x` (also with `guess: false` when only a remote-tracking branch had that name). The call now fails with Git's "invalid reference" error and leaves the file untouched.
+
 A revision argument is now always read as a revision, even when a file or directory of the same name exists in the work tree. `log()` with `ref` and no `paths`, `diff()` with a target and no `paths`, `show()`, `revListCount()` (`type-git/plumbing`, also without a ref, for `HEAD`) and `checkout()` with a branch or commit (`type-git/legacy`) now end the revisions with `--`, and `revParse(repo, ref)` passes `--revs-only <ref> --`. Calls whose result changes:
 
 - A name that only a tracked file or a directory has (no branch, tag or commit): `log()` listed the commits that changed it, `diff()` diffed it, `show()` showed `HEAD` limited to it, `revParse()` returned the name itself, and `checkout()` restored the file from the index, dropping its local changes. They now fail with Git's "bad revision" (`checkout()`: "invalid reference") error. For an untracked file, `log()`, `diff()` and `show()` returned empty output and `checkout()` failed with "pathspec did not match". `revListCount()` failed with Git's usage text and now fails with "bad revision".
