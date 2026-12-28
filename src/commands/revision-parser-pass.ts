@@ -56,6 +56,13 @@ export function revisionParserPass(
   let ended = false;
   while (index < words.length) {
     const word = words[index++]!;
+    // With assume_dashdash (cherry-pick, revert) setup_revisions does not look for "--", so after
+    // --end-of-options a typed "--" reaches it as a revision word, which never resolves.
+    if (ended && word === '--' && literal[index - 1] !== true && !phase.splitRemainingPaths) {
+      throw new GitArgumentError(
+        'Git reads this -- after --end-of-options as a revision word, not as a separator',
+      );
+    }
     if (ended || !word.startsWith('-')) {
       tokens.push({ operand: word });
       continue;
