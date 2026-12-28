@@ -207431,10 +207431,9 @@
         ],
         "remainingOptions": {
           "--end-of-options": {
-            "key": "revision-end-of-options",
+            "key": "end-of-options",
             "value": "flag",
-            "consumesRest": true,
-            "ignore": true
+            "consumesRest": true
           }
         },
         "remainingShortOptions": [],
@@ -207532,6 +207531,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -207556,8 +207559,8 @@
           "[\"value\"]"
         ]
       },
-      "total": "1322697600",
-      "accepted": "31069440",
+      "total": "2645395200",
+      "accepted": "62138880",
       "nodes": 132,
       "isolatedRuleWitnesses": {
         "stash-push-unified-range": "{\"operands\":[],\"patch\":true,\"unified\":-2}",
