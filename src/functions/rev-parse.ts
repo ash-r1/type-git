@@ -147,7 +147,10 @@ export async function revParse(
       args.push('--quiet');
     }
 
-    args.push(checkedOperand('revParse', 'ref', refOrOpts));
+    // With the separator Git reads the ref as a revision even when a file of the same name
+    // exists (without it, a name that is only a file is printed back); --revs-only keeps the
+    // separator out of the output.
+    args.push('--revs-only', checkedOperand('revParse', 'ref', refOrOpts), '--');
 
     const result = await runner.run(context, args, { signal: opts?.signal });
     // --verify --quiet exits 1 without output when the ref cannot be resolved

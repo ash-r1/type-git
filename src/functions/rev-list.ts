@@ -6,7 +6,7 @@ import { repoStateOf } from '../internal/repo-state.js';
 /**
  * Count the number of commits reachable from a ref
  *
- * Wraps: `git rev-list --count`
+ * Wraps: `git rev-list --count <ref> --`
  *
  * @example
  * ```typescript
@@ -18,11 +18,9 @@ export async function revListCount(repo: Repo, ref?: string, opts?: ExecOpts): P
   const { runner, context } = repoStateOf(repo);
   const args = ['rev-list', '--count'];
 
-  if (ref !== undefined) {
-    args.push(checkedRevision('revListCount', 'ref', ref));
-  } else {
-    args.push('HEAD');
-  }
+  // The separator makes Git read the ref (or HEAD) as a revision even when a file of the same
+  // name exists.
+  args.push(ref === undefined ? 'HEAD' : checkedRevision('revListCount', 'ref', ref), '--');
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
