@@ -60,6 +60,8 @@ const SECTIONS: Record<keyof typeof PAGES, readonly (readonly [string, readonly 
   ],
 };
 const EXPORTS = new Set(Object.values(ENTRIES).flatMap((module) => Object.keys(module)));
+/** The start of each `###` section of the index. */
+const SECTION_START = /^(?=### )/m;
 const NAME = /`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g;
 
 describe('website function index', () => {
@@ -88,11 +90,11 @@ describe('website function index', () => {
     });
 
     it(`lists each name under an entry that exports it (${locale})`, () => {
-      const sections = index.split(/^(?=### )/m).slice(1);
+      const sections = index.split(SECTION_START).slice(1);
       const headings = sections.map((section) => section.slice(0, section.indexOf('\n')));
       const expected = SECTIONS[locale as keyof typeof PAGES];
       expect(
-        headings.map((heading) => expected.findIndex(([start]) => heading.startsWith(start))),
+        headings.map((title) => expected.findIndex(([prefix]) => title.startsWith(prefix))),
       ).toEqual(expected.map((_, i) => i));
       const problems = sections.flatMap((section, i) => {
         const entries = expected[i]?.[1] ?? [];
