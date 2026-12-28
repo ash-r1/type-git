@@ -132,8 +132,8 @@ export function parseProcStat(text: string): ProcessEntry | undefined {
 
 /**
  * Parse `ps -A -o pid= -o ppid= -o pgid= -o args=` output: three numbers per line, then the
- * command line, which is split on whitespace (a program path with spaces is then not recognized
- * by {@link isGitBackgroundProcess}). A line without the command line is read too.
+ * command line, which is split on whitespace (so a program path with spaces is split too; see
+ * {@link groupDescendants}). A line without the command line is read too.
  */
 export function parsePsTable(text: string): ProcessEntry[] {
   const entries: ProcessEntry[] = [];
@@ -157,11 +157,24 @@ function listedArgv(entry: ProcessEntry): readonly string[] | undefined {
   return entry.argv;
 }
 
-/** Whether a listed process is one of Git's background processes; false when unreadable. */
+/**
+ * Whether a listed process is one of Git's background processes; false when unreadable. `ps`
+ * splits a program path with spaces (such as one under a macOS application bundle), so each
+ * leading run of words, joined by a space, is tried as the program.
+ */
 function isListedBackground(entry: ProcessEntry, argvOf: ArgvReader): boolean {
   try {
     const argv = argvOf(entry);
-    return argv !== undefined && isGitBackgroundProcess(argv, false);
+    if (argv === undefined) {
+      return false;
+    }
+    for (let words = 1; words <= argv.length; words += 1) {
+      const program = argv.slice(0, words).join(' ');
+      if (isGitBackgroundProcess([program, ...argv.slice(words)], false)) {
+        return true;
+      }
+    }
+    return false;
   } catch {
     return false;
   }

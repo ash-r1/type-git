@@ -20,6 +20,23 @@ import { createBunAdapters, createContext } from '../../src/adapters/bun/index.j
  */
 const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
+/**
+ * On Windows, start Windows PowerShell once. Git for Windows' `sleep` holds the pipes until the
+ * adapter's PowerShell ends it after a kill, and PowerShell's first start on a fresh machine can
+ * take seconds.
+ */
+function warmWindowsPowerShell(): void {
+  if (process.platform === 'win32') {
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
+    Bun.spawnSync([
+      join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      '-NoProfile',
+      '-Command',
+      '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+    ]);
+  }
+}
+
 describe('BunExecAdapter', () => {
   const adapter = new BunExecAdapter();
 
@@ -338,10 +355,8 @@ describe('BunExecAdapter', () => {
       }
     });
 
-    // On Windows the sh's `sleep` is started through MSYS2's fork emulation and is no longer a
-    // descendant that can be found once sh is ended, so it keeps the pipes open for its 5 seconds.
-    const stderrTest = test.skipIf(process.platform === 'win32');
-    stderrTest('returns at once when the caller stops reading stderr', async () => {
+    test('returns at once when the caller stops reading stderr', async () => {
+      warmWindowsPowerShell();
       const handle = adapter.spawnStreaming({
         argv: ['sh', '-c', 'echo err >&2; sleep 5'],
       });

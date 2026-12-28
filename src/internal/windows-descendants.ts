@@ -40,12 +40,74 @@ export const WINDOWS_BACKGROUND_FUNCTION: readonly string[] = [
   `    if (-not ($line -match '^\\s*("[^"]*"|\\S+)\\s*(.*)$')) { return $false }`,
   "    $words = @($Matches[2] -split '\\s+' | Where-Object { $_ -ne '' })",
   '    $name = ([string]$p.Name).ToLowerInvariant()',
-  "    if ($name -eq 'git.exe') { $command = $words[0]; $rest = @($words | Select-Object -Skip 1) }",
-  "    elseif ($name.StartsWith('git-') -and $name.EndsWith('.exe')) { $command = $name.Substring(4, $name.Length - 8); $rest = $words }",
-  '    else { return $false }',
-  "    if ($command -ceq 'fsmonitor--daemon' -or $command -ceq 'credential-cache--daemon') { return $true }",
-  "    return ($command -ceq 'maintenance' -and $rest.Count -gt 0 -and $rest[0] -ceq 'run' -and ($rest -ccontains '--detach'))",
+  "    if ($name -eq 'git.exe') {",
+  '      $command = $words[0]',
+  '      $rest = @($words | Select-Object -Skip 1)',
+  "    } elseif ($name.StartsWith('git-') -and $name.EndsWith('.exe')) {",
+  '      $command = $name.Substring(4, $name.Length - 8)',
+  '      $rest = $words',
+  '    } else { return $false }',
+  "    if ($command -ceq 'fsmonitor--daemon') { return $true }",
+  "    if ($command -ceq 'credential-cache--daemon') { return $true }",
+  "    if ($command -cne 'maintenance' -or $rest.Count -eq 0) { return $false }",
+  "    return ($rest[0] -ceq 'run' -and ($rest -ccontains '--detach'))",
   '  } catch { return $true }',
+  '}',
+];
+
+/**
+ * The PowerShell function `Select-Descendants`, the pids of the descendants of `$root` in `$all`
+ * (`Win32_Process` objects, or objects with the same properties) that the script ends, parents
+ * before children:
+ * - a child of `$root` created between `$from` and `$to`; one created before `$spawned` (within
+ *   the creation lag, see {@link CREATION_LAG_MS}) only when it is Git (`git.exe` or
+ *   `git-<command>.exe`, as the `cmd\git.exe` wrapper starts): a process created then may
+ *   also be a child of the previous holder of the pid;
+ * - a deeper descendant created after the parent it names;
+ * - not Git's background processes (`Test-Background`) nor anything below them, nor the root, this
+ *   PowerShell, the idle process (0) or the system process (4).
+ * Exported for the tests that run it on Windows.
+ */
+export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
+  'function Get-CreationTimes($all) {',
+  '  $created = @{}',
+  '  foreach ($p in $all) {',
+  '    if ($p.CreationDate) { $created[[uint32]$p.ProcessId] = $p.CreationDate.ToUniversalTime() }',
+  '  }',
+  '  return $created',
+  '}',
+  'function Select-Descendants($all, $root, $from, $spawned, $to) {',
+  '  $created = Get-CreationTimes $all',
+  '  $found = @()',
+  '  $seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
+  '  $queue = @($root)',
+  '  $next = 0',
+  '  while ($next -lt $queue.Count) {',
+  '    $parent = $queue[$next]',
+  '    $next += 1',
+  '    foreach ($p in $all) {',
+  '      $id = [uint32]$p.ProcessId',
+  '      if ([uint32]$p.ParentProcessId -ne $parent) { continue }',
+  '      if ($seen.ContainsKey($id) -or -not $created.ContainsKey($id)) { continue }',
+  '      $t = $created[$id]',
+  '      if ($parent -eq $root) {',
+  '        $ok = ($t -ge $from) -and ($t -le $to)',
+  '        if ($ok -and $t -lt $spawned) {',
+  '          $name = ([string]$p.Name).ToLowerInvariant()',
+  "          $ok = ($name -eq 'git.exe')",
+  "          if ($name.StartsWith('git-') -and $name.EndsWith('.exe')) { $ok = $true }",
+  '        }',
+  '      } else {',
+  '        $ok = $created.ContainsKey($parent) -and ($t -ge $created[$parent])',
+  '      }',
+  '      if (-not $ok) { continue }',
+  '      $seen[$id] = $true',
+  '      if (Test-Background $p) { continue }',
+  '      $found += $id',
+  '      $queue += $id',
+  '    }',
+  '  }',
+  '  return $found',
   '}',
 ];
 
@@ -94,6 +156,7 @@ export function windowsDescendantStopScript(
     throw new TypeError('stoppedAt must not be before spawnedAt');
   }
   const from = fileTime(spawnedAt - CREATION_LAG_MS);
+  const spawned = fileTime(spawnedAt);
   const to = fileTime(stoppedAt);
   // Only integers are interpolated. Windows PowerShell 5.1 syntax (no ternary, no ??), and only
   // what Constrained Language Mode allows: cmdlets, core types and property access.
@@ -101,32 +164,15 @@ export function windowsDescendantStopScript(
     "$ErrorActionPreference = 'Stop'",
     `$root = [uint32]${rootPid}`,
     `$from = [DateTime]::FromFileTimeUtc([long]${from})`,
+    `$spawned = [DateTime]::FromFileTimeUtc([long]${spawned})`,
     `$to = [DateTime]::FromFileTimeUtc([long]${to})`,
     // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
     ...WINDOWS_BACKGROUND_FUNCTION,
-    '$all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine -OperationTimeoutSec 10)',
-    '$created = @{}',
-    'foreach ($p in $all) { if ($p.CreationDate) { $created[[uint32]$p.ProcessId] = $p.CreationDate.ToUniversalTime() } }',
-    '$found = @()',
-    '$seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
-    '$queue = @($root)',
-    '$next = 0',
-    'while ($next -lt $queue.Count) {',
-    '  $parent = $queue[$next]',
-    '  $next += 1',
-    '  foreach ($p in $all) {',
-    '    $id = [uint32]$p.ProcessId',
-    '    if ([uint32]$p.ParentProcessId -ne $parent -or $seen.ContainsKey($id) -or -not $created.ContainsKey($id)) { continue }',
-    '    $t = $created[$id]',
-    '    if ($parent -eq $root) { $ok = ($t -ge $from) -and ($t -le $to) }',
-    '    else { $ok = $created.ContainsKey($parent) -and ($t -ge $created[$parent]) }',
-    '    if (-not $ok) { continue }',
-    '    $seen[$id] = $true',
-    '    if (Test-Background $p) { continue }',
-    '    $found += $id',
-    '    $queue += $id',
-    '  }',
-    '}',
+    ...WINDOWS_SELECT_FUNCTION,
+    '$all = @(Get-CimInstance -ClassName Win32_Process ' +
+      '-Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine -OperationTimeoutSec 10)',
+    '$created = Get-CreationTimes $all',
+    '$found = @(Select-Descendants $all $root $from $spawned $to)',
     // A listed process may exit and its pid be reused before it is ended: open it, and end it
     // through that handle only when it is still the process listed (same creation time; CIM
     // times have microseconds, process start times 100 ns).
@@ -134,7 +180,10 @@ export function windowsDescendantStopScript(
     '  try {',
     '    $pr = Get-Process -Id ([int]$id)',
     '    $null = $pr.Handle',
-    '    if ([Math]::Abs(($pr.StartTime.ToUniversalTime() - $created[$id]).TotalMilliseconds) -lt 1) { Stop-Process -InputObject $pr -Force }',
+    '    $started = $pr.StartTime.ToUniversalTime()',
+    '    if ([Math]::Abs(($started - $created[$id]).TotalMilliseconds) -lt 1) {',
+    '      Stop-Process -InputObject $pr -Force',
+    '    }',
     '  } catch { }',
     '}',
   ].join('\n');
@@ -196,8 +245,8 @@ export function windowsPowerShellPath(systemRoot: string | undefined): string | 
 
 /**
  * The `PSModulePath` for Windows PowerShell under `systemRoot` (checked as in
- * {@link windowsPowerShellPath}): its own modules only. A `PSModulePath` inherited from PowerShell 7
- * puts that version's modules first, which Windows PowerShell can fail to load.
+ * {@link windowsPowerShellPath}): its own modules only. A `PSModulePath` inherited from
+ * PowerShell 7 puts that version's modules first, which Windows PowerShell can fail to load.
  */
 export function windowsPowerShellModulePath(systemRoot: string | undefined): string | undefined {
   const powershell = windowsPowerShellPath(systemRoot);

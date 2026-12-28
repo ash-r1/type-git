@@ -30,6 +30,26 @@ import { createDenoAdapters, createContext } from '../../src/adapters/deno/index
 const USE_LEGACY_VERSION = Deno.env.get('TYPE_GIT_USE_LEGACY_VERSION') === 'true';
 const isWindows = Deno.build.os === 'windows';
 
+/**
+ * On Windows, start Windows PowerShell once. Git for Windows' `sleep` holds the pipes until the
+ * adapter's PowerShell ends it after a kill, and PowerShell's first start on a fresh machine can
+ * take seconds.
+ */
+function warmWindowsPowerShell(): void {
+  if (isWindows) {
+    const systemRoot = Deno.env.get('SystemRoot') ?? 'C:\\Windows';
+    new Deno.Command(`${systemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`, {
+      args: [
+        '-NoProfile',
+        '-Command',
+        '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+      ],
+      stdout: 'null',
+      stderr: 'null',
+    }).outputSync();
+  }
+}
+
 describe('DenoExecAdapter', () => {
   const adapter = new DenoExecAdapter();
 
@@ -378,6 +398,7 @@ describe('DenoExecAdapter', () => {
     });
 
     it('returns at once when the caller stops reading stderr', async () => {
+      warmWindowsPowerShell();
       const handle = adapter.spawnStreaming({
         argv: ['sh', '-c', 'echo err >&2; sleep 5'],
       });

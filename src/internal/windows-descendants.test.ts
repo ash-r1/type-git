@@ -5,6 +5,7 @@ import { isGitBackgroundProcess } from './process-tree.js';
 import {
   spawnMark,
   WINDOWS_BACKGROUND_FUNCTION,
+  WINDOWS_SELECT_FUNCTION,
   windowsCleanerEnv,
   windowsDescendantStopArgs,
   windowsDescendantStopScript,
@@ -173,6 +174,45 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
     expect(output).toEqual(
       cases.map(([, , argv]) => (isGitBackgroundProcess(argv, true) ? 'True' : 'False')),
     );
+  });
+
+  it('selects only the processes created while Git held the pid, and their descendants', () => {
+    // [pid, parent pid, name, command line, created (ms after the spawn) or null for no time]
+    const processes: [number, number, string, string, number | null][] = [
+      [1001, 1000, 'git-remote-https.exe', 'git-remote-https origin https://e/x', 100],
+      [1002, 1001, 'ssh.exe', 'ssh e', 200],
+      // Within the creation lag: Git (the cmd\git.exe wrapper's child) is taken, nothing else.
+      [1003, 1000, 'git.exe', 'git fetch', -10],
+      [1004, 1000, 'helper.exe', 'helper', -10],
+      // Created before the window or after the stop: children of other holders of the pid.
+      [1005, 1000, 'git.exe', 'git fetch', -1000],
+      [1006, 1000, 'git.exe', 'git fetch', 11_000],
+      // Older than the parent it names: a child of an earlier holder of that pid.
+      [1007, 1001, 'git.exe', 'git fetch', 50],
+      // Git's background process and its descendant stay.
+      [1008, 1000, 'git.exe', 'git fsmonitor--daemon run --detach', 300],
+      [1009, 1008, 'git.exe', 'git fetch', 400],
+      [1010, 1000, 'git.exe', 'git fetch', null],
+    ];
+    const objects = processes.map(([pid, ppid, name, commandLine, created]) => {
+      const date = created === null ? '$null' : `$spawned.AddMilliseconds(${created})`;
+      return (
+        `[pscustomobject]@{ ProcessId = ${pid}; ParentProcessId = ${ppid}; Name = '${name}'; ` +
+        `CommandLine = '${commandLine}'; CreationDate = ${date} }`
+      );
+    });
+    const output = run(
+      [
+        ...WINDOWS_BACKGROUND_FUNCTION,
+        ...WINDOWS_SELECT_FUNCTION,
+        '$spawned = [DateTime]::FromFileTimeUtc([long]133000000000000000)',
+        `$all = @(${objects.join(', ')})`,
+        '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) ' +
+          '$spawned ($spawned.AddMilliseconds(10000)))',
+        "$found -join ','",
+      ].join('\n'),
+    );
+    expect(output.trim()).toBe('1001,1003,1002');
   });
 
   it('runs without an error when the process has no descendants', () => {

@@ -310,7 +310,9 @@ command's output. Empty input is never written, so it is never reported.
   on `PATH`) without waiting for it. It lists the processes with their creation times
   (`Win32_Process`) and ends the processes that name the ended process as their parent and were
   created between its start and its end (the window opens 20 ms before the start, since Windows
-  stamps creation times from a coarser clock), and, below those, every process created after the
+  stamps creation times from a coarser clock; a process stamped in those 20 ms is taken only
+  when it is Git, `git.exe` or `git-<command>.exe`, since it may also be a child of the pid's
+  previous holder), and, below those, every process created after the
   parent it names. It ends each one through a handle it opens first, and only when the process
   behind that handle still has the listed creation time, so a pid freed and reused in the
   meantime is left alone. Nothing is started when the wall clock and the monotonic clock
@@ -326,8 +328,8 @@ command's output. Empty input is never written, so it is never reported.
   resolved (checked on the GitHub Actions runner: with the execution policy set to `Restricted`
   by group policy the script runs as usual, since it is passed with `-EncodedCommand`; in
   Constrained Language Mode it runs without an error in about half a second but ends nothing;
-  with `powershell.exe` disallowed by a software restriction policy, starting it fails at once). It gets Windows PowerShell's own
-  `PSModulePath`, since one inherited from PowerShell 7 can keep its modules from loading. Deno
+  with `powershell.exe` disallowed by a software restriction policy, starting it fails at
+  once). It gets Windows PowerShell's own `PSModulePath`, since one inherited from PowerShell 7 can keep its modules from loading. Deno
   starts it only with an unscoped `--allow-run` and access to the `SystemRoot` variable (checked
   with `Deno.permissions.querySync`). Not ended: descendants of processes the spawned process
   left behind when it exited before the abort, processes created after PowerShell has listed

@@ -132,6 +132,21 @@ describe('groupDescendants', () => {
     expect(groupDescendants(200, 100, withDaemon, argvOf)).toEqual([300, 400]);
   });
 
+  it('recognizes a background process at a program path that ps split on its spaces', () => {
+    const withDaemon: ProcessEntry[] = [
+      { pid: 200, ppid: 100, pgid: 100 },
+      {
+        pid: 300,
+        ppid: 200,
+        pgid: 100,
+        argv: ['/Applications/Git', 'Client.app/bin/git', 'credential-cache--daemon', '/tmp/s'],
+      },
+      { pid: 301, ppid: 300, pgid: 100, argv: ['sleep', '1'] },
+      { pid: 400, ppid: 200, pgid: 100, argv: ['/opt/My', 'Tools/git-remote-https', 'origin'] },
+    ];
+    expect(groupDescendants(200, 100, withDaemon)).toEqual([400]);
+  });
+
   it('stops on a cycle', () => {
     const cyclic: ProcessEntry[] = [
       { pid: 2, ppid: 1, pgid: 1 },
