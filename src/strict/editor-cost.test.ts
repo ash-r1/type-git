@@ -20,7 +20,8 @@ import ts from '@typescript/typescript6';
 import { describe, expect, it } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const file = join(here, '__editor_cost__.ts');
+// The language service names files with forward slashes, also on Windows.
+const file = join(here, '__editor_cost__.ts').replaceAll('\\', '/');
 
 /** A language service over the source tree with one in-memory file. */
 function service(text: string, extra: ts.CompilerOptions = {}): ts.LanguageService {
