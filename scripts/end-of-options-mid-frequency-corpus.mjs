@@ -171,6 +171,17 @@ const COMMANDS = {
   'stash branch': { options: [], target: ['nb', 'stash@{0}'] },
   'stash clear': { options: [], target: [] },
   'stash save': { options: [['-q']], target: ['msg'] },
+  // The implicit push: cmd_stash keeps the marker for push_stash, which consumes it. After it,
+  // paths still need a leading "--" (the dash-dash rows) unless patch mode is active.
+  stash: {
+    options: [['-q']],
+    target: [],
+    extra: [
+      [E, operand('a')],
+      [['-k'], E, operand('a')],
+      [['-m', 'msg'], E],
+    ],
+  },
 };
 
 /** Token shapes after the command's fixed words; `X` is the "--" spelling under test. */

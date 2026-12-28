@@ -95,4 +95,14 @@ export type EndOfOptionsMidFrequencyCases = readonly [
   // @ts-expect-error -- stash store has no --end-of-options option.
   Check<Refused<'stash store', [E, { operand: 'other' }]>>,
   Check<Accepted<'stash', [{ operand: 'drop' }, E]>>,
+  // The implicit push consumes the marker; paths after it still need a leading separator.
+  Check<Accepted<'stash', [E]>>,
+  Check<Accepted<'stash', [['-q'], E]>>,
+  Check<Accepted<'stash', [['-m', 'msg'], E]>>,
+  Check<Accepted<'stash', [E, ['--'], { operand: 'a' }]>>,
+  Check<Accepted<'stash', [['-p'], E, { operand: 'a' }]>>,
+  Check<Refused<'stash', [E, { operand: 'a' }]>>,
+  Check<Refused<'stash', [['-k'], E, { operand: 'a' }]>>,
+  Check<Refused<'stash', [E, ['-q']]>>,
+  Check<Refused<'stash', [E, { operand: '--' }]>>,
 ];
