@@ -336,6 +336,13 @@ command's output. Empty input is never written, so it is never reported.
   them, and everything when the program exits right after the abort, before PowerShell is done
   (seen under Node, Bun and Deno; started detached, without a console, PowerShell does not run
   the script).
+  Not ruled out, though narrow (not observed): under Bun and Deno, when the spawned process
+  exits by itself and Windows hands its pid to a new process in the few milliseconds before the
+  runtime reports the exit, an abort in that moment also ends the new process's children
+  created by then, since they name the pid and fall in the window (Node keeps the process handle
+  open until it reports the exit, so the pid cannot be reused before). Below the first level, a
+  process created in the same timer tick (15.6 ms by default) as the parent it names, by an
+  earlier holder of that parent's pid, is not told apart either.
 - A descendant that keeps running holds the output pipes open. So that the call does not wait
   for it, the built-in adapters stop waiting for output 100 ms after the aborted process has
   exited (or, when the abort comes later, 100 ms after the abort):
