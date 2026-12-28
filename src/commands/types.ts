@@ -387,35 +387,50 @@ type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends k
       ? true
       : false
     : false;
+type Effect = NonNullable<OptionSpec['effects']>[number];
+/**
+ * Apply an option's effects as one state update: an option such as --no-patch has fifteen
+ * effects, and one state per effect would let a few repeated options exceed the instantiation
+ * depth limit. Each effect still reads the state as the earlier effects left it.
+ */
 type Effects<S, E extends NonNullable<OptionSpec['effects']>> = [S] extends [never]
   ? never
-  : E extends readonly [
-        infer H extends NonNullable<OptionSpec['effects']>[number],
-        ...infer R extends NonNullable<OptionSpec['effects']>,
-      ]
-    ? Effects<
-        H extends { when: { all: infer P extends readonly Predicate[] } }
-          ? EffectCondition<S, P> extends true
-            ? Put<S, H['key'], H['set']>
-            : EffectCondition<S, P> extends false
-              ? S
-              : Put<S, H['key'], string | number | boolean | undefined>
-          : H extends { when: { equals: infer V } }
-            ? H['key'] extends keyof S
-              ? S[H['key']] extends V
-                ? Put<S, H['key'], H['set']>
-                : S
-              : S
-            : H extends { when: { notEquals: infer V } }
-              ? H['key'] extends keyof S
-                ? S[H['key']] extends V
-                  ? S
-                  : Put<S, H['key'], H['set']>
-                : Put<S, H['key'], H['set']>
-              : Put<S, H['key'], H['set']>,
-        R
-      >
-    : S;
+  : EffectUpdates<S, E, {}> extends infer U
+    ? [keyof U] extends [never]
+      ? S
+      : PutAll<S, U>
+    : never;
+type EffectUpdates<S, E extends readonly Effect[], U> = E extends readonly [
+  infer H extends Effect,
+  ...infer R extends readonly Effect[],
+]
+  ? EffectUpdates<S, R, EffectUpdate<Omit<S, keyof U> & U, H, U>>
+  : U;
+type SetEffect<U, K extends PropertyKey, V> = {
+  [P in keyof U | K]: P extends K ? V : P extends keyof U ? U[P] : never;
+};
+/** The updates U with effect H applied, reading the state V that the earlier effects left. */
+type EffectUpdate<V, H extends Effect, U> = H extends {
+  when: { all: infer P extends readonly Predicate[] };
+}
+  ? EffectCondition<V, P> extends true
+    ? SetEffect<U, H['key'], H['set']>
+    : EffectCondition<V, P> extends false
+      ? U
+      : SetEffect<U, H['key'], string | number | boolean | undefined>
+  : H extends { when: { equals: infer W } }
+    ? H['key'] extends keyof V
+      ? V[H['key']] extends W
+        ? SetEffect<U, H['key'], H['set']>
+        : U
+      : U
+    : H extends { when: { notEquals: infer W } }
+      ? H['key'] extends keyof V
+        ? V[H['key']] extends W
+          ? U
+          : SetEffect<U, H['key'], H['set']>
+        : SetEffect<U, H['key'], H['set']>
+      : SetEffect<U, H['key'], H['set']>;
 /** Preserve each value arm while selecting observed filename pointer semantics. */
 type FilenameTokenValue<S, D extends OptionSpec, T extends readonly unknown[]> = S extends {
   filenameProfile: 'legacy';
