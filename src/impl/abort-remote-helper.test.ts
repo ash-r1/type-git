@@ -74,13 +74,16 @@ describe.skipIf(process.platform === 'win32')('aborting a transfer stops the rem
     execFileSync('git', ['init', '-q', work]);
     execFileSync(
       'git',
-      ['-C', work, '-c', 'user.name=Test', '-c', 'user.email=test@example.com'].concat([
-        'commit',
-        '-q',
-        '--allow-empty',
-        '-m',
-        'initial',
-      ]),
+      [
+        '-C',
+        work,
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.com',
+        '-c',
+        'commit.gpgSign=false',
+      ].concat(['commit', '-q', '--allow-empty', '-m', 'initial']),
     );
     execFileSync('git', ['-C', work, 'remote', 'add', 'origin', url]);
     repo = (await tg.openRepo(ctx, work)) as tg.WorktreeRepo;

@@ -50,6 +50,9 @@ export function readProcessTable(): ProcessEntry[] | undefined {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
     timeout: PROCESS_TABLE_TIMEOUT_MS,
+    // execFileSync waits for the killed ps to exit; SIGTERM could be ignored, SIGKILL cannot (a ps
+    // blocked in the kernel still finishes its system call first).
+    killSignal: 'SIGKILL',
     windowsHide: true,
   });
   return parsePsTable(output);
