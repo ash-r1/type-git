@@ -78,6 +78,9 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
 
   /** A server out of space and corrupted content stay `lfs` but are not retryable. */
   function expectCategory(error: GitError, category: GitErrorCategory, retryable = true): void {
+    if (process.env.TYPE_GIT_TMP_LOG === '1') {
+      console.log(`[tmp-log] ${category}: ${JSON.stringify(error.context.stderr)}`);
+    }
     expect(error.category, `stderr: ${error.context.stderr}`).toBe(category);
     expect(error.isRetryable()).toBe(retryable);
   }
