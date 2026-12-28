@@ -20,7 +20,7 @@ import { CliRunner } from '../runner/cli-runner.js';
 
 type Spawned = { argv: string[]; env?: unknown; stdin?: unknown };
 type Outcome = { spawned: Spawned[]; result?: string; error?: string };
-type Target = 'worktree' | 'bare' | 'context';
+type Target = 'worktree' | 'bare' | 'context' | 'worktree-lfs';
 
 function recording(spawned: Spawned[]): RuntimeAdapters {
   const result = { stdout: '', stderr: '', exitCode: 0, aborted: false };
@@ -92,9 +92,11 @@ async function call(
   const handle =
     target === 'worktree'
       ? createWorktreeRepo(runner, '/repo')
-      : target === 'bare'
-        ? createBareRepo(runner, '/repo.git')
-        : ({ runtime } satisfies GitContext);
+      : target === 'worktree-lfs'
+        ? createWorktreeRepo(runner, '/repo', { skipSmudge: true }, true)
+        : target === 'bare'
+          ? createBareRepo(runner, '/repo.git')
+          : ({ runtime } satisfies GitContext);
   const args: unknown[] = [handle, ...Array.from({ length: position - 1 }, () => filler), options];
   try {
     const value = await Promise.race([
@@ -215,43 +217,80 @@ describe("every function passes the call's env to each Git process", () => {
    */
   const OTHER_ENV = new Set(['openRepo', 'openBareRepo', 'openAnyRepo', 'raw', 'command']);
 
-  it.each(functions.filter(([name]) => !OTHER_ENV.has(name)))('%s', async (_name, fn) => {
+  /**
+   * Options to try besides `{}`: each key the function reads set to `true` (which reaches the
+   * forms behind a flag, such as `merge({ abort: true })` or `revParse({ gitDir: true })`), and
+   * an LFS progress callback, under which type-git sets `GIT_LFS_FORCE_PROGRESS`.
+   */
+  const variants = (keys: string[]): Record<string, unknown>[] => [
+    {},
+    { onLfsProgress: () => undefined },
+    ...keys
+      .filter((key) => key !== 'env' && key !== 'signal' && !key.startsWith('on'))
+      .map((key) => ({ [key]: true })),
+  ];
+
+  /** The commands compared per function, and the fixed variables seen set, for the check below. */
+  const compared = new Map<string, number>();
+  const fixedSeen = new Set<string>();
+
+  it.each(functions.filter(([name]) => !OTHER_ENV.has(name)))('%s', async (fnName, fn) => {
     const problems: unknown[] = [];
-    for (const target of TARGETS) {
+    let checked = 0;
+    for (const target of [...TARGETS, 'worktree-lfs'] as const) {
       for (const position of POSITIONS) {
         for (const filler of FILLERS) {
           const keys = await keysRead(fn, target, position, filler);
-          if (!(keys.includes('signal') || keys.includes('env'))) {
+          // `length` is read from a list argument (such as paths), not from options.
+          if (keys.length === 0 || keys.includes('length')) {
             continue;
           }
-          const left = await call(fn, target, position, {}, filler);
-          const given = await call(fn, target, position, { env: callEnv }, filler);
-          const where = { target, position, filler };
-          if (!keys.includes('env')) {
-            problems.push({ ...where, problem: 'env is not read' });
-            continue;
-          }
-          const argv = (o: Outcome) => o.spawned.map((spawned) => spawned.argv);
-          if (JSON.stringify(argv(given)) !== JSON.stringify(argv(left))) {
-            problems.push({ ...where, problem: 'other commands', given: argv(given) });
-            continue;
-          }
-          given.spawned.forEach((spawned, index) => {
-            const env = envOf(spawned);
-            const before = envOf(left.spawned[index]!);
-            if (env[MARK] !== '1') {
-              problems.push({ ...where, problem: 'env not passed', argv: spawned.argv });
+          for (const options of variants(keys)) {
+            const left = await call(fn, target, position, options, filler);
+            if (left.spawned.length === 0) {
+              continue;
             }
-            for (const name of FIXED) {
-              if (before[name] !== undefined && env[name] !== before[name]) {
-                problems.push({ ...where, problem: `${name} overridden`, argv: spawned.argv });
+            const given = await call(fn, target, position, { ...options, env: callEnv }, filler);
+            const where = { target, position, filler, options: Object.keys(options) };
+            const argv = (o: Outcome) => o.spawned.map((spawned) => spawned.argv);
+            if (JSON.stringify(argv(given)) !== JSON.stringify(argv(left))) {
+              problems.push({ ...where, problem: 'other commands', given: argv(given) });
+              continue;
+            }
+            checked += given.spawned.length;
+            given.spawned.forEach((spawned, index) => {
+              const env = envOf(spawned);
+              const before = envOf(left.spawned[index]!);
+              for (const fixed of FIXED) {
+                if (before[fixed] !== undefined) {
+                  fixedSeen.add(fixed);
+                }
               }
-            }
-          });
+              if (env[MARK] !== '1') {
+                problems.push({ ...where, problem: 'env not passed', argv: spawned.argv });
+              }
+              for (const name of FIXED) {
+                if (before[name] !== undefined && env[name] !== before[name]) {
+                  problems.push({ ...where, problem: `${name} overridden`, argv: spawned.argv });
+                }
+              }
+            });
+          }
         }
       }
     }
+    compared.set(fnName, checked);
     expect(problems).toEqual([]);
+  });
+
+  it('compares the commands of the functions that run Git, with each fixed variable set', () => {
+    // The control and query forms reached only through a flag.
+    for (const name of ['merge', 'mergeEx', 'revParse', 'commitEx', 'lfsPull', 'checkout']) {
+      expect(compared.get(name), name).toBeGreaterThan(0);
+    }
+    const reached = [...compared.values()].filter((count) => count > 0).length;
+    expect(reached).toBeGreaterThan(compared.size / 2);
+    expect([...fixedSeen].sort()).toEqual([...FIXED].sort());
   });
 });
 

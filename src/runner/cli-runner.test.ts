@@ -389,12 +389,12 @@ describe('CliRunner', () => {
       expect(pathOf(1)).toBe(path);
     });
 
-    it('anchors every case variant of the Windows PATH key', async () => {
+    it('replaces an inherited Windows PATH key of another case and anchors its entries', async () => {
       const adapters = createMockAdapters();
       const platform = Object.getOwnPropertyDescriptor(process, 'platform');
       Object.defineProperty(process, 'platform', { value: 'win32' });
       try {
-        // The inherited value and the configured env can leave both `PATH` and `Path`.
+        // The configured env names the inherited variable in another case: one key is left.
         const runner = new CliRunner(adapters, {
           inheritEnv: { add: [PATH_KEY] },
           env: {
@@ -410,7 +410,7 @@ describe('CliRunner', () => {
 
       const env = vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env ?? {};
       const variants = Object.keys(env).filter((key) => key.toLowerCase() === 'path');
-      expect(variants.length).toBe(2);
+      expect(variants).toEqual([PATH_KEY === 'Path' ? 'PATH' : 'Path']);
       for (const key of variants) {
         for (const entry of env[key]?.split(';') ?? []) {
           expect(entry === '' || ROOTED_WINDOWS_ENTRY.test(entry), `${key}: ${entry}`).toBe(true);

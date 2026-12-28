@@ -58,7 +58,7 @@ runner lays it over the context's `env` and the open options' `env`, as if the c
 it, so it reaches each process the call starts, internal probes included, and the settings
 type-git applies after the context's `env` still hold:
 
-- `GIT_TEXTDOMAINDIR` stays pointed at an empty directory unless the context sets
+- `GIT_TEXTDOMAINDIR` stays pointed at a path that holds no message catalog unless the context sets
   `localizedMessages: true`, so the messages that results and error kinds are read from stay
   English.
 - `home` sets `HOME` (and `USERPROFILE`), and `pathPrefix` is prepended to `PATH`, over the
@@ -73,6 +73,10 @@ type-git applies after the context's `env` still hold:
   used as Git would use them; `GIT_ASKPASS`, `SSH_ASKPASS`, `GIT_SSH_COMMAND` and
   `GIT_TERMINAL_PROMPT` work as in Git.
 
+With `audit.onTrace`, a call's `GIT_TRACE` acts as the context's would: `0` turns tracing off
+(with a console warning), and a file path sends the trace there instead of to `onTrace`. Internal
+probes run without trace variables either way.
+
 `raw()` and `command()` from `type-git/strict` apply their `env` last instead, over all of the
 above. A handle that a call returns (`clone`, `init`, `worktreeAdd`) runs later commands without
 the call's `env`.
@@ -83,12 +87,14 @@ Variables that select the repository are not refused and act as they do in Git:
   `GIT_COMMON_DIR` redirect the call to another repository or worktree (checked with Git 2.43:
   `GIT_DIR` pointing at another repository makes `log` read that repository). Handles opened on a
   path inside `.git` carry their own `GIT_WORK_TREE`, which the call's value replaces.
-- A bare handle passes `--git-dir=<gitDir>`, which wins over `GIT_DIR`; `GIT_WORK_TREE` still
+- A bare handle passes `--git-dir <gitDir>`, which wins over `GIT_DIR`; `GIT_WORK_TREE` still
   gives the call a worktree.
 - `GIT_INDEX_FILE` and `GIT_OBJECT_DIRECTORY` change the index and object store the call uses.
 - The open options' settings that live in the environment (`literalPathspecs` as
   `GIT_LITERAL_PATHSPECS=1`, `ignoreSystemConfig` as `GIT_CONFIG_NOSYSTEM=1`) can be replaced
   by the call's values too; the functions still build their arguments for the handle's setting.
+  On a `literalPathspecs` handle, `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` or
+  `GIT_ICASE_PATHSPECS` in the call make Git refuse every command that takes a pathspec.
 
 Leave these out of `env` unless the call is meant to work on that other location.
 

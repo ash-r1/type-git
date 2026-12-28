@@ -190,7 +190,7 @@ export type ExecOpts = {
 /**
  * Options for `raw()` and `command()` from `type-git/strict` calls.
  *
- * Extends {@link ExecOpts} with standard input and a per-call environment overlay.
+ * Extends {@link ExecOpts} with standard input, and applies `env` last (see its description).
  */
 export type CommandExecOpts = ExecOpts & {
   /**
@@ -227,8 +227,10 @@ export type CommandExecOpts = ExecOpts & {
    * Extra environment variables for this call only, applied on top of the environment
    * resolved from context and open options (`env`, `inheritEnv`, `home`, `pathPrefix`).
    * Values here win over those settings, apply to any internal probe the call starts, and do
-   * not persist to later calls. Names must be non-empty, not `__proto__`, and contain neither `=` nor NUL;
-   * values must be strings without NUL.
+   * not persist to later calls. Unlike `ExecOpts.env` of the other functions, it is applied after
+   * type-git's own settings, so it also replaces `GIT_TEXTDOMAINDIR`, `HOME` and `PATH`. Names
+   * must be non-empty, not `__proto__`, and contain neither `=` nor NUL; values must be strings
+   * without NUL.
    *
    * @example
    * ```ts

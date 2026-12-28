@@ -9,7 +9,11 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import type { RuntimeAdapters, SpawnOptions } from '../core/adapters.js';
+import type { CredentialConfig } from '../core/types.js';
 import { GitError } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
+import { CliRunner } from '../runner/cli-runner.js';
 
 const IDENTITY = {
   GIT_AUTHOR_NAME: 'Context',
@@ -47,15 +51,32 @@ describe("a command function's env", () => {
   });
 
   it('reaches the Git a returned handle was created by, but not the handle', async () => {
+    // Hides untracked files from status: a handle that kept the call's env would show none.
+    const hiding = { GIT_CONFIG_PARAMETERS: "'status.showUntrackedFiles=no'" };
+    const untracked = async (handle: tg.WorktreeRepo): Promise<number> => {
+      await writeFile(join(handle.workdir, `new-${Math.random()}`), 'x');
+      return (await tg.status(handle)).entries.filter((entry) => entry.index === '?').length;
+    };
+
     const repo = await tg.init(context(), join(tempDir, 'repo'), {
       env: { GIT_CONFIG_PARAMETERS: "'init.defaultBranch=trunk'" },
     });
     expect(await tg.branchCurrent(repo)).toBe('trunk');
     await tg.commit(repo, { message: 'one', allowEmpty: true });
-    await expect(
-      tg.status(repo, { env: { GIT_DIR: join(tempDir, 'missing') } }),
-    ).rejects.toBeInstanceOf(GitError);
-    expect((await tg.status(repo)).entries).toEqual([]);
+    expect(await untracked(repo)).toBe(1);
+    expect((await tg.status(repo, { env: hiding })).entries).toEqual([]);
+
+    const inited = await tg.init(context(), join(tempDir, 'inited'), { env: hiding });
+    expect(await untracked(inited)).toBe(1);
+    const cloned = await tg.clone(context(), repo.workdir, join(tempDir, 'cloned'), {
+      env: hiding,
+    });
+    expect(await untracked(cloned)).toBe(1);
+    const added = await tg.worktreeAdd(repo, join(tempDir, 'added'), {
+      branch: 'added',
+      env: hiding,
+    });
+    expect(await untracked(added)).toBe(1);
   });
 
   it("keeps Git's messages untranslated for reading them", async (test) => {
@@ -86,5 +107,28 @@ describe("a command function's env", () => {
     await tg.commit(repo, { allowEmpty: true, env: { GIT_EDITOR: editor } });
     const [head] = await tg.log(repo);
     expect(head?.subject).toBe('from editor');
+  });
+
+  it('keeps the credential plan made when the runner was created', async () => {
+    const spawned: string[][] = [];
+    const runtime = {
+      exec: {
+        getCapabilities: () => ({}),
+        spawn: async (options: SpawnOptions) => {
+          spawned.push([...options.argv]);
+          return { stdout: 'abc\n', stderr: '', exitCode: 0, aborted: false };
+        },
+      },
+      fs: {},
+    } as unknown as RuntimeAdapters;
+    const credential: CredentialConfig = { helper: 'store' };
+    const repo = createWorktreeRepo(new CliRunner(runtime, { credential }), '/repo');
+    credential.helper = 'cache';
+    await tg.revParse(repo, 'HEAD');
+    await tg.revParse(repo, 'HEAD', { env: { A: '1' } });
+    expect(spawned.map((argv) => argv.filter((word) => word.startsWith('credential.')))).toEqual([
+      ['credential.helper=store'],
+      ['credential.helper=store'],
+    ]);
   });
 });

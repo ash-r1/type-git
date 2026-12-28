@@ -54,7 +54,7 @@ export async function merge(
   }
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
-  const runner = state.runner.forCall(maybeOpts?.env);
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('merge', opts);
   if (opts?.abort) {
     const result = await runner.runOrThrow(context, ['merge', '--abort'], {
