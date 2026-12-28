@@ -82,7 +82,7 @@ describe('removeAbortedDestination', () => {
       Object.assign(new Error('os error 32'), { name: 'Busy' }),
     );
     const dir = await mkdtemp(join(tmpdir(), 'type-git-aborted-destination-'));
-    await removeAbortedDestination(fs, dir, async () => {});
+    await removeAbortedDestination(fs, dir, async () => undefined);
     expect(calls()).toBe(2);
     expect(await fs.exists(dir)).toBe(false);
   });
