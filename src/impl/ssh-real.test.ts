@@ -288,7 +288,7 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
     await tg.clone(git, url(big), dest);
   }, 120_000);
 
-  // Git for Windows' ssh cannot share a connection (no Unix domain sockets for ControlPath).
+  // Not tried with Git for Windows' ssh, whose ControlPath would need a Unix domain socket.
   it.skipIf(WINDOWS)(
     'leaves a shared connection running after an abort, and uses it again',
     async () => {
