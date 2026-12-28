@@ -19,6 +19,14 @@ const { NodeExecAdapter } = await import('./exec.js');
 const { createContext } = await import('./index.js');
 const { raw } = await import('../../index.js');
 
+const [major = 0, minor = 0]: number[] = (
+  /(\d+)\.(\d+)/.exec(execFileSync('git', ['--version'], { encoding: 'utf8' })) ?? []
+)
+  .slice(1)
+  .map(Number);
+const atLeast = (wantMajor: number, wantMinor: number): boolean =>
+  major > wantMajor || (major === wantMajor && minor >= wantMinor);
+
 // Writes 100 bytes at a time and keeps going until it is stopped.
 const endless = [
   process.execPath,
@@ -84,8 +92,10 @@ describe('NodeExecAdapter text output limit', () => {
   });
 
   // A remote helper that lists many refs and then keeps running: Git prints the refs and waits
-  // for it. Enough refs to fill Git's stdio buffer, which holds 16 KiB or more on macOS. Git does not stop the helper itself, so the adapter must signal it with Git.
-  it.skipIf(process.platform === 'win32')(
+  // for it. Enough refs to fill Git's stdio buffer, which holds 16 KiB or more on macOS. Git does
+  // not stop the helper itself, so the adapter must signal it with Git. Git before 2.32 waits for
+  // the helper before it prints the refs, so the output limit is never reached there.
+  it.skipIf(process.platform === 'win32' || !atLeast(2, 32))(
     'stops the remote helper of a command it stops',
     async () => {
       const dir = await mkdtemp(join(tmpdir(), 'type-git-output-limit-'));
