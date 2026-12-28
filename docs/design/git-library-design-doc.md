@@ -685,6 +685,12 @@ class GitError extends Error {
    * `could not lock '<file>': File exists`・`cannot lock references`）。これらの category は permission
    */
   isLockConflict(): boolean;
+  /** 前の競合の未マージのパスが残っているため Git が拒否したか（`... is not possible because you have unmerged files.` など） */
+  isUnresolvedConflict(): boolean;
+  /** ローカルの変更を上書き・削除するため Git が拒否したか（`Your local changes to the following files would be overwritten by ...:` など） */
+  wouldOverwriteLocalChanges(): boolean;
+  /** Git がリポジトリを見つけられなかったか（`fatal: not a git repository ...`） */
+  isNotRepository(): boolean;
 }
 ```
 

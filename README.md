@@ -390,7 +390,9 @@ try {
 ```
 
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
-usual decisions. `category` is read from Git's English messages and is `'unknown'` when none
+usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict),
+`error.wouldOverwriteLocalChanges()` and `error.isNotRepository()` tell the common refusals
+apart. `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 
 ### Audit Mode
