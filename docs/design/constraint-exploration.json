@@ -583,7 +583,8 @@
       "showStash": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "aheadBehind": [
         "undefined",
@@ -625,8 +626,8 @@
         "9007199254740992"
       ]
     },
-    "total": "174960",
-    "accepted": "40500",
+    "total": "233280",
+    "accepted": "54000",
     "nodes": 14,
     "isolatedRuleWitnesses": {
       "status.unsupported": null,
@@ -820,7 +821,8 @@
       "prune": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "tags": [
         "undefined",
@@ -896,7 +898,8 @@
       "pruneTags": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "recurseSubmodules": [
         "undefined",
@@ -992,7 +995,8 @@
       "writeCommitGraph": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "serverOption": [
         "undefined",
@@ -1019,8 +1023,8 @@
         "true"
       ]
     },
-    "total": "290553565611968668800",
-    "accepted": "1325227168257607440",
+    "total": "688719562932073881600",
+    "accepted": "3141279213647662080",
     "nodes": 160,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
@@ -1095,7 +1099,8 @@
         "undefined",
         "false",
         "true",
-        "\"if-asked\""
+        "\"if-asked\"",
+        "\"no\""
       ],
       "verbose": [
         "undefined",
@@ -1140,7 +1145,8 @@
       "forceIfIncludes": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "recurseSubmodules": [
         "undefined",
@@ -1162,7 +1168,8 @@
       "followTags": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "atomic": [
         "undefined",
@@ -1191,8 +1198,8 @@
         "true"
       ]
     },
-    "total": "32636301993360",
-    "accepted": "2292764019840",
+    "total": "72525115540800",
+    "accepted": "5095031155200",
     "nodes": 120,
     "isolatedRuleWitnesses": {
       "push.all-mirror-refspec": "{\"all\":true,\"refspec\":\"value\",\"remote\":\"value\"}",
@@ -1269,7 +1276,8 @@
       "ignoreErrors": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "ignoreMissing": [
         "undefined",
@@ -1297,8 +1305,8 @@
         "true"
       ]
     },
-    "total": "14348907",
-    "accepted": "7072758",
+    "total": "19131876",
+    "accepted": "9430344",
     "nodes": 41,
     "isolatedRuleWitnesses": {
       "add.all-update": "{\"all\":true,\"update\":true}",
@@ -1634,7 +1642,8 @@
       "track": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "forceCreateBranch": [
         "undefined",
@@ -1693,8 +1702,8 @@
         "true"
       ]
     },
-    "total": "19131876",
-    "accepted": "6065280",
+    "total": "25509168",
+    "accepted": "7581600",
     "nodes": 117,
     "isolatedRuleWitnesses": {
       "checkoutBranch.createBranch-forceCreateBranch-detach-orphan": "{\"forceCreateBranch\":true,\"orphan\":true}",
@@ -1825,7 +1834,8 @@
       "verbose": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "file": [
         "undefined",
@@ -1910,8 +1920,8 @@
         "true"
       ]
     },
-    "total": "18075490334784",
-    "accepted": "668544274944",
+    "total": "24100653779712",
+    "accepted": "891392366592",
     "nodes": 243,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",
@@ -2175,7 +2185,8 @@
         "1",
         "2",
         "1.5",
-        "9007199254740992"
+        "9007199254740992",
+        "\"no\""
       ],
       "cleanup": [
         "undefined",
@@ -2193,7 +2204,8 @@
       "verifySignatures": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "verbose": [
         "undefined",
@@ -2220,12 +2232,14 @@
         "false",
         "true",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"no\""
       ],
       "autostash": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "overwriteIgnore": [
         "undefined",
@@ -2243,8 +2257,8 @@
         "\"value\""
       ]
     },
-    "total": "84728860944300",
-    "accepted": "21757535252064",
+    "total": "200838781497600",
+    "accepted": "51573416085504",
     "nodes": 440,
     "isolatedRuleWitnesses": {
       "merge.abort-continue-quit": "{\"continue\":true,\"quit\":true}",
@@ -2288,7 +2302,8 @@
         "false",
         "true",
         "\"merges\"",
-        "\"interactive\""
+        "\"interactive\"",
+        "\"no\""
       ],
       "ff": [
         "undefined",
@@ -2305,7 +2320,8 @@
       "prune": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "onProgress": [
         "undefined",
@@ -2353,7 +2369,8 @@
         "1",
         "2",
         "1.5",
-        "9007199254740992"
+        "9007199254740992",
+        "\"no\""
       ],
       "signoff": [
         "undefined",
@@ -2383,12 +2400,14 @@
       "verifySignatures": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "autostash": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "strategy": [
         "undefined",
@@ -2408,7 +2427,8 @@
         "false",
         "true",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"no\""
       ],
       "allowUnrelatedHistories": [
         "undefined",
@@ -2536,8 +2556,8 @@
         "[\"value\"]"
       ]
     },
-    "total": "123557903776489676407200000",
-    "accepted": "124522956690843715200000",
+    "total": "468604790618983069040640000",
+    "accepted": "472264843153422090240000",
     "nodes": 267,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",
@@ -2585,7 +2605,8 @@
       "recurseSubmodules": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "intentToAdd": [
         "undefined",
@@ -2603,8 +2624,8 @@
         "true"
       ]
     },
-    "total": "4374",
-    "accepted": "2646",
+    "total": "5832",
+    "accepted": "3528",
     "nodes": 25,
     "isolatedRuleWitnesses": {
       "reset.intent-to-add-mode": "{\"intentToAdd\":true,\"mode\":\"soft\"}",
@@ -2797,7 +2818,8 @@
       "track": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "detach": [
         "undefined",
@@ -2817,7 +2839,8 @@
       "recurseSubmodules": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "merge": [
         "undefined",
@@ -2851,8 +2874,8 @@
         "true"
       ]
     },
-    "total": "19131876",
-    "accepted": "4284576",
+    "total": "34012224",
+    "accepted": "7216128",
     "nodes": 143,
     "isolatedRuleWitnesses": {
       "switch.create-forceCreate-detach-orphan": "{\"forceCreate\":true,\"orphan\":true}",
@@ -3012,7 +3035,8 @@
         "false",
         "true",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"no\""
       ],
       "appendCommitName": [
         "undefined",
@@ -3046,8 +3070,8 @@
         "true"
       ]
     },
-    "total": "37881114480",
-    "accepted": "2498895360",
+    "total": "45457337376",
+    "accepted": "2998674432",
     "nodes": 221,
     "isolatedRuleWitnesses": {
       "cherryPick.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
@@ -3140,7 +3164,8 @@
       "rebaseMerges": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "abort": [
         "undefined",
@@ -3249,7 +3274,8 @@
         "false",
         "true",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"no\""
       ],
       "autostash": [
         "undefined",
@@ -3303,9 +3329,9 @@
         "[\"value\"]"
       ]
     },
-    "total": "61767339628394700",
-    "accepted": "3618134829310464",
-    "nodes": 1031,
+    "total": "98827743405431520",
+    "accepted": "5789622958571520",
+    "nodes": 1033,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",
       "rebase.backend": "{\"apply\":true,\"updateRefs\":true}",
@@ -3504,7 +3530,8 @@
         "false",
         "true",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"no\""
       ],
       "reference": [
         "undefined",
@@ -3512,8 +3539,8 @@
         "true"
       ]
     },
-    "total": "116917020",
-    "accepted": "10808640",
+    "total": "140300424",
+    "accepted": "12970368",
     "nodes": 110,
     "isolatedRuleWitnesses": {
       "revert.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
@@ -3563,7 +3590,8 @@
       "useMailmap": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "decorateRefs": [
         "undefined",
@@ -3583,8 +3611,8 @@
         "\"no\""
       ]
     },
-    "total": "98415",
-    "accepted": "72900",
+    "total": "131220",
+    "accepted": "97200",
     "nodes": 16,
     "isolatedRuleWitnesses": {
       "show.nameOnly-nameStatus": "{\"nameOnly\":true,\"nameStatus\":true}",
@@ -4472,7 +4500,8 @@
       "track": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "force": [
         "undefined",
@@ -4515,8 +4544,8 @@
         "true"
       ]
     },
-    "total": "531441",
-    "accepted": "62280",
+    "total": "708588",
+    "accepted": "80100",
     "nodes": 96,
     "isolatedRuleWitnesses": {
       "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",

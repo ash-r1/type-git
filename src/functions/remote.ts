@@ -1,4 +1,9 @@
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import {
+  checkedOperand,
+  checkedOperands,
+  checkedOptionChoice,
+  checkedOptionValue,
+} from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type {
   RemoteAddOpts,
@@ -12,7 +17,7 @@ import type {
   RemoteUrlOpts,
   Repo,
 } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine, outputLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
@@ -106,11 +111,13 @@ export async function remoteAdd(
     args.push('-f');
   }
 
-  if (opts?.mirror !== undefined && opts.mirror !== 'fetch' && opts.mirror !== 'push') {
-    throw new GitArgumentError(
-      `remoteAdd: mirror must be 'fetch' or 'push' (got ${JSON.stringify(opts.mirror)})`,
-    );
-  }
+  checkedOptionChoice(
+    'remoteAdd',
+    'mirror',
+    opts?.mirror,
+    opts?.mirror === 'fetch' || opts?.mirror === 'push',
+    "'fetch' or 'push'",
+  );
   if (opts?.mirror === 'fetch') {
     args.push('--mirror=fetch');
   } else if (opts?.mirror === 'push') {

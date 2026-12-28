@@ -1,4 +1,9 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOptionChoice,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { RebaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -52,7 +57,10 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--onto', checkedOptionValue('rebase', 'onto', opts.onto));
   }
 
-  if (opts?.rebaseMerges) {
+  checkedBooleanOrNo('rebase', 'rebaseMerges', opts?.rebaseMerges);
+  if (opts?.rebaseMerges === 'no') {
+    args.push('--no-rebase-merges');
+  } else if (opts?.rebaseMerges) {
     args.push('--rebase-merges');
   }
 
@@ -89,8 +97,8 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--ignore-whitespace');
   }
 
-  if (opts?.whitespace) {
-    args.push('--whitespace', opts.whitespace);
+  if (opts?.whitespace !== undefined) {
+    args.push('--whitespace', checkedOptionValue('rebase', 'whitespace', opts.whitespace));
   }
 
   if (opts?.forceRebase) {
@@ -127,7 +135,17 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--no-update-refs');
   }
 
-  if (opts?.gpgSign === true) {
+  checkedOptionChoice(
+    'rebase',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
+  );
+  if (opts?.gpgSign === 'no') {
+    args.push('--no-gpg-sign');
+  } else if (opts?.gpgSign === true) {
     args.push('-S');
   } else if (typeof opts?.gpgSign === 'string') {
     args.push(`-S${opts.gpgSign}`);
