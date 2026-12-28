@@ -3479,61 +3479,105 @@ type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Di
         : GenericRefusal
     : GenericRefusal
   : GenericRefusal;
-/** Signature of `command()` from `type-git/strict`. */
+/**
+ * Signature of `command()` from `type-git/strict`.
+ *
+ * Each overload checks the arguments through the `Checked` type parameter, whose default is
+ * filled in only after `C` and `A` are inferred. Written inline in the parameter type, the check
+ * was also evaluated against every command name while TypeScript inferred the call, which cost
+ * about a million type instantiations for the first call in a file. Keep `NoInfer` around it, so
+ * that `Checked` is never inferred from the arguments.
+ */
 export interface GitCommandFunction {
-  <C extends UsageCommand, const A extends readonly unknown[]>(
+  <
+    C extends UsageCommand,
+    const A extends readonly unknown[],
+    Checked = CheckedUsageArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
-  <C extends UsageCommand, const A extends readonly unknown[]>(
+  <
+    C extends UsageCommand,
+    const A extends readonly unknown[],
+    Checked = CheckedUsageArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
-  <C extends UsageCommand, const A extends readonly unknown[]>(
+  <
+    C extends UsageCommand,
+    const A extends readonly unknown[],
+    Checked = CheckedUsageArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
 
-  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+  <
+    C extends DocumentationCommand,
+    const A extends DocumentationPrefix,
+    Checked = CheckedDocumentationArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
-  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+  <
+    C extends DocumentationCommand,
+    const A extends DocumentationPrefix,
+    Checked = CheckedDocumentationArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
-  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+  <
+    C extends DocumentationCommand,
+    const A extends DocumentationPrefix,
+    Checked = CheckedDocumentationArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
-  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<Explained<C, A, CheckedCommandArguments<C, A>>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
-  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<Explained<C, A, CheckedCommandArguments<C, A>>>,
+    args: A & NoInfer<Checked>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
-  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<Explained<C, A, CheckedCommandArguments<C, A>>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
 }
