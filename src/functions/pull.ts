@@ -6,7 +6,7 @@ import {
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import type { ExecOpts } from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { negotiationTipArgs, serverOptionArgs } from '../internal/transport.js';
 
@@ -50,11 +50,13 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   }
 
   // A value outside the type would otherwise be dropped, leaving Git's configured behavior.
-  if (opts?.ff !== undefined && !['only', 'no', true, false].includes(opts.ff)) {
-    throw new GitArgumentError(
-      `pull: ff must be 'only', 'no', true or false (got ${JSON.stringify(opts.ff)})`,
-    );
-  }
+  checkedOptionChoice(
+    'pull',
+    'ff',
+    opts?.ff,
+    (['only', 'no', true, false] as unknown[]).includes(opts?.ff),
+    "'only', 'no', true or false",
+  );
   if (opts?.ff === 'only') {
     args.push('--ff-only');
   } else if (opts?.ff === 'no' || opts?.ff === false) {

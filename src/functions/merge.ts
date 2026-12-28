@@ -91,11 +91,13 @@ export async function merge(
   }
 
   // A value outside the type would otherwise be dropped, leaving Git's configured behavior.
-  if (opts?.ff !== undefined && !['only', 'no', true, false].includes(opts.ff)) {
-    throw new GitArgumentError(
-      `merge: ff must be 'only', 'no', true or false (got ${JSON.stringify(opts.ff)})`,
-    );
-  }
+  checkedOptionChoice(
+    'merge',
+    'ff',
+    opts?.ff,
+    (['only', 'no', true, false] as unknown[]).includes(opts?.ff),
+    "'only', 'no', true or false",
+  );
   if (opts?.ff === 'only') {
     args.push('--ff-only');
   } else if (opts?.ff === 'no' || opts?.ff === false) {

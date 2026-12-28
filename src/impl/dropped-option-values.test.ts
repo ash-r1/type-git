@@ -225,3 +225,18 @@ describe('option values outside the type', () => {
     );
   });
 });
+
+describe('values that cannot be printed as JSON', () => {
+  it.each([
+    ['merge ff', (r: WorktreeRepo) => tg.merge(r, 'topic', { ff: 1n as never }), 'merge: ff'],
+    ['pull ff', (r: WorktreeRepo) => tg.pull(r, { ff: 1n as never }), 'pull: ff'],
+    [
+      'remoteAdd mirror',
+      (r: WorktreeRepo) => tg.remoteAdd(r, 'up', '../up.git', { mirror: 1n as never }),
+      'remoteAdd: mirror',
+    ],
+  ])('names the type of a BigInt %s', async (_name, call, prefix) => {
+    await expect(argvOf(call)).rejects.toThrow(`${prefix} must be`);
+    await expect(argvOf(call)).rejects.toThrow('(got bigint).');
+  });
+});
