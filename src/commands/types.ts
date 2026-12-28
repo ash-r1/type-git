@@ -3429,6 +3429,56 @@ export type CheckedUsageArguments<
 /** Where a grammar-checked command runs: in a repository, or with no repository selected. */
 export type GitCommandTarget = Repo | GitContext;
 
+/**
+ * The parameter type that a refused argument list meets: it names the command and, when the
+ * refusal comes from one of the command's final rules, that rule's reason. Only refused calls
+ * compute it, so accepted calls are checked as before. The key is a symbol no value can carry.
+ */
+declare const refusedArguments: unique symbol;
+export type RefusedCommandArguments<C extends GitCommandName, Reason extends string> = {
+  readonly [refusedArguments]: `git ${C}: ${Reason}`;
+};
+export type Explained<C extends GitCommandName, A extends readonly unknown[], Checked> = [
+  Checked,
+] extends [never]
+  ? 0 extends 1 & A
+    ? never // An argument typed any stays refused.
+    : RefusedCommandArguments<C, RefusalReason<C, A>>
+  : Checked;
+type GenericRefusal =
+  'a word out of place, an option without its value, a NUL, or a value Git cannot parse';
+/** The first final rule a refused state breaks, for the error message only; see CheckRules. */
+type FirstBrokenRule<S, R extends readonly Constraint[]> = R extends readonly [
+  infer H extends Constraint,
+  ...infer Rest extends readonly Constraint[],
+]
+  ? H extends { nativeWhatchangedOptIn: true } | { nativePackRedundantOptIn: true }
+    ? FirstBrokenRule<S, Rest>
+    : H extends { nativeEmptyPickaxe: true }
+      ? S extends { emptyPickaxeRejected: true }
+        ? false extends RuleStateValid<S, H>
+          ? H
+          : FirstBrokenRule<S, Rest>
+        : FirstBrokenRule<S, Rest>
+      : false extends RuleStateValid<S, H>
+        ? H
+        : FirstBrokenRule<S, Rest>
+  : never;
+type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Dispatch<C>] extends [
+  never,
+]
+  ? CommandState<C, A> extends infer S
+    ? [S] extends [never]
+      ? GenericRefusal
+      : FirstBrokenRule<S, Spec<C>['rules']> extends infer H
+        ? [H] extends [never]
+          ? GenericRefusal
+          : H extends { reason: infer R extends string }
+            ? R
+            : GenericRefusal
+        : GenericRefusal
+    : GenericRefusal
+  : GenericRefusal;
 /** Signature of `command()` from `type-git/strict`. */
 export interface GitCommandFunction {
   <C extends UsageCommand, const A extends readonly unknown[]>(
@@ -3471,19 +3521,19 @@ export interface GitCommandFunction {
   <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    args: A & NoInfer<Explained<C, A, CheckedCommandArguments<C, A>>>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
   <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    args: A & NoInfer<Explained<C, A, CheckedCommandArguments<C, A>>>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
   <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    args: A & NoInfer<Explained<C, A, CheckedCommandArguments<C, A>>>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
 }
