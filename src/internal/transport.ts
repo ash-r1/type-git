@@ -1,5 +1,6 @@
 import { validRefnameFormat } from '../constraints/refname.js';
 import {
+  checkedBooleanOrNo,
   checkedOperand,
   checkedOperands,
   checkedOptionChoice,
@@ -120,12 +121,14 @@ export async function fetch(
   // Multiple remotes
 
   // Prune options
+  checkedBooleanOrNo('fetch', 'prune', opts?.prune);
   if (opts?.prune === 'no') {
     args.push('--no-prune');
   } else if (opts?.prune) {
     args.push('--prune');
   }
 
+  checkedBooleanOrNo('fetch', 'pruneTags', opts?.pruneTags);
   if (opts?.pruneTags === 'no') {
     args.push('--no-prune-tags');
   } else if (opts?.pruneTags) {
@@ -251,6 +254,7 @@ export async function fetch(
   }
 
   // Write commit graph
+  checkedBooleanOrNo('fetch', 'writeCommitGraph', opts?.writeCommitGraph);
   if (opts?.writeCommitGraph === 'no') {
     args.push('--no-write-commit-graph');
   } else if (opts?.writeCommitGraph) {
@@ -375,6 +379,7 @@ export async function push(
     }
   }
 
+  checkedBooleanOrNo('push', 'forceIfIncludes', opts?.forceIfIncludes);
   if (opts?.forceIfIncludes === 'no') {
     args.push('--no-force-if-includes');
   } else if (opts?.forceIfIncludes) {
@@ -413,6 +418,7 @@ export async function push(
     args.push('--tags');
   }
 
+  checkedBooleanOrNo('push', 'followTags', opts?.followTags);
   if (opts?.followTags === 'no') {
     args.push('--no-follow-tags');
   } else if (opts?.followTags) {

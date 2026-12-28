@@ -1,5 +1,6 @@
 import type { SwitchTarget } from '../core/literal-values.js';
 import {
+  checkedBooleanOrNo,
   checkedNewBranchName,
   checkedOperand,
   checkedOptionValue,
@@ -82,6 +83,7 @@ export async function switchBranch(
     args.push('--discard-changes');
   }
 
+  checkedBooleanOrNo('switch', 'track', opts?.track);
   if (opts?.track === 'no') {
     args.push('--no-track');
   } else if (opts?.track) {
@@ -101,6 +103,7 @@ export async function switchBranch(
     args.push('--quiet');
   }
 
+  checkedBooleanOrNo('switch', 'recurseSubmodules', opts?.recurseSubmodules);
   if (opts?.recurseSubmodules === 'no') {
     args.push('--no-recurse-submodules');
   } else if (opts?.recurseSubmodules) {

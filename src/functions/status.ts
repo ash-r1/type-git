@@ -1,4 +1,4 @@
-import { checkedOptionValue } from '../core/operands.js';
+import { checkedBooleanOrNo, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -46,6 +46,7 @@ export async function status(
   args.push('--branch');
 
   // Show stash information
+  checkedBooleanOrNo('status', 'showStash', opts?.showStash);
   if (opts?.showStash === 'no') {
     args.push('--no-show-stash');
   } else if (opts?.showStash) {

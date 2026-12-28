@@ -1,4 +1,5 @@
 import {
+  checkedBooleanOrNo,
   checkedNewBranchName,
   checkedOperand,
   checkedOptionValue,
@@ -123,6 +124,7 @@ export async function checkout(
       args.push('--force');
     }
 
+    checkedBooleanOrNo('checkout', 'track', branchOpts?.track);
     if (branchOpts?.track === 'no') {
       args.push('--no-track');
     } else if (branchOpts?.track) {

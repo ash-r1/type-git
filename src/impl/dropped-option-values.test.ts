@@ -113,6 +113,31 @@ describe('option values outside the type', () => {
       (r) => tg.status(r, { findRenames: '50' as never }),
       'status: [status.findRenames]',
     ],
+    [
+      'fetch prune',
+      (r) => tg.fetch(r, { prune: 'false' as never }),
+      'fetch: prune must be a boolean or \'no\' (got "false").',
+    ],
+    [
+      'pull autostash',
+      (r) => tg.pull(r, { autostash: 'yes' as never }),
+      "pull: autostash must be a boolean or 'no'",
+    ],
+    [
+      'branchCreate track',
+      (r) => tg.branchCreate(r, 'b', { track: 'false' as never }),
+      "branchCreate: track must be a boolean or 'no'",
+    ],
+    [
+      'commit verbose',
+      (r) => tg.commit(r, { message: 'm', verbose: 1 as never }),
+      "commit: verbose must be a boolean or 'no' (got 1).",
+    ],
+    [
+      'push followTags',
+      (r) => tg.push(r, { followTags: 'No' as never }),
+      "push: followTags must be a boolean or 'no'",
+    ],
     ['lfsPull remote', (r) => tg.lfsPull(r, { remote: '' }), 'lfsPull: remote must not be empty'],
     [
       'lfsPull include',
@@ -216,8 +241,11 @@ describe('option values outside the type', () => {
   ];
 
   for (const [name, call, message] of refused) {
-    it(`refuses ${name}`, async () => {
-      await expect(argvOf(call)).rejects.toThrow(message);
+    it(`refuses ${name} before running Git`, async () => {
+      const calls: string[][] = [];
+      const repo = createWorktreeRepo(new CliRunner(recording(calls)), '/repo');
+      await expect(call(repo)).rejects.toThrow(message);
+      expect(calls).toEqual([]);
     });
   }
 
@@ -225,13 +253,17 @@ describe('option values outside the type', () => {
     const last = async (call: (repo: WorktreeRepo) => Promise<unknown>) =>
       (await argvOf(call)).at(-1) ?? [];
     expect(await last((r) => tg.pull(r, { rebase: 'no' }))).toContain('--no-rebase');
-    expect(await last((r) => tg.pull(r, { rebase: false }))).not.toContain('--rebase');
+    const noRebase = await last((r) => tg.pull(r, { rebase: false }));
+    expect(noRebase).not.toContain('--rebase');
+    expect(noRebase).not.toContain('--no-rebase');
     expect(await last((r) => tg.pull(r, { recurseSubmodules: 'on-demand' }))).toContain(
       '--recurse-submodules=on-demand',
     );
     expect(await last((r) => tg.merge(r, 'topic', { log: 3 }))).toContain('--log=3');
     expect(await last((r) => tg.merge(r, 'topic', { gpgSign: 'ABC' }))).toContain('-SABC');
-    expect(await last((r) => tg.merge(r, 'topic', { gpgSign: false }))).not.toContain('-S');
+    const unsigned = await last((r) => tg.merge(r, 'topic', { gpgSign: false }));
+    expect(unsigned).not.toContain('-S');
+    expect(unsigned).not.toContain('--no-gpg-sign');
     expect(await last((r) => tg.push(r, { signed: 'if-asked' }))).toContain('--signed=if-asked');
     expect(await last((r) => tg.push(r, { recurseSubmodules: 'check' }))).toContain(
       '--recurse-submodules=check',

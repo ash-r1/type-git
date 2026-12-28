@@ -1,4 +1,5 @@
 import {
+  checkedBooleanOrNo,
   checkedOperand,
   checkedOperands,
   checkedOptionChoice,
@@ -67,6 +68,7 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--tags');
   }
 
+  checkedBooleanOrNo('pull', 'prune', opts?.prune);
   if (opts?.prune === 'no') {
     args.push('--no-prune');
   } else if (opts?.prune) {
@@ -146,12 +148,14 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(opts.verify ? '--verify' : '--no-verify');
   }
 
+  checkedBooleanOrNo('pull', 'verifySignatures', opts?.verifySignatures);
   if (opts?.verifySignatures === 'no') {
     args.push('--no-verify-signatures');
   } else if (opts?.verifySignatures) {
     args.push('--verify-signatures');
   }
 
+  checkedBooleanOrNo('pull', 'autostash', opts?.autostash);
   if (opts?.autostash === 'no') {
     args.push('--no-autostash');
   } else if (opts?.autostash) {

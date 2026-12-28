@@ -1,4 +1,9 @@
-import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOptionChoice,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { RebaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -52,6 +57,7 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--onto', checkedOptionValue('rebase', 'onto', opts.onto));
   }
 
+  checkedBooleanOrNo('rebase', 'rebaseMerges', opts?.rebaseMerges);
   if (opts?.rebaseMerges === 'no') {
     args.push('--no-rebase-merges');
   } else if (opts?.rebaseMerges) {

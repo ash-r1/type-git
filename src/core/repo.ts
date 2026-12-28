@@ -2180,9 +2180,9 @@ export type RebaseOpts = CheckedOptions<
     /** Update refs that point to rebased commits */
     updateRefs?: boolean;
     /**
-     * GPG-sign commits. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false` passes
-     * nothing and leaves the default to that configuration. A key ID of `no` cannot be given here
-     * (`'no'` was passed as `-Sno` before).
+     * GPG-sign commits. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign` (Git before 2.27
+     * accepts the option but still signs); `false` passes nothing and leaves the default to that
+     * configuration. A key ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
      */
     gpgSign?: boolean | string | 'no';
     /** Automatically stash/unstash */

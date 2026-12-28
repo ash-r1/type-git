@@ -1,4 +1,9 @@
-import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOptionChoice,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -165,6 +170,7 @@ export async function merge(
     args.push(opts.rerereAutoupdate ? '--rerere-autoupdate' : '--no-rerere-autoupdate');
   }
 
+  checkedBooleanOrNo('merge', 'verifySignatures', opts?.verifySignatures);
   if (opts?.verifySignatures === 'no') {
     args.push('--no-verify-signatures');
   } else if (opts?.verifySignatures) {
@@ -201,6 +207,7 @@ export async function merge(
     }
   }
 
+  checkedBooleanOrNo('merge', 'autostash', opts?.autostash);
   if (opts?.autostash === 'no') {
     args.push('--no-autostash');
   } else if (opts?.autostash) {

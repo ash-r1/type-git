@@ -1,4 +1,4 @@
-import { checkedOptionChoice, checkedRevision } from '../core/operands.js';
+import { checkedBooleanOrNo, checkedOptionChoice, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Repo, ShowOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -55,6 +55,7 @@ export async function show(
     args.push('--source');
   }
 
+  checkedBooleanOrNo('show', 'useMailmap', opts?.useMailmap);
   if (opts?.useMailmap === 'no') {
     args.push('--no-use-mailmap');
   } else if (opts?.useMailmap) {

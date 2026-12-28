@@ -277,6 +277,20 @@ export function checkedOptionValue(command: string, name: string, value: string)
 }
 
 /**
+ * Throw unless `value` is undefined, a boolean or `'no'`: the forms of an option whose `'no'`
+ * passes its `--no-` form. Another string (such as `'false'`) would otherwise turn the option on.
+ */
+export function checkedBooleanOrNo(command: string, name: string, value: unknown): void {
+  checkedOptionChoice(
+    command,
+    name,
+    value,
+    typeof value === 'boolean' || value === 'no',
+    "a boolean or 'no'",
+  );
+}
+
+/**
  * Return a git-lfs remote option unchanged, or throw when it is empty. git-lfs reads an empty
  * remote as no remote and uses the default one, so the call would not reach the remote it names.
  */

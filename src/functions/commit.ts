@@ -1,5 +1,5 @@
 import type { CommitLiterals } from '../core/literal-values.js';
-import { checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
+import { checkedBooleanOrNo, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -85,6 +85,7 @@ export async function commit(
     args.push('--quiet');
   }
 
+  checkedBooleanOrNo('commit', 'verbose', opts?.verbose);
   if (opts?.verbose === 'no') {
     args.push('--no-verbose');
   } else if (opts?.verbose) {

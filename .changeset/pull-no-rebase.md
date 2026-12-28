@@ -19,5 +19,6 @@ Options whose default Git's configuration can turn on accept `'no'`, which passe
 - `commit()`: `verbose` (`commit.verbose`); `status()`: `showStash` (`status.showStash`);
   `show()`: `useMailmap` (`log.mailmap`); `add()`: `ignoreErrors` (`add.ignoreErrors`).
 - `merge()`, `pull()`, `cherryPick()`, `revert()` and `rebase()`: `gpgSign: 'no'` (`--no-gpg-sign`,
-  overriding `commit.gpgSign`). The string `'no'` was passed as a key ID (`-Sno`) before.
+  overriding `commit.gpgSign`; `rebase()` before Git 2.27 still signs). The string `'no'` was passed as a key ID (`-Sno`) before.
   `commit()` already has `noGpgSign`.
+- The options that accept `'no'` now refuse any other value outside `boolean | 'no'` (such as `'false'`, which used to turn the option on), with a `GitArgumentError` before running Git.
