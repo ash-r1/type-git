@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -301,7 +302,8 @@ describe('merge strategies and tool frontends', () => {
       expect(overwritten.error).toBeUndefined();
       expect(overwritten.signal).toBe(null);
       if (!modern) {
-        expect(overwritten.status, overwritten.stderr).toBe(0);
+        // Git 2.49 to 2.54 already refuse the empty value (129); earlier releases take the last.
+        expect(overwritten.status, overwritten.stderr).toBe(gitAtLeast(2, 49) ? 129 : 0);
         continue;
       }
       expect(overwritten.status, overwritten.stderr).toBe(129);

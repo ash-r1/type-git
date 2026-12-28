@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -132,6 +133,10 @@ describe('revision count shorthand', () => {
   ] as const)(
     'matches native counts for %s in fresh independent repository copies',
     async (command, suffix) => {
+      // backfill (Git 2.49) refuses a count shorthand with a usage error (129) before Git 2.54.
+      if (command === 'backfill' && gitAtLeast(2, 49) && !gitAtLeast(2, 54)) {
+        return;
+      }
       for (const count of ['-0', '-1', '-3']) {
         const copies = await mkdtemp(join(tmpdir(), 'type-git-count-copies-'));
         try {

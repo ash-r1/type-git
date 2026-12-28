@@ -267,7 +267,8 @@ describe('help and daemon entrypoint grammars', () => {
         const old = direct(['daemon', ...argv], packet);
         expect(old.error).toBeUndefined();
         expect(old.signal).toBe(null);
-        expect(old.status, old.stderr).toBe(0);
+        // Git 2.48 to 2.54 refuse the overflowing value (128); earlier releases wrap it.
+        expect(old.status, old.stderr).toBe(gitAtLeast(2, 48) ? 128 : 0);
         continue;
       }
       // These modern callbacks fail before a service request is consumed. Send
