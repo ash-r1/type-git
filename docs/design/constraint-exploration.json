@@ -292,8 +292,8 @@
       ]
     },
     "total": "43583034841795300320",
-    "accepted": "202460136244065000",
-    "nodes": 287,
+    "accepted": "194771776639860000",
+    "nodes": 336,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",
       "clone.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
@@ -307,6 +307,7 @@
       "clone.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
       "clone.revision-branch": "{\"branch\":\"\",\"revision\":\"\"}",
       "clone.revision-mirror": "{\"mirror\":true,\"revision\":\"\"}",
+      "clone.mirror-noTags": "{\"mirror\":true,\"noTags\":true}",
       "clone.bundleUri-shallow": "{\"bundleUri\":\"\",\"shallowSince\":\"\"}",
       "clone.refFormat": null
     }

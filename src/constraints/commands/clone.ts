@@ -110,6 +110,15 @@ export const cloneConstraints = [
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
   },
   {
+    id: 'clone.mirror-noTags',
+    kind: 'forbid',
+    when: [active('mirror'), active('noTags')],
+    origin: 'type-git',
+    reason:
+      'A mirror fetches every ref with +refs/*:refs/*, tags included: Git records --no-tags as tagOpt but still copies the tags, now and on later fetches.',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
+  },
+  {
     id: 'clone.bundleUri-shallow',
     kind: 'conflicts',
     when: present('bundleUri'),
