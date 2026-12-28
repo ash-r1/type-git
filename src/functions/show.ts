@@ -72,7 +72,9 @@ export async function show(
   }
 
   // Git reads an empty object as neither a revision nor a path, in every repository.
-  args.push(checkedRevision('show', 'object', object));
+  // The separator makes Git read the object as a revision even when a file of the same name
+  // exists; without it Git would show HEAD limited to that file.
+  args.push(checkedRevision('show', 'object', object), '--');
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
