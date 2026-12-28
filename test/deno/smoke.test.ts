@@ -154,6 +154,49 @@ describe('DenoExecAdapter', () => {
       assertEquals(result.aborted, true);
     });
 
+    // Git's remote helper outlives a signal to Git; the adapter stops it with Git (given an
+    // unscoped --allow-run, as these tests run with).
+    it({
+      name: 'stops the descendants in the process group on abort',
+      ignore: Deno.build.os === 'windows',
+      // The killed descendant's pipes close a moment after the call resolves.
+      sanitizeOps: false,
+      sanitizeResources: false,
+      fn: async () => {
+        const isRunning = (pid: number): boolean => {
+          const ps = new Deno.Command('ps', {
+            args: ['-o', 'stat=', '-p', String(pid)],
+            stdout: 'piped',
+            stderr: 'null',
+          }).outputSync();
+          const state = new TextDecoder().decode(ps.stdout).trim();
+          return state !== '' && !state.startsWith('Z');
+        };
+        const controller = new AbortController();
+        let pid = 0;
+        const result = await adapter.spawn(
+          { argv: ['sh', '-c', 'sleep 30 & echo $!; wait'], signal: controller.signal },
+          {
+            onStdout: (chunk) => {
+              pid = Number.parseInt(chunk, 10);
+              controller.abort();
+            },
+          },
+        );
+        assertEquals(result.aborted, true);
+        assert(pid > 0, 'no pid printed');
+        const deadline = Date.now() + 2000;
+        while (isRunning(pid) && Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        const running = isRunning(pid);
+        if (running) {
+          Deno.kill(pid, 'SIGKILL');
+        }
+        assertEquals(running, false);
+      },
+    });
+
     it({
       name: 'resolves an abort that comes after the process exited with a descendant running',
       // The descendant keeps the output read pending until it exits; wait for that below.

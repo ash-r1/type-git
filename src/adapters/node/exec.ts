@@ -1,11 +1,14 @@
 import { joinBytes } from '../../internal/bytes.js';
 import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
+import { signalWithGroupDescendants } from '../../internal/process-tree.js';
+import { readProcessTable } from '../process-table.js';
 import { spawnProgram } from '../windows-program.js';
 /**
  * Node.js ExecAdapter implementation
  */
 
-import { spawn } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
+import process from 'node:process';
 import type {
   ExecAdapter,
   SpawnHandle,
@@ -41,6 +44,25 @@ function resolveChildEnv(
     return env ?? {};
   }
   return env ? { ...process.env, ...env } : process.env;
+}
+
+/**
+ * Signal the child and its descendants that are still in its process group (Git's remote helpers,
+ * for example, which Git does not stop itself); see `internal/process-tree.ts`.
+ */
+function killCommand(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
+  signalWithGroupDescendants({
+    pid: child.pid,
+    running: child.exitCode === null && child.signalCode === null,
+    parentPid: process.pid,
+    readTable: readProcessTable,
+    signalChild: (): void => {
+      child.kill(signal);
+    },
+    signalPid: (pid: number): void => {
+      process.kill(pid, signal);
+    },
+  });
 }
 
 /** A handle for a process that could not be started: no output, and wait() rejects. */
@@ -209,7 +231,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
       const abortHandler = (): void => {
         aborted = true;
-        child.kill(killSignal);
+        killCommand(child, killSignal);
         // The process may already have exited, with a descendant still holding the pipes.
         releaseOutput();
       };
@@ -339,7 +361,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      child.kill(killSignal);
+      killCommand(child, killSignal);
       // The process may already have exited, with a descendant still holding the pipes.
       releaseOutput();
     };
@@ -427,11 +449,11 @@ export class NodeExecAdapter implements ExecAdapter {
       stderr: streamToAsyncIterable(stderrStream),
       wait: (): Promise<SpawnResult> => waitPromise,
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
-        child.kill(sig ?? 'SIGTERM');
+        killCommand(child, sig ?? 'SIGTERM');
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (child.exitCode === null) {
-          child.kill('SIGTERM');
+          killCommand(child, 'SIGTERM');
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup
