@@ -82,7 +82,7 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
     expect(isRunning(pid)).toBe(true);
   });
 
-  it('leaves a process that the exited command left behind running', async () => {
+  it('leaves running a process that a command left behind before it exited', async () => {
     const controller = new AbortController();
     const result = await adapter.spawn({
       argv: ['sh', '-c', 'sleep 30 >/dev/null 2>&1 & echo $!'],
@@ -90,7 +90,8 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
     });
     const pid = Number.parseInt(result.stdout, 10);
     started.push(pid);
-    // The command has exited and been reaped: its former descendant is no longer its own.
+    // The call has settled, so the abort reaches nothing; `signalWithGroupDescendants` is not
+    // called for a reaped child (its unit test covers `running: false`).
     controller.abort();
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(isRunning(pid)).toBe(true);

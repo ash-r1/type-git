@@ -230,11 +230,12 @@ command's output. Empty input is never written, so it is never reported.
   their abort listener when the process closes. They do not escalate to `SIGKILL`, because a
   killed Git leaves its lock files behind (see `killSignal` above): a child that ignores
   `SIGTERM` keeps running, and the call resolves when it exits. Each signalled Git process
-  removes its own lock files; a descendant that is not signalled (see below) keeps its own. On Windows the process
-  is ended forcefully whichever signal is sent, so an aborted Git leaves its lock files there
-  (checked in CI for Bun and Deno with `git commit`; Node documents the same for `kill()`). A `killSignal`
-  other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
-  handle do not use `killSignal`. See [Lock files left by an abort](#lock-files-left-by-an-abort).
+  removes its own lock files; a descendant that is not signalled (see below) keeps its own. On
+  Windows the process is ended forcefully whichever signal is sent, so an aborted Git leaves its
+  lock files there (checked in CI for Bun and Deno with `git commit`; Node documents the same for
+  `kill()`). A `killSignal` other than `SIGTERM` or `SIGKILL` throws `TypeError`.
+  `SpawnHandle.kill()` and disposing a handle do not use `killSignal`. See
+  [Lock files left by an abort](#lock-files-left-by-an-abort).
 - Git does not stop every process it starts: it leaves its remote helper (`git remote-http`)
   running when it is signalled, so an aborted `clone`, `fetch` or `push` over HTTP would keep
   the helper and its connection open until the server answers or closes it. A terminal's Ctrl-C
@@ -244,11 +245,15 @@ command's output. Empty input is never written, so it is never reported.
   to its descendants that are still in its process group. Node and Bun read `/proc` on Linux and
   run `/bin/ps` elsewhere; Deno runs `/bin/ps`, and only when it has an unscoped `--allow-run`
   (it checks with `Deno.permissions.querySync`, which never prompts). `SpawnHandle.kill()` and
-  disposing a handle do the same. Not signalled: a descendant that left the group (a daemon that
-  called `setsid()`, such as a `git maintenance` or ssh ControlPersist background process) and
-  everything below it; processes the spawned process left behind when it exited before the
+  disposing a handle do the same. Besides remote helpers, this reaches every descendant in the
+  group at that moment, as Ctrl-C would: hooks, credential helpers, editors, askpass programs,
+  `git-lfs filter-process`, and a background process that has not left the group, with
+  `SIGKILL` when `killSignal` is `SIGKILL`. Not signalled: a descendant that left the group (one
+  that called `setsid()`, as the ssh ControlPersist background process does) and everything
+  below it; processes the spawned process left behind when it exited before the
   abort (they are no longer its descendants); and every descendant when the table cannot be read
-  (no `/bin/ps`, or Deno without that permission). On Windows only the spawned process is
+  (no `/bin/ps`, or Deno without that permission). Deno's `ps` run has no timeout, so a `ps`
+  that hangs holds the abort; Node and Bun give it 2 seconds. On Windows only the spawned process is
   signalled, so the helper keeps running there. The process itself is started as before (no new
   session or process group), so Ctrl-C and Git's terminal prompts are unchanged.
 - A descendant that keeps running holds the output pipes open. So that the call does not wait

@@ -10,9 +10,10 @@
  *
  * The adapters do the same for the one command they stop: right before they signal Git, they read
  * the process table, and then send the same signal to Git's descendants that are still in Git's
- * process group. A descendant that left the group (a daemon that called `setsid()`, such as the
- * `git maintenance` or `ssh` ControlPersist background process) is not signalled, nor are its own
- * descendants, since a Ctrl-C would not reach them either.
+ * process group. A descendant that left the group (one that called `setsid()`, as the `ssh`
+ * ControlPersist background process does) is not signalled, nor are its own descendants, since a
+ * Ctrl-C would not reach them either. A background process that stays in the group and is still a
+ * descendant at that moment is signalled, as it would be by a Ctrl-C.
  *
  * This module only parses and selects; the adapters read the table with their runtime's API.
  */
@@ -95,12 +96,13 @@ export function groupDescendants(
     }
   }
   const found: number[] = [];
-  const seen = new Set<number>([rootPid]);
+  const seen = new Set<number>([rootPid, parentPid]);
   const queue = [rootPid];
   for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
     for (const child of children.get(next) ?? []) {
       // A process that left the group, and everything below it, is not Git's to stop.
-      if (child.pgid !== root.pgid || seen.has(child.pid)) {
+      // An incoherent snapshot must not lead back to the caller or to init.
+      if (child.pgid !== root.pgid || seen.has(child.pid) || child.pid <= 1) {
         continue;
       }
       seen.add(child.pid);

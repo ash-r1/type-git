@@ -77,7 +77,8 @@ declare const Deno: {
  * the permission it needs has not been granted: querying a permission never prompts, while using
  * one that was not granted could. Signalling another process and running `ps` both need
  * `--allow-run` without a program list. Linux `/proc` is not read: Deno 2.9 refuses it unless the
- * program runs with `-A`. Windows: undefined, so only Git is signalled there.
+ * program runs with `-A`. Deno has no timeout for a synchronous run, so a `ps` that hangs holds
+ * the abort. Windows: undefined, so only Git is signalled there.
  */
 function readDenoProcessTable(): readonly ProcessEntry[] | undefined {
   if (
@@ -310,7 +311,8 @@ export class DenoExecAdapter implements ExecAdapter {
       markAborted = resolve;
     });
     const child = cmd.spawn();
-    // Whether the child has not been reaped yet: its pid cannot belong to another process.
+    // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
+    // the listed process is this program's child guards that moment.
     let running = true;
     const markReaped = (): void => {
       running = false;
@@ -458,7 +460,8 @@ export class DenoExecAdapter implements ExecAdapter {
       markAborted = resolve;
     });
     const child = cmd.spawn();
-    // Whether the child has not been reaped yet: its pid cannot belong to another process.
+    // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
+    // the listed process is this program's child guards that moment.
     let running = true;
     const markReaped = (): void => {
       running = false;
