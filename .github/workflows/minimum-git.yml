@@ -27,7 +27,7 @@ jobs:
         id: cache-git
         uses: actions/cache@v4
         with:
-          path: ${{ runner.home }}/git-${{ env.GIT_VERSION }}
+          path: ~/git-${{ env.GIT_VERSION }}
           key: git-${{ env.GIT_VERSION }}-${{ runner.os }}-v1
 
       - name: Build Git from source
