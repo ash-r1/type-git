@@ -1,0 +1,233 @@
+/**
+ * Every command function treats an option given as `undefined` as an option not given.
+ *
+ * The option types accept an explicit `undefined` (for `exactOptionalPropertyTypes`), so the run
+ * time must not tell `{ key: undefined }` from `{}`. Each function of the main, `lfs`,
+ * `plumbing` and `legacy` entries is first called with an options proxy that records the keys
+ * the function reads. It is then called with those keys set to `undefined` and with `{}`, on a
+ * recording runtime, and the two must spawn the same commands (argv, environment, stdin) and end
+ * the same way. The keys come from the implementation, so a new option is covered without a list.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import type { RuntimeAdapters, SpawnOptions } from '../core/adapters.js';
+import type { GitContext } from '../core/context.js';
+import { createBareRepo, createWorktreeRepo } from '../internal/repo-state.js';
+import { CliRunner } from '../runner/cli-runner.js';
+
+type Spawned = { argv: string[]; env?: unknown; stdin?: unknown };
+type Outcome = { spawned: Spawned[]; result?: string; error?: string };
+type Target = 'worktree' | 'bare' | 'context';
+
+function recording(spawned: Spawned[]): RuntimeAdapters {
+  const result = { stdout: '', stderr: '', exitCode: 0, aborted: false };
+  return {
+    exec: {
+      getCapabilities: () => ({
+        canSpawnProcess: true,
+        canReadEnv: true,
+        canWriteTemp: true,
+        supportsAbortSignal: true,
+        supportsKillSignal: true,
+        runtime: 'node' as const,
+      }),
+      spawn: async (options: SpawnOptions) => {
+        const stdin = options.stdin;
+        spawned.push({
+          argv: [...options.argv],
+          env: options.env,
+          stdin: typeof stdin === 'string' || stdin instanceof Uint8Array ? stdin : typeof stdin,
+        });
+        return result;
+      },
+    },
+    fs: {
+      createTempFile: async () => '/tmp/type-git-sweep/temp',
+      tail: async () => undefined,
+      deleteFile: async () => undefined,
+      deleteDirectory: async () => undefined,
+      exists: async () => true,
+      writeFile: async () => undefined,
+    },
+  } as RuntimeAdapters;
+}
+
+function describeValue(value: unknown): string {
+  if (value instanceof Error) {
+    return `${value.name}: ${value.message}`;
+  }
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+/** Positional arguments to try before the options: a word, a config key, a path, an index, a list. */
+const FILLERS: readonly unknown[] = ['x', 'a.b', '/a', 0, ['x']];
+const TARGETS = ['worktree', 'bare', 'context'] as const;
+const POSITIONS = [1, 2, 3, 4] as const;
+
+/** Keys every object answers, which are not options. */
+const NOT_OPTIONS = new Set([
+  'then',
+  'toJSON',
+  'constructor',
+  ...Object.getOwnPropertyNames(Object.prototype),
+]);
+
+async function call(
+  fn: (...args: unknown[]) => unknown,
+  target: Target,
+  position: number,
+  options: object,
+  filler: unknown = 'x',
+): Promise<Outcome> {
+  const spawned: Spawned[] = [];
+  const runtime = recording(spawned);
+  const runner = new CliRunner(runtime);
+  const handle =
+    target === 'worktree'
+      ? createWorktreeRepo(runner, '/repo')
+      : target === 'bare'
+        ? createBareRepo(runner, '/repo.git')
+        : ({ runtime } satisfies GitContext);
+  const args: unknown[] = [handle, ...Array.from({ length: position - 1 }, () => filler), options];
+  try {
+    const value = await Promise.race([
+      Promise.resolve(fn(...args)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timed out')), 2000)),
+    ]);
+    return { spawned, result: describeValue(value) };
+  } catch (error) {
+    return { spawned, error: describeValue(error) };
+  }
+}
+
+/** The option keys `fn` reads when its options sit at `position`. */
+async function keysRead(
+  fn: (...args: unknown[]) => unknown,
+  target: Target,
+  position: number,
+  filler: unknown,
+): Promise<string[]> {
+  const keys = new Set<string>();
+  const note = (key: string | symbol) => {
+    if (typeof key === 'string' && !NOT_OPTIONS.has(key)) {
+      keys.add(key);
+    }
+  };
+  const probe = new Proxy(
+    {},
+    {
+      get: (_object, key) => {
+        note(key);
+        return undefined;
+      },
+      has: (_object, key) => {
+        note(key);
+        return false;
+      },
+      getOwnPropertyDescriptor: (_object, key) => {
+        note(key);
+        return undefined;
+      },
+    },
+  );
+  await call(fn, target, position, probe, filler);
+  return [...keys].sort();
+}
+
+const functions = Object.entries(tg)
+  .filter(
+    (entry): entry is [string, (...args: unknown[]) => unknown] => typeof entry[1] === 'function',
+  )
+  .sort(([a], [b]) => a.localeCompare(b));
+
+describe('an option given as undefined is an option not given, in every function', () => {
+  it.each(functions)('%s', async (_name, fn) => {
+    for (const target of TARGETS) {
+      for (const position of POSITIONS) {
+        for (const filler of FILLERS) {
+          const keys = await keysRead(fn, target, position, filler);
+          if (keys.length === 0) {
+            continue;
+          }
+          const explicit = Object.fromEntries(keys.map((key) => [key, undefined]));
+          const given = await call(fn, target, position, explicit, filler);
+          const left = await call(fn, target, position, {}, filler);
+          expect({ target, position, keys, ...given }).toEqual({ target, position, keys, ...left });
+        }
+      }
+    }
+  });
+
+  it('reaches the options of most functions', async () => {
+    const unread: string[] = [];
+    for (const [name, fn] of functions) {
+      let read = false;
+      for (const target of TARGETS) {
+        for (const position of POSITIONS) {
+          for (const filler of FILLERS) {
+            if ((await keysRead(fn, target, position, filler)).length > 0) {
+              read = true;
+            }
+          }
+        }
+      }
+      if (!read) {
+        unread.push(name);
+      }
+    }
+    // Only the helpers that take no options (parsers, guards, error classes) are left.
+    expect(unread.length).toBeLessThan(functions.length / 4);
+  });
+});
+
+describe('the exactOptionalPropertyTypes type test lists every option type', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  /** Option types that are not light API options, or not exported from a public entry. */
+  const NOT_LISTED = new Set([
+    // Built by type-git for an adapter, which may tell a key left out from one set to undefined.
+    'SpawnOptions',
+    'TailOptions',
+    // Generic helper, and runner types of the strict entry.
+    'CheckedOptions',
+    'RunOptions',
+    'CommandRunOptions',
+  ]);
+
+  function sources(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        return ['internal', 'commands', 'strict', 'constraints'].includes(entry.name)
+          ? []
+          : sources(path);
+      }
+      return entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [path] : [];
+    });
+  }
+
+  it('names each exported *Opts and *Options type', () => {
+    const declared = new Set<string>();
+    for (const file of sources(join(root, 'src'))) {
+      for (const match of readFileSync(file, 'utf8').matchAll(
+        /^export (?:type|interface) ([A-Z]\w*(?:Opts|Options))\b/gm,
+      )) {
+        declared.add(match[1]!);
+      }
+    }
+    const test = readFileSync(
+      join(root, 'test/npm-integration/typescript/explicit-undefined.ts'),
+      'utf8',
+    );
+    const listed = new Set([...test.matchAll(/NoneRefuse<(\w+)>/g)].map((match) => match[1]!));
+    const missing = [...declared].filter((name) => !(listed.has(name) || NOT_LISTED.has(name)));
+    expect(missing).toEqual([]);
+    expect(declared.size).toBeGreaterThan(100);
+  });
+});

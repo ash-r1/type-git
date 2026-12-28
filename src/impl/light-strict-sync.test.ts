@@ -86,7 +86,8 @@ const CASES: Case[] = [
     command: 'diff',
     samples: DIFF,
     // Git accepts --merge-base only with a revision; every other option is checked without one.
-    call: ({ repo }, o) => tg.diff(repo, 'mergeBase' in o ? 'HEAD' : undefined, o as never),
+    call: ({ repo }, o) =>
+      tg.diff(repo, o.mergeBase !== undefined ? 'HEAD' : undefined, o as never),
   },
   {
     method: 'show',
@@ -388,6 +389,33 @@ describe('light option types stay in step with the strict grammar', () => {
     );
     expect(Object.fromEntries(unexpected)).toEqual({});
     expect(fixed).toEqual([]);
+  });
+});
+
+/**
+ * Every option key given as `undefined` builds the same commands, and fails the same way, as the
+ * key left out: the option types accept an explicit `undefined` (`?: T | undefined`) for callers
+ * that use `exactOptionalPropertyTypes`.
+ */
+describe('an option given as undefined is an option not given', () => {
+  const describeRun = (run: { all: string[][]; error: unknown }): unknown => ({
+    calls: run.all,
+    error: run.error === undefined ? undefined : String(run.error),
+  });
+  it.each(CASES.map((c) => [c.method, c] as const))('%s', async (_method, c) => {
+    const differences: string[] = [];
+    for (const [key, sample] of Object.entries(c.samples)) {
+      const extra = isWith(sample) ? sample.with : {};
+      // A key the base options set is left out of the base for both calls.
+      const { [key]: _omitted, ...base } = c.base ?? {};
+      const withoutKey = { ...c, base };
+      const absent = describeRun(await argvFor(withoutKey, extra));
+      const undefinedValue = describeRun(await argvFor(withoutKey, { ...extra, [key]: undefined }));
+      if (JSON.stringify(absent) !== JSON.stringify(undefinedValue)) {
+        differences.push(`${c.method}.${key}`);
+      }
+    }
+    expect(differences).toEqual([]);
   });
 });
 

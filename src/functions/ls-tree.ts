@@ -36,7 +36,7 @@ export function lsTree(
 export function lsTree(
   repo: Repo,
   treeish: string,
-  opts?: LsTreeOpts & { nameOnly?: false; objectOnly?: false } & ExecOpts,
+  opts?: LsTreeOpts & { nameOnly?: false | undefined; objectOnly?: false | undefined } & ExecOpts,
 ): Promise<LsTreeEntry[]>;
 
 export function lsTree(

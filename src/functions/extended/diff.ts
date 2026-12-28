@@ -37,7 +37,7 @@ const OUTPUT_KEYS: readonly OutputKeys[] = [
 /** Options of `diffEx()`: what to compare and how renames are found, not the output form. */
 export type DiffExOpts = Omit<DiffOpts, OutputKeys> & {
   /** Also return the unified patch (a third `git diff`). */
-  withPatch?: boolean;
+  withPatch?: boolean | undefined;
 };
 
 /** One changed path with its line counts. */

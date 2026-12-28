@@ -142,7 +142,7 @@ export type BunExecAdapterOptions = {
    *
    * @default false (Bun's default)
    */
-  windowsHide?: boolean;
+  windowsHide?: boolean | undefined;
 };
 
 export class BunExecAdapter implements ExecAdapter {
