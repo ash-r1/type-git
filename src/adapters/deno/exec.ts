@@ -4,6 +4,7 @@ import {
   outputUntilAbortedExit,
   untilAbortGrace,
 } from '../../internal/kill-signal.js';
+import { outputTooLarge, V8_MAX_STRING_LENGTH } from '../../internal/output-limit.js';
 /**
  * Deno ExecAdapter implementation
  *
@@ -215,16 +216,37 @@ async function* streamToAsyncIterable(
   }
 }
 
+/** Text output passed the longest string V8 can build; the reading stopped. */
+class OutputOverflow extends Error {}
+
+/** Append `text`, or report that the result would pass the longest string V8 can build. */
+function fits(result: string, text: string): boolean {
+  return result.length + text.length <= V8_MAX_STRING_LENGTH;
+}
+
 /**
- * Read all data from a ReadableStream as a string
+ * Read all data from a ReadableStream as a string. With `limit: 'cancel'`, text that would pass
+ * the longest string V8 can build stops the reading and throws {@link OutputOverflow}; with
+ * `limit: 'drop'` the rest is read and discarded, and the result is `undefined`.
  */
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
-): Promise<string> {
+  limit?: 'cancel',
+): Promise<string>;
+async function readStream(
+  stream: ReadableStream<Uint8Array>,
+  onChunk: ((text: string) => void) | undefined,
+  limit: 'drop',
+): Promise<string | undefined>;
+async function readStream(
+  stream: ReadableStream<Uint8Array>,
+  onChunk?: (text: string) => void,
+  limit: 'cancel' | 'drop' = 'cancel',
+): Promise<string | undefined> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
-  let result = '';
+  let result: string | undefined = '';
 
   try {
     while (true) {
@@ -233,11 +255,25 @@ async function readStream(
         break;
       }
       const text = decoder.decode(value, { stream: true });
-      result += text;
+      if (result !== undefined && !fits(result, text)) {
+        if (limit === 'cancel') {
+          // Git blocks on the full pipe until the caller has signalled it and its descendants.
+          throw new OutputOverflow();
+        }
+        result = undefined;
+      }
+      if (result !== undefined) {
+        result += text;
+      }
       onChunk?.(text);
     }
     const tail = decoder.decode();
-    result += tail;
+    if (result !== undefined) {
+      result = fits(result, tail) ? result + tail : undefined;
+    }
+    if (result === undefined && limit === 'cancel') {
+      throw new OutputOverflow();
+    }
     if (tail) {
       onChunk?.(tail);
     }
@@ -403,10 +439,17 @@ export class DenoExecAdapter implements ExecAdapter {
                   break;
                 }
                 const text = decoder.decode(value, { stream: true });
+                if (!fits(result, text)) {
+                  throw new OutputOverflow();
+                }
                 result += text;
                 onStdout(text);
               }
-              result += decoder.decode();
+              const tail = decoder.decode();
+              if (!fits(result, tail)) {
+                throw new OutputOverflow();
+              }
+              result += tail;
             } finally {
               reader.releaseLock();
             }
@@ -447,10 +490,24 @@ export class DenoExecAdapter implements ExecAdapter {
         }
         return [out, err];
       })();
-      const [stdout, stderr] = await outputUntilAbortedExit(output, child.status, abortSeen, [
-        binary ? new Uint8Array(0) : '',
-        '',
-      ] as [string | Uint8Array, string]);
+      let collected: [string | Uint8Array, string];
+      try {
+        collected = await outputUntilAbortedExit(output, child.status, abortSeen, [
+          binary ? new Uint8Array(0) : '',
+          '',
+        ] as [string | Uint8Array, string]);
+      } catch (error) {
+        if (!(error instanceof OutputOverflow)) {
+          throw error;
+        }
+        // Appending would throw "Invalid string length", and Git would block on the full pipe.
+        // Signal first: a Git stopped by the closed pipe would leave its remote helpers.
+        await killCommand(child, isRunning, killSignal);
+        await child.stdout?.cancel().catch(() => undefined);
+        await child.status;
+        throw outputTooLarge(V8_MAX_STRING_LENGTH, '');
+      }
+      const [stdout, stderr] = collected;
       // Output read after this point is not part of the result, so do not report it either.
       settled = true;
 
@@ -548,14 +605,21 @@ export class DenoExecAdapter implements ExecAdapter {
 
     // Track whether process has exited (Deno doesn't have synchronous exitCode)
     let exited = false;
+    // Set when stdout did not fit in a string: wait() then rejects.
+    let overflowStderr: string | undefined;
 
     const waitPromise = (async (): Promise<SpawnResult> => {
       try {
-        const [stdout, stderr, status] = await Promise.all([
-          readStream(stdout2),
+        const [collected, stderr, status] = await Promise.all([
+          // The lines keep streaming; only the collected result of wait() may not fit.
+          readStream(stdout2, undefined, 'drop'),
           readStream(stderr2),
           child.status,
         ]);
+        if (collected === undefined) {
+          overflowStderr = stderr;
+        }
+        const stdout = collected ?? '';
 
         // As in spawn(): an aborted call does not wait for a write that a descendant blocks.
         const stdinOutcome = await untilAbortGrace(stdinPromise, abortSeen, {});
@@ -579,7 +643,14 @@ export class DenoExecAdapter implements ExecAdapter {
     return {
       stdout: streamToAsyncIterable(stdout1),
       stderr: streamToAsyncIterable(stderr1),
-      wait: (): Promise<SpawnResult> => waitPromise,
+      // Rejected only when asked for, so a caller that only reads the lines is not affected.
+      wait: (): Promise<SpawnResult> =>
+        waitPromise.then((result) => {
+          if (overflowStderr !== undefined) {
+            throw outputTooLarge(V8_MAX_STRING_LENGTH, overflowStderr);
+          }
+          return result;
+        }),
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
         if (exited) {
           return;

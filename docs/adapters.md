@@ -194,9 +194,10 @@ Resolve with `SpawnResult`:
 A non-zero exit is **not** an adapter error: resolve normally and let the caller decide.
 Reject only when the process could not be started or driven (the runner wraps the rejection
 in a `GitError` with kind `SpawnFailed`, or `Aborted` if the call's signal had fired). The Node
-adapter also stops Git and rejects with a `GitError` of kind `OutputTooLarge` when text stdout
-grows past the longest string the runtime can hold (`buffer.constants.MAX_STRING_LENGTH`, about
-536 million characters); appending past it would throw where no caller can catch it. The runner
+and Deno adapters also stop Git and reject with a `GitError` of kind `OutputTooLarge` when text
+stdout grows past the longest string V8 can hold (`buffer.constants.MAX_STRING_LENGTH` in Node,
+about 536 million characters); in Node appending past it would throw where no caller can catch
+it, and in Deno Git would be left blocked on the full pipe. The runner
 adds the command to that error. Bytes output (`spawnBytes`) is not bound by the string length.
 `spawnStreaming` keeps streaming the lines in that case, and only its `wait()` rejects.
 

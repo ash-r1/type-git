@@ -1,5 +1,6 @@
 import { joinBytes } from '../../internal/bytes.js';
 import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
+import { outputTooLarge } from '../../internal/output-limit.js';
 import { signalWithGroupDescendants } from '../../internal/process-tree.js';
 import { readProcessTable } from '../process-table.js';
 import { spawnProgram } from '../windows-program.js';
@@ -18,7 +19,6 @@ import type {
   StreamHandler,
 } from '../../core/adapters.js';
 import type { Capabilities } from '../../core/types.js';
-import { GitError } from '../../core/types.js';
 
 /**
  * Error codes of a write to a child's standard input that the child closed before reading it all:
@@ -29,19 +29,6 @@ const EARLY_STDIN_CLOSE_CODES: ReadonlySet<string> = new Set(['EPIPE', 'ENOTCONN
 
 function isEarlyStdinClose(code: string | undefined): boolean {
   return code !== undefined && EARLY_STDIN_CLOSE_CODES.has(code);
-}
-
-/**
- * The error for text output longer than a JavaScript string can hold. Appending past that length
- * throws in the stream's data handler, where no caller can catch it, so the process stops instead.
- */
-function outputTooLarge(limit: number, stderr: string): GitError {
-  return new GitError(
-    'OutputTooLarge',
-    `Git wrote more than ${limit} characters to stdout, more than a JavaScript string can hold; ` +
-      "narrow the command, or read it as bytes with command() from type-git/strict and { stdout: 'bytes' }",
-    { stderr },
-  );
 }
 
 /**
@@ -267,10 +254,11 @@ export class NodeExecAdapter implements ExecAdapter {
         }
         if (typeof chunk === 'string') {
           if (stdout.length + chunk.length > bufferConstants.MAX_STRING_LENGTH) {
-            // Stop Git and the reading; the result would not fit in a string.
+            // Appending would throw here, where no caller can catch it: stop Git and the reading.
             overflowed = true;
+            // Signal first: a Git stopped by the closed pipe would leave its remote helpers.
+            killCommand(child, killSignal);
             child.stdout?.destroy();
-            child.kill(killSignal);
             releaseOutput();
             return;
           }
