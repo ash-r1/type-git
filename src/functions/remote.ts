@@ -412,7 +412,14 @@ export async function remoteUpdate(
 /**
  * Set tracked branches for a remote
  *
- * Wraps: `git remote set-branches <remote> <branch>...`
+ * Wraps: `git remote set-branches [--add] <remote> <branch>...`
+ *
+ * Without `add`, the branches replace every `remote.<remote>.fetch` refspec. An empty `branches`
+ * array is passed to Git as is, and Git then removes all of them, so a later fetch from that
+ * remote without a refspec updates no remote-tracking branches (it still writes `FETCH_HEAD`); a
+ * fetch with an explicit refspec such as `refs/heads/main:refs/remotes/origin/main` still updates
+ * the ones it names. Check a computed list before passing it. With `add`, an empty array changes
+ * nothing.
  */
 export async function remoteSetBranches(
   repo: Repo,

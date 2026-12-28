@@ -1,8 +1,16 @@
+import { spawn as spawnCleaner } from 'node:child_process';
 import process from 'node:process';
 import { readBytes } from '../../internal/bytes.js';
 import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
 import { signalWithGroupDescendants } from '../../internal/process-tree.js';
-import { readProcessTable } from '../process-table.js';
+import {
+  type SpawnMark,
+  spawnMark,
+  windowsCleanerEnv,
+  windowsDescendantStopArgs,
+  windowsPowerShellPath,
+} from '../../internal/windows-descendants.js';
+import { readArgv, readProcessTable } from '../process-table.js';
 import { spawnProgram, windowsChildEnv } from '../windows-program.js';
 /**
  * Bun ExecAdapter implementation
@@ -55,12 +63,22 @@ declare const Bun: BunExecGlobal;
 function killCommand(
   proc: ReturnType<BunExecGlobal['spawn']>,
   signal: 'SIGTERM' | 'SIGKILL',
+  spawnedAt: SpawnMark,
 ): void {
+  if (process.platform === 'win32') {
+    const running = proc.exitCode === null && proc.signalCode === null;
+    proc.kill(signal);
+    if (running) {
+      stopWindowsDescendants(proc.pid, spawnedAt);
+    }
+    return;
+  }
   signalWithGroupDescendants({
     pid: proc.pid,
     running: proc.exitCode === null && proc.signalCode === null,
     parentPid: process.pid,
     readTable: readProcessTable,
+    argvOf: readArgv,
     signalChild: (): void => {
       proc.kill(signal);
     },
@@ -68,6 +86,33 @@ function killCommand(
       process.kill(pid, signal);
     },
   });
+}
+
+/**
+ * Start Windows PowerShell, without waiting for it, to end the descendants of a process that was
+ * just ended (see `internal/windows-descendants.ts`). Does nothing when it cannot be started.
+ */
+function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
+  const systemRoot = process.env.SystemRoot ?? process.env.SYSTEMROOT;
+  const powershell = windowsPowerShellPath(systemRoot);
+  if (powershell === undefined) {
+    return;
+  }
+  try {
+    const cleaner = spawnCleaner(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
+      env: windowsCleanerEnv(process.env, systemRoot),
+      stdio: 'ignore',
+      windowsHide: true,
+      // Not detached: Windows PowerShell started without a console exits without running the
+      // script. So the cleaner stays in the job object libuv puts children in, and a program
+      // that exits right after the abort can end it before it is done.
+    });
+    cleaner.on('error', () => undefined);
+    // The program may exit before it finishes; the cleaner then still runs by itself.
+    cleaner.unref();
+  } catch {
+    // Only the process itself was ended, as before.
+  }
 }
 
 /**
@@ -88,19 +133,23 @@ function resolveChildEnv(
 }
 
 /**
- * Create an async iterable from a ReadableStream
+ * Create an async iterable from a ReadableStream. A caller that stops iterating before the end
+ * cancels the stream and calls `onAbandon`, as Node destroys a stream it stops reading.
  */
 async function* streamToAsyncIterable(
   stream: ReadableStream<Uint8Array>,
+  onAbandon?: () => void,
 ): AsyncGenerator<string, void, unknown> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let finished = false;
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
+        finished = true;
         break;
       }
 
@@ -118,6 +167,11 @@ async function* streamToAsyncIterable(
       yield buffer;
     }
   } finally {
+    if (!finished) {
+      // A tee'd branch finishes cancelling only once the other branch is cancelled too.
+      onAbandon?.();
+      await reader.cancel().catch(() => undefined);
+    }
     reader.releaseLock();
   }
 }
@@ -128,10 +182,13 @@ async function* streamToAsyncIterable(
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
+  abandon?: AbortSignal,
 ): Promise<string> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let result = '';
+  // Stop reading, with the text read so far, once the caller abandons the stream.
+  abandon?.addEventListener('abort', () => reader.cancel().catch(() => undefined), { once: true });
 
   try {
     while (true) {
@@ -246,6 +303,7 @@ export class BunExecAdapter implements ExecAdapter {
     }
 
     const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
+    const spawnedAt = spawnMark();
     const proc = Bun.spawn([spawnProgram(command, args, childEnv), ...args], {
       cwd,
       env: childEnv,
@@ -270,7 +328,7 @@ export class BunExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      killCommand(proc, killSignal);
+      killCommand(proc, killSignal, spawnedAt);
     };
 
     if (signal) {
@@ -360,7 +418,8 @@ export class BunExecAdapter implements ExecAdapter {
       return {
         stdout,
         stderr,
-        exitCode,
+        // Bun reports 128 + the signal number; the adapter contract (and Node) say -1.
+        exitCode: proc.signalCode ? -1 : exitCode,
         signal: proc.signalCode ?? undefined,
         aborted,
       };
@@ -382,6 +441,7 @@ export class BunExecAdapter implements ExecAdapter {
     let aborted = false;
 
     const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
+    const spawnedAt = spawnMark();
     const proc = Bun.spawn([spawnProgram(command, args, childEnv), ...args], {
       cwd,
       env: childEnv,
@@ -398,7 +458,7 @@ export class BunExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      killCommand(proc, killSignal);
+      killCommand(proc, killSignal, spawnedAt);
     };
 
     if (signal) {
@@ -420,19 +480,23 @@ export class BunExecAdapter implements ExecAdapter {
 
     const [stdout1, stdout2] = stdoutTee;
     const [stderr1, stderr2] = stderrTee;
+    // A caller that stops iterating a stream cancels both of its branches, so the pipe closes as
+    // in Node. (A generator that never started, returned before its first next(), cancels nothing.)
+    const stdoutAbandoned = new AbortController();
+    const stderrAbandoned = new AbortController();
 
     const waitPromise = (async (): Promise<SpawnResult> => {
       try {
         const [stdout, stderr, exitCode] = await Promise.all([
-          readStream(stdout2),
-          readStream(stderr2),
+          readStream(stdout2, undefined, stdoutAbandoned.signal),
+          readStream(stderr2, undefined, stderrAbandoned.signal),
           proc.exited,
         ]);
 
         return {
           stdout,
           stderr,
-          exitCode,
+          exitCode: proc.signalCode ? -1 : exitCode,
           signal: proc.signalCode ?? undefined,
           aborted,
         };
@@ -442,15 +506,15 @@ export class BunExecAdapter implements ExecAdapter {
     })();
 
     return {
-      stdout: streamToAsyncIterable(stdout1),
-      stderr: streamToAsyncIterable(stderr1),
+      stdout: streamToAsyncIterable(stdout1, () => stdoutAbandoned.abort()),
+      stderr: streamToAsyncIterable(stderr1, () => stderrAbandoned.abort()),
       wait: (): Promise<SpawnResult> => waitPromise,
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
-        killCommand(proc, sig ?? 'SIGTERM');
+        killCommand(proc, sig ?? 'SIGTERM', spawnedAt);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (proc.exitCode === null) {
-          killCommand(proc, 'SIGTERM');
+          killCommand(proc, 'SIGTERM', spawnedAt);
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

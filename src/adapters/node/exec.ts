@@ -1,12 +1,21 @@
 import { joinBytes } from '../../internal/bytes.js';
 import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
+import { outputTooLarge } from '../../internal/output-limit.js';
 import { signalWithGroupDescendants } from '../../internal/process-tree.js';
-import { readProcessTable } from '../process-table.js';
+import {
+  type SpawnMark,
+  spawnMark,
+  windowsCleanerEnv,
+  windowsDescendantStopArgs,
+  windowsPowerShellPath,
+} from '../../internal/windows-descendants.js';
+import { readArgv, readProcessTable } from '../process-table.js';
 import { spawnProgram } from '../windows-program.js';
 /**
  * Node.js ExecAdapter implementation
  */
 
+import { constants as bufferConstants } from 'node:buffer';
 import { type ChildProcess, spawn } from 'node:child_process';
 import process from 'node:process';
 import type {
@@ -50,12 +59,25 @@ function resolveChildEnv(
  * Signal the child and its descendants that are still in its process group (Git's remote helpers,
  * for example, which Git does not stop itself); see `internal/process-tree.ts`.
  */
-function killCommand(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
+function killCommand(
+  child: ChildProcess,
+  signal: 'SIGTERM' | 'SIGKILL',
+  spawnedAt: SpawnMark,
+): void {
+  if (process.platform === 'win32') {
+    const running = child.exitCode === null && child.signalCode === null;
+    child.kill(signal);
+    if (running && child.pid !== undefined) {
+      stopWindowsDescendants(child.pid, spawnedAt);
+    }
+    return;
+  }
   signalWithGroupDescendants({
     pid: child.pid,
     running: child.exitCode === null && child.signalCode === null,
     parentPid: process.pid,
     readTable: readProcessTable,
+    argvOf: readArgv,
     signalChild: (): void => {
       child.kill(signal);
     },
@@ -63,6 +85,33 @@ function killCommand(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
       process.kill(pid, signal);
     },
   });
+}
+
+/**
+ * Start Windows PowerShell, without waiting for it, to end the descendants of a process that was
+ * just ended (see `internal/windows-descendants.ts`). Does nothing when it cannot be started.
+ */
+function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
+  const systemRoot = process.env.SystemRoot;
+  const powershell = windowsPowerShellPath(systemRoot);
+  if (powershell === undefined) {
+    return;
+  }
+  try {
+    const cleaner = spawn(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
+      env: windowsCleanerEnv(process.env, systemRoot),
+      stdio: 'ignore',
+      windowsHide: true,
+      // Not detached: Windows PowerShell started without a console exits without running the
+      // script. So the cleaner stays in the job object libuv puts children in, and a program
+      // that exits right after the abort can end it before it is done.
+    });
+    cleaner.on('error', () => undefined);
+    // The program may exit before it finishes; the cleaner then still runs by itself.
+    cleaner.unref();
+  } catch {
+    // Only the process itself was ended, as before.
+  }
 }
 
 /** A handle for a process that could not be started: no output, and wait() rejects. */
@@ -194,6 +243,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
     return new Promise((resolve, reject) => {
       const childEnv = resolveChildEnv(env, inheritEnv);
+      const spawnedAt = spawnMark();
       const child = spawn(spawnProgram(command, args, childEnv), args, {
         cwd,
         env: childEnv,
@@ -209,6 +259,7 @@ export class NodeExecAdapter implements ExecAdapter {
       const stdoutChunks: Uint8Array[] = [];
       let stderr = '';
       let aborted = false;
+      let overflowed = false;
       let stdinError: string | undefined;
       let exitSignal: string | undefined;
 
@@ -217,7 +268,7 @@ export class NodeExecAdapter implements ExecAdapter {
       let releaseTimer: NodeJS.Timeout | undefined;
       const releaseOutput = (): void => {
         if (
-          aborted &&
+          (aborted || overflowed) &&
           releaseTimer === undefined &&
           (child.exitCode !== null || child.signalCode !== null)
         ) {
@@ -231,7 +282,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
       const abortHandler = (): void => {
         aborted = true;
-        killCommand(child, killSignal);
+        killCommand(child, killSignal, spawnedAt);
         // The process may already have exited, with a descendant still holding the pipes.
         releaseOutput();
       };
@@ -246,7 +297,19 @@ export class NodeExecAdapter implements ExecAdapter {
       }
 
       child.stdout?.on('data', (chunk: string | Uint8Array) => {
+        if (overflowed) {
+          return;
+        }
         if (typeof chunk === 'string') {
+          if (stdout.length + chunk.length > bufferConstants.MAX_STRING_LENGTH) {
+            // Appending would throw here, where no caller can catch it: stop Git and the reading.
+            overflowed = true;
+            // Signal first: a Git stopped by the closed pipe would leave its remote helpers.
+            killCommand(child, killSignal, spawnedAt);
+            child.stdout?.destroy();
+            releaseOutput();
+            return;
+          }
           stdout += chunk;
           handlers?.onStdout?.(chunk);
         } else {
@@ -256,7 +319,9 @@ export class NodeExecAdapter implements ExecAdapter {
 
       child.stderr?.on('data', (chunk: string) => {
         const text = chunk;
-        stderr += text;
+        // Only stdout is limited: stderr past the longest string is cut, as Git's report is at
+        // its start.
+        stderr += text.slice(0, bufferConstants.MAX_STRING_LENGTH - stderr.length);
         handlers?.onStderr?.(text);
       });
 
@@ -297,6 +362,10 @@ export class NodeExecAdapter implements ExecAdapter {
         ) {
           stdinError = pending.code;
         }
+        if (overflowed) {
+          reject(outputTooLarge(bufferConstants.MAX_STRING_LENGTH, stderr));
+          return;
+        }
         resolve({
           stdout: binary ? joinBytes(stdoutChunks) : stdout,
           stderr,
@@ -331,6 +400,7 @@ export class NodeExecAdapter implements ExecAdapter {
       // As for a program the spawn itself cannot find: the handle's wait() rejects.
       return failedHandle(error);
     }
+    const spawnedAt = spawnMark();
     const child = spawn(program, args, {
       cwd,
       env: childEnv,
@@ -339,6 +409,7 @@ export class NodeExecAdapter implements ExecAdapter {
     });
 
     let aborted = false;
+    let overflowed = false;
     let stdinError: string | undefined;
     let exitSignal: string | undefined;
 
@@ -361,7 +432,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      killCommand(child, killSignal);
+      killCommand(child, killSignal, spawnedAt);
       // The process may already have exited, with a descendant still holding the pipes.
       releaseOutput();
     };
@@ -382,11 +453,21 @@ export class NodeExecAdapter implements ExecAdapter {
       let stderr = '';
 
       child.stdout?.on('data', (chunk: string) => {
+        if (overflowed) {
+          return;
+        }
+        if (stdout.length + chunk.length > bufferConstants.MAX_STRING_LENGTH) {
+          // The lines keep streaming; only the collected result of wait() would not fit.
+          overflowed = true;
+          stdout = '';
+          return;
+        }
         stdout += chunk;
       });
 
       child.stderr?.on('data', (chunk: string) => {
-        stderr += chunk;
+        // Cut as in spawn(), so that the handler cannot throw.
+        stderr += chunk.slice(0, bufferConstants.MAX_STRING_LENGTH - stderr.length);
       });
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
@@ -447,13 +528,20 @@ export class NodeExecAdapter implements ExecAdapter {
     return {
       stdout: streamToAsyncIterable(stdoutStream),
       stderr: streamToAsyncIterable(stderrStream),
-      wait: (): Promise<SpawnResult> => waitPromise,
+      // Rejected only when asked for, so a caller that only reads the lines is not affected.
+      wait: (): Promise<SpawnResult> =>
+        waitPromise.then((result) => {
+          if (overflowed) {
+            throw outputTooLarge(bufferConstants.MAX_STRING_LENGTH, result.stderr);
+          }
+          return result;
+        }),
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
-        killCommand(child, sig ?? 'SIGTERM');
+        killCommand(child, sig ?? 'SIGTERM', spawnedAt);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (child.exitCode === null) {
-          killCommand(child, 'SIGTERM');
+          killCommand(child, 'SIGTERM', spawnedAt);
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

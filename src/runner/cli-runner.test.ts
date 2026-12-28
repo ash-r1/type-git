@@ -1750,6 +1750,13 @@ describe('error message from standard error', () => {
     expect((error as Error).message).toBe('Git exited with code 1');
   });
 
+  it('names the signal that stopped Git when stderr says nothing', async () => {
+    const adapters = createMockAdapters({ exitCode: -1, signal: 'SIGKILL', stderr: '' });
+    const runner = new CliRunner(adapters);
+    const error = await runner.runOrThrow({ type: 'global' }, ['x']).catch((e: unknown) => e);
+    expect((error as Error).message).toBe('Git was stopped by SIGKILL');
+  });
+
   it('reads fatal: only from lines that are not trace lines', async () => {
     const adapters = createMockAdapters({
       exitCode: 1,

@@ -1,4 +1,5 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
 import type {
   SubmoduleAbsorbGitDirsOpts,
   SubmoduleAddOpts,
@@ -348,11 +349,7 @@ export async function submoduleSummary(
 ): Promise<string> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
-  if (opts?.cached && opts.files) {
-    throw new GitArgumentError(
-      'submoduleSummary: cached and files cannot be combined; Git refuses --cached with --files.',
-    );
-  }
+  validateOptions('submoduleSummary', opts);
   const args = ['submodule', 'summary'];
 
   if (opts?.limit !== undefined) {
@@ -459,21 +456,37 @@ export async function submoduleAbsorbGitDirs(
 /**
  * Set the branch for a submodule
  *
- * Wraps: `git submodule set-branch --branch <branch> -- <path>`
+ * Wraps: `git submodule set-branch --branch <branch> -- <path>`, or
+ * `git submodule set-branch --default -- <path>` with `default: true` and an empty branch.
+ *
+ * @throws GitArgumentError when the branch is empty without `default: true` (Git refuses an empty
+ * `--branch`), or when `default: true` comes with a non-empty branch. Git refuses
+ * `--default` together with `--branch`; dropping the branch would remove the setting the caller
+ * asked to write.
  */
-export async function submoduleSetBranch(
+export async function submoduleSetBranch<Branch extends string>(
   repo: WorktreeRepo,
   path: string,
-  branch: string,
-  opts?: SubmoduleSetBranchOpts & ExecOpts,
+  branch: Branch,
+  opts?: SubmoduleSetBranchOpts<NoInfer<Branch>> & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'set-branch'];
 
   if (opts?.default) {
+    if (branch !== '') {
+      throw new GitArgumentError(
+        `submoduleSetBranch: default removes the branch setting and cannot be combined with branch ${JSON.stringify(branch)}; pass an empty branch with default, or leave default out to set the branch.`,
+      );
+    }
     args.push('--default');
   } else {
+    if (branch === '') {
+      throw new GitArgumentError(
+        'submoduleSetBranch: branch is empty; pass default: true to remove the branch setting.',
+      );
+    }
     args.push('--branch', branch);
   }
 

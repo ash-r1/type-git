@@ -337,11 +337,7 @@ export async function stashShow(
 ): Promise<StashShowEntry[]> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
-  if (opts?.includeUntracked && opts.onlyUntracked) {
-    throw new GitArgumentError(
-      'stashShow: includeUntracked and onlyUntracked cannot be used together',
-    );
-  }
+  validateOptions('stashShow', opts);
   const args = [
     '-c',
     'stash.showIncludeUntracked=false',

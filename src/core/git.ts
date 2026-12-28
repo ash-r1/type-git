@@ -20,7 +20,10 @@ export type CloneOpts = CheckedOptions<
     /** Store .git directory at this path instead of inside the repository (not empty) */
     separateGitDir?: string;
     /**
-     * Whether to clean up the target directory if the operation is aborted.
+     * Whether to clean up the target directory if the operation is aborted. The removal is
+     * best-effort: when it keeps failing (on Windows, files still held open by Git's
+     * descendants for longer than about three seconds) the directory is left in place and the
+     * call still rejects with `Aborted`, so check it with `exists` before reusing the path.
      * @default true
      */
     cleanupOnAbort?: boolean;
@@ -59,7 +62,11 @@ export type CloneOpts = CheckedOptions<
     shallowSince?: string | Date;
     /** Create a shallow clone excluding commits reachable from specified revision */
     shallowExclude?: string | string[];
-    /** Don't clone any tags, and make later fetches not follow them */
+    /**
+     * Don't clone any tags, and make later fetches not follow them. Refused with `mirror`, whose
+     * `+refs/*:refs/*` refspec copies the tags anyway (Git 2.49+ already records
+     * `tagOpt=--no-tags` for every mirror, so it is redundant there).
+     */
     noTags?: boolean;
     /** Also clone submodules shallowly */
     shallowSubmodules?: boolean;
@@ -119,7 +126,10 @@ export type InitOpts = CheckedOptions<
     /** Store .git directory at specified path instead of inside the repository */
     separateGitDir?: string;
     /**
-     * Whether to clean up the target directory if the operation is aborted.
+     * Whether to clean up the target directory if the operation is aborted. The removal is
+     * best-effort: when it keeps failing (on Windows, files still held open by Git's
+     * descendants for longer than about three seconds) the directory is left in place and the
+     * call still rejects with `Aborted`, so check it with `exists` before reusing the path.
      * @default true
      */
     cleanupOnAbort?: boolean;

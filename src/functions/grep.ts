@@ -1,4 +1,5 @@
 import { checkedRevision } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
 import type {
   GrepFile,
   GrepFilesOpts,
@@ -29,7 +30,7 @@ function count(label: string, name: string, value: number, min: number): string 
 }
 
 function grepArgs(
-  name: string,
+  name: 'grep' | 'grepFiles',
   patterns: string | readonly string[],
   opts: GrepOpts | undefined,
   mode: string[],
@@ -38,19 +39,8 @@ function grepArgs(
   if (all.length === 0) {
     throw new GitArgumentError(`${name}: at least one pattern is required`);
   }
-  if (opts?.cached && opts.untracked) {
-    throw new GitArgumentError(`${name}: cached and untracked cannot be used together`);
-  }
+  validateOptions(name, opts);
   const revs = list(opts?.revs).map((rev) => checkedRevision(name, 'revs', rev));
-  if (revs.length > 0 && (opts?.cached || opts?.untracked)) {
-    throw new GitArgumentError(`${name}: revs cannot be used with cached or untracked`);
-  }
-  if (opts?.recurseSubmodules && opts.untracked) {
-    throw new GitArgumentError(`${name}: recurseSubmodules and untracked cannot be used together`);
-  }
-  if (opts?.excludeStandard !== undefined && !opts.untracked) {
-    throw new GitArgumentError(`${name}: excludeStandard needs untracked`);
-  }
   const patternType = PATTERN_TYPE[opts?.patternType ?? 'basic'];
   if (patternType === undefined) {
     throw new GitArgumentError(`${name}: unknown patternType ${String(opts?.patternType)}`);
@@ -252,9 +242,6 @@ export async function grep(
     mode.push(`--max-count=${count('grep', 'maxCount', opts.maxCount, 0)}`);
   }
   if (opts?.onlyMatching) {
-    if (opts.invertMatch) {
-      throw new GitArgumentError('grep: onlyMatching and invertMatch cannot be used together');
-    }
     mode.push('-o');
   }
   const { args, revs } = grepArgs('grep', patterns, opts, mode);

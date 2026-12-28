@@ -66,7 +66,8 @@ async function listDirectory(fs: RuntimeAdapters['fs'], dirPath: string): Promis
   return await fs.readDirectory(dirPath);
 }
 
-const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory/i;
+// Deno reports a missing working directory as `No such cwd '<path>'`.
+const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory|no such cwd/i;
 
 /**
  * Spawn error codes for a working directory that is a file or is missing (Node, Bun, Deno).

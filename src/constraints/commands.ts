@@ -7,8 +7,10 @@ import { cloneConstraints } from './commands/clone.js';
 import { commitConstraints } from './commands/commit.js';
 import { configGetConstraints } from './commands/config-get.js';
 import { configListConstraints } from './commands/config-list.js';
+import { describeConstraints } from './commands/describe.js';
 import { diffConstraints } from './commands/diff.js';
 import { fetchConstraints } from './commands/fetch.js';
+import { grepConstraints, grepFilesConstraints } from './commands/grep.js';
 import { initConstraints } from './commands/init.js';
 import { lfsCheckoutConstraints } from './commands/lfs-checkout.js';
 import { lfsFetchConstraints } from './commands/lfs-fetch.js';
@@ -35,7 +37,9 @@ import { revertConstraints } from './commands/revert.js';
 import { rmConstraints } from './commands/rm.js';
 import { showConstraints } from './commands/show.js';
 import { stashPushConstraints } from './commands/stash-push.js';
+import { stashShowConstraints } from './commands/stash-show.js';
 import { statusConstraints } from './commands/status.js';
+import { submoduleSummaryConstraints } from './commands/submodule-summary.js';
 import { submoduleUpdateConstraints } from './commands/submodule-update.js';
 import { switchConstraints } from './commands/switch.js';
 import { tagCreateConstraints } from './commands/tag-create.js';
@@ -86,6 +90,11 @@ export const COMMAND_CONSTRAINTS = {
   lfsFetch: lfsFetchConstraints,
   lfsStatus: lfsStatusConstraints,
   lfsLsFiles: lfsLsFilesConstraints,
+  grep: grepConstraints,
+  grepFiles: grepFilesConstraints,
+  describe: describeConstraints,
+  stashShow: stashShowConstraints,
+  submoduleSummary: submoduleSummaryConstraints,
 } as const satisfies Record<string, readonly Constraint[]>;
 
 export type CommandName = keyof typeof COMMAND_CONSTRAINTS;

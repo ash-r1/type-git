@@ -317,6 +317,8 @@ export type GitErrorKind =
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
   | 'StdinWriteFailed'
+  /** Git's text output was longer than a JavaScript string can hold, so Git was stopped */
+  | 'OutputTooLarge'
   /** An argument was refused before the requested Git command ran ({@link GitArgumentError}) */
   | 'InvalidArgument';
 
