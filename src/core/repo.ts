@@ -224,6 +224,11 @@ export type StatusOpts = CheckedOptions<
 export type Commit = {
   hash: string;
   abbrevHash: string;
+  /**
+   * Parent commits as Git lists them (`%P`): empty for a root commit, and also for the boundary
+   * commit of a shallow clone, whose parents were not fetched (its `decorations` then include
+   * `{ kind: 'grafted' }`)
+   */
   parents: string[];
   author: {
     name: string;
@@ -1788,6 +1793,11 @@ export type TagInfo = {
    * tag object when the tag was made on one
    */
   commit: string;
+  /**
+   * The tag message as Git stores it, with the closing line ending removed. For a signed tag it
+   * ends with the signature block (`-----BEGIN PGP SIGNATURE-----` ... `-----END PGP
+   * SIGNATURE-----`, or the SSH or X.509 equivalent).
+   */
   message?: string;
   tagger?: {
     name: string;
