@@ -71443,6 +71443,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -71468,8 +71472,8 @@
           "true"
         ]
       },
-      "total": "202162726050414496704970201497600000000000000000000",
-      "accepted": "2443922732698344137944528658104320000000000000000",
+      "total": "404325452100828993409940402995200000000000000000000",
+      "accepted": "4887845465396688275889057316208640000000000000000",
       "nodes": 208,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",

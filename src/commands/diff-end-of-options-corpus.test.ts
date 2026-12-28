@@ -47,6 +47,11 @@ const KNOWN: Record<string, 'delegated' | 'restriction' | 'spelling'> = {
   // The strict diff has no --no-index spelling.
   'diff --no-index {OUTSIDE/p} {OUTSIDE/q}': 'restriction',
   'diff --no-index --end-of-options {OUTSIDE/p} {OUTSIDE/q}': 'restriction',
+  // In the no-index scope the words after the marker are paths: Git needs directories for more
+  // than two, and files that this repository lacks.
+  'diff --no-index --end-of-options {--} {a} {b}': 'delegated',
+  'diff --no-index --end-of-options {--stat} {a}': 'delegated',
+  'diff --no-index --end-of-options {--end-of-options} {a}': 'delegated',
   // The rows without the marker keep the word, which Git reads as an option.
   'diff {--cached}': 'spelling',
   'diff {--no-index} {OUTSIDE/p} {OUTSIDE/q}': 'spelling',
@@ -57,7 +62,7 @@ function display(row: Row): string {
   const words = row.tokens.map((token) =>
     Array.isArray(token) ? token.join(' ') : `{${(token as { operand: string }).operand}}`,
   );
-  return ['diff', ...words].join(' ');
+  return [row.command, ...words].join(' ');
 }
 
 const RELEASE = /^\d+\.\d+\.\d+$/;
@@ -66,7 +71,7 @@ const SEPARATOR_RULE = /diff\.end-of-options-separator-word/;
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(row: Row): true | string {
   try {
-    expect(commandArguments('diff', row.tokens as never, true)).toEqual(row.argv);
+    expect(commandArguments(row.command, row.tokens as never, true)).toEqual(row.argv);
     return true;
   } catch (error) {
     if (!(error instanceof GitArgumentError)) {

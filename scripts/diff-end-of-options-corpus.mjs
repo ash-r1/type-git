@@ -7,8 +7,10 @@
 //
 // Each row runs one argv in a fresh copy of a seeded repository and records Git's outcome. The
 // rows cover the worktree, --cached, two revisions, ranges, paths, "--", dash words and the
-// no-index scan, with and without the marker. OUTSIDE in a token stands for a file outside the
-// repository (an absolute path, which differs per run), so the rows keep the placeholder.
+// no-index scan, with and without the marker, and the no-index scope (`diff --no-index`), whose
+// option pass consumes the marker and reads every later word, "--" included, as a path. OUTSIDE
+// in a token stands for a file outside the repository (an absolute path, which differs per run),
+// so the rows keep the placeholder.
 //
 //   node scripts/diff-end-of-options-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
@@ -163,15 +165,31 @@ const SHAPES = [
   [E, o('HEAD^-0'), o('a'), o('-x')],
 ];
 
+/** `diff --no-index` token lists (the no-index scope), run in the repository on its files. */
+const NO_INDEX_SHAPES = [
+  [E, o('a'), o('b')],
+  [E, o('-x'), o('b')],
+  [E, B, o('-x'), o('b')],
+  [E, o('--'), o('b')],
+  [E, o('--'), o('a'), o('b')],
+  [['--stat'], E, o('a'), o('b')],
+  [E, ['--stat'], o('a'), o('b')],
+  [E, o('--stat'), o('a')],
+  [E, o('-'), o('b')],
+  [E, E, o('b')],
+  [E, o('--end-of-options'), o('a')],
+  [B, o('-x'), o('b')],
+];
+
 /** Spell tokens without importing production serialization. */
 const serialize = (tokens) =>
   tokens.flatMap((token) => (Array.isArray(token) ? token : [token.operand]));
 
 /** Run one argv in a fresh copy of the seed and report the outcome. */
-function run(tokens) {
+function run(tokens, command = 'diff') {
   rmSync(directory, { recursive: true, force: true });
   cpSync(seed, directory, { recursive: true });
-  const argv = ['diff', ...serialize(tokens)];
+  const argv = [...command.split(' '), ...serialize(tokens)];
   const result = git(argv.map((word) => word.replace('OUTSIDE', outside)));
   const stderr = lines(result.stderr.replaceAll(base, '<tmp>'));
   const diagnostic = stderr.find((line) => /^(fatal|error|usage):/.test(line)) ?? stderr[0] ?? '';
@@ -189,8 +207,11 @@ for (const shape of SHAPES) {
     const key = JSON.stringify(tokens);
     if (seen.has(key)) continue;
     seen.add(key);
-    cases.push({ tokens, ...run(tokens) });
+    cases.push({ command: 'diff', tokens, ...run(tokens) });
   }
+}
+for (const tokens of NO_INDEX_SHAPES) {
+  cases.push({ command: 'diff --no-index', tokens, ...run(tokens, 'diff --no-index') });
 }
 await rm(base, { recursive: true, force: true });
 

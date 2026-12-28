@@ -49867,6 +49867,7 @@ const commandSpec74 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
+    '--end-of-options': sharedOption308 as typeof sharedOption308,
   },
   rules: [
     {

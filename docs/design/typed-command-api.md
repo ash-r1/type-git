@@ -1665,8 +1665,11 @@ no-index mode: an operand `--no-index` before `--` after the marker is refused. 
 reads past `--` and dash operands after the marker, so a path outside the repository selects the
 implicit no-index mode, whose option pass reads those words as more paths (usage, exit 129); like
 the other outside-repository outcomes, that is left to Git.
-`node scripts/diff-end-of-options-corpus.mjs --check` reproduces 93 Git 2.56.1 outcomes, which `src/commands/diff-end-of-options-corpus.test.ts` compares
-with the builder; the type mirror is `test/types/diff-end-of-options.ts`.
+`diff --no-index` accepts the marker as well: its option pass consumes it and reads every later
+word, `--` included, as a path, so `--` there is spelled `{ operand: '--' }` and a typed `['--']`
+is refused. `node scripts/diff-end-of-options-corpus.mjs --check` reproduces 105 Git 2.56.1
+outcomes for both scopes, which `src/commands/diff-end-of-options-corpus.test.ts` compares with
+the builder; the type mirror is `test/types/diff-end-of-options.ts`.
 
 `node scripts/end-of-options-operand-phase-corpus.mjs --check` reproduces 165 Git 2.56.1
 outcomes. Each `--` row runs in a repository where a file named `--` changed, or reads the

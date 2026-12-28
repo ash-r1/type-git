@@ -28243,7 +28243,10 @@
         "scripts/empty-file-option-corpus.mjs",
         "test/fixtures/empty-file-option-corpus.json",
         "src/commands/empty-file-option-corpus.test.ts",
-        "test/types/empty-file-option-corpus.ts"
+        "test/types/empty-file-option-corpus.ts",
+        "src/commands/diff-end-of-options-corpus.test.ts",
+        "test/types/diff-end-of-options.ts",
+        "test/fixtures/diff-end-of-options-corpus.json"
       ],
       "remaining": "",
       "evidence": {
@@ -28345,12 +28348,14 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "parse_options over add_diff_options: every typed spelling, sampled value, negation, options after paths and help exits are compared with Git 2.55.0 outside a repository. Git accepts unambiguous abbreviated long names here; the typed API accepts only full spellings (a restriction).",
+            "summary": "parse_options over add_diff_options: every typed spelling, sampled value, negation, options after paths and help exits are compared with Git 2.55.0 outside a repository. Git accepts unambiguous abbreviated long names here; the typed API accepts only full spellings (a restriction). --end-of-options is consumed and every later word, -- included, is a path (Git 2.56.1, test/fixtures/diff-end-of-options-corpus.json).",
             "evidence": [
               "test/fixtures/diff-no-index-option-corpus.json",
               "src/commands/diff-no-index-option-corpus.test.ts",
               "test/fixtures/diff-parser-corpus.json",
-              "src/commands/diff-parser.test.ts"
+              "src/commands/diff-parser.test.ts",
+              "test/fixtures/diff-end-of-options-corpus.json",
+              "src/commands/diff-end-of-options-corpus.test.ts"
             ]
           },
           {

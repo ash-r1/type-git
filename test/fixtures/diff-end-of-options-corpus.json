@@ -2,6 +2,7 @@
   "git": "2.56.1",
   "cases": [
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -16,6 +17,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [],
       "argv": [
         "diff"
@@ -25,6 +27,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--stat"
@@ -43,6 +46,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--stat"
@@ -57,6 +61,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -75,6 +80,7 @@
       "diagnostic": "fatal: option '--stat' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -93,6 +99,7 @@
       "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -111,6 +118,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "a"
@@ -125,6 +133,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -147,6 +156,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -165,6 +175,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -187,6 +198,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -205,6 +217,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -231,6 +244,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -253,6 +267,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -271,6 +286,7 @@
       "diagnostic": "fatal: option '-x' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "-x"
@@ -285,6 +301,7 @@
       "diagnostic": "error: invalid option: -x"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -307,6 +324,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -325,6 +343,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -343,6 +362,7 @@
       "diagnostic": "fatal: option '-' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "-"
@@ -357,6 +377,7 @@
       "diagnostic": "error: invalid option: -"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -375,6 +396,7 @@
       "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": ":"
@@ -389,6 +411,7 @@
       "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -411,6 +434,7 @@
       "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": ":"
@@ -429,6 +453,7 @@
       "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -451,6 +476,7 @@
       "diagnostic": "fatal: option '-x' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "a"
@@ -469,6 +495,7 @@
       "diagnostic": "fatal: option '-x' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -487,6 +514,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -501,6 +529,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -523,6 +552,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -541,6 +571,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -571,6 +602,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -597,6 +629,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -615,6 +648,7 @@
       "diagnostic": "fatal: option '--cached' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -633,6 +667,7 @@
       "diagnostic": "fatal: option '--cached' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "--cached"
@@ -647,6 +682,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--merge-base"
@@ -669,6 +705,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--merge-base"
@@ -687,6 +724,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -705,6 +743,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -719,6 +758,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -741,6 +781,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -759,6 +800,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -777,6 +819,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "t1..other"
@@ -791,6 +834,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -809,6 +853,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD...other"
@@ -823,6 +868,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -849,6 +895,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -871,6 +918,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -901,6 +949,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -927,6 +976,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -949,6 +999,7 @@
       "diagnostic": "fatal: option '-x' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -967,6 +1018,7 @@
       "diagnostic": "usage: git diff [<options>] [<commit>] [--] [<path>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -993,6 +1045,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -1015,6 +1068,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1037,6 +1091,7 @@
       "diagnostic": "fatal: option '--stat' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -1055,6 +1110,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1073,6 +1129,7 @@
       "diagnostic": "fatal: ambiguous argument 'HEAD^-1': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD^-1"
@@ -1087,6 +1144,7 @@
       "diagnostic": "fatal: ambiguous argument 'HEAD^-1': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1109,6 +1167,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD:a"
@@ -1127,6 +1186,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1153,6 +1213,7 @@
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "--no-index"
@@ -1175,6 +1236,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1197,6 +1259,7 @@
       "diagnostic": "error: Could not access '--no-index'"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "-x"
@@ -1215,6 +1278,7 @@
       "diagnostic": "error: unknown switch `x'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1237,6 +1301,7 @@
       "diagnostic": "fatal: option '--no-index' must come before non-option arguments"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -1255,6 +1320,7 @@
       "diagnostic": "usage: git diff [<options>] [<commit>] [--] [<path>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1277,6 +1343,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -1295,6 +1362,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1317,6 +1385,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "OUTSIDE/p"
@@ -1335,6 +1404,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1361,6 +1431,7 @@
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -1383,6 +1454,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--stat"
@@ -1413,6 +1485,7 @@
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--stat"
@@ -1439,6 +1512,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1465,6 +1539,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -1487,6 +1562,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1517,6 +1593,7 @@
       "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--"
@@ -1543,6 +1620,7 @@
       "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1573,6 +1651,7 @@
       "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD"
@@ -1599,6 +1678,7 @@
       "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--no-index"
@@ -1625,6 +1705,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--no-index"
@@ -1647,6 +1728,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1677,6 +1759,7 @@
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "-x"
@@ -1703,6 +1786,7 @@
       "diagnostic": "error: unknown switch `x'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1729,6 +1813,7 @@
       "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "-x"
@@ -1751,6 +1836,7 @@
       "diagnostic": "error: unknown switch `x'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -1781,6 +1867,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--cached"
@@ -1807,6 +1894,7 @@
       "diagnostic": ""
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1829,6 +1917,7 @@
       "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD^-0"
@@ -1847,6 +1936,7 @@
       "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1869,6 +1959,7 @@
       "diagnostic": "error: Could not access '../-x'"
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": ".."
@@ -1887,6 +1978,7 @@
       "diagnostic": "error: unknown switch `x'"
     },
     {
+      "command": "diff",
       "tokens": [
         [
           "--end-of-options"
@@ -1913,6 +2005,7 @@
       "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
     },
     {
+      "command": "diff",
       "tokens": [
         {
           "operand": "HEAD^-0"
@@ -1933,6 +2026,310 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "a",
+        "b"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "-x",
+        "b"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--",
+        "-x",
+        "b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--",
+        "b"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--",
+        "a",
+        "b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--stat",
+        "--end-of-options",
+        "a",
+        "b"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--stat",
+        "a",
+        "b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--stat"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--stat",
+        "a"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: Could not access '--stat'"
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "-",
+        "b"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--end-of-options",
+        "b"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: Could not access '--end-of-options'"
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--end-of-options"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: Could not access '--end-of-options'"
+    },
+    {
+      "command": "diff --no-index",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--",
+        "-x",
+        "b"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
     }
   ]
 }
