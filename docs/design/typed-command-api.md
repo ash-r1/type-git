@@ -1653,8 +1653,8 @@ After the marker an operand starting with `-` is a literal word, and an option t
 because Git would read that word as an operand (a type-git restriction). Help before the marker
 still exits. A typed marker that the option pass does not stop at is refused: after a bare
 LASTARG_DEFAULT option such as branch `--contains` or `--merged`, Git takes it as the option's
-value. The implicit push `stash --end-of-options ...` stays refused (cmd_stash retains the marker
-for push_stash); spell `stash push`. The rule applies only after a consumed marker: a later `['--']` without one keeps
+value. The implicit push `stash --end-of-options ...` is accepted: cmd_stash retains the marker
+and push_stash consumes it (see the next section). The rule applies only after a consumed marker: a later `['--']` without one keeps
 the reading described above (reset's later marker is a path). `diff` still refuses the marker:
 `cmd_diff` scans the words before the first `--` for `--no-index` and reads past
 `--end-of-options`, so `diff --end-of-options --no-index a b` selects the no-index mode.
@@ -1670,7 +1670,8 @@ only the matching spelling, and never both for one argv. The type mirror is
 
 am, apply, cherry-pick, revert, clean, config and its subcommands, describe, format-patch, grep,
 ls-files, ls-remote, mv, notes and notes add, rm, tag, remote and its subcommands, the
-worktree subcommands, and stash apply, drop, pop, branch, clear and save accept
+worktree subcommands, stash apply, drop, pop, branch, clear and save, and the implicit push
+`stash` accept
 `['--end-of-options']`, as Git 2.56.1 does. The scope option records
 how the command reads a later `--` (`laterDashDash`), and the builder and the types follow it:
 
@@ -1689,6 +1690,9 @@ how the command reads a later `--` (`laterDashDash`), and the builder and the ty
   takes a raw `--` as its path separator, as log does;
 - remote update forwards its words to `git fetch --multiple`, which parses them again, so both
   spellings of `--` and dash operands stay refused after the marker;
+- the implicit push `stash` retains the marker in cmd_stash, and push_stash consumes it. Paths
+  after it still need a leading `['--']` unless patch mode is active (`'push' can't be assumed`),
+  so an operand right after the marker, an option tuple and the operand word `--` are refused;
 - the remote and notes roots accept the marker only as the last word: a later word would be an
   unknown subcommand. The worktree root requires a subcommand before it, as before;
 - config and its subcommands, grep and ls-remote stop at their first operand, so a marker after
@@ -1701,11 +1705,11 @@ builder already refused, in these and the priority commands: an option tuple aft
 that follows a typed `['--']` (the marker is a path word there), and a typed marker after an
 operand `--`, which ends the option pass itself. submodule (its script refuses the marker),
 blame (see its option entry), rev-parse and the low-frequency commands are not part of this
-change. The implicit push `stash --end-of-options` stays refused as described above; stash store
+change. stash store
 keeps the marker (`PARSE_OPT_KEEP_UNKNOWN_OPT`) and counts it as its commit argument, and stash
 create reads no options, so both refuse the marker as before.
 
-`node scripts/end-of-options-mid-frequency-corpus.mjs --check` reproduces 541 Git 2.56.1
+`node scripts/end-of-options-mid-frequency-corpus.mjs --check` reproduces 553 Git 2.56.1
 outcomes. Each `--` row runs the argv as written, without the `--` and with the `--` replaced by
 an ordinary word, in fresh copies of a seeded repository, and records which of the two the
 outcome (exit status, output and repository state) matches; a row that matches both or neither

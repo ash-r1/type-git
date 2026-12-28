@@ -43,6 +43,9 @@ This library wraps Git CLI with a focus on:
   the type check from about 5.6 s and 640 MB to 0.7 s and 115 MB with the main entry, and from
   about 19 s and 1.3 GB to 5 s and 660 MB when the application also imports `type-git/strict`.
   Your own code is still checked against the declarations with it on.
+- **`strictNullChecks` (part of `strict: true`) for `type-git/strict`.** An option not given is
+  `undefined` in the state `command()` checks, so without the setting most `command()` calls are
+  refused. The other entry points type-check either way.
 
 ### Git Version Compatibility
 
@@ -196,13 +199,23 @@ await command(repo, 'commit', [['-m', 'message'], ['--no-verify']]);
 
 Only Git's canonical option names are accepted, not abbreviations such as `--max-cnt`; use
 the negated spelling (`['--no-verify']`) to turn a flag off. When a literal list does not fit
-the grammar, the compiler reports `No overload matches this call`, and the detail it prints can
-name an unrelated option. Check the tuple shape first, or run the call: the runtime check throws
-a `GitArgumentError` whose message names the option or rule, such as
-`log: unknown option --max-count=5`.
+the grammar, the compiler reports `No overload matches this call`. When the list breaks one of
+the command's rules, the last line names the command and the rule:
+
+```text
+Property '[refusedArguments]' is missing in type '[["-m", "x"], ["-F", "f"]]' but required in type
+'RefusedCommandArguments<"commit", "Literal, reused, edited, and file messages are incompatible.">'.
+```
+
+Remove or change one of the arguments the rule names. Other refusals give a general reason (a
+word out of place, an option without its value, a NUL, or a value Git cannot parse), and for an
+unknown option the detail can compare it with an unrelated option. Check the tuple shape first,
+or run the call: the runtime check throws a `GitArgumentError` whose message names the option or
+rule, such as `log: unknown option --max-count=5`.
+
 With TypeScript 5.9 and 6.0, a literal written after a spread tuple, as in
-`[...words, { operand: 'main' }]`, is widened to `string` and the call fails with that message;
-write the literal `{ operand: 'main' } as const`. TypeScript 7 keeps it a literal.
+`[...words, { operand: 'main' }]`, is widened to `string` and the call is refused; write the
+literal `{ operand: 'main' } as const`. TypeScript 7 keeps it a literal.
 
 Option tuples and operand objects retain ordering and repeated flags. Literal combinations are
 checked against Git's option grammar at compile time; dynamic input is validated at runtime,
@@ -395,6 +408,11 @@ try {
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
 usual decisions. `category` is read from Git's English messages and is `'unknown'` when none
 matches.
+
+Many invalid literal values are refused before that, at compile time. The type in the error then
+says why, such as `RefusedLiteral<"Git refuses this branch name (git check-ref-format --branch)">`
+for `branchCreate(repo, 'bad name')`. Change the value; a value that is only known at runtime is
+checked when the call runs.
 
 ### Audit Mode
 
