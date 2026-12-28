@@ -402,7 +402,12 @@ export async function remoteUpdate(
 /**
  * Set tracked branches for a remote
  *
- * Wraps: `git remote set-branches <remote> <branch>...`
+ * Wraps: `git remote set-branches [--add] <remote> <branch>...`
+ *
+ * Without `add`, the branches replace every `remote.<remote>.fetch` refspec. An empty `branches`
+ * array is passed to Git as is, and Git then removes all of them, so later fetches from that
+ * remote fetch nothing. Check a computed list before passing it. With `add`, an empty array
+ * changes nothing.
  */
 export async function remoteSetBranches(
   repo: Repo,
