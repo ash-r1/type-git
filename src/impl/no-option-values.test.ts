@@ -310,12 +310,14 @@ describe("light options with 'no'", () => {
     sh(dir, 'config', 'commit.verbose', 'true');
     const template = join(tempDir, `template-${counter}`);
     const editor = join(tempDir, `editor-${counter}.sh`);
-    await writeFile(editor, `#!/bin/sh\ncp "$1" '${template}'\necho message > "$1"\n`);
+    // Git runs the editor through sh, which reads a backslash as an escape: give it '/' paths.
+    const posix = (path: string) => path.replaceAll('\\', '/');
+    await writeFile(editor, `#!/bin/sh\ncp "$1" '${posix(template)}'\necho message > "$1"\n`);
     await chmod(editor, 0o755);
     await writeFile(join(dir, 'f'), 'changed\n');
     // The editor comes from the context: commit() does not forward a per-call env.
     const withEditor = (await tg.openRepo(
-      { ...git, env: { ...env, GIT_EDITOR: editor } },
+      { ...git, env: { ...env, GIT_EDITOR: posix(editor) } },
       dir,
     )) as WorktreeRepo;
     await tg.commit(withEditor, { all: true, verbose: 'no' });
