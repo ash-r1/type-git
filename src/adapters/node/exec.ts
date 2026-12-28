@@ -7,6 +7,7 @@ import { spawnProgram } from '../windows-program.js';
  * Node.js ExecAdapter implementation
  */
 
+import { constants as bufferConstants } from 'node:buffer';
 import { type ChildProcess, spawn } from 'node:child_process';
 import process from 'node:process';
 import type {
@@ -17,6 +18,7 @@ import type {
   StreamHandler,
 } from '../../core/adapters.js';
 import type { Capabilities } from '../../core/types.js';
+import { GitError } from '../../core/types.js';
 
 /**
  * Error codes of a write to a child's standard input that the child closed before reading it all:
@@ -27,6 +29,19 @@ const EARLY_STDIN_CLOSE_CODES: ReadonlySet<string> = new Set(['EPIPE', 'ENOTCONN
 
 function isEarlyStdinClose(code: string | undefined): boolean {
   return code !== undefined && EARLY_STDIN_CLOSE_CODES.has(code);
+}
+
+/**
+ * The error for text output longer than a JavaScript string can hold. Appending past that length
+ * throws in the stream's data handler, where no caller can catch it, so the process stops instead.
+ */
+function outputTooLarge(limit: number, stderr: string): GitError {
+  return new GitError(
+    'OutputTooLarge',
+    `Git wrote more than ${limit} characters to stdout, more than a JavaScript string can hold; ` +
+      "narrow the command, or read it as bytes with command() from type-git/strict and { stdout: 'bytes' }",
+    { stderr },
+  );
 }
 
 /**
@@ -209,6 +224,7 @@ export class NodeExecAdapter implements ExecAdapter {
       const stdoutChunks: Uint8Array[] = [];
       let stderr = '';
       let aborted = false;
+      let overflowed = false;
       let stdinError: string | undefined;
       let exitSignal: string | undefined;
 
@@ -217,7 +233,7 @@ export class NodeExecAdapter implements ExecAdapter {
       let releaseTimer: NodeJS.Timeout | undefined;
       const releaseOutput = (): void => {
         if (
-          aborted &&
+          (aborted || overflowed) &&
           releaseTimer === undefined &&
           (child.exitCode !== null || child.signalCode !== null)
         ) {
@@ -246,7 +262,18 @@ export class NodeExecAdapter implements ExecAdapter {
       }
 
       child.stdout?.on('data', (chunk: string | Uint8Array) => {
+        if (overflowed) {
+          return;
+        }
         if (typeof chunk === 'string') {
+          if (stdout.length + chunk.length > bufferConstants.MAX_STRING_LENGTH) {
+            // Stop Git and the reading; the result would not fit in a string.
+            overflowed = true;
+            child.stdout?.destroy();
+            child.kill(killSignal);
+            releaseOutput();
+            return;
+          }
           stdout += chunk;
           handlers?.onStdout?.(chunk);
         } else {
@@ -297,6 +324,10 @@ export class NodeExecAdapter implements ExecAdapter {
         ) {
           stdinError = pending.code;
         }
+        if (overflowed) {
+          reject(outputTooLarge(bufferConstants.MAX_STRING_LENGTH, stderr));
+          return;
+        }
         resolve({
           stdout: binary ? joinBytes(stdoutChunks) : stdout,
           stderr,
@@ -339,6 +370,7 @@ export class NodeExecAdapter implements ExecAdapter {
     });
 
     let aborted = false;
+    let overflowed = false;
     let stdinError: string | undefined;
     let exitSignal: string | undefined;
 
@@ -382,6 +414,15 @@ export class NodeExecAdapter implements ExecAdapter {
       let stderr = '';
 
       child.stdout?.on('data', (chunk: string) => {
+        if (overflowed) {
+          return;
+        }
+        if (stdout.length + chunk.length > bufferConstants.MAX_STRING_LENGTH) {
+          // The lines keep streaming; only the collected result of wait() would not fit.
+          overflowed = true;
+          stdout = '';
+          return;
+        }
         stdout += chunk;
       });
 
@@ -447,7 +488,14 @@ export class NodeExecAdapter implements ExecAdapter {
     return {
       stdout: streamToAsyncIterable(stdoutStream),
       stderr: streamToAsyncIterable(stderrStream),
-      wait: (): Promise<SpawnResult> => waitPromise,
+      // Rejected only when asked for, so a caller that only reads the lines is not affected.
+      wait: (): Promise<SpawnResult> =>
+        waitPromise.then((result) => {
+          if (overflowed) {
+            throw outputTooLarge(bufferConstants.MAX_STRING_LENGTH, result.stderr);
+          }
+          return result;
+        }),
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
         killCommand(child, sig ?? 'SIGTERM');
       },

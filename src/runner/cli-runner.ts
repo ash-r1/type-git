@@ -1384,6 +1384,19 @@ export class CliRunner {
           ...(cleanupError ? { cleanupError: cleanupError.error } : {}),
         });
       }
+      if (error instanceof GitError && error.kind === 'OutputTooLarge' && !error.context.argv) {
+        // The adapter does not know the target; name the command as for other failures.
+        // Kept as OutputTooLarge even when the signal fired too: the output was the failure.
+        throw new GitError(error.kind, error.message, {
+          argv,
+          ...(error.context.stderr === undefined ? {} : { stderr: error.context.stderr }),
+          ...(context.type === 'worktree'
+            ? { workdir: context.workdir }
+            : context.type === 'bare'
+              ? { gitDir: context.gitDir }
+              : {}),
+        });
+      }
       if (error instanceof GitError) {
         throw error;
       }

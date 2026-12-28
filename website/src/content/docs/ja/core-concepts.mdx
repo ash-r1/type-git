@@ -201,6 +201,7 @@ try {
 | `UnsupportedGitVersion` | インストールされているGitが必要なバージョンより古い |
 | `UnsafeRepoConfig` | 信頼できないリポジトリが、プログラムを実行しうる設定をしている |
 | `StdinWriteFailed` | Gitが標準入力をすべて読む前に閉じた（`failOnStdinError: true` のとき） |
+| `OutputTooLarge` | Gitのテキスト出力がJavaScriptの文字列に収まらない長さになったため、Gitを止めた（Node.js） |
 
 `category` プロパティはエラーを意味で分類するため、特定の種類のエラーを簡単に扱えます。
 
