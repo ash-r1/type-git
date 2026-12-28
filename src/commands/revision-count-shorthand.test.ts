@@ -132,6 +132,7 @@ describe('revision count shorthand', () => {
     ['backfill', []],
   ] as const)(
     'matches native counts for %s in fresh independent repository copies',
+    { timeout: 120_000 },
     async ([command, suffix], test) => {
       // backfill (Git 2.49) refuses a count shorthand with a usage error (129) before Git 2.54.
       if (command === 'backfill' && gitAtLeast(2, 49) && !gitAtLeast(2, 54)) {
@@ -168,7 +169,6 @@ describe('revision count shorthand', () => {
         }
       }
     },
-    120_000,
   );
 
   it('preserves the selected Git deprecation prerequisite with and without explicit opt-in', async () => {
