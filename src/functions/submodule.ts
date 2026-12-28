@@ -17,6 +17,7 @@ import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { repoStateOf } from '../internal/repo-state.js';
+import { checkedPathList } from './shared.js';
 
 /**
  * List submodules
@@ -87,8 +88,9 @@ export async function submoduleInit(
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'init'];
 
-  if (paths && paths.length > 0) {
-    args.push('--', ...paths);
+  const list = paths === undefined ? [] : checkedPathList('submoduleInit', 'paths', paths);
+  if (list.length > 0) {
+    args.push('--', ...list);
   }
 
   await runner.runOrThrow(context, args, {
@@ -317,8 +319,9 @@ export async function submoduleStatus(
     args.push('--recursive');
   }
 
-  if (paths && paths.length > 0) {
-    args.push('--', ...paths);
+  const list = paths === undefined ? [] : checkedPathList('submoduleStatus', 'paths', paths);
+  if (list.length > 0) {
+    args.push('--', ...list);
   }
 
   const result = await runner.runOrThrow(context, args, {
@@ -411,8 +414,9 @@ export async function submoduleSync(
     args.push('--recursive');
   }
 
-  if (paths && paths.length > 0) {
-    args.push('--', ...paths);
+  const list = paths === undefined ? [] : checkedPathList('submoduleSync', 'paths', paths);
+  if (list.length > 0) {
+    args.push('--', ...list);
   }
 
   await runner.runOrThrow(context, args, {
@@ -431,8 +435,11 @@ export async function submoduleAbsorbGitDirs(
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'absorbgitdirs'];
-  if (opts?.paths && opts.paths.length > 0) {
-    args.push('--', ...opts.paths);
+  // A string spread into argv would become one path per character, such as `.` for every one.
+  const paths =
+    opts?.paths === undefined ? [] : checkedPathList('submoduleAbsorbGitDirs', 'paths', opts.paths);
+  if (paths.length > 0) {
+    args.push('--', ...paths);
   }
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,

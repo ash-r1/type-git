@@ -307,8 +307,9 @@ export async function diff(
     args.push(checkedRevision('diff', 'target', target));
   }
 
-  if (opts?.paths && opts.paths.length > 0) {
-    args.push('--', ...opts.paths);
+  const paths = opts?.paths === undefined ? [] : checkedPathList('diff', 'paths', opts.paths);
+  if (paths.length > 0) {
+    args.push('--', ...paths);
   }
 
   const result = await runner.runOrThrow(context, args, {
