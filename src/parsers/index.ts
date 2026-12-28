@@ -836,18 +836,35 @@ export type ParsedWorktree = {
  * [locked [<reason>]]          (the reason C-quoted when it needs quoting)
  * [prunable <reason>]
  *
- * An entry without a HEAD line (the `bare` entry of a bare repository) is left out.
+ * An entry without a HEAD line (the `bare` entry of a bare repository) is left out; the
+ * `includeBare` option of `worktreeList()` keeps it.
  *
  * @param stdout - Raw stdout from `git worktree list --porcelain`
  * @returns Parsed worktrees
  */
 export function parseWorktreeList(stdout: string): ParsedWorktree[] {
-  const worktrees: ParsedWorktree[] = [];
+  return parseWorktreeEntries(stdout).filter(
+    (entry): entry is ParsedWorktree => !('bare' in entry),
+  );
+}
+
+/**
+ * Parse `git worktree list --porcelain` output, keeping the `bare` entry of a bare repository as
+ * `{ path, bare: true }`.
+ *
+ * @internal
+ */
+export function parseWorktreeEntries(
+  stdout: string,
+): (ParsedWorktree | { path: string; bare: true })[] {
+  const worktrees: (ParsedWorktree | { path: string; bare: true })[] = [];
   const lines = parseLines(stdout, { keepEmpty: true, trim: false });
 
-  let current: Partial<ParsedWorktree> | null = null;
+  let current: (Partial<ParsedWorktree> & { bare?: true }) | null = null;
   const finish = (): void => {
-    if (current?.path && current.head) {
+    if (current?.path && current.bare && !current.head) {
+      worktrees.push({ path: current.path, bare: true });
+    } else if (current?.path && current.head) {
       worktrees.push({
         path: current.path,
         head: current.head,
@@ -871,6 +888,8 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
       };
     } else if (!current) {
       // Nothing outside an entry.
+    } else if (line === 'bare') {
+      current.bare = true;
     } else if (line.startsWith('HEAD ')) {
       current.head = line.slice('HEAD '.length);
     } else if (line.startsWith('branch ')) {

@@ -42,7 +42,7 @@ git.raw(ctx, argv, opts?): Promise<RawResult>;
 git.status(repo, opts?): Promise<StatusPorcelain>;
 git.log(repo, opts?): Promise<Commit[]>;
 git.add(repo, paths, opts?): Promise<void>;
-git.commit(repo, opts?): Promise<CommitResult>;
+git.commit(repo, opts?): Promise<CommitOutput>; // { raw }。CommitResult は commitEx() が返す
 git.fetch(repo, opts?): Promise<void>;
 git.push(repo, opts?): Promise<void>;
 git.pull(repo, opts?): Promise<void>;
