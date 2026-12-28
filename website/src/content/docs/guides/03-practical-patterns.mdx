@@ -148,8 +148,8 @@ await git.clone(ctx, url, './repo', {
 ## Error Handling
 
 type-git provides structured error information through the `GitError` class. Invalid arguments
-are rejected before Git runs, with a `GitArgumentError`. `GitArgumentError` does not extend
-`GitError`, so a `catch` that should handle both must check for both:
+are rejected before Git runs, with a `GitArgumentError`. `GitArgumentError` extends `GitError`
+(kind `'InvalidArgument'`), so check for it first when the two need different handling:
 
 ```typescript
 import { GitArgumentError, GitError } from 'type-git';

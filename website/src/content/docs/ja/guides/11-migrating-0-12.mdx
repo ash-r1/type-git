@@ -1,0 +1,147 @@
+---
+title: 0.12への移行
+description: Gitが出力するとおりの結果、…Ex() 関数、GitError になった GitArgumentError
+---
+
+0.12では、結果とエラーをGitのコマンド自身が出力するとおりの形にしました。関数は包んでいるGitコマンドを実行してその出力を返し、より詳しい結果を組み立てるために別のコマンドを実行することはしません。詳しい結果に価値がある場合（`commit`・`merge`・`diff`）は、別の `…Ex()`（拡張）関数に移しました。また、どの呼び出しでも拒否されていたオプションキーを削除しました。
+
+ほとんどの変更は、古い形を読んでいるコードで型エラーとして現れます。次の点は型エラーにならないので、先に確かめてください。
+
+- `GitArgumentError` を受ける `catch` の順序
+- 存在しないタグで例外を投げなくなった `tagShow()`
+- マージが衝突で止まったときに category が `conflict` の `GitError` を投げるようになった `merge()`（`mergeEx()` は従来どおり `{ success: false, conflicts }` を返します）
+- `git submodule status` が失敗したときに `[]` を返さず例外を投げるようになった `submoduleList()`
+
+## 新しい関数
+
+0.12では、読み取り系のコマンドの関数を増やしました。すでに呼んでいるものは何も変わりません。
+
+- `describe()`（`git describe`）、`blame()`（`git blame --porcelain`）、`grep()` と `grepFiles()`（`git grep`）、`shortlog()`、`nameRev()`、`cherry()`
+- `git stash` の残りの操作として `stashShow()`、`stashCreate()`、`stashStore()`、`stashBranch()`
+- `diffNoIndex(ctx, a, b)` は、リポジトリの外で2つのパスを比べます（`git diff --no-index`）。
+- `commitEx()`、`mergeEx()`、`diffEx()`：後述します。
+- `branchSetUpstream(repo, branch, upstream)`（`git branch --set-upstream-to`）
+
+## `GitArgumentError` は `GitError` になった
+
+`GitArgumentError`（要求されたコマンドを実行する前にtype-gitが拒否した引数）は、kind が `'InvalidArgument'` の `GitError` を継承するようになりました。すべての `GitError` を「Gitが実行されて失敗した」と扱う `catch` には、これらのエラーも届きます。先にサブクラスを確かめてください。
+
+```ts
+try {
+  await git.branchCreate(repo, name);
+} catch (e) {
+  if (e instanceof GitArgumentError) {
+    // コマンドを実行する前に拒否された
+  } else if (e instanceof GitError) {
+    // Gitを起動できなかった、失敗した、または中断された
+  }
+}
+```
+
+`GitErrorKind` を網羅する `switch` には、`'InvalidArgument'` の case が必要です。
+
+## `diff()` はオプションが出力するものを返す
+
+`diff()` は独自の出力オプションを足さなくなりました。`nameOnly` も `nameStatus` も指定しないと、渡したオプションでGitが出力したもの（既定ではパッチ、指定すれば `numstat`／`stat` の出力）を `{ raw }` で返します。`nameStatus: true` なら、各パスとその状態を `{ files }` で返します。`nameOnly: true` なら、従来どおりパスを返します。`DiffEntry` から `additions` と `deletions` はなくなりました。`numstat: true` を渡して `raw` を読んでください。
+
+```ts
+// 0.11
+const { files } = await git.diff(repo, 'HEAD');
+// 0.12
+const { files } = await git.diff(repo, 'HEAD', { nameStatus: true });
+const { raw } = await git.diff(repo, 'HEAD', { numstat: true });
+```
+
+従来の組み合わせた結果は `diffEx()` が返します。変更された各パスの状態と追加・削除行数（バイナリファイルは `binary: true`）、`withPatch: true` ならパッチも返します。`git diff` を2回か3回実行します。
+
+```ts
+const { files } = await git.diffEx(repo, 'HEAD');
+```
+
+## `commit()` と `merge()` はGitの出力を返し、従来の結果は `…Ex()` に移った
+
+`commit()` は `git commit` を1回実行し、Gitが出力したものを `{ raw }` で返します。新しいコミットを読み直すことはしなくなりました。従来の `CommitResult`（ハッシュ、ブランチ、件名、変更ファイル数、追加行数、削除行数）が必要なら、同じオプションを取る `commitEx()` を呼んでください。
+
+```ts
+// 0.11
+const { hash } = await git.commit(repo, { message: 'Fix' });
+// 0.12
+const { hash } = await git.commitEx(repo, { message: 'Fix' });
+```
+
+`merge()` は `git merge` を1回実行し、`{ raw }` を返します。マージが衝突で止まると、category が `conflict` の `GitError` で失敗します（Gitの `CONFLICT` の行は `stdout` にあります）。`abort`・`continue`・`quit` も `{ raw }` を返します。従来の `MergeResult`（`success`、`hash`、`fastForward`、`conflicts`）が必要なら、同じ引数で `mergeEx()` を呼んでください。
+
+```ts
+// 0.11
+const result = await git.merge(repo, 'feature');
+if (!result.success) console.log(result.conflicts);
+// 0.12
+const result = await git.mergeEx(repo, 'feature');
+if (!result.success) console.log(result.conflicts);
+```
+
+`mergeEx()` は、HEAD がマージしたコミットに移ったかどうかで fast-forward を判定するようになりました。そのため、`quiet: true` や、出力に現れる `Fast-forward` という名前のファイルで `fastForward` を誤ることはなくなりました。マージは成功したものの、autostash（`autostash: true` または `merge.autostash`）を戻すときに衝突した場合、Gitは終了コード0で終わり、スタッシュを残します。`mergeEx()` は `success: true` を返し、衝突したパスを新しい `autostashConflicts` に入れます。0.11は単なる成功として報告していました。
+
+`merge(repo, { continue: true })` は `git -c core.editor=: merge --continue` だけを実行します。`commit.cleanup` が `whitespace` か `verbatim` なら、コミットメッセージにGitのコメント行が残ります。`mergeEx(repo, { continue: true })` は、0.11と同じく `--cleanup=strip` でメッセージをコミットします。
+
+## `branchCreate()` は `setUpstreamTo` を取らなくなった
+
+`setUpstreamTo` は、2つ目のコマンドとして `git branch --set-upstream-to` を実行していました。`branchCreate()` のあとに `branchSetUpstream()` を呼んでください。
+
+```ts
+// 0.11
+await git.branchCreate(repo, 'topic', { startPoint: 'origin/topic', setUpstreamTo: 'origin/topic' });
+// 0.12
+await git.branchCreate(repo, 'topic', { startPoint: 'origin/topic' });
+await git.branchSetUpstream(repo, 'topic', 'origin/topic');
+```
+
+型のないコードから `setUpstreamTo` を渡すと、`GitArgumentError` で拒否されます。
+
+## `submoduleList()` は `git submodule status` の行を返す
+
+`submoduleList()` は `git submodule status` を1回実行します。`.gitmodules` やインデックスは読まなくなりました。各要素は、行の先頭の文字が示す `state`（`current`、`modified`、`uninitialized`、`conflict`）、`commit`（`conflict` では省略）、`pathAndDescribe` を持ちます。`pathAndDescribe` は行の残りをGitが出力したとおりに保持したもので、パスのあとに、チェックアウト済みのサブモジュールでは ` (<describe>)` が続きます。Gitはパスを引用符で囲まずに出力し、describe の名前は空白や ` (` を含みうるタグオブジェクトから来るため、type-gitは両者を分けません。`path`・`name`・`url`・`branch` はなくなりました。`uninitialized` と `conflict` の要素では、`pathAndDescribe` はパスだけです。パスそのものが必要なら、最上位ディレクトリのハンドルから（`ls-files` はハンドルのディレクトリしか列挙しません）インデックスの gitlink（モード `160000`）を、パスごとに1回ずつ列挙してください（マージ未完了の gitlink はステージごとに1レコードあります）。
+
+```ts
+const { stdout } = await git.raw(repo, ['ls-files', '-z', '--stage']);
+const paths = [
+  ...new Set(
+    stdout
+      .split('\0')
+      .filter((record) => record.startsWith('160000 '))
+      .map((record) => record.slice(record.indexOf('\t') + 1)),
+  ),
+];
+```
+
+改行を含むサブモジュールのパス（手で編集した `.gitmodules` でしか作れません）は、この出力からは読めません。`submoduleList()` は `ParseError` で失敗するか、パスを途中で切るか、残りを別の要素として読むことがあります。そのようなパスは、上のようにインデックスから列挙してください。
+
+名前・URL・ブランチは `.gitmodules` にあります。
+
+```ts
+await git.raw(repo, ['config', '-z', '-f', '.gitmodules', '--get-regexp', '^submodule\\.']);
+```
+
+`git submodule status` が失敗すると（たとえば `.gitmodules` に対応する記述のない gitlink）、`submoduleList()` は `[]` を返さずに例外を投げます。
+
+## どの呼び出しでも拒否されていたオプションキーを削除
+
+常に `GitArgumentError` を投げていたキー（たとえば `log({ stat: true })`、`status({ verbose: true })`、`commit({ dryRun: true })`、`lsRemote({ symref: true })`）を、オプションの型から削除しました。それでも渡した呼び出しは、従来どおり拒否されます。これらの出力には `raw()` を使ってください。一覧は変更履歴にあります。
+
+## `tagShow()` は存在しないタグで `undefined` を返す
+
+`tagShow()` は `refs/tags/<name>` に対して `git for-each-ref` を1回実行します。タグが存在しないときは、例外を投げずに `undefined` を返します。タグでない名前（ブランチ、`HEAD`、オブジェクトID）も、軽量タグとして報告せずに `undefined` を返します。「そのタグはない」の意味で使っていた `catch` は実行されなくなるので、代わりに `undefined` を確かめてください。
+
+```ts
+// 0.11
+const info = await git.tagShow(repo, 'v1.0.0'); // 存在しないと例外
+// 0.12
+const info = await git.tagShow(repo, 'v1.0.0');
+if (info === undefined) {
+  // そのタグはない
+}
+```
+
+## 値がないときは `''` ではなく省略する
+
+- `lfsEnv()`：`git lfs env` に該当する行がないとき、`lfsVersion`・`gitVersion`・`endpoint` を省略します（リモートのないリポジトリには endpoint がありません）。この3つのフィールドは省略可能になりました。

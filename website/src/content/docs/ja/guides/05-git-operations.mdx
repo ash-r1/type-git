@@ -72,6 +72,8 @@ class GitError extends Error {
   };
   isRetryable(): boolean;
   needsAuthentication(): boolean;
+  isLockConflict(): boolean;
+  // ...
 }
 ```
 
@@ -147,8 +149,49 @@ await git.worktreeUnlock(repo, './wt'); // ワークツリーのロックを解�
 await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 ```
 
+## 関数の一覧
+
+すべての関数を、働きごとにまとめています。メインエントリーの関数のオプション・結果・エラーは、サイドバーの API リファレンスにあります。ほかのエントリーの説明は JSDoc にあります。
+
+### メインエントリー（`type-git`）
+
+- **コンテキストとリポジトリ：** `openRepo`、`openBareRepo`、`openAnyRepo`、`clone`、`init`、`version`、`checkVersion`、`raw`、`lsRemote`（コンテキストからURLを、またはリポジトリのリモートを）、`diffNoIndex`（リポジトリなしで2つのパスを比べる）、`isWorktree`、`isBare`（ハンドルが今どちらかをGitに問い合わせる）
+- **作業ツリーとインデックス：** `status`、`add`、`rm`、`mv`、`restore`、`reset`、`clean`、`switch`
+- **コミットと履歴：** `commit`、`commitEx`、`log`、`show`、`diff`、`diffEx`、`hasDiff`、`blame`、`grep`、`grepFiles`、`describe`、`shortlog`、`nameRev`、`cherry`
+- **マージと書き換え：** `merge`、`mergeEx`、`rebase`、`cherryPick`、`revert`
+- **リモートとのやり取り：** `fetch`、`pull`、`push`
+- **branch：** `branchList`、`branchCurrent`、`branchCreate`、`branchDelete`、`branchRename`、`branchSetUpstream`
+- **tag：** `tagList`、`tagCreate`、`tagDelete`、`tagShow`
+- **stash：** `stashList`、`stashPush`、`stashPop`、`stashApply`、`stashDrop`、`stashClear`、`stashShow`、`stashCreate`、`stashStore`、`stashBranch`
+- **remote：** `remoteList`、`remoteAdd`、`remoteRemove`、`remoteRename`、`remoteGetUrl`、`remoteSetUrl`、`remoteSetHead`、`remoteSetBranches`、`remoteShow`、`remotePrune`、`remoteUpdate`
+- **worktree：** `worktreeList`、`worktreeAdd`、`worktreeLock`、`worktreeUnlock`、`worktreeMove`、`worktreeRemove`、`worktreePrune`、`worktreeRepair`
+- **submodule：** `submoduleList`、`submoduleStatus`、`submoduleAdd`、`submoduleInit`、`submoduleUpdate`、`submoduleDeinit`、`submoduleSync`、`submoduleSummary`、`submoduleForeach`、`submoduleSetBranch`、`submoduleSetUrl`、`submoduleAbsorbGitDirs`
+- **リポジトリの設定：** `configGet`、`configGetAll`、`configGetRaw`、`configList`、`configSet`、`configSetRaw`、`configAdd`、`configUnset`、`configUnsetRaw`、`configRenameSection`、`configRemoveSection`
+- **グローバル設定（コンテキストから）：** `globalConfigGet`、`globalConfigGetAll`、`globalConfigGetRaw`、`globalConfigList`、`globalConfigSet`、`globalConfigSetRaw`、`globalConfigAdd`、`globalConfigUnset`、`globalConfigUnsetRaw`
+- **LFSモード：** `setLfsMode`
+- **エラー：** `GitError`、`GitArgumentError`、`detectErrorCategory`
+- **バージョンと環境変数：** `MIN_GIT_VERSION`、`LEGACY_GIT_VERSION`、`DEFAULT_ENV_ALLOWLIST`、`resolveInheritedEnv`
+- **補助：** `nonEmpty`、`isNonEmpty`（空でない文字列）、`cloneConfigArgs`、`isCloneConfigKey`（`clone` が受け付ける設定）、`CliRunner`
+- **`raw()` の出力を読むパーサー：** `parseGitLog`（`GIT_LOG_FORMAT` と組み合わせる）、`parsePorcelainV2`、`parseLsRemote`、`parseLsTree`、`parseWorktreeList`、`parseGitProgress`、`parseLfsProgress`、`parseKeyValue`、`parseLines`、`parseRecords`、`parseJson`
+
+### `type-git/lfs`
+
+- **転送：** `lfsPull`、`lfsPush`、`lfsFetch`、`lfsCheckout`、`lfsPreUpload`、`lfsPreDownload`
+- **状態：** `lfsStatus`、`lfsLsFiles`、`lfsEnv`、`lfsVersion`
+- **追跡：** `lfsTrack`、`lfsTrackList`、`lfsUntrack`
+- **ロック：** `lfsLock`、`lfsUnlock`、`lfsLocks`
+- **保守：** `lfsPrune`、`lfsMigrateInfo`、`lfsMigrateImport`、`lfsMigrateExport`
+- **フックとフィルター：** `lfsInstall`、`lfsUninstall`、`globalLfsInstall`、`globalLfsUninstall`
+
+### `type-git/plumbing`
+
+`revParse`、`lsTree`、`checkIgnore`、`showRef`、`refExists`、`symbolicRef`、`symbolicRefDelete`、`revListCount`、`isAncestor`、`mergeBase`、`mergeBaseForkPoint`、`mergeBaseIndependent`、`mergeBaseOctopus`
+
+### ランタイムのエントリー
+
+`type-git/node` には `createContext`、`node`（ランタイムのアダプター）、`createNodeAdapters`、`NodeExecAdapter`、`NodeFsAdapter`、`currentNodeRuntime`、`SocketCredentialBridge` があります。`type-git/bun` と `type-git/deno` にも、それぞれのランタイム向けに同じものがあります（`bun`、`createBunAdapters`、`BunExecAdapter`、`BunFsAdapter`、`currentBunRuntime`／`deno`、`createDenoAdapters`、`DenoExecAdapter`、`DenoFsAdapter`、`currentDenoRuntime`）。
+
 ## その他のエントリー
 
-- `type-git/plumbing`：`revParse` や `lsTree` などのplumbingコマンド
-- `type-git/legacy`：互換性のために残しているコマンド（`checkout` など）
+- `type-git/legacy`：互換性のために残している `checkout`
 - `type-git/strict`：Gitのオプション文法と照合する `command(target, name, args)`
