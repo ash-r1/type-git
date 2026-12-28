@@ -108,6 +108,61 @@ describe('plain commit and merge, and their Ex versions', () => {
     });
   });
 
+  it('commitEx counts a merge commit against its first parent', async () => {
+    await run(['switch', '-q', '-c', 'side']);
+    await writeFile(join(repo.workdir, 'f'), 'base\nside\n');
+    await writeFile(join(repo.workdir, 'side'), 'one\ntwo\n');
+    await run(['add', '.']);
+    await run(['commit', '-q', '-m', 'side']);
+    await run(['switch', '-q', 'main']);
+    await writeFile(join(repo.workdir, 'main'), 'm\n');
+    await run(['add', 'main']);
+    await run(['commit', '-q', '-m', 'main']);
+    await run(['merge', '-q', '--no-ff', '--no-commit', 'side']);
+    // What the merge brings into main: f (+1) and side (+2), not main's own file.
+    expect(await commitEx(repo, { message: 'merge side' })).toMatchObject({
+      summary: 'merge side',
+      filesChanged: 2,
+      insertions: 3,
+      deletions: 0,
+    });
+  });
+
+  it('commitEx counts a merge that brings nothing into the branch as no change', async () => {
+    await run(['switch', '-q', '-c', 'side']);
+    await writeFile(join(repo.workdir, 'side'), 'one\n');
+    await run(['add', 'side']);
+    await run(['commit', '-q', '-m', 'side']);
+    await run(['switch', '-q', 'main']);
+    await run(['merge', '-q', '-s', 'ours', '--no-commit', 'side']);
+    // The diff against the second parent (side removed) is not counted.
+    expect(await commitEx(repo, { message: 'merge ours' })).toMatchObject({
+      filesChanged: 0,
+      insertions: 0,
+      deletions: 0,
+    });
+  });
+
+  it('commitEx counts a root commit', async () => {
+    await run(['switch', '-q', '--orphan', 'fresh']);
+    await writeFile(join(repo.workdir, 'root'), 'r\n');
+    await run(['add', 'root']);
+    expect(await commitEx(repo, { message: 'root' })).toMatchObject({
+      branch: 'fresh',
+      filesChanged: 1,
+      insertions: 1,
+      deletions: 0,
+    });
+  });
+
+  it('commitEx counts an empty commit as no change', async () => {
+    expect(await commitEx(repo, { message: 'empty', allowEmpty: true })).toMatchObject({
+      filesChanged: 0,
+      insertions: 0,
+      deletions: 0,
+    });
+  });
+
   it('merge runs Git once; a conflict throws with category conflict', async () => {
     await run(['checkout', '-q', '-b', 'topic']);
     await writeFile(join(repo.workdir, 'f'), 'topic\n');

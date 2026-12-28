@@ -168,6 +168,40 @@ describe('BunExecAdapter', () => {
       expect(Date.now() - started).toBeLessThan(2000);
     });
 
+    // Git's remote helper outlives a signal to Git; the adapter stops it with Git.
+    test.skipIf(process.platform === 'win32')(
+      'stops the descendants in the process group on abort',
+      async () => {
+        const isRunning = (pid: number): boolean => {
+          const ps = Bun.spawnSync(['ps', '-o', 'stat=', '-p', String(pid)]);
+          const state = ps.stdout.toString().trim();
+          return state !== '' && !state.startsWith('Z');
+        };
+        const controller = new AbortController();
+        let pid = 0;
+        const result = await adapter.spawn(
+          { argv: ['sh', '-c', 'sleep 30 & echo $!; wait'], signal: controller.signal },
+          {
+            onStdout: (chunk) => {
+              pid = Number.parseInt(chunk, 10);
+              controller.abort();
+            },
+          },
+        );
+        expect(result.aborted).toBe(true);
+        expect(pid).toBeGreaterThan(0);
+        const deadline = Date.now() + 2000;
+        while (isRunning(pid) && Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        const running = isRunning(pid);
+        if (running) {
+          process.kill(pid, 'SIGKILL');
+        }
+        expect(running).toBe(false);
+      },
+    );
+
     test('resolves an abort that comes after the process exited with a descendant running', async () => {
       const controller = new AbortController();
       const started = Date.now();

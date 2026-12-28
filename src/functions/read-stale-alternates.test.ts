@@ -68,6 +68,12 @@ describe('read functions with a stale alternates entry', () => {
     expect(await stashCreate(repo)).toBeUndefined();
     const future = new Date(Date.now() + 60_000);
     await utimes(join(repo.workdir, 'a.txt'), future, future);
+    const [major = 0, minor = 0] = (await run(['version'])).match(/\d+/g)?.map(Number) ?? [];
+    if (major > 2 || (major === 2 && minor >= 98)) {
+      // Git 2.98 refreshes the index here and answers nothing to stash.
+      expect(await stashCreate(repo)).toBeUndefined();
+      return;
+    }
     await expect(stashCreate(repo)).rejects.toThrow('without a message');
   });
 

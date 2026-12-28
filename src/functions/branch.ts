@@ -154,6 +154,7 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
     if (name !== undefined && commit !== undefined) {
       branches.push({
         name: branchName(name),
+        ...(name.startsWith('refs/') ? { ref: name } : {}),
         commit,
         current: head === '*',
         upstream: upstream ? branchName(upstream) : undefined,

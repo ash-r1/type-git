@@ -18,6 +18,7 @@ import { withoutStaleAlternates } from '../internal/git-stderr.js';
 import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
+import { checkedPathList } from './shared.js';
 
 /**
  * The `stash@{<n>}` operand for a stash entry index. Git reads digits below 100000000 as an
@@ -125,16 +126,15 @@ export async function stashPush(
     }
   }
 
-  if (opts?.paths && opts.paths.length > 0) {
+  // A string spread into argv would become one path per character, such as `.` for every file.
+  const paths = opts?.paths === undefined ? [] : checkedPathList('stashPush', 'paths', opts.paths);
+  if (paths.length > 0) {
     // Every listed path reaches parse_pathspec, which refuses an empty one.
-    validatePathInput('stashPush', opts.paths, opts);
+    validatePathInput('stashPush', [...paths], opts);
     // With GIT_LITERAL_PATHSPECS, `git stash push` run in a subdirectory resolves the paths it
     // hands to its own commands from the top level instead. `:(literal)` keeps the paths literal
     // without that setting, which is turned off below.
-    args.push(
-      '--',
-      ...(literalPathspecs ? opts.paths.map((path) => `:(literal)${path}`) : opts.paths),
-    );
+    args.push('--', ...(literalPathspecs ? paths.map((path) => `:(literal)${path}`) : paths));
   }
 
   await runner.runOrThrow(context, args, {
@@ -436,9 +436,10 @@ export async function stashBranch(
  * Returns the commit's object name, or `undefined` when Git prints nothing and exits 0 (nothing
  * to stash). Untracked files are never included. Store the commit with `stashStore`.
  *
- * Any other exit throws `GitError` with Git's exit code and stderr. Git exits 1 without a message
- * when it finds only changed file timestamps (there is nothing to stash; once the index is
- * refreshed, for example by `status`, a call answers `undefined`),
+ * Any other exit throws `GitError` with Git's exit code and stderr. Git before 2.98 exits 1
+ * without a message when it finds only changed file timestamps (there is nothing to stash; once
+ * the index is refreshed, for example by `status`, a call answers `undefined`; Git 2.98 refreshes
+ * it itself and answers `undefined` at once),
  * and Git before 2.56 also when it cannot lock the index (`index.lock` held by another
  * process), so such an error does not say which of the two happened.
  *
@@ -474,8 +475,8 @@ export async function stashCreate(
   ) {
     throw new GitError(
       'NonZeroExit',
-      'stashCreate: git stash create exited 1 without a message (only file timestamps changed, ' +
-        'or, before Git 2.56, the index could not be locked)',
+      'stashCreate: git stash create exited 1 without a message (before Git 2.98, only file ' +
+        'timestamps changed; before Git 2.56, also the index could not be locked)',
       {
         argv: ['git', ...args],
         exitCode: result.exitCode,

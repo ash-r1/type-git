@@ -19,6 +19,10 @@ import { repoStateOf } from '../internal/repo-state.js';
  *
  * Wraps: `git config --get <key>`
  *
+ * Takes the keys of `ConfigSchema`. Read a key with a variable subsection,
+ * such as `` `remote.${name}.url` ``, with `configGetRaw()`: the subsection is case-sensitive,
+ * and `configGet()` matches the key in lower case.
+ *
  * @returns Config value or undefined if not set
  */
 export async function configGet<K extends ConfigKey>(

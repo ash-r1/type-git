@@ -120,9 +120,16 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
 
   for (const [key, flag] of stringFlags) {
     const value = opts[key];
-    if (typeof value === 'string') {
-      args.push(flag, value);
+    if (value === undefined) {
+      continue;
     }
+    // A value of another type, such as an array, would otherwise be dropped without a word.
+    if (typeof value !== 'string') {
+      throw new GitArgumentError(
+        `clone: ${key} must be a string (got ${Array.isArray(value) ? 'array' : typeof value}).`,
+      );
+    }
+    args.push(flag, value);
   }
 
   // Numeric flags

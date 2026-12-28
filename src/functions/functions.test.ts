@@ -163,7 +163,7 @@ describe('command functions', () => {
     const bare = await tg.openBareRepo(git, created.gitDir);
     await remoteAdd(bare, 'origin', repo.workdir);
     expect(await remoteList(bare)).toEqual([
-      { name: 'origin', fetchUrl: repo.workdir, pushUrl: repo.workdir },
+      { name: 'origin', fetchUrl: repo.workdir, pushUrl: repo.workdir, pushUrls: [repo.workdir] },
     ]);
     expect(await revParse(bare, { isBareRepository: true })).toBe(true);
   });

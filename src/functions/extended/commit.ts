@@ -9,9 +9,12 @@ import { commit } from '../commit.js';
 /**
  * Create a commit and read it back
  *
- * Runs `git commit`, then `git rev-parse HEAD`, `git symbolic-ref` (the branch),
- * `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>` (the subject). Use
- * `commit()` to run Git once.
+ * Runs `git commit`, then `git rev-parse HEAD HEAD^@` (the commit and its parents),
+ * `git symbolic-ref` (the branch), `git diff-tree --numstat` (the counts) and `git log -1 --encoding=UTF-8 --format=%s <hash>`
+ * (the subject). Use `commit()` to run Git once.
+ *
+ * For a merge commit, `filesChanged`, `insertions` and `deletions` count the changes against the
+ * first parent: what the merge brought into the branch, as `git merge` prints in its summary.
  *
  * @example
  * ```typescript
@@ -41,12 +44,22 @@ export async function commitEx(
   const signal = opts?.signal;
   await commit(repo, opts);
 
-  const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
+  // HEAD^@ lists the parents (none for a root commit), in order.
+  const [hash = '', firstParent] = (
+    await runner.runOrThrow(context, ['rev-parse', 'HEAD', 'HEAD^@'], { signal })
+  ).stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
   const branch = (await branchCurrent(repo, { signal, env })) ?? 'HEAD';
 
   const stats = await runner.runOrThrow(
     context,
-    ['diff-tree', '--root', '--no-commit-id', '--numstat', '-r', '-z', '-M', hash],
+    // Against the first parent: a merge counts what it brought into the branch, and Git prints no
+    // diff for a merge given alone. --diff-merges=first-parent would need Git 2.31.
+    firstParent === undefined
+      ? ['diff-tree', '--root', '--no-commit-id', '--numstat', '-r', '-z', '-M', hash]
+      : ['diff-tree', '--numstat', '-r', '-z', '-M', firstParent, hash],
     { signal },
   );
   let filesChanged = 0;
