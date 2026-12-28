@@ -31,6 +31,13 @@ import { createDenoAdapters } from 'type-git/deno';
 // Test 5: Strict entry point types
 import { command } from 'type-git/strict';
 
+// The other entry points' declarations (checked with skipLibCheck off in tsconfig.lib-check.json)
+import type * as legacyEntry from 'type-git/legacy';
+import type * as lfsEntry from 'type-git/lfs';
+import type * as plumbingEntry from 'type-git/plumbing';
+
+export type OtherEntries = [typeof legacyEntry, typeof lfsEntry, typeof plumbingEntry];
+
 // Type assertions to ensure types are correctly inferred
 async function testTypes(): Promise<void> {
   // A context is a plain value; createContext() is the recommended helper.

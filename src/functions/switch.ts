@@ -21,18 +21,33 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
  * ```
  *
  * A literal `branch` that Git refuses in every repository is a type error (see `SwitchTarget`):
- * `''`, and an invalid new branch name with `create`, `forceCreate` or `orphan` set to `true`.
+ * `''`, an invalid new branch name with `create`, `forceCreate` or `orphan` set to `true`, and
+ * with `track` alone a target with no branch name after its first `/` (as in `'main'`).
  * A caller generic over the target passes the type argument explicitly: `switch<string>(...)`.
  */
+/**
+ * A flag property whose value is inferred into `F`. A flag left out infers nothing and keeps the
+ * default `undefined` (known to be unset); with the type arguments given explicitly
+ * (`switch<string>(...)`), `F` is that default and the property still takes any boolean.
+ */
+type Flag<F> = F | ([F] extends [undefined] ? boolean : never);
+
 export function switchBranch<
   T extends string,
-  Create extends boolean | undefined = boolean | undefined,
-  ForceCreate extends boolean | undefined = boolean | undefined,
-  Orphan extends boolean | undefined = boolean | undefined,
+  Create extends boolean | undefined = undefined,
+  ForceCreate extends boolean | undefined = undefined,
+  Orphan extends boolean | undefined = undefined,
+  Track extends boolean | undefined = undefined,
 >(
   repo: WorktreeRepo,
-  branch: SwitchTarget<T, Create, ForceCreate, Orphan>,
-  opts?: SwitchOpts & ExecOpts & { create?: Create; forceCreate?: ForceCreate; orphan?: Orphan },
+  branch: SwitchTarget<T, Create, ForceCreate, Orphan, Track>,
+  opts?: SwitchOpts &
+    ExecOpts & {
+      create?: Flag<Create>;
+      forceCreate?: Flag<ForceCreate>;
+      orphan?: Flag<Orphan>;
+      track?: Flag<Track>;
+    },
 ): Promise<void>;
 export async function switchBranch(
   repo: WorktreeRepo,

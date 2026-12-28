@@ -13,6 +13,7 @@ import type { CommitAuthorLiteral, CommitDateLiteral } from '../constraints/comm
 import type { RefSortKeyLiteral } from '../constraints/ref-format-types.js';
 import type { BranchNameLiteral } from '../constraints/refname-types.js';
 import type { StringCallbackLiteral } from '../constraints/string-callback-types.js';
+import type { TrackStartPointLiteral } from '../constraints/types.js';
 
 declare const refusedLiteral: unique symbol;
 
@@ -45,8 +46,21 @@ type Checked<T, Valid, Reason extends string> = IsLiteral<T> extends true
     : RefusedLiteral<Reason>
   : T;
 
-/** Whether `T` is `true` itself (not `boolean` and not possibly undefined). */
-type IsTrue<T> = [T] extends [true] ? true : false;
+/**
+ * Whether `T` is `true` itself (not `boolean` and not possibly undefined). Without
+ * `strictNullChecks`, `undefined` (a flag left out) is assignable to `true` and an explicit
+ * `undefined` is inferred as `any`, so there the flag must also be neither wider than `true` nor
+ * `any`; with the setting the first test decides alone.
+ */
+type IsTrue<T> = [T] extends [true]
+  ? undefined extends true
+    ? 0 extends 1 & T
+      ? false
+      : [true] extends [T]
+        ? true
+        : false
+    : true
+  : false;
 
 /**
  * A new branch name: `T`, or `RefusedLiteral` when Git refuses the literal in every repository (`git
@@ -59,16 +73,29 @@ export type NewBranchName<T extends string> = Checked<
   'Git refuses this branch name (git check-ref-format --branch)'
 >;
 
+/** Whether `T` is known not to be `true` (only `false` or `undefined`). */
+type IsInactive<T> = [T] extends [false | undefined] ? true : false;
+
 /**
- * A `switch` target: a new branch name when `create`, `forceCreate` or `orphan` is `true`, and
- * otherwise any nonempty word.
+ * A `switch` target: a new branch name when `create`, `forceCreate` or `orphan` is `true`; with
+ * `track` set to `true` and the other three known to be unset, a start point that names the new
+ * branch after its first `/` (as in `origin/topic`); and otherwise any nonempty word.
  */
-export type SwitchTarget<T extends string, Create, ForceCreate, Orphan> = true extends
-  | IsTrue<Create>
-  | IsTrue<ForceCreate>
-  | IsTrue<Orphan>
+export type SwitchTarget<
+  T extends string,
+  Create,
+  ForceCreate,
+  Orphan,
+  Track = undefined,
+> = true extends IsTrue<Create> | IsTrue<ForceCreate> | IsTrue<Orphan>
   ? NewBranchName<T>
-  : Checked<T, T extends '' ? false : true, 'Git refuses an empty switch target'>;
+  : [IsTrue<Track>, IsInactive<Create | ForceCreate | Orphan>] extends [true, true]
+    ? Checked<
+        T,
+        TrackStartPointLiteral<T>,
+        "with track alone, Git names the new branch after the target's first '/' (missing branch name)"
+      >
+    : Checked<T, T extends '' ? false : true, 'Git refuses an empty switch target'>;
 
 /**
  * A `commit` author: `T`, or `RefusedLiteral` when the literal contains `>` but is not `Name <email>` with a

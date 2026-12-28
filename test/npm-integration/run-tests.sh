@@ -108,6 +108,10 @@ log_success "TypeScript type definitions are valid"
 npx tsc --noEmit -p tsconfig.strictest.json
 # Explicit undefined options under exactOptionalPropertyTypes
 npx tsc --noEmit -p tsconfig.exact-optional.json
+# The packaged declarations themselves, checked under the strictest settings (skipLibCheck off).
+# The declarations use AbortSignal and AsyncDisposable, so the lib includes DOM (or a project
+# has @types/node) and ESNext.Disposable.
+npx tsc --noEmit -p tsconfig.lib-check.json
 log_success "TypeScript type definitions are valid under the strictest settings"
 
 echo ""
