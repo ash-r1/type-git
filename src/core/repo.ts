@@ -161,9 +161,19 @@ export type StatusEntry = {
  */
 export type StatusPorcelain = {
   entries: StatusEntry[];
+  /**
+   * The branch HEAD is on, also before its first commit, or `'(detached)'` when HEAD is
+   * detached (Git's `# branch.head` line)
+   */
   branch?: string;
+  /** The upstream branch, such as `origin/main`, when one is configured */
   upstream?: string;
+  /**
+   * Commits ahead of the upstream. Absent with no upstream, when the upstream branch does not
+   * exist (gone), and with `aheadBehind: false`.
+   */
   ahead?: number;
+  /** Commits behind the upstream; absent in the same cases as `ahead` */
   behind?: number;
   /** Number of stashed entries, when requested (Git 2.35+). */
   stash?: number;
@@ -583,6 +593,7 @@ export type BranchInfo = {
    */
   ref?: string;
   current: boolean;
+  /** The tip commit, abbreviated as Git abbreviates it (`abbrev` sets the length) */
   commit: string;
   upstream?: string;
   gone?: boolean;
@@ -1115,7 +1126,7 @@ export type CommitOutput = {
 export type CommitResult = {
   /** Commit hash */
   hash: string;
-  /** Branch name */
+  /** Branch name, or `'HEAD'` when HEAD is detached */
   branch: string;
   /** Commit message summary */
   summary: string;
@@ -1572,6 +1583,11 @@ export type RmOpts = CheckedOptions<
 export type StashEntry = {
   index: number;
   message: string;
+  /**
+   * The branch from the entry's `On <branch>:` or `WIP on <branch>:` prefix: `'(no branch)'` for
+   * a stash made on a detached HEAD, and absent when the message has no such prefix (as with
+   * `git stash store -m`)
+   */
   branch?: string;
   commit: string;
 };
@@ -1756,6 +1772,10 @@ export type SwitchOpts = CheckedOptions<
  */
 export type TagInfo = {
   name: string;
+  /**
+   * The object the tag points to, not peeled: usually a commit, but a tree, a blob or another
+   * tag object when the tag was made on one
+   */
   commit: string;
   message?: string;
   tagger?: {
@@ -3296,9 +3316,15 @@ export type WorktreeLockOpts = {
 export type RemoteInfo = {
   /** Remote name */
   name: string;
-  /** Fetch URL */
+  /**
+   * Fetch URL: the first `url`. Empty when the remote has no `url` (Git lists such a remote
+   * without a fetch URL, even when it has a `pushurl`).
+   */
   fetchUrl: string;
-  /** Push URL (may differ from fetchUrl); with several push URLs, the last one Git lists */
+  /**
+   * Push URL (may differ from fetchUrl); with several push URLs, the last one Git lists. Empty
+   * when the remote has neither a `url` nor a `pushurl`.
+   */
   pushUrl: string;
   /**
    * Every URL `git push` pushes to, in Git's order: the `pushurl` values, or every `url` when

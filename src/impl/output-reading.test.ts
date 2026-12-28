@@ -145,6 +145,25 @@ describe('names and paths read independently of short forms and the handle direc
     ]);
   });
 
+  it('lists a remote without a URL and does not take its push URL as the fetch URL', async () => {
+    const work = join(base, 'remotes-without-url');
+    await mkdir(work);
+    initRepo(work, 'main');
+    sh(work, 'config', 'remote.nourl.fetch', '+refs/heads/*:refs/remotes/nourl/*');
+    sh(work, 'config', 'remote.pushonly.pushurl', 'https://example.test/push.git');
+    const repo = await tg.openRepo(git, work);
+    // `git remote -v` prints `nourl\t` and `pushonly\t` in place of their fetch lines.
+    expect(await tg.remoteList(repo)).toEqual([
+      { name: 'nourl', fetchUrl: '', pushUrl: '', pushUrls: [] },
+      {
+        name: 'pushonly',
+        fetchUrl: '',
+        pushUrl: 'https://example.test/push.git',
+        pushUrls: ['https://example.test/push.git'],
+      },
+    ]);
+  });
+
   it('reads the commitEx() subject and branch back as written', async () => {
     const work = join(base, 'summary');
     await mkdir(work);
