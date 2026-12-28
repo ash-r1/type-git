@@ -1,4 +1,5 @@
 import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
 import type { DescribeOpts, DescribeOutput, DescribeResult, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -95,6 +96,7 @@ export async function describe(
   opts?: DescribeOpts & ExecOpts,
 ): Promise<DescribeOutput | DescribeResult> {
   const { runner, context } = repoStateOf(repo);
+  validateOptions('describe', opts);
   const long = opts?.long === true;
   const dirtyMark = markOf('dirty', opts?.dirty, long) ?? (opts?.broken ? '-dirty' : undefined);
   const brokenMark = markOf('broken', opts?.broken, long);
@@ -113,28 +115,6 @@ export async function describe(
     throw new GitArgumentError(
       'describe: with long, the dirty and broken marks must not end with each other; the state could not be read',
     );
-  }
-  if (
-    opts?.contains &&
-    (opts.long ||
-      describesWorktree ||
-      brokenMark !== undefined ||
-      opts.abbrev !== undefined ||
-      opts.candidates !== undefined ||
-      opts.exactMatch ||
-      opts.firstParent ||
-      opts.tags ||
-      (opts.all && (list(opts.match).length > 0 || list(opts.exclude).length > 0)))
-  ) {
-    // Git hands --contains to name-rev and drops these, so they would not do what they say.
-    throw new GitArgumentError(
-      'describe: contains cannot be combined with long, dirty, broken, abbrev, candidates, ' +
-        'exactMatch, firstParent or tags (Git ignores them; contains always uses lightweight ' +
-        'tags), nor all with match or exclude (Git before 2.56 ignores them there)',
-    );
-  }
-  if (opts?.abbrev === 0 && opts.long) {
-    throw new GitArgumentError('describe: Git refuses abbrev 0 with long');
   }
 
   const args = ['describe'];

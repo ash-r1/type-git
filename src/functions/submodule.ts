@@ -1,4 +1,5 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
 import type {
   SubmoduleAbsorbGitDirsOpts,
   SubmoduleAddOpts,
@@ -341,11 +342,7 @@ export async function submoduleSummary(
   opts?: SubmoduleSummaryOpts & ExecOpts,
 ): Promise<string> {
   const { runner, context } = repoStateOf(repo, 'worktree');
-  if (opts?.cached && opts.files) {
-    throw new GitArgumentError(
-      'submoduleSummary: cached and files cannot be combined; Git refuses --cached with --files.',
-    );
-  }
+  validateOptions('submoduleSummary', opts);
   const args = ['submodule', 'summary'];
 
   if (opts?.limit !== undefined) {

@@ -1,0 +1,5 @@
+---
+'type-git': patch
+---
+
+Option combinations that `grep()`, `grepFiles()`, `describe()`, `stashShow()` and `submoduleSummary()` refused only at runtime are now refused at compile time as well, by the same rules: `cached` with `untracked`, `revs` with `cached` or `untracked`, `recurseSubmodules` with `untracked`, `excludeStandard` without `untracked`, `onlyMatching` with `invertMatch` (grep); `contains` with `long`, `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` or `tags`, `contains` with `all` and `match` or `exclude`, and `abbrev: 0` with `long` (describe); `includeUntracked` with `onlyUntracked` (stashShow); `cached` with `files` (submoduleSummary). The runtime errors now name the rule, such as `grep.cached-untracked`. `describe()` still refuses `dirty` or `broken` together with a commit only at runtime, because the commit is a separate argument.

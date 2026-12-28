@@ -1308,6 +1308,310 @@
     }
   },
   {
+    "command": "grep",
+    "type": "GrepLinesOpts",
+    "domains": {
+      "revs": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "paths": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "ignoreCase": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "wordRegexp": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "invertMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "patternType": [
+        "undefined",
+        "\"basic\"",
+        "\"extended\"",
+        "\"fixed\"",
+        "\"perl\""
+      ],
+      "allMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "cached": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "untracked": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "excludeStandard": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "recurseSubmodules": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "maxDepth": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "binary": [
+        "undefined",
+        "\"report\"",
+        "\"skip\"",
+        "\"text\""
+      ],
+      "maxCount": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "onlyMatching": [
+        "undefined",
+        "false",
+        "true"
+      ]
+    },
+    "total": "694416240",
+    "accepted": "160030080",
+    "nodes": 49,
+    "isolatedRuleWitnesses": {
+      "grep.cached-untracked": "{\"cached\":true,\"untracked\":true}",
+      "grep.revs-cached-untracked": "{\"revs\":\"value\",\"untracked\":true}",
+      "grep.recurseSubmodules-untracked": "{\"recurseSubmodules\":true,\"untracked\":true}",
+      "grep.excludeStandard-untracked": "{\"excludeStandard\":false}",
+      "grep.onlyMatching-invertMatch": "{\"invertMatch\":true,\"onlyMatching\":true}"
+    }
+  },
+  {
+    "command": "grepFiles",
+    "type": "GrepFilesOpts",
+    "domains": {
+      "revs": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "paths": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "ignoreCase": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "wordRegexp": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "invertMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "patternType": [
+        "undefined",
+        "\"basic\"",
+        "\"extended\"",
+        "\"fixed\"",
+        "\"perl\""
+      ],
+      "allMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "cached": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "untracked": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "excludeStandard": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "recurseSubmodules": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "maxDepth": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "binary": [
+        "undefined",
+        "\"report\"",
+        "\"skip\"",
+        "\"text\""
+      ],
+      "withoutMatch": [
+        "undefined",
+        "false",
+        "true"
+      ]
+    },
+    "total": "99202320",
+    "accepted": "25719120",
+    "nodes": 33,
+    "isolatedRuleWitnesses": {
+      "grepFiles.cached-untracked": "{\"cached\":true,\"untracked\":true}",
+      "grepFiles.revs-cached-untracked": "{\"revs\":\"value\",\"untracked\":true}",
+      "grepFiles.recurseSubmodules-untracked": "{\"recurseSubmodules\":true,\"untracked\":true}",
+      "grepFiles.excludeStandard-untracked": "{\"excludeStandard\":false}"
+    }
+  },
+  {
+    "command": "describe",
+    "type": "DescribeOpts",
+    "domains": {
+      "all": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "tags": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "contains": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "abbrev": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "candidates": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "exactMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "long": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "match": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "exclude": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "always": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "firstParent": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "dirty": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "broken": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ]
+    },
+    "total": "96446700",
+    "accepted": "61251552",
+    "nodes": 115,
+    "isolatedRuleWitnesses": {
+      "describe.contains-describe-options": "{\"contains\":true,\"tags\":true}",
+      "describe.contains-all-match": "{\"all\":true,\"contains\":true,\"match\":\"value\"}",
+      "describe.contains-all-exclude": "{\"all\":true,\"contains\":true,\"exclude\":\"value\"}",
+      "describe.abbrev-zero-long": "{\"abbrev\":0,\"long\":true}"
+    }
+  },
+  {
     "command": "checkoutBranch",
     "type": "CheckoutBranchOpts",
     "domains": {
@@ -2363,6 +2667,48 @@
     }
   },
   {
+    "command": "stashShow",
+    "type": "StashShowOpts",
+    "domains": {
+      "index": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "includeUntracked": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "onlyUntracked": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "findRenames": [
+        "undefined",
+        "false",
+        "true",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ]
+    },
+    "total": "567",
+    "accepted": "504",
+    "nodes": 7,
+    "isolatedRuleWitnesses": {
+      "stashShow.includeUntracked-onlyUntracked": "{\"includeUntracked\":true,\"onlyUntracked\":true}"
+    }
+  },
+  {
     "command": "stashPush",
     "type": "StashPushOpts",
     "domains": {
@@ -3357,6 +3703,42 @@
       "submoduleUpdate.depth": "{\"depth\":-1}",
       "submoduleUpdate.jobs": "{\"jobs\":-1}",
       "submoduleUpdate.refFormat": null
+    }
+  },
+  {
+    "command": "submoduleSummary",
+    "type": "SubmoduleSummaryOpts",
+    "domains": {
+      "limit": [
+        "undefined",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "1.5",
+        "9007199254740992"
+      ],
+      "files": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "cached": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "forStatus": [
+        "undefined",
+        "false",
+        "true"
+      ]
+    },
+    "total": "189",
+    "accepted": "168",
+    "nodes": 7,
+    "isolatedRuleWitnesses": {
+      "submoduleSummary.cached-files": "{\"cached\":true,\"files\":true}"
     }
   },
   {
