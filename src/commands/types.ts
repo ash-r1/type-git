@@ -234,7 +234,41 @@ type ProfileInitial<C extends GitCommandName, A extends readonly unknown[], P> =
   Initial<C>,
   'argumentTokens' | keyof P
 > & { argumentTokens: A } & P;
-type Put<S, K extends PropertyKey, V> = Omit<S, K> & { [P in K]: V };
+/**
+ * A flat mapped type rather than Omit & {...}: a chain of intersections is walked again by every
+ * later conditional type. The mapping is not homomorphic, so an optional key of S becomes a
+ * required key whose value may be undefined; state reads treat undefined as unset.
+ */
+type Put<S, K extends PropertyKey, V> = Resolved<{
+  [P in keyof S | K]: P extends K ? V : P extends keyof S ? S[P] : never;
+}>;
+/**
+ * Resolve every property of a new state at once. A state built from the previous one leaves its
+ * properties unresolved, so without this a long argument list resolves a chain of one state per
+ * word on its first read and exceeds the instantiation depth limit.
+ */
+type Resolved<S> = [S[keyof S]] extends [never] ? S : S;
+/** Several Puts as one step, so a long argument list builds a shorter chain of state types. */
+type PutAll<S, U> = Resolved<{
+  [P in keyof S | keyof U]: P extends keyof U ? U[P] : P extends keyof S ? S[P] : never;
+}>;
+type OperandList<S, V> = S extends { ended: true }
+  ? {
+      pathsAfterSeparator: readonly [
+        ...(S extends { pathsAfterSeparator: infer L extends readonly unknown[] }
+          ? L
+          : readonly []),
+        V,
+      ];
+    }
+  : {
+      operandsBeforeSeparator: readonly [
+        ...(S extends { operandsBeforeSeparator: infer L extends readonly unknown[] }
+          ? L
+          : readonly []),
+        V,
+      ];
+    };
 type DefaultValue<D extends OptionSpec> = D extends { clear: true }
   ? undefined
   : D extends { set: infer V }
@@ -353,35 +387,50 @@ type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends k
       ? true
       : false
     : false;
+type Effect = NonNullable<OptionSpec['effects']>[number];
+/**
+ * Apply an option's effects as one state update: an option such as --no-patch has fifteen
+ * effects, and one state per effect would let a few repeated options exceed the instantiation
+ * depth limit. Each effect still reads the state as the earlier effects left it.
+ */
 type Effects<S, E extends NonNullable<OptionSpec['effects']>> = [S] extends [never]
   ? never
-  : E extends readonly [
-        infer H extends NonNullable<OptionSpec['effects']>[number],
-        ...infer R extends NonNullable<OptionSpec['effects']>,
-      ]
-    ? Effects<
-        H extends { when: { all: infer P extends readonly Predicate[] } }
-          ? EffectCondition<S, P> extends true
-            ? Put<S, H['key'], H['set']>
-            : EffectCondition<S, P> extends false
-              ? S
-              : Put<S, H['key'], string | number | boolean | undefined>
-          : H extends { when: { equals: infer V } }
-            ? H['key'] extends keyof S
-              ? S[H['key']] extends V
-                ? Put<S, H['key'], H['set']>
-                : S
-              : S
-            : H extends { when: { notEquals: infer V } }
-              ? H['key'] extends keyof S
-                ? S[H['key']] extends V
-                  ? S
-                  : Put<S, H['key'], H['set']>
-                : Put<S, H['key'], H['set']>
-              : Put<S, H['key'], H['set']>,
-        R
-      >
-    : S;
+  : EffectUpdates<S, E, {}> extends infer U
+    ? [keyof U] extends [never]
+      ? S
+      : PutAll<S, U>
+    : never;
+type EffectUpdates<S, E extends readonly Effect[], U> = E extends readonly [
+  infer H extends Effect,
+  ...infer R extends readonly Effect[],
+]
+  ? EffectUpdates<S, R, EffectUpdate<Omit<S, keyof U> & U, H, U>>
+  : U;
+type SetEffect<U, K extends PropertyKey, V> = {
+  [P in keyof U | K]: P extends K ? V : P extends keyof U ? U[P] : never;
+};
+/** The updates U with effect H applied, reading the state V that the earlier effects left. */
+type EffectUpdate<V, H extends Effect, U> = H extends {
+  when: { all: infer P extends readonly Predicate[] };
+}
+  ? EffectCondition<V, P> extends true
+    ? SetEffect<U, H['key'], H['set']>
+    : EffectCondition<V, P> extends false
+      ? U
+      : SetEffect<U, H['key'], string | number | boolean | undefined>
+  : H extends { when: { equals: infer W } }
+    ? H['key'] extends keyof V
+      ? V[H['key']] extends W
+        ? SetEffect<U, H['key'], H['set']>
+        : U
+      : U
+    : H extends { when: { notEquals: infer W } }
+      ? H['key'] extends keyof V
+        ? V[H['key']] extends W
+          ? U
+          : SetEffect<U, H['key'], H['set']>
+        : SetEffect<U, H['key'], H['set']>
+      : SetEffect<U, H['key'], H['set']>;
 /** Preserve each value arm while selecting observed filename pointer semantics. */
 type FilenameTokenValue<S, D extends OptionSpec, T extends readonly unknown[]> = S extends {
   filenameProfile: 'legacy';
@@ -819,20 +868,6 @@ type ParsingEnded<C extends GitCommandName, S> = S extends
       ? false
       : true
     : false;
-type AddOperand<
-  S,
-  V,
-  K extends PropertyKey = S extends { ended: true }
-    ? 'pathsAfterSeparator'
-    : 'operandsBeforeSeparator',
-> = Put<
-  S,
-  K,
-  readonly [
-    ...(K extends keyof S ? (S[K] extends readonly unknown[] ? S[K] : readonly []) : readonly []),
-    V,
-  ]
->;
 type Digits<S extends string> = S extends ''
   ? true
   : S extends `${'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'}${infer R}`
@@ -1237,21 +1272,22 @@ type ApplyToken<
         : CobraDashOperandRejected<C, S, V> extends true
           ? never
           : S extends { operands: infer P extends readonly string[] }
-            ? AddOperand<
-                Put<
-                  Put<
-                    Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
-                    'operand1',
-                    P extends readonly [string]
-                      ? V
-                      : S extends { operand1: infer Second }
-                        ? Second
-                        : undefined
-                  >,
-                  'operand0',
-                  P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
-                >,
-                V
+            ? PutAll<
+                S,
+                {
+                  operands: readonly [...P, V];
+                  operandLast: V;
+                  operand1: P extends readonly [string]
+                    ? V
+                    : S extends { operand1: infer Second }
+                      ? Second
+                      : undefined;
+                  operand0: P extends readonly []
+                    ? V
+                    : S extends { operand0: infer F }
+                      ? F
+                      : string;
+                } & OperandList<S, V>
               >
             : never
     : ParsingEnded<C, S> extends true
@@ -2693,7 +2729,9 @@ type CheckedDispatchedArguments<
   Ctx extends CommandGrammarContext = {},
 > = Remaining extends readonly [{ readonly operand: infer W extends string }, ...infer Rest]
   ? [InvalidDispatchAlternative<C, W, Rest, Prefix, Ctx>] extends [never]
-    ? A
+    ? // The list this branch checked, not A: Remaining is distributed over a union of argument
+      // lists, and one list that names a subcommand must not accept the others.
+      readonly [...Prefix, { readonly operand: W }, ...Rest]
     : never
   : Remaining extends readonly [infer H, ...infer Rest]
     ? H extends readonly [infer K, ...unknown[]]
@@ -3099,6 +3137,43 @@ type GrepMarkerRefused<C extends GitCommandName, A extends readonly unknown[]> =
       A
     >
   : false;
+/**
+ * The longest argument list the types check; a longer one is left to the runtime check. The
+ * parser walk builds one state per list element, and a long list exceeds the compiler's
+ * instantiation depth limit ("Type instantiation is excessively deep"): about 80 elements for the
+ * commands measured here, and
+ * about 40 repeated options for the revision and diff option parsers. A longer list is accepted
+ * and checked at runtime.
+ */
+type ArgumentLimit<C extends GitCommandName, A extends readonly unknown[]> = C extends 'stash'
+  ? [Extract<A[number], { readonly operand: 'show' }>] extends [never]
+    ? 64
+    : 20 // stash show walks the diff option parser inside the dispatcher.
+  : C extends
+        | 'add'
+        | 'branch'
+        | 'clone'
+        | 'commit'
+        | 'fetch'
+        | 'merge'
+        | 'pull'
+        | 'push'
+        | 'reset'
+        | 'restore'
+        | 'status'
+        | 'switch'
+    ? 64
+    : 32;
+/** The lengths up to N, so the usual lists are measured without splitting a union. */
+type UpTo<N extends number, T extends readonly unknown[] = [], U = never> = T['length'] extends N
+  ? U | N
+  : UpTo<N, [...T, unknown], U | T['length']>;
+/** The lists of a union that are short enough to check; each list is measured on its own. */
+type CheckableLists<C extends GitCommandName, A extends readonly unknown[]> = A extends unknown
+  ? A['length'] extends UpTo<ArgumentLimit<C, A>>
+    ? A
+    : never
+  : never;
 type CheckedCommandGrammar<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3107,16 +3182,32 @@ type CheckedCommandGrammar<
   ? never
   : number extends A['length']
     ? A
-    : [Extract<A[number], readonly ['--end-of-options']>] extends [never]
-      ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
-        ? never
-        : CheckedCommandGrammarBody<C, A, Ctx>
-      : true extends
-            | EndOfOptionsRejected<C, A>
-            | BranchBareLastArgDefault<C, A>
-            | GrepMarkerRefused<C, A>
-        ? never
-        : CheckedCommandGrammarBody<C, A, Ctx>;
+    : A['length'] extends UpTo<ArgumentLimit<C, A>>
+      ? CheckedListsGrammar<C, A, Ctx>
+      : CheckableLists<C, A> extends infer L extends readonly unknown[]
+        ? [L] extends [never]
+          ? A // A list longer than the type checker can walk is left to the runtime check.
+          : [A] extends [L]
+            ? // Every list is within its own limit, though not within the limit of the union.
+              CheckedListsGrammar<C, A, Ctx>
+            : [L] extends [CheckedCommandGrammar<C, L, Ctx>]
+              ? A // The long lists of a union are left to the runtime check.
+              : never
+        : never;
+type CheckedListsGrammar<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+  Ctx extends CommandGrammarContext,
+> = [Extract<A[number], readonly ['--end-of-options']>] extends [never]
+  ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
+    ? never
+    : CheckedCommandGrammarBody<C, A, Ctx>
+  : true extends
+        | EndOfOptionsRejected<C, A>
+        | BranchBareLastArgDefault<C, A>
+        | GrepMarkerRefused<C, A>
+    ? never
+    : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */
 type CheckedCommandGrammarBody<
   C extends GitCommandName,
@@ -3341,61 +3432,171 @@ export type CheckedUsageArguments<
 /** Where a grammar-checked command runs: in a repository, or with no repository selected. */
 export type GitCommandTarget = Repo | GitContext;
 
-/** Signature of `command()` from `type-git/strict`. */
+/**
+ * The parameter type that a refused argument list meets: it names the command and, when the
+ * refusal comes from one of the command's final rules, that rule's reason. Only refused calls
+ * compute it, so accepted calls are checked as before. The key is a symbol no value can carry.
+ */
+declare const refusedArguments: unique symbol;
+export type RefusedCommandArguments<C extends GitCommandName, Reason extends string> = {
+  readonly [refusedArguments]: `git ${C}: ${Reason}`;
+};
+export type Explained<C extends GitCommandName, A extends readonly unknown[], Checked> = [
+  Checked,
+] extends [never]
+  ? 0 extends 1 & A
+    ? never // An argument typed any stays refused.
+    : RefusedCommandArguments<C, RefusalReason<C, A>>
+  : Checked;
+type GenericRefusal =
+  'a word out of place, an option without its value, a NUL, or a value Git cannot parse';
+/** The first final rule a refused state breaks, for the error message only; see CheckRules. */
+type FirstBrokenRule<S, R extends readonly Constraint[]> = R extends readonly [
+  infer H extends Constraint,
+  ...infer Rest extends readonly Constraint[],
+]
+  ? H extends { nativeWhatchangedOptIn: true } | { nativePackRedundantOptIn: true }
+    ? FirstBrokenRule<S, Rest>
+    : H extends { nativeEmptyPickaxe: true }
+      ? S extends { emptyPickaxeRejected: true }
+        ? false extends RuleStateValid<S, H>
+          ? H
+          : FirstBrokenRule<S, Rest>
+        : FirstBrokenRule<S, Rest>
+      : false extends RuleStateValid<S, H>
+        ? H
+        : FirstBrokenRule<S, Rest>
+  : never;
+type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Dispatch<C>] extends [
+  never,
+]
+  ? CommandState<C, A> extends infer S
+    ? [S] extends [never]
+      ? GenericRefusal
+      : FirstBrokenRule<S, Spec<C>['rules']> extends infer H
+        ? [H] extends [never]
+          ? GenericRefusal
+          : H extends { reason: infer R extends string }
+            ? R
+            : GenericRefusal
+        : GenericRefusal
+    : GenericRefusal
+  : GenericRefusal;
+/**
+ * Signature of `command()` from `type-git/strict`.
+ *
+ * Each overload checks the arguments through the `Checked` type parameter, whose default is
+ * filled in only after `C` and `A` are inferred. Written inline in the parameter type, the check
+ * was also evaluated against every command name while TypeScript inferred the call, which cost
+ * about 1.2 million type instantiations for the first call in a file. Keep `NoInfer` around it,
+ * so that `Checked` is never inferred from the arguments. `Checked` is not meant to be written:
+ * a type argument given for it replaces the check, as a cast would.
+ *
+ * The overloads for every command come first. A call is accepted when any overload accepts it,
+ * whatever their order, but an editor completes an unfinished argument list from the first
+ * overload, and only these overloads describe the argument words of the named command. The text
+ * overload is repeated last because TypeScript 7 reports only the last overload whose arity fits
+ * a refused call, and only this one names the rule that the arguments break.
+ */
 export interface GitCommandFunction {
-  <C extends UsageCommand, const A extends readonly unknown[]>(
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
-  <C extends UsageCommand, const A extends readonly unknown[]>(
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
-  <C extends UsageCommand, const A extends readonly unknown[]>(
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
-
-  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+  <
+    C extends UsageCommand,
+    const A extends readonly unknown[],
+    Checked = CheckedUsageArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
-  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+  <
+    C extends UsageCommand,
+    const A extends readonly unknown[],
+    Checked = CheckedUsageArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
-  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+  <
+    C extends UsageCommand,
+    const A extends readonly unknown[],
+    Checked = CheckedUsageArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
-  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+  <
+    C extends DocumentationCommand,
+    const A extends DocumentationPrefix,
+    Checked = CheckedDocumentationArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
   ): Promise<RawResult<Uint8Array>>;
-  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+  <
+    C extends DocumentationCommand,
+    const A extends DocumentationPrefix,
+    Checked = CheckedDocumentationArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
-  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+  <
+    C extends DocumentationCommand,
+    const A extends DocumentationPrefix,
+    Checked = CheckedDocumentationArguments<C, A>,
+  >(
     target: GitCommandTarget,
     command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<Checked>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
 }

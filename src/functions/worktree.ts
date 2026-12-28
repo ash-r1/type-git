@@ -8,9 +8,11 @@ import {
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
+  BareWorktree,
   Repo,
   Worktree,
   WorktreeAddOpts,
+  WorktreeListOpts,
   WorktreeLockOpts,
   WorktreeMoveOpts,
   WorktreePruneOpts,
@@ -20,7 +22,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { createWorktreeRepo, repoStateOf } from '../internal/repo-state.js';
-import { parseLines, parseWorktreeList } from '../parsers/index.js';
+import { parseLines, parseWorktreeEntries, parseWorktreeList } from '../parsers/index.js';
 
 /**
  * List all worktrees
@@ -29,15 +31,40 @@ import { parseLines, parseWorktreeList } from '../parsers/index.js';
  *
  * The `worktree` functions accept a bare repository too: Git manages the linked worktrees of a
  * bare repository the same way. Git also lists the bare repository itself, as an entry with no
- * HEAD; that entry is left out of the result, which has a `head` for every worktree.
+ * HEAD; that entry is left out of the result, which has a `head` for every worktree. With
+ * `includeBare`, it is returned too, as `{ path, bare: true }` (tell it apart with
+ * `'bare' in entry`).
  */
-export async function worktreeList(repo: Repo, opts?: ExecOpts): Promise<Worktree[]> {
+export function worktreeList(
+  repo: Repo,
+  opts: WorktreeListOpts & { includeBare: true } & ExecOpts,
+): Promise<(Worktree | BareWorktree)[]>;
+export function worktreeList(
+  repo: Repo,
+  opts?: WorktreeListOpts & { includeBare?: false | undefined } & ExecOpts,
+): Promise<Worktree[]>;
+export function worktreeList(
+  repo: Repo,
+  opts?: WorktreeListOpts & ExecOpts,
+): Promise<(Worktree | BareWorktree)[]>;
+// Never selected (the second signature matches first): `ReturnType<typeof worktreeList>` and a
+// `worktreeList` passed as a value read the last signature, which keeps them `Worktree[]`.
+export function worktreeList(
+  repo: Repo,
+  opts?: WorktreeListOpts & { includeBare?: false | undefined } & ExecOpts,
+): Promise<Worktree[]>;
+export async function worktreeList(
+  repo: Repo,
+  opts?: WorktreeListOpts & ExecOpts,
+): Promise<(Worktree | BareWorktree)[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
   });
 
-  return parseWorktreeList(result.stdout);
+  return opts?.includeBare === true
+    ? parseWorktreeEntries(result.stdout)
+    : parseWorktreeList(result.stdout);
 }
 
 /**

@@ -20,6 +20,9 @@ describe('stashCreate, stashStore and stashBranch', () => {
   let git: GitContext;
   let repo: WorktreeRepo;
   let refusesPlainCommits: boolean;
+  // Git 2.98 refreshes the index in `stash create` and answers nothing to stash (exit 0) where
+  // earlier Git exits 1 without a message for files whose timestamps alone changed.
+  let exitsOneOnTimestamps: boolean;
 
   async function run(argv: string[]): Promise<string> {
     const result = await raw(repo, argv);
@@ -44,6 +47,7 @@ describe('stashCreate, stashStore and stashBranch', () => {
     await run(['commit', '-m', 'first']);
     const [major = 0, minor = 0] = (await run(['version'])).match(/\d+/g)?.map(Number) ?? [];
     refusesPlainCommits = major > 2 || (major === 2 && minor >= 43);
+    exitsOneOnTimestamps = major < 2 || (major === 2 && minor < 98);
   });
 
   afterAll(async () => {
@@ -62,6 +66,10 @@ describe('stashCreate, stashStore and stashBranch', () => {
 
   it('passes on the silent exit 1 Git gives when only timestamps changed', async () => {
     await utimes(join(repo.workdir, 'f'), new Date(2000, 0, 1), new Date(2000, 0, 1));
+    if (!exitsOneOnTimestamps) {
+      expect(await stashCreate(repo)).toBeUndefined();
+      return;
+    }
     const error = await stashCreate(repo).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({ kind: 'NonZeroExit', context: { exitCode: 1 } });

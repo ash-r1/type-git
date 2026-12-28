@@ -20420,6 +20420,11 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "dispatch": {

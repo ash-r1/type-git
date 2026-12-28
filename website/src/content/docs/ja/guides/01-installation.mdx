@@ -13,6 +13,8 @@ description: 各ランタイムへのtype-gitのインストール方法
 
 `tsconfig.json` で `skipLibCheck: true` にすることを勧めます。型宣言が大きく、これがないとコンパイラーがすべての宣言を検査します。TypeScript 5.9で4行のアプリケーションを測ったところ、型検査の時間はメインエントリーだけで約5.6秒から0.7秒に、`type-git/strict` も読み込むと約19秒から5秒に減りました。有効にしても、自分のコードは型宣言に照らして検査されます。
 
+`type-git/strict` には `strictNullChecks`（`strict: true` に含まれます）が必要です。`command()` が検査する状態では、指定しなかったオプションが `undefined` になるため、この設定がないとほとんどの `command()` 呼び出しが拒否されます。ほかのエントリーはどちらの設定でも型検査できます。
+
 ## パッケージのインストール
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
