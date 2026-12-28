@@ -136,7 +136,7 @@ describe('revision pseudo-options read in order', () => {
     }
   });
 
-  it('refuses --reflog with --graph while --no-walk holds and no --not precedes it', () => {
+  it('refuses --reflog with --graph while --no-walk holds and no --not appears anywhere', () => {
     for (const row of REFLOG_GRAPH) {
       expect({ row, accepted: accepted(row) }).toEqual({ row, accepted: row.valid });
     }
