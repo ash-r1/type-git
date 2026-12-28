@@ -19,6 +19,12 @@ import type {
   StreamHandler,
 } from '../../core/adapters.js';
 import type { Capabilities } from '../../core/types.js';
+import {
+  PROCESS_TABLE_TIMEOUT_MS,
+  type ProcessEntry,
+  parsePsTable,
+  signalWithGroupDescendants,
+} from '../../internal/process-tree.js';
 
 // Deno global type declarations
 declare const Deno: {
@@ -44,6 +50,7 @@ declare const Deno: {
       kill(signal?: string): void;
       ref(): void;
       unref(): void;
+      output(): Promise<{ success: boolean; stdout: Uint8Array }>;
     };
     output(): Promise<{
       success: boolean;
@@ -56,7 +63,104 @@ declare const Deno: {
   env: {
     toObject(): Record<string, string>;
   };
+  readonly pid: number;
+  readonly build: { readonly os: string };
+  readonly permissions: {
+    querySync(descriptor: { name: 'run'; command?: string }): {
+      state: 'granted' | 'denied' | 'prompt';
+    };
+  };
+  kill(pid: number, signal: string): void;
 };
+
+/**
+ * Read the process table with `/bin/ps` (see `internal/process-tree.ts`), or resolve undefined when
+ * the permission it needs has not been granted (querying a permission never prompts, while using
+ * one that was not granted could), when `ps` fails, or when it has not finished within
+ * {@link PROCESS_TABLE_TIMEOUT_MS} (it is then killed). Signalling another process and running
+ * `ps` both need `--allow-run` without a program list. Linux `/proc` is not read: Deno 2.9 refuses
+ * it unless the program runs with `-A`. Windows: undefined, so only Git is signalled there.
+ */
+async function readDenoProcessTable(): Promise<readonly ProcessEntry[] | undefined> {
+  if (
+    Deno.build.os === 'windows' ||
+    Deno.permissions.querySync({ name: 'run' }).state !== 'granted'
+  ) {
+    return undefined;
+  }
+  const ps = new Deno.Command('/bin/ps', {
+    args: ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid='],
+    stdin: 'null',
+    stdout: 'piped',
+    stderr: 'null',
+  }).spawn();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<undefined>((resolve) => {
+    timer = setTimeout((): void => {
+      try {
+        ps.kill('SIGKILL');
+      } catch {
+        // It has just exited.
+      }
+      resolve(undefined);
+    }, PROCESS_TABLE_TIMEOUT_MS);
+  });
+  const read = ps
+    .output()
+    .then((result) =>
+      result.success ? parsePsTable(new TextDecoder().decode(result.stdout)) : undefined,
+    );
+  try {
+    return await Promise.race([read, timedOut]);
+  } finally {
+    clearTimeout(timer);
+    // A ps that outlives the timeout must neither keep the program alive nor reject unhandled.
+    ps.unref();
+    read.catch(() => undefined);
+  }
+}
+
+/** {@link killCommand} catches its own failures; this keeps a fire-and-forget call quiet. */
+function ignoreKillFailure(): void {
+  // Nothing to do.
+}
+
+/**
+ * Signal the child and its descendants that are still in its process group (Git's remote helpers,
+ * for example, which Git does not stop itself); see `internal/process-tree.ts`. Deno can only run
+ * `ps` asynchronously, so the child is signalled once the table has been read (or the read has
+ * failed or timed out). `isRunning` says whether Deno has not yet reported the child's exit.
+ */
+async function killCommand(
+  child: { pid: number; kill(sig?: string): void },
+  isRunning: () => boolean,
+  signal: 'SIGTERM' | 'SIGKILL',
+): Promise<void> {
+  let table: readonly ProcessEntry[] | undefined;
+  if (isRunning()) {
+    try {
+      table = await readDenoProcessTable();
+    } catch {
+      // Signal only the child, as before.
+    }
+  }
+  signalWithGroupDescendants({
+    pid: child.pid,
+    // The table was read while the child was running. If it has exited during the read, its
+    // descendants may have exited too and their pids been reused, so none of them is signalled.
+    running: table !== undefined && isRunning(),
+    parentPid: Deno.pid,
+    readTable: () => table,
+    signalChild: (): void => {
+      try {
+        child.kill(signal);
+      } catch {
+        // Process may have already exited
+      }
+    },
+    signalPid: (pid: number): void => Deno.kill(pid, signal),
+  });
+}
 
 /**
  * Resolve the environment options passed to `Deno.Command`.
@@ -248,6 +352,14 @@ export class DenoExecAdapter implements ExecAdapter {
       markAborted = resolve;
     });
     const child = cmd.spawn();
+    // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
+    // the listed process is this program's child guards that moment.
+    let running = true;
+    const markReaped = (): void => {
+      running = false;
+    };
+    child.status.then(markReaped, markReaped);
+    const isRunning = (): boolean => running;
     const stdinPromise = writeStdin(
       options.stdin === undefined ? null : child.stdin,
       options.stdin,
@@ -257,11 +369,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      try {
-        child.kill(killSignal);
-      } catch {
-        // Process may have already exited
-      }
+      killCommand(child, isRunning, killSignal).catch(ignoreKillFailure);
     };
 
     if (signal) {
@@ -394,6 +502,14 @@ export class DenoExecAdapter implements ExecAdapter {
       markAborted = resolve;
     });
     const child = cmd.spawn();
+    // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
+    // the listed process is this program's child guards that moment.
+    let running = true;
+    const markReaped = (): void => {
+      running = false;
+    };
+    child.status.then(markReaped, markReaped);
+    const isRunning = (): boolean => running;
     const stdinPromise = writeStdin(
       options.stdin === undefined ? null : child.stdin,
       options.stdin,
@@ -402,11 +518,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      try {
-        child.kill(killSignal);
-      } catch {
-        // Process may have already exited
-      }
+      killCommand(child, isRunning, killSignal).catch(ignoreKillFailure);
     };
 
     if (signal) {
@@ -472,19 +584,11 @@ export class DenoExecAdapter implements ExecAdapter {
         if (exited) {
           return;
         }
-        try {
-          child.kill(sig ?? 'SIGTERM');
-        } catch {
-          // Process may have already exited
-        }
+        killCommand(child, isRunning, sig ?? 'SIGTERM').catch(ignoreKillFailure);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (!exited) {
-          try {
-            child.kill('SIGTERM');
-          } catch {
-            // Process may have already exited
-          }
+          await killCommand(child, isRunning, 'SIGTERM');
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

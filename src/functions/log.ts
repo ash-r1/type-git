@@ -4,6 +4,7 @@ import type { Commit, LogOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
+import { checkedPathList } from './shared.js';
 
 /**
  * Get commit log
@@ -125,8 +126,10 @@ export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit
     args.push(checkedRevision('log', 'ref', opts.ref));
   }
 
-  if (opts?.paths && opts.paths.length > 0) {
-    args.push('--', ...opts.paths);
+  // A string spread here would become one path per character.
+  const paths = opts?.paths === undefined ? [] : checkedPathList('log', 'paths', opts.paths);
+  if (paths.length > 0) {
+    args.push('--', ...paths);
   }
 
   const result = await runner.runOrThrow(context, args, {
