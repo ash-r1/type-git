@@ -399,6 +399,27 @@ committed, so deleting it does not lose the file it locks. The aborted operation
 have stopped half way (a commit object written but the branch not moved, or a checkout that
 updated part of the worktree), so check the state with `git status` before going on.
 
+### Aborting a transfer
+
+The following was checked with real Git (2.43 on Linux, 2.56.1 on macOS and Windows) and
+git-lfs 3.8.1, with each of the Node, Bun and Deno adapters, by aborting while data was flowing:
+`clone`, `fetch` and `push` over smart HTTP and over ssh (with a `GIT_SSH_COMMAND` script in
+place of an ssh client), and `lfsPull` and `lfsPush` over HTTP. In every case the call rejected
+with kind `Aborted`; no Git process, remote helper, ssh command or git-lfs process of the call
+was left running; the repository held no lock files and no `tmp_*` pack files; an aborted
+`clone` removed its destination; and running the same command again in the same repository
+succeeded (`git fsck` reported no errors afterwards).
+
+- The server is a separate matter. A smart HTTP server can keep its `git receive-pack` running
+  after the client has gone, until it notices that the connection is closed.
+- git-lfs keeps the part of each object it had downloaded when `git lfs pull` was aborted, under
+  `.git/lfs/incomplete/` (seen on Linux and macOS). A later pull that succeeds does not remove
+  them, nor does `git lfs prune`, and type-git leaves them too. They can be deleted when no
+  git-lfs process is running in the repository.
+- Not checked: a real ssh client (OpenSSH, including connection sharing with `ControlMaster`,
+  or PuTTY's `plink`), a credential helper that is waiting for input, transfers through a
+  proxy, partial clones, and `clone --recurse-submodules`.
+
 ## Without `spawnBytes`
 
 `spawnBytes` is optional. Without it, any call that requests byte output
