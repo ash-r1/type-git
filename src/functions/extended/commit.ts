@@ -34,9 +34,10 @@ export async function commitEx(
   opts?: CommitOpts & ExecOpts,
 ): Promise<CommitResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
-  const runner = repoRunner.forCall(opts?.env);
-  // Read before the first await (forCall has checked env), so every process gets the same values.
-  const env = opts?.env === undefined ? undefined : { ...opts.env };
+  // Read before the first await (forCall checks env), so every process gets the same values.
+  const callEnv = opts?.env;
+  const runner = repoRunner.forCall(callEnv);
+  const env = callEnv === undefined ? undefined : { ...callEnv };
   const signal = opts?.signal;
   await commit(repo, opts);
 

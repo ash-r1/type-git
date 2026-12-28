@@ -21,4 +21,7 @@ itself (`GIT_LITERAL_PATHSPECS`, `GIT_LFS_SKIP_SMUDGE`, `GIT_LFS_FORCE_PROGRESS`
 
 On Windows, a variable in the context's `env` or the call's `env` now replaces an inherited
 variable whose name differs only in case (such as `PATH` and `Path`) instead of reaching Git
-next to it, so `pathPrefix` applies to the value Git uses.
+next to it, so `pathPrefix` applies to the value Git uses. `openRepo()`'s `env` replaces the
+context's variable the same way, and when one `env` object holds several case variants of a
+name, the last one wins. A `__proto__` name in a context's or `openRepo()`'s `env` stays an
+ordinary variable.

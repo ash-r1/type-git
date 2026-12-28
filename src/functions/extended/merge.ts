@@ -80,15 +80,18 @@ export async function mergeEx(
   if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
     throw new GitArgumentError('mergeEx: pass the options once, without a branch');
   }
-  const control = (
-    typeof branchOrOpts === 'object' && branchOrOpts !== null ? branchOrOpts : maybeOpts
-  ) as (ExecOpts & { abort?: boolean; continue?: boolean; quit?: boolean }) | undefined;
+  const isControl = typeof branchOrOpts === 'object' && branchOrOpts !== null;
+  // Read once: merge() gets the options after awaits, and every process uses the same env.
+  const opts = isControl ? undefined : snapshotOptions(maybeOpts, MERGE_OPTION_KEYS);
+  const control = (isControl ? branchOrOpts : opts) as
+    | (ExecOpts & { abort?: boolean; continue?: boolean; quit?: boolean })
+    | undefined;
   const runner = repoRunner.forCall(control?.env);
   if (control?.abort || control?.quit) {
     await (merge as (r: WorktreeRepo, b: unknown, o?: unknown) => Promise<unknown>)(
       repo,
       branchOrOpts,
-      maybeOpts,
+      opts,
     );
     return { success: true };
   }
@@ -111,8 +114,6 @@ export async function mergeEx(
   }
 
   const branch = branchOrOpts;
-  // Read once: merge() gets the options after two awaits.
-  const opts = snapshotOptions(maybeOpts, MERGE_OPTION_KEYS);
   const signal = opts?.signal;
   // HEAD before the merge; an unborn branch has none.
   const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {

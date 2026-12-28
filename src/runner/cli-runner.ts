@@ -430,7 +430,13 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
         }
       }
     }
-    env[name] = value;
+    // defineProperty keeps a `__proto__` name an own variable instead of a prototype change.
+    Object.defineProperty(env, name, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
 }
 
@@ -649,7 +655,9 @@ export class CliRunner {
    * Used to create a runner for a specific repository with custom environment
    */
   public withOptions(options: CliRunnerOptions): CliRunner {
-    return this.derive(options, { ...this.baseEnv, ...options.env });
+    const env = { ...this.baseEnv };
+    applyEnvOverride(env, options.env ?? {});
+    return this.derive(options, env);
   }
 
   /**

@@ -419,6 +419,39 @@ describe('CliRunner', () => {
       expect(Object.values(env).join(';')).toContain(`${process.cwd()}\\local`);
     });
 
+    it('lets an open-time Windows env replace every case variant of the context env', async () => {
+      const adapters = createMockAdapters();
+      const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      try {
+        const runner = new CliRunner(adapters, {
+          env: { TG_CASE_VAR: 'context-upper', ['Tg_Case_Var']: 'context-mixed' },
+        }).withOptions({ env: { TG_CASE_VAR: 'open' } });
+        await runner.run({ type: 'bare', gitDir: 'C:\\repo.git' }, ['log']);
+      } finally {
+        if (platform) {
+          Object.defineProperty(process, 'platform', platform);
+        }
+      }
+
+      const env = vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env ?? {};
+      const variants = Object.keys(env).filter((key) => key.toLowerCase() === 'tg_case_var');
+      expect(variants.map((key) => [key, env[key]])).toEqual([['TG_CASE_VAR', 'open']]);
+    });
+
+    it('keeps a __proto__ variable of the context env as a variable', async () => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters, {
+        env: JSON.parse('{"__proto__": "kept", "TG_AFTER": "1"}') as Record<string, string>,
+      });
+      await runner.run({ type: 'global' }, ['version']);
+
+      const env = vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env ?? {};
+      expect(Object.getPrototypeOf(env)).toBe(Object.prototype);
+      expect(Object.getOwnPropertyDescriptor(env, '__proto__')?.value).toBe('kept');
+      expect(env.TG_AFTER).toBe('1');
+    });
+
     it('should merge options with withOptions()', async () => {
       const adapters = createMockAdapters();
       const baseRunner = new CliRunner(adapters, {
