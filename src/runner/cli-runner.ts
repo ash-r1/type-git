@@ -1600,7 +1600,12 @@ export class CliRunner {
     }
     // `stash pop`/`stash apply` report a conflict only on stdout.
     const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
-    return conflict ?? `Git exited with code ${result.exitCode}`;
+    return (
+      conflict ??
+      (result.signal
+        ? `Git was stopped by ${result.signal}`
+        : `Git exited with code ${result.exitCode}`)
+    );
   }
 
   /**

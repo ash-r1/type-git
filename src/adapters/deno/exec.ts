@@ -183,19 +183,23 @@ function resolveChildEnvOptions(
 }
 
 /**
- * Create an async iterable from a ReadableStream
+ * Create an async iterable from a ReadableStream. A caller that stops iterating before the end
+ * cancels the stream and calls `onAbandon`, as Node destroys a stream it stops reading.
  */
 async function* streamToAsyncIterable(
   stream: ReadableStream<Uint8Array>,
+  onAbandon?: () => void,
 ): AsyncGenerator<string, void, unknown> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let finished = false;
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
+        finished = true;
         break;
       }
 
@@ -213,6 +217,11 @@ async function* streamToAsyncIterable(
       yield buffer;
     }
   } finally {
+    if (!finished) {
+      // A tee'd branch finishes cancelling only once the other branch is cancelled too.
+      onAbandon?.();
+      await reader.cancel().catch(() => undefined);
+    }
     reader.releaseLock();
   }
 }
@@ -229,24 +238,30 @@ function fits(result: string, text: string): boolean {
  * Read all data from a ReadableStream as a string, up to the longest string V8 can build. Past
  * it, `limit: 'throw'` stops the reading and throws {@link OutputOverflow}, `'drop'` reads and
  * discards the rest and returns `undefined`, and `'truncate'` reads the rest and returns the text
- * that fitted. `onChunk` sees every chunk in each mode.
+ * that fitted. `onChunk` sees every chunk in each mode. Once `abandon` aborts, the reading stops
+ * with the text read so far.
  */
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
   limit?: 'throw' | 'truncate',
+  abandon?: AbortSignal,
 ): Promise<string>;
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk: ((text: string) => void) | undefined,
   limit: 'drop',
+  abandon?: AbortSignal,
 ): Promise<string | undefined>;
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
   limit: 'throw' | 'drop' | 'truncate' = 'throw',
+  abandon?: AbortSignal,
 ): Promise<string | undefined> {
   const reader = stream.getReader();
+  // Stop reading, with the text read so far, once the caller abandons the stream.
+  abandon?.addEventListener('abort', () => reader.cancel().catch(() => undefined), { once: true });
   const decoder = new TextDecoder();
   let result = '';
   let overflowed = false;
@@ -506,7 +521,8 @@ export class DenoExecAdapter implements ExecAdapter {
       return {
         stdout,
         stderr,
-        exitCode: status.code,
+        // Deno reports 128 + the signal number; the adapter contract (and Node) say -1.
+        exitCode: status.signal ? -1 : status.code,
         signal: status.signal ?? undefined,
         aborted,
         ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
@@ -586,6 +602,10 @@ export class DenoExecAdapter implements ExecAdapter {
 
     const [stdout1, stdout2] = stdoutTee;
     const [stderr1, stderr2] = stderrTee;
+    // A caller that stops iterating a stream cancels both of its branches, so the pipe closes as
+    // in Node. (A generator that never started, returned before its first next(), cancels nothing.)
+    const stdoutAbandoned = new AbortController();
+    const stderrAbandoned = new AbortController();
 
     // Track whether process has exited (Deno doesn't have synchronous exitCode)
     let exited = false;
@@ -596,8 +616,8 @@ export class DenoExecAdapter implements ExecAdapter {
       try {
         const [collected, stderr, status] = await Promise.all([
           // The lines keep streaming; only the collected result of wait() may not fit.
-          readStream(stdout2, undefined, 'drop'),
-          readStream(stderr2, undefined, 'truncate'),
+          readStream(stdout2, undefined, 'drop', stdoutAbandoned.signal),
+          readStream(stderr2, undefined, 'truncate', stderrAbandoned.signal),
           child.status,
         ]);
         if (collected === undefined) {
@@ -614,7 +634,7 @@ export class DenoExecAdapter implements ExecAdapter {
         return {
           stdout,
           stderr,
-          exitCode: status.code,
+          exitCode: status.signal ? -1 : status.code,
           signal: status.signal ?? undefined,
           aborted,
           ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
@@ -625,8 +645,8 @@ export class DenoExecAdapter implements ExecAdapter {
     })();
 
     return {
-      stdout: streamToAsyncIterable(stdout1),
-      stderr: streamToAsyncIterable(stderr1),
+      stdout: streamToAsyncIterable(stdout1, () => stdoutAbandoned.abort()),
+      stderr: streamToAsyncIterable(stderr1, () => stderrAbandoned.abort()),
       // Rejected only when asked for, so a caller that only reads the lines is not affected.
       wait: (): Promise<SpawnResult> =>
         waitPromise.then((result) => {

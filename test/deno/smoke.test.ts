@@ -139,6 +139,12 @@ describe('DenoExecAdapter', () => {
       }
     });
 
+    it('reports exit code -1 for a process stopped by a signal', async () => {
+      const result = await adapter.spawn({ argv: ['sh', '-c', 'kill -TERM $$'] });
+      assertEquals(result.signal, 'SIGTERM');
+      assertEquals(result.exitCode, -1);
+    });
+
     it('handles abort signal', async () => {
       const controller = new AbortController();
 
@@ -339,6 +345,37 @@ describe('DenoExecAdapter', () => {
 
       assertEquals(lines, ['line1', 'line2']);
       assertEquals(result.exitCode, 0);
+    });
+
+    it('stops the process when the caller stops reading stdout', async () => {
+      const handle = adapter.spawnStreaming({
+        // Bounded, so that a writer that is not stopped fails the test instead of hanging it.
+        argv: ['sh', '-c', 'i=0; while [ $i -lt 1000000 ]; do echo line; i=$((i+1)); done'],
+      });
+      let count = 0;
+      for await (const _line of handle.stdout) {
+        if (++count === 3) {
+          break;
+        }
+      }
+      // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
+      const result = await handle.wait();
+      assertEquals(result.signal, 'SIGPIPE');
+      assertEquals(result.exitCode, -1);
+    });
+
+    it('returns at once when the caller stops reading stderr', async () => {
+      const handle = adapter.spawnStreaming({
+        argv: ['sh', '-c', 'echo err >&2; sleep 5'],
+      });
+      const started = Date.now();
+      for await (const _line of handle.stderr) {
+        break;
+      }
+      handle.kill('SIGKILL');
+      const result = await handle.wait();
+      assertEquals(result.signal, 'SIGKILL');
+      assertEquals(Date.now() - started < 3000, true);
     });
 
     it('can kill process', async () => {

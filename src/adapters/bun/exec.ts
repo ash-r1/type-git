@@ -88,19 +88,23 @@ function resolveChildEnv(
 }
 
 /**
- * Create an async iterable from a ReadableStream
+ * Create an async iterable from a ReadableStream. A caller that stops iterating before the end
+ * cancels the stream and calls `onAbandon`, as Node destroys a stream it stops reading.
  */
 async function* streamToAsyncIterable(
   stream: ReadableStream<Uint8Array>,
+  onAbandon?: () => void,
 ): AsyncGenerator<string, void, unknown> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let finished = false;
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
+        finished = true;
         break;
       }
 
@@ -118,6 +122,11 @@ async function* streamToAsyncIterable(
       yield buffer;
     }
   } finally {
+    if (!finished) {
+      // A tee'd branch finishes cancelling only once the other branch is cancelled too.
+      onAbandon?.();
+      await reader.cancel().catch(() => undefined);
+    }
     reader.releaseLock();
   }
 }
@@ -128,10 +137,13 @@ async function* streamToAsyncIterable(
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
+  abandon?: AbortSignal,
 ): Promise<string> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let result = '';
+  // Stop reading, with the text read so far, once the caller abandons the stream.
+  abandon?.addEventListener('abort', () => reader.cancel().catch(() => undefined), { once: true });
 
   try {
     while (true) {
@@ -360,7 +372,8 @@ export class BunExecAdapter implements ExecAdapter {
       return {
         stdout,
         stderr,
-        exitCode,
+        // Bun reports 128 + the signal number; the adapter contract (and Node) say -1.
+        exitCode: proc.signalCode ? -1 : exitCode,
         signal: proc.signalCode ?? undefined,
         aborted,
       };
@@ -420,19 +433,23 @@ export class BunExecAdapter implements ExecAdapter {
 
     const [stdout1, stdout2] = stdoutTee;
     const [stderr1, stderr2] = stderrTee;
+    // A caller that stops iterating a stream cancels both of its branches, so the pipe closes as
+    // in Node. (A generator that never started, returned before its first next(), cancels nothing.)
+    const stdoutAbandoned = new AbortController();
+    const stderrAbandoned = new AbortController();
 
     const waitPromise = (async (): Promise<SpawnResult> => {
       try {
         const [stdout, stderr, exitCode] = await Promise.all([
-          readStream(stdout2),
-          readStream(stderr2),
+          readStream(stdout2, undefined, stdoutAbandoned.signal),
+          readStream(stderr2, undefined, stderrAbandoned.signal),
           proc.exited,
         ]);
 
         return {
           stdout,
           stderr,
-          exitCode,
+          exitCode: proc.signalCode ? -1 : exitCode,
           signal: proc.signalCode ?? undefined,
           aborted,
         };
@@ -442,8 +459,8 @@ export class BunExecAdapter implements ExecAdapter {
     })();
 
     return {
-      stdout: streamToAsyncIterable(stdout1),
-      stderr: streamToAsyncIterable(stderr1),
+      stdout: streamToAsyncIterable(stdout1, () => stdoutAbandoned.abort()),
+      stderr: streamToAsyncIterable(stderr1, () => stderrAbandoned.abort()),
       wait: (): Promise<SpawnResult> => waitPromise,
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
         killCommand(proc, sig ?? 'SIGTERM');

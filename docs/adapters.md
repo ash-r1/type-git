@@ -186,7 +186,9 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
 
 Resolve with `SpawnResult`:
 
-- `exitCode`: the process exit code, or `-1` when unknown (for example, killed by a signal).
+- `exitCode`: the process exit code, or `-1` when unknown or when a signal stopped the process
+  (the built-in adapters report `-1` then, not the shell's `128 + n`, wherever the runtime reports
+  the signal; Deno on Windows reports none, so a killed process there has an ordinary code).
 - `signal`: the terminating signal name, if any.
 - `aborted`: `true` when the process was stopped because `signal` fired.
 - `stdout` / `stderr`: the complete output. `stderr` is always text.
@@ -200,6 +202,10 @@ about 536 million characters); in Node appending past it would throw where no ca
 it, and in Deno Git would be left blocked on the full pipe. The runner
 adds the command to that error. Bytes output (`spawnBytes`) is not bound by the string length.
 `spawnStreaming` keeps streaming the lines in that case, and only its `wait()` rejects.
+
+A caller that stops iterating a `spawnStreaming` handle's `stdout` or `stderr` early (`break`)
+closes that pipe in all three built-in adapters, so Git stops at its next write to it (`SIGPIPE`)
+instead of running on while the adapter collects the rest for `wait()`.
 
 `handlers.onStderr` is supplied only when progress callbacks or trace hooks need incremental
 stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used by the runner.

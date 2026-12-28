@@ -143,6 +143,12 @@ describe('BunExecAdapter', () => {
       expect(result.aborted).toBe(true);
     });
 
+    test('reports exit code -1 for a process stopped by a signal', async () => {
+      const result = await adapter.spawn({ argv: ['sh', '-c', 'kill -TERM $$'] });
+      expect(result.signal).toBe('SIGTERM');
+      expect(result.exitCode).toBe(-1);
+    });
+
     test('kills with killSignal on abort', async () => {
       const controller = new AbortController();
       const resultPromise = adapter.spawn({
@@ -300,6 +306,37 @@ describe('BunExecAdapter', () => {
 
       expect(lines).toEqual(['line1', 'line2']);
       expect(result.exitCode).toBe(0);
+    });
+
+    test('stops the process when the caller stops reading stdout', async () => {
+      const handle = adapter.spawnStreaming({
+        // Bounded, so that a writer that is not stopped fails the test instead of hanging it.
+        argv: ['sh', '-c', 'i=0; while [ $i -lt 1000000 ]; do echo line; i=$((i+1)); done'],
+      });
+      let count = 0;
+      for await (const _line of handle.stdout) {
+        if (++count === 3) {
+          break;
+        }
+      }
+      // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
+      const result = await handle.wait();
+      expect(result.signal).toBe('SIGPIPE');
+      expect(result.exitCode).toBe(-1);
+    });
+
+    test('returns at once when the caller stops reading stderr', async () => {
+      const handle = adapter.spawnStreaming({
+        argv: ['sh', '-c', 'echo err >&2; sleep 5'],
+      });
+      const started = Date.now();
+      for await (const _line of handle.stderr) {
+        break;
+      }
+      handle.kill('SIGKILL');
+      const result = await handle.wait();
+      expect(result.signal).toBe('SIGKILL');
+      expect(Date.now() - started < 3000).toBe(true);
     });
 
     test('can kill process', async () => {
