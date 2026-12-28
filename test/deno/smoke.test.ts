@@ -28,6 +28,7 @@ import { createDenoAdapters, createContext } from '../../src/adapters/deno/index
  * Set TYPE_GIT_USE_LEGACY_VERSION=true for testing with Git 2.25.x
  */
 const USE_LEGACY_VERSION = Deno.env.get('TYPE_GIT_USE_LEGACY_VERSION') === 'true';
+const isWindows = Deno.build.os === 'windows';
 
 describe('DenoExecAdapter', () => {
   const adapter = new DenoExecAdapter();
@@ -141,8 +142,14 @@ describe('DenoExecAdapter', () => {
 
     it('reports exit code -1 for a process stopped by a signal', async () => {
       const result = await adapter.spawn({ argv: ['sh', '-c', 'kill -TERM $$'] });
-      assertEquals(result.signal, 'SIGTERM');
-      assertEquals(result.exitCode, -1);
+      if (isWindows) {
+        // Windows has no signals: Git for Windows' sh ends itself with an exit code instead.
+        assertEquals(result.signal, undefined);
+        assert(result.exitCode !== 0 && result.exitCode !== -1, String(result.exitCode));
+      } else {
+        assertEquals(result.signal, 'SIGTERM');
+        assertEquals(result.exitCode, -1);
+      }
     });
 
     it('handles abort signal', async () => {
@@ -360,8 +367,14 @@ describe('DenoExecAdapter', () => {
       }
       // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
       const result = await handle.wait();
-      assertEquals(result.signal, 'SIGPIPE');
-      assertEquals(result.exitCode, -1);
+      if (isWindows) {
+        // Windows has no signals: the writer exits with an exit code instead.
+        assertEquals(result.signal, undefined);
+        assert(result.exitCode !== 0, String(result.exitCode));
+      } else {
+        assertEquals(result.signal, 'SIGPIPE');
+        assertEquals(result.exitCode, -1);
+      }
     });
 
     it('returns at once when the caller stops reading stderr', async () => {
@@ -374,7 +387,8 @@ describe('DenoExecAdapter', () => {
       }
       handle.kill('SIGKILL');
       const result = await handle.wait();
-      assertEquals(result.signal, 'SIGKILL');
+      // Deno reports no signal on Windows, where the process is ended with an exit code.
+      assertEquals(result.signal, isWindows ? undefined : 'SIGKILL');
       assertEquals(Date.now() - started < 3000, true);
     });
 
@@ -386,7 +400,12 @@ describe('DenoExecAdapter', () => {
       handle.kill();
       const result = await handle.wait();
 
-      assertExists(result.signal);
+      if (isWindows) {
+        // Deno reports no signal on Windows, where the process is ended with an exit code.
+        assert(result.exitCode !== 0, String(result.exitCode));
+      } else {
+        assertExists(result.signal);
+      }
     });
   });
 });

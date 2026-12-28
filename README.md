@@ -773,7 +773,7 @@ and typed API exceptions separately.
 - **Node.js**: Unit and real-Git integration tests run in CI on Linux, Windows and macOS
   with Node.js 20, 22, and 24. A separate job checks legacy Git 2.25 compatibility.
 - **Bun and Deno**: Adapter smoke tests and a shared repository contract suite run on Linux,
-  the smoke tests also on macOS, and platform tests (working directory errors, lock files left
+  the smoke tests also on macOS and Windows, and platform tests (working directory errors, lock files left
   by an abort, and an aborted `clone`, `fetch` and `push` stopping Git's remote helper) run on
   Linux, macOS and Windows. Their test coverage is narrower than Node.js; cross-runtime behavior
   still needs more real-application feedback.

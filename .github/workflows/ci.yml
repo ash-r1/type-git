@@ -314,13 +314,12 @@ jobs:
         run: >-
           deno test --allow-run --allow-read --allow-write --allow-env --allow-net
           --config deno.json test/deno/runtime-platform.test.ts
-      # The smoke tests (the Linux jobs above) pass on macOS too. On Windows several of them check
-      # POSIX signal names, so they run on Linux and macOS only.
+      # The smoke tests of the Linux jobs above, on this platform too.
       - name: Run smoke tests (Bun)
-        if: matrix.runtime == 'Bun' && runner.os == 'macOS'
+        if: matrix.runtime == 'Bun'
         run: bun test --timeout 30000 test/bun/smoke.test.ts
       - name: Run smoke tests (Deno)
-        if: matrix.runtime == 'Deno' && runner.os == 'macOS'
+        if: matrix.runtime == 'Deno'
         run: >-
           deno test --allow-run --allow-read --allow-write --allow-env --allow-net
           --config deno.json test/deno/smoke.test.ts

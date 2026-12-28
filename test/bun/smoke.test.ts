@@ -145,8 +145,14 @@ describe('BunExecAdapter', () => {
 
     test('reports exit code -1 for a process stopped by a signal', async () => {
       const result = await adapter.spawn({ argv: ['sh', '-c', 'kill -TERM $$'] });
-      expect(result.signal).toBe('SIGTERM');
-      expect(result.exitCode).toBe(-1);
+      if (process.platform === 'win32') {
+        // Windows has no signals: Git for Windows' sh ends itself with an exit code instead.
+        expect(result.signal).toBeUndefined();
+        expect(result.exitCode).not.toBe(0);
+      } else {
+        expect(result.signal).toBe('SIGTERM');
+        expect(result.exitCode).toBe(-1);
+      }
     });
 
     test('kills with killSignal on abort', async () => {
@@ -322,9 +328,9 @@ describe('BunExecAdapter', () => {
       }
       // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
       const result = await handle.wait();
-      if (process.platform === 'darwin') {
-        // Bun on macOS starts its children with SIGPIPE blocked: the writer gets EPIPE instead and
-        // exits on it (Git with exit code 141).
+      if (process.platform === 'darwin' || process.platform === 'win32') {
+        // Bun on macOS starts its children with SIGPIPE blocked, and Windows has no signals: the
+        // writer gets EPIPE instead and exits on it (Git with exit code 141 on macOS).
         expect(result.exitCode).not.toBe(0);
       } else {
         expect(result.signal).toBe('SIGPIPE');
@@ -332,7 +338,10 @@ describe('BunExecAdapter', () => {
       }
     });
 
-    test('returns at once when the caller stops reading stderr', async () => {
+    // On Windows the sh's `sleep` is started through MSYS2's fork emulation and is no longer a
+    // descendant that can be found once sh is ended, so it keeps the pipes open for its 5 seconds.
+    const stderrTest = test.skipIf(process.platform === 'win32');
+    stderrTest('returns at once when the caller stops reading stderr', async () => {
       const handle = adapter.spawnStreaming({
         argv: ['sh', '-c', 'echo err >&2; sleep 5'],
       });
