@@ -13005,6 +13005,91 @@
       "origin": "git",
       "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff.c:cmd_diff (git_diff_ui_config)",
       "reason": "--diff-merges=m selects the default merge format, which git diff keeps as separate, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff.end-of-options-separator-word",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "diff.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "diff.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments; with exactly two such words, a path outside the repository (\"..\") selects the implicit no-index mode instead. type-git refuses the dash word in both cases."
+    },
+    {
+      "id": "diff.end-of-options-no-index-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "no-index-word"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/diff.c:cmd_diff (explicit --no-index loop)",
+      "reason": "cmd_diff scans the words before the first \"--\" for --no-index and reads past --end-of-options, so an operand \"--no-index\" that only dash words precede after the marker selects the no-index mode, whose own option pass reads the marker and the later words as paths. After a word without a leading dash the scan has stopped, and Git refuses the word as an option after a non-option argument unless a ref has that name; type-git refuses it before \"--\" in both places."
     }
   ],
   "diff-files": [

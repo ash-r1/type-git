@@ -1655,9 +1655,18 @@ still exits. A typed marker that the option pass does not stop at is refused: af
 LASTARG_DEFAULT option such as branch `--contains` or `--merged`, Git takes it as the option's
 value. The implicit push `stash --end-of-options ...` is accepted: cmd_stash retains the marker
 and push_stash consumes it (see the next section). The rule applies only after a consumed marker: a later `['--']` without one keeps
-the reading described above (reset's later marker is a path). `diff` still refuses the marker:
-`cmd_diff` scans the words before the first `--` for `--no-index` and reads past
-`--end-of-options`, so `diff --end-of-options --no-index a b` selects the no-index mode.
+the reading described above (reset's later marker is a path).
+
+`diff` accepts the marker too, read as `log` reads it: setup_revisions consumes it and every
+later word is a revision or path, so a later `--` is the separator, spelled `['--']`
+(`{ operand: '--' }` there is refused). `cmd_diff` first scans the words before the first `--` for
+`--no-index` and reads past the marker, so `diff --end-of-options --no-index a b` selects the
+no-index mode: an operand `--no-index` before `--` after the marker is refused. The scan also
+reads past `--` and dash operands after the marker, so a path outside the repository selects the
+implicit no-index mode, whose option pass reads those words as more paths (usage, exit 129); like
+the other outside-repository outcomes, that is left to Git.
+`node scripts/diff-end-of-options-corpus.mjs --check` reproduces 93 Git 2.56.1 outcomes, which `src/commands/diff-end-of-options-corpus.test.ts` compares
+with the builder; the type mirror is `test/types/diff-end-of-options.ts`.
 
 `node scripts/end-of-options-operand-phase-corpus.mjs --check` reproduces 165 Git 2.56.1
 outcomes. Each `--` row runs in a repository where a file named `--` changed, or reads the

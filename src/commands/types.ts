@@ -1677,10 +1677,25 @@ type CheckRules<S, R extends readonly Constraint[]> = R extends readonly [
           ? false
           : CheckRules<S, Rest>
         : CheckRules<S, Rest>
-      : false extends RuleStateValid<S, H>
-        ? false
-        : CheckRules<S, Rest>
+      : InactiveForbid<S, H> extends true
+        ? CheckRules<S, Rest>
+        : false extends RuleStateValid<S, H>
+          ? false
+          : CheckRules<S, Rest>
   : true;
+/**
+ * A forbid rule whose first predicate needs a key that no state member has set cannot refuse, so
+ * its requirement is not built (the --end-of-options rules, for example, cost nothing without the
+ * marker).
+ */
+type InactiveForbid<S, H> = H extends {
+  kind: 'forbid';
+  when: readonly [{ key: infer K extends string; test: 'active' }, ...unknown[]];
+}
+  ? [S] extends [{ readonly [P in K]?: undefined | false }]
+    ? true
+    : false
+  : false;
 type CheckedLegacyIntegerArguments<
   C extends GitCommandName,
   A extends readonly unknown[],

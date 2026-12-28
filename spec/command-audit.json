@@ -8207,9 +8207,13 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The typed API has no --end-of-options spelling, and an operand starting with \"-\" must follow an explicit \"--\". Git accepts --end-of-options before revisions, but cmd_diff first scans the words before the first \"--\" for --no-index and reads past the marker: `diff --end-of-options --no-index a b` selects the no-index mode, and the marker does not stop the implicit no-index path count either. The typed API refuses the marker (a restriction) rather than model that scan.",
+            "summary": "The typed API accepts [\"--end-of-options\"] before the operands, as Git 2.56.1 does; setup_revisions consumes it and reads every later word as a revision or path, so a later \"--\" is the separator, spelled [\"--\"] (an operand \"--\" is refused), and an option tuple after it is refused. A dash operand after the marker is left to Git, which reads it as a revision when a ref has the name. cmd_diff first scans the words before the first \"--\" for --no-index and reads past the marker, so an operand \"--no-index\" before \"--\" after the marker is refused (Git exits with the no-index usage). The scan also reads past \"--\" and dash operands after the marker, so a path outside the repository selects the implicit no-index mode, which reads those words as more paths (usage, exit 129); like the other outside-repository outcomes, that is left to Git. Without the marker an operand starting with \"-\" must follow an explicit \"--\".",
             "evidence": [
-              "src/commands/literal-operand.test.ts"
+              "src/commands/literal-operand.test.ts",
+              "scripts/diff-end-of-options-corpus.mjs",
+              "test/fixtures/diff-end-of-options-corpus.json",
+              "src/commands/diff-end-of-options-corpus.test.ts",
+              "test/types/diff-end-of-options.ts"
             ]
           },
           {
@@ -8384,7 +8388,7 @@
           }
         ]
       },
-      "notes": "Every typed option spelling, sampled value grammars, ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count and follow families, and operand forms are run against Git 2.56.1 (scripts/diff-option-corpus.mjs, each in a clean and a modified worktree); residual dispatch and raw-word scans are checked in scripts/diff-parser-corpus.mjs. scripts/diff-log-show-closure-corpus.mjs adds --cached with --since/--until, the bare \"-\" operand and the completion helper words. Restrictions: --end-of-options and non-sole completion words are refused, and --cached --since/--until texts are refused in every timezone. Repository, object, filesystem, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed. From Git 2.56, --[no-]graph-indent requires --graph (revision.graph-indent), and the option corpus checks both spellings. The finite corpora do not establish completeness."
+      "notes": "Every typed option spelling, sampled value grammars, ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count and follow families, and operand forms are run against Git 2.56.1 (scripts/diff-option-corpus.mjs, each in a clean and a modified worktree); residual dispatch and raw-word scans are checked in scripts/diff-parser-corpus.mjs. scripts/diff-log-show-closure-corpus.mjs adds --cached with --since/--until, the bare \"-\" operand and the completion helper words. scripts/diff-end-of-options-corpus.mjs checks --end-of-options with the worktree, --cached, revisions, ranges, paths, \"--\", dash words and the no-index scan. Restrictions: non-sole completion words are refused, and --cached --since/--until texts are refused in every timezone. Repository, object, filesystem, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed. From Git 2.56, --[no-]graph-indent requires --graph (revision.graph-indent), and the option corpus checks both spellings. The finite corpora do not establish completeness."
     },
     "merge": {
       "state": "complete",

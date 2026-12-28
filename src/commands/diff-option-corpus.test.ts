@@ -61,8 +61,10 @@ describe('native diff option grammar, rule combinations and operand forms (basel
   it('samples every typed diff option spelling', () => {
     const spec = commandSpecs().diff as { options: Record<string, unknown> };
     // Residual-dispatch words and help are covered by test/fixtures/diff-parser-corpus.json,
-    // completion words by test/fixtures/diff-log-show-closure-corpus.json.
+    // completion words by test/fixtures/diff-log-show-closure-corpus.json, and --end-of-options
+    // by test/fixtures/diff-end-of-options-corpus.json.
     const residual = new Set([
+      '--end-of-options',
       '--git-completion-helper',
       '--git-completion-helper-all',
       '-h',

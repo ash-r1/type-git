@@ -1,0 +1,1938 @@
+{
+  "git": "2.56.1",
+  "cases": [
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [],
+      "argv": [
+        "diff"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--stat",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--stat"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--stat"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--end-of-options' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: invalid option: -x"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "-"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "diff",
+        "-"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: invalid option: -"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": ":"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        ":"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        {
+          "operand": ":"
+        }
+      ],
+      "argv": [
+        "diff",
+        ":"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": ":"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        ":",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        {
+          "operand": ":"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        ":",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument ':': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "a",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "a",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--cached"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "--end-of-options",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "--end-of-options",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--cached"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--cached"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--cached' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--cached"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--cached"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--cached' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "--cached"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--merge-base",
+        "--end-of-options",
+        "other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--merge-base",
+        "other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "t1..other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "t1..other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "t1..other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "t1..other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD...other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD...other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD...other"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD...other"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "other"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "c"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "other",
+        "--",
+        "c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "other"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "c"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "other",
+        "--",
+        "c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '-x' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff [<options>] [<commit>] [--] [<path>...]"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "--",
+        "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "--stat"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--stat' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--stat"
+        ]
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "--stat"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD^-1"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD^-1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument 'HEAD^-1': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD^-1"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD^-1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument 'HEAD^-1': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD:a"
+        },
+        {
+          "operand": "other:c"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD:a",
+        "other:c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD:a"
+        },
+        {
+          "operand": "other:c"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD:a",
+        "other:c"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--no-index"
+        },
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--no-index",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "--no-index"
+        },
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "--no-index"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "-x",
+        "--no-index"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: Could not access '--no-index'"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "--no-index"
+        }
+      ],
+      "argv": [
+        "diff",
+        "-x",
+        "--no-index"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--no-index"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "--no-index"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: option '--no-index' must come before non-option arguments"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--no-index"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "--no-index"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff [<options>] [<commit>] [--] [<path>...]"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "--no-index"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "--no-index"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--no-index"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "--no-index"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--stat",
+        "--end-of-options",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--stat",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "a",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "a",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
+    },
+    {
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: <tmp>/outside/p: '<tmp>/outside/p' is outside repository at '<tmp>/repo'"
+    },
+    {
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "--end-of-options",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--no-index",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": true,
+      "status": 1,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "-x",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "-x"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "-x",
+        "--",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "-x",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]"
+    },
+    {
+      "tokens": [
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "OUTSIDE/p"
+        },
+        {
+          "operand": "OUTSIDE/q"
+        }
+      ],
+      "argv": [
+        "diff",
+        "-x",
+        "OUTSIDE/p",
+        "OUTSIDE/q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'"
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "--end-of-options",
+        "--",
+        "a",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "b"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--cached",
+        "--",
+        "a",
+        "b"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD^-0"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD^-0",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD^-0"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD^-0",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": ".."
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "..",
+        "-x"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "error: Could not access '../-x'"
+    },
+    {
+      "tokens": [
+        {
+          "operand": ".."
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "..",
+        "-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'"
+    },
+    {
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD^-0"
+        },
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "--end-of-options",
+        "HEAD^-0",
+        "a",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
+    },
+    {
+      "tokens": [
+        {
+          "operand": "HEAD^-0"
+        },
+        {
+          "operand": "a"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "diff",
+        "HEAD^-0",
+        "a",
+        "-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument 'HEAD^-0': unknown revision or path not in the working tree."
+    }
+  ]
+}
