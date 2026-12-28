@@ -3,6 +3,7 @@ import {
   checkedLfsObjectIds,
   checkedOperand,
   checkedOperands,
+  checkedOptionValue,
   checkedRevision,
 } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
@@ -51,6 +52,7 @@ import {
 import { checkedLfsMode, isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
+import { checkedPathList } from './shared.js';
 
 const LFS_LS_FILES_OPTION_KEYS = [
   ...optionKeys<LfsLsFilesOpts>({
@@ -90,16 +92,19 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
 
   const args = ['lfs', 'pull'];
 
-  if (opts?.remote) {
-    args.push(checkedOperand('lfsPull', 'remote', opts.remote));
+  // An empty remote is refused rather than dropped, which would use the default remote.
+  if (opts?.remote !== undefined) {
+    args.push(
+      checkedOperand('lfsPull', 'remote', checkedOptionValue('lfsPull', 'remote', opts.remote)),
+    );
   }
 
   if (opts?.include !== undefined) {
-    args.push('--include', opts.include.join(','));
+    args.push('--include', checkedPathList('lfsPull', 'include', opts.include).join(','));
   }
 
   if (opts?.exclude !== undefined) {
-    args.push('--exclude', opts.exclude.join(','));
+    args.push('--exclude', checkedPathList('lfsPull', 'exclude', opts.exclude).join(','));
   }
 
   await runner.runOrThrow(context, args, {
@@ -303,8 +308,11 @@ export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpt
     args.push('--exclude', patterns.join(','));
   }
 
-  if (opts?.remote || opts?.refs) {
-    args.push(checkedOperand('lfsFetch', 'remote', opts.remote ?? 'origin'));
+  if (opts?.remote !== undefined) {
+    checkedOptionValue('lfsFetch', 'remote', opts.remote);
+  }
+  if (opts?.remote !== undefined || opts?.refs) {
+    args.push(checkedOperand('lfsFetch', 'remote', opts?.remote ?? 'origin'));
   }
 
   if (opts?.refs) {
@@ -590,8 +598,8 @@ export async function lfsLock(
 
   const args = ['lfs', 'lock', '--json'];
 
-  if (opts?.remote) {
-    args.push(`--remote=${opts.remote}`);
+  if (opts?.remote !== undefined) {
+    args.push(`--remote=${checkedOptionValue('lfsLock', 'remote', opts.remote)}`);
   }
 
   args.push(checkedOperand('lfsLock', 'path', path));
@@ -654,8 +662,8 @@ export async function lfsUnlock(
     args.push('--force');
   }
 
-  if (opts?.remote) {
-    args.push(`--remote=${opts.remote}`);
+  if (opts?.remote !== undefined) {
+    args.push(`--remote=${checkedOptionValue('lfsUnlock', 'remote', opts.remote)}`);
   }
 
   // Read the ID once: the branch, the match check and the argv must all see the same value.
@@ -719,8 +727,8 @@ export async function lfsLocks(
     args.push('--verify');
   }
 
-  if (remote) {
-    args.push(`--remote=${remote}`);
+  if (remote !== undefined) {
+    args.push(`--remote=${checkedOptionValue('lfsLocks', 'remote', remote)}`);
   }
 
   if (path) {

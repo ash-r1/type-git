@@ -1,0 +1,150 @@
+/**
+ * A value outside an option's type, as an untyped caller can pass it, is refused before Git runs.
+ * The builders pick an argv word per known value, so such a value used to be dropped without a
+ * word, leaving Git's default (or the configured behavior) in place.
+ */
+
+import { describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import type { RuntimeAdapters } from '../core/adapters.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
+import { CliRunner } from '../runner/cli-runner.js';
+
+function recording(calls: string[][]): RuntimeAdapters {
+  return {
+    exec: {
+      getCapabilities: () => ({
+        canSpawnProcess: true,
+        canReadEnv: true,
+        canWriteTemp: true,
+        supportsAbortSignal: true,
+        supportsKillSignal: true,
+        runtime: 'node' as const,
+      }),
+      spawn: async (options) => {
+        calls.push([...options.argv]);
+        return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+      },
+    },
+    fs: {
+      createTempFile: async () => '/tmp/type-git-dropped/temp',
+      tail: async () => undefined,
+      deleteFile: async () => undefined,
+      deleteDirectory: async () => undefined,
+      exists: async () => true,
+      writeFile: async () => undefined,
+    },
+  } as RuntimeAdapters;
+}
+
+async function argvOf(call: (repo: WorktreeRepo) => Promise<unknown>): Promise<string[][]> {
+  const calls: string[][] = [];
+  const repo = createWorktreeRepo(new CliRunner(recording(calls)), '/repo');
+  // Parsers may reject the empty recorded output; only the argv matters here.
+  await call(repo).catch((error: unknown) => {
+    if (error instanceof GitArgumentError) {
+      throw error;
+    }
+  });
+  return calls;
+}
+
+const bogus = 'bogus' as never;
+
+describe('option values outside the type', () => {
+  const refused: [string, (repo: WorktreeRepo) => Promise<unknown>, string][] = [
+    ['pull rebase', (r) => tg.pull(r, { rebase: bogus }), 'pull: rebase must be'],
+    [
+      'pull recurseSubmodules',
+      (r) => tg.pull(r, { recurseSubmodules: bogus }),
+      'pull: recurseSubmodules must be',
+    ],
+    ['pull log', (r) => tg.pull(r, { log: bogus }), 'pull: log must be'],
+    ['pull gpgSign', (r) => tg.pull(r, { gpgSign: 1 as never }), 'pull: gpgSign must be'],
+    ['merge log', (r) => tg.merge(r, 'topic', { log: bogus }), 'merge: log must be'],
+    ['merge gpgSign', (r) => tg.merge(r, 'topic', { gpgSign: null as never }), 'merge: gpgSign'],
+    [
+      'cherryPick gpgSign',
+      (r) => tg.cherryPick(r, 'topic', { gpgSign: 1 as never }),
+      'cherryPick: gpgSign must be',
+    ],
+    ['revert gpgSign', (r) => tg.revert(r, 'HEAD', { gpgSign: 1 as never }), 'revert: gpgSign'],
+    ['rebase gpgSign', (r) => tg.rebase(r, { gpgSign: 1 as never }), 'rebase: gpgSign must be'],
+    [
+      'fetch recurseSubmodules',
+      (r) => tg.fetch(r, { recurseSubmodules: bogus }),
+      'fetch: recurseSubmodules must be',
+    ],
+    [
+      'push recurseSubmodules',
+      (r) => tg.push(r, { recurseSubmodules: '' as never }),
+      'push: recurseSubmodules must be',
+    ],
+    ['push signed', (r) => tg.push(r, { signed: 'yes' as never }), 'push: signed must be'],
+    [
+      'diff detectRenames',
+      (r) => tg.diff(r, undefined, { detectRenames: 50 as never }),
+      'diff: detect',
+    ],
+    [
+      'diff detectCopies',
+      (r) => tg.diff(r, undefined, { detectCopies: 1 as never }),
+      'diff: detect',
+    ],
+    [
+      'diff detectRewrites',
+      (r) => tg.diff(r, undefined, { detectRewrites: 1 as never }),
+      'diff: detect',
+    ],
+    [
+      'status findRenames',
+      (r) => tg.status(r, { findRenames: '50' as never }),
+      'status: [status.findRenames]',
+    ],
+    ['lfsPull remote', (r) => tg.lfsPull(r, { remote: '' }), 'lfsPull: remote must not be empty'],
+    [
+      'lfsPull include',
+      (r) => tg.lfsPull(r, { include: '*.bin' as never }),
+      'lfsPull: include must be an array',
+    ],
+    [
+      'lfsPull exclude',
+      (r) => tg.lfsPull(r, { exclude: '*.bin' as never }),
+      'lfsPull: exclude must be an array',
+    ],
+    ['lfsFetch remote', (r) => tg.lfsFetch(r, { remote: '' }), 'lfsFetch: remote must not be'],
+    ['lfsLock remote', (r) => tg.lfsLock(r, 'a.bin', { remote: '' }), 'lfsLock: remote must'],
+    ['lfsUnlock remote', (r) => tg.lfsUnlock(r, 'a.bin', { remote: '' }), 'lfsUnlock: remote'],
+    ['lfsLocks remote', (r) => tg.lfsLocks(r, { remote: '' }), 'lfsLocks: remote must not be'],
+  ];
+
+  for (const [name, call, message] of refused) {
+    it(`refuses ${name}`, async () => {
+      await expect(argvOf(call)).rejects.toThrow(message);
+    });
+  }
+
+  it('still passes the values of the types', async () => {
+    const last = async (call: (repo: WorktreeRepo) => Promise<unknown>) =>
+      (await argvOf(call)).at(-1) ?? [];
+    expect(await last((r) => tg.pull(r, { rebase: 'no' }))).toContain('--no-rebase');
+    expect(await last((r) => tg.pull(r, { rebase: false }))).not.toContain('--rebase');
+    expect(await last((r) => tg.pull(r, { recurseSubmodules: 'on-demand' }))).toContain(
+      '--recurse-submodules=on-demand',
+    );
+    expect(await last((r) => tg.merge(r, 'topic', { log: 3 }))).toContain('--log=3');
+    expect(await last((r) => tg.merge(r, 'topic', { gpgSign: 'ABC' }))).toContain('-SABC');
+    expect(await last((r) => tg.merge(r, 'topic', { gpgSign: false }))).not.toContain('-S');
+    expect(await last((r) => tg.push(r, { signed: 'if-asked' }))).toContain('--signed=if-asked');
+    expect(await last((r) => tg.push(r, { recurseSubmodules: 'check' }))).toContain(
+      '--recurse-submodules=check',
+    );
+    expect(await last((r) => tg.diff(r, undefined, { detectRenames: '50%' }))).toContain('-M50%');
+    expect(await last((r) => tg.status(r, { findRenames: 50 }))).toContain('--find-renames=50%');
+    expect(await last((r) => tg.lfsPull(r, { remote: 'origin', include: ['*.bin'] }))).toEqual(
+      expect.arrayContaining(['origin', '--include', '*.bin']),
+    );
+  });
+});

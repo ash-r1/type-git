@@ -1,4 +1,4 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -138,6 +138,13 @@ export async function merge(
     args.push('--compact-summary');
   }
 
+  checkedOptionChoice(
+    'merge',
+    'log',
+    opts?.log,
+    typeof opts?.log === 'boolean' || typeof opts?.log === 'number' || opts?.log === 'no',
+    "a boolean, a number or 'no'",
+  );
   if (opts?.log !== undefined) {
     if (opts.log === 'no') {
       args.push('--no-log');
@@ -174,6 +181,13 @@ export async function merge(
     args.push('--allow-unrelated-histories');
   }
 
+  checkedOptionChoice(
+    'merge',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' || typeof opts?.gpgSign === 'string',
+    "a boolean, a key ID or 'no'",
+  );
   if (opts?.gpgSign !== undefined) {
     if (opts.gpgSign === 'no') {
       args.push('--no-gpg-sign');

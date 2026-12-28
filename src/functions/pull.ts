@@ -1,4 +1,9 @@
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import {
+  checkedOperand,
+  checkedOperands,
+  checkedOptionChoice,
+  checkedOptionValue,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -27,6 +32,13 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   }
 
   // Existing options
+  checkedOptionChoice(
+    'pull',
+    'rebase',
+    opts?.rebase,
+    [true, false, 'merges', 'interactive', 'no'].includes(opts?.rebase as never),
+    "true, false, 'merges', 'interactive' or 'no'",
+  );
   if (opts?.rebase === true) {
     args.push('--rebase');
   } else if (opts?.rebase === 'merges') {
@@ -68,6 +80,13 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--quiet');
   }
 
+  checkedOptionChoice(
+    'pull',
+    'recurseSubmodules',
+    opts?.recurseSubmodules,
+    [true, false, 'yes', 'on-demand', 'no'].includes(opts?.recurseSubmodules as never),
+    "true, false, 'yes', 'on-demand' or 'no'",
+  );
   if (opts?.recurseSubmodules !== undefined) {
     if (opts.recurseSubmodules === true || opts.recurseSubmodules === 'yes') {
       args.push('--recurse-submodules=yes');
@@ -88,6 +107,13 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--compact-summary');
   }
 
+  checkedOptionChoice(
+    'pull',
+    'log',
+    opts?.log,
+    typeof opts?.log === 'boolean' || typeof opts?.log === 'number' || opts?.log === 'no',
+    "a boolean, a number or 'no'",
+  );
   if (opts?.log !== undefined) {
     if (opts.log === 'no') {
       args.push('--no-log');
@@ -143,6 +169,13 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     }
   }
 
+  checkedOptionChoice(
+    'pull',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' || typeof opts?.gpgSign === 'string',
+    "a boolean, a key ID or 'no'",
+  );
   if (opts?.gpgSign !== undefined) {
     if (opts.gpgSign === 'no') {
       args.push('--no-gpg-sign');

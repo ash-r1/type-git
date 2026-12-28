@@ -1,4 +1,4 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { RebaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -154,6 +154,13 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--no-update-refs');
   }
 
+  checkedOptionChoice(
+    'rebase',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' || typeof opts?.gpgSign === 'string',
+    "a boolean, a key ID or 'no'",
+  );
   if (opts?.gpgSign === 'no') {
     args.push('--no-gpg-sign');
   } else if (opts?.gpgSign === true) {

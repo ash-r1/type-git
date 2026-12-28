@@ -1,4 +1,4 @@
-import { checkedOperands, checkedOptionValue } from '../core/operands.js';
+import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
 import type { RevertOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -123,6 +123,13 @@ export async function revert(
     }
   }
 
+  checkedOptionChoice(
+    'revert',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' || typeof opts?.gpgSign === 'string',
+    "a boolean, a key ID or 'no'",
+  );
   if (opts?.gpgSign === 'no') {
     args.push('--no-gpg-sign');
   } else if (opts?.gpgSign === true) {

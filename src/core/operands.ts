@@ -32,6 +32,24 @@ function describeType(value: unknown): string {
 }
 
 /**
+ * Throw unless `value` is undefined or one of the values its option type allows (`allowed` says
+ * so). The builders pick an argv word per known value, so a value outside the type, as an untyped
+ * caller can pass it, would otherwise be dropped without a word and leave Git's default.
+ */
+export function checkedOptionChoice(
+  command: string,
+  name: string,
+  value: unknown,
+  allowed: boolean,
+  expected: string,
+): void {
+  if (value !== undefined && !allowed) {
+    const got = typeof value === 'string' ? JSON.stringify(value) : describeType(value);
+    throw new GitArgumentError(`${command}: ${name} must be ${expected} (got ${got}).`);
+  }
+}
+
+/**
  * Throw unless `value` is a primitive string.
  *
  * The checks below read a string, and the process spawn converts any other argv word to one. An

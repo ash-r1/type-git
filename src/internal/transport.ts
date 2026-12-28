@@ -1,5 +1,10 @@
 import { validRefnameFormat } from '../constraints/refname.js';
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import {
+  checkedOperand,
+  checkedOperands,
+  checkedOptionChoice,
+  checkedOptionValue,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
@@ -146,6 +151,13 @@ export async function fetch(
   }
 
   // Submodule recursion
+  checkedOptionChoice(
+    'fetch',
+    'recurseSubmodules',
+    opts?.recurseSubmodules,
+    [true, false, 'yes', 'on-demand', 'no'].includes(opts?.recurseSubmodules as never),
+    "true, false, 'yes', 'on-demand' or 'no'",
+  );
   if (opts?.recurseSubmodules !== undefined) {
     if (opts.recurseSubmodules === true || opts.recurseSubmodules === 'yes') {
       args.push('--recurse-submodules=yes');
@@ -375,6 +387,13 @@ export async function push(
   }
 
   // Submodule recursion
+  checkedOptionChoice(
+    'push',
+    'recurseSubmodules',
+    opts?.recurseSubmodules,
+    ['check', 'on-demand', 'only', 'no'].includes(opts?.recurseSubmodules as never),
+    "'check', 'on-demand', 'only' or 'no'",
+  );
   if (opts?.recurseSubmodules) {
     args.push(`--recurse-submodules=${opts.recurseSubmodules}`);
   }
@@ -424,6 +443,13 @@ export async function push(
   }
 
   // GPG signing
+  checkedOptionChoice(
+    'push',
+    'signed',
+    opts?.signed,
+    [true, false, 'if-asked', 'no'].includes(opts?.signed as never),
+    "true, false, 'if-asked' or 'no'",
+  );
   if (opts?.signed !== undefined) {
     if (opts.signed === true) {
       args.push('--signed');
