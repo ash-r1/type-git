@@ -15,7 +15,8 @@ import ts from '@typescript/typescript6';
 import { describe, expect, it } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const file = join(here, '__exact_optional__.ts');
+// The compiler host sees paths with forward slashes, also on Windows.
+const file = join(here, '__exact_optional__.ts').replaceAll('\\', '/');
 
 const predicates = [
   "{ key: 'k'; test: 'gitEnabled' }",

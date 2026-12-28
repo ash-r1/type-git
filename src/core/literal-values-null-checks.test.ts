@@ -13,7 +13,8 @@ import ts from '@typescript/typescript6';
 import { describe, expect, it } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const file = join(here, '__null_checks__.ts');
+// The compiler host sees paths with forward slashes, also on Windows.
+const file = join(here, '__null_checks__.ts').replaceAll('\\', '/');
 
 const text = [
   "import * as git from '../index.js';",
@@ -53,7 +54,10 @@ function errorLines(strictNullChecks: boolean): number[] {
   host.fileExists = (name) => name === file || ts.sys.fileExists(name);
   host.readFile = (name) => (name === file ? text : readFileSync(name, 'utf8'));
   const program = ts.createProgram([file], options, host);
-  const source = program.getSourceFile(file) as ts.SourceFile;
+  const source = program.getSourceFile(file);
+  if (!source) {
+    throw new Error('the probe file was not loaded');
+  }
   return program
     .getSemanticDiagnostics(source)
     .map((d) => source.getLineAndCharacterOfPosition(d.start ?? 0).line + 1);
