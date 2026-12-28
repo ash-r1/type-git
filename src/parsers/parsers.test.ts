@@ -781,6 +781,40 @@ describe('detectErrorCategory', () => {
     expect(detectErrorCategory('fatal: loose object abc123 is corrupt')).toBe('corruption');
   });
 
+  it('should classify a damaged or missing object that the repository names as corruption', () => {
+    // Real output of Git 2.25, 2.43 and 2.56 in a repository with a truncated loose commit, or
+    // with a blob of HEAD's tree deleted.
+    const oid = 'ef6abf5ac433fb36401068b985e442130c0ee2e6';
+    for (const stderr of [
+      `error: header for ${oid} too long, exceeds 32 bytes\nfatal: not a valid branch point: '${oid}'\n`,
+      `error: header for ${oid} too long, exceeds 32 bytes\nfatal: Could not parse object '${oid}'.\n`,
+      `error: unable to unpack ${oid} header\nerror: unable to unpack ${oid} header\n`,
+      `fatal: unable to read ${oid}\n`,
+      `error: unable to read sha1 file of b (${oid})\nfatal: Could not reset index file to revision 'HEAD'.\n`,
+      `fatal: missing blob object '${oid}'\n`,
+      `error: refs/heads/main: invalid sha1 pointer ${oid}\nerror: HEAD: invalid sha1 pointer ${oid}\n`,
+    ]) {
+      expect(detectErrorCategory(stderr), stderr).toBe('corruption');
+    }
+  });
+
+  it('leaves the failures of a full object ID that does not exist as before', () => {
+    // Git prints the same for an object ID that was never in the repository and for one that a
+    // ref names but that is gone, so these keep their earlier categories (Git 2.25 to 2.56).
+    const oid = '1234567890abcdef1234567890abcdef12345678';
+    expect(detectErrorCategory(`fatal: bad object ${oid}\n`)).toBe('corruption');
+    for (const stderr of [
+      `fatal: Not a valid object name ${oid}\n`,
+      `fatal: not a valid branch point: '${oid}'\n`,
+      `fatal: Could not parse object '${oid}'.\n`,
+      `fatal: reference is not a tree: ${oid}\n`,
+      `fatal: unable to read tree (${oid})\n`,
+      `fatal: Not a valid commit name ${oid}\n`,
+    ]) {
+      expect(detectErrorCategory(stderr), stderr).toBe('unknown');
+    }
+  });
+
   it('should return unknown for unrecognized errors', () => {
     expect(detectErrorCategory('Some unknown error')).toBe('unknown');
   });

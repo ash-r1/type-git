@@ -1006,6 +1006,9 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
   return false;
 }
 
+/** A full object ID: SHA-1 (40 hex digits) or SHA-256 (64). */
+const OBJECT_ID = '[0-9a-f]{40}(?:[0-9a-f]{24})?';
+
 /** Go's wordings, in git-lfs's output, for a connection that failed or broke off. */
 const LFS_NETWORK_ERRORS: readonly string[] = [
   'dial tcp ',
@@ -1199,6 +1202,30 @@ const ERROR_PATTERNS: Array<{
   // A pack the server sent as it is stored, with a damaged object in it.
   { pattern: /^fatal: pack has bad object at offset \d+: /m, category: 'corruption' },
   { pattern: /error:\s*object file.*is empty/i, category: 'corruption' },
+  // A damaged loose object: Git names it in an `error:` line and may end with a message of the
+  // command that does not say why (`fatal: not a valid branch point: '<oid>'`, `fatal: Could not
+  // parse object '<oid>'.`). `unable to unpack <oid> header` before Git 2.38, `header for <oid>
+  // too long, exceeds 32 bytes` since.
+  {
+    pattern: new RegExp(
+      `^error: (?:unable to unpack ${OBJECT_ID} header|header for ${OBJECT_ID} too long, exceeds \\d+ bytes)\r?$`,
+      'm',
+    ),
+    category: 'corruption',
+  },
+  // An object that a tree, commit or ref of the repository names but that is not there:
+  // `fatal: unable to read <oid>` (show, diff), `error: unable to read sha1 file of <path> (<oid>)`
+  // (reset, checkout), `fatal: missing blob object '<oid>'` (rev-list --objects) and git fsck's
+  // `error: <ref>: invalid sha1 pointer <oid>`. A full object ID that was passed in and does not
+  // exist gives `fatal: bad object <oid>` and the like instead, which an object that a ref names
+  // but that is gone gives too (see the `bad object` pattern above).
+  {
+    pattern: new RegExp(
+      `^(?:fatal: unable to read ${OBJECT_ID}|error: unable to read sha1 file of .* \\(${OBJECT_ID}\\)|fatal: missing (?:blob|tree|commit|tag) object '${OBJECT_ID}'|error: .*: invalid sha1 pointer ${OBJECT_ID})\r?$`,
+      'm',
+    ),
+    category: 'corruption',
+  },
 ];
 
 /**
