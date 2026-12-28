@@ -1,15 +1,19 @@
 /**
  * The editor cost of a strict `command()` call: the type instantiations TypeScript spends on one
- * call, and the option words an editor completes inside an unfinished argument list.
+ * call, the option words an editor completes inside an unfinished argument list, and the rule
+ * that the error of a refused call names.
  *
  * A check written inline in a `command()` parameter was evaluated against every command name
- * while TypeScript inferred the call (about 1.3 million instantiations for the first call in a
- * file), and the first overload, for usage-only commands, left an editor nothing to complete.
+ * while TypeScript inferred the call (about 1.4 million instantiations for a file with one call),
+ * and the first overload, for usage-only commands, left an editor nothing to complete.
  * The bounds below are several times the current counts, so they catch such a change without
  * tracking ordinary growth of the grammar.
  */
 
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from '@typescript/typescript6';
@@ -69,8 +73,57 @@ describe('strict command() editor cost', () => {
     const program = languageService.getProgram() as ts.Program & {
       getInstantiationCount(): number;
     };
-    // About 0.17 million with the check deferred to the inferred call; 1.3 million inline.
+    // About 0.17 million with the check deferred to the inferred call; 1.4 million inline.
     expect(program.getInstantiationCount()).toBeLessThan(600_000);
+  });
+
+  it('names the broken rule in the TypeScript 7 error of a refused call', () => {
+    // TypeScript 7 prints only the error of the last overload, so that one must carry the reason.
+    const dir = mkdtempSync(join(tmpdir(), 'type-git-editor-cost-'));
+    try {
+      const source = join(dir, 'refused.ts');
+      const index = JSON.stringify(join(here, 'index.js'));
+      writeFileSync(
+        source,
+        [
+          `import type { GitCommandTarget } from ${index};`,
+          `import { command } from ${index};`,
+          'declare const repo: GitCommandTarget;',
+          "export const run = command(repo, 'switch', [['-c', 'a'], ['-C', 'b']]);",
+          '',
+        ].join('\n'),
+      );
+      // TypeScript 7's `exports` hides `bin/tsc`, so resolve the compiler from the package's `bin`.
+      const require = createRequire(import.meta.url);
+      const typescriptPackage = require.resolve('typescript/package.json');
+      const tsc = join(dirname(typescriptPackage), require(typescriptPackage).bin.tsc);
+      const result = spawnSync(
+        process.execPath,
+        [
+          tsc,
+          '--ignoreConfig',
+          '--noEmit',
+          '--strict',
+          '--target',
+          'es2022',
+          '--module',
+          'esnext',
+          '--moduleResolution',
+          'bundler',
+          '--skipLibCheck',
+          '--types',
+          'node',
+          '--pretty',
+          'false',
+          source,
+        ],
+        { encoding: 'utf8' },
+      );
+      expect(result.stdout).toContain('No overload matches this call.');
+      expect(result.stdout).toContain('Only one branch creation mode is accepted.');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('completes the option words of the named command', () => {

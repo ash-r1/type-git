@@ -3485,12 +3485,15 @@ type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Di
  * Each overload checks the arguments through the `Checked` type parameter, whose default is
  * filled in only after `C` and `A` are inferred. Written inline in the parameter type, the check
  * was also evaluated against every command name while TypeScript inferred the call, which cost
- * about a million type instantiations for the first call in a file. Keep `NoInfer` around it, so
- * that `Checked` is never inferred from the arguments.
+ * about 1.2 million type instantiations for the first call in a file. Keep `NoInfer` around it,
+ * so that `Checked` is never inferred from the arguments. `Checked` is not meant to be written:
+ * a type argument given for it replaces the check, as a cast would.
  *
  * The overloads for every command come first. A call is accepted when any overload accepts it,
  * whatever their order, but an editor completes an unfinished argument list from the first
- * overload, and only these overloads describe the argument words of the named command.
+ * overload, and only these overloads describe the argument words of the named command. The text
+ * overload is repeated last because TypeScript 7 reports only the last overload whose arity fits
+ * a refused call, and only this one names the rule that the arguments break.
  */
 export interface GitCommandFunction {
   <
@@ -3583,4 +3586,14 @@ export interface GitCommandFunction {
     args: A & NoInfer<Checked>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
+  <
+    C extends GitCommandName,
+    const A extends readonly GitCommandArgument<NoInfer<C>>[],
+    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<Checked>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
 }
