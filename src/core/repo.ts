@@ -1373,6 +1373,8 @@ export type MergeOpts = CheckedOptions<
      * GPG-sign the merge commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
      * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
      * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     * Git does not keep `--no-gpg-sign` after a conflict stops the merge: `merge({ continue: true })`
+     * then signs, so conclude with `commit({ noGpgSign: true })` instead.
      */
     gpgSign?: boolean | string | 'no';
     /**
@@ -1995,6 +1997,8 @@ export type CherryPickOpts = CheckedOptions<
      * GPG-sign the commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
      * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
      * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
+     * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved pick
+     * with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
      */
     gpgSign?: boolean | string | 'no';
     /** Append (cherry picked from ...) line to original message */
@@ -2249,6 +2253,8 @@ export type RevertOpts = CheckedOptions<
      * GPG-sign the commit. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false`
      * passes nothing and leaves the default to that configuration. A key ID of `no` cannot be given
      * here (`'no'` was passed as `-Sno` before).
+     * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved
+     * revert with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
      */
     gpgSign?: boolean | string | 'no';
     /** Add reference to reverted commit */

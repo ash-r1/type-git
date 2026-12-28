@@ -14,7 +14,6 @@ Options whose default Git's configuration can turn on accept `'no'`, which passe
   passes `--no-autostash`, `false` passes nothing here.
 - `push()`: `followTags`, `forceIfIncludes`, `signed`.
 - `branchCreate()`, `switch()`, `checkout()` and `worktreeAdd()`: `track` (`branch.autoSetupMerge`).
-  `worktreeAdd()` accepts `track: 'no'` with `detach`, as Git does from 2.35.
 - `switch()` and `reset()`: `recurseSubmodules` (`submodule.recurse`).
 - `rebase()`: `rebaseMerges` (`rebase.rebaseMerges`); `'no'` is accepted with `apply`, as Git does.
 - `commit()`: `verbose` (`commit.verbose`); `status()`: `showStash` (`status.showStash`);

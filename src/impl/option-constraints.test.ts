@@ -1274,6 +1274,14 @@ describe('option constraints against independent Git executions', () => {
           tg.worktreeAdd(r, join(place, 'tracked'), { detach: true, track: true }),
       ),
     ).toBe('argument');
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', '--detach', '--no-track', join(place, 'untracked')],
+        (r, place) =>
+          // @ts-expect-error -- the types refuse --no-track with --detach too
+          tg.worktreeAdd(r, join(place, 'untracked'), { detach: true, track: 'no' }),
+      ),
+    ).toBe('argument');
     for (const [expire, expected] of [
       ['2.weeks.ago', 'ok'],
       ['never', 'ok'],

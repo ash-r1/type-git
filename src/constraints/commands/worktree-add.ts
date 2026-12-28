@@ -21,11 +21,11 @@ export const worktreeAddConstraints = [
   },
   {
     id: 'worktreeAdd.detach-track',
-    kind: 'forbid',
-    // --no-track (track: 'no') goes with --detach from Git 2.35.
-    when: [active('detach'), equal('track', true)],
+    kind: 'exclusive',
+    keys: ['detach', 'track'],
     origin: 'git',
-    reason: '--track only applies to a branch that -b creates; Git refuses it with --detach.',
+    reason:
+      '--track and --no-track only apply to a branch that -b creates; Git refuses them with --detach.',
     source: git('builtin/worktree.c'),
   },
   {

@@ -4156,8 +4156,8 @@
       ]
     },
     "total": "708588",
-    "accepted": "109890",
-    "nodes": 77,
+    "accepted": "107460",
+    "nodes": 75,
     "isolatedRuleWitnesses": {
       "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
       "worktreeAdd.lockReason-lock": "{\"lockReason\":\"\"}",
