@@ -50,7 +50,7 @@ export const pullConstraints = [
     ],
     origin: 'git',
     reason:
-      'Git sends a depth (--depth, --deepen or --unshallow) and --shallow-since or --shallow-exclude to the server, and git upload-pack refuses the two together (since Git 2.11, the release that added --shallow-since).',
+      'Git sends a depth (--depth, --deepen or --unshallow) and --shallow-since or --shallow-exclude to the server, and git upload-pack refuses the two together (since Git 2.11, the release that added --shallow-since). Only a bundle remote, which ignores both, would accept them. An empty shallowSince, which type-git leaves out, is refused too.',
     source: 'https://github.com/git/git/blob/v2.56.1/upload-pack.c',
   },
   {

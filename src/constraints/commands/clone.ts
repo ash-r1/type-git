@@ -115,7 +115,7 @@ export const cloneConstraints = [
     when: [active('mirror'), active('noTags')],
     origin: 'type-git',
     reason:
-      'A mirror fetches every ref with +refs/*:refs/*, tags included: Git records --no-tags as tagOpt but still copies the tags, now and on later fetches.',
+      'A mirror fetches every ref with +refs/*:refs/*, so its tags are copied whatever --no-tags says, now and on later fetches. Git 2.49 and later set tagOpt=--no-tags for every mirror, so --no-tags changes nothing; before 2.49 it only stopped tag auto-following on fetches with an explicit refspec.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
   },
   {
