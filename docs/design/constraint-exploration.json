@@ -2956,11 +2956,16 @@
       ]
     },
     "total": "61767339628394700",
-    "accepted": "3623032589566464",
-    "nodes": 910,
+    "accepted": "3618134829310464",
+    "nodes": 1033,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",
       "rebase.backend": "{\"apply\":true,\"updateRefs\":true}",
+      "rebase.apply-root-without-onto": "{\"apply\":true,\"root\":true}",
+      "rebase.whitespace-root-without-onto": null,
+      "rebase.apply-reapply-without-keepBase": "{\"apply\":true,\"reapplyCherryPicks\":false}",
+      "rebase.whitespace-reapply-without-keepBase": null,
+      "rebase.whitespace-ignoreWhitespace-without-apply": null,
       "rebase.keepBase-onto": "{\"keepBase\":true,\"onto\":\"\"}",
       "rebase.keepBase-root": "{\"keepBase\":true,\"root\":true}",
       "rebase.unsupported": null,
