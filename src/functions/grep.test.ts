@@ -283,13 +283,18 @@ describe('grep', () => {
     const refused: GrepLinesOpts[] = [
       { revs: '-x' },
       { revs: '' },
+      // @ts-expect-error -- the types refuse this combination too
       { cached: true, untracked: true },
+      // @ts-expect-error -- the types refuse this combination too
       { revs: 'HEAD', cached: true },
+      // @ts-expect-error -- the types refuse this combination too
       { excludeStandard: false },
       { maxDepth: -2 },
       { maxCount: -1 },
       { maxCount: 1.5 },
+      // @ts-expect-error -- the types refuse this combination too
       { onlyMatching: true, invertMatch: true },
+      // @ts-expect-error -- the types refuse this combination too
       { recurseSubmodules: true, untracked: true },
       { patternType: 'pcre' as 'perl' },
       { binary: 'none' as 'skip' },
@@ -299,6 +304,14 @@ describe('grep', () => {
     }
     await expect(grep(repo, [])).rejects.toBeInstanceOf(GitArgumentError);
     await expect(grepFiles(repo, [])).rejects.toBeInstanceOf(GitArgumentError);
+    // @ts-expect-error -- the types refuse this combination too
+    await expect(grepFiles(repo, 'foo', { cached: true, untracked: true })).rejects.toThrow(
+      /grepFiles\.cached-untracked/,
+    );
+    // @ts-expect-error -- the types refuse this combination too
+    await expect(grepFiles(repo, 'foo', { excludeStandard: true })).rejects.toThrow(
+      /grepFiles\.excludeStandard-untracked/,
+    );
   });
 
   it('reports output it cannot parse', () => {

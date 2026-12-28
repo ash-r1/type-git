@@ -6,30 +6,6 @@ import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
 /**
- * Apply options (--apply, --whitespace) select the apply backend, which cmd_rebase refuses
- * once another option has implied the merge backend. These implications depend on two
- * options at once, so they are checked here rather than in the option types.
- */
-function checkRebaseBackend(opts: RebaseOpts | undefined): void {
-  if (!(opts?.apply || opts?.whitespace)) {
-    return;
-  }
-  const implied =
-    opts.root && !opts.onto
-      ? '--root without --onto'
-      : opts.reapplyCherryPicks !== undefined && !opts.keepBase
-        ? '--[no-]reapply-cherry-picks without --keep-base'
-        : !opts.apply && opts.ignoreWhitespace
-          ? '--ignore-whitespace without --apply'
-          : undefined;
-  if (implied) {
-    throw new GitArgumentError(
-      `rebase: ${implied} implies the merge backend, which apply options cannot use [rebase.apply-implied-merge]`,
-    );
-  }
-}
-
-/**
  * Reapply commits on top of another base
  *
  * Wraps: `git rebase`
@@ -56,7 +32,6 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
   const state = repoStateOf(repo, 'worktree');
   const { runner, context } = state;
   validateOptions('rebase', opts);
-  checkRebaseBackend(opts);
   // --continue commits the resolved step through an editor for its message; with no terminal
   // that fails. See CONTINUE_WITHOUT_EDITOR.
   const args = opts?.continue ? [...CONTINUE_WITHOUT_EDITOR, 'rebase'] : ['rebase'];

@@ -69,6 +69,61 @@ export const rebaseConstraints = [
     source: git('builtin/rebase.c'),
   },
   {
+    id: 'rebase.apply-root-without-onto',
+    kind: 'forbid',
+    when: [active('root'), { key: 'onto', test: 'inactive' }, active('apply')],
+    origin: 'git',
+    reason: '--root without --onto implies the merge backend, which --apply cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.whitespace-root-without-onto',
+    kind: 'forbid',
+    when: [
+      active('root'),
+      { key: 'onto', test: 'inactive' },
+      { key: 'whitespace', test: 'nonempty' },
+    ],
+    origin: 'git',
+    reason: '--root without --onto implies the merge backend, which --whitespace cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.apply-reapply-without-keepBase',
+    kind: 'forbid',
+    when: [present('reapplyCherryPicks'), { key: 'keepBase', test: 'inactive' }, active('apply')],
+    origin: 'git',
+    reason:
+      '--[no-]reapply-cherry-picks without --keep-base implies the merge backend, which --apply cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.whitespace-reapply-without-keepBase',
+    kind: 'forbid',
+    when: [
+      present('reapplyCherryPicks'),
+      { key: 'keepBase', test: 'inactive' },
+      { key: 'whitespace', test: 'nonempty' },
+    ],
+    origin: 'git',
+    reason:
+      '--[no-]reapply-cherry-picks without --keep-base implies the merge backend, which --whitespace cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.whitespace-ignoreWhitespace-without-apply',
+    kind: 'forbid',
+    when: [
+      { key: 'whitespace', test: 'nonempty' },
+      active('ignoreWhitespace'),
+      { key: 'apply', test: 'inactive' },
+    ],
+    origin: 'git',
+    reason:
+      '--ignore-whitespace without --apply becomes a merge strategy option, which --whitespace cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
     id: 'rebase.keepBase-onto',
     kind: 'exclusive',
     keys: ['keepBase', 'onto'],
