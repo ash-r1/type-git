@@ -486,9 +486,9 @@ export class GitError extends Error {
    * `Not a git repository: <path> (cannot change to ...)` in `message`, without `stderr`), and for
    * a repository Git refuses to use (`detected dubious ownership`, an unsupported repository
    * format, or a `.git` file that points to none, which recent Git reports as
-   * `gitfile does not point to a valid repository`). `category` is unchanged by this check (`unknown`). Git's English messages are read,
-   * so the check is `false` for errors of a context with `localizedMessages: true` whose messages
-   * Git translated.
+   * `gitfile does not point to a valid repository`). `category` is unchanged by this check
+   * (`unknown`). Git's English messages are read, so the check is `false` for errors of a context
+   * with `localizedMessages: true` whose messages Git translated.
    */
   public isNotRepository(): boolean {
     return hasNotRepository(rawStderr(this));

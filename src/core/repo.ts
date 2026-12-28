@@ -3338,8 +3338,8 @@ export type RemoteInfo = {
   /** Remote name */
   name: string;
   /**
-   * Fetch URL: the first `url`, after `url.<base>.insteadOf` rewriting. Empty when the remote has no `url` (Git lists such a remote
-   * without a fetch URL, even when it has a `pushurl`).
+   * Fetch URL: the first `url`, after `url.<base>.insteadOf` rewriting. Empty when the remote has
+   * no `url` (Git lists such a remote without a fetch URL, even when it has a `pushurl`).
    */
   fetchUrl: string;
   /**
