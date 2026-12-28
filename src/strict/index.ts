@@ -31,6 +31,7 @@ export type {
   GitCommandFunction,
   GitCommandName,
   GitCommandTarget,
+  RefusedCommandArguments,
 } from '../commands/types.js';
 
 async function runCommand(

@@ -139,6 +139,18 @@ describe('literal values Git refuses in every repository', () => {
       ['switch', '-C', 'HEAD'],
     ],
     [
+      'switch track alone to a target without a slash',
+      // @ts-expect-error -- No branch name after a '/'.
+      () => tg.switch(repo, 'main', { track: true }),
+      ['switch', '--track', 'main'],
+    ],
+    [
+      'switch track alone to a remote with nothing after the slash',
+      // @ts-expect-error -- No branch name after the '/'.
+      () => tg.switch(repo, 'refs/remotes/origin/', { track: true, create: false }),
+      ['switch', '--track', 'refs/remotes/origin/'],
+    ],
+    [
       'branchCreate with a leading dash',
       // @ts-expect-error -- A leading '-' is not a branch name.
       () => tg.branchCreate(repo, '-x'),
@@ -213,7 +225,11 @@ async function acceptedLiterals(
   await tg.branchCreate(repo, '@');
   // Checked only when the flag is the literal true, as an `as const` object gives.
   await tg.switch(repo, 'topic', { create: true, quiet: true } as const);
-  await tg.switch(repo, 'main', { track: true });
+  // With track alone the new branch is named after the first '/': origin/topic makes topic.
+  await tg.switch(repo, 'refs/remotes/origin/topic', { track: true });
+  await tg.switch(repo, 'origin/feature/x', { track: true, quiet: true });
+  await tg.switch(repo, name, { track: true });
+  await tg.switch(repo, 'main', { track: flag });
   // A union with a non-finite member is left to the runtime check; a finite union is checked.
   const mixed = name as 'HEAD' | `feature/${string}`;
   await tg.branchCreate(repo, mixed);
@@ -230,6 +246,8 @@ async function acceptedLiterals(
     await tg.switch<string>(repo, value);
     await tg.switch<string>(repo, value, { create: true });
     await tg.switch<string>(repo, value, { create: flag, quiet: true });
+    await tg.switch<string>(repo, value, { track: true });
+    await tg.switch<string>(repo, value, { create: false, orphan: false, track: true });
     await tg.commit<string, string, string>(repo, { author: value, date: value, fixup: value });
     await tg.branchList<string>(repo, { sort: value });
   };

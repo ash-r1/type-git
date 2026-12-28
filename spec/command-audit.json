@@ -50682,7 +50682,11 @@
         "src/commands/stash-create.test.ts",
         "src/commands/stash-empty-pathspec.test.ts",
         "src/commands/stash-closure-corpus.test.ts",
-        "test/types/command-api.ts"
+        "test/types/command-api.ts",
+        "scripts/end-of-options-mid-frequency-corpus.mjs",
+        "test/fixtures/end-of-options-mid-frequency-corpus.json",
+        "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+        "test/types/end-of-options-mid-frequency.ts"
       ],
       "evidence": {
         "option-grammar": [
@@ -50969,6 +50973,18 @@
             "basis": "repository-state",
             "summary": "Since Git 2.56, cmd_stash maps a subcommand that fails (a negative return, such as an unresolvable or non-stash reference or a refused option combination) to exit 128, the status die() uses, so for a named subcommand exit 1 means only that applying a stash entry left conflicts (STASH_APPLY_CONFLICT from do_apply_stash); the implicit push (no subcommand word, such as git stash -p -u, or no argument at all) still returns !!push_stash(...), so there a refused option combination or a patch selection that stashes nothing exits 1, while git stash push with the same options exits 128; a directly requested -h prints usage on stdout and exits 0. The typed API decides only whether argv is accepted, and every refusal it models still fails natively.",
             "reason": "Whether an accepted call fails, conflicts or succeeds depends on the stash entries, the index and the work tree at runtime."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The implicit push: cmd_stash keeps --end-of-options (KEEP_UNKNOWN_OPT) and push_stash consumes it, so it is spelled [\"--end-of-options\"] before the first word that push_stash would read. After it, paths still need a leading separator, spelled [\"--\"], unless patch mode is active (\"'push' can't be assumed\"); an option tuple or the operand word \"--\" right after it is refused, because Git reads that word as an unexpected token.",
+            "evidence": [
+              "scripts/end-of-options-mid-frequency-corpus.mjs",
+              "test/fixtures/end-of-options-mid-frequency-corpus.json",
+              "src/commands/end-of-options-mid-frequency-corpus.test.ts",
+              "test/types/end-of-options-mid-frequency.ts"
+            ]
           }
         ]
       }
