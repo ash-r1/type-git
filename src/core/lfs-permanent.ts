@@ -1,6 +1,14 @@
 /** Recognition of Git LFS failures that a retry cannot fix, for `GitError.isRetryable()`. */
 
 /**
+ * What git-lfs's smudge filter (run by `clone`, `checkout`, `switch` and the like) puts before a
+ * transfer error on the same line: `Error downloading object: <path> (<short oid>): Smudge error:
+ * Error downloading <path> (<oid>): <error>`. `git lfs fetch` and `pull` print `<error>` alone.
+ */
+export const LFS_SMUDGE_PREFIX: string =
+  'Error downloading object: .*Smudge error: Error downloading .* \\([0-9a-f]{64}\\): ';
+
+/**
  * git-lfs's messages for a server that is out of space (a 507 answer to an upload without a
  * message of its own, and a 507 error for one object of a batch response:
  * `[<oid>] <server's message>: [507] <server's message>`) and for a downloaded object whose
@@ -11,8 +19,10 @@ export const LFS_STORAGE_FULL: readonly RegExp[] = [
   /^LFS: Insufficient server storage: /m,
   /^\[[0-9a-f]{64}\] .*: \[507\] /m,
 ];
-export const LFS_CONTENT_MISMATCH: RegExp =
-  /^expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \d+ bytes written$/m;
+export const LFS_CONTENT_MISMATCH: RegExp = new RegExp(
+  `^(?:${LFS_SMUDGE_PREFIX})?expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \\d+ bytes written$`,
+  'm',
+);
 
 /** Whether `stderr` holds one of the git-lfs failures above. */
 export function hasPermanentLfsFailure(stderr: string): boolean {

@@ -1,4 +1,8 @@
-import { LFS_CONTENT_MISMATCH, LFS_STORAGE_FULL } from '../core/lfs-permanent.js';
+import {
+  LFS_CONTENT_MISMATCH,
+  LFS_SMUDGE_PREFIX,
+  LFS_STORAGE_FULL,
+} from '../core/lfs-permanent.js';
 import type { CommitDecoration } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 
@@ -1002,6 +1006,26 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
   return false;
 }
 
+/** Go's wordings, in git-lfs's output, for a connection that failed or broke off. */
+const LFS_NETWORK_ERRORS: readonly string[] = [
+  'dial tcp ',
+  'connection refused',
+  'connection reset by peer',
+  'broken pipe',
+  'i/o timeout',
+  'no such host',
+  'unexpected EOF',
+  ': EOF$',
+  'use of closed network connection',
+  'forcibly closed by the remote host',
+  'established connection was aborted',
+  'actively refused it',
+  'TLS handshake timeout',
+  'Client\\.Timeout exceeded',
+  'connection timed out',
+  'could not resolve hostname',
+];
+
 const ERROR_PATTERNS: Array<{
   pattern: { test(stderr: string): boolean };
   category: GitErrorCategory;
@@ -1137,10 +1161,14 @@ const ERROR_PATTERNS: Array<{
   // errors on its own lines: `LFS: Put "<url>": write tcp ...: connection reset by peer`,
   // `cannot write data to temporary file "<path>": LFS: unexpected EOF` (`tempfile` before
   // git-lfs 3.1) and `batch response: Post "<url>": dial tcp ...: connect: connection refused`.
-  // Windows words a reset or abort in its own way.
+  // Windows words a reset or abort in its own way. The smudge filter of a clone or checkout
+  // puts the same error after its own prefix on one line (LFS_SMUDGE_PREFIX).
   {
-    pattern:
-      /^(?:LFS: |batch (?:request|response): |cannot write data to temp(?:orary )?file ).*(?:dial tcp |connection refused|connection reset by peer|broken pipe|i\/o timeout|no such host|unexpected EOF|: EOF$|use of closed network connection|forcibly closed by the remote host|established connection was aborted|actively refused it|TLS handshake timeout|Client\.Timeout exceeded|connection timed out|could not resolve hostname)/im,
+    pattern: new RegExp(
+      `^(?:${LFS_SMUDGE_PREFIX})?(?:LFS: |batch (?:request|response): |` +
+        `cannot write data to temp(?:orary )?file ).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+      'im',
+    ),
     category: 'network',
   },
   // ssh remotes print their own error, then "Could not read from remote repository" below.

@@ -26,5 +26,15 @@ category.
   object of a batch) and a downloaded object whose content does not match its ID are now `lfs`
   instead of `unknown`; `isRetryable()` stays `false` for them, as a retry transfers the whole
   object again and fails the same way.
+- Git LFS's smudge filter, which downloads objects during `clone`, `checkout`, `switch` and
+  similar commands, now gets the same category as `lfsPull` and `lfsFetch` for the same failure.
+  Two results change from earlier releases:
+  - A downloaded object whose content does not match its ID is still `lfs`, but `isRetryable()`
+    is now `false` instead of `true`.
+  - A download that breaks off, or an LFS server that refuses the connection, is now `network`
+    instead of `lfs`. `isRetryable()` stays `true`.
+
+  Other smudge failures (`smudge filter lfs failed` with no recognized cause, or an error answer
+  from the batch API) stay `lfs` and retryable.
 - A pack from the server with a damaged object in it (`fatal: pack has bad object at offset`) is
   now `corruption` instead of `unknown`.

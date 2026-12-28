@@ -155,6 +155,32 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     await tg.lfsPull(target);
   });
 
+  it('classifies a failed smudge in clone like the same failure in lfsPull', async () => {
+    const smudging: GitContext = {
+      ...git,
+      env: {
+        ...git.env,
+        GIT_CONFIG_COUNT: '1',
+        GIT_CONFIG_KEY_0: 'lfs.transfer.maxretries',
+        GIT_CONFIG_VALUE_0: '1',
+      },
+    };
+    const origin = pathToFileURL(join(tempDir, 'origin.git')).href;
+    const cases: [LfsTestServer['fault'], GitErrorCategory, boolean][] = [
+      ['cut-download', 'network', true],
+      ['corrupt-download', 'lfs', false],
+    ];
+    for (const [fault, category, retryable] of cases) {
+      server.fault = fault;
+      const error = await failure(() =>
+        tg.clone(smudging, origin, join(tempDir, `smudge-${fault}`)),
+      );
+      expect(error.context.stderr).toMatch(/Smudge error: /);
+      expectCategory(error, category, retryable);
+    }
+    server.fault = undefined;
+  });
+
   it('classifies an LFS server that refuses the connection as network', async () => {
     const port = await closedPort();
     await tg.configSetRaw(target, 'lfs.url', `http://127.0.0.1:${port}/repo.git/info/lfs`);
