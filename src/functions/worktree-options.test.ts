@@ -102,6 +102,18 @@ describe('worktree and init options', () => {
     );
   });
 
+  it('refuses guessRemote with branch or forceBranch, where Git would start at HEAD', async () => {
+    const repo = await twoCommits();
+    await expect(
+      worktreeAdd(repo, path('x'), { guessRemote: true, branch: 'feature' } as never),
+    ).rejects.toThrow(/worktreeAdd\.guessRemote-branch/);
+    await expect(
+      worktreeAdd(repo, path('x'), { guessRemote: true, forceBranch: 'feature' } as never),
+    ).rejects.toThrow(GitArgumentError);
+    const off = await worktreeAdd(repo, path('off'), { guessRemote: false, branch: 'off' });
+    expect(await run(off, ['rev-parse', 'HEAD'])).toBe(await run(repo, ['rev-parse', 'HEAD']));
+  });
+
   it.skipIf(!atLeast(2, 33))('records the lock reason', async () => {
     const repo = await twoCommits();
     const where = path('locked');

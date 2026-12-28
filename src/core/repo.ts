@@ -3235,7 +3235,8 @@ export type WorktreeAddOpts = CheckedOptions<
      * Base the branch named after the path on a same-named remote-tracking branch
      * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
      * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
-     * ignores it otherwise.
+     * ignores it otherwise. `true` is refused with `branch` or `forceBranch`, where Git would start
+     * the new branch at HEAD instead; pass the remote-tracking branch as `commitish` for that.
      */
     guessRemote?: boolean;
     /**

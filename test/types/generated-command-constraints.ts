@@ -433,19 +433,21 @@ export const witness214: WorktreeAddOpts = {"detach":true,"orphan":true};
 export const witness215: WorktreeAddOpts = {"orphan":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-commitish
 export const witness216: WorktreeAddOpts = {"commitish":"","orphan":true};
+// @ts-expect-error worktreeAdd.guessRemote-branch
+export const witness217: WorktreeAddOpts = {"forceBranch":"","guessRemote":true};
 // @ts-expect-error worktreeAdd.orphan-no-checkout
-export const witness217: WorktreeAddOpts = {"checkout":false,"orphan":true};
+export const witness218: WorktreeAddOpts = {"checkout":false,"orphan":true};
 import type { RemoteAddOpts } from '../../src/core/repo.js';
-export const witness218: RemoteAddOpts = {};
+export const witness219: RemoteAddOpts = {};
 // @ts-expect-error remoteAdd.push-mirror-track
-export const witness219: RemoteAddOpts = {"mirror":"push","track":""};
+export const witness220: RemoteAddOpts = {"mirror":"push","track":""};
 import type { RemoteSetHeadOpts } from '../../src/core/repo.js';
-export const witness220: RemoteSetHeadOpts = {};
+export const witness221: RemoteSetHeadOpts = {};
 // @ts-expect-error remoteSetHead.auto-delete
-export const witness221: RemoteSetHeadOpts = {"auto":true,"delete":true};
+export const witness222: RemoteSetHeadOpts = {"auto":true,"delete":true};
 import type { ConfigGetOpts } from '../../src/core/repo.js';
-export const witness222: ConfigGetOpts = {};
+export const witness223: ConfigGetOpts = {};
 // @ts-expect-error configGet.all-default
-export const witness223: ConfigGetOpts = {"all":true,"default":""};
+export const witness224: ConfigGetOpts = {"all":true,"default":""};
 import type { ConfigListOpts } from '../../src/core/repo.js';
-export const witness224: ConfigListOpts = {};
+export const witness225: ConfigListOpts = {};

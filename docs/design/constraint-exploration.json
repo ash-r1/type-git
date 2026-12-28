@@ -4513,8 +4513,8 @@
       ]
     },
     "total": "531441",
-    "accepted": "83160",
-    "nodes": 75,
+    "accepted": "62280",
+    "nodes": 96,
     "isolatedRuleWitnesses": {
       "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
       "worktreeAdd.lockReason-lock": "{\"lockReason\":\"\"}",
@@ -4522,6 +4522,7 @@
       "worktreeAdd.orphan-detach": "{\"detach\":true,\"orphan\":true}",
       "worktreeAdd.orphan-track": "{\"orphan\":true,\"track\":true}",
       "worktreeAdd.orphan-commitish": "{\"commitish\":\"\",\"orphan\":true}",
+      "worktreeAdd.guessRemote-branch": "{\"forceBranch\":\"\",\"guessRemote\":true}",
       "worktreeAdd.orphan-no-checkout": "{\"checkout\":false,\"orphan\":true}"
     }
   },
