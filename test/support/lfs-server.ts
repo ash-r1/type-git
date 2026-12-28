@@ -23,6 +23,13 @@ export type LfsTestServer = {
   objects: Map<string, Uint8Array>;
   /** `METHOD path` of every request received, in order. */
   requests: string[];
+  /**
+   * A failure to simulate, read on each request: `cut-upload` and `cut-download` drop the
+   * connection of an object transfer (a download after its first 64 KiB), `corrupt-download`
+   * changes one byte of every object sent, and `store-full` answers every uploaded object with a
+   * 507 error in the batch response.
+   */
+  fault: 'cut-upload' | 'cut-download' | 'corrupt-download' | 'store-full' | undefined;
   close: () => Promise<void>;
 };
 
@@ -41,17 +48,25 @@ export async function startLfsServer(): Promise<LfsTestServer> {
   const objects = new Map<string, Uint8Array>();
   const requests: string[] = [];
   let base = '';
+  const state: { fault: LfsTestServer['fault'] } = { fault: undefined };
 
   const server: Server = createServer((req, res) => {
     void (async () => {
       const path = req.url ?? '';
       requests.push(`${req.method} ${path}`);
+      if (state.fault === 'cut-upload' && req.method === 'PUT') {
+        req.socket.destroy();
+        return;
+      }
       const body = await readBody(req);
 
       if (req.method === 'POST' && path === '/repo.git/info/lfs/objects/batch') {
         const batch = JSON.parse(Buffer.from(body).toString('utf8')) as BatchRequest;
         const result = batch.objects.map(({ oid, size }) => {
           const href = `${base}/objects/${oid}`;
+          if (batch.operation === 'upload' && state.fault === 'store-full') {
+            return { oid, size, error: { code: 507, message: 'Insufficient Storage' } };
+          }
           if (batch.operation === 'upload') {
             // An object the server already has needs no action, so it is not uploaded again.
             return objects.has(oid) ? { oid, size } : { oid, size, actions: { upload: { href } } };
@@ -77,7 +92,18 @@ export async function startLfsServer(): Promise<LfsTestServer> {
       if (stored !== undefined && req.method === 'GET') {
         res.writeHead(200, {
           'content-type': 'application/octet-stream',
-          'content-length': stored.length });
+          'content-length': stored.length,
+        });
+        if (state.fault === 'cut-download') {
+          res.write(stored.subarray(0, 65536), () => res.socket?.destroy());
+          return;
+        }
+        if (state.fault === 'corrupt-download') {
+          const changed = Uint8Array.from(stored);
+          changed[0] = (changed[0] ?? 0) ^ 0xff;
+          res.end(changed);
+          return;
+        }
         res.end(stored);
         return;
       }
@@ -98,6 +124,12 @@ export async function startLfsServer(): Promise<LfsTestServer> {
     url: `${base}/repo.git/info/lfs`,
     objects,
     requests,
+    get fault() {
+      return state.fault;
+    },
+    set fault(value) {
+      state.fault = value;
+    },
     close: () =>
       new Promise<void>((resolve, reject) => {
         server.closeAllConnections();

@@ -800,8 +800,9 @@ and typed API exceptions separately.
 - **LFS**: Automated tests cover command construction, progress callback wiring and
   smudge-mode handling, and run real git-lfs against a local remote and a local LFS server
   (including authentication through a credential helper). Aborted transfers were checked by hand
-  (see [Aborting a transfer](docs/adapters.md#aborting-a-transfer)). Hosted LFS services and
-  large transfers need further validation.
+  (see [Aborting a transfer](docs/adapters.md#aborting-a-transfer)), and so were large
+  transfers on Linux (a 4.6 GiB object pushed, pulled, aborted and retried with each adapter,
+  against a local LFS server). Hosted LFS services need further validation.
 
 ### Toward 1.0
 

@@ -467,6 +467,83 @@ describe('detectErrorCategory', () => {
     }
   });
 
+  it('should classify git-lfs transfer failures by what broke', () => {
+    const oid = 'f3999ee7afd7381d2e04b55b6ca5436c0e296ac8ee341dcb8160b1f4eb2b6059';
+    // git-lfs 3.8.1 output against a local LFS server that drops the connection or is not there.
+    for (const stderr of [
+      `LFS: Put "http://127.0.0.1:43169/obj/${oid}": write tcp 127.0.0.1:34670->127.0.0.1:43169: write: connection reset by peer\n`,
+      `cannot write data to temporary file "/r/.git/lfs/incomplete/${oid}.part": LFS: unexpected EOF\n` +
+        "Failed to fetch some objects from 'http://127.0.0.1:43169/lfs'\n",
+      'batch response: Post "https://127.0.0.1/r.git/info/lfs/objects/batch": dial tcp 127.0.0.1:443: connect: connection refused\n' +
+        "Failed to fetch some objects from 'https://127.0.0.1/r.git/info/lfs'\n",
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('network');
+    }
+    // A full server (a 507 for an upload or for one object of a batch) and corrupted content.
+    for (const stderr of [
+      `LFS: Insufficient server storage: http://127.0.0.1:46277/obj/${oid}\n`,
+      `[${oid}] Insufficient Storage: [507] Insufficient Storage\n`,
+      `expected OID ${oid}, got 70ff3746fef0f655797a4b67519cd47128158c55341687737f86c86107b41a65 after 314572800 bytes written\n` +
+        "Failed to fetch some objects from 'http://127.0.0.1:43169/lfs'\n",
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('lfs');
+    }
+    // An ssh host key git-lfs could not verify stays out of network, as for Git itself.
+    expect(
+      detectErrorCategory(
+        'batch request: Host key for [127.0.0.1]:2222 has changed and you have requested strict checking.\n' +
+          'Host key verification failed.: exit status 255\n' +
+          "Failed to fetch some objects from 'https://127.0.0.1/r.git/info/lfs'\n",
+      ),
+    ).toBe('unknown');
+    // The same words in hook output do not count.
+    expect(
+      detectErrorCategory(
+        'remote: LFS: upstream connection refused\nerror: failed to push some refs\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should classify PuTTY plink failures like the OpenSSH ones', () => {
+    // plink 0.81 with -batch (Git's plink variant), against OpenSSH 9.6 sshd.
+    const tail =
+      'fatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n';
+    for (const stderr of [
+      'The host key is not cached for this server:\n  127.0.0.1 (port 2222)\n' +
+        'Connection abandoned.\nFATAL ERROR: Cannot confirm a host key in batch mode\n' +
+        tail,
+      'WARNING - POTENTIAL SECURITY BREACH!\nThe host key does not match the one Plink has cached for\n' +
+        'Connection abandoned.\nFATAL ERROR: Cannot confirm a host key in batch mode\n' +
+        tail,
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('unknown');
+    }
+    expect(
+      detectErrorCategory(
+        'Server refused our key\r\n' +
+          'FATAL ERROR: No supported authentication methods available (server sent: publickey)\n' +
+          tail,
+      ),
+    ).toBe('auth');
+    expect(detectErrorCategory(`FATAL ERROR: Connection refused\n${tail}`)).toBe('network');
+    expect(
+      detectErrorCategory(
+        "Cloning into 'c'...\nFATAL ERROR: Remote side unexpectedly closed network connection\n" +
+          'fatal: early EOF\nfatal: fetch-pack: invalid index-pack output\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should classify a damaged object in a pack the server sent as corruption', () => {
+    expect(
+      detectErrorCategory(
+        "Cloning into 'cc'...\nerror: inflate: data stream error (incorrect header check)\n" +
+          'fatal: pack has bad object at offset 659723: inflate returned -3\n' +
+          'fatal: fetch-pack: invalid index-pack output\n',
+      ),
+    ).toBe('corruption');
+  });
+
   it('should classify TLS and HTTP/2 transport breaks as network errors', () => {
     for (const curlError of [
       'OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',

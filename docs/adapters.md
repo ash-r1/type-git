@@ -433,6 +433,13 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   `.git/lfs/incomplete/`. A later pull that succeeds does not remove them, nor does
   `git lfs prune`, and type-git leaves them too. They can be deleted when no git-lfs process is
   running in the repository.
+- Large LFS objects, checked on Linux only (git-lfs 3.8.1, a 4.6 GiB object, a local LFS server,
+  each of the three adapters): `lfsPush` and `lfsPull` complete, `onLfsProgress` reports byte
+  counts past 4 GiB, and an abort part way rejects with kind `Aborted` and
+  leaves no git-lfs process. git-lfs does not resume an interrupted download: the next
+  `lfsPull` starts the object again from its first byte. A transfer the server breaks off is
+  retried by git-lfs itself (`lfs.transfer.maxretries`, eight by default, with growing delays)
+  before the call fails, so it can take a minute to fail.
 - The server is a separate matter. A smart HTTP server can keep its `git receive-pack` running
   after the client has gone, until it notices that the connection is closed.
 - On Windows, where Git is ended without a chance to clean up, the abort also leaves what an

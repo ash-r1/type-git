@@ -1018,6 +1018,8 @@ const ERROR_PATTERNS: Array<{
     category: 'auth',
   },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
+  // PuTTY's plink when the server accepts none of the keys or methods it offered.
+  { pattern: /^FATAL ERROR: No supported authentication methods available/m, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
@@ -1072,6 +1074,8 @@ const ERROR_PATTERNS: Array<{
   // default `StrictHostKeyChecking=ask`, `BatchMode` or `yes`) or changed. Someone has to check and
   // record the key, so retrying cannot help, and new credentials cannot either.
   { pattern: /^Host key verification failed\.\r?$/m, category: 'unknown' },
+  // PuTTY's plink in batch mode (`-batch`, which Git needs), for an unknown or a changed key.
+  { pattern: /^FATAL ERROR: Cannot confirm a host key in batch mode\r?$/m, category: 'unknown' },
   // Bitbucket Cloud, Bitbucket Data Center and Azure DevOps, which do not say whether the
   // repository is missing or hidden from the user.
   {
@@ -1103,15 +1107,29 @@ const ERROR_PATTERNS: Array<{
   // An ssh connection that breaks off after Git started talking to the server: Git does not print
   // "Could not read from remote repository" then. OpenSSH reports the server closing the
   // connection, a failed read or write, or the server not answering its keepalives
-  // (ServerAliveInterval); `packet_write_wait:` is the OpenSSH 7 form of a failed write. Git 2.30
-  // and later report the stream ending inside a sideband packet.
+  // (ServerAliveInterval), and PuTTY's plink the server closing it; `packet_write_wait:` is the
+  // OpenSSH 7 form of a failed write. Git 2.30 and later report the stream ending inside a
+  // sideband packet.
   { pattern: /^Connection to .* closed by remote host\.\r?$/m, category: 'network' },
+  {
+    pattern: /^FATAL ERROR: Remote side unexpectedly closed network connection/m,
+    category: 'network',
+  },
   { pattern: /^Read from remote host .*: /m, category: 'network' },
   { pattern: /^Timeout, server .* not responding\.\r?$/m, category: 'network' },
   { pattern: /^(?:client_loop: send disconnect|packet_write_wait): /m, category: 'network' },
   {
     pattern:
       /^(?:fetch-pack|send-pack|archive): unexpected disconnect while reading sideband packet$/m,
+    category: 'network',
+  },
+  // git-lfs reports a transfer that broke off, or a server it cannot reach, with Go's network
+  // errors on its own lines: `LFS: Put "<url>": write tcp ...: connection reset by peer`,
+  // `cannot write data to temporary file "<path>": LFS: unexpected EOF` and
+  // `batch response: Post "<url>": dial tcp ...: connect: connection refused`.
+  {
+    pattern:
+      /^(?:LFS: |batch (?:request|response): |cannot write data to temporary file ).*(?:dial tcp |connection refused|connection reset by peer|broken pipe|i\/o timeout|no such host|unexpected EOF)/im,
     category: 'network',
   },
   // ssh remotes print their own error, then "Could not read from remote repository" below.
@@ -1124,6 +1142,14 @@ const ERROR_PATTERNS: Array<{
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
+  // git-lfs 3: a 507 answer to an upload, and a 507 error for one object in a batch response.
+  { pattern: /^LFS: Insufficient server storage: /m, category: 'lfs' },
+  { pattern: /^\[[0-9a-f]{64}\] Insufficient Storage: \[507\] /m, category: 'lfs' },
+  // A downloaded object whose content does not match its ID; downloading it again can succeed.
+  {
+    pattern: /^expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \d+ bytes written$/m,
+    category: 'lfs',
+  },
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
 
@@ -1135,6 +1161,8 @@ const ERROR_PATTERNS: Array<{
   // Corruption errors
   { pattern: /fatal:\s*bad object/i, category: 'corruption' },
   { pattern: /fatal:\s*loose object.*is corrupt/i, category: 'corruption' },
+  // A pack the server sent as it is stored, with a damaged object in it.
+  { pattern: /^fatal: pack has bad object at offset \d+: /m, category: 'corruption' },
   { pattern: /error:\s*object file.*is empty/i, category: 'corruption' },
 ];
 
