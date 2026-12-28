@@ -31,11 +31,14 @@ export const fetchConstraints = [
     kind: 'exclusiveGroups',
     groups: [
       [present('depth'), { key: 'deepen', test: 'nonzero' }, active('unshallow')],
-      [present('shallowSince'), { key: 'shallowExclude', test: 'nonempty' }],
+      [
+        { key: 'shallowSince', test: 'nonempty' },
+        { key: 'shallowExclude', test: 'nonempty' },
+      ],
     ],
     origin: 'git',
     reason:
-      'Git sends a depth (--depth, --deepen or --unshallow) and --shallow-since or --shallow-exclude to the server, and git upload-pack refuses the two together (since Git 2.11, the release that added --shallow-since). Only a bundle remote, which ignores both, would accept them. An empty shallowSince, which type-git leaves out, is refused too.',
+      'Git sends a depth (--depth, --deepen or --unshallow) and --shallow-since or --shallow-exclude to the server, and git upload-pack refuses the two together (since Git 2.11, the release that added --shallow-since). Only a bundle remote, which ignores both, would accept them.',
     source: 'https://github.com/git/git/blob/v2.56.1/upload-pack.c',
   },
   {

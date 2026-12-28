@@ -52,7 +52,7 @@ export const witness24: FetchOpts = {"deepen":-1,"depth":-1};
 // @ts-expect-error fetch.deepen-unshallow
 export const witness25: FetchOpts = {"deepen":-1,"unshallow":true};
 // @ts-expect-error fetch.depth-shallow-since-exclude
-export const witness26: FetchOpts = {"shallowSince":"","unshallow":true};
+export const witness26: FetchOpts = {"shallowSince":"value","unshallow":true};
 // @ts-expect-error fetch.all-remote
 export const witness27: FetchOpts = {"all":true,"remote":""};
 // @ts-expect-error fetch.all-refspec
@@ -192,7 +192,7 @@ export const witness94: PullOpts = {"refspec":"value"};
 // @ts-expect-error pull.branch-refspec
 export const witness95: PullOpts = {"branch":"","refspec":"","remote":"value"};
 // @ts-expect-error pull.depth-shallow-since-exclude
-export const witness96: PullOpts = {"shallowSince":"","unshallow":true};
+export const witness96: PullOpts = {"shallowSince":"value","unshallow":true};
 // @ts-expect-error pull.all-remote
 export const witness97: PullOpts = {"all":true,"remote":"value"};
 // @ts-expect-error pull.cleanup

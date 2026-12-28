@@ -753,7 +753,8 @@ export type DescribeOpts = CheckedOptions<
      * as `v1.0~2` (`--contains`). Git ignores `long`,
      * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
      * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
-     * which Git before 2.56 ignores.
+     * which Git before 2.55 ignores (refused on every release, so the result does not depend on
+     * the Git version).
      */
     contains?: boolean | undefined;
     /**

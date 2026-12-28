@@ -1691,6 +1691,10 @@ describe('option constraints against independent Git executions', () => {
     const shallow = (await tg.clone(git, url, join(root, 'shallow'), { depth: 1 })) as WorktreeRepo;
     for (const [flags, options] of [
       [['--depth=1', '--shallow-since=2000-01-01'], { depth: 1, shallowSince: '2000-01-01' }],
+      [
+        ['--depth=1', '--shallow-since=2000-01-01T00:00:00.000Z'],
+        { depth: 1, shallowSince: new Date('2000-01-01T00:00:00Z') },
+      ],
       [['--deepen=1', '--shallow-exclude=main'], { deepen: 1, shallowExclude: 'main' }],
       [['--unshallow', '--shallow-exclude=main'], { unshallow: true, shallowExclude: ['main'] }],
     ] as const) {
@@ -1712,6 +1716,9 @@ describe('option constraints against independent Git executions', () => {
     await expect(
       tg.fetch(shallow, { deepen: 0, shallowSince: '2000-01-01' }),
     ).resolves.toBeUndefined();
+    // type-git does not send an empty shallowSince, so the depth goes alone.
+    await expect(tg.fetch(shallow, { depth: 1, shallowSince: '' })).resolves.toBeUndefined();
+    await expect(tg.pull(shallow, { depth: 1, shallowSince: '' })).resolves.toBeUndefined();
   });
 
   it('preserves Git precedence for diff output, status rename controls, date aliases, and signing', async () => {
