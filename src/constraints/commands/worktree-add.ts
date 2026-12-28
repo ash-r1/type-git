@@ -58,7 +58,7 @@ export const worktreeAddConstraints = [
     others: [present('branch'), present('forceBranch')],
     origin: 'type-git',
     reason:
-      'Git reads --guess-remote only for the branch it names after the path. With -b or -B it ignores it and starts the new branch at HEAD, not at the same-named remote-tracking branch; pass that branch as commitish instead.',
+      'Git reads --guess-remote only for the branch it names after the path. With -b or -B it ignores it and starts the new branch at HEAD, not at the same-named remote-tracking branch; leave guessRemote out and pass the remote-tracking branch as commitish instead.',
     source: git('builtin/worktree.c'),
   },
   {
