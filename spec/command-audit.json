@@ -5216,7 +5216,7 @@
           }
         ]
       },
-      "notes": "Every typed option spelling, sampled value grammars, ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families, and operand forms are run against Git 2.55.0 (scripts/log-show-option-corpus.mjs on a repository whose HEAD is a merge). scripts/diff-log-show-closure-corpus.mjs adds 3,302 -L range outcomes and the negative --max-count-oldest crash. First-pass help and completion exits and residual argv have their own native corpora. Restriction: --end-of-options is refused. Repository, object, file-content, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed."
+      "notes": "Every typed option spelling, sampled value grammars, ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families, and operand forms are run against Git 2.55.0 (scripts/log-show-option-corpus.mjs on a repository whose HEAD is a merge). scripts/diff-log-show-closure-corpus.mjs adds 3,302 -L range outcomes and the negative --max-count-oldest crash. First-pass help and completion exits and residual argv have their own native corpora. --end-of-options is accepted, and a later \"--\" is the separator (the end-of-options obligation). Repository, object, file-content, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed."
     },
     "fetch": {
       "state": "complete",
@@ -27781,7 +27781,7 @@
           }
         ]
       },
-      "notes": "repo.show() ShowOpts are a checked finite model (src/impl/option-constraints.test.ts). The strict command shares the log corpora: every typed option spelling, sampled value grammars, ordered pairs and operand forms are run against Git 2.55.0 (scripts/log-show-option-corpus.mjs), plus -L ranges and the negative --max-count-oldest crash (scripts/diff-log-show-closure-corpus.mjs). git show starts with no_walk set, so --graph is refused unless a later --do-walk, -n, --max-count or --max-count-oldest re-enables walking. Restriction: --end-of-options is refused. Object reads, combined merge diffs, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed."
+      "notes": "repo.show() ShowOpts are a checked finite model (src/impl/option-constraints.test.ts). The strict command shares the log corpora: every typed option spelling, sampled value grammars, ordered pairs and operand forms are run against Git 2.55.0 (scripts/log-show-option-corpus.mjs), plus -L ranges and the negative --max-count-oldest crash (scripts/diff-log-show-closure-corpus.mjs). git show starts with no_walk set, so --graph is refused unless a later --do-walk, -n, --max-count or --max-count-oldest re-enables walking. --end-of-options is accepted, and a later \"--\" is the separator (the end-of-options obligation). Object reads, combined merge diffs, configuration, regex and date-clock outcomes are delegated as the closure records. Output bytes are not typed."
     },
     "diff-files": {
       "state": "partial",
@@ -51465,7 +51465,10 @@
         "src/commands/revision-date-format.test.ts",
         "test/types/revision-date-format.ts",
         "src/commands/stash-closure-corpus.test.ts",
-        "test/types/command-api.ts"
+        "test/types/command-api.ts",
+        "test/fixtures/stash-list-end-of-options-corpus.json",
+        "src/commands/stash-list-end-of-options-corpus.test.ts",
+        "test/types/stash-list-end-of-options.ts"
       ],
       "evidence": {
         "option-grammar": [
@@ -51570,11 +51573,14 @@
             "id": "log-operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Non-option words also reach git log before the fixed refs/stash and --.",
+            "summary": "Non-option words also reach git log before the fixed refs/stash and --. A typed --end-of-options is kept for git log, whose revision parser consumes it and reads every later word as a revision and a later \"--\" as the separator, so a dash operand may follow it, an option tuple or an operand \"--\" may not (Git 2.56.1, test/fixtures/stash-list-end-of-options-corpus.json).",
             "evidence": [
               "test/fixtures/conditional-stash-corpus.json",
               "src/commands/conditional-stash.test.ts",
-              "test/types/conditional-stash-corpus.ts"
+              "test/types/conditional-stash-corpus.ts",
+              "scripts/stash-list-end-of-options-corpus.mjs",
+              "test/fixtures/stash-list-end-of-options-corpus.json",
+              "src/commands/stash-list-end-of-options-corpus.test.ts"
             ]
           },
           {

@@ -644,8 +644,19 @@ function buildArguments(
     }
     if (!pass.delegated) {
       if (spec.conditionalCommand) {
-        // The child command parses every retained word again, after the dropped marker.
-        if (pass.literalOption || remainingLiteral.includes(true)) {
+        // The child command parses every retained word again, after the dropped marker. A typed
+        // --end-of-options is retained for the child, whose revision parser consumes it and
+        // reads every later word but "--" as a revision.
+        const marker = pass.remaining.findIndex(
+          (word, index) => word === '--end-of-options' && remainingLiteral[index] !== true,
+        );
+        if (
+          pass.literalOption ||
+          remainingLiteral.some(
+            (isLiteral, index) =>
+              isLiteral && (marker < 0 || index < marker || pass.remaining[index] === '--'),
+          )
+        ) {
           rejectLiteralOption();
         }
         // A missing ref returns success before the child parses any values.

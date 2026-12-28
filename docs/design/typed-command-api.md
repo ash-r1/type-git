@@ -1665,6 +1665,11 @@ no-index mode: an operand `--no-index` before `--` after the marker is refused. 
 reads past `--` and dash operands after the marker, so a path outside the repository selects the
 implicit no-index mode, whose option pass reads those words as more paths (usage, exit 129); like
 the other outside-repository outcomes, that is left to Git.
+`stash list` keeps a typed marker for `git log` (its own pass stops there without consuming
+it), so it reads as in log: a dash operand after it is a revision word, a later `--` is the
+separator, spelled `['--']`, and an option tuple after it is refused.
+`node scripts/stash-list-end-of-options-corpus.mjs --check` reproduces 71 Git 2.56.1 outcomes,
+which `src/commands/stash-list-end-of-options-corpus.test.ts` compares with the builder.
 `diff --no-index` accepts the marker as well: its option pass consumes it and reads every later
 word, `--` included, as a path, so `--` there is spelled `{ operand: '--' }` and a typed `['--']`
 is refused. `node scripts/diff-end-of-options-corpus.mjs --check` reproduces 105 Git 2.56.1
