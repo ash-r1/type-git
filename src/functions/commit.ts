@@ -1,12 +1,11 @@
 import type { CommitLiterals } from '../core/literal-values.js';
 import { checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
-
-const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
-
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+
+const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
 
 /**
  * Create a commit

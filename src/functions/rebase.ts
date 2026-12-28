@@ -116,8 +116,8 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--ignore-whitespace');
   }
 
-  if (opts?.whitespace) {
-    args.push('--whitespace', opts.whitespace);
+  if (opts?.whitespace !== undefined) {
+    args.push('--whitespace', checkedOptionValue('rebase', 'whitespace', opts.whitespace));
   }
 
   if (opts?.forceRebase) {

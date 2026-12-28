@@ -180,6 +180,26 @@ describe('option values outside the type', () => {
       'tagCreate: trailer must not be empty',
     ],
     [
+      'tagCreate trailer',
+      (r) => tg.tagCreate(r, 'v1', { message: 'm', trailer: '' }),
+      'tagCreate:',
+    ],
+    [
+      'commit non-string trailer item',
+      (r) => tg.commit(r, { message: 'm', trailer: [1 as never] }),
+      'commit: trailer must be a string',
+    ],
+    [
+      'fetch null filter',
+      (r) => tg.fetch(r, { filter: null as never }),
+      'fetch: filter must be a string',
+    ],
+    [
+      'rebase whitespace',
+      (r) => tg.rebase(r, { upstream: 'main', whitespace: '' }),
+      'rebase: whitespace must not be empty',
+    ],
+    [
       'checkout conflict',
       (r) => tg.checkout(r, 'topic', { conflict: '' as never }),
       'checkout: conflict must not be empty',
