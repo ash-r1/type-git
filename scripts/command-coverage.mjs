@@ -136,6 +136,7 @@ const lines = ['# Upstream command coverage', '',
   inventory.scope, '',
   '**Inventory is not implementation coverage.** Entries without an audit record are pending. A finite model count is not proof that upstream constraints were fully discovered.', '',
   `Inventory contains ${inventory.commands.length} entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.`, '',
+  'In command-coverage.json, `auditedScopes` counts the rows of this ledger (every typed operation scope plus the sourced shell libraries), whatever their state; the completed audits are `completeConstraintAudits`.', '',
   `Typed inventory entries: ${summary.inventoryTypedCLI}/${summary.inventoryEntries}; sourced-library exclusions: ${summary.sourcedLibraries.length}. Total typed operation scopes: ${summary.typedScopes}. Completed constraint audits: ${summary.completeConstraintAudits}.`, '',
   '| Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |',
   '| --- | --- | --- | --- | --- | --- |'];

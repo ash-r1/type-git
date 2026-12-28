@@ -739,11 +739,16 @@ Some flags require newer Git versions; LFS JSON queries require a compatible Git
 
 ### Audit status
 
-Every strict command scope has generated option types, but a scope counts as audited only when
-its constraints have been checked against the source of the pinned Git release (2.56.1) and
-independent Git runs under the [completion criterion](docs/design/audit-completion.md). Having a typed API is not the same
-as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
-coverage.
+This status is about the option grammar of the strict `command()` (`type-git/strict`). Every
+strict command scope has generated option types, but a scope counts as audited only when its
+constraints have been checked against the source of the pinned Git release (2.56.1) and
+independent Git runs under the [completion criterion](docs/design/audit-completion.md). Having a
+typed API is not the same as having an audited one, and passing a finite set of Git runs is not
+proof of exhaustive coverage. The reverse holds too: several audited commands, such as
+`ls-files`, `for-each-ref`, `cat-file`, `reflog`, `notes`, `sparse-checkout`, `bisect`, `am` and
+`apply`, have no command function yet and are reached through `command()` or `raw()` only. The
+option combinations of the command functions (`status()`, `commit()`, ...) are checked by their
+own constraint tables, described in [option constraints](docs/design/option-constraints.md).
 
 - **Audited (184 of 433 scopes):** `status`, `add` with its alias `stage`, `branch`, `diff`, `diff
   --no-index`, `log`, `show`, `commit`, `init` with its alias `init-db`, `switch`, `restore`,
