@@ -6,8 +6,10 @@
  * running, and how ssh's own failures (host key, refused key, refused connection) are classified.
  *
  * `sshd` is looked for at `TYPE_GIT_SSHD` and `/usr/sbin/sshd`. Without one the suite is skipped,
- * unless `TYPE_GIT_REQUIRE_SSHD=true`. It does not run on Windows: Git for Windows ships `ssh`
- * but no `sshd`, and Windows' own OpenSSH server has not been tried.
+ * unless `TYPE_GIT_REQUIRE_SSHD=true`. On Windows (Git for Windows ships `ssh` but no `sshd`) it
+ * runs only with `TYPE_GIT_SSHD` set to Windows' own OpenSSH server, `sshd.exe`, whose
+ * machine-wide `DefaultShell` (registry key `HKLM\SOFTWARE\OpenSSH`) must be Git for Windows'
+ * `sh.exe` with `DefaultShellCommandOption` `-c`, so that the forced command below runs in `sh`.
  * The server runs every command through `dispatch.sh` (a forced command in `authorized_keys`),
  * which puts Git's exec path first in `PATH` (sshd gives a session a fixed `PATH`) and never
  * answers for a repository whose path contains `stall`.
@@ -31,7 +33,7 @@ const DRIVE_PATH = /^([A-Za-z]):\//;
 
 function findSshd(): string | undefined {
   if (WINDOWS) {
-    return undefined;
+    return process.env.TYPE_GIT_SSHD || undefined;
   }
   const candidates = [process.env.TYPE_GIT_SSHD, '/usr/sbin/sshd', '/usr/bin/sshd'];
   return candidates.find((path): path is string => path !== undefined && existsSync(path));
@@ -50,6 +52,11 @@ function posixPath(path: string): string {
   const forward = path.replaceAll('\\', '/');
   const drive = DRIVE_PATH.exec(forward);
   return drive ? `/${drive[1]?.toLowerCase()}/${forward.slice(3)}` : forward;
+}
+
+/** A path as `sshd` takes it: Windows' `sshd.exe` wants `C:/...`, not `/c/...`. */
+function serverPath(path: string): string {
+  return WINDOWS ? path.replaceAll('\\', '/') : path;
 }
 
 /** Quotes a path for the shell Git runs `GIT_SSH_COMMAND` with. */
@@ -182,9 +189,9 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
       [
         `Port ${port}`,
         'ListenAddress 127.0.0.1',
-        `HostKey ${posixPath(hostKey)}`,
-        `PidFile ${posixPath(join(tempDir, 'sshd.pid'))}`,
-        `AuthorizedKeysFile ${posixPath(join(tempDir, 'authorized_keys'))}`,
+        `HostKey ${serverPath(hostKey)}`,
+        `PidFile ${serverPath(join(tempDir, 'sshd.pid'))}`,
+        `AuthorizedKeysFile ${serverPath(join(tempDir, 'authorized_keys'))}`,
         'StrictModes no',
         'PasswordAuthentication no',
         'KbdInteractiveAuthentication no',
@@ -192,7 +199,7 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
         '',
       ].join('\n'),
     );
-    sshd = spawn(SSHD as string, ['-D', '-e', '-f', posixPath(config)], { stdio: 'pipe' });
+    sshd = spawn(SSHD as string, ['-D', '-e', '-f', serverPath(config)], { stdio: 'pipe' });
     sshd.stderr?.on('data', (data: Buffer) => {
       sshdLog += data.toString();
     });
@@ -281,50 +288,55 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
     await tg.clone(git, url(big), dest);
   }, 120_000);
 
-  it('leaves a shared connection running after an abort, and uses it again', async () => {
-    // A socket path may not exceed 104 bytes on macOS, which the temporary directory there
-    // (under /var/folders) plus `%C` (40 characters) would.
-    const controlDir = await mkdtemp('/tmp/tgcm-');
-    const control = `${controlDir}/%C`;
-    const shared = context(
-      sshCommand([
-        '-o ControlMaster=auto',
-        `-o ControlPath=${shellQuote(control)}`,
-        '-o ControlPersist=60',
-      ]),
-    );
-    try {
-      const small = bareRepository('shared', { 'a.txt': 'shared\n' });
-      const stall = bareRepository('shared-stall', { 'a.txt': 'x\n' });
-      const clone = await tg.clone(shared, url(small), join(tempDir, 'shared-clone'));
-      await tg.remoteAdd(clone, 'stall', url(stall));
-      const controller = new AbortController();
-      setTimeout(() => controller.abort(), 1500);
-      const error = await rejection(() =>
-        tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
+  // Git for Windows' ssh cannot share a connection (no Unix domain sockets for ControlPath).
+  it.skipIf(WINDOWS)(
+    'leaves a shared connection running after an abort, and uses it again',
+    async () => {
+      // A socket path may not exceed 104 bytes on macOS, which the temporary directory there
+      // (under /var/folders) plus `%C` (40 characters) would.
+      const controlDir = await mkdtemp('/tmp/tgcm-');
+      const control = `${controlDir}/%C`;
+      const shared = context(
+        sshCommand([
+          '-o ControlMaster=auto',
+          `-o ControlPath=${shellQuote(control)}`,
+          '-o ControlPersist=60',
+        ]),
       );
-      expect(error.kind).toBe('Aborted');
-      const check = () =>
-        execFileSync(
-          SSH,
-          ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'check', '127.0.0.1'],
-          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-        );
-      expect(() => check()).not.toThrow();
-      await tg.fetch(clone, { remote: 'origin' });
-    } finally {
       try {
-        execFileSync(
-          SSH,
-          ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'exit', '127.0.0.1'],
-          { stdio: 'ignore' },
+        const small = bareRepository('shared', { 'a.txt': 'shared\n' });
+        const stall = bareRepository('shared-stall', { 'a.txt': 'x\n' });
+        const clone = await tg.clone(shared, url(small), join(tempDir, 'shared-clone'));
+        await tg.remoteAdd(clone, 'stall', url(stall));
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 1500);
+        const error = await rejection(() =>
+          tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
         );
-      } catch {
-        // No master was left.
+        expect(error.kind).toBe('Aborted');
+        const check = () =>
+          execFileSync(
+            SSH,
+            ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'check', '127.0.0.1'],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+          );
+        expect(() => check()).not.toThrow();
+        await tg.fetch(clone, { remote: 'origin' });
+      } finally {
+        try {
+          execFileSync(
+            SSH,
+            ['-o', `ControlPath=${control}`, '-p', String(port), '-O', 'exit', '127.0.0.1'],
+            { stdio: 'ignore' },
+          );
+        } catch {
+          // No master was left.
+        }
+        await rm(controlDir, { recursive: true, force: true });
       }
-      await rm(controlDir, { recursive: true, force: true });
-    }
-  }, 60_000);
+    },
+    60_000,
+  );
 
   it('classifies ssh failures', async () => {
     const bare = bareRepository('errors', { 'a.txt': 'x\n' });
