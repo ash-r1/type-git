@@ -61,8 +61,8 @@ export function hasLocalChangesRefusal(stderr: string): boolean {
 /**
  * setup.c: discovery that finds no repository (`(or any of the parent directories): .git`, or
  * `(or any parent up to mount point <dir>)` at a file system boundary), a `GIT_DIR` that is not
- * a repository (`not a git repository: '<dir>'`; Git 2.30 also words a `.git` file that points
- * to none this way).
+ * a repository (`not a git repository: '<dir>'`; Git 2.55 and earlier also word a `.git` file
+ * that points to none this way, with `(null)` for the directory in 2.54 and 2.55).
  */
 const NOT_REPOSITORY: readonly RegExp[] = [
   /^fatal: not a git repository \(or any of the parent directories\): /,

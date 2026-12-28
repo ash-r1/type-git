@@ -48,8 +48,10 @@ describe('GitError refusal checks', () => {
     'fatal: not a git repository (or any of the parent directories): .git\n',
     'fatal: not a git repository (or any parent up to mount point /mnt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n',
     "fatal: not a git repository: '/tmp/x'\n",
-    // Git 2.30's wording for a `.git` file that points to no repository.
+    // Git 2.53 and earlier word a `.git` file that points to no repository this way, and Git
+    // 2.54 and 2.55 print `(null)` for the directory; Git 2.56 reports a gitfile error instead.
     'fatal: not a git repository: /repo/sub/../.git/modules/sub\n',
+    'fatal: not a git repository: (null)\n',
   ])('isNotRepository() recognizes %j', (stderr) => {
     expect(error(stderr).isNotRepository()).toBe(true);
   });
@@ -62,6 +64,8 @@ describe('GitError refusal checks', () => {
     'error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.\n',
     'f: needs merge\n',
     'fatal: cannot switch branch while merging\n',
+    // Git 2.56 and later for a `.git` file that points to no repository.
+    'fatal: gitfile does not point to a valid repository: /repo/.git\n',
     // Not Git's own line.
     'remote: fatal: not a git repository (or any of the parent directories): .git\n',
     'hint: error: Merging is not possible because you have unmerged files.\n',
