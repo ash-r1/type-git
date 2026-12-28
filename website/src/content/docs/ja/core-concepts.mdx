@@ -170,7 +170,7 @@ type-gitは信頼性の高いパースのために、gitの**porcelain**およ�
 
 ## エラーハンドリング
 
-Gitの失敗は型付きの `GitError` として投げられます。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
+Gitの失敗は型付きの `GitError` として投げられます。不正な引数は、Gitを起動する前に `GitArgumentError`（`GitError` のサブクラス）で拒否されます。
 
 ```typescript
 import { GitError } from 'type-git';
@@ -201,6 +201,7 @@ try {
 | `UnsupportedGitVersion` | インストールされているGitが必要なバージョンより古い |
 | `UnsafeRepoConfig` | 信頼できないリポジトリが、プログラムを実行しうる設定をしている |
 | `StdinWriteFailed` | Gitが標準入力をすべて読む前に閉じた（`failOnStdinError: true` のとき） |
+| `InvalidArgument` | コマンドを実行する前に引数が拒否された（`GitArgumentError`） |
 | `OutputTooLarge` | Gitのテキスト出力がJavaScriptの文字列に収まらない長さになったため、Gitを止めた（Node.js・Deno。`spawnStreaming` では行の受け渡しは続き、`wait()` だけが拒否される） |
 
 `category` プロパティはエラーを意味で分類するため、特定の種類のエラーを簡単に扱えます。

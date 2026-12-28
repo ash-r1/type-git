@@ -144,6 +144,7 @@ vite.config.ts.timestamp-*
 
 # Starlight TypeDoc generated files
 website/src/content/docs/api/
+website/src/content/docs/api-entries/
 
 .pnpm-store
 .DS_Store
