@@ -211,7 +211,7 @@ try {
 }
 ```
 
-よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`、リポジトリが見つからなかったかは `error.isNotRepository()` でわかります。これらは Git の英語のメッセージを読むため、`localizedMessages: true` で Git が翻訳したメッセージでは `false` になります。
 
 ### 利用可能なカテゴリ
 

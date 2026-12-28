@@ -288,8 +288,9 @@ lock file of the same name may belong to another Git process that is still runni
 repository, and removing that one would let two processes write the same file.
 
 The next command that needs the same lock fails with `NonZeroExit` and Git's own message, and
-`isLockConflict()` on the `GitError` returns `true` (its `category` is whatever it was before,
-usually `unknown`). `isRetryable()` is `false` for it: the lock may belong to a Git process that is
+`isLockConflict()` on the `GitError` returns `true` (its `category` is `permission`, whichever
+command and Git release report the lock). `isRetryable()` is `false` for it: the lock may belong
+to a Git process that is
 about to release it, but a left-over one stays until someone removes it, and Git already waits
 a little for some locks (such as `core.filesRefLockTimeout` for refs). For most locks the
 message names the lock file:
