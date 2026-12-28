@@ -4,6 +4,7 @@ import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { decodePath, outputLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
+import { checkedPathList } from './shared.js';
 
 /**
  * Remove untracked files from the working tree
@@ -24,7 +25,9 @@ import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Promise<string[]> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   validateOptions('clean', opts);
-  validatePathInput('clean', opts?.paths ?? []);
+  // A string spread into argv would become one path per character, such as `.` for every file.
+  const paths = opts?.paths === undefined ? [] : checkedPathList('clean', 'paths', opts.paths);
+  validatePathInput('clean', [...paths]);
   // core.quotePath: the bytes of a name that is not valid UTF-8 arrive quoted, not as U+FFFD.
   const args = ['-c', 'core.quotePath=true', 'clean'];
 
@@ -58,8 +61,8 @@ export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Pr
     }
   }
 
-  if (opts?.paths && opts.paths.length > 0) {
-    args.push('--', ...opts.paths);
+  if (paths.length > 0) {
+    args.push('--', ...paths);
   }
 
   // The paths are read from Git's English lines, which a translation would change.

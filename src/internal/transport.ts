@@ -1,5 +1,5 @@
 import { validRefnameFormat } from '../constraints/refname.js';
-import { checkedOperand, checkedOperands } from '../core/operands.js';
+import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
@@ -312,8 +312,10 @@ export async function push(
   }
 
   // Repository override
-  if (opts?.repo) {
-    args.push(`--repo=${opts.repo}`);
+  // An empty repo, remote or refspec is not dropped (which would push to the default remote):
+  // Git refuses each of them, and an empty repo is refused here.
+  if (opts?.repo !== undefined) {
+    args.push(`--repo=${checkedOptionValue('push', 'repo', opts.repo)}`);
   }
 
   // Push all branches
@@ -426,11 +428,11 @@ export async function push(
   }
 
   // Remote and refspec (must be last)
-  if (opts?.remote) {
+  if (opts?.remote !== undefined) {
     args.push(checkedOperand('push', 'remote', opts.remote));
   }
 
-  if (opts?.refspec) {
+  if (opts?.refspec !== undefined) {
     const refspecs = Array.isArray(opts.refspec) ? opts.refspec : [opts.refspec];
     args.push(...checkedOperands('push', 'refspec', refspecs));
   }
