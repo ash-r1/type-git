@@ -176,6 +176,11 @@ export type StatusPorcelain = {
   ahead?: number;
   /** Commits behind the upstream; absent in the same cases as `ahead` */
   behind?: number;
+  /**
+   * `true` when Git did not count the commits (`aheadBehind: false`) and the branch and its
+   * upstream point at different commits (Git's `# branch.ab +? -?`); absent otherwise.
+   */
+  aheadBehindUnknown?: true;
   /** Number of stashed entries, when requested (Git 2.35+). */
   stash?: number;
 };
@@ -1258,6 +1263,11 @@ export type DiffEntry = {
   status: 'A' | 'D' | 'M' | 'R' | 'C' | 'T' | 'U' | 'X' | 'B';
   /** Rename/copy similarity percentage. */
   similarity?: number;
+  /**
+   * Dissimilarity percentage of a modification or type change, when Git scores one (`M100`,
+   * `T100`): with `detectRewrites`, for a file rewritten enough to count as a complete rewrite.
+   */
+  dissimilarity?: number;
   oldPath?: string;
 };
 

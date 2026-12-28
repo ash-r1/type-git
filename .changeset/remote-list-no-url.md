@@ -10,3 +10,8 @@ states: `commitEx()` returns `'HEAD'` as the branch on a detached HEAD, `status(
 `aheadBehind: false` when the branch differs from its upstream, a stash entry made on a detached HEAD has the branch `'(no branch)'`,
 `tagShow()` returns the object the tag points to without peeling it, and `branchList()` returns
 abbreviated commit names.
+
+`diff()` with `nameStatus` (and `diffEx()`) now returns the score Git prints for a rewritten file
+(`M100`, `T100` with `detectRewrites`) as `dissimilarity`, and `status()` sets
+`aheadBehindUnknown: true` when, with `aheadBehind: false`, Git prints `# branch.ab +? -?`
+because the branch differs from its upstream.

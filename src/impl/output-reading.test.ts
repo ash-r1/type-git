@@ -159,6 +159,30 @@ describe('names and paths read independently of short forms and the handle direc
     const differs = await tg.status(repo, { aheadBehind: false });
     expect(differs.upstream).toBe('origin/main');
     expect('ahead' in differs || 'behind' in differs).toBe(false);
+    expect(differs.aheadBehindUnknown).toBe(true);
+    sh(work, 'reset', '-q', '--hard', 'origin/main');
+    expect(await tg.status(repo, { aheadBehind: false })).not.toHaveProperty('aheadBehindUnknown');
+  });
+
+  it('reads the dissimilarity Git scores a rewritten file with', async () => {
+    const work = join(base, 'rewrite');
+    await mkdir(work);
+    initRepo(work, 'main');
+    const lines = (from: number): string =>
+      Array.from({ length: 200 }, (_, i) => `${from + i}`).join('\n');
+    await writeFile(join(work, 'f.txt'), `${lines(0)}\n`);
+    sh(work, 'add', 'f.txt');
+    sh(work, 'commit', '-q', '-m', 'one');
+    await writeFile(join(work, 'f.txt'), `${lines(1000)}\n`);
+    sh(work, 'commit', '-q', '-a', '-m', 'two');
+    const repo = await tg.openRepo(git, work);
+    // `git diff --name-status -B` prints `M100\tf.txt`.
+    expect(await tg.diff(repo, 'HEAD~1', { nameStatus: true, detectRewrites: true })).toEqual({
+      files: [{ status: 'M', path: 'f.txt', dissimilarity: 100 }],
+    });
+    expect(await tg.diff(repo, 'HEAD~1', { nameStatus: true })).toEqual({
+      files: [{ status: 'M', path: 'f.txt' }],
+    });
   });
 
   it('lists a remote without a URL and does not take its push URL as the fetch URL', async () => {
