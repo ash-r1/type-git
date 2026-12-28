@@ -446,18 +446,28 @@ export async function submoduleAbsorbGitDirs(
 /**
  * Set the branch for a submodule
  *
- * Wraps: `git submodule set-branch --branch <branch> -- <path>`
+ * Wraps: `git submodule set-branch --branch <branch> -- <path>`, or
+ * `git submodule set-branch --default -- <path>` with `default: true` and an empty branch.
+ *
+ * @throws GitArgumentError when `default: true` comes with a non-empty branch. Git refuses
+ * `--default` together with `--branch`; dropping the branch would remove the setting the caller
+ * asked to write.
  */
-export async function submoduleSetBranch(
+export async function submoduleSetBranch<Branch extends string>(
   repo: WorktreeRepo,
   path: string,
-  branch: string,
-  opts?: SubmoduleSetBranchOpts & ExecOpts,
+  branch: Branch,
+  opts?: SubmoduleSetBranchOpts<Branch> & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo, 'worktree');
   const args = ['submodule', 'set-branch'];
 
   if (opts?.default) {
+    if (branch !== '') {
+      throw new GitArgumentError(
+        `submoduleSetBranch: default removes the branch setting and cannot be combined with branch ${JSON.stringify(branch)}; pass an empty branch with default, or leave default out to set the branch.`,
+      );
+    }
     args.push('--default');
   } else {
     args.push('--branch', branch);

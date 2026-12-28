@@ -19,6 +19,7 @@ import { raw } from './repository.js';
 import {
   submoduleAbsorbGitDirs,
   submoduleAdd,
+  submoduleSetBranch,
   submoduleStatus,
   submoduleSummary,
   submoduleUpdate,
@@ -299,5 +300,34 @@ describe('submodule options', () => {
     await submoduleAbsorbGitDirs(repo, { paths: ['one'] });
     expect(await isDirectory('one')).toBe(false);
     expect(await isDirectory('two')).toBe(true);
+  });
+
+  it('setBranch refuses default with a non-empty branch, which Git refuses together', async () => {
+    const repo = await initialized();
+    const result = await raw(repo, [
+      'submodule',
+      'set-branch',
+      '--default',
+      '--branch',
+      'dev',
+      '--',
+      'sub',
+    ]);
+    expect(result.exitCode).not.toBe(0);
+    const branchOf = () => raw(repo, ['config', '-f', '.gitmodules', 'submodule.sub.branch']);
+    await submoduleSetBranch(repo, 'sub', 'dev');
+    expect((await branchOf()).stdout.trim()).toBe('dev');
+    // Dropping the branch would run --default, which removes the setting the caller asked for.
+    await expect(
+      // @ts-expect-error -- default with a non-empty literal branch is refused by the types too
+      submoduleSetBranch(repo, 'sub', 'main', { default: true }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    const dynamic: string = 'main';
+    await expect(submoduleSetBranch(repo, 'sub', dynamic, { default: true })).rejects.toThrow(
+      /default removes the branch setting/,
+    );
+    expect((await branchOf()).stdout.trim()).toBe('dev');
+    await submoduleSetBranch(repo, 'sub', '', { default: true });
+    expect((await branchOf()).exitCode).toBe(1);
   });
 });

@@ -2502,11 +2502,21 @@ export type SubmoduleAbsorbGitDirsOpts = {
 };
 
 /**
- * Options for submodule set-branch
+ * Options for submodule set-branch. `Branch` is the branch argument of `submoduleSetBranch`: when
+ * it is a non-empty literal, `default: true` is refused, because Git refuses `--default` together
+ * with `--branch`.
  */
-export type SubmoduleSetBranchOpts = {
-  /** Set the default tracking branch */
-  default?: boolean | undefined;
+export type SubmoduleSetBranchOpts<Branch extends string = string> = {
+  /**
+   * `--default`: remove `submodule.<name>.branch` from `.gitmodules`, so that the submodule follows
+   * the default branch of its remote again. Pass an empty branch with it, as in
+   * `submoduleSetBranch(repo, path, '', { default: true })`; a non-empty branch is refused.
+   */
+  default?: string extends Branch
+    ? boolean | undefined
+    : Branch extends ''
+      ? boolean | undefined
+      : false | undefined;
 };
 
 /**
