@@ -270,10 +270,35 @@ command's output. Empty input is never written, so it is never reported.
   longer only while a `ps` blocked in the kernel finishes its system call (no signal can cut that
   short). Node and Bun read the table synchronously in the abort listener (on Linux, a `/proc` scan
   that takes about a millisecond per hundred processes); Deno can only run `ps` asynchronously,
-  so it signals the process once `ps` has answered, usually some tens of milliseconds later. On
-  Windows only the spawned process is signalled, so the helper keeps running there. The process
-  itself is started as before (no new session or process group), so Ctrl-C and Git's terminal
-  prompts are unchanged.
+  so it signals the process once `ps` has answered, usually some tens of milliseconds later.
+  The process itself is started as before (no new session or process group), so Ctrl-C and
+  Git's terminal prompts are unchanged.
+- On Windows the helper (`git-remote-http.exe`, under one or two `git.exe` wrappers) also keeps
+  running after Git is ended, with its connection open (checked on the GitHub Actions Windows
+  runner with Git for Windows 2.56 for `clone`, `fetch` and `push` in Node, Bun and Deno).
+  Windows has no process groups to signal and does not reparent: a process keeps the pid of
+  its exited parent as its parent pid, and Windows reuses pids, so a parent pid alone does not
+  tell Git's helper from an unrelated process (this is why `taskkill /T` is not used). The
+  built-in adapters first end the spawned process, as before, and then start Windows
+  PowerShell (`%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`, never looked up
+  on `PATH`) without waiting for it. It lists the processes with their creation times
+  (`Win32_Process`) and ends the processes that name the ended process as their parent and were
+  created between its start and its end (the window opens 20 ms before the start, since Windows
+  stamps creation times from a coarser clock), and, below those, every process created after the
+  parent it names. It ends each one through a handle it opens first, and only when the process
+  behind that handle still has the listed creation time, so a pid freed and reused in the
+  meantime is left alone. Nothing is started when the wall clock and the monotonic clock
+  disagree by more than a second on the time since the spawn (the clock was changed, or `Date`
+  is faked, as by test fake timers). Like the POSIX group signal, this also ends a descendant
+  Git started for itself during the run that would otherwise outlive it, such as
+  `git fsmonitor--daemon` (Git starts it again when needed). The abort
+  is not delayed by it; the helper is usually gone within a second or two, the time PowerShell
+  takes to start. `SpawnHandle.kill()` and disposing a handle do the same. Nothing more than
+  before happens when PowerShell is missing, cannot start, fails or is slow: the call has already
+  resolved. Deno starts it only with an unscoped `--allow-run` and access to the `SystemRoot`
+  variable (checked with `Deno.permissions.querySync`). Not ended: descendants of processes the
+  spawned process left behind when it exited before the abort, and processes created after
+  PowerShell has listed them.
 - A descendant that keeps running holds the output pipes open. So that the call does not wait
   for it, the built-in adapters stop waiting for output 100 ms after the aborted process has
   exited (or, when the abort comes later, 100 ms after the abort):

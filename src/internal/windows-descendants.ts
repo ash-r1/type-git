@@ -1,0 +1,158 @@
+/**
+ * Stopping, on Windows, the processes a stopped Git command left behind (see `process-tree.ts` for
+ * POSIX).
+ *
+ * Windows ends only the process it is asked to end, and Git does not stop its remote helper
+ * (`git remote-http` and `git-remote-http.exe`) itself, so after an aborted `clone`, `fetch` or
+ * `push` the helper keeps its connection open. Windows does not reparent: the helper keeps the
+ * stopped Git's pid as its parent pid, so its descendants can still be found after Git has been
+ * ended, and the adapters end Git first, as before, then look.
+ *
+ * Parent pids are not enough by themselves: Windows reuses pids, and a process whose parent has
+ * exited keeps that parent's pid, so an unrelated process can name a pid that Git happens to hold.
+ * (`taskkill /T` follows parent pids alone, which is why it is not used.) A process is therefore
+ * taken as Git's child only when it was created while Git held the pid (between the spawn and the
+ * stop), and a deeper descendant only when it was created after the parent it names.
+ *
+ * Windows PowerShell does the work, in a process of its own: it lists the processes with their
+ * creation times, selects the descendants as above and ends them. The adapters start it without
+ * waiting for it, so the abort is not delayed; when it cannot run, nothing more than before
+ * happens.
+ */
+
+/** Windows FILETIME (100 ns units since 1601-01-01 UTC) of a time in milliseconds since 1970. */
+function fileTime(ms: number): string {
+  return ((BigInt(Math.trunc(ms)) + 11_644_473_600_000n) * 10_000n).toString();
+}
+
+/**
+ * How much earlier than the precise clock (`Date.now()`) Windows may stamp a process creation: the
+ * stamp comes from the coarser system time, which lags by up to a timer tick (15.6 ms by default)
+ * and is never ahead. The window therefore opens this much before the spawn and closes at the
+ * stop, without slack after it.
+ */
+const CREATION_LAG_MS = 20;
+
+/** How far the wall clock may drift from the monotonic clock between a spawn and its stop. */
+const MAX_CLOCK_DRIFT_MS = 1000;
+
+/** When a process was spawned, by the wall clock and by the monotonic clock. */
+export type SpawnMark = { readonly wall: number; readonly monotonic: number };
+
+/** Mark the time of a spawn; read it right before the process is started. */
+export function spawnMark(): SpawnMark {
+  return { wall: Date.now(), monotonic: performance.now() };
+}
+
+/**
+ * The PowerShell script that ends the descendants of `rootPid` created between `spawnedAt` and
+ * `stoppedAt` (milliseconds since 1970, as `Date.now()` gives), as described above.
+ *
+ * @throws TypeError if `rootPid` is not a positive integer or a time is not a finite number.
+ */
+export function windowsDescendantStopScript(
+  rootPid: number,
+  spawnedAt: number,
+  stoppedAt: number,
+): string {
+  if (!(Number.isSafeInteger(rootPid) && rootPid > 0)) {
+    throw new TypeError('rootPid must be a positive integer');
+  }
+  if (!(Number.isFinite(spawnedAt) && Number.isFinite(stoppedAt))) {
+    throw new TypeError('spawnedAt and stoppedAt must be finite numbers');
+  }
+  if (stoppedAt < spawnedAt) {
+    throw new TypeError('stoppedAt must not be before spawnedAt');
+  }
+  const from = fileTime(spawnedAt - CREATION_LAG_MS);
+  const to = fileTime(stoppedAt);
+  // Only integers are interpolated. Windows PowerShell 5.1 syntax: no ternary, no ??.
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    `$root = [uint32]${rootPid}`,
+    `$from = [DateTime]::FromFileTimeUtc([long]${from})`,
+    `$to = [DateTime]::FromFileTimeUtc([long]${to})`,
+    '$all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId,CreationDate)',
+    '$created = @{}',
+    'foreach ($p in $all) { if ($p.CreationDate) { $created[[uint32]$p.ProcessId] = $p.CreationDate.ToUniversalTime() } }',
+    '$found = New-Object System.Collections.Generic.List[uint32]',
+    '$seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
+    '$queue = New-Object System.Collections.Generic.Queue[uint32]',
+    '$queue.Enqueue($root)',
+    'while ($queue.Count -gt 0) {',
+    '  $parent = $queue.Dequeue()',
+    '  foreach ($p in $all) {',
+    '    $id = [uint32]$p.ProcessId',
+    '    if ([uint32]$p.ParentProcessId -ne $parent -or $seen.ContainsKey($id) -or -not $created.ContainsKey($id)) { continue }',
+    '    $t = $created[$id]',
+    '    if ($parent -eq $root) { $ok = ($t -ge $from) -and ($t -le $to) }',
+    '    else { $ok = $created.ContainsKey($parent) -and ($t -ge $created[$parent]) }',
+    '    if ($ok) { $seen[$id] = $true; $found.Add($id); $queue.Enqueue($id) }',
+    '  }',
+    '}',
+    // A listed process may exit and its pid be reused before it is ended: open it, and end it
+    // through that handle only when it is still the process listed (same creation time; CIM
+    // times have microseconds, process start times 100 ns).
+    'foreach ($id in $found) {',
+    '  try {',
+    '    $pr = [System.Diagnostics.Process]::GetProcessById([int]$id)',
+    '    $null = $pr.Handle',
+    '    if ([Math]::Abs(($pr.StartTime.ToUniversalTime() - $created[$id]).TotalMilliseconds) -lt 1) { $pr.Kill() }',
+    '  } catch { }',
+    '}',
+  ].join('\n');
+}
+
+/** Base64 of the UTF-16LE encoding of `text`, as `powershell -EncodedCommand` reads it. */
+function encodeCommand(text: string): string {
+  let binary = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    binary += String.fromCharCode(code & 0xff, code >> 8);
+  }
+  return btoa(binary);
+}
+
+/**
+ * The arguments for Windows PowerShell that run {@link windowsDescendantStopScript} for a process
+ * spawned at `spawned` and stopped now.
+ *
+ * @throws TypeError if the wall clock and the monotonic clock disagree on the time since the spawn
+ * by more than a second (the clock was changed, or `Date` is faked as by test fake timers): the
+ * window could then take in processes from before the spawn.
+ */
+export function windowsDescendantStopArgs(
+  rootPid: number,
+  spawned: SpawnMark,
+  now: SpawnMark = spawnMark(),
+): string[] {
+  const wallElapsed = now.wall - spawned.wall;
+  const monotonicElapsed = now.monotonic - spawned.monotonic;
+  if (!(Math.abs(wallElapsed - monotonicElapsed) <= MAX_CLOCK_DRIFT_MS)) {
+    throw new TypeError('the wall clock changed since the spawn');
+  }
+  const stoppedAt = Math.max(now.wall, spawned.wall);
+  return [
+    '-NoLogo',
+    '-NoProfile',
+    '-NonInteractive',
+    '-EncodedCommand',
+    encodeCommand(windowsDescendantStopScript(rootPid, spawned.wall, stoppedAt)),
+  ];
+}
+
+/** An absolute drive path without characters that could break the command line. */
+const DRIVE_PATH = /^[A-Za-z]:\\[^"\r\n]*$/;
+
+/**
+ * The absolute path of Windows PowerShell under `systemRoot` (the `SystemRoot` variable, such as
+ * `C:\Windows`), or undefined when it is not an absolute drive path: `PATH` must not choose the
+ * program that ends processes.
+ */
+export function windowsPowerShellPath(systemRoot: string | undefined): string | undefined {
+  if (systemRoot === undefined || !DRIVE_PATH.test(systemRoot)) {
+    return undefined;
+  }
+  const base = systemRoot.endsWith('\\') ? systemRoot.slice(0, -1) : systemRoot;
+  return `${base}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+}

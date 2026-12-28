@@ -3,7 +3,7 @@
  * `internal/process-tree.ts`). POSIX only: on Windows the adapter signals only the process.
  */
 
-import { execFileSync } from 'node:child_process';
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import { NodeExecAdapter } from './exec.js';
 
@@ -61,7 +61,6 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
       {
         onStdout: (chunk) => {
           pid = Number.parseInt(chunk, 10);
-          started.push(pid);
           controller.abort();
         },
       },
@@ -128,4 +127,72 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
     expect(Date.now() - stopping).toBeLessThan(5000);
     expect(await waitUntil(() => !isRunning(pid), 2000)).toBe(true);
   });
+});
+
+/** Whether `pid` is a live process, by `process.kill(pid, 0)` (Windows has no zombies). */
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// On Windows the adapter ends the process, then Windows PowerShell ends the descendants created
+// while it ran (see `internal/windows-descendants.ts`), without waiting for it.
+describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Windows', () => {
+  const adapter = new NodeExecAdapter();
+  const keepAlive = 'setTimeout(() => {}, 60000)';
+  // Starts a grandchild that outlives its parent, prints its pid and waits.
+  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore' }); console.log(c.pid); ${keepAlive}`;
+  // Processes the test started directly; ended through their handles, never by a bare pid that
+  // may have been reused.
+  const owned: ChildProcess[] = [];
+
+  afterEach(() => {
+    for (const child of owned.splice(0)) {
+      child.kill();
+    }
+  });
+
+  it('ends the descendants of an aborted process and leaves other processes running', async () => {
+    // A process of the test's own, not a descendant of the aborted one.
+    const sibling = spawn(process.execPath, ['-e', keepAlive], { stdio: 'ignore' });
+    owned.push(sibling);
+    const controller = new AbortController();
+    let pid = 0;
+    const result = await adapter.spawn(
+      { argv: [process.execPath, '-e', withGrandchild], signal: controller.signal },
+      {
+        onStdout: (chunk) => {
+          pid = Number.parseInt(chunk, 10);
+          controller.abort();
+        },
+      },
+    );
+    expect(result.aborted).toBe(true);
+    expect(pid).toBeGreaterThan(0);
+    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
+    expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
+  }, 30_000);
+
+  it.each([
+    'kill',
+    'dispose',
+  ] as const)('ends the descendants of a streaming handle on %s', async (how) => {
+    const handle = adapter.spawnStreaming({ argv: [process.execPath, '-e', withGrandchild] });
+    let pid = 0;
+    for await (const line of handle.stdout) {
+      pid = Number.parseInt(line, 10);
+      break;
+    }
+    expect(pid).toBeGreaterThan(0);
+    if (how === 'kill') {
+      handle.kill();
+    } else {
+      await handle[Symbol.asyncDispose]();
+    }
+    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
+  }, 30_000);
 });

@@ -1,7 +1,14 @@
+import { spawn as spawnDetachedCleaner } from 'node:child_process';
 import process from 'node:process';
 import { readBytes } from '../../internal/bytes.js';
 import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
 import { signalWithGroupDescendants } from '../../internal/process-tree.js';
+import {
+  type SpawnMark,
+  spawnMark,
+  windowsDescendantStopArgs,
+  windowsPowerShellPath,
+} from '../../internal/windows-descendants.js';
 import { readProcessTable } from '../process-table.js';
 import { spawnProgram, windowsChildEnv } from '../windows-program.js';
 /**
@@ -55,7 +62,16 @@ declare const Bun: BunExecGlobal;
 function killCommand(
   proc: ReturnType<BunExecGlobal['spawn']>,
   signal: 'SIGTERM' | 'SIGKILL',
+  spawnedAt: SpawnMark,
 ): void {
+  if (process.platform === 'win32') {
+    const running = proc.exitCode === null && proc.signalCode === null;
+    proc.kill(signal);
+    if (running) {
+      stopWindowsDescendants(proc.pid, spawnedAt);
+    }
+    return;
+  }
   signalWithGroupDescendants({
     pid: proc.pid,
     running: proc.exitCode === null && proc.signalCode === null,
@@ -68,6 +84,28 @@ function killCommand(
       process.kill(pid, signal);
     },
   });
+}
+
+/**
+ * Start Windows PowerShell, without waiting for it, to end the descendants of a process that was
+ * just ended (see `internal/windows-descendants.ts`). Does nothing when it cannot be started.
+ */
+function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
+  const powershell = windowsPowerShellPath(process.env.SystemRoot ?? process.env.SYSTEMROOT);
+  if (powershell === undefined) {
+    return;
+  }
+  try {
+    const cleaner = spawnDetachedCleaner(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    cleaner.on('error', () => undefined);
+    // The program may exit before it finishes; the cleaner then still runs by itself.
+    cleaner.unref();
+  } catch {
+    // Only the process itself was ended, as before.
+  }
 }
 
 /**
@@ -258,6 +296,7 @@ export class BunExecAdapter implements ExecAdapter {
     }
 
     const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
+    const spawnedAt = spawnMark();
     const proc = Bun.spawn([spawnProgram(command, args, childEnv), ...args], {
       cwd,
       env: childEnv,
@@ -282,7 +321,7 @@ export class BunExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      killCommand(proc, killSignal);
+      killCommand(proc, killSignal, spawnedAt);
     };
 
     if (signal) {
@@ -395,6 +434,7 @@ export class BunExecAdapter implements ExecAdapter {
     let aborted = false;
 
     const childEnv = windowsChildEnv(resolveChildEnv(env, inheritEnv));
+    const spawnedAt = spawnMark();
     const proc = Bun.spawn([spawnProgram(command, args, childEnv), ...args], {
       cwd,
       env: childEnv,
@@ -411,7 +451,7 @@ export class BunExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      killCommand(proc, killSignal);
+      killCommand(proc, killSignal, spawnedAt);
     };
 
     if (signal) {
@@ -463,11 +503,11 @@ export class BunExecAdapter implements ExecAdapter {
       stderr: streamToAsyncIterable(stderr1, () => stderrAbandoned.abort()),
       wait: (): Promise<SpawnResult> => waitPromise,
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
-        killCommand(proc, sig ?? 'SIGTERM');
+        killCommand(proc, sig ?? 'SIGTERM', spawnedAt);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (proc.exitCode === null) {
-          killCommand(proc, 'SIGTERM');
+          killCommand(proc, 'SIGTERM', spawnedAt);
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

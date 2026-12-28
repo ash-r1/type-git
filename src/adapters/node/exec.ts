@@ -2,6 +2,12 @@ import { joinBytes } from '../../internal/bytes.js';
 import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
 import { outputTooLarge } from '../../internal/output-limit.js';
 import { signalWithGroupDescendants } from '../../internal/process-tree.js';
+import {
+  type SpawnMark,
+  spawnMark,
+  windowsDescendantStopArgs,
+  windowsPowerShellPath,
+} from '../../internal/windows-descendants.js';
 import { readProcessTable } from '../process-table.js';
 import { spawnProgram } from '../windows-program.js';
 /**
@@ -52,7 +58,19 @@ function resolveChildEnv(
  * Signal the child and its descendants that are still in its process group (Git's remote helpers,
  * for example, which Git does not stop itself); see `internal/process-tree.ts`.
  */
-function killCommand(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
+function killCommand(
+  child: ChildProcess,
+  signal: 'SIGTERM' | 'SIGKILL',
+  spawnedAt: SpawnMark,
+): void {
+  if (process.platform === 'win32') {
+    const running = child.exitCode === null && child.signalCode === null;
+    child.kill(signal);
+    if (running && child.pid !== undefined) {
+      stopWindowsDescendants(child.pid, spawnedAt);
+    }
+    return;
+  }
   signalWithGroupDescendants({
     pid: child.pid,
     running: child.exitCode === null && child.signalCode === null,
@@ -65,6 +83,28 @@ function killCommand(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
       process.kill(pid, signal);
     },
   });
+}
+
+/**
+ * Start Windows PowerShell, without waiting for it, to end the descendants of a process that was
+ * just ended (see `internal/windows-descendants.ts`). Does nothing when it cannot be started.
+ */
+function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
+  const powershell = windowsPowerShellPath(process.env.SystemRoot);
+  if (powershell === undefined) {
+    return;
+  }
+  try {
+    const cleaner = spawn(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    cleaner.on('error', () => undefined);
+    // The program may exit before it finishes; the cleaner then still runs by itself.
+    cleaner.unref();
+  } catch {
+    // Only the process itself was ended, as before.
+  }
 }
 
 /** A handle for a process that could not be started: no output, and wait() rejects. */
@@ -196,6 +236,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
     return new Promise((resolve, reject) => {
       const childEnv = resolveChildEnv(env, inheritEnv);
+      const spawnedAt = spawnMark();
       const child = spawn(spawnProgram(command, args, childEnv), args, {
         cwd,
         env: childEnv,
@@ -234,7 +275,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
       const abortHandler = (): void => {
         aborted = true;
-        killCommand(child, killSignal);
+        killCommand(child, killSignal, spawnedAt);
         // The process may already have exited, with a descendant still holding the pipes.
         releaseOutput();
       };
@@ -257,7 +298,7 @@ export class NodeExecAdapter implements ExecAdapter {
             // Appending would throw here, where no caller can catch it: stop Git and the reading.
             overflowed = true;
             // Signal first: a Git stopped by the closed pipe would leave its remote helpers.
-            killCommand(child, killSignal);
+            killCommand(child, killSignal, spawnedAt);
             child.stdout?.destroy();
             releaseOutput();
             return;
@@ -352,6 +393,7 @@ export class NodeExecAdapter implements ExecAdapter {
       // As for a program the spawn itself cannot find: the handle's wait() rejects.
       return failedHandle(error);
     }
+    const spawnedAt = spawnMark();
     const child = spawn(program, args, {
       cwd,
       env: childEnv,
@@ -383,7 +425,7 @@ export class NodeExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      killCommand(child, killSignal);
+      killCommand(child, killSignal, spawnedAt);
       // The process may already have exited, with a descendant still holding the pipes.
       releaseOutput();
     };
@@ -488,11 +530,11 @@ export class NodeExecAdapter implements ExecAdapter {
           return result;
         }),
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
-        killCommand(child, sig ?? 'SIGTERM');
+        killCommand(child, sig ?? 'SIGTERM', spawnedAt);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (child.exitCode === null) {
-          killCommand(child, 'SIGTERM');
+          killCommand(child, 'SIGTERM', spawnedAt);
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

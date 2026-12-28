@@ -27,6 +27,12 @@ import {
   parsePsTable,
   signalWithGroupDescendants,
 } from '../../internal/process-tree.js';
+import {
+  type SpawnMark,
+  spawnMark,
+  windowsDescendantStopArgs,
+  windowsPowerShellPath,
+} from '../../internal/windows-descendants.js';
 
 // Deno global type declarations
 declare const Deno: {
@@ -64,11 +70,12 @@ declare const Deno: {
   };
   env: {
     toObject(): Record<string, string>;
+    get(key: string): string | undefined;
   };
   readonly pid: number;
   readonly build: { readonly os: string };
   readonly permissions: {
-    querySync(descriptor: { name: 'run'; command?: string }): {
+    querySync(descriptor: { name: 'run'; command?: string } | { name: 'env'; variable?: string }): {
       state: 'granted' | 'denied' | 'prompt';
     };
   };
@@ -122,6 +129,38 @@ async function readDenoProcessTable(): Promise<readonly ProcessEntry[] | undefin
   }
 }
 
+/**
+ * Start Windows PowerShell, without waiting for it, to end the descendants of a process that was
+ * just ended (see `internal/windows-descendants.ts`). Needs `--allow-run` without a program list
+ * and read access to the `SystemRoot` variable, both checked with `querySync` (which never
+ * prompts); does nothing without them or when PowerShell cannot be started.
+ */
+function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
+  try {
+    if (
+      Deno.permissions.querySync({ name: 'run' }).state !== 'granted' ||
+      Deno.permissions.querySync({ name: 'env', variable: 'SystemRoot' }).state !== 'granted'
+    ) {
+      return;
+    }
+    const powershell = windowsPowerShellPath(Deno.env.get('SystemRoot'));
+    if (powershell === undefined) {
+      return;
+    }
+    const cleaner = new Deno.Command(powershell, {
+      args: windowsDescendantStopArgs(pid, spawnedAt),
+      stdin: 'null',
+      stdout: 'null',
+      stderr: 'null',
+    }).spawn();
+    cleaner.status.catch(() => undefined);
+    // The program may exit before it finishes; the cleaner then still runs by itself.
+    cleaner.unref();
+  } catch {
+    // Only the process itself was ended, as before.
+  }
+}
+
 /** {@link killCommand} catches its own failures; this keeps a fire-and-forget call quiet. */
 function ignoreKillFailure(): void {
   // Nothing to do.
@@ -137,7 +176,20 @@ async function killCommand(
   child: { pid: number; kill(sig?: string): void },
   isRunning: () => boolean,
   signal: 'SIGTERM' | 'SIGKILL',
+  spawnedAt: SpawnMark,
 ): Promise<void> {
+  if (Deno.build.os === 'windows') {
+    const running = isRunning();
+    try {
+      child.kill(signal);
+    } catch {
+      // Process may have already exited
+    }
+    if (running) {
+      stopWindowsDescendants(child.pid, spawnedAt);
+    }
+    return;
+  }
   let table: readonly ProcessEntry[] | undefined;
   if (isRunning()) {
     try {
@@ -405,6 +457,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortSeen = new Promise<void>((resolve) => {
       markAborted = resolve;
     });
+    const spawnedAt = spawnMark();
     const child = cmd.spawn();
     // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
     // the listed process is this program's child guards that moment.
@@ -423,7 +476,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      killCommand(child, isRunning, killSignal).catch(ignoreKillFailure);
+      killCommand(child, isRunning, killSignal, spawnedAt).catch(ignoreKillFailure);
     };
 
     if (signal) {
@@ -501,7 +554,7 @@ export class DenoExecAdapter implements ExecAdapter {
         }
         // Appending would throw "Invalid string length", and Git would block on the full pipe.
         // Signal first: a Git stopped by the closed pipe would leave its remote helpers.
-        await killCommand(child, isRunning, killSignal);
+        await killCommand(child, isRunning, killSignal, spawnedAt);
         await child.stdout?.cancel().catch(() => undefined);
         await child.status;
         throw outputTooLarge(V8_MAX_STRING_LENGTH, await settleWithinAbortGrace(stderrText, ''));
@@ -558,6 +611,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortSeen = new Promise<void>((resolve) => {
       markAborted = resolve;
     });
+    const spawnedAt = spawnMark();
     const child = cmd.spawn();
     // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
     // the listed process is this program's child guards that moment.
@@ -575,7 +629,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      killCommand(child, isRunning, killSignal).catch(ignoreKillFailure);
+      killCommand(child, isRunning, killSignal, spawnedAt).catch(ignoreKillFailure);
     };
 
     if (signal) {
@@ -659,11 +713,11 @@ export class DenoExecAdapter implements ExecAdapter {
         if (exited) {
           return;
         }
-        killCommand(child, isRunning, sig ?? 'SIGTERM').catch(ignoreKillFailure);
+        killCommand(child, isRunning, sig ?? 'SIGTERM', spawnedAt).catch(ignoreKillFailure);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (!exited) {
-          await killCommand(child, isRunning, 'SIGTERM');
+          await killCommand(child, isRunning, 'SIGTERM', spawnedAt);
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

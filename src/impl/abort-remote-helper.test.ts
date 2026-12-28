@@ -5,7 +5,8 @@
  * Git and keeps its connection open, without a deadline when the server does not answer. The
  * adapter stops Git's descendants in its process group with it (see `internal/process-tree.ts`).
  * The server here accepts connections and never answers; the test waits for the helper's
- * connection to close. POSIX only: on Windows the adapter signals only Git.
+ * connection to close. On Windows, where Windows PowerShell ends the helper after Git, the wait is
+ * longer.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -42,7 +43,7 @@ async function waitUntil(condition: () => boolean, ms: number): Promise<boolean>
   return condition();
 }
 
-describe.skipIf(process.platform === 'win32')('aborting a transfer stops the remote helper', () => {
+describe('aborting a transfer stops the remote helper', () => {
   let tempDir: string;
   let ctx: GitContext;
   let server: Server;
@@ -110,22 +111,27 @@ describe.skipIf(process.platform === 'win32')('aborting a transfer stops the rem
     expect(error).toBeInstanceOf(GitError);
     expect((error as GitError).kind).toBe('Aborted');
     // The helper's connection closes with it.
-    expect(await waitUntil(() => sockets.size === 0, 3000)).toBe(true);
+    expect(
+      await waitUntil(() => sockets.size === 0, process.platform === 'win32' ? 20_000 : 3000),
+    ).toBe(true);
   }
 
   it('clone', async () => {
     const dest = join(tempDir, 'clone');
     await abortOnceConnected((signal) => tg.clone(ctx, url, dest, { signal }));
-    expect(existsSync(dest)).toBe(false);
-  });
+    // On Windows Git is ended forcefully and cannot remove the directory.
+    if (process.platform !== 'win32') {
+      expect(existsSync(dest)).toBe(false);
+    }
+  }, 30_000);
 
   it('fetch', async () => {
     await abortOnceConnected((signal) => tg.fetch(repo, { remote: 'origin', signal }));
-  });
+  }, 30_000);
 
   it('push', async () => {
     await abortOnceConnected((signal) =>
       tg.push(repo, { remote: 'origin', refspec: 'HEAD:refs/heads/main', signal }),
     );
-  });
+  }, 30_000);
 });
