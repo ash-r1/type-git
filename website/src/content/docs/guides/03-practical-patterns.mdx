@@ -168,9 +168,10 @@ try {
 }
 ```
 
-When Git writes nothing to standard error, `error.message` is only `Git exited with code <n>`;
-some commands, such as `stash pop` on a conflict, report the reason on standard output, so look
-at `error.context.stdout` as well.
+When Git writes nothing to standard error, `error.message` is the first `CONFLICT` line of
+standard output if there is one (as for `stash pop` on a conflict), and otherwise only
+`Git exited with code <n>`. Such commands report the rest on standard output, so look at
+`error.context.stdout` as well.
 
 ### GitError Structure
 
