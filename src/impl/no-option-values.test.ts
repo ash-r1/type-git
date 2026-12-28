@@ -156,14 +156,17 @@ describe("light options with 'no'", () => {
     const merged = (repo: WorktreeRepo): number =>
       sh(repo.workdir, 'log', '-1', '--format=%P').split(' ').length;
 
-    const a = await diverged();
-    sh(a.workdir, 'config', 'merge.autoStash', 'true');
-    await dirty(a);
-    await failure(tg.merge(a, 'side', { autostash: 'no' }));
-    await failure(tg.pull(a, { remote: '.', branch: 'side', rebase: 'no', autostash: 'no' }));
-    await tg.merge(a, 'side', { autostash: false });
-    expect(merged(a)).toBe(2);
-    expect(await readFile(join(a.workdir, 'f'), 'utf8')).toBe('one\n2\n3\n4\nfive\n');
+    // merge --autostash and merge.autoStash need Git 2.27.
+    if (gitAtLeast(2, 27)) {
+      const a = await diverged();
+      sh(a.workdir, 'config', 'merge.autoStash', 'true');
+      await dirty(a);
+      await failure(tg.merge(a, 'side', { autostash: 'no' }));
+      await failure(tg.pull(a, { remote: '.', branch: 'side', rebase: 'no', autostash: 'no' }));
+      await tg.merge(a, 'side', { autostash: false });
+      expect(merged(a)).toBe(2);
+      expect(await readFile(join(a.workdir, 'f'), 'utf8')).toBe('one\n2\n3\n4\nfive\n');
+    }
 
     const b = await diverged();
     sh(b.workdir, 'config', 'merge.verifySignatures', 'true');
@@ -202,29 +205,32 @@ describe("light options with 'no'", () => {
     await tg.push(repo, { remote: 'origin', refspec: 'main', followTags: false });
     expect(sh(remote, 'tag')).toBe('v1');
 
-    // Another clone pushes; this one fetches without integrating and force-pushes with a lease.
-    const other = join(tempDir, `other-${counter}`);
-    sh(tempDir, 'clone', '-q', remote, other);
-    sh(other, 'commit', '-q', '--allow-empty', '-m', 'other');
-    sh(other, 'push', '-q', 'origin', 'main');
-    sh(dir, 'config', 'push.useForceIfIncludes', 'true');
-    sh(dir, 'fetch', '-q', 'origin');
-    sh(dir, 'commit', '-q', '--allow-empty', '-m', 'local');
-    await failure(
-      tg.push(repo, {
+    // --force-if-includes and push.useForceIfIncludes need Git 2.30.
+    if (gitAtLeast(2, 30)) {
+      // Another clone pushes; this one fetches without integrating and force-pushes with a lease.
+      const other = join(tempDir, `other-${counter}`);
+      sh(tempDir, 'clone', '-q', remote, other);
+      sh(other, 'commit', '-q', '--allow-empty', '-m', 'other');
+      sh(other, 'push', '-q', 'origin', 'main');
+      sh(dir, 'config', 'push.useForceIfIncludes', 'true');
+      sh(dir, 'fetch', '-q', 'origin');
+      sh(dir, 'commit', '-q', '--allow-empty', '-m', 'local');
+      await failure(
+        tg.push(repo, {
+          remote: 'origin',
+          refspec: 'main',
+          forceWithLease: true,
+          forceIfIncludes: false,
+        }),
+      );
+      await tg.push(repo, {
         remote: 'origin',
         refspec: 'main',
         forceWithLease: true,
-        forceIfIncludes: false,
-      }),
-    );
-    await tg.push(repo, {
-      remote: 'origin',
-      refspec: 'main',
-      forceWithLease: true,
-      forceIfIncludes: 'no',
-    });
-    expect(sh(remote, 'log', '-1', '--format=%s', 'main')).toBe('local');
+        forceIfIncludes: 'no',
+      });
+      expect(sh(remote, 'log', '-1', '--format=%s', 'main')).toBe('local');
+    }
 
     // The file transport does not accept signed pushes, so push.gpgSign=true fails.
     sh(dir, 'config', 'push.gpgSign', 'true');
@@ -351,7 +357,10 @@ describe("light options with 'no'", () => {
     await failure(tg.merge(a, 'side', { gpgSign: false }));
     sh(a.workdir, 'merge', '--abort');
     await tg.merge(a, 'side', { gpgSign: 'no' });
-    expect(head(a)).toBe("Merge branch 'side'");
+    // Before Git 2.28 only a merge into master leaves out "into <branch>".
+    expect(head(a)).toBe(
+      gitAtLeast(2, 28) ? "Merge branch 'side'" : "Merge branch 'side' into main",
+    );
     sh(a.workdir, 'reset', '-q', '--hard', 'HEAD^');
     await failure(tg.pull(a, { remote: '.', branch: 'side', rebase: 'no', gpgSign: false }));
     sh(a.workdir, 'merge', '--abort');
@@ -369,13 +378,16 @@ describe("light options with 'no'", () => {
     await tg.revert(b, 'HEAD', { gpgSign: 'no' });
     expect(head(b)).toBe('Revert "side"');
 
-    const c = await diverged();
-    signing(c);
-    sh(c.workdir, 'switch', '-q', 'side');
-    await failure(tg.rebase(c, { upstream: 'main', gpgSign: false }));
-    sh(c.workdir, 'rebase', '--abort');
-    await tg.rebase(c, { upstream: 'main', gpgSign: 'no' });
-    expect(sh(c.workdir, 'log', '-2', '--format=%s')).toBe('side\nmain');
+    // rebase --no-gpg-sign overrides commit.gpgSign from Git 2.27.
+    if (gitAtLeast(2, 27)) {
+      const c = await diverged();
+      signing(c);
+      sh(c.workdir, 'switch', '-q', 'side');
+      await failure(tg.rebase(c, { upstream: 'main', gpgSign: false }));
+      sh(c.workdir, 'rebase', '--abort');
+      await tg.rebase(c, { upstream: 'main', gpgSign: 'no' });
+      expect(sh(c.workdir, 'log', '-2', '--format=%s')).toBe('side\nmain');
+    }
   });
 
   it('checkout and worktreeAdd: track', async () => {
