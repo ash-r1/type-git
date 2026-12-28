@@ -28,6 +28,27 @@ import { createDenoAdapters, createContext } from '../../src/adapters/deno/index
  * Set TYPE_GIT_USE_LEGACY_VERSION=true for testing with Git 2.25.x
  */
 const USE_LEGACY_VERSION = Deno.env.get('TYPE_GIT_USE_LEGACY_VERSION') === 'true';
+const isWindows = Deno.build.os === 'windows';
+
+/**
+ * On Windows, start Windows PowerShell once. Git for Windows' `sleep` holds the pipes until the
+ * adapter's PowerShell ends it after a kill, and PowerShell's first start on a fresh machine can
+ * take seconds.
+ */
+function warmWindowsPowerShell(): void {
+  if (isWindows) {
+    const systemRoot = Deno.env.get('SystemRoot') ?? 'C:\\Windows';
+    new Deno.Command(`${systemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`, {
+      args: [
+        '-NoProfile',
+        '-Command',
+        '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+      ],
+      stdout: 'null',
+      stderr: 'null',
+    }).outputSync();
+  }
+}
 
 describe('DenoExecAdapter', () => {
   const adapter = new DenoExecAdapter();
@@ -136,6 +157,18 @@ describe('DenoExecAdapter', () => {
         assertEquals(result.stdout.trim(), 'inherited');
       } finally {
         Deno.env.delete('TYPE_GIT_SMOKE_INHERIT');
+      }
+    });
+
+    it('reports exit code -1 for a process stopped by a signal', async () => {
+      const result = await adapter.spawn({ argv: ['sh', '-c', 'kill -TERM $$'] });
+      if (isWindows) {
+        // Windows has no signals: Git for Windows' sh ends itself with an exit code instead.
+        assertEquals(result.signal, undefined);
+        assert(result.exitCode !== 0 && result.exitCode !== -1, String(result.exitCode));
+      } else {
+        assertEquals(result.signal, 'SIGTERM');
+        assertEquals(result.exitCode, -1);
       }
     });
 
@@ -341,6 +374,45 @@ describe('DenoExecAdapter', () => {
       assertEquals(result.exitCode, 0);
     });
 
+    it('stops the process when the caller stops reading stdout', async () => {
+      const handle = adapter.spawnStreaming({
+        // Bounded, so that a writer that is not stopped fails the test instead of hanging it.
+        argv: ['sh', '-c', 'i=0; while [ $i -lt 1000000 ]; do echo line; i=$((i+1)); done'],
+      });
+      let count = 0;
+      for await (const _line of handle.stdout) {
+        if (++count === 3) {
+          break;
+        }
+      }
+      // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
+      const result = await handle.wait();
+      if (isWindows) {
+        // Windows has no signals: the writer exits with an exit code instead.
+        assertEquals(result.signal, undefined);
+        assert(result.exitCode !== 0, String(result.exitCode));
+      } else {
+        assertEquals(result.signal, 'SIGPIPE');
+        assertEquals(result.exitCode, -1);
+      }
+    });
+
+    it('returns at once when the caller stops reading stderr', async () => {
+      warmWindowsPowerShell();
+      const handle = adapter.spawnStreaming({
+        argv: ['sh', '-c', 'echo err >&2; sleep 5'],
+      });
+      const started = Date.now();
+      for await (const _line of handle.stderr) {
+        break;
+      }
+      handle.kill('SIGKILL');
+      const result = await handle.wait();
+      // Deno reports no signal on Windows, where the process is ended with an exit code.
+      assertEquals(result.signal, isWindows ? undefined : 'SIGKILL');
+      assertEquals(Date.now() - started < 3000, true);
+    });
+
     it('can kill process', async () => {
       const handle = adapter.spawnStreaming({
         argv: ['sleep', '10'],
@@ -349,7 +421,12 @@ describe('DenoExecAdapter', () => {
       handle.kill();
       const result = await handle.wait();
 
-      assertExists(result.signal);
+      if (isWindows) {
+        // Deno reports no signal on Windows, where the process is ended with an exit code.
+        assert(result.exitCode !== 0, String(result.exitCode));
+      } else {
+        assertExists(result.signal);
+      }
     });
   });
 });

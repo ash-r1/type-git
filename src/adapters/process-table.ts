@@ -10,6 +10,7 @@ import process from 'node:process';
 import {
   PROCESS_TABLE_TIMEOUT_MS,
   type ProcessEntry,
+  PS_TABLE_ARGS,
   parseProcStat,
   parsePsTable,
 } from '../internal/process-tree.js';
@@ -46,14 +47,34 @@ export function readProcessTable(): ProcessEntry[] | undefined {
   if (process.platform === 'linux') {
     return readProcTable();
   }
-  const output = execFileSync('/bin/ps', ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid='], {
+  const output = execFileSync('/bin/ps', PS_TABLE_ARGS, {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
     timeout: PROCESS_TABLE_TIMEOUT_MS,
+    // Every command line is listed: the default 1 MiB can be too small on a busy machine, and an
+    // overflow would leave only Git signalled.
+    maxBuffer: 64 * 1024 * 1024,
     // execFileSync waits for the killed ps to exit; SIGTERM could be ignored, SIGKILL cannot (a ps
     // blocked in the kernel still finishes its system call first).
     killSignal: 'SIGKILL',
     windowsHide: true,
   });
   return parsePsTable(output);
+}
+
+/**
+ * The command line of a listed process: the one the table holds (`ps`), or on Linux the one in
+ * `/proc/<pid>/cmdline`, read only for the few descendants that are looked at. Undefined when it
+ * cannot be read.
+ */
+export function readArgv(entry: ProcessEntry): readonly string[] | undefined {
+  if (entry.argv !== undefined || process.platform !== 'linux') {
+    return entry.argv;
+  }
+  const text = readFileSync(`/proc/${entry.pid}/cmdline`, 'utf8');
+  const argv = text.split('\0');
+  if (argv.at(-1) === '') {
+    argv.pop();
+  }
+  return argv;
 }
