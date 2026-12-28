@@ -273,16 +273,25 @@ jobs:
       - name: Run smoke tests
         run: deno test --allow-run --allow-read --allow-write --allow-env --allow-net --config deno.json test/deno/
 
-  # Windows behavior the Linux smoke tests cannot show: how Bun and Deno report a file used as
-  # the working directory, and whether an aborted Git leaves its lock files behind.
-  test-runtimes-windows:
-    name: Test (${{ matrix.runtime }} on Windows)
-    runs-on: windows-latest
+  # Windows and macOS behavior the Linux smoke tests cannot show: how Bun and Deno report a file
+  # used as the working directory, whether an aborted Git leaves its lock files behind, and that
+  # an aborted transfer stops Git's remote helper (on Windows from a separate PowerShell process)
+  # and nothing else. The Windows Node.js suite covers the same for Node.js. Each job takes one
+  # to two minutes, well within the Windows Node.js shards.
+  test-runtimes-platform:
+    name: Test (${{ matrix.runtime }} on ${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         runtime: [Bun, Deno]
+        os: [windows-latest, macos-latest]
+        include:
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
     steps:
       - name: Configure Git line endings
         run: git config --global core.autocrlf false
@@ -302,7 +311,18 @@ jobs:
         run: bun test --timeout 30000 test/bun/runtime-platform.test.ts
       - name: Run platform tests (Deno)
         if: matrix.runtime == 'Deno'
-        run: deno test --allow-run --allow-read --allow-write --allow-env --config deno.json test/deno/runtime-platform.test.ts
+        run: >-
+          deno test --allow-run --allow-read --allow-write --allow-env --allow-net
+          --config deno.json test/deno/runtime-platform.test.ts
+      # The smoke tests of the Linux jobs above, on this platform too.
+      - name: Run smoke tests (Bun)
+        if: matrix.runtime == 'Bun'
+        run: bun test --timeout 30000 test/bun/smoke.test.ts
+      - name: Run smoke tests (Deno)
+        if: matrix.runtime == 'Deno'
+        run: >-
+          deno test --allow-run --allow-read --allow-write --allow-env --allow-net
+          --config deno.json test/deno/smoke.test.ts
 
   build:
     name: Build

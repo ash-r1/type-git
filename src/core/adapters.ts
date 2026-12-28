@@ -39,7 +39,9 @@ export type SpawnOptions = {
    * AbortSignal for cancellation. The built-in adapters send `killSignal` to the process and, on
    * POSIX systems, to its descendants that are still in its process group (as a terminal's Ctrl-C
    * does): Git does not stop its remote helper (`git remote-http`) itself, which would otherwise
-   * keep its connection open. A custom adapter decides for itself.
+   * keep its connection open. On Windows they end the process and then, through Windows
+   * PowerShell without waiting for it, the descendants created while it ran. A custom adapter
+   * decides for itself.
    */
   signal?: AbortSignal;
   /**
@@ -115,8 +117,8 @@ export interface SpawnHandle extends AsyncDisposable {
   /** Wait for process completion */
   wait(): Promise<SpawnResult>;
   /**
-   * Kill the process. The built-in adapters also signal its descendants in its process group, as
-   * for an abort (see {@link SpawnOptions.signal}); so does disposing the handle.
+   * Kill the process. The built-in adapters also stop its descendants (in its process group on
+   * POSIX), as for an abort (see {@link SpawnOptions.signal}); so does disposing the handle.
    */
   kill(signal?: 'SIGTERM' | 'SIGKILL'): void;
 }

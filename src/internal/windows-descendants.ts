@@ -1,0 +1,277 @@
+/**
+ * Stopping, on Windows, the processes a stopped Git command left behind (see `process-tree.ts` for
+ * POSIX).
+ *
+ * Windows ends only the process it is asked to end, and Git does not stop its remote helper
+ * (`git remote-http` and `git-remote-http.exe`) itself, so after an aborted `clone`, `fetch` or
+ * `push` the helper keeps its connection open. Windows does not reparent: the helper keeps the
+ * stopped Git's pid as its parent pid, so its descendants can still be found after Git has been
+ * ended, and the adapters end Git first, as before, then look.
+ *
+ * Parent pids are not enough by themselves: Windows reuses pids, and a process whose parent has
+ * exited keeps that parent's pid, so an unrelated process can name a pid that Git happens to hold.
+ * (`taskkill /T` follows parent pids alone, which is why it is not used.) A process is therefore
+ * taken as Git's child only when it was created while Git held the pid (between the spawn and the
+ * stop), and a deeper descendant only when it was created after the parent it names.
+ *
+ * Git's background processes (see `isGitBackgroundProcess` in `process-tree.ts`, here with
+ * `git maintenance run --detach`, which Git for Windows cannot detach) are left running with their
+ * descendants.
+ *
+ * Windows PowerShell does the work, in a process of its own: it lists the processes with their
+ * creation times, selects the descendants as above and ends each one through a handle, after
+ * checking that the handle still holds the listed process. The adapters start it without waiting
+ * for it, so the abort is not delayed; when it cannot run, nothing more than before happens. The
+ * script stays within Constrained Language Mode, and the listing gives up after 10 seconds.
+ */
+
+/**
+ * The PowerShell function `Test-Background`, true for a `Win32_Process` that is one of Git's
+ * background processes, as {@link isGitBackgroundProcess} decides with `windows` true: the
+ * program from the process name, the arguments from the command line (after the program, quoted
+ * or not, split on whitespace). Exported for the tests that run it on Windows.
+ */
+export const WINDOWS_BACKGROUND_FUNCTION: readonly string[] = [
+  'function Test-Background($p) {',
+  '  try {',
+  '    $line = [string]$p.CommandLine',
+  '    if (-not $line) { return $false }',
+  // The program (quoted or not), then the arguments split on whitespace.
+  `    if (-not ($line -match '^\\s*("[^"]*"|\\S+)\\s*(.*)$')) { return $false }`,
+  "    $words = @($Matches[2] -split '\\s+' | Where-Object { $_ -ne '' })",
+  '    $name = ([string]$p.Name).ToLowerInvariant()',
+  "    if ($name -eq 'git.exe') {",
+  '      $command = $words[0]',
+  '      $rest = @($words | Select-Object -Skip 1)',
+  "    } elseif ($name.StartsWith('git-') -and $name.EndsWith('.exe')) {",
+  '      $command = $name.Substring(4, $name.Length - 8)',
+  '      $rest = $words',
+  '    } else { return $false }',
+  "    if ($command -ceq 'fsmonitor--daemon') { return $true }",
+  "    if ($command -ceq 'credential-cache--daemon') { return $true }",
+  "    if ($command -cne 'maintenance' -or $rest.Count -eq 0) { return $false }",
+  "    return ($rest[0] -ceq 'run' -and ($rest -ccontains '--detach'))",
+  '  } catch { return $true }',
+  '}',
+];
+
+/**
+ * The PowerShell function `Select-Descendants`, the pids of the descendants of `$root` in `$all`
+ * (`Win32_Process` objects, or objects with the same properties) that the script ends, parents
+ * before children:
+ * - a child of `$root` created between `$from` and `$to`; one created before `$spawned` (within
+ *   the creation lag, see {@link CREATION_LAG_MS}) only when it is Git (`git.exe` or
+ *   `git-<command>.exe`, as the `cmd\git.exe` wrapper starts): a process created then may
+ *   also be a child of the previous holder of the pid;
+ * - a deeper descendant created after the parent it names;
+ * - not Git's background processes (`Test-Background`) nor anything below them, nor the root, this
+ *   PowerShell, the idle process (0) or the system process (4).
+ * Exported for the tests that run it on Windows.
+ */
+export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
+  'function Get-CreationTimes($all) {',
+  '  $created = @{}',
+  '  foreach ($p in $all) {',
+  '    if ($p.CreationDate) { $created[[uint32]$p.ProcessId] = $p.CreationDate.ToUniversalTime() }',
+  '  }',
+  '  return $created',
+  '}',
+  'function Select-Descendants($all, $root, $from, $spawned, $to) {',
+  '  $created = Get-CreationTimes $all',
+  '  $found = @()',
+  '  $seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
+  '  $queue = @($root)',
+  '  $next = 0',
+  '  while ($next -lt $queue.Count) {',
+  '    $parent = $queue[$next]',
+  '    $next += 1',
+  '    foreach ($p in $all) {',
+  '      $id = [uint32]$p.ProcessId',
+  '      if ([uint32]$p.ParentProcessId -ne $parent) { continue }',
+  '      if ($seen.ContainsKey($id) -or -not $created.ContainsKey($id)) { continue }',
+  '      $t = $created[$id]',
+  '      if ($parent -eq $root) {',
+  '        $ok = ($t -ge $from) -and ($t -le $to)',
+  '        if ($ok -and $t -lt $spawned) {',
+  '          $name = ([string]$p.Name).ToLowerInvariant()',
+  "          $ok = ($name -eq 'git.exe')",
+  "          if ($name.StartsWith('git-') -and $name.EndsWith('.exe')) { $ok = $true }",
+  '        }',
+  '      } else {',
+  '        $ok = $created.ContainsKey($parent) -and ($t -ge $created[$parent])',
+  '      }',
+  '      if (-not $ok) { continue }',
+  '      $seen[$id] = $true',
+  '      if (Test-Background $p) { continue }',
+  '      $found += $id',
+  '      $queue += $id',
+  '    }',
+  '  }',
+  '  return $found',
+  '}',
+];
+
+/** Windows FILETIME (100 ns units since 1601-01-01 UTC) of a time in milliseconds since 1970. */
+function fileTime(ms: number): string {
+  return ((BigInt(Math.trunc(ms)) + 11_644_473_600_000n) * 10_000n).toString();
+}
+
+/**
+ * How much earlier than the precise clock (`Date.now()`) Windows may stamp a process creation: the
+ * stamp comes from the coarser system time, which lags by up to a timer tick (15.6 ms by default)
+ * and is never ahead. The window therefore opens this much before the spawn and closes at the
+ * stop, without slack after it.
+ */
+const CREATION_LAG_MS = 20;
+
+/** How far the wall clock may drift from the monotonic clock between a spawn and its stop. */
+const MAX_CLOCK_DRIFT_MS = 1000;
+
+/** When a process was spawned, by the wall clock and by the monotonic clock. */
+export type SpawnMark = { readonly wall: number; readonly monotonic: number };
+
+/** Mark the time of a spawn; read it right before the process is started. */
+export function spawnMark(): SpawnMark {
+  return { wall: Date.now(), monotonic: performance.now() };
+}
+
+/**
+ * The PowerShell script that ends the descendants of `rootPid` created between `spawnedAt` and
+ * `stoppedAt` (milliseconds since 1970, as `Date.now()` gives), as described above.
+ *
+ * @throws TypeError if `rootPid` is not a positive integer or a time is not a finite number.
+ */
+export function windowsDescendantStopScript(
+  rootPid: number,
+  spawnedAt: number,
+  stoppedAt: number,
+): string {
+  if (!(Number.isSafeInteger(rootPid) && rootPid > 0)) {
+    throw new TypeError('rootPid must be a positive integer');
+  }
+  if (!(Number.isFinite(spawnedAt) && Number.isFinite(stoppedAt))) {
+    throw new TypeError('spawnedAt and stoppedAt must be finite numbers');
+  }
+  if (stoppedAt < spawnedAt) {
+    throw new TypeError('stoppedAt must not be before spawnedAt');
+  }
+  const from = fileTime(spawnedAt - CREATION_LAG_MS);
+  const spawned = fileTime(spawnedAt);
+  const to = fileTime(stoppedAt);
+  // Only integers are interpolated. Windows PowerShell 5.1 syntax (no ternary, no ??), and only
+  // what Constrained Language Mode allows: cmdlets, core types and property access.
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    `$root = [uint32]${rootPid}`,
+    `$from = [DateTime]::FromFileTimeUtc([long]${from})`,
+    `$spawned = [DateTime]::FromFileTimeUtc([long]${spawned})`,
+    `$to = [DateTime]::FromFileTimeUtc([long]${to})`,
+    // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
+    ...WINDOWS_BACKGROUND_FUNCTION,
+    ...WINDOWS_SELECT_FUNCTION,
+    '$all = @(Get-CimInstance -ClassName Win32_Process ' +
+      '-Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine -OperationTimeoutSec 10)',
+    '$created = Get-CreationTimes $all',
+    '$found = @(Select-Descendants $all $root $from $spawned $to)',
+    // A listed process may exit and its pid be reused before it is ended: open it, and end it
+    // through that handle only when it is still the process listed (same creation time; CIM
+    // times have microseconds, process start times 100 ns).
+    'foreach ($id in $found) {',
+    '  try {',
+    '    $pr = Get-Process -Id ([int]$id)',
+    '    $null = $pr.Handle',
+    '    $started = $pr.StartTime.ToUniversalTime()',
+    '    if ([Math]::Abs(($started - $created[$id]).TotalMilliseconds) -lt 1) {',
+    '      Stop-Process -InputObject $pr -Force',
+    '    }',
+    '  } catch { }',
+    '}',
+  ].join('\n');
+}
+
+/** Base64 of the UTF-16LE encoding of `text`, as `powershell -EncodedCommand` reads it. */
+function encodeCommand(text: string): string {
+  let binary = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    binary += String.fromCharCode(code & 0xff, code >> 8);
+  }
+  return btoa(binary);
+}
+
+/**
+ * The arguments for Windows PowerShell that run {@link windowsDescendantStopScript} for a process
+ * spawned at `spawned` and stopped now.
+ *
+ * @throws TypeError if the wall clock and the monotonic clock disagree on the time since the spawn
+ * by more than a second (the clock was changed, or `Date` is faked as by test fake timers): the
+ * window could then take in processes from before the spawn.
+ */
+export function windowsDescendantStopArgs(
+  rootPid: number,
+  spawned: SpawnMark,
+  now: SpawnMark = spawnMark(),
+): string[] {
+  const wallElapsed = now.wall - spawned.wall;
+  const monotonicElapsed = now.monotonic - spawned.monotonic;
+  if (!(Math.abs(wallElapsed - monotonicElapsed) <= MAX_CLOCK_DRIFT_MS)) {
+    throw new TypeError('the wall clock changed since the spawn');
+  }
+  const stoppedAt = Math.max(now.wall, spawned.wall);
+  return [
+    '-NoLogo',
+    '-NoProfile',
+    '-NonInteractive',
+    '-EncodedCommand',
+    encodeCommand(windowsDescendantStopScript(rootPid, spawned.wall, stoppedAt)),
+  ];
+}
+
+/** An absolute drive path without characters that could break the command line. */
+const DRIVE_PATH = /^[A-Za-z]:\\[^"\r\n]*$/;
+
+/**
+ * The absolute path of Windows PowerShell under `systemRoot` (the `SystemRoot` variable, such as
+ * `C:\Windows`), or undefined when it is not an absolute drive path: `PATH` must not choose the
+ * program that ends processes.
+ */
+export function windowsPowerShellPath(systemRoot: string | undefined): string | undefined {
+  if (systemRoot === undefined || !DRIVE_PATH.test(systemRoot)) {
+    return undefined;
+  }
+  const base = systemRoot.endsWith('\\') ? systemRoot.slice(0, -1) : systemRoot;
+  return `${base}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+}
+
+/**
+ * The `PSModulePath` for Windows PowerShell under `systemRoot` (checked as in
+ * {@link windowsPowerShellPath}): its own modules only. A `PSModulePath` inherited from
+ * PowerShell 7 puts that version's modules first, which Windows PowerShell can fail to load.
+ */
+export function windowsPowerShellModulePath(systemRoot: string | undefined): string | undefined {
+  const powershell = windowsPowerShellPath(systemRoot);
+  return powershell === undefined
+    ? undefined
+    : `${powershell.slice(0, -'powershell.exe'.length)}Modules`;
+}
+
+/**
+ * `env` with `PSModulePath` (under any case, as Windows reads names) replaced by
+ * {@link windowsPowerShellModulePath}, for a runtime whose spawn takes the whole environment.
+ */
+export function windowsCleanerEnv(
+  env: Readonly<Record<string, string | undefined>>,
+  systemRoot: string | undefined,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (value !== undefined && name.toUpperCase() !== 'PSMODULEPATH') {
+      result[name] = value;
+    }
+  }
+  const modulePath = windowsPowerShellModulePath(systemRoot);
+  if (modulePath !== undefined) {
+    result.PSModulePath = modulePath;
+  }
+  return result;
+}

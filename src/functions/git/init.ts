@@ -5,6 +5,7 @@ import { validateOptions } from '../../core/option-rules.js';
 import { messageLines } from '../../core/redact.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { removeAbortedDestination } from '../../internal/aborted-destination.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 
@@ -156,7 +157,7 @@ export async function init(
       !destinationExisted &&
       !alreadyAborted
     ) {
-      await ctx.runtime.fs.deleteDirectory(path);
+      await removeAbortedDestination(ctx.runtime.fs, path);
     }
     throw error;
   }
