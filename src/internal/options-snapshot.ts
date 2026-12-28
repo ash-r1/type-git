@@ -24,6 +24,7 @@ export const EXEC_OPTION_KEYS = optionKeys<ExecOpts>({
   signal: true,
   onProgress: true,
   onLfsProgress: true,
+  env: true,
 });
 
 /**

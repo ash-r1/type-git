@@ -32,7 +32,8 @@ import { parseLines, parseWorktreeList } from '../parsers/index.js';
  * HEAD; that entry is left out of the result, which has a `head` for every worktree.
  */
 export async function worktreeList(repo: Repo, opts?: ExecOpts): Promise<Worktree[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
   });
@@ -57,7 +58,8 @@ export async function worktreeAdd(
   opts?: WorktreeAddOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
   const state = repoStateOf(repo);
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('worktreeAdd', opts);
   const args = ['worktree', 'add'];
 
@@ -123,7 +125,7 @@ export async function worktreeAdd(
   });
 
   // Return a new WorktreeRepo for the newly created worktree, preserving LFS mode
-  return createWorktreeRepo(runner, path, state.lfsMode, state.literalPathspecs === true);
+  return createWorktreeRepo(state.runner, path, state.lfsMode, state.literalPathspecs === true);
 }
 
 /**
@@ -136,7 +138,8 @@ export async function worktreeRemove(
   path: string,
   opts?: WorktreeRemoveOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['worktree', 'remove'];
 
   if (opts?.force) {
@@ -159,7 +162,8 @@ export async function worktreePrune(
   repo: Repo,
   opts?: WorktreePruneOpts & ExecOpts,
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['worktree', 'prune'];
 
   if (opts?.dryRun) {
@@ -193,7 +197,8 @@ export async function worktreeLock(
   path: string,
   opts?: WorktreeLockOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['worktree', 'lock'];
 
   if (opts?.reason) {
@@ -213,7 +218,8 @@ export async function worktreeLock(
  * Wraps: `git worktree unlock <path>`
  */
 export async function worktreeUnlock(repo: Repo, path: string, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     ['worktree', 'unlock', checkedOperand('worktreeUnlock', 'path', path)],
@@ -239,7 +245,8 @@ export async function worktreeMove(
   opts?: WorktreeMoveOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
   const state = repoStateOf(repo);
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   const args = ['worktree', 'move'];
 
   if (opts?.force) {
@@ -255,7 +262,7 @@ export async function worktreeMove(
   });
 
   // Return a new WorktreeRepo for the worktree at the new location, preserving LFS mode
-  return createWorktreeRepo(runner, dst, state.lfsMode, state.literalPathspecs === true);
+  return createWorktreeRepo(state.runner, dst, state.lfsMode, state.literalPathspecs === true);
 }
 
 /**
@@ -268,7 +275,8 @@ export async function worktreeRepair(
   paths?: string[],
   opts?: WorktreeRepairOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['worktree', 'repair', ...relativePathsArgs(opts?.relativePaths)];
 
   if (paths && paths.length > 0) {

@@ -53,7 +53,8 @@ export async function shortlog(
   repo: Repo,
   opts?: ShortlogOpts & ExecOpts,
 ): Promise<ShortlogEntry[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // Revisions are always given: without one, shortlog reads a log from standard input.
   const revs = list(opts?.revs);
   // Read once: the output is parsed under the options the arguments were built from.

@@ -42,7 +42,8 @@ export async function mergeEx(
   branchOrOpts: string | MergeControlOpts,
   maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(maybeOpts?.env);
   if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
     throw new GitArgumentError('mergeEx: pass the options once, without a branch');
   }

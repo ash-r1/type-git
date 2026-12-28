@@ -26,7 +26,8 @@ export async function configGet<K extends ConfigKey>(
   key: K,
   opts?: ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigSchema[K] | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const values = await readTypedConfig(runner, context, key, opts);
   return values.at(-1);
 }
@@ -41,7 +42,8 @@ export async function configGetAll<K extends ConfigKey>(
   key: K,
   opts?: ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigSchema[K][]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   return readTypedConfig(runner, context, key, opts, true);
 }
 
@@ -56,7 +58,8 @@ export async function configSet<K extends ConfigKey>(
   value: ConfigSchema[K],
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [
@@ -83,7 +86,8 @@ export async function configAdd<K extends ConfigKey>(
   value: ConfigSchema[K],
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [
@@ -110,7 +114,8 @@ export async function configUnset<K extends ConfigKey>(
   key: K,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [
@@ -155,7 +160,8 @@ export async function configGetRaw(
   key: string,
   opts?: ConfigGetOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   return readConfig(runner, context, key, opts);
 }
 
@@ -170,7 +176,8 @@ export async function configSetRaw(
   value: string,
   opts?: ConfigSetOpts & ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['config', ...configLocationArgs('configSetRaw', context, opts, true)];
 
   if (opts?.add) {
@@ -194,7 +201,8 @@ export async function configUnsetRaw(
   key: string,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [
@@ -218,7 +226,8 @@ export async function configList(
   repo: Repo,
   opts?: ConfigListOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigEntry[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   return listConfig(runner, context, opts);
 }
 
@@ -233,7 +242,8 @@ export async function configRenameSection(
   newName: string,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [
@@ -259,7 +269,8 @@ export async function configRemoveSection(
   name: string,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [

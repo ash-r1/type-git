@@ -33,12 +33,13 @@ export async function commitEx(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,
 ): Promise<CommitResult> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   await commit(repo, opts);
   const signal = opts?.signal;
 
   const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
-  const branch = (await branchCurrent(repo, { signal })) ?? 'HEAD';
+  const branch = (await branchCurrent(repo, { signal, env: opts?.env })) ?? 'HEAD';
 
   const stats = await runner.runOrThrow(
     context,

@@ -32,6 +32,8 @@ await git.push(repo);
 
 コンテキストは普通のオブジェクトで、ランタイムアダプターと `env`・`inheritEnv`・`home`・`audit`・`credential` などの設定を持ちます。ハンドルは `{ kind: 'worktree', workdir: '/path/to/my-repo' }` のような凍結されたオブジェクトで、type-gitがリポジトリを開く・クローンする・初期化する、またはワークツリーを追加するときに作ります。ハンドルは開いたときのコンテキストも保持しているため、type-gitが作ったハンドルだけを受け付けます。
 
+どの関数も、その呼び出しだけに使う `env` をオプションで受け付けます（例: `git.fetch(repo, { env: { GIT_SSH_COMMAND: 'ssh -i deploy_key' } })`）。コンテキストの `env` の上に重なり、その呼び出しが起動するすべてのGitに渡ります。呼び出しが返すハンドルには残りません。変えられることと変えられないことは[アダプターガイド](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#per-call-environment)にまとめています。
+
 ## 型安全性の哲学
 
 type-gitはあらゆるレベルで強力な型保証を提供します：

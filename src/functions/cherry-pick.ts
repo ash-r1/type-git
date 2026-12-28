@@ -52,7 +52,8 @@ export async function cherryPick(
   commits: string | string[],
   options?: CherryPickOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(options?.env);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CHERRY_PICK_OPTION_KEYS);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;

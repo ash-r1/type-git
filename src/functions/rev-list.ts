@@ -15,7 +15,8 @@ import { repoStateOf } from '../internal/repo-state.js';
  * ```
  */
 export async function revListCount(repo: Repo, ref?: string, opts?: ExecOpts): Promise<number> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['rev-list', '--count'];
 
   if (ref !== undefined) {

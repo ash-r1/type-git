@@ -94,7 +94,8 @@ export async function describe(
   commitish?: string,
   opts?: DescribeOpts & ExecOpts,
 ): Promise<DescribeOutput | DescribeResult> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const long = opts?.long === true;
   const dirtyMark = markOf('dirty', opts?.dirty, long) ?? (opts?.broken ? '-dirty' : undefined);
   const brokenMark = markOf('broken', opts?.broken, long);

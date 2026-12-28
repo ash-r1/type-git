@@ -31,7 +31,8 @@ export async function add(
   paths: string | string[],
   opts?: AddOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   // repo.add has no edit mode, so every emitted path reaches parse_pathspec.
   validatePathInput('add', paths, opts);
   validateOptions('add', opts);

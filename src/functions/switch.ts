@@ -42,7 +42,8 @@ export async function switchBranch(
   // TypeScript cannot relate the overload (flag type parameters) to SwitchOpts & ExecOpts.
   const opts = options as (SwitchOpts & ExecOpts) | undefined;
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   // An empty startPoint is refused below by checkedRevision, before Git runs.
   validateInput(
     'switchTarget',

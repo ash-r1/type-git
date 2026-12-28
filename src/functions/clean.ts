@@ -22,7 +22,8 @@ import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
  * ```
  */
 export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('clean', opts);
   validatePathInput('clean', opts?.paths ?? []);
   // core.quotePath: the bytes of a name that is not valid UTF-8 arrive quoted, not as U+FFFD.

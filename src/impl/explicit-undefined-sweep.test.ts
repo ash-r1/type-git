@@ -187,6 +187,74 @@ describe('an option given as undefined is an option not given, in every function
   });
 });
 
+/**
+ * Every function that takes `ExecOpts` passes the call's `env` to each Git process it starts,
+ * and keeps the variables it sets itself. A function reads `env` when it takes `ExecOpts`; the
+ * call with `env` must spawn the same commands as the call without it, each with the call's
+ * variable, and the variables type-git fixes for its own output must keep their values.
+ */
+describe("every function passes the call's env to each Git process", () => {
+  const MARK = 'TYPE_GIT_SWEEP_ENV';
+  /** Variables type-git sets itself; the call's `env` names them all, and must not win. */
+  const FIXED = [
+    'GIT_TEXTDOMAINDIR',
+    'GIT_LITERAL_PATHSPECS',
+    'GIT_LFS_SKIP_SMUDGE',
+    'GIT_LFS_FORCE_PROGRESS',
+  ];
+  const callEnv = {
+    [MARK]: '1',
+    ...Object.fromEntries(FIXED.map((name) => [name, 'from-call'])),
+  };
+  const envOf = (spawned: Spawned): Record<string, string> =>
+    (spawned.env ?? {}) as Record<string, string>;
+
+  /**
+   * Functions whose `env` is not this one: the open functions' `env` configures the handle, and
+   * `raw()` and `command()` apply theirs over type-git's own settings.
+   */
+  const OTHER_ENV = new Set(['openRepo', 'openBareRepo', 'openAnyRepo', 'raw', 'command']);
+
+  it.each(functions.filter(([name]) => !OTHER_ENV.has(name)))('%s', async (_name, fn) => {
+    const problems: unknown[] = [];
+    for (const target of TARGETS) {
+      for (const position of POSITIONS) {
+        for (const filler of FILLERS) {
+          const keys = await keysRead(fn, target, position, filler);
+          if (!(keys.includes('signal') || keys.includes('env'))) {
+            continue;
+          }
+          const left = await call(fn, target, position, {}, filler);
+          const given = await call(fn, target, position, { env: callEnv }, filler);
+          const where = { target, position, filler };
+          if (!keys.includes('env')) {
+            problems.push({ ...where, problem: 'env is not read' });
+            continue;
+          }
+          const argv = (o: Outcome) => o.spawned.map((spawned) => spawned.argv);
+          if (JSON.stringify(argv(given)) !== JSON.stringify(argv(left))) {
+            problems.push({ ...where, problem: 'other commands', given: argv(given) });
+            continue;
+          }
+          given.spawned.forEach((spawned, index) => {
+            const env = envOf(spawned);
+            const before = envOf(left.spawned[index]!);
+            if (env[MARK] !== '1') {
+              problems.push({ ...where, problem: 'env not passed', argv: spawned.argv });
+            }
+            for (const name of FIXED) {
+              if (before[name] !== undefined && env[name] !== before[name]) {
+                problems.push({ ...where, problem: `${name} overridden`, argv: spawned.argv });
+              }
+            }
+          });
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
 describe('the exactOptionalPropertyTypes type test lists every option type', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
   /** Option types that are not light API options, or not exported from a public entry. */

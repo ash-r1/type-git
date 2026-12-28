@@ -54,7 +54,8 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
  */
 export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('rebase', opts);
   checkRebaseBackend(opts);
   // --continue commits the resolved step through an editor for its message; with no terminal

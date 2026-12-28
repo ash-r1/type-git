@@ -371,11 +371,10 @@ export type CliRunnerOptions = {
 /**
  * Per-call options for {@link CliRunner.run} / {@link CliRunner.runOrThrow}.
  *
- * Extends {@link ExecOpts} with an `env` overlay so callers (e.g. the repository
- * implementations) can inject command-specific environment variables — such as
- * `GIT_LFS_SKIP_SMUDGE` for an LFS skip-smudge mode. This keeps `env` out of the
- * public `ExecOpts` / repository operation option types, scoping it to the
- * runner's own `run` / `runOrThrow` entry points.
+ * Extends {@link ExecOpts} with standard input. Here `env` is applied over everything the runner
+ * resolved, so command functions use it for the variables they set themselves (such as
+ * `GIT_LFS_SKIP_SMUDGE` for an LFS skip-smudge mode) and `raw()` for its caller's `env`. A
+ * command function's own `ExecOpts.env` goes to {@link CliRunner.forCall} instead, never here.
  */
 export type RunOptions = ExecOpts & {
   /** Data written to standard input (UTF-8 for a string, bytes unchanged), then closed. */
@@ -648,7 +647,26 @@ export class CliRunner {
    * Used to create a runner for a specific repository with custom environment
    */
   public withOptions(options: CliRunnerOptions): CliRunner {
-    const mergedEnv = { ...this.baseEnv, ...options.env };
+    return this.derive(options, { ...this.baseEnv, ...options.env });
+  }
+
+  /**
+   * The runner for one call of a command function: `env` (the call's `ExecOpts.env`) is laid
+   * over the configured environment, as a context's `env` is, so type-git's own settings
+   * applied after it (untranslated messages, `home`, `pathPrefix`) still hold. Without `env`
+   * this runner itself is returned. Repository handles keep the runner they were created with.
+   */
+  public forCall(env: Record<string, string> | undefined): CliRunner {
+    if (env === undefined) {
+      return this;
+    }
+    validateEnv(env);
+    const merged = { ...this.baseEnv };
+    applyEnvOverride(merged, env);
+    return this.derive({}, merged);
+  }
+
+  private derive(options: CliRunnerOptions, mergedEnv: Record<string, string>): CliRunner {
     // A string would be spread into single characters, so the shapes are checked first.
     const mergedPathPrefix = [
       ...this.pathPrefix,

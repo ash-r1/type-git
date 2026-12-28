@@ -3,7 +3,7 @@ import { validateOptions } from '../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
-import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 
 /**
  * Merge branches
@@ -53,7 +53,8 @@ export async function merge(
     opts = maybeOpts;
   }
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(maybeOpts?.env);
   validateOptions('merge', opts);
   if (opts?.abort) {
     const result = await runner.runOrThrow(context, ['merge', '--abort'], {
@@ -74,7 +75,7 @@ export async function merge(
   }
 
   if (opts?.quit) {
-    const result = await runner.runOrThrow(context, ['merge', '--quit'], opts);
+    const result = await runner.runOrThrow(context, ['merge', '--quit'], withoutCallEnv(opts));
     return { raw: result.stdout };
   }
   const args = ['merge'];

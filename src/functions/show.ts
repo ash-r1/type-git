@@ -23,7 +23,8 @@ export async function show(
   object: string,
   opts?: ShowOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('show', opts);
   // --no-color: color.ui=always (or color.diff) in the user's config would add escape codes.
   // diff.relative=false: from a subdirectory handle, diff.relative=true would leave out the

@@ -170,7 +170,8 @@ export async function diff(
   target?: string,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('diff', opts);
   checkedBareDiff('diff', context.type === 'bare', target, opts);
   if (opts?.mergeBase && target === undefined && !opts.staged) {

@@ -209,3 +209,18 @@ export function isGitContext(target: Repo | GitContext): target is GitContext {
     typeof target === 'object' && target !== null && !hasOwnRepoState(target) && 'runtime' in target
   );
 }
+
+/**
+ * Options passed on to the runner as they are, without the call's `env`: the runner the call got
+ * from `forCall(opts.env)` already carries it, and a run option `env` would be applied over
+ * type-git's own settings, as `raw()` applies its `env`.
+ */
+export function withoutCallEnv<T extends { env?: unknown }>(
+  opts: T | undefined,
+): Omit<T, 'env'> | undefined {
+  if (opts === undefined) {
+    return undefined;
+  }
+  const { env: _env, ...rest } = opts;
+  return rest;
+}

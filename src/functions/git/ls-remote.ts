@@ -16,7 +16,7 @@ export async function lsRemoteUrl(
   url: string,
   opts?: LsRemoteOpts & ExecOpts,
 ): Promise<LsRemoteResult> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   validateOptions('lsRemote', opts);
   const args = ['ls-remote'];
 

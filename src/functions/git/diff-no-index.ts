@@ -115,7 +115,7 @@ export async function diffNoIndex(
   b: string,
   opts?: DiffNoIndexOpts & ExecOpts,
 ): Promise<DiffNoIndexResult> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const first = checkedPath('a', a);
   const second = checkedPath('b', b);
   // Read once: the output is parsed under the options the arguments were built from.

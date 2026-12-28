@@ -37,7 +37,8 @@ import { repoStateOf } from '../internal/repo-state.js';
  * read as further entries when they look like status lines.
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'status'];
   const result = await runner.run(context, args, { signal: opts?.signal });
   runner.checkResult(context, args, result);
@@ -84,7 +85,8 @@ export async function submoduleInit(
   paths?: string[],
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'init'];
 
   if (paths && paths.length > 0) {
@@ -128,7 +130,8 @@ export async function submoduleUpdate(
   repo: WorktreeRepo,
   options?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(options?.env);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, SUBMODULE_UPDATE_KEYS);
   await runner.validateFilterOptions(context, 'submoduleUpdate', opts, {
@@ -222,7 +225,8 @@ export async function submoduleAdd(
   path: string,
   opts?: SubmoduleAddOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'add'];
 
   if (opts?.branch !== undefined) {
@@ -278,7 +282,8 @@ export async function submoduleDeinit(
   path: string,
   opts?: SubmoduleDeinitOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'deinit'];
 
   if (opts?.force) {
@@ -306,7 +311,8 @@ export async function submoduleStatus(
   paths?: string[],
   opts?: SubmoduleStatusOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'status'];
 
   if (opts?.cached) {
@@ -337,7 +343,8 @@ export async function submoduleSummary(
   repo: WorktreeRepo,
   opts?: SubmoduleSummaryOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   if (opts?.cached && opts.files) {
     throw new GitArgumentError(
       'submoduleSummary: cached and files cannot be combined; Git refuses --cached with --files.',
@@ -378,7 +385,8 @@ export async function submoduleForeach(
   command: string,
   opts?: SubmoduleForeachOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'foreach'];
 
   if (opts?.recursive) {
@@ -404,7 +412,8 @@ export async function submoduleSync(
   paths?: string[],
   opts?: SubmoduleSyncOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'sync'];
 
   if (opts?.recursive) {
@@ -429,7 +438,8 @@ export async function submoduleAbsorbGitDirs(
   repo: WorktreeRepo,
   opts?: SubmoduleAbsorbGitDirsOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'absorbgitdirs'];
   if (opts?.paths && opts.paths.length > 0) {
     args.push('--', ...opts.paths);
@@ -450,7 +460,8 @@ export async function submoduleSetBranch(
   branch: string,
   opts?: SubmoduleSetBranchOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'set-branch'];
 
   if (opts?.default) {
@@ -477,7 +488,8 @@ export async function submoduleSetUrl(
   url: string,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(context, ['submodule', 'set-url', '--', path, url], {
     signal: opts?.signal,
   });

@@ -17,7 +17,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
-import { repoStateOf } from '../internal/repo-state.js';
+import { repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 import { outputLine, parseLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
@@ -65,7 +65,8 @@ export function branchList<Sort extends string | undefined = string | undefined>
   opts?: BranchOpts & ExecOpts & { sort?: RefSortKey<Sort> | undefined },
 ): Promise<BranchInfo[]>;
 export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Promise<BranchInfo[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // A --format replaces the -v/--abbrev columns, so the format carries what they would show.
   // Full names, shortened below: `:short` gives the shortest unambiguous name, so a branch `foo`
   // reads `heads/foo` when a tag `foo` exists, and `refs/remotes/origin/HEAD` reads `origin`.
@@ -189,9 +190,10 @@ function branchName(ref: string): string {
  * `refs/heads/` is returned as its full ref name.
  */
 export async function branchCurrent(repo: Repo, opts?: ExecOpts): Promise<string | null> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['symbolic-ref', '--quiet', 'HEAD'];
-  const result = await runner.run(context, args, opts);
+  const result = await runner.run(context, args, withoutCallEnv(opts));
   if (result.exitCode === 1 && !result.aborted) {
     return null;
   }
@@ -218,7 +220,8 @@ export async function branchCreate(
   name: string,
   options?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(options?.env);
   if ((options as { setUpstreamTo?: unknown } | undefined)?.setUpstreamTo !== undefined) {
     // Removed in 0.12: it ran a second command. Untyped callers are told instead of ignored.
     throw new GitArgumentError(
@@ -276,7 +279,8 @@ export async function branchSetUpstream(
   upstream: string,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // The upstream is attached to the option (`=`), so a value starting with '-' stays its value.
   await runner.runOrThrow(
     context,
@@ -299,7 +303,8 @@ export async function branchDelete(
   name: string,
   opts?: BranchDeleteOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['branch'];
 
   if (opts?.remote) {
@@ -354,7 +359,8 @@ export async function branchRename(
   newName: string,
   opts?: BranchRenameOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     [

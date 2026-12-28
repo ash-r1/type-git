@@ -1,0 +1,17 @@
+---
+"type-git": minor
+---
+
+Every command function now takes `env` in its options (`ExecOpts.env`) for that call only, such as
+`git.commit(repo, { message, env: { GIT_COMMITTER_DATE: '...' } })` or
+`git.fetch(repo, { env: { GIT_SSH_COMMAND: '...' } })`. Until now only `raw()` and `command()`
+accepted it, and an `env` passed to another function from JavaScript was ignored without a word.
+
+The variables are laid over the context's `env` and reach every Git process the call starts,
+including each process of the functions that run several (`commitEx`, `mergeEx`, ...). A handle
+that the call returns (`clone`, `init`, `worktreeAdd`) does not keep them. The settings type-git
+applies for reading Git's output still hold: messages stay untranslated unless the context sets
+`localizedMessages`, `home` and `pathPrefix` still apply, and the variables a function sets
+itself (`GIT_LITERAL_PATHSPECS`, `GIT_LFS_SKIP_SMUDGE`, `GIT_LFS_FORCE_PROGRESS`) win. `raw()` and
+`command()` keep applying their `env` over all of these. Variables that select another repository
+(`GIT_DIR`, `GIT_WORK_TREE`, ...) are not refused; the adapters guide describes what they do.

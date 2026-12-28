@@ -15,7 +15,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { withoutStaleAlternates } from '../internal/git-stderr.js';
-import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
@@ -41,11 +41,12 @@ function stashEntry(index: number, command: string): string {
  * Wraps: `git stash list`
  */
 export async function stashList(repo: WorktreeRepo, opts?: ExecOpts): Promise<StashEntry[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.runOrThrow(
     context,
     ['stash', 'list', '-z', '--format=%gd%x00%H%x00%gs'],
-    opts,
+    withoutCallEnv(opts),
   );
   const fields = parseRecords(result.stdout);
   if (fields.length % 3 !== 0) {
@@ -78,7 +79,8 @@ export async function stashPush(
   repo: WorktreeRepo,
   opts?: StashPushOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context, literalPathspecs } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context, literalPathspecs } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('stashPush', opts);
   const args = ['stash', 'push'];
 
@@ -152,7 +154,8 @@ export async function stashPop(
   repo: WorktreeRepo,
   opts?: StashApplyOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'pop'];
 
   if (opts?.reinstateIndex) {
@@ -177,7 +180,8 @@ export async function stashApply(
   repo: WorktreeRepo,
   opts?: StashApplyOpts & StashApplyLabelOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'apply'];
 
   if (opts?.reinstateIndex) {
@@ -219,7 +223,8 @@ export async function stashDrop(
   index?: number,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'drop'];
 
   if (index !== undefined) {
@@ -237,7 +242,8 @@ export async function stashDrop(
  * Wraps: `git stash clear`
  */
 export async function stashClear(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(context, ['stash', 'clear'], {
     signal: opts?.signal,
   });
@@ -329,7 +335,8 @@ export async function stashShow(
   repo: WorktreeRepo,
   opts?: StashShowOpts & ExecOpts,
 ): Promise<StashShowEntry[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   if (opts?.includeUntracked && opts.onlyUntracked) {
     throw new GitArgumentError(
       'stashShow: includeUntracked and onlyUntracked cannot be used together',
@@ -410,7 +417,8 @@ export async function stashBranch(
   opts?: StashBranchOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   const args = ['stash', 'branch', checkedNewBranchName('stashBranch', 'branch', branch)];
   if (opts?.index !== undefined) {
     args.push(stashEntry(opts.index, 'stashBranch'));
@@ -441,7 +449,8 @@ export async function stashCreate(
   repo: WorktreeRepo,
   opts?: StashCreateOpts & ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'create'];
   if (opts?.message !== undefined) {
     if (opts.message === '') {
@@ -503,7 +512,8 @@ export async function stashStore(
   commit: string,
   opts?: StashStoreOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'store'];
   if (opts?.message !== undefined) {
     args.push('-m', opts.message);

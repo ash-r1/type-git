@@ -47,7 +47,8 @@ export async function revert(
   commits: string | string[],
   options?: RevertOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(options?.env);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, REVERT_OPTION_KEYS);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
