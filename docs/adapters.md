@@ -196,7 +196,7 @@ Resolve with `SpawnResult`:
 A non-zero exit is **not** an adapter error: resolve normally and let the caller decide.
 Reject only when the process could not be started or driven (the runner wraps the rejection
 in a `GitError` with kind `SpawnFailed`, or `Aborted` if the call's signal had fired). The Node
-and Deno adapters also stop Git and reject with a `GitError` of kind `OutputTooLarge` when text
+and Deno adapters also stop Git (with its descendants, as for an abort) and reject with a `GitError` of kind `OutputTooLarge` when text
 stdout grows past the longest string V8 can hold (`buffer.constants.MAX_STRING_LENGTH` in Node,
 about 536 million characters); in Node appending past it would throw where no caller can catch
 it, and in Deno Git would be left blocked on the full pipe. The runner
@@ -205,7 +205,9 @@ adds the command to that error. Bytes output (`spawnBytes`) is not bound by the 
 
 A caller that stops iterating a `spawnStreaming` handle's `stdout` or `stderr` early (`break`)
 closes that pipe in all three built-in adapters, so Git stops at its next write to it (`SIGPIPE`)
-instead of running on while the adapter collects the rest for `wait()`.
+instead of running on while the adapter collects the rest for `wait()`. Git is not signalled
+then, so a process it started that keeps running, such as the remote helper of a `fetch`, is left
+running as when Git exits on its own; call `kill()` or dispose the handle to stop them too.
 
 `handlers.onStderr` is supplied only when progress callbacks or trace hooks need incremental
 stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used by the runner.

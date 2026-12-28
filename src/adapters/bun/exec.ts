@@ -1,4 +1,4 @@
-import { spawn as spawnDetachedCleaner } from 'node:child_process';
+import { spawn as spawnCleaner } from 'node:child_process';
 import process from 'node:process';
 import { readBytes } from '../../internal/bytes.js';
 import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
@@ -99,7 +99,7 @@ function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
     return;
   }
   try {
-    const cleaner = spawnDetachedCleaner(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
+    const cleaner = spawnCleaner(powershell, windowsDescendantStopArgs(pid, spawnedAt), {
       env: windowsCleanerEnv(process.env, systemRoot),
       stdio: 'ignore',
       windowsHide: true,
