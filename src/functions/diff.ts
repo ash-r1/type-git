@@ -1,4 +1,4 @@
-import { checkedOptionChoice, checkedRevision } from '../core/operands.js';
+import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
   BareDiffRange,
@@ -320,8 +320,8 @@ export async function diff(
     args.push('--merge-base');
   }
 
-  if (opts?.wordDiff) {
-    args.push(`--word-diff=${opts.wordDiff}`);
+  if (opts?.wordDiff !== undefined) {
+    args.push(`--word-diff=${checkedOptionValue('diff', 'wordDiff', opts.wordDiff)}`);
   }
 
   if (target !== undefined) {

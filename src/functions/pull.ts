@@ -136,8 +136,8 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(opts.commit ? '--commit' : '--no-commit');
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('pull', 'cleanup', opts.cleanup)}`);
   }
 
   if (opts?.verify !== undefined) {
@@ -225,12 +225,12 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(`--shallow-since=${since}`);
   }
 
-  if (opts?.shallowExclude) {
+  if (opts?.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push(`--shallow-exclude=${exclude}`);
+      args.push(`--shallow-exclude=${checkedOptionValue('pull', 'shallowExclude', exclude)}`);
     }
   }
 

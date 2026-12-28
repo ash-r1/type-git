@@ -128,6 +128,41 @@ describe('option values outside the type', () => {
     ['lfsLock remote', (r) => tg.lfsLock(r, 'a.bin', { remote: '' }), 'lfsLock: remote must'],
     ['lfsUnlock remote', (r) => tg.lfsUnlock(r, 'a.bin', { remote: '' }), 'lfsUnlock: remote'],
     ['lfsLocks remote', (r) => tg.lfsLocks(r, { remote: '' }), 'lfsLocks: remote must not be'],
+    // Empty values that Git refuses, or that no member of the type allows.
+    ['status ignoreSubmodules', (r) => tg.status(r, { ignoreSubmodules: '' as never }), 'status:'],
+    ['diff wordDiff', (r) => tg.diff(r, undefined, { wordDiff: '' as never }), 'diff: wordDiff'],
+    ['show decorate', (r) => tg.show(r, 'HEAD', { decorate: '' as never }), 'show: decorate'],
+    ['commit trailer', (r) => tg.commit(r, { message: 'm', trailer: '' }), 'commit: trailer'],
+    [
+      'commit trailer item',
+      (r) => tg.commit(r, { message: 'm', trailer: ['A: b', ''] }),
+      'commit: trailer must not be empty',
+    ],
+    [
+      'commit cleanup',
+      (r) => tg.commit(r, { message: 'm', cleanup: '' as never }),
+      'commit: cleanup must not be empty',
+    ],
+    [
+      'commit untrackedFiles',
+      (r) => tg.commit(r, { message: 'm', untrackedFiles: '' as never }),
+      'commit: untrackedFiles must be',
+    ],
+    ['switch conflict', (r) => tg.switch(r, 'topic', { conflict: '' as never }), 'switch:'],
+    ['restore conflict', (r) => tg.restore(r, 'a', { conflict: '' as never }), 'restore:'],
+    [
+      'merge cleanup',
+      (r) => tg.merge(r, 'topic', { cleanup: '' as never }),
+      'merge: cleanup must not',
+    ],
+    ['pull cleanup', (r) => tg.pull(r, { cleanup: '' }), 'pull: cleanup must not be empty'],
+    ['fetch filter', (r) => tg.fetch(r, { filter: '' }), 'fetch: filter must not be empty'],
+    ['fetch shallowExclude', (r) => tg.fetch(r, { shallowExclude: '' }), 'fetch: shallowExclude'],
+    [
+      'pull shallowExclude item',
+      (r) => tg.pull(r, { shallowExclude: ['v1', ''] }),
+      'pull: shallowExclude must not be empty',
+    ],
   ];
 
   for (const [name, call, message] of refused) {
@@ -155,6 +190,12 @@ describe('option values outside the type', () => {
     expect(await last((r) => tg.status(r, { findRenames: 50 }))).toContain('--find-renames=50%');
     expect(await last((r) => tg.lfsPull(r, { remote: 'origin', include: ['*.bin'] }))).toEqual(
       expect.arrayContaining(['origin', '--include', '*.bin']),
+    );
+    expect(await last((r) => tg.commit(r, { message: 'm', untrackedFiles: 'no' }))).toContain(
+      '--untracked-files=no',
+    );
+    expect(await last((r) => tg.fetch(r, { filter: 'blob:none', shallowExclude: [] }))).toContain(
+      '--filter=blob:none',
     );
   });
 });

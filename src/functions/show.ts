@@ -1,4 +1,4 @@
-import { checkedRevision } from '../core/operands.js';
+import { checkedOptionChoice, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Repo, ShowOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -69,7 +69,14 @@ export async function show(
     args.push('--decorate-refs-exclude', opts.decorateRefsExclude);
   }
 
-  if (opts?.decorate) {
+  checkedOptionChoice(
+    'show',
+    'decorate',
+    opts?.decorate,
+    ['short', 'full', 'auto', 'no'].includes(opts?.decorate as string),
+    "'short', 'full', 'auto' or 'no'",
+  );
+  if (opts?.decorate !== undefined) {
     args.push(`--decorate=${opts.decorate}`);
   }
 

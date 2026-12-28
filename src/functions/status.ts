@@ -1,3 +1,4 @@
+import { checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -72,8 +73,10 @@ export async function status(
   }
 
   // Submodule handling
-  if (opts?.ignoreSubmodules) {
-    args.push(`--ignore-submodules=${opts.ignoreSubmodules}`);
+  if (opts?.ignoreSubmodules !== undefined) {
+    args.push(
+      `--ignore-submodules=${checkedOptionValue('status', 'ignoreSubmodules', opts.ignoreSubmodules)}`,
+    );
   }
 
   // Rename detection

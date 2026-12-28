@@ -149,12 +149,12 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   }
 
   // Special: shallowExclude can be string or array
-  if (opts.shallowExclude) {
+  if (opts.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push('--shallow-exclude', exclude);
+      args.push('--shallow-exclude', checkedOptionValue('clone', 'shallowExclude', exclude));
     }
   }
 

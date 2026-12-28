@@ -199,12 +199,12 @@ export async function fetch(
     args.push(`--shallow-since=${since}`);
   }
 
-  if (opts?.shallowExclude) {
+  if (opts?.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push(`--shallow-exclude=${exclude}`);
+      args.push(`--shallow-exclude=${checkedOptionValue('fetch', 'shallowExclude', exclude)}`);
     }
   }
 
@@ -241,8 +241,8 @@ export async function fetch(
   }
 
   // Partial clone filter
-  if (opts?.filter) {
-    args.push(`--filter=${opts.filter}`);
+  if (opts?.filter !== undefined) {
+    args.push(`--filter=${checkedOptionValue('fetch', 'filter', opts.filter)}`);
   }
 
   // Show forced updates

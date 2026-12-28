@@ -155,8 +155,8 @@ export async function merge(
     }
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('merge', 'cleanup', opts.cleanup)}`);
   }
 
   if (opts?.rerereAutoupdate !== undefined) {

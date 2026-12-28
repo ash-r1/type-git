@@ -1,5 +1,10 @@
 import type { SwitchTarget } from '../core/literal-values.js';
-import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
+import {
+  checkedNewBranchName,
+  checkedOperand,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { SwitchOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -91,8 +96,8 @@ export async function switchBranch(
     args.push('--merge');
   }
 
-  if (opts?.conflict) {
-    args.push(`--conflict=${opts.conflict}`);
+  if (opts?.conflict !== undefined) {
+    args.push(`--conflict=${checkedOptionValue('switch', 'conflict', opts.conflict)}`);
   }
 
   if (opts?.force) {
