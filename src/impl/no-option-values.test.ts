@@ -15,7 +15,7 @@ import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 
 describe("light options with 'no'", () => {
   let tempDir: string;
@@ -32,17 +32,19 @@ describe("light options with 'no'", () => {
     }).trim();
   }
 
+  /** A failure of Git itself: the input passed the checks and Git ran. */
   async function failure(promise: Promise<unknown>): Promise<GitError> {
     const error = await promise.then(
       () => undefined,
       (e: unknown) => e,
     );
     expect(error).toBeInstanceOf(GitError);
+    expect(error).not.toBeInstanceOf(GitArgumentError);
     return error as GitError;
   }
 
   /** A repository on `main` with one commit of `f` (five lines). */
-  async function fresh(name = 'repo'): Promise<WorktreeRepo> {
+  async function fresh(name: string = 'repo'): Promise<WorktreeRepo> {
     counter += 1;
     const dir = join(tempDir, `${name}-${counter}`);
     await mkdir(dir);
@@ -311,7 +313,7 @@ describe("light options with 'no'", () => {
     const template = join(tempDir, `template-${counter}`);
     const editor = join(tempDir, `editor-${counter}.sh`);
     // Git runs the editor through sh, which reads a backslash as an escape: give it '/' paths.
-    const posix = (path: string) => path.replaceAll('\\', '/');
+    const posix = (path: string): string => path.replaceAll('\\', '/');
     await writeFile(editor, `#!/bin/sh\ncp "$1" '${posix(template)}'\necho message > "$1"\n`);
     await chmod(editor, 0o755);
     await writeFile(join(dir, 'f'), 'changed\n');
