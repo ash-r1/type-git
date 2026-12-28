@@ -58,6 +58,7 @@ import type { RuntimeAdapters } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
+import { checkout } from '../functions/checkout.js';
 import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
@@ -389,6 +390,86 @@ describe('light option types stay in step with the strict grammar', () => {
     );
     expect(Object.fromEntries(unexpected)).toEqual({});
     expect(fixed).toEqual([]);
+  });
+});
+
+/**
+ * `'no'` values: options whose default Git's configuration can turn on take `'no'` for their
+ * `--no-` form. Each must build a `--no-` word that the strict grammar accepts.
+ */
+const NO_VALUES: Record<string, Record<string, unknown>> = {
+  status: { showStash: 'no' },
+  show: { useMailmap: 'no' },
+  add: { ignoreErrors: 'no' },
+  commit: { verbose: 'no' },
+  switch: { track: { with: { create: true }, value: 'no' }, recurseSubmodules: 'no' },
+  branchCreate: { track: 'no' },
+  fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no' },
+  pull: {
+    rebase: 'no',
+    prune: 'no',
+    autostash: 'no',
+    verifySignatures: 'no',
+    log: 'no',
+    gpgSign: 'no',
+  },
+  push: { followTags: 'no', forceIfIncludes: 'no', signed: 'no' },
+  merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no' },
+  rebase: { rebaseMerges: 'no', gpgSign: 'no' },
+  reset: { recurseSubmodules: 'no' },
+  cherryPick: { gpgSign: 'no' },
+  revert: { gpgSign: 'no' },
+  checkout: { track: { with: { createBranch: true, startPoint: 'main' }, value: 'no' } },
+  worktreeAdd: { track: { with: { branch: 'tracked', commitish: 'main' }, value: 'no' } },
+};
+
+/** Commands whose only light/strict check here is their `'no'` values. */
+const NO_VALUE_CASES: Case[] = [
+  {
+    method: 'cherryPick',
+    command: 'cherry-pick',
+    samples: {},
+    call: ({ repo }, o) => tg.cherryPick(repo, 'topic', o),
+  },
+  {
+    method: 'revert',
+    command: 'revert',
+    samples: {},
+    call: ({ repo }, o) => tg.revert(repo, 'HEAD', o),
+  },
+  {
+    method: 'checkout',
+    command: 'checkout',
+    samples: {},
+    call: ({ repo }, o) => checkout(repo, 'new-branch', o),
+  },
+  {
+    method: 'worktreeAdd',
+    command: 'worktree add',
+    samples: {},
+    call: ({ repo }, o) => tg.worktreeAdd(repo, '../light-strict-worktree', o),
+  },
+];
+
+describe("an option's 'no' value builds a --no- form the strict grammar accepts", () => {
+  it.each(Object.entries(NO_VALUES))('%s', async (method, samples) => {
+    const c = [...CASES, ...NO_VALUE_CASES].find((candidate) => candidate.method === method);
+    if (c === undefined) {
+      throw new Error(`no case for ${method}`);
+    }
+    expect(Object.fromEntries(await problemsFor({ ...c, samples }))).toEqual({});
+    for (const [key, sample] of Object.entries(samples)) {
+      const base = isWith(sample) ? sample.with : {};
+      const options = { ...base, [key]: isWith(sample) ? sample.value : sample };
+      // The 'no' value must add a --no- word that the call without the option lacks (show, for
+      // example, always passes --no-color).
+      const without = new Set((await argvFor(c, base)).calls.flat());
+      const words = (await argvFor(c, options)).calls.flat();
+      expect(
+        words.filter((word) => word.startsWith('--no-') && !without.has(word)),
+        `${method}.${key}`,
+      ).not.toEqual([]);
+    }
   });
 });
 

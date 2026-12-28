@@ -1,4 +1,4 @@
-import { checkedConfigKey } from '../core/operands.js';
+import { checkedConfigKey, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
   ConfigEntry,
@@ -211,8 +211,8 @@ export async function readConfig(
 ): Promise<string | string[] | undefined> {
   validateOptions('configGet', opts);
   const args = ['config', ...configLocationArgs('configGet', context, opts, false), '--null'];
-  if (opts?.type) {
-    args.push(`--type=${opts.type}`);
+  if (opts?.type !== undefined) {
+    args.push(`--type=${checkedOptionValue('configGet', 'type', opts.type)}`);
   }
   if (opts?.default !== undefined) {
     args.push('--default', opts.default);

@@ -55,7 +55,8 @@ export const rebaseConstraints = [
         { key: 'strategy', test: 'nonempty' },
         { key: 'strategyOption', test: 'nonempty' },
         { key: 'exec', test: 'nonempty' },
-        active('rebaseMerges'),
+        // `--no-rebase-merges` (rebaseMerges: 'no') goes with --apply.
+        equal('rebaseMerges', true),
         equal('updateRefs', true),
         equal('autosquash', true),
         { key: 'empty', test: 'nonempty' },
