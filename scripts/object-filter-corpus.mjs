@@ -5,9 +5,10 @@ import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 import { mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gitBaseline } from './upstream-baseline.mjs';
 
-const baseline = await gitBaseline();
+// Pinned to the release this scope was audited against until its re-audit: it exercises only
+// low-frequency commands (docs/design/audit-completion.md, workflow step 4).
+const baseline = '2.56.1';
 const signedChar = process.argv.includes('--signed-char');
 if (process.argv.slice(2).some(flag => !['--check', '--signed-char'].includes(flag))) throw new Error('Expected --check and/or --signed-char');
 const version = spawnSync('git', ['--version'], { encoding: 'utf8', env: nativeOracleBaseEnv() }).stdout.trim();
