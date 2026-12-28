@@ -461,8 +461,9 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   through an intermediate process that exits, so their parent process id names no running
   process and the abort cannot tell them from unrelated processes. The `sh` itself is ended. In
   the check, the `sleep` a helper script was waiting on kept running.
-- With a real ssh client, checked on Linux only (OpenSSH 9.6 client and `sshd` on localhost,
-  Git 2.43, each of the three adapters): `clone`, `fetch` and `push` aborted while the server had
+- With a real ssh client, checked on Linux (OpenSSH 9.6 client and `sshd` on localhost,
+  Git 2.43, each of the three adapters; CI runs a smaller version of the check with the Node
+  adapter against the OpenSSH of the Linux and macOS runners, `src/impl/ssh-real.test.ts`): `clone`, `fetch` and `push` aborted while the server had
   not answered yet and while data was flowing rejected with kind `Aborted`, and no `ssh` or Git
   process of the call was left. With connection sharing, both a master started beforehand
   (`ssh -M -S <socket> -fN`) and one that the aborted call itself started
@@ -475,7 +476,8 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   `objects/tmp_objdir-incoming-*` (`git receive-pack`'s quarantine) in the server repository.
 - PuTTY's `plink` (0.81, on Linux) was checked for its error output only (see the error
   categories), not for aborts.
-- Not checked: OpenSSH on macOS or Windows, aborts with `plink`, and transfers through a proxy.
+- Not checked: OpenSSH on Windows (Git for Windows ships no `sshd`), aborts with `plink`, and
+  transfers through a proxy.
 
 ## Without `spawnBytes`
 

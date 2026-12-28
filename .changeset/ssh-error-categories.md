@@ -13,6 +13,8 @@ category.
   remote host.`, `Read from remote host <host>: ...`, keepalive timeout and failed-write lines, and
   Git's `unexpected disconnect while reading sideband packet` (an HTTP push that the server
   answers with a status such as 413 or 500 stays `unknown`, although Git prints that line too).
+- An ssh `ControlPath` too long for a socket name (`ControlPath too long`, 104 bytes on macOS) is
+  now `unknown` instead of `network`, as retrying cannot help.
 - PuTTY's plink: a host key or weak cryptography it refuses in batch mode is now `unknown`
   instead of `network`, as for OpenSSH; a server that accepts none of its keys, or a password
   prompt it cannot answer in batch mode, is now `auth` instead of `network`; and a connection the

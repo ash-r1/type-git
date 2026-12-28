@@ -1083,6 +1083,9 @@ const ERROR_PATTERNS: Array<{
   // differently.
   { pattern: /^FATAL ERROR: Cannot confirm a .* in batch mode\r?$/m, category: 'unknown' },
   { pattern: /^Connection abandoned\.\r?$/m, category: 'unknown' },
+  // An ssh configuration that cannot work: a ControlPath socket name over the system's limit
+  // (104 bytes on macOS).
+  { pattern: /^ControlPath too long /m, category: 'unknown' },
   // Bitbucket Cloud, Bitbucket Data Center and Azure DevOps, which do not say whether the
   // repository is missing or hidden from the user.
   {

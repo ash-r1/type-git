@@ -552,6 +552,17 @@ describe('detectErrorCategory', () => {
     ).toBe('network');
   });
 
+  it('should not classify an ssh ControlPath that is too long as a network error', () => {
+    // OpenSSH 10.5 on macOS.
+    expect(
+      detectErrorCategory(
+        "Cloning into '/tmp/c'...\n" +
+          "ControlPath too long ('/var/folders/td/x/T/type-git-ssh-real-zJuMkM/cm-07f1a27d33cb6288988ce574a95abb83ef1f0f72' >= 104 bytes)\r\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
+  });
+
   it('should classify a damaged object in a pack the server sent as corruption', () => {
     expect(
       detectErrorCategory(
