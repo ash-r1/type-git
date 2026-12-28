@@ -104,7 +104,7 @@ type Membership<
     ? { [P in V]-?: Extract<T[P], Elements<T[K]>> }
     : string extends Elements<T[K]>
       ? unknown // Unknown prior values are checked at runtime.
-      : { [P in V]?: Exclude<T[P], Elements<T[K]>> }
+      : { [P in V]?: Exclude<T[P], Elements<T[K]>> | undefined }
   : Included extends true
     ? never
     : unknown;
@@ -129,11 +129,11 @@ type IsUnknownScalar<V> = string extends V
 type IsBroadScalar<V> = V extends unknown ? IsUnknownScalar<V> : never;
 type EqualKeys<T, K extends keyof T, V extends string, Included extends boolean> = V extends keyof T
   ? Included extends true
-    ? { [P in K]?: T[P] & T[V] }
+    ? { [P in K]?: (T[P] & T[V]) | undefined }
     : // Two unions of literals may be equal when they share a member; broad values stay runtime.
       true extends IsBroadScalar<T[K]> | IsBroadScalar<T[V]>
       ? unknown
-      : { [P in K]?: Exclude<T[P], T[V]> }
+      : { [P in K]?: Exclude<T[P], T[V]> | undefined }
   : unknown;
 type InvalidElement<E, Allowed> = E extends unknown
   ? unknown extends E
@@ -695,7 +695,7 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
                                               | Extract<T[K], `${string}${V}${string}`>;
                                           }
                                         : P extends { test: 'notEquals'; value: infer V }
-                                          ? { [K in P['key']]?: Exclude<T[K], V> }
+                                          ? { [K in P['key']]?: Exclude<T[K], V> | undefined }
                                           : P['test'] extends 'positive'
                                             ? { [K in P['key']]-?: PositiveNumberMatch<T[K], true> }
                                             : P['test'] extends 'bytesPositive'
@@ -721,107 +721,112 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
   : never;
 type Reject<T, P extends Predicate> = P['key'] extends keyof T
   ? P extends { test: 'timestampNotDefault' }
-    ? { [K in P['key']]?: TimestampMatch<T[K], false> }
+    ? { [K in P['key']]?: TimestampMatch<T[K], false> | undefined }
     : P extends { test: 'gitDisabled' }
-      ? { [K in P['key']]?: GitDisabledMatch<T[K], false> }
+      ? { [K in P['key']]?: GitDisabledMatch<T[K], false> | undefined }
       : P extends { test: 'someFails'; parser: infer Q }
-        ? { [K in P['key']]?: RevisionListMatch<T[K], Q, false> }
+        ? { [K in P['key']]?: RevisionListMatch<T[K], Q, false> | undefined }
         : P extends { test: 'failsBeforeOptionWord'; parser: infer Q }
-          ? { [K in P['key']]?: FailBeforeOptionMatch<T[K], Q, false> }
+          ? { [K in P['key']]?: FailBeforeOptionMatch<T[K], Q, false> | undefined }
           : P extends { test: 'optionValuesNonempty'; value: infer F extends string }
-            ? { [K in P['key']]?: OptionValuesMatch<T[K], F, false> }
+            ? { [K in P['key']]?: OptionValuesMatch<T[K], F, false> | undefined }
             : P extends { test: 'equalsKey'; valueKey: infer V extends string }
               ? EqualKeys<T, P['key'], V, false>
               : P extends { test: 'lengthEquals'; value: infer N extends number }
-                ? { [K in P['key']]?: LengthMatch<T[K], N, false> }
+                ? { [K in P['key']]?: LengthMatch<T[K], N, false> | undefined }
                 : P['test'] extends 'repeated'
-                  ? { [K in P['key']]?: RepeatMatch<T[K], false> }
+                  ? { [K in P['key']]?: RepeatMatch<T[K], false> | undefined }
                   : P['test'] extends 'includesOptionWord'
-                    ? { [K in P['key']]?: OptionWordMatch<T[K], false> }
+                    ? { [K in P['key']]?: OptionWordMatch<T[K], false> | undefined }
                     : P['test'] extends 'includesSeparator'
-                      ? { [K in P['key']]?: SeparatorMatch<T[K], false> }
+                      ? { [K in P['key']]?: SeparatorMatch<T[K], false> | undefined }
                       : P['test'] extends 'tailIncludesNonObjectId'
-                        ? { [K in P['key']]?: TailObjectIdMatch<T[K], false> }
+                        ? { [K in P['key']]?: TailObjectIdMatch<T[K], false> | undefined }
                         : P['test'] extends 'includesUnresolvableDashWord'
-                          ? { [K in P['key']]?: UnresolvableDashMatch<T[K], false> }
+                          ? { [K in P['key']]?: UnresolvableDashMatch<T[K], false> | undefined }
                           : P extends {
                                 test: 'countWithoutSuffix';
                                 suffix: infer X extends string;
                                 atLeast: infer N extends number;
                               }
-                            ? { [K in P['key']]?: SuffixCountMatch<T[K], X, N, false> }
+                            ? { [K in P['key']]?: SuffixCountMatch<T[K], X, N, false> | undefined }
                             : P extends {
                                   test: 'noneMarked';
                                   prefixes: readonly (infer X extends string)[];
                                   infixes: readonly (infer Y extends string)[];
                                 }
-                              ? { [K in P['key']]?: UnmarkedMatch<T[K], X, Y, false> }
+                              ? { [K in P['key']]?: UnmarkedMatch<T[K], X, Y, false> | undefined }
                               : P extends {
                                     test: 'noOperandAfterOddFlag';
                                     flag: infer F extends string;
                                   }
-                                ? { [K in P['key']]?: UntoggledMatch<T[K], F, false> }
+                                ? { [K in P['key']]?: UntoggledMatch<T[K], F, false> | undefined }
                                 : P extends { test: 'includes'; valueKey: infer V extends string }
                                   ? Membership<T, P['key'], V, false>
                                   : P extends { test: 'equals'; value: infer V }
-                                    ? { [K in P['key']]?: Exclude<T[K], V> }
+                                    ? { [K in P['key']]?: Exclude<T[K], V> | undefined }
                                     : P extends {
                                           test: 'startsWith';
                                           value: infer V extends string;
                                         }
-                                      ? { [K in P['key']]?: Exclude<T[K], `${V}${string}`> }
+                                      ? {
+                                          [K in P['key']]?:
+                                            | Exclude<T[K], `${V}${string}`>
+                                            | undefined;
+                                        }
                                       : P extends {
                                             test: 'contains';
                                             value: infer V extends string;
                                           }
                                         ? {
-                                            [K in P['key']]?: Exclude<
-                                              T[K],
-                                              `${string}${V}${string}`
-                                            >;
+                                            [K in P['key']]?:
+                                              | Exclude<T[K], `${string}${V}${string}`>
+                                              | undefined;
                                           }
                                         : P extends { test: 'notEquals'; value: infer V }
                                           ? { [K in P['key']]-?: Extract<V, T[K]> }
                                           : P['test'] extends 'gitEnabled'
-                                            ? { [K in P['key']]?: MaybeGitDisabled<T[K]> }
+                                            ? {
+                                                [K in P['key']]?:
+                                                  | MaybeGitDisabled<T[K]>
+                                                  | undefined;
+                                              }
                                             : P['test'] extends 'inactive'
                                               ? Active<T, P['key']>
                                               : P['test'] extends 'present'
                                                 ? { [K in P['key']]?: undefined }
                                                 : P['test'] extends 'nonzero'
                                                   ? {
-                                                      [K in P['key']]?: Extract<
-                                                        0 | false | undefined,
-                                                        T[K]
-                                                      >;
+                                                      [K in P['key']]?:
+                                                        | Extract<0 | false | undefined, T[K]>
+                                                        | undefined;
                                                     }
                                                   : P['test'] extends 'nonempty'
                                                     ? {
-                                                        [K in P['key']]?: Extract<
-                                                          '' | [] | readonly [] | undefined,
-                                                          T[K]
-                                                        >;
+                                                        [K in P['key']]?:
+                                                          | Extract<
+                                                              '' | [] | readonly [] | undefined,
+                                                              T[K]
+                                                            >
+                                                          | undefined;
                                                       }
                                                     : P['test'] extends 'positive'
                                                       ? {
-                                                          [K in P['key']]?: PositiveNumberMatch<
-                                                            T[K],
-                                                            false
-                                                          >;
+                                                          [K in P['key']]?:
+                                                            | PositiveNumberMatch<T[K], false>
+                                                            | undefined;
                                                         }
                                                       : P['test'] extends 'bytesPositive'
                                                         ? {
-                                                            [K in P['key']]?: BytesPositiveMatch<
-                                                              T[K],
-                                                              false
-                                                            >;
+                                                            [K in P['key']]?:
+                                                              | BytesPositiveMatch<T[K], false>
+                                                              | undefined;
                                                           }
                                                         : P['test'] extends 'nonblank'
                                                           ? {
-                                                              [K in P['key']]?: NonblankMatch<
-                                                                T[K],
-                                                                false
-                                                              >;
+                                                              [K in P['key']]?:
+                                                                | NonblankMatch<T[K], false>
+                                                                | undefined;
                                                             }
                                                           : Inactive<T, P['key']>
   : unknown;
@@ -1250,13 +1255,17 @@ type ApplyBody<T, R extends Constraint> = R extends {
   key: infer K extends keyof T;
   parser: infer P;
 }
-  ? { [F in K]?: ScalarList<T[F], P, R extends { single: true } ? true : false> }
+  ? { [F in K]?: ScalarList<T[F], P, R extends { single: true } ? true : false> | undefined }
   : R extends {
         kind: 'scalar';
         key: infer K extends keyof T;
         parser: infer P;
       }
-    ? { [F in K]?: ScalarValue<T[F], P, R extends { negativeMagnitudes: true } ? true : false> }
+    ? {
+        [F in K]?:
+          | ScalarValue<T[F], P, R extends { negativeMagnitudes: true } ? true : false>
+          | undefined;
+      }
     : R extends {
           kind: 'range';
           key: infer K extends keyof T;
@@ -1264,14 +1273,18 @@ type ApplyBody<T, R extends Constraint> = R extends {
         }
       ?
           | {
-              [P in K]?: R extends { max: infer U extends number }
-                ? NumberAtMost<NumberAtLeast<T[P], M>, U>
-                : NumberAtLeast<T[P], M>;
+              [P in K]?:
+                | (R extends { max: infer U extends number }
+                    ? NumberAtMost<NumberAtLeast<T[P], M>, U>
+                    : NumberAtLeast<T[P], M>)
+                | undefined;
             }
           | (R extends { when: infer W } ? Unless<T, W> : never)
       : R extends { kind: 'integer'; key: infer K extends keyof T; min: infer M extends number }
         ? {
-            [P in K]?: SafeIntegerAtLeast<T[P], M, R extends { allowBoolean: true } ? true : false>;
+            [P in K]?:
+              | SafeIntegerAtLeast<T[P], M, R extends { allowBoolean: true } ? true : false>
+              | undefined;
           }
         : R extends {
               kind: 'arity';
@@ -1627,26 +1640,11 @@ export type Constrained<T, R extends readonly Constraint[]> = T &
   Rules<T, R>;
 
 /**
- * An optional key of a requirement also accepts `undefined`, as it does without
- * `exactOptionalPropertyTypes`: an option that was not given is `undefined` in the state
- * (`Empty`), and `{ key?: never }` would otherwise refuse it under that setting. A key is
- * optional when `R` is not a `Record` of it; `Record<K, unknown>` depends only on the key, so the
- * checker reuses it across calls (a `Pick<R, K>` would be new for every requirement).
+ * The requirement of one rule, without intersecting the entire input state again. Every optional
+ * key of a requirement also accepts `undefined`, as it does without `exactOptionalPropertyTypes`:
+ * an option that was not given is `undefined` in the state (`Empty`), and `{ key?: never }` would
+ * otherwise refuse it under that setting. Each optional key says so where it is written
+ * (`?: X | undefined`), so the requirement is not walked again for every call;
+ * `src/constraints/exact-optional.test.ts` checks every rule kind and predicate under the setting.
  */
-type OptionalAcceptsUndefined<R> = R extends object
-  ? { [K in keyof R]: R extends Record<K, unknown> ? R[K] : R[K] | undefined }
-  : R;
-/**
- * Whether an optional key may refuse `undefined`, as it does under `exactOptionalPropertyTypes`.
- * Otherwise an optional key already accepts `undefined`, so the requirement is used as it is and
- * its keys are not walked again for every call. (Without `strictNullChecks` this is also true;
- * the walk then changes nothing.)
- */
-type ExactOptionalPropertyTypes = { readonly key?: undefined } extends { readonly key?: never }
-  ? false
-  : true;
-
-/** The requirement of one rule, without intersecting the entire input state again. */
-export type ConstraintRequirement<T, R extends Constraint> = ExactOptionalPropertyTypes extends true
-  ? OptionalAcceptsUndefined<Apply<T, R>>
-  : Apply<T, R>;
+export type ConstraintRequirement<T, R extends Constraint> = Apply<T, R>;

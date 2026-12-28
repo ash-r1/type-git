@@ -78,10 +78,10 @@ describe('strict command() editor cost', () => {
     expect(program.getInstantiationCount()).toBeLessThan(600_000);
   });
 
-  it('walks rule requirements for undefined only under exactOptionalPropertyTypes', () => {
-    // Each distinct argument list is checked anew. Making every optional key of every rule
-    // requirement accept undefined is needed only under exactOptionalPropertyTypes; without it
-    // that walk added about 40% to each call.
+  it('costs the same per call with and without exactOptionalPropertyTypes', () => {
+    // Each distinct argument list is checked anew. Walking every rule requirement again to make
+    // its optional keys accept undefined added about 50% to each call; the keys now say so where
+    // they are written.
     const perCall = (exactOptionalPropertyTypes: boolean): number => {
       const count = (calls: number): number => {
         const lines = Array.from(
@@ -101,8 +101,8 @@ describe('strict command() editor cost', () => {
     };
     const plain = perCall(false);
     const exact = perCall(true);
-    // About 15 thousand and 19 thousand.
-    expect(plain).toBeLessThan(exact * 0.9);
+    // About 15 thousand each; the walk made it about 23 thousand.
+    expect(exact).toBeLessThan(plain * 1.1);
   }, 120_000);
 
   it('names the broken rule in the TypeScript 7 error of a refused call', () => {
