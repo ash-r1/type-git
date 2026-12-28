@@ -146,8 +146,9 @@ async function killCommand(
   }
   signalWithGroupDescendants({
     pid: child.pid,
-    // The table was read while the child was running; its descendants then were its own.
-    running: table !== undefined,
+    // The table was read while the child was running. If it has exited during the read, its
+    // descendants may have exited too and their pids been reused, so none of them is signalled.
+    running: table !== undefined && isRunning(),
     parentPid: Deno.pid,
     readTable: () => table,
     signalChild: (): void => {
