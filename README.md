@@ -797,9 +797,11 @@ and typed API exceptions separately.
   cross-runtime behavior still needs more real-application feedback.
 - **Package distribution**: CI installs the npm tarball and checks ESM, CommonJS,
   and TypeScript consumers. Repository API type assertions are also compiled in CI.
-- **LFS**: Automated tests cover command construction, progress callback wiring,
-  and smudge-mode handling, primarily with mocked adapters. Remote-service
-  authentication, interrupted transfers, and large transfers need further validation.
+- **LFS**: Automated tests cover command construction, progress callback wiring and
+  smudge-mode handling, and run real git-lfs against a local remote and a local LFS server
+  (including authentication through a credential helper). Aborted transfers were checked by hand
+  (see [Aborting a transfer](docs/adapters.md#aborting-a-transfer)). Hosted LFS services and
+  large transfers need further validation.
 
 ### Toward 1.0
 

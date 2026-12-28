@@ -403,8 +403,9 @@ describe('detectErrorCategory', () => {
     ).toBe('network');
   });
 
-  it('should classify an ssh host key OpenSSH refuses as an auth error', () => {
-    // OpenSSH 9.6 output (lines end in CRLF), unknown key with strict checking and changed key.
+  it('should not classify an ssh host key OpenSSH refuses as a network or auth error', () => {
+    // OpenSSH 9.6 output (lines end in CRLF): unknown key with strict checking, changed key, and
+    // unknown key with the default `StrictHostKeyChecking=ask` and no terminal.
     for (const stderr of [
       'No ED25519 host key is known for [127.0.0.1]:2222 and you have requested strict checking.\r\n' +
         'Host key verification failed.\r\n' +
@@ -418,7 +419,7 @@ describe('detectErrorCategory', () => {
         'fatal: Could not read from remote repository.\n',
       'Host key verification failed.\nfatal: Could not read from remote repository.\n',
     ]) {
-      expect(detectErrorCategory(stderr)).toBe('auth');
+      expect(detectErrorCategory(stderr)).toBe('unknown');
     }
     // The words alone in hook output are not ssh's refusal.
     expect(
@@ -442,6 +443,8 @@ describe('detectErrorCategory', () => {
         'fetch-pack: unexpected disconnect while reading sideband packet\n' +
         'fatal: early EOF\n',
       'client_loop: send disconnect: Broken pipe\r\nfatal: early EOF\n',
+      'Read from remote host example.com: Connection reset by peer\r\nfatal: early EOF\n',
+      'packet_write_wait: Connection to 192.0.2.1 port 22: Broken pipe\r\nfatal: early EOF\n',
       // Git's own line, without the ssh line (a proxy command or another ssh client).
       'fetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\n',
     ]) {
@@ -452,6 +455,16 @@ describe('detectErrorCategory', () => {
         'remote: Connection to db closed by remote host.\nerror: hook declined\n',
       ),
     ).toBe('unknown');
+    // Git 2.43 prints the sideband line after an HTTP status on push too (here 413 and 500).
+    for (const status of ['413', '500']) {
+      expect(
+        detectErrorCategory(
+          `error: RPC failed; HTTP ${status} curl 22 The requested URL returned error: ${status}\n` +
+            'send-pack: unexpected disconnect while reading sideband packet\n' +
+            'fatal: the remote end hung up unexpectedly\n',
+        ),
+      ).toBe('unknown');
+    }
   });
 
   it('should classify TLS and HTTP/2 transport breaks as network errors', () => {

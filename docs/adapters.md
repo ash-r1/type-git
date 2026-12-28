@@ -458,6 +458,8 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   (`ssh -M -S <socket> -fN`) and one that the aborted call itself started
   (`ControlMaster=auto` with `ControlPersist`) kept running, and the next `fetch` through it
   succeeded: the master puts itself in a session of its own, which the abort leaves alone.
+  With `ControlMaster=auto` and no `ControlPersist`, the master is the call's own `ssh` and ends
+  with it, as without connection sharing.
   On the server, `sshd` does not end the command when the client goes away: `git upload-pack`
   and `git receive-pack` end when they next read or write, and an aborted `push` leaves
   `objects/tmp_objdir-incoming-*` (`git receive-pack`'s quarantine) in the server repository.

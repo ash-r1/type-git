@@ -1044,10 +1044,6 @@ const ERROR_PATTERNS: Array<{
     category: 'auth',
   },
   { pattern: /^(?:conq: )?repository access denied\./m, category: 'auth' },
-  // OpenSSH refuses a server whose host key is unknown (with strict checking) or has changed. The
-  // user has to check and record the key; retrying cannot help, and a changed key may mean the
-  // connection is being intercepted.
-  { pattern: /^Host key verification failed\.\r?$/m, category: 'auth' },
 
   // A missing repository is not a network failure: Git prints "Could not read from remote
   // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
@@ -1072,6 +1068,10 @@ const ERROR_PATTERNS: Array<{
     category: 'unknown',
   },
   { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
+  // OpenSSH refuses a server whose host key it cannot verify: unknown with no terminal to ask (the
+  // default `StrictHostKeyChecking=ask`, `BatchMode` or `yes`) or changed. Someone has to check and
+  // record the key, so retrying cannot help, and new credentials cannot either.
+  { pattern: /^Host key verification failed\.\r?$/m, category: 'unknown' },
   // Bitbucket Cloud, Bitbucket Data Center and Azure DevOps, which do not say whether the
   // repository is missing or hidden from the user.
   {
@@ -1095,17 +1095,23 @@ const ERROR_PATTERNS: Array<{
     pattern: new RegExp(`${CURL_ERROR_LINE}.*(?:${CURL_NETWORK_ERRORS.join('|')})`, 'm'),
     category: 'network',
   },
+  // Any other HTTP status a smart HTTP server answered with (404, 413, 500, ...): a push prints
+  // the sideband disconnect line below after it, which must not make it a network error.
+  { pattern: /^error: RPC failed; HTTP \d+ curl 22 /m, category: 'unknown' },
   // git:// remotes: "fatal: unable to connect to <host>:" followed by the errno line.
   { pattern: /^fatal: unable to connect to /m, category: 'network' },
   // An ssh connection that breaks off after Git started talking to the server: Git does not print
-  // "Could not read from remote repository" then. OpenSSH reports the server closing the connection
-  // or not answering its keepalives (ServerAliveInterval), and Git reports the stream ending inside
-  // a packfile (also after an HTTP `RPC failed` line, which counts above already).
+  // "Could not read from remote repository" then. OpenSSH reports the server closing the
+  // connection, a failed read or write, or the server not answering its keepalives
+  // (ServerAliveInterval); `packet_write_wait:` is the OpenSSH 7 form of a failed write. Git 2.30
+  // and later report the stream ending inside a sideband packet.
   { pattern: /^Connection to .* closed by remote host\.\r?$/m, category: 'network' },
+  { pattern: /^Read from remote host .*: /m, category: 'network' },
   { pattern: /^Timeout, server .* not responding\.\r?$/m, category: 'network' },
-  { pattern: /^client_loop: send disconnect: /m, category: 'network' },
+  { pattern: /^(?:client_loop: send disconnect|packet_write_wait): /m, category: 'network' },
   {
-    pattern: /^(?:fetch-pack|send-pack): unexpected disconnect while reading sideband packet$/m,
+    pattern:
+      /^(?:fetch-pack|send-pack|archive): unexpected disconnect while reading sideband packet$/m,
     category: 'network',
   },
   // ssh remotes print their own error, then "Could not read from remote repository" below.
