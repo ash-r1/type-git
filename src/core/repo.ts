@@ -1451,7 +1451,7 @@ export type PullOpts = CheckedOptions<
     /**
      * Rebase instead of merge: `true` (`--rebase`), `'merges'` (`--rebase=merges`) or
      * `'interactive'` (`--rebase=interactive`). `'no'` merges (`--no-rebase`) whatever
-     * `pull.rebase` and `branch.<name>.rebase` say; without it, Git 2.34 and later refuse to
+     * `pull.rebase` and `branch.<name>.rebase` say; without it, Git 2.33.1 and later refuse to
      * reconcile divergent branches when neither those nor `pull.ff` are configured. `false`
      * passes nothing and leaves the choice to that configuration, as an absent option does.
      */
@@ -1507,8 +1507,9 @@ export type PullOpts = CheckedOptions<
     verifySignatures?: boolean | 'no';
     /**
      * Automatically stash before pull and unstash after. `'no'` passes `--no-autostash`, overriding
-     * `merge.autoStash` and `rebase.autoStash`; `false` passes nothing and leaves the default to
-     * that configuration. Unlike `rebase`, `false` passes nothing here.
+     * `pull.autoStash` (Git 2.51 and later, which takes precedence when set), `merge.autoStash` and
+     * `rebase.autoStash`; `false` passes nothing and leaves the default to that configuration.
+     * Unlike `rebase`, `false` passes nothing here.
      */
     autostash?: boolean | 'no';
     /** Merge strategy to use */

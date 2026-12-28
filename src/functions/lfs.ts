@@ -1,9 +1,9 @@
 import type { GitContext } from '../core/context.js';
 import {
   checkedLfsObjectIds,
+  checkedLfsRemote,
   checkedOperand,
   checkedOperands,
-  checkedOptionValue,
   checkedRevision,
 } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
@@ -94,9 +94,7 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
 
   // An empty remote is refused rather than dropped, which would use the default remote.
   if (opts?.remote !== undefined) {
-    args.push(
-      checkedOperand('lfsPull', 'remote', checkedOptionValue('lfsPull', 'remote', opts.remote)),
-    );
+    args.push(checkedOperand('lfsPull', 'remote', checkedLfsRemote('lfsPull', opts.remote)));
   }
 
   if (opts?.include !== undefined) {
@@ -309,7 +307,7 @@ export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpt
   }
 
   if (opts?.remote !== undefined) {
-    checkedOptionValue('lfsFetch', 'remote', opts.remote);
+    checkedLfsRemote('lfsFetch', opts.remote);
   }
   if (opts?.remote !== undefined || opts?.refs) {
     args.push(checkedOperand('lfsFetch', 'remote', opts?.remote ?? 'origin'));
@@ -599,7 +597,7 @@ export async function lfsLock(
   const args = ['lfs', 'lock', '--json'];
 
   if (opts?.remote !== undefined) {
-    args.push(`--remote=${checkedOptionValue('lfsLock', 'remote', opts.remote)}`);
+    args.push(`--remote=${checkedLfsRemote('lfsLock', opts.remote)}`);
   }
 
   args.push(checkedOperand('lfsLock', 'path', path));
@@ -663,7 +661,7 @@ export async function lfsUnlock(
   }
 
   if (opts?.remote !== undefined) {
-    args.push(`--remote=${checkedOptionValue('lfsUnlock', 'remote', opts.remote)}`);
+    args.push(`--remote=${checkedLfsRemote('lfsUnlock', opts.remote)}`);
   }
 
   // Read the ID once: the branch, the match check and the argv must all see the same value.
@@ -728,7 +726,7 @@ export async function lfsLocks(
   }
 
   if (remote !== undefined) {
-    args.push(`--remote=${checkedOptionValue('lfsLocks', 'remote', remote)}`);
+    args.push(`--remote=${checkedLfsRemote('lfsLocks', remote)}`);
   }
 
   if (path) {

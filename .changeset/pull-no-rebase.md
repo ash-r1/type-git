@@ -7,7 +7,7 @@ Options whose default Git's configuration can turn on accept `'no'`, which passe
 (or, where it did before, the `--no-` form), so existing code behaves as before.
 
 - `pull()`: `rebase: 'no'` (`--no-rebase`) merges whatever `pull.rebase` says; without a choice,
-  Git 2.34 and later refuse to reconcile divergent branches. Also `prune`, `autostash`,
+  Git 2.33.1 and later refuse to reconcile divergent branches. Also `prune`, `autostash`,
   `verifySignatures` and `log`.
 - `fetch()`: `prune`, `pruneTags`, `writeCommitGraph`.
 - `merge()`: `autostash`, `verifySignatures`, `log`. Unlike `rebase()`, where `autostash: false`

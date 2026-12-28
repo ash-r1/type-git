@@ -124,7 +124,11 @@ describe('option values outside the type', () => {
       (r) => tg.lfsPull(r, { exclude: '*.bin' as never }),
       'lfsPull: exclude must be an array',
     ],
-    ['lfsFetch remote', (r) => tg.lfsFetch(r, { remote: '' }), 'lfsFetch: remote must not be'],
+    [
+      'lfsFetch remote',
+      (r) => tg.lfsFetch(r, { remote: '' }),
+      'lfsFetch: remote must not be empty; leave it out to use the default remote.',
+    ],
     ['lfsLock remote', (r) => tg.lfsLock(r, 'a.bin', { remote: '' }), 'lfsLock: remote must'],
     ['lfsUnlock remote', (r) => tg.lfsUnlock(r, 'a.bin', { remote: '' }), 'lfsUnlock: remote'],
     ['lfsLocks remote', (r) => tg.lfsLocks(r, { remote: '' }), 'lfsLocks: remote must not be'],
@@ -247,6 +251,15 @@ describe('option values outside the type', () => {
 });
 
 describe('values that cannot be printed as JSON', () => {
+  it('shows a number or boolean value outside the type in the error', async () => {
+    await expect(argvOf((r: WorktreeRepo) => tg.pull(r, { gpgSign: 1 as never }))).rejects.toThrow(
+      '(got 1).',
+    );
+    await expect(argvOf((r: WorktreeRepo) => tg.pull(r, { rebase: 0 as never }))).rejects.toThrow(
+      '(got 0).',
+    );
+  });
+
   it.each([
     ['merge ff', (r: WorktreeRepo) => tg.merge(r, 'topic', { ff: 1n as never }), 'merge: ff'],
     ['pull ff', (r: WorktreeRepo) => tg.pull(r, { ff: 1n as never }), 'pull: ff'],
@@ -255,9 +268,9 @@ describe('values that cannot be printed as JSON', () => {
       (r: WorktreeRepo) => tg.remoteAdd(r, 'up', '../up.git', { mirror: 1n as never }),
       'remoteAdd: mirror',
     ],
-  ])('names the type of a BigInt %s', async (_name, call, prefix) => {
+  ])('names a BigInt value in %s', async (_name, call, prefix) => {
     await expect(argvOf(call)).rejects.toThrow(`${prefix} must be`);
-    await expect(argvOf(call)).rejects.toThrow('(got bigint).');
+    await expect(argvOf(call)).rejects.toThrow('(got 1n).');
   });
 });
 

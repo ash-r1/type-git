@@ -44,7 +44,14 @@ export function checkedOptionChoice(
   expected: string,
 ): void {
   if (value !== undefined && !allowed) {
-    const got = typeof value === 'string' ? JSON.stringify(value) : describeType(value);
+    const got =
+      typeof value === 'string'
+        ? JSON.stringify(value)
+        : typeof value === 'number' || typeof value === 'boolean'
+          ? String(value)
+          : typeof value === 'bigint'
+            ? `${value}n`
+            : describeType(value);
     throw new GitArgumentError(`${command}: ${name} must be ${expected} (got ${got}).`);
   }
 }
@@ -264,6 +271,20 @@ export function checkedOptionValue(command: string, name: string, value: string)
   if (value === '') {
     throw new GitArgumentError(
       `${command}: ${name} must not be empty; Git rejects an empty value here.`,
+    );
+  }
+  return value;
+}
+
+/**
+ * Return a git-lfs remote option unchanged, or throw when it is empty. git-lfs reads an empty
+ * remote as no remote and uses the default one, so the call would not reach the remote it names.
+ */
+export function checkedLfsRemote(command: string, value: string): string {
+  requireString(command, 'remote', value);
+  if (value === '') {
+    throw new GitArgumentError(
+      `${command}: remote must not be empty; leave it out to use the default remote.`,
     );
   }
   return value;

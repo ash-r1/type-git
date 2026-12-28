@@ -459,12 +459,16 @@ describe("an option's 'no' value builds a --no- form the strict grammar accepts"
     }
     expect(Object.fromEntries(await problemsFor({ ...c, samples }))).toEqual({});
     for (const [key, sample] of Object.entries(samples)) {
-      const options = isWith(sample) ? { ...sample.with, [key]: sample.value } : { [key]: sample };
+      const base = isWith(sample) ? sample.with : {};
+      const options = { ...base, [key]: isWith(sample) ? sample.value : sample };
+      // The 'no' value must add a --no- word that the call without the option lacks (show, for
+      // example, always passes --no-color).
+      const without = new Set((await argvFor(c, base)).calls.flat());
       const words = (await argvFor(c, options)).calls.flat();
       expect(
-        words.some((word) => word.startsWith('--no-')),
+        words.filter((word) => word.startsWith('--no-') && !without.has(word)),
         `${method}.${key}`,
-      ).toBe(true);
+      ).not.toEqual([]);
     }
   });
 });
