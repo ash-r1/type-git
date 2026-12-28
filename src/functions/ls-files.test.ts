@@ -13,6 +13,7 @@ import type { GitContext } from '../core/context.js';
 import type { LsFilesEntry, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
 import { lsFiles, parseLsFiles } from './ls-files.js';
 import { raw } from './repository.js';
 
@@ -211,6 +212,79 @@ describe('lsFiles', () => {
     expect(paths(once)).toEqual(['a.txt']);
   });
 
+  it('lists the files under a handle opened at a subdirectory, with paths relative to it', async () => {
+    const repo = await fixture();
+    await mkdir(join(repo.workdir, 'sub'));
+    await writeFile(join(repo.workdir, 'sub', 'f.txt'), 'f\n');
+    await run(repo, ['add', 'sub/f.txt']);
+    const sub = await openRepo(git, join(repo.workdir, 'sub'));
+    expect(await lsFiles(sub as WorktreeRepo)).toEqual([{ path: 'f.txt' }]);
+    expect(await lsFiles(sub as WorktreeRepo, { paths: ['f.txt'] })).toEqual([{ path: 'f.txt' }]);
+  });
+
+  it.skipIf(WINDOWS)('applies exclude patterns and directory to killed files', async () => {
+    const repo = await fixture();
+    await mkdir(join(repo.workdir, 'x'));
+    await writeFile(join(repo.workdir, 'x', 'y'), 'y\n');
+    await mkdir(join(repo.workdir, 'z'));
+    await run(repo, ['add', 'x/y', 'z/../a.txt']);
+    await writeFile(join(repo.workdir, 'z.txt'), 'z\n');
+    await run(repo, ['add', 'z.txt']);
+    await rm(join(repo.workdir, 'x'), { recursive: true });
+    await writeFile(join(repo.workdir, 'x'), 'file where a directory goes\n');
+    await rm(join(repo.workdir, 'z.txt'));
+    await mkdir(join(repo.workdir, 'z.txt'));
+    await writeFile(join(repo.workdir, 'z.txt', 'r'), 'r\n');
+    expect(paths(await lsFiles(repo, { killed: true }))).toEqual(['x', 'z.txt/r']);
+    expect(paths(await lsFiles(repo, { killed: true, tags: true }))).toEqual(['x', 'z.txt/r']);
+    expect((await lsFiles(repo, { killed: true, tags: true }))[0]?.tag).toBe('K');
+    expect(paths(await lsFiles(repo, { killed: true, exclude: ['x'] }))).toEqual(['z.txt/r']);
+    expect(paths(await lsFiles(repo, { killed: true, directory: true }))).toEqual(['x', 'z.txt/']);
+  });
+
+  it('tags skip-worktree entries S', async () => {
+    const repo = await fixture();
+    await run(repo, ['update-index', '--skip-worktree', 'a.txt']);
+    const entries = await lsFiles(repo, { tags: true, paths: ['a.txt'] });
+    expect(entries).toEqual([{ tag: 'S', path: 'a.txt' }]);
+  });
+
+  it('lists the files of an active submodule with recurseSubmodules', async () => {
+    const repo = await fixture();
+    const inner = await fixture();
+    const result = await raw(repo, [
+      '-c',
+      'protocol.file.allow=always',
+      'submodule',
+      'add',
+      '-q',
+      inner.workdir,
+      'sm',
+    ]);
+    expect(result.exitCode, result.stderr).toBe(0);
+    const entries = await lsFiles(repo, { recurseSubmodules: true });
+    expect(
+      entries
+        .filter((entry) => entry.path.startsWith('sm/'))
+        .map((entry) => entry.path)
+        .sort(),
+    ).toEqual(['sm/-dash.txt', 'sm/.gitignore', 'sm/a.txt']);
+    if (gitAtLeast(2, 30)) {
+      // Older releases, such as 2.25, refuse --recurse-submodules with --stage.
+      const staged = await lsFiles(repo, { recurseSubmodules: true, stage: true });
+      expect(staged.find((entry) => entry.path === 'sm/a.txt')?.stage).toBe(0);
+    }
+  });
+
+  it('reads an attribute value longer than its column', async () => {
+    const repo = await fixture();
+    await writeFile(join(repo.workdir, '.gitattributes'), 'a.txt text=auto eol=crlf\n');
+    const entries = await lsFiles(repo, { eol: true, paths: ['a.txt'] });
+    expect(entries).toEqual([
+      { path: 'a.txt', eol: { index: 'lf', worktree: 'lf', attr: 'text=auto eol=crlf' } },
+    ]);
+  });
+
   it('refuses the combinations Git refuses, before running Git', async () => {
     const repo = await fixture();
     const cases: [string[], object][] = [
@@ -226,7 +300,7 @@ describe('lsFiles', () => {
       expect((await raw(repo, ['ls-files', ...argv])).exitCode).not.toBe(0);
       await expect(lsFiles(repo, options as never)).rejects.toBeInstanceOf(GitArgumentError);
     }
-    // Git 2.32 and later refuse --ignored without --others or --cached; earlier ones print nothing.
+    // Git 2.32 and later refuse --ignored without --others or --cached; earlier ones read it as --cached.
     await expect(
       // @ts-expect-error -- ignored needs others or cached
       lsFiles(repo, { ignored: true, excludeStandard: true }),
@@ -248,6 +322,7 @@ describe('lsFiles', () => {
       { errorUnmatch: true },
       { deduplicate: true, tags: true },
       { withTree: '' },
+      { others: true, excludeFrom: '' },
     ];
     for (const options of refused) {
       await expect(lsFiles(repo, options as never), JSON.stringify(options)).rejects.toBeInstanceOf(

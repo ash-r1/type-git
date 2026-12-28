@@ -76,7 +76,8 @@ function refuseUnusedOptions(opts: (LsFilesOpts & ExecOpts) | undefined): void {
   const unused = (message: string): never => {
     throw new GitArgumentError(`lsFiles: ${message}`);
   };
-  if (opts.others !== true && opts.ignored !== true) {
+  // The directory scan of others, ignored and killed applies exclude patterns and --directory.
+  if (opts.others !== true && opts.ignored !== true && opts.killed !== true) {
     const given = [
       opts.exclude !== undefined && opts.exclude.length > 0 ? 'exclude' : undefined,
       opts.excludeFrom !== undefined && opts.excludeFrom !== '' ? 'excludeFrom' : undefined,
@@ -84,12 +85,14 @@ function refuseUnusedOptions(opts: (LsFilesOpts & ExecOpts) | undefined): void {
     ].filter((key) => key !== undefined);
     if (given.length > 0) {
       unused(
-        `${given.join(', ')} filter only untracked and ignored files; pass others or ignored with them (without either, Git lists every matching tracked file).`,
+        `${given.join(', ')} filter only untracked, ignored and killed files; pass others, ignored or killed with them (without any, Git lists every matching tracked file).`,
       );
     }
   }
-  if (opts.directory === true && opts.others !== true) {
-    unused('directory changes only how untracked (others) files are listed; pass others with it.');
+  if (opts.directory === true && opts.others !== true && opts.killed !== true) {
+    unused(
+      'directory changes only how untracked (others) and killed files are listed; pass others or killed with it.',
+    );
   }
   if (opts.noEmptyDirectory === true && opts.directory !== true) {
     unused(
@@ -125,8 +128,10 @@ type StageFlag<S, U> = [S] extends [true]
  *
  * Wraps: `git ls-files -z [<options>] [-- <path>...]`
  *
- * Runs `git ls-files` once, from the top of the working tree, and returns one entry per record Git
- * prints. Paths are from the top of the working tree and are returned as Git stores them, with no
+ * Runs `git ls-files` once in `repo.workdir` and returns one entry per record Git prints. When the
+ * handle was opened at a subdirectory, Git lists only the files under it, and both the returned
+ * paths and `paths` are relative to it; otherwise they are from the top of the working tree. Paths
+ * are returned as Git stores them, with no
  * quoting. A path can appear more than once: once per stage of an unmerged entry, and once per
  * selector that matches it (pass `deduplicate` to list it once).
  *
@@ -189,7 +194,10 @@ export async function lsFiles(
   for (const pattern of exclude) {
     args.push(`--exclude=${pattern}`);
   }
-  if (opts?.excludeFrom !== undefined && opts.excludeFrom !== '') {
+  if (opts?.excludeFrom !== undefined) {
+    if (opts.excludeFrom === '') {
+      throw new GitArgumentError('lsFiles: excludeFrom must name a file.');
+    }
     args.push(`--exclude-from=${opts.excludeFrom}`);
   }
   if (opts?.withTree !== undefined) {

@@ -149,7 +149,7 @@ export type LsTreeOpts = CheckedOptions<
  *
  * The types refuse the combinations Git refuses and those that would mix entries without index
  * fields into a `stage` listing. Options that would change nothing in the combination given
- * (exclude patterns without `others` or `ignored`, `directory` without `others`,
+ * (exclude patterns without `others`, `ignored` or `killed`, `directory` without `others` or `killed`,
  * `noEmptyDirectory` without `directory`, `errorUnmatch` without `paths`, `deduplicate` with
  * `tags`, `stage` or `unmerged`) are refused at runtime only, to keep the option type small.
  */
@@ -178,15 +178,15 @@ export type LsFilesOpts = CheckedOptions<
     tags?: boolean;
     /** Return the line endings in the index and the working tree, and the `text`/`eol` attributes (`--eol`). */
     eol?: boolean;
-    /** List an untracked directory once, by its name with a trailing `/` (`--directory`). With `others`. */
+    /** List an untracked directory once, by its name with a trailing `/` (`--directory`). With `others` or `killed`. */
     directory?: boolean;
     /** Leave out untracked directories that hold no files (`--no-empty-directory`). With `directory`. */
     noEmptyDirectory?: boolean;
-    /** Exclude patterns, each passed as `--exclude=<pattern>`. With `others` or `ignored`. */
+    /** Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`. */
     exclude?: string[];
-    /** A file of exclude patterns (`--exclude-from`). With `others` or `ignored`. */
+    /** A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. */
     excludeFrom?: string;
-    /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others` or `ignored`. */
+    /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others`, `ignored` or `killed`. */
     excludeStandard?: boolean;
     /**
      * Fail with a `GitError` when a path in `paths` matches no listed file (`--error-unmatch`).
@@ -195,13 +195,17 @@ export type LsFilesOpts = CheckedOptions<
     errorUnmatch?: boolean;
     /** Also list the paths of this tree-ish that the index no longer has (`--with-tree`). Not with `stage` or `unmerged`. */
     withTree?: string;
-    /** List the files of active submodules too, with their path from the top (`--recurse-submodules`). Only for cached and staged files. */
+    /**
+     * List the files of active submodules too, with their path under the submodule's path
+     * (`--recurse-submodules`). Only for cached and staged files; older releases such as Git 2.25
+     * refuse it with `stage`.
+     */
     recurseSubmodules?: boolean;
     /** List a path once when several selectors match it (`--deduplicate`, Git 2.31 and later). Not with `tags`, `stage` or `unmerged`. */
     deduplicate?: boolean;
     /** List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`, Git 2.35 and later). */
     sparse?: boolean;
-    /** Pathspecs that limit the listing, read from the top of the working tree. */
+    /** Pathspecs that limit the listing, read from `repo.workdir`. */
     paths?: string[];
   },
   'lsFiles'
@@ -234,9 +238,12 @@ export type LsFilesEol = { index: string; worktree: string; attr: string };
 
 /** Mode, object name and stage of an index entry (`--stage`). */
 export type LsFilesStage = {
-  /** File mode, such as `100644`, `100755`, `120000` (symbolic link) or `160000` (submodule) */
+  /**
+   * File mode, such as `100644`, `100755`, `120000` (symbolic link), `160000` (submodule), or
+   * `040000` for a sparse directory of a sparse index (with `sparse`; its path ends with `/`)
+   */
   mode: string;
-  /** Object name of the blob (or commit, for a submodule) */
+  /** Object name of the blob (a commit for a submodule, a tree for a sparse directory) */
   object: string;
   /** 0 for a merged entry; 1 (base), 2 (ours) and 3 (theirs) for an unmerged one */
   stage: 0 | 1 | 2 | 3;
@@ -249,7 +256,7 @@ type LsFilesPart<Flag, Part> = [Flag] extends [true]
     : Partial<Part>;
 
 /**
- * One entry of `lsFiles`. `path` is from the top of the working tree. The other fields are there
+ * One entry of `lsFiles`. `path` is relative to `repo.workdir`. The other fields are there
  * when the option that asks for them is given: `tag` with `tags`, `mode`/`object`/`stage` with
  * `stage` or `unmerged`, `eol` with `eol`. The type parameters are those options' values; with a
  * `boolean`, the fields are optional.

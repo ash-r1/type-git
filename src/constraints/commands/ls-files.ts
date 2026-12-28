@@ -16,7 +16,7 @@ export const lsFilesConstraints = [
     choices: [active('others'), active('cached')],
     origin: 'git',
     reason:
-      'Git 2.32 and later refuse --ignored without --others or --cached; earlier releases print nothing.',
+      'Git 2.32 and later refuse --ignored without --others or --cached; earlier releases list the ignored tracked files, as with --cached.',
     source,
   },
   {
