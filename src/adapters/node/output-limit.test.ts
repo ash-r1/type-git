@@ -3,6 +3,10 @@
  * does not need half a gigabyte of output.
  */
 
+import { execFileSync } from 'node:child_process';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { GitError } from '../../core/types.js';
 
@@ -78,4 +82,60 @@ describe('NodeExecAdapter text output limit', () => {
     expect((error as GitError).kind).toBe('OutputTooLarge');
     expect((error as GitError).context.argv).toContain('help');
   });
+
+  // A remote helper that lists many refs and then keeps running: Git prints the refs and waits
+  // for it. Git does not stop the helper itself, so the adapter must signal it with Git.
+  it.skipIf(process.platform === 'win32')(
+    'stops the remote helper of a command it stops',
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), 'type-git-output-limit-'));
+      try {
+        const pidFile = join(dir, 'helper.pid');
+        const helper = join(dir, 'git-remote-many');
+        await writeFile(
+          helper,
+          [
+            '#!/bin/sh',
+            'echo $$ > "$HELPER_PID_FILE"',
+            'while read line; do',
+            '  case "$line" in',
+            "    capabilities) printf 'list\\n\\n' ;;",
+            '    list*) i=0; while [ $i -lt 200 ]; do',
+            "      printf '%040d refs/heads/b%d\\n' 1 $i; i=$((i+1)); done; printf '\\n' ;;",
+            '  esac',
+            'done',
+            'sleep 1000',
+            '',
+          ].join('\n'),
+        );
+        await chmod(helper, 0o755);
+        const ctx = createContext({
+          env: { PATH: `${dir}${delimiter}${process.env.PATH ?? ''}`, HELPER_PID_FILE: pidFile },
+        });
+        const error = await raw(ctx, ['ls-remote', 'many::x']).then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+        expect((error as GitError).kind).toBe('OutputTooLarge');
+        const pid = (await readFile(pidFile, 'utf8')).trim();
+        const alive = (): boolean => {
+          try {
+            // A zombie (Z) has exited; this container's init may not reap it.
+            return !execFileSync('ps', ['-o', 'stat=', '-p', pid], { encoding: 'utf8' })
+              .trim()
+              .startsWith('Z');
+          } catch {
+            return false;
+          }
+        };
+        const deadline = Date.now() + 3000;
+        while (alive() && Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        expect(alive()).toBe(false);
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
 });
