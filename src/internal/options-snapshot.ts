@@ -34,8 +34,8 @@ export const EXEC_OPTION_KEYS = optionKeys<ExecOpts>({
  *
  * Reads each listed key once, exactly as the function would read it directly, so getters of a
  * class instance and properties inherited from a prototype are kept, and nothing else is read.
- * Array values are copied one level deep and `Date` values are copied; other values, such as an
- * `AbortSignal`, a callback or a nested object, are kept as they are.
+ * Array values are copied one level deep, and `Date` values and the `env` object are copied; other
+ * values, such as an `AbortSignal`, a callback or another nested object, are kept as they are.
  */
 export function snapshotOptions<T extends object>(
   options: T | undefined,
@@ -52,7 +52,11 @@ export function snapshotOptions<T extends object>(
         ? [...value]
         : value instanceof Date
           ? new Date(Date.prototype.getTime.call(value))
-          : value;
+          : key === 'env' && typeof value === 'object' && value !== null
+            ? // The call's variables, copied as a plain object (a value of another kind is kept, to
+              // be refused where it is checked).
+              { ...value }
+            : value;
     }
   }
   return copy as T;

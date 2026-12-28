@@ -35,10 +35,10 @@ export async function commitEx(
 ): Promise<CommitResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
-  // Copied before the first await (forCall has checked it), so every process gets the same env.
+  // Read before the first await (forCall has checked env), so every process gets the same values.
   const env = opts?.env === undefined ? undefined : { ...opts.env };
-  await commit(repo, opts);
   const signal = opts?.signal;
+  await commit(repo, opts);
 
   const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
   const branch = (await branchCurrent(repo, { signal, env })) ?? 'HEAD';

@@ -1,5 +1,11 @@
 import type { DiffEntry, DiffOpts, Repo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import {
+  EXEC_OPTION_KEYS,
+  optionKeys,
+  refusedKeys,
+  snapshotOptions,
+} from '../../internal/options-snapshot.js';
 import { diff } from '../diff.js';
 
 /** Output-format options `diffEx()` sets itself. */
@@ -60,6 +66,41 @@ const NUMSTAT_RECORD = /^(\d+|-)\t(\d+|-)\t([\s\S]*)$/;
 
 type AnyDiff = (repo: Repo, target?: string, opts?: object) => Promise<unknown>;
 
+/** The keys of diffEx's options, output keys included so that an untyped caller's are refused. */
+const DIFF_EX_OPTION_KEYS = [
+  ...optionKeys<DiffOpts | DiffExOpts>({
+    staged: true,
+    paths: true,
+    text: true,
+    context: true,
+    abbrev: true,
+    nameOnly: true,
+    nullTerminated: true,
+    stat: true,
+    nameStatus: true,
+    patch: true,
+    renameLimit: true,
+    ignoreWhitespace: true,
+    reverse: true,
+    patchWithRaw: true,
+    numstat: true,
+    patchWithStat: true,
+    fullIndex: true,
+    detectRewrites: true,
+    detectRenames: true,
+    detectCopies: true,
+    findCopiesHarder: true,
+    pickaxe: true,
+    pickaxeAll: true,
+    mergeBase: true,
+    wordDiff: true,
+    withPatch: true,
+  }),
+  // Not in the types; kept so that the output-key check refuses an untyped caller's.
+  ...refusedKeys<DiffOpts>('noIndex'),
+  ...EXEC_OPTION_KEYS,
+];
+
 /**
  * Changed files with their status and line counts, and optionally the patch
  *
@@ -85,7 +126,10 @@ export async function diffEx(
   target?: string,
   opts?: DiffExOpts & ExecOpts,
 ): Promise<DiffExResult> {
-  const { withPatch, ...selection } = opts ?? {};
+  // Read once: the options are passed to three diff() calls, the later ones after awaits.
+  const { withPatch, ...selection } =
+    snapshotOptions(opts as (DiffExOpts & DiffOpts & ExecOpts) | undefined, DIFF_EX_OPTION_KEYS) ??
+    {};
   for (const key of OUTPUT_KEYS) {
     if ((selection as Record<string, unknown>)[key] !== undefined) {
       throw new GitArgumentError(`diffEx: ${key} is set by diffEx itself`);
