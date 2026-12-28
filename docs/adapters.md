@@ -193,22 +193,37 @@ Resolve with `SpawnResult`:
 - `aborted`: `true` when the process was stopped because `signal` fired.
 - `stdout` / `stderr`: the complete output. `stderr` is always text.
 
-A non-zero exit is **not** an adapter error: resolve normally and let the caller decide.
-Reject only when the process could not be started or driven (the runner wraps the rejection
-in a `GitError` with kind `SpawnFailed`, or `Aborted` if the call's signal had fired). The Node
-and Deno adapters also stop Git (with its descendants, as for an abort) and reject with a `GitError` of kind `OutputTooLarge` when text
-stdout grows past the longest string V8 can hold (`buffer.constants.MAX_STRING_LENGTH` in Node,
-about 536 million characters); in Node appending past it would throw where no caller can catch
-it, and in Deno Git would be left blocked on the full pipe. The runner
-adds the command to that error. Bytes output (`spawnBytes`) is not bound by the string length.
-`spawnStreaming` keeps streaming the lines in that case, and only its `wait()` rejects.
+A non-zero exit is **not** an adapter error: resolve normally and let the caller decide. Reject only
+when the process could not be started or driven (the runner wraps the rejection in a `GitError` with
+kind `SpawnFailed`, or `Aborted` if the call's signal had fired). The Node and Deno adapters also
+stop Git (with its descendants, as for an abort) and reject with a `GitError` of kind
+`OutputTooLarge` when text stdout grows past the longest string V8 can hold
+(`buffer.constants.MAX_STRING_LENGTH` in Node, about 536 million characters); in Node appending past
+it would throw where no caller can catch it, and in Deno Git would be left blocked on the full pipe.
+The runner adds the command to that error. Bytes output (`spawnBytes`) is not bound by the string
+length. `spawnStreaming` keeps streaming the lines in that case, and only its `wait()` rejects.
 
 A caller that stops iterating a `spawnStreaming` handle's `stdout` or `stderr` early (`break`)
 closes that pipe in all three built-in adapters, so Git stops at its next write to it (`SIGPIPE`)
 instead of running on while the adapter collects the rest for `wait()`. (Bun on macOS starts its
-children with `SIGPIPE` blocked: Git then gets `EPIPE` and exits with code 141 instead.) Git is not signalled
-then, so a process it started that keeps running, such as the remote helper of a `fetch`, is left
-running as when Git exits on its own; call `kill()` or dispose the handle to stop them too.
+children with `SIGPIPE` blocked: Git then gets `EPIPE` and exits with code 141 instead.) Git is not
+signalled then, so a process it started that keeps running, such as the remote helper of a `fetch`,
+is left running as when Git exits on its own; call `kill()` or dispose the handle to stop them too.
+(The adapters do not do this themselves: a closed `stdout` stops Git only if it writes there again,
+so a `fetch` whose output is abandoned still runs to the end, and once Git has exited its
+descendants can no longer be told from other processes.)
+
+All three adapters keep a `spawnStreaming` handle's whole output for `wait()`, read or not. Bun
+and Deno split each stream in two (`ReadableStream.tee()`), one for the iteration and one for
+`wait()`, so output on a stream that is never iterated is also queued for the iteration until
+the handle settles, about twice the memory Node needs. Iterate both streams, or stop iterating
+the one you do not need, when the output can be large.
+
+When a built-in adapter cannot start the program, the error it rejects with is the runtime's
+own, and its message differs: Node `spawn <program> ENOENT`, Bun
+`ENOENT: no such file or directory, posix_spawn '<program>'`, Deno
+`Failed to spawn '<program>': No such file or directory (os error 2)` (a `NotFound`). Through
+type-git's functions every one of them becomes a `GitError` of kind `SpawnFailed`.
 
 `handlers.onStderr` is supplied only when progress callbacks or trace hooks need incremental
 stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used by the runner.
