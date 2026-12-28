@@ -1,5 +1,25 @@
 # type-git
 
+## 0.12.10
+
+### Patch Changes
+
+- [#612](https://github.com/ash-r1/type-git/pull/612) [`0de7f6e`](https://github.com/ash-r1/type-git/commit/0de7f6e55ed169ea816ee82ffa42c8b759892d5b) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` accepts `['--end-of-options']` in the audited mid-frequency commands, as Git 2.56.1 does: am, apply, cherry-pick, revert, clean, config and its subcommands, describe, format-patch, grep, ls-files, ls-remote, mv, notes and notes add, rm, tag, remote and its subcommands, and the worktree subcommands. A later `--` is spelled the way the command reads it: `{ operand: '--' }` where it is an ordinary word, `['--']` where grep (right after the marker, or after a `--` it skips before a positional pattern) or format-patch take it as the separator; cherry-pick and revert refuse `['--']` (a revision word to Git), and remote update keeps refusing both spellings because it forwards its words to fetch.
+
+- [#614](https://github.com/ash-r1/type-git/pull/614) [`f76e625`](https://github.com/ash-r1/type-git/commit/f76e6250c45dabfd1bc5f5e0e1bb215963b44352) Thanks [@ash-r1](https://github.com/ash-r1)! - The option types of the light API now accept an explicit `undefined` for their optional options,
+  so projects that enable `exactOptionalPropertyTypes` can pass `{ author: maybeAuthor }` or
+  `{ signal: undefined }`. This covers the option types, the keys that constraint rules narrow,
+  the keys that select an overload (an explicit `undefined` picks the same overload and return
+  type as a key left out), and the context and adapter options. At run time an option given as
+  `undefined` was already treated as an option not given; tests now check this for the option
+  samples of the priority commands and for the context, `openRepo` and execution options, and a
+  type test checks every exported option type under the setting. Keys that exclude each other
+  still refuse a value, and projects without the setting see no change.
+
+- [#612](https://github.com/ash-r1/type-git/pull/612) [`0de7f6e`](https://github.com/ash-r1/type-git/commit/0de7f6e55ed169ea816ee82ffa42c8b759892d5b) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` now accepts `--end-of-options` in stash apply, drop, pop, branch, clear and save, as Git does. A later `--` is a stash revision or message word there, spelled `{ operand: '--' }`. The implicit push `stash --end-of-options`, stash store and stash create still refuse the marker, as before.
+
+- [#614](https://github.com/ash-r1/type-git/pull/614) [`f76e625`](https://github.com/ash-r1/type-git/commit/f76e6250c45dabfd1bc5f5e0e1bb215963b44352) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `command()` types work under `exactOptionalPropertyTypes`. With that setting every call was a type error, even `command(repo, 'status', [])`: an option that was not given is `undefined` in the checked state, and a rule's requirement on an optional key did not accept `undefined` there. An optional option value may also be given as `undefined` (`['--signed', undefined]`), as without the setting. The npm integration test now also type-checks its file with `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` and the other stricter settings.
+
 ## 0.12.9
 
 ### Patch Changes
