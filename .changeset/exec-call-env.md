@@ -1,5 +1,5 @@
 ---
-"type-git": minor
+"type-git": patch
 ---
 
 Every command function now takes `env` in its options (`ExecOpts.env`) for that call only, such as
@@ -8,13 +8,15 @@ Every command function now takes `env` in its options (`ExecOpts.env`) for that 
 accepted it. An `env` passed to most other functions from JavaScript was ignored without a word;
 a few (`branchCurrent`, `lfsStatus`, `merge({ quit })`, `stashList`, `configGet*`, `configList`
 and the global config functions) applied it as `raw()` does, over type-git's own settings, and now
-apply it as described below.
+apply it as described below, so a `HOME`, `PATH` or `GIT_TEXTDOMAINDIR` passed to them no longer
+overrides those settings.
 
 The variables are laid over the context's `env` and reach every Git process the call starts,
 including each process of the functions that run several (`commitEx`, `mergeEx`, ...). A handle
 that the call returns (`clone`, `init`, `worktreeAdd`) does not keep them. The settings type-git
 applies for reading Git's output still hold: messages stay untranslated unless the context sets
-`localizedMessages`, `home` and `pathPrefix` still apply, and the variables a function sets
+`localizedMessages` (a `GIT_TEXTDOMAINDIR` in `env` gives way), a handle's `home` replaces a
+`HOME` in `env`, `pathPrefix` goes before a `PATH` in `env`, and the variables a function sets
 itself (`GIT_LITERAL_PATHSPECS`, `GIT_LFS_SKIP_SMUDGE`, `GIT_LFS_FORCE_PROGRESS`) win. `raw()` and
 `command()` keep applying their `env` over all of these. Variables that select another repository
 (`GIT_DIR`, `GIT_WORK_TREE`, ...) are not refused; the adapters guide describes what they do.

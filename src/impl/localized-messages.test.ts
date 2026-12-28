@@ -12,40 +12,18 @@
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { compileCatalog, compileLocale, REQUIRE_LOCALEDEF } from '../../test/support/gettext.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { GitError } from '../core/types.js';
-
-const REQUIRE_LOCALEDEF = process.env.TYPE_GIT_REQUIRE_LOCALEDEF === 'true';
-
-/**
- * Compiles `en_US.UTF-8` into a new temporary directory for `LOCPATH`, or returns `undefined`
- * when this is not Linux or `localedef` cannot build it. Any real locale works, as the catalog
- * the tests use is their own.
- */
-function compileLocale(): string | undefined {
-  if (process.platform !== 'linux') {
-    return undefined;
-  }
-  const locales = mkdtempSync(join(tmpdir(), 'type-git-locales-'));
-  try {
-    execFileSync('localedef', ['-i', 'en_US', '-f', 'UTF-8', join(locales, 'en_US.UTF-8')], {
-      stdio: 'ignore',
-    });
-    return locales;
-  } catch {
-    rmSync(locales, { recursive: true, force: true });
-    return undefined;
-  }
-}
 
 const LOCALES = compileLocale();
 
@@ -114,39 +92,6 @@ const CLEAN_MESSAGES = {
 const PUSH_MESSAGES = {
   "failed to push some refs to '%s'": "TRANSLATED-PUSH '%s'",
 };
-
-/** A GNU gettext `.mo` file holding `messages` (no hash table, ids sorted). */
-function compileCatalog(messages: Record<string, string>): Buffer {
-  const entries = Object.entries({
-    '': 'Content-Type: text/plain; charset=UTF-8\n',
-    ...messages,
-  }).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const count = entries.length;
-  const headerSize = 7 * 4;
-  const stringsStart = headerSize + 2 * 8 * count;
-  const ids = entries.map(([id]) => Buffer.from(id, 'utf8'));
-  const strs = entries.map(([, str]) => Buffer.from(str, 'utf8'));
-  const table = Buffer.alloc(stringsStart);
-  table.writeUInt32LE(0x950412de, 0);
-  table.writeUInt32LE(0, 4);
-  table.writeUInt32LE(count, 8);
-  table.writeUInt32LE(headerSize, 12);
-  table.writeUInt32LE(headerSize + 8 * count, 16);
-  table.writeUInt32LE(0, 20);
-  table.writeUInt32LE(0, 24);
-  const chunks: Buffer[] = [table];
-  let offset = stringsStart;
-  for (const [index, strings] of [ids, strs].entries()) {
-    const base = headerSize + index * 8 * count;
-    for (const [i, value] of strings.entries()) {
-      table.writeUInt32LE(value.length, base + 8 * i);
-      table.writeUInt32LE(offset, base + 8 * i + 4);
-      chunks.push(value, Buffer.from([0]));
-      offset += value.length + 1;
-    }
-  }
-  return Buffer.concat(chunks);
-}
 
 /** `env` without the isolated `GIT_DIR`, for commands in a repository of their own. */
 function cleanEnvOf(env: Record<string, string>): Record<string, string> {

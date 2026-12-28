@@ -3,11 +3,12 @@
  * and leaves the variables type-git fixes for reading Git's output in place.
  */
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { compileCatalog, compileLocale, REQUIRE_LOCALEDEF } from '../../test/support/gettext.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions } from '../core/adapters.js';
@@ -81,25 +82,84 @@ describe("a command function's env", () => {
     expect(await untracked(added)).toBe(1);
   });
 
-  it("keeps Git's messages untranslated for reading them", async (test) => {
-    const repo = await tg.init(context(), join(tempDir, 'repo'));
-    // Git's own message catalog, next to its exec path: <prefix>/libexec/git-core.
-    const execPath = (await tg.raw(repo, ['--exec-path'])).stdout.trim();
-    const env = {
-      GIT_TEXTDOMAINDIR: join(execPath, '..', '..', 'share', 'locale'),
-      LANGUAGE: 'de',
-      LC_ALL: 'ja_JP.UTF-8',
-      // LANGUAGE needs a locale other than C; LOCPATH names a host's own locale directory.
-      ...(process.env.LOCPATH ? { LOCPATH: process.env.LOCPATH } : {}),
-    };
-    // raw() applies its env over type-git's settings, so it shows whether this Git translates.
-    const translated = (await tg.raw(repo, ['commit', '-m', 'x'], { env })).stdout;
-    if (/nothing to commit/.test(translated)) {
-      test.skip();
+  it("gives way to the handle's home, and puts its pathPrefix before the call's PATH", async () => {
+    const homes = { handle: join(tempDir, 'home-handle'), call: join(tempDir, 'home-call') };
+    for (const [name, dir] of Object.entries(homes)) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, '.gitconfig'), `[user]\n\tname = ${name}\n`);
     }
-    const error = await tg.commit(repo, { message: 'x', env }).catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(GitError);
-    expect((error as GitError).context.stdout).toMatch(/nothing to commit/);
+    await tg.init(context(), join(tempDir, 'repo'));
+    const prefix = join(tempDir, 'bin-handle');
+    const repo = await tg.openRepo(context(), join(tempDir, 'repo'), {
+      home: homes.handle,
+      pathPrefix: [prefix],
+    });
+    expect(await tg.configGet(repo, 'user.name', { env: { HOME: homes.call } })).toBe('handle');
+    if (process.platform === 'win32') {
+      return;
+    }
+    // An editor named on both directories runs from the prefix; one only on the call's PATH
+    // still runs, so the call's PATH is kept behind the prefix.
+    const callBin = join(tempDir, 'bin-call');
+    for (const [dir, editors] of [
+      [prefix, { 'tg-both': 'from prefix' }],
+      [callBin, { 'tg-both': 'from call', 'tg-call': 'from call only' }],
+    ] as const) {
+      await mkdir(dir, { recursive: true });
+      for (const [name, text] of Object.entries(editors)) {
+        await writeFile(join(dir, name), `#!/bin/sh\necho "${text}" > "$1"\n`, { mode: 0o755 });
+      }
+    }
+    const path = `${callBin}:${process.env.PATH ?? ''}`;
+    await tg.commit(repo, { allowEmpty: true, env: { PATH: path, GIT_EDITOR: 'tg-both' } });
+    await tg.commit(repo, { allowEmpty: true, env: { PATH: path, GIT_EDITOR: 'tg-call' } });
+    expect((await tg.log(repo)).map((entry) => entry.subject)).toEqual([
+      'from call only',
+      'from prefix',
+    ]);
+  });
+
+  it("keeps Git's messages untranslated for reading them", async (test) => {
+    // A locale and a catalog of the test's own, as in localized-messages.test.ts: Linux only.
+    const locales = compileLocale();
+    if (locales === undefined) {
+      if (REQUIRE_LOCALEDEF && process.platform === 'linux') {
+        throw new Error('TYPE_GIT_REQUIRE_LOCALEDEF=true but `localedef` failed: install locales');
+      }
+      test.skip();
+      return;
+    }
+    try {
+      const repo = await tg.init(context(), join(tempDir, 'repo'));
+      const catalogDir = join(tempDir, 'textdomain', 'en', 'LC_MESSAGES');
+      await mkdir(catalogDir, { recursive: true });
+      await writeFile(
+        join(catalogDir, 'git.mo'),
+        compileCatalog({
+          'nothing to commit (create/copy files and use "git add" to track)\n': 'TRANSLATED\n',
+          'nothing to commit\n': 'TRANSLATED\n',
+        }),
+      );
+      const env = {
+        GIT_TEXTDOMAINDIR: join(tempDir, 'textdomain'),
+        LOCPATH: locales,
+        LC_ALL: 'en_US.UTF-8',
+        LANGUAGE: 'en',
+      };
+      // raw() applies its env over type-git's settings, so it shows whether this Git translates.
+      const control = await tg.raw(repo, ['commit', '-m', 'x'], { env });
+      if (!/TRANSLATED/.test(control.stdout)) {
+        // A Git built without gettext; CI requires one that translates.
+        expect(REQUIRE_LOCALEDEF, control.stdout).toBe(false);
+        test.skip();
+        return;
+      }
+      const error = await tg.commit(repo, { message: 'x', env }).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(GitError);
+      expect((error as GitError).context.stdout).toMatch(/nothing to commit/);
+    } finally {
+      await rm(locales, { recursive: true, force: true });
+    }
   });
 
   it.skipIf(process.platform === 'win32')('runs the editor the call names', async () => {
