@@ -1,0 +1,67 @@
+name: Minimum Git
+
+# Runs the whole test suite with the oldest supported Git (MIN_GIT_VERSION in
+# src/functions/git/check-version.ts). Tests that compare against Git behaviour newer than this
+# release gate on gitAtLeast(), so the suite must pass here. Weekly and on demand only, so pull
+# requests take no longer; CI's "Test (Legacy Git 2.25)" job covers the legacy mode on every PR.
+on:
+  schedule:
+    - cron: '41 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GIT_VERSION: 2.30.0
+
+jobs:
+  test-minimum-git:
+    name: Test (Git 2.30.0)
+    # Git 2.30 predates C23 (`thread_local` is now a keyword), so build it on the 24.04 toolchain
+    # as CI does for Git 2.25.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Cache Git
+        id: cache-git
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.home }}/git-${{ env.GIT_VERSION }}
+          key: git-${{ env.GIT_VERSION }}-${{ runner.os }}-v1
+
+      - name: Build Git from source
+        if: steps.cache-git.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev libcurl4-gnutls-dev libexpat1-dev gettext unzip zlib1g-dev
+          cd /tmp
+          curl -fsS --retry 3 "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.gz" -o git.tar.gz
+          tar -xzf git.tar.gz
+          cd "git-$GIT_VERSION"
+          # Perl and gettext stay in: the foreign VCS and send-email front ends need Perl, and
+          # the localized-message tests need translations.
+          make prefix="$HOME/git-$GIT_VERSION" NO_TCLTK=1 all -j"$(nproc)"
+          make prefix="$HOME/git-$GIT_VERSION" NO_TCLTK=1 install
+
+      - name: Install cached Git to system
+        run: |
+          if [ ! -x "$HOME/git-$GIT_VERSION/bin/git" ]; then
+            echo "Expected Git binary not found at $HOME/git-$GIT_VERSION/bin/git. Cache or build may be corrupted."
+            exit 1
+          fi
+          sudo cp -r "$HOME/git-$GIT_VERSION/"* /usr/local/
+          /usr/local/bin/git --version
+
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        run: pnpm test:ci
