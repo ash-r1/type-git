@@ -1,5 +1,21 @@
 # type-git
 
+## 0.12.11
+
+### Patch Changes
+
+- [#615](https://github.com/ash-r1/type-git/pull/615) [`5b9e9e9`](https://github.com/ash-r1/type-git/commit/5b9e9e9fd3350c8373fcffdb6118f96811ae4dd1) Thanks [@ash-r1](https://github.com/ash-r1)! - An aborted command no longer leaves Git's remote helper running. Git does not stop `git remote-http` when it is signalled, so after an aborted `clone`, `fetch` or `push` the helper kept its connection open, without a deadline when the server did not answer. On Linux, macOS and the other POSIX systems, the Node, Bun and Deno adapters now send the abort signal also to Git's descendants that are still in Git's process group, as a terminal's Ctrl-C does; the streaming handle's `kill()` and dispose do the same. A descendant that left the group (a daemon such as a `git maintenance` or ssh ControlPersist process) is left running, and Git is started as before, so Ctrl-C and terminal prompts are unchanged. Hooks, credential helpers and other descendants still in the group at that moment receive the signal too, as with Ctrl-C. The Deno adapter does this only with an unscoped `--allow-run` and a `/bin/ps` (also on Linux), and otherwise signals only Git as before. Windows is unchanged: only Git is stopped there.
+
+- [#617](https://github.com/ash-r1/type-git/pull/617) [`973d3bf`](https://github.com/ash-r1/type-git/commit/973d3bf7ded3d8476f438aaa1491260058fcd68f) Thanks [@ash-r1](https://github.com/ash-r1)! - Values outside the light option types, as JavaScript callers or untyped input pass them, are no longer dropped or split into other words. Some calls that the previous release accepted now throw:
+
+  - `clean()`, `stashPush()`, `log()`, `diff()`, `submoduleInit()`, `submoduleStatus()`, `submoduleSync()` and `submoduleAbsorbGitDirs()` throw a `GitArgumentError` for a `paths` that is not an array, such as a string or `null`. A string used to be spread into one path per character, so `'a.txt'` also named `.`, which matches every file: `clean({ force: true, paths: 'a.txt' })` removed every untracked file. Pass `['a.txt']`.
+  - `push({ remote: '' })` now runs `git push ''`, which Git refuses. The empty remote used to be dropped, so the push went to the default remote. `push()` throws a `GitArgumentError` for an empty or non-string `repo`, which also used to be dropped. (An empty `refspec` was already refused.)
+  - `fetch({ remote: '' })` throws a `GitArgumentError`. It used to fetch the default remote. `pull()` already refused an empty remote.
+  - `merge()` and `pull()` throw for an `ff` other than `'only'`, `'no'`, `true` or `false`, and `remoteAdd()` for a `mirror` other than `'fetch'` or `'push'`, including `null`. Such values used to be dropped.
+  - `clone()` throws for `branch`, `revision`, `template`, `referenceIfAble`, `bundleUri` or another string option that is not a string, such as an array or `null`. It used to be dropped.
+
+  The documentation of `ff` now says that `ff: true` adds no flag, so it does not override `merge.ff=false`.
+
 ## 0.12.10
 
 ### Patch Changes
