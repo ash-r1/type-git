@@ -54,6 +54,18 @@ jobs:
           /usr/local/bin/git --version
 
       - uses: actions/checkout@v4
+
+      - name: Check the Git version against MIN_GIT_VERSION
+        run: |
+          # GIT_VERSION above is set by hand; fail once MIN_GIT_VERSION moves without it.
+          if ! grep -q "^export const MIN_GIT_VERSION = '$GIT_VERSION';" src/functions/git/check-version.ts; then
+            echo "GIT_VERSION ($GIT_VERSION) differs from MIN_GIT_VERSION in src/functions/git/check-version.ts"
+            exit 1
+          fi
+          # The tests run the git found on PATH, which must be the one installed above.
+          command -v git
+          test "$(git --version)" = "git version $GIT_VERSION"
+
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

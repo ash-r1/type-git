@@ -125,16 +125,17 @@ describe('revision count shorthand', () => {
     120_000,
   );
 
-  it.each([
+  it.for([
     ['cherry-pick', ['baseline..side']],
     ['revert', ['baseline']],
     ['replay', ['--onto', 'baseline', 'baseline..side']],
     ['backfill', []],
   ] as const)(
     'matches native counts for %s in fresh independent repository copies',
-    async (command, suffix) => {
+    async ([command, suffix], test) => {
       // backfill (Git 2.49) refuses a count shorthand with a usage error (129) before Git 2.54.
       if (command === 'backfill' && gitAtLeast(2, 49) && !gitAtLeast(2, 54)) {
+        test.skip();
         return;
       }
       for (const count of ['-0', '-1', '-3']) {
