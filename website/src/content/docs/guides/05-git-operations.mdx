@@ -22,7 +22,7 @@ const plain = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies Git
 
 Context functions take it as their first argument:
 
-```typescript
+```text
 git.openRepo(ctx, path, opts?): Promise<WorktreeRepo>;
 git.openBareRepo(ctx, path, opts?): Promise<BareRepo>;
 git.openAnyRepo(ctx, path, opts?): Promise<WorktreeRepo | BareRepo>;
@@ -39,7 +39,7 @@ git.raw(ctx, argv, opts?): Promise<RawResult>;
 A handle for a standard repository with a working directory: `{ kind: 'worktree', workdir }`.
 Every repository function accepts it:
 
-```typescript
+```text
 git.status(repo, opts?): Promise<StatusPorcelain>;
 git.log(repo, opts?): Promise<Commit[]>;
 git.add(repo, paths, opts?): Promise<void>;
