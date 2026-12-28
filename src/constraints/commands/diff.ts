@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { contract, git } from './helpers.js';
+import { active, contract, equal, git } from './helpers.js';
 
 export const diffConstraints = [
   {
@@ -8,6 +8,16 @@ export const diffConstraints = [
     keys: ['nameOnly', 'nameStatus'],
     origin: 'git',
     reason: 'Git rejects simultaneous name-only and name-status output.',
+    source: git('diff.c'),
+  },
+  {
+    id: 'diff.noRenames-copies',
+    kind: 'conflicts',
+    when: equal('detectRenames', 'no'),
+    others: [active('detectCopies'), active('findCopiesHarder')],
+    origin: 'type-git',
+    reason:
+      '-C, which type-git sends after --no-renames, and --find-copies-harder in any position turn rename and copy detection back on, so detectRenames: "no" would have no effect.',
     source: git('diff.c'),
   },
   {

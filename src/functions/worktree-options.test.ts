@@ -164,6 +164,56 @@ describe('worktree and init options', () => {
     expect(head).not.toBe(remoteTip);
   });
 
+  it('track applies only when Git creates a branch, and Git refuses it otherwise', async () => {
+    const upstream = await twoCommits();
+    await run(upstream, ['branch', 'feature', 'main~1']);
+    counter += 1;
+    const local = (await clone(
+      git,
+      upstream.workdir,
+      join(tempDir, `clone-${counter}`),
+    )) as WorktreeRepo;
+    await run(local, ['config', 'branch.autoSetupMerge', 'always']);
+
+    // A commit-ish that names only a remote-tracking branch makes Git create the local branch,
+    // so 'no' overrides branch.autoSetupMerge.
+    await worktreeAdd(local, path('feature'), { commitish: 'feature', track: 'no' });
+    expect(await run(local, ['rev-parse', 'feature'])).toBe(
+      await run(local, ['rev-parse', 'origin/feature']),
+    );
+    expect((await raw(local, ['config', 'branch.feature.merge'])).exitCode).toBe(1);
+
+    // An existing local branch, or a commit, creates no branch: Git refuses --[no-]track and adds
+    // no worktree.
+    await run(local, ['branch', 'other', 'main']);
+    for (const commitish of ['other', 'main~1']) {
+      for (const track of [true, 'no'] as const) {
+        const where = path('refused');
+        const error = await worktreeAdd(local, where, { commitish, track }).then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+        expect(error).toBeInstanceOf(GitError);
+        expect(error).not.toBeInstanceOf(GitArgumentError);
+        expect((error as GitError).context.stderr).toContain('--[no-]track can only be used');
+        expect(await run(local, ['worktree', 'list', '--porcelain'])).not.toContain(where);
+      }
+    }
+
+    // Without a commit-ish Git names the branch after the path and creates it, unless a branch of
+    // that name already exists.
+    await worktreeAdd(local, path('fresh'), { track: 'no' });
+    expect(await run(local, ['rev-parse', '--verify', 'fresh'])).toBe(
+      await run(local, ['rev-parse', 'HEAD']),
+    );
+    const error = await worktreeAdd(local, path('other'), { track: true }).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).context.stderr).toContain('--[no-]track can only be used');
+  });
+
   it.skipIf(!atLeast(2, 48))('relativePaths picks relative or absolute links', async () => {
     const repo = await twoCommits();
     const where = path('rel');

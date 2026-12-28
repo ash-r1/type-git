@@ -83,6 +83,69 @@ export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
 }
 
 /**
+ * The comma-separated value of one Git LFS `--include` / `--exclude` filter.
+ *
+ * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
+ * `lfs.fetchinclude` / `lfs.fetchexclude`), splits the value at commas and trims each pattern; an
+ * empty pattern matches nothing. A blank list or string, a string with an empty comma-separated
+ * pattern, a blank list item, a list item with a comma and a list item that starts or ends with
+ * whitespace are refused, so that the filter Git LFS applies is the one the caller wrote. Other
+ * strings are passed as written: their commas separate patterns. `lfsPull` takes a list only.
+ */
+function lfsFilter(
+  method: string,
+  name: string,
+  value: string | readonly string[],
+  allowString = true,
+): string {
+  if (typeof value === 'string' && allowString) {
+    if (value.includes('\0')) {
+      throw new GitArgumentError(
+        `${method}: ${name} must not contain a NUL character (got ${JSON.stringify(value)})`,
+      );
+    }
+    if (value.trim() === '') {
+      throw new GitArgumentError(
+        `${method}: ${name} must not be empty; Git LFS reads an empty filter as no filter. Leave it out instead.`,
+      );
+    }
+    if (value.split(',').some((pattern) => pattern.trim() === '')) {
+      throw new GitArgumentError(
+        `${method}: ${name} must not hold an empty pattern between commas (got ${JSON.stringify(value)})`,
+      );
+    }
+    return value;
+  }
+  if (!Array.isArray(value)) {
+    throw new GitArgumentError(
+      `${method}: ${name} must be ${allowString ? 'a string or ' : ''}an array of strings`,
+    );
+  }
+  const patterns = checkedPathList(method, name, value as readonly string[]);
+  if (patterns.length === 0) {
+    throw new GitArgumentError(
+      `${method}: ${name} must name at least one pattern; Git LFS reads an empty filter as no filter. Leave it out instead.`,
+    );
+  }
+  for (const pattern of patterns) {
+    if (pattern.trim() === '') {
+      throw new GitArgumentError(`${method}: an ${name} pattern must not be empty`);
+    }
+    if (pattern.trim() !== pattern) {
+      throw new GitArgumentError(
+        `${method}: an ${name} pattern must not start or end with whitespace, which Git LFS trims (got ${JSON.stringify(pattern)})`,
+      );
+    }
+    if (pattern.includes(',')) {
+      throw new GitArgumentError(
+        `${method}: an ${name} pattern must not contain a comma, which Git LFS reads as a separator (got ${JSON.stringify(pattern)}); pass each pattern as its own item`,
+      );
+    }
+  }
+  return patterns.join(',');
+}
+
+/**
  * Pull LFS objects
  *
  * Wraps: `git lfs pull`
@@ -92,9 +155,6 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPull', opts);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   const args = ['lfs', 'pull'];
 
@@ -104,11 +164,15 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
   }
 
   if (opts?.include !== undefined) {
-    args.push('--include', checkedPathList('lfsPull', 'include', opts.include).join(','));
+    args.push('--include', lfsFilter('lfsPull', 'include', opts.include, false));
   }
 
   if (opts?.exclude !== undefined) {
-    args.push('--exclude', checkedPathList('lfsPull', 'exclude', opts.exclude).join(','));
+    args.push('--exclude', lfsFilter('lfsPull', 'exclude', opts.exclude, false));
+  }
+
+  if (state.lfsMode === 'disabled') {
+    return;
   }
 
   await runner.runOrThrow(context, args, {
@@ -131,9 +195,6 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPush', opts);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   if (opts?.stdin && opts.objectId === undefined && !opts.ref) {
     throw new TypeError('lfsPush with stdin requires objectId or ref');
@@ -175,6 +236,10 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
     args.push('--stdin');
   } else {
     args.push(...checkedOperands('lfsPush', 'ref', values));
+  }
+
+  if (state.lfsMode === 'disabled') {
+    return;
   }
 
   await runner.runOrThrow(context, args, {
@@ -224,9 +289,6 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   const args = ['lfs', 'prune'];
 
@@ -266,6 +328,10 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
     args.push(`--when-unverified=${mode}`);
   }
 
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress: opts?.onProgress,
@@ -282,9 +348,6 @@ export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpt
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsFetch', opts);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   const args = ['lfs', 'fetch'];
 
@@ -310,14 +373,12 @@ export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpt
     args.push('--recent');
   }
 
-  if (opts?.include) {
-    const patterns = Array.isArray(opts.include) ? opts.include : [opts.include];
-    args.push('--include', patterns.join(','));
+  if (opts?.include !== undefined) {
+    args.push('--include', lfsFilter('lfsFetch', 'include', opts.include));
   }
 
-  if (opts?.exclude) {
-    const patterns = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude];
-    args.push('--exclude', patterns.join(','));
+  if (opts?.exclude !== undefined) {
+    args.push('--exclude', lfsFilter('lfsFetch', 'exclude', opts.exclude));
   }
 
   if (opts?.remote !== undefined) {
@@ -330,6 +391,10 @@ export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpt
   if (opts?.refs) {
     const refList = Array.isArray(opts.refs) ? opts.refs : [opts.refs];
     args.push(...checkedOperands('lfsFetch', 'refs', refList));
+  }
+
+  if (state.lfsMode === 'disabled') {
+    return;
   }
 
   await runner.runOrThrow(context, args, {
@@ -440,9 +505,6 @@ export async function lfsLsFiles(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsLsFiles', opts);
-  if (state.lfsMode === 'disabled') {
-    return [];
-  }
 
   const args = ['lfs', 'ls-files', '--json'];
 
@@ -466,14 +528,12 @@ export async function lfsLsFiles(
     args.push('--deleted');
   }
 
-  if (opts?.include) {
-    const patterns = Array.isArray(opts.include) ? opts.include : [opts.include];
-    args.push('--include', patterns.join(','));
+  if (opts?.include !== undefined) {
+    args.push('--include', lfsFilter('lfsLsFiles', 'include', opts.include));
   }
 
-  if (opts?.exclude) {
-    const patterns = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude];
-    args.push('--exclude', patterns.join(','));
+  if (opts?.exclude !== undefined) {
+    args.push('--exclude', lfsFilter('lfsLsFiles', 'exclude', opts.exclude));
   }
 
   if (opts?.ref !== undefined) {
@@ -483,6 +543,10 @@ export async function lfsLsFiles(
       throw new GitArgumentError('lfsLsFiles: ref must not contain a line feed.');
     }
     args.push(checkedRevision('lfsLsFiles', 'ref', opts.ref));
+  }
+
+  if (state.lfsMode === 'disabled') {
+    return [];
   }
 
   // `--json` arrived in Git LFS 3.2; older releases refuse it as an unknown flag, and their
@@ -611,9 +675,6 @@ export async function lfsLock(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    throw new Error('LFS is disabled');
-  }
 
   const args = ['lfs', 'lock', '--json'];
 
@@ -622,6 +683,10 @@ export async function lfsLock(
   }
 
   args.push(checkedOperand('lfsLock', 'path', path));
+
+  if (state.lfsMode === 'disabled') {
+    throw new Error('LFS is disabled');
+  }
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -672,9 +737,6 @@ export async function lfsUnlock(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   const args = ['lfs', 'unlock'];
 
@@ -702,6 +764,10 @@ export async function lfsUnlock(
     args.push(checkedOperand('lfsUnlock', 'pathOrId', pathOrId));
   }
 
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
@@ -719,9 +785,6 @@ export async function lfsLocks(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    return [];
-  }
 
   // Read each option once so the rules and the argv see the same values (getters included), and
   // the rules see the --json this method always sends.
@@ -770,6 +833,10 @@ export async function lfsLocks(
 
   if (limit !== undefined) {
     args.push('--limit', String(limit));
+  }
+
+  if (state.lfsMode === 'disabled') {
+    return [];
   }
 
   const result = await runner.runOrThrow(context, args, {
@@ -833,9 +900,6 @@ export async function lfsCheckout(
   // Options are refused the same way whether or not Git LFS is enabled.
   validateOptions('lfsCheckout', opts);
   validateInput('lfsCheckout', { ...opts, patterns });
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   const args = ['lfs', 'checkout'];
   for (const stage of ['base', 'ours', 'theirs'] as const) {
@@ -850,6 +914,10 @@ export async function lfsCheckout(
   if (patterns) {
     const patternList = Array.isArray(patterns) ? patterns : [patterns];
     args.push(...checkedOperands('lfsCheckout', 'patterns', patternList));
+  }
+
+  if (state.lfsMode === 'disabled') {
+    return;
   }
 
   await runner.runOrThrow(context, args, {
@@ -875,11 +943,8 @@ export async function lfsMigrateInfo(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsMigrateInfo', opts);
-  if (state.lfsMode === 'disabled') {
-    return '';
-  }
   const args = ['lfs', 'migrate', 'info'];
-  appendMigrateArgs(args, opts);
+  appendMigrateArgs('lfsMigrateInfo', args, opts);
   for (const key of ['above', 'top', 'unit', 'pointers'] as const) {
     if (opts?.[key] !== undefined) {
       args.push(`--${key}=${opts[key]}`);
@@ -891,6 +956,10 @@ export async function lfsMigrateInfo(
   if (opts?.refs !== undefined) {
     args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
   }
+  if (state.lfsMode === 'disabled') {
+    return '';
+  }
+
   const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
   return result.stdout;
 }
@@ -908,11 +977,8 @@ export async function lfsMigrateImport(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsMigrateImport', opts);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
   const args = ['lfs', 'migrate', 'import'];
-  appendMigrateArgs(args, opts);
+  appendMigrateArgs('lfsMigrateImport', args, opts);
   if (opts?.above !== undefined) {
     args.push(`--above=${opts.above}`);
   }
@@ -935,6 +1001,10 @@ export async function lfsMigrateImport(
   if (operands !== undefined) {
     args.push('--', ...(Array.isArray(operands) ? operands : [operands]));
   }
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress: opts?.onProgress,
@@ -954,11 +1024,8 @@ export async function lfsMigrateExport(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsMigrateExport', opts);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
   const args = ['lfs', 'migrate', 'export'];
-  appendMigrateArgs(args, opts);
+  appendMigrateArgs('lfsMigrateExport', args, opts);
   if (opts.remote !== undefined) {
     args.push(`--remote=${opts.remote}`);
   }
@@ -971,6 +1038,10 @@ export async function lfsMigrateExport(
   if (opts.refs !== undefined) {
     args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
   }
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts.signal,
     onProgress: opts.onProgress,
@@ -978,6 +1049,7 @@ export async function lfsMigrateExport(
 }
 
 function appendMigrateArgs(
+  method: string,
   args: string[],
   opts?: Pick<
     LfsMigrateInfoOpts,
@@ -991,7 +1063,7 @@ function appendMigrateArgs(
     const value = opts?.[key];
     // Cobra StringVar replaces preceding values. Emit one comma-separated filter.
     if (value !== undefined) {
-      args.push(`--${key}=${Array.isArray(value) ? value.join(',') : value}`);
+      args.push(`--${key}=${lfsFilter(method, key, value)}`);
     }
   }
   for (const [key, flag] of [

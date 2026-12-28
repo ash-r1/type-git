@@ -2225,9 +2225,10 @@
     },
     "total": "110737689772500",
     "accepted": "19131876000000",
-    "nodes": 21,
+    "nodes": 27,
     "isolatedRuleWitnesses": {
       "diff.nameOnly-nameStatus": "{\"nameOnly\":true,\"nameStatus\":true}",
+      "diff.noRenames-copies": null,
       "diff.unsupported": null,
       "diff.nul": "{\"nullTerminated\":false}",
       "diff.context": "{\"context\":1.5}",
