@@ -168,3 +168,21 @@ export function grepOperandProblem(
   }
   return undefined;
 }
+
+/**
+ * cmd_grep skips a `--` before a positional pattern, takes the next word as the pattern and the
+ * first later `--` as its revision/path separator. Report a `--` operand word read as that
+ * separator: only the typed separator at `typedSeparator` may be it. The builder applies this
+ * after a typed --end-of-options, where it already refuses a `--` word before the pattern.
+ */
+export function grepSeparatorProblem(
+  words: readonly string[],
+  patternFromOperand: boolean,
+  typedSeparator: number | undefined,
+): string | undefined {
+  const start = patternFromOperand ? (words[0] === '--' ? 2 : 1) : 0;
+  const separator = words.indexOf('--', start);
+  return separator >= 0 && separator !== typedSeparator
+    ? 'Git reads this -- word after --end-of-options as its revision/path separator; spell it ["--"]'
+    : undefined;
+}

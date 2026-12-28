@@ -3,6 +3,7 @@ import {
   grepOperandProblem,
   grepPatternExpressionProblem,
   grepRevisionWords,
+  grepSeparatorProblem,
 } from './grep-pattern-expression.js';
 
 describe('grep pattern expression grammar', () => {
@@ -53,6 +54,15 @@ describe('grep pattern expression grammar', () => {
     expect(grepOperandProblem(['HEAD', '--', 'file'], true)).toMatch(/revs/);
     expect(grepOperandProblem(['--', 'file'], true)).toBeUndefined();
     expect(grepOperandProblem(['file', ''], false)).toMatch(/empty/);
+  });
+
+  it('finds the separator cmd_grep reads after a skipped -- and the pattern', () => {
+    expect(grepSeparatorProblem(['--', 'x', '--', 'b'], true, 0)).toMatch(/separator/);
+    expect(grepSeparatorProblem(['--', 'x', 'b'], true, 0)).toBeUndefined();
+    expect(grepSeparatorProblem(['--', '--', 'b'], true, 0)).toBeUndefined();
+    expect(grepSeparatorProblem(['--', 'a', '--'], false, 0)).toBeUndefined();
+    expect(grepSeparatorProblem(['x', '--', 'b'], true, undefined)).toMatch(/separator/);
+    expect(grepSeparatorProblem(['x', '--', 'b'], true, 1)).toBeUndefined();
   });
 
   it('takes the pattern from the words as builtin/grep.c does', () => {
