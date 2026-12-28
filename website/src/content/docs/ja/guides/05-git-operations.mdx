@@ -189,7 +189,11 @@ await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 
 ### ランタイムのエントリー
 
-`type-git/node` には `createContext`、`node`（ランタイムのアダプター）、`createNodeAdapters`、`NodeExecAdapter`、`NodeFsAdapter`、`currentNodeRuntime`、`SocketCredentialBridge` があります。`type-git/bun` と `type-git/deno` にも、それぞれのランタイム向けに同じものがあります（`bun`、`createBunAdapters`、`BunExecAdapter`、`BunFsAdapter`、`currentBunRuntime`／`deno`、`createDenoAdapters`、`DenoExecAdapter`、`DenoFsAdapter`、`currentDenoRuntime`）。
+どのランタイムのエントリーにも、そのランタイム向けに同じものがあります。`createContext`、ランタイムのアダプター、それを作る関数、実行とファイルシステムのアダプターのクラス、今のランタイムを返す関数、`SocketCredentialBridge` です。
+
+- `type-git/node`：`createContext`、`node`、`createNodeAdapters`、`NodeExecAdapter`、`NodeFsAdapter`、`currentNodeRuntime`、`SocketCredentialBridge`
+- `type-git/bun`：`createContext`、`bun`、`createBunAdapters`、`BunExecAdapter`、`BunFsAdapter`、`currentBunRuntime`、`SocketCredentialBridge`
+- `type-git/deno`：`createContext`、`deno`、`createDenoAdapters`、`DenoExecAdapter`、`DenoFsAdapter`、`currentDenoRuntime`、`SocketCredentialBridge`
 
 ### `type-git/legacy` と `type-git/strict`
 

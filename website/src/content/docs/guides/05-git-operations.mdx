@@ -219,11 +219,16 @@ options, results and errors: the main entry under "API Reference", the other ent
 
 ### Runtime entries
 
-`type-git/node` has `createContext`, `node` (the runtime adapters), `createNodeAdapters`,
-`NodeExecAdapter`, `NodeFsAdapter`, `currentNodeRuntime` and `SocketCredentialBridge`.
-`type-git/bun` and `type-git/deno` have the same for their runtimes (`bun`, `createBunAdapters`,
-`BunExecAdapter`, `BunFsAdapter`, `currentBunRuntime`; `deno`, `createDenoAdapters`,
-`DenoExecAdapter`, `DenoFsAdapter`, `currentDenoRuntime`).
+Each runtime entry has the same set for its runtime: `createContext`, the runtime adapters, the
+function that creates them, the exec and file system adapter classes, the function that returns
+the current runtime, and `SocketCredentialBridge`.
+
+- `type-git/node`: `createContext`, `node`, `createNodeAdapters`, `NodeExecAdapter`,
+  `NodeFsAdapter`, `currentNodeRuntime`, `SocketCredentialBridge`
+- `type-git/bun`: `createContext`, `bun`, `createBunAdapters`, `BunExecAdapter`, `BunFsAdapter`,
+  `currentBunRuntime`, `SocketCredentialBridge`
+- `type-git/deno`: `createContext`, `deno`, `createDenoAdapters`, `DenoExecAdapter`,
+  `DenoFsAdapter`, `currentDenoRuntime`, `SocketCredentialBridge`
 
 ### `type-git/legacy` and `type-git/strict`
 

@@ -60,6 +60,9 @@ const SECTIONS: Record<keyof typeof PAGES, readonly (readonly [string, readonly 
   ],
 };
 const EXPORTS = new Set(Object.values(ENTRIES).flatMap((module) => Object.keys(module)));
+/** The list item of `entry` in a section, up to the next item or the end of the section. */
+const entryItem = (entry: string): RegExp =>
+  new RegExp(`^- \`${entry.replace('/', '\\/')}\`[^]*?(?=^- |(?![^]))`, 'm');
 /** The start of each `###` section of the index. */
 const SECTION_START = /^(?=### )/m;
 const NAME = /`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g;
@@ -98,12 +101,23 @@ describe('website function index', () => {
       ).toEqual(expected.map((_, i) => i));
       const problems = sections.flatMap((section, i) => {
         const entries = expected[i]?.[1] ?? [];
-        const names = new Set([...section.matchAll(NAME)].map((match) => match[1] as string));
-        const own = new Set(entries.flatMap((entry) => Object.keys(ENTRIES[entry])));
-        return [
-          ...[...names].filter((name) => !own.has(name)).map((name) => `${entries}: lists ${name}`),
-          ...[...own].filter((name) => !names.has(name)).map((name) => `${entries}: lacks ${name}`),
-        ];
+        // A section for several entries lists each in its own `- \`<entry>\`` item.
+        const parts: [readonly Entry[], string][] =
+          entries.length === 1
+            ? [[entries, section]]
+            : entries.map((entry) => [[entry], section.match(entryItem(entry))?.[0] ?? '']);
+        return parts.flatMap(([own, text]) => {
+          const names = new Set([...text.matchAll(NAME)].map((match) => match[1] as string));
+          const exported = new Set(own.flatMap((entry) => Object.keys(ENTRIES[entry])));
+          return [
+            ...[...names]
+              .filter((name) => !exported.has(name))
+              .map((name) => `${own}: lists ${name}`),
+            ...[...exported]
+              .filter((name) => !names.has(name))
+              .map((name) => `${own}: lacks ${name}`),
+          ];
+        });
       });
       expect(problems).toEqual([]);
     });
