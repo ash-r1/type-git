@@ -902,6 +902,7 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
 // Error Category Detection (§13.3)
 // =============================================================================
 
+import { hasLockConflict } from '../core/lock-conflict.js';
 import type { GitErrorCategory } from '../core/types.js';
 
 /**
@@ -1087,9 +1088,19 @@ const ERROR_PATTERNS: Array<{
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
 
-  // Permission errors
-  { pattern: /error:\s*cannot lock ref/i, category: 'permission' },
-  { pattern: /fatal:\s*Unable to create.*Permission denied/i, category: 'permission' },
+  // Permission errors, which include file locks: a lock file that already exists
+  // (GitError.isLockConflict), whatever the command and release put before it on Git's own
+  // `fatal:` / `error:` line (`fatal: cannot lock ref ...` from branch and commit, `error: could
+  // not delete reference <ref>: cannot lock ref ...` from newer `branch -d`), and Git's own
+  // `error: cannot lock ref` lines. A `remote: error: cannot lock ref` line is the remote's, which
+  // the remote's configuration may color, and does not count (as for isLockConflict).
+  { pattern: { test: hasLockConflict }, category: 'permission' },
+  { pattern: /^error: cannot lock ref /m, category: 'permission' },
+  { pattern: /^(?:error|fatal): .*Unable to create .*Permission denied/m, category: 'permission' },
+  {
+    pattern: /^error: could not lock (?:config file .*|'.*'): Permission denied\r?$/m,
+    category: 'permission',
+  },
   { pattern: /error:\s*unable to unlink.*Permission denied/i, category: 'permission' },
 
   // Corruption errors

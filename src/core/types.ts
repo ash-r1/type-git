@@ -425,7 +425,9 @@ export class GitError extends Error {
    * "Lock files left by an abort" in docs/adapters.md. {@link GitError.isRetryable} is `false`
    * for these errors: no retry succeeds while a left-over lock stays, and Git already waits a
    * little for some locks itself (such as `core.filesRefLockTimeout` for refs). Retry only when
-   * you know another Git process is running. `category` is unchanged by this check.
+   * you know another Git process is running. These errors have `category` `'permission'`, as
+   * Git's other lock and permission failures do, whichever command and Git release report them;
+   * a lock in the remote repository (`remote: error: ...`) does not count.
    */
   public isLockConflict(): boolean {
     return hasLockConflict(rawStderr(this));

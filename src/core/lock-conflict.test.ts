@@ -43,6 +43,8 @@ describe('lock conflicts', () => {
     'error: cannot lock references\n',
   ])('recognizes %j as a lock conflict', (stderr) => {
     expect(new GitError('NonZeroExit', 'failed', { stderr }).isLockConflict()).toBe(true);
+    // A file lock is a `permission` error, whichever line reports it.
+    expect(detectErrorCategory(stderr)).toBe('permission');
   });
   it('redacts URL user information in the push rejections it reports', () => {
     const stderr = ' ! [remote rejected] main -> main (see https://u:pw@h.test/x)\n';
@@ -58,17 +60,23 @@ describe('lock conflicts', () => {
   });
 
   it.each([
-    // Other lock-file failures stay where they were.
+    // Other lock-file failures.
     ["fatal: Unable to create '/repo/.git/index.lock': Permission denied", 'permission'],
+    ["error: Unable to create '/repo/.git/index.lock': Permission denied", 'permission'],
     ["error: cannot lock ref 'refs/heads/main': is at 1111 but expected 2222", 'permission'],
-    ['error: could not lock config file /etc/gitconfig: Permission denied', 'unknown'],
+    ['error: could not lock config file /etc/gitconfig: Permission denied', 'permission'],
     // Section rename/removal gives no reason, so a lock and a permission failure look alike.
     ['error: could not lock config file .git/config', 'unknown'],
-    ["error: could not lock '.git/MERGE_MSG': Permission denied", 'unknown'],
-    // A lock in the remote repository is not this repository's lock.
+    ["error: could not lock '.git/MERGE_MSG': Permission denied", 'permission'],
+    // A lock in the remote repository is not this repository's lock, colored or not (the
+    // remote's `color.ui` colors its `error:`).
     [
       "remote: error: cannot lock ref 'refs/heads/main': Unable to create '/srv/r.git/refs/heads/main.lock': File exists.",
-      'permission',
+      'unknown',
+    ],
+    [
+      "remote: \u001b[1;31merror\u001b[m: cannot lock ref 'refs/heads/main': Unable to create '/srv/r.git/refs/heads/main.lock': File exists.",
+      'unknown',
     ],
     ["remote: fatal: Unable to create '/srv/r.git/index.lock': File exists.", 'unknown'],
     // Not a lock file, or not Git's own line.

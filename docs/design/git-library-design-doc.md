@@ -682,7 +682,7 @@ class GitError extends Error {
   /**
    * 必要なロックファイルが既にあるか（stderr の Git 自身の fatal:/error: 行の
    * `Unable to create '<path>.lock': File exists.`・`could not lock config file <file>: File exists`・
-   * `could not lock '<file>': File exists`・`cannot lock references`）。category は変えない
+   * `could not lock '<file>': File exists`・`cannot lock references`）。これらの category は permission
    */
   isLockConflict(): boolean;
 }
