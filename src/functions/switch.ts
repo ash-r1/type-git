@@ -42,7 +42,7 @@ export function switchBranch<
   Create extends boolean | undefined = undefined,
   ForceCreate extends boolean | undefined = undefined,
   Orphan extends boolean | undefined = undefined,
-  Track extends boolean | undefined = undefined,
+  Track extends boolean | 'no' | undefined = undefined,
 >(
   repo: WorktreeRepo,
   branch: SwitchTarget<T, Create, ForceCreate, Orphan, Track>,
