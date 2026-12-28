@@ -15,6 +15,7 @@ import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { clean } from './clean.js';
 import { diff } from './diff.js';
+import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { log } from './log.js';
@@ -24,6 +25,12 @@ import { push } from './push.js';
 import { remoteAdd } from './remote.js';
 import { raw } from './repository.js';
 import { stashPush } from './stash.js';
+import {
+  submoduleAbsorbGitDirs,
+  submoduleInit,
+  submoduleStatus,
+  submoduleSync,
+} from './submodule.js';
 
 describe('dynamic values outside the light option types', () => {
   let tempDir: string;
@@ -76,26 +83,56 @@ describe('dynamic values outside the light option types', () => {
       'diff: paths must be an array of strings',
     );
     // An array still works.
-    expect((await log(repo, { paths: ['a.txt'] })).map((commit) => commit.subject)).toEqual([
-      'first',
-    ]);
+    expect(
+      (await log(repo, { paths: Object.freeze(['a.txt']) as unknown as string[] })).map(
+        (commit) => commit.subject,
+      ),
+    ).toEqual(['first']);
     await run(['checkout', '--', 'a.txt']);
     await rm(join(repo.workdir, 'keep.log'));
   });
 
   it('does not drop an empty push remote or repo, which would push to the default remote', async () => {
-    // Git itself refuses the empty remote ("bad repository ''").
-    await expect(push(repo, { remote: '', refspec: 'main' })).rejects.toBeInstanceOf(GitError);
+    // Without a refspec, `remote: ''` used to run a bare `git push`; Git refuses `git push ''`.
+    const error = await push(repo, { remote: '' }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).not.toBeInstanceOf(GitArgumentError);
+    expect((error as GitError).context.argv?.at(-1)).toBe('');
     await expect(push(repo, { repo: '' })).rejects.toThrow('push: repo must not be empty');
     await expect(push(repo, { repo: ['x'] as unknown as string })).rejects.toThrow(
       'push: repo must be a string',
     );
   });
 
+  it('refuses an empty fetch remote, which would fetch the default remote', async () => {
+    await expect(fetch(repo, { remote: '' })).rejects.toThrow('fetch: remote must not be empty');
+  });
+
+  it('refuses a string submodule path list instead of splitting it', async () => {
+    const paths = 'lib.x' as unknown as string[];
+    await expect(submoduleStatus(repo, paths)).rejects.toThrow(
+      'submoduleStatus: paths must be an array of strings',
+    );
+    await expect(submoduleInit(repo, paths)).rejects.toThrow(
+      'submoduleInit: paths must be an array of strings',
+    );
+    await expect(submoduleSync(repo, paths)).rejects.toThrow(
+      'submoduleSync: paths must be an array of strings',
+    );
+    await expect(submoduleAbsorbGitDirs(repo, { paths })).rejects.toThrow(
+      'submoduleAbsorbGitDirs: paths must be an array of strings',
+    );
+    // A readonly array still works.
+    await expect(submoduleStatus(repo, Object.freeze([]) as unknown as string[])).resolves.toBe('');
+  });
+
   it('refuses ff and mirror values outside the type instead of dropping them', async () => {
     const ff = '--squash' as unknown as 'only';
-    await expect(merge(repo, 'main', { ff })).rejects.toThrow(GitArgumentError);
-    await expect(pull(repo, { ff })).rejects.toThrow(GitArgumentError);
+    await expect(merge(repo, 'main', { ff })).rejects.toThrow("merge: ff must be 'only'");
+    await expect(pull(repo, { ff })).rejects.toThrow("pull: ff must be 'only'");
+    // The values of the type still work: main is already up to date with itself.
+    await merge(repo, 'main', { ff: true });
+    await merge(repo, 'main', { ff: false });
     const mirror = 'both' as unknown as 'fetch';
     await expect(remoteAdd(repo, 'up', join(tempDir, 'up.git'), { mirror })).rejects.toThrow(
       "remoteAdd: mirror must be 'fetch' or 'push'",

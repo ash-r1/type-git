@@ -1277,7 +1277,10 @@ export type MergeOpts = CheckedOptions<
      * so both end up in the subject unless the file starts with a blank line.
      */
     file?: string;
-    /** Fast-forward behavior */
+    /**
+     * Fast-forward behavior: `'only'` adds `--ff-only`, `'no'` or `false` adds `--no-ff`. `true`
+     * adds no flag, so it does not override `merge.ff=false` in the configuration.
+     */
     ff?: 'only' | 'no' | boolean;
     /** Squash merge */
     squash?: boolean;
@@ -1386,7 +1389,10 @@ export type PullOpts = CheckedOptions<
     refspec?: string | string[];
     /** Rebase instead of merge */
     rebase?: boolean | 'merges' | 'interactive';
-    /** Fast-forward behavior */
+    /**
+     * Fast-forward behavior: `'only'` adds `--ff-only`, `'no'` or `false` adds `--no-ff`. `true`
+     * adds no flag, so it does not override `merge.ff=false` in the configuration.
+     */
     ff?: 'only' | 'no' | boolean;
     /** Fetch tags */
     tags?: boolean;

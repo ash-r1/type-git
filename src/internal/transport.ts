@@ -58,7 +58,11 @@ export async function fetch(
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, FETCH_OPTION_KEYS);
   // Check operands before option probes can spawn Git.
-  const remote = opts?.remote ? checkedOperand('fetch', 'remote', opts.remote) : undefined;
+  // An empty remote is refused rather than dropped, which would fetch the default remote.
+  const remote =
+    opts?.remote === undefined
+      ? undefined
+      : checkedOperand('fetch', 'remote', checkedOptionValue('fetch', 'remote', opts.remote));
   const refspecs = opts?.refspec
     ? checkedOperands(
         'fetch',
