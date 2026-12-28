@@ -145,12 +145,31 @@ describe('names and paths read independently of short forms and the handle direc
     ]);
   });
 
+  it('reads ahead/behind with aheadBehind: false only while the branch matches its upstream', async () => {
+    const upstream = join(base, 'ab-upstream');
+    await mkdir(upstream);
+    initRepo(upstream, 'main');
+    sh(upstream, 'commit', '-q', '--allow-empty', '-m', 'initial');
+    const work = join(base, 'ab-work');
+    sh(base, 'clone', '-q', upstream, work);
+    const repo = await tg.openRepo(git, work);
+    // Git prints `# branch.ab +0 -0` when they match and `# branch.ab +? -?` when they differ.
+    expect(await tg.status(repo, { aheadBehind: false })).toMatchObject({ ahead: 0, behind: 0 });
+    sh(work, 'commit', '-q', '--allow-empty', '-m', 'local');
+    const differs = await tg.status(repo, { aheadBehind: false });
+    expect(differs.upstream).toBe('origin/main');
+    expect('ahead' in differs || 'behind' in differs).toBe(false);
+  });
+
   it('lists a remote without a URL and does not take its push URL as the fetch URL', async () => {
     const work = join(base, 'remotes-without-url');
     await mkdir(work);
     initRepo(work, 'main');
     sh(work, 'config', 'remote.nourl.fetch', '+refs/heads/*:refs/remotes/nourl/*');
     sh(work, 'config', 'remote.pushonly.pushurl', 'https://example.test/push.git');
+    sh(work, 'config', '--add', 'remote.pushonly.pushurl', 'https://example.test/push2.git');
+    sh(work, 'config', 'remote.vcsonly.vcs', 'none');
+    sh(work, 'remote', 'add', 'withurl', 'https://example.test/fetch.git');
     const repo = await tg.openRepo(git, work);
     // `git remote -v` prints `nourl\t` and `pushonly\t` in place of their fetch lines.
     expect(await tg.remoteList(repo)).toEqual([
@@ -158,8 +177,15 @@ describe('names and paths read independently of short forms and the handle direc
       {
         name: 'pushonly',
         fetchUrl: '',
-        pushUrl: 'https://example.test/push.git',
-        pushUrls: ['https://example.test/push.git'],
+        pushUrl: 'https://example.test/push2.git',
+        pushUrls: ['https://example.test/push.git', 'https://example.test/push2.git'],
+      },
+      { name: 'vcsonly', fetchUrl: '', pushUrl: '', pushUrls: [] },
+      {
+        name: 'withurl',
+        fetchUrl: 'https://example.test/fetch.git',
+        pushUrl: 'https://example.test/fetch.git',
+        pushUrls: ['https://example.test/fetch.git'],
       },
     ]);
   });

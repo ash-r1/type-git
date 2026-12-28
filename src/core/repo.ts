@@ -169,8 +169,9 @@ export type StatusPorcelain = {
   /** The upstream branch, such as `origin/main`, when one is configured */
   upstream?: string;
   /**
-   * Commits ahead of the upstream. Absent with no upstream, when the upstream branch does not
-   * exist (gone), and with `aheadBehind: false`.
+   * Commits ahead of the upstream. Absent with no upstream and when the upstream branch does
+   * not exist (gone). With `aheadBehind: false` (or `status.aheadBehind=false`), 0 when the
+   * branch and its upstream point at the same commit, and absent when they differ.
    */
   ahead?: number;
   /** Commits behind the upstream; absent in the same cases as `ahead` */
@@ -593,7 +594,7 @@ export type BranchInfo = {
    */
   ref?: string;
   current: boolean;
-  /** The tip commit, abbreviated as Git abbreviates it (`abbrev` sets the length) */
+  /** The tip commit, abbreviated unless `abbrev` is 0 (`abbrev` sets the length) */
   commit: string;
   upstream?: string;
   gone?: boolean;
@@ -3317,7 +3318,7 @@ export type RemoteInfo = {
   /** Remote name */
   name: string;
   /**
-   * Fetch URL: the first `url`. Empty when the remote has no `url` (Git lists such a remote
+   * Fetch URL: the first `url`, after `url.<base>.insteadOf` rewriting. Empty when the remote has no `url` (Git lists such a remote
    * without a fetch URL, even when it has a `pushurl`).
    */
   fetchUrl: string;

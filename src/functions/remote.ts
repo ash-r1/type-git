@@ -38,7 +38,7 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
     const match = line.match(/^([^\t]+)\t(.*) \((fetch|push)\)(?: \[.*\])?$/s);
     // A remote without a URL (only a pushurl, or only other keys such as a fetch refspec) gets a
     // line with its name and nothing after the tab in place of the fetch line.
-    const bare = match ? undefined : line.match(/^([^\t]+)\t$/);
+    const bare = match ? undefined : line.match(/^(.+)\t$/);
     if (bare?.[1] !== undefined && !remotes.has(bare[1])) {
       remotes.set(bare[1], { name: bare[1], fetchUrl: '', pushUrl: '', pushUrls: [] });
     }
