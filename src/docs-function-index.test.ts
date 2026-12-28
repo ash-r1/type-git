@@ -1,7 +1,8 @@
 /**
  * The website's function index lists every runtime export of the main, LFS, plumbing, legacy,
  * strict and runtime entries, in English and in Japanese, so a new function cannot be left out
- * of the user-facing list, and names nothing that is not exported.
+ * of the user-facing list, and names nothing that is not exported. Each entry's section names
+ * that entry's exports, so a name listed under the wrong import path fails too.
  */
 
 import { readFileSync } from 'node:fs';
@@ -40,6 +41,24 @@ const ENTRIES = {
   'type-git/bun': bun,
   'type-git/deno': deno,
 } as const;
+type Entry = keyof typeof ENTRIES;
+/** The entries each section of the index (by the start of its heading) lists. */
+const SECTIONS: Record<keyof typeof PAGES, readonly (readonly [string, readonly Entry[]])[]> = {
+  en: [
+    ['### Main entry', ['type-git']],
+    ['### `type-git/lfs`', ['type-git/lfs']],
+    ['### `type-git/plumbing`', ['type-git/plumbing']],
+    ['### Runtime entries', ['type-git/node', 'type-git/bun', 'type-git/deno']],
+    ['### `type-git/legacy` and', ['type-git/legacy', 'type-git/strict']],
+  ],
+  ja: [
+    ['### メインエントリー', ['type-git']],
+    ['### `type-git/lfs`', ['type-git/lfs']],
+    ['### `type-git/plumbing`', ['type-git/plumbing']],
+    ['### ランタイムのエントリー', ['type-git/node', 'type-git/bun', 'type-git/deno']],
+    ['### `type-git/legacy` と', ['type-git/legacy', 'type-git/strict']],
+  ],
+};
 const EXPORTS = new Set(Object.values(ENTRIES).flatMap((module) => Object.keys(module)));
 const NAME = /`([A-Za-z_$][\w$]*)(?:\([^`]*\))?`/g;
 
@@ -66,6 +85,25 @@ describe('website function index', () => {
         .map((match) => match[1] as string)
         .filter((name) => !EXPORTS.has(name));
       expect(stale).toEqual([]);
+    });
+
+    it(`lists each name under an entry that exports it (${locale})`, () => {
+      const sections = index.split(/^(?=### )/m).slice(1);
+      const headings = sections.map((section) => section.slice(0, section.indexOf('\n')));
+      const expected = SECTIONS[locale as keyof typeof PAGES];
+      expect(
+        headings.map((heading) => expected.findIndex(([start]) => heading.startsWith(start))),
+      ).toEqual(expected.map((_, i) => i));
+      const problems = sections.flatMap((section, i) => {
+        const entries = expected[i]?.[1] ?? [];
+        const names = new Set([...section.matchAll(NAME)].map((match) => match[1] as string));
+        const own = new Set(entries.flatMap((entry) => Object.keys(ENTRIES[entry])));
+        return [
+          ...[...names].filter((name) => !own.has(name)).map((name) => `${entries}: lists ${name}`),
+          ...[...own].filter((name) => !names.has(name)).map((name) => `${entries}: lacks ${name}`),
+        ];
+      });
+      expect(problems).toEqual([]);
     });
   }
 });
