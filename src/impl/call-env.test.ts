@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions } from '../core/adapters.js';
 import type { CredentialConfig } from '../core/types.js';
@@ -61,7 +62,8 @@ describe("a command function's env", () => {
     const repo = await tg.init(context(), join(tempDir, 'repo'), {
       env: { GIT_CONFIG_PARAMETERS: "'init.defaultBranch=trunk'" },
     });
-    expect(await tg.branchCurrent(repo)).toBe('trunk');
+    // init.defaultBranch arrived in Git 2.28; older Git names the branch master.
+    expect(await tg.branchCurrent(repo)).toBe(gitAtLeast(2, 28) ? 'trunk' : 'master');
     await tg.commit(repo, { message: 'one', allowEmpty: true });
     expect(await untracked(repo)).toBe(1);
     expect((await tg.status(repo, { env: hiding })).entries).toEqual([]);
