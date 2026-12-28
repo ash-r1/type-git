@@ -33,6 +33,8 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--rebase=merges');
   } else if (opts?.rebase === 'interactive') {
     args.push('--rebase=interactive');
+  } else if (opts?.rebase === 'no') {
+    args.push('--no-rebase');
   }
 
   if (opts?.ff === 'only') {
