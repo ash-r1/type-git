@@ -269,8 +269,8 @@ describe('lsFiles', () => {
         .map((entry) => entry.path)
         .sort(),
     ).toEqual(['sm/-dash.txt', 'sm/.gitignore', 'sm/a.txt']);
-    if (gitAtLeast(2, 30)) {
-      // Older releases, such as 2.25, refuse --recurse-submodules with --stage.
+    if (gitAtLeast(2, 36)) {
+      // Git accepts --recurse-submodules with --stage from 2.36 (builtin/ls-files.c).
       const staged = await lsFiles(repo, { recurseSubmodules: true, stage: true });
       expect(staged.find((entry) => entry.path === 'sm/a.txt')?.stage).toBe(0);
     }

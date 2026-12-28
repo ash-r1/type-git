@@ -197,8 +197,8 @@ export type LsFilesOpts = CheckedOptions<
     withTree?: string;
     /**
      * List the files of active submodules too, with their path under the submodule's path
-     * (`--recurse-submodules`). Only for cached and staged files; older releases such as Git 2.25
-     * refuse it with `stage`.
+     * (`--recurse-submodules`). Only for cached and staged files; with `stage`, Git 2.36 and
+     * later (earlier releases refuse the pair).
      */
     recurseSubmodules?: boolean;
     /** List a path once when several selectors match it (`--deduplicate`, Git 2.31 and later). Not with `tags`, `stage` or `unmerged`. */
