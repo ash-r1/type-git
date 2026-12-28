@@ -176,8 +176,8 @@ export type StatusOpts = CheckedOptions<
   {
     // Existing options
     /**
-     * @deprecated Ignored: `status` always reads `--porcelain=v2 -z` and returns the parsed
-     * entries, so any value leaves the format unchanged. Kept so that existing code type-checks.
+     * @deprecated Changes nothing: `status` always reads `--porcelain=v2 -z` and returns the parsed
+     * entries. Only `2` is accepted; other values are refused before Git runs.
      */
     porcelain?: 1 | 2;
     /** How to show untracked files */
@@ -189,8 +189,8 @@ export type StatusOpts = CheckedOptions<
     /** Compute ahead/behind counts for the branch */
     aheadBehind?: boolean;
     /**
-     * @deprecated Ignored: `status` always reads NUL-terminated output (`-z`), whatever the value.
-     * Kept so that existing code type-checks.
+     * @deprecated Changes nothing: `status` always reads NUL-terminated output (`-z`). Only `true`
+     * is accepted; `false` is refused before Git runs.
      */
     nullTerminated?: boolean;
     /** How to show ignored files */
@@ -1536,7 +1536,10 @@ export type ResetOpts = CheckedOptions<
     noRefresh?: boolean;
     /** Reset submodules */
     recurseSubmodules?: boolean;
-    /** Keep the paths that the reset removes from the index as intent-to-add entries (`-N`) */
+    /**
+     * Keep the paths that the reset removes from the index as intent-to-add entries (`-N`);
+     * only with `mode: 'mixed'` or no mode
+     */
     intentToAdd?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
@@ -1945,7 +1948,8 @@ export type CherryPickOpts = CheckedOptions<
     allowEmptyMessage?: boolean;
     /**
      * How to handle a commit that becomes empty because its changes are already in `HEAD`
-     * (`--empty`); a commit that was empty to begin with needs `allowEmpty`
+     * (`--empty`); a commit that was empty to begin with is kept only with `allowEmpty` or
+     * `empty: 'keep'`
      */
     empty?: 'drop' | 'keep' | 'stop';
     /**
@@ -2064,7 +2068,7 @@ export type RebaseOpts = CheckedOptions<
     forceRebase?: boolean;
     /**
      * Replay every commit even when it could be kept unchanged (`--no-ff`, Git's synonym of
-     * `--force-rebase` for the merge backend). It does not create a merge commit.
+     * `--force-rebase`). It does not create a merge commit.
      */
     noFf?: boolean;
     /** Use apply strategy */
