@@ -2,6 +2,7 @@ import { readBytes } from '../../internal/bytes.js';
 import {
   abortKillSignal,
   outputUntilAbortedExit,
+  settleWithinAbortGrace,
   untilAbortGrace,
 } from '../../internal/kill-signal.js';
 import { outputTooLarge, V8_MAX_STRING_LENGTH } from '../../internal/output-limit.js';
@@ -216,23 +217,24 @@ async function* streamToAsyncIterable(
   }
 }
 
-/** Text output passed the longest string V8 can build; the reading stopped. */
+/** Text stdout passed the longest string V8 can build; the reading stopped. */
 class OutputOverflow extends Error {}
 
-/** Append `text`, or report that the result would pass the longest string V8 can build. */
+/** Whether appending `text` to `result` stays within the longest string V8 can build. */
 function fits(result: string, text: string): boolean {
   return result.length + text.length <= V8_MAX_STRING_LENGTH;
 }
 
 /**
- * Read all data from a ReadableStream as a string. With `limit: 'cancel'`, text that would pass
- * the longest string V8 can build stops the reading and throws {@link OutputOverflow}; with
- * `limit: 'drop'` the rest is read and discarded, and the result is `undefined`.
+ * Read all data from a ReadableStream as a string, up to the longest string V8 can build. Past
+ * it, `limit: 'throw'` stops the reading and throws {@link OutputOverflow}, `'drop'` reads and
+ * discards the rest and returns `undefined`, and `'truncate'` reads the rest and returns the text
+ * that fitted. `onChunk` sees every chunk in each mode.
  */
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
-  limit?: 'cancel',
+  limit?: 'throw' | 'truncate',
 ): Promise<string>;
 async function readStream(
   stream: ReadableStream<Uint8Array>,
@@ -242,11 +244,26 @@ async function readStream(
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
-  limit: 'cancel' | 'drop' = 'cancel',
+  limit: 'throw' | 'drop' | 'truncate' = 'throw',
 ): Promise<string | undefined> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
-  let result: string | undefined = '';
+  let result = '';
+  let overflowed = false;
+  const append = (text: string): void => {
+    if (overflowed) {
+      return;
+    }
+    if (!fits(result, text)) {
+      // Git blocks on the full pipe until the caller has signalled it and its descendants.
+      if (limit === 'throw') {
+        throw new OutputOverflow();
+      }
+      overflowed = true;
+      return;
+    }
+    result += text;
+  };
 
   try {
     while (true) {
@@ -255,25 +272,11 @@ async function readStream(
         break;
       }
       const text = decoder.decode(value, { stream: true });
-      if (result !== undefined && !fits(result, text)) {
-        if (limit === 'cancel') {
-          // Git blocks on the full pipe until the caller has signalled it and its descendants.
-          throw new OutputOverflow();
-        }
-        result = undefined;
-      }
-      if (result !== undefined) {
-        result += text;
-      }
+      append(text);
       onChunk?.(text);
     }
     const tail = decoder.decode();
-    if (result !== undefined) {
-      result = fits(result, tail) ? result + tail : undefined;
-    }
-    if (result === undefined && limit === 'cancel') {
-      throw new OutputOverflow();
-    }
+    append(tail);
     if (tail) {
       onChunk?.(tail);
     }
@@ -281,7 +284,7 @@ async function readStream(
     reader.releaseLock();
   }
 
-  return result;
+  return overflowed && limit === 'drop' ? undefined : result;
 }
 
 /** Outcome of writing standard input: an error to rethrow, or the early-close error name. */
@@ -413,6 +416,11 @@ export class DenoExecAdapter implements ExecAdapter {
     }
 
     try {
+      // Only stdout is limited: stderr past the longest string is cut, as Git's report is at
+      // its start.
+      const stderrText = child.stderr
+        ? readStream(child.stderr, onStderr, 'truncate')
+        : Promise.resolve('');
       // Stop waiting for output that a surviving descendant holds open after an abort.
       const output = (async (): Promise<[string | Uint8Array, string]> => {
         let out: string | Uint8Array = '';
@@ -421,7 +429,7 @@ export class DenoExecAdapter implements ExecAdapter {
         if (binary) {
           [out, err] = await Promise.all([
             child.stdout ? readBytes(child.stdout) : Promise.resolve(new Uint8Array(0)),
-            child.stderr ? readStream(child.stderr, onStderr) : Promise.resolve(''),
+            stderrText,
           ]);
         } else if (handlers?.onStdout || handlers?.onStderr) {
           // Stream processing mode
@@ -456,36 +464,12 @@ export class DenoExecAdapter implements ExecAdapter {
             return result;
           })();
 
-          const stderrPromise = (async (): Promise<string> => {
-            if (!child.stderr) {
-              return '';
-            }
-            const reader = child.stderr.getReader();
-            const decoder = new TextDecoder();
-            let result = '';
-            try {
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) {
-                  break;
-                }
-                const text = decoder.decode(value, { stream: true });
-                result += text;
-                onStderr(text);
-              }
-              result += decoder.decode();
-            } finally {
-              reader.releaseLock();
-            }
-            return result;
-          })();
-
-          [out, err] = await Promise.all([stdoutPromise, stderrPromise]);
+          [out, err] = await Promise.all([stdoutPromise, stderrText]);
         } else {
           // Simple mode - read all at once
           [out, err] = await Promise.all([
             child.stdout ? readStream(child.stdout) : Promise.resolve(''),
-            child.stderr ? readStream(child.stderr) : Promise.resolve(''),
+            stderrText,
           ]);
         }
         return [out, err];
@@ -505,7 +489,7 @@ export class DenoExecAdapter implements ExecAdapter {
         await killCommand(child, isRunning, killSignal);
         await child.stdout?.cancel().catch(() => undefined);
         await child.status;
-        throw outputTooLarge(V8_MAX_STRING_LENGTH, '');
+        throw outputTooLarge(V8_MAX_STRING_LENGTH, await settleWithinAbortGrace(stderrText, ''));
       }
       const [stdout, stderr] = collected;
       // Output read after this point is not part of the result, so do not report it either.
@@ -613,7 +597,7 @@ export class DenoExecAdapter implements ExecAdapter {
         const [collected, stderr, status] = await Promise.all([
           // The lines keep streaming; only the collected result of wait() may not fit.
           readStream(stdout2, undefined, 'drop'),
-          readStream(stderr2),
+          readStream(stderr2, undefined, 'truncate'),
           child.status,
         ]);
         if (collected === undefined) {

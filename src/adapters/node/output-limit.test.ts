@@ -104,7 +104,8 @@ describe('NodeExecAdapter text output limit', () => {
             "      printf '%040d refs/heads/b%d\\n' 1 $i; i=$((i+1)); done; printf '\\n' ;;",
             '  esac',
             'done',
-            'sleep 1000',
+            // exec: no grandchild that the process table read before it started could miss.
+            'exec sleep 1000',
             '',
           ].join('\n'),
         );
@@ -134,6 +135,11 @@ describe('NodeExecAdapter text output limit', () => {
         }
         expect(alive()).toBe(false);
       } finally {
+        try {
+          process.kill(Number((await readFile(join(dir, 'helper.pid'), 'utf8')).trim()), 'SIGKILL');
+        } catch {
+          // Stopped already, or never started.
+        }
         await rm(dir, { recursive: true, force: true });
       }
     },

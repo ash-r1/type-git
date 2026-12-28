@@ -271,7 +271,9 @@ export class NodeExecAdapter implements ExecAdapter {
 
       child.stderr?.on('data', (chunk: string) => {
         const text = chunk;
-        stderr += text;
+        // Only stdout is limited: stderr past the longest string is cut, as Git's report is at
+        // its start.
+        stderr += text.slice(0, bufferConstants.MAX_STRING_LENGTH - stderr.length);
         handlers?.onStderr?.(text);
       });
 
@@ -415,7 +417,8 @@ export class NodeExecAdapter implements ExecAdapter {
       });
 
       child.stderr?.on('data', (chunk: string) => {
-        stderr += chunk;
+        // Cut as in spawn(), so that the handler cannot throw.
+        stderr += chunk.slice(0, bufferConstants.MAX_STRING_LENGTH - stderr.length);
       });
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
