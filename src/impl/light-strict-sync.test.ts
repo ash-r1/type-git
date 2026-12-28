@@ -58,6 +58,7 @@ import type { RuntimeAdapters } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
+import { checkout } from '../functions/checkout.js';
 import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
@@ -416,11 +417,43 @@ const NO_VALUES: Record<string, Record<string, unknown>> = {
   merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no' },
   rebase: { rebaseMerges: 'no', gpgSign: 'no' },
   reset: { recurseSubmodules: 'no' },
+  cherryPick: { gpgSign: 'no' },
+  revert: { gpgSign: 'no' },
+  checkout: { track: { with: { createBranch: true, startPoint: 'main' }, value: 'no' } },
+  worktreeAdd: { track: { with: { branch: 'tracked', commitish: 'main' }, value: 'no' } },
 };
+
+/** Commands whose only light/strict check here is their `'no'` values. */
+const NO_VALUE_CASES: Case[] = [
+  {
+    method: 'cherryPick',
+    command: 'cherry-pick',
+    samples: {},
+    call: ({ repo }, o) => tg.cherryPick(repo, 'topic', o),
+  },
+  {
+    method: 'revert',
+    command: 'revert',
+    samples: {},
+    call: ({ repo }, o) => tg.revert(repo, 'HEAD', o),
+  },
+  {
+    method: 'checkout',
+    command: 'checkout',
+    samples: {},
+    call: ({ repo }, o) => checkout(repo, 'new-branch', o),
+  },
+  {
+    method: 'worktreeAdd',
+    command: 'worktree add',
+    samples: {},
+    call: ({ repo }, o) => tg.worktreeAdd(repo, '../light-strict-worktree', o),
+  },
+];
 
 describe("an option's 'no' value builds a --no- form the strict grammar accepts", () => {
   it.each(Object.entries(NO_VALUES))('%s', async (method, samples) => {
-    const c = CASES.find((candidate) => candidate.method === method);
+    const c = [...CASES, ...NO_VALUE_CASES].find((candidate) => candidate.method === method);
     if (c === undefined) {
       throw new Error(`no case for ${method}`);
     }
