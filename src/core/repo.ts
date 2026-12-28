@@ -176,8 +176,8 @@ export type StatusOpts = CheckedOptions<
   {
     // Existing options
     /**
-     * Ignored: `status` always reads `--porcelain=v2 -z` and returns the parsed entries, so this
-     * does not change the format. Kept so that existing code still type-checks.
+     * @deprecated Ignored: `status` always reads `--porcelain=v2 -z` and returns the parsed
+     * entries, so any value leaves the format unchanged. Kept so that existing code type-checks.
      */
     porcelain?: 1 | 2;
     /** How to show untracked files */
@@ -188,7 +188,10 @@ export type StatusOpts = CheckedOptions<
     showStash?: boolean;
     /** Compute ahead/behind counts for the branch */
     aheadBehind?: boolean;
-    /** Ignored: `status` always reads NUL-terminated output (`-z`). Kept for existing code. */
+    /**
+     * @deprecated Ignored: `status` always reads NUL-terminated output (`-z`), whatever the value.
+     * Kept so that existing code type-checks.
+     */
     nullTerminated?: boolean;
     /** How to show ignored files */
     ignored?: 'traditional' | 'no' | 'matching';
@@ -1020,7 +1023,10 @@ export type CheckoutPathOpts = CheckedOptions<
     source?: string;
     /** Suppress progress reporting */
     quiet?: boolean;
-    /** Allow overlapping paths when checking out from tree-ish */
+    /**
+     * Overlay mode (`--overlay`, Git's default for `checkout`) keeps tracked files that `source`
+     * does not have; `false` (`--no-overlay`) removes them from the index and the working tree
+     */
     overlay?: boolean;
     /** Check out 'our' version for unmerged files */
     ours?: boolean;
@@ -1071,7 +1077,10 @@ export type CommitOpts = CheckedOptions<
     // New options
     /** Suppress commit summary message */
     quiet?: boolean;
-    /** Show unified diff between HEAD and working tree */
+    /**
+     * Show the diff of the changes to be committed in the message editor (`--verbose`); with
+     * `message` or `file` no editor runs, so nothing is shown
+     */
     verbose?: boolean;
     /** Read commit message from file */
     file?: string;
@@ -1314,7 +1323,7 @@ export type MergeOpts = CheckedOptions<
      * `GIT_EDITOR` passed in the environment still runs.
      */
     continue?: boolean;
-    /** Bypass pre-merge-commit hook */
+    /** Bypass the pre-merge-commit and commit-msg hooks */
     noVerify?: boolean;
 
     // New options
@@ -1934,7 +1943,10 @@ export type CherryPickOpts = CheckedOptions<
     allowEmpty?: boolean;
     /** Allow empty commit messages */
     allowEmptyMessage?: boolean;
-    /** How to handle originally empty commits */
+    /**
+     * How to handle a commit that becomes empty because its changes are already in `HEAD`
+     * (`--empty`); a commit that was empty to begin with needs `allowEmpty`
+     */
     empty?: 'drop' | 'keep' | 'stop';
     /**
      * Keep commits that become empty (`--keep-redundant-commits`, Git's deprecated spelling of
@@ -2106,8 +2118,9 @@ export type RestoreOpts = CheckedOptions<
     worktree?: boolean;
     /** Source to restore from */
     source?: string;
-    /** Ours or theirs for conflicts */
+    /** Restore the unmerged paths from our side of the conflict (`--ours`); see also `theirs` */
     ours?: boolean;
+    /** Restore the unmerged paths from their side of the conflict (`--theirs`) */
     theirs?: boolean;
 
     // New options
@@ -2587,7 +2600,10 @@ export type LfsStatusOpts = CheckedOptions<
  * Options for LFS prune
  */
 export type LfsPruneOpts = {
-  /** Force prune (remove unreferenced objects immediately) */
+  /**
+   * Prune every object that has been pushed, including those the current checkout needs
+   * (`--force`, implies `recent`); they are downloaded again when next needed
+   */
   force?: boolean | undefined;
   /** Dry run - show what would be pruned without actually pruning */
   dryRun?: boolean | undefined;
@@ -2605,7 +2621,10 @@ export type LfsPruneOpts = {
   verifyUnreferenced?: boolean | undefined;
 
   // New options
-  /** Only prune objects not accessed recently */
+  /**
+   * Also prune objects that the `lfs.fetchrecent*` settings would keep (`--recent`), not only
+   * the older ones
+   */
   recent?: boolean | undefined;
   /** Show verbose output */
   verbose?: boolean | undefined;
@@ -2628,7 +2647,10 @@ export type LfsFetchOpts = CheckedOptions<
     include?: string | string[];
     /** Exclude patterns */
     exclude?: string | string[];
-    /** Only fetch recent objects */
+    /**
+     * Also fetch the objects of recent branches and commits (`--recent`), in addition to the
+     * ones fetched anyway
+     */
     recent?: boolean;
     /** Prune old objects after fetch */
     prune?: boolean;
@@ -2764,7 +2786,7 @@ export type LfsTrackOpts = {
   lockable?: boolean | undefined;
   /** Make files not lockable */
   notLockable?: boolean | undefined;
-  /** Don't exclude from export */
+  /** In the listing of patterns, leave out the excluded ones (`--no-excluded`) */
   noExcluded?: boolean | undefined;
   /** Don't modify .gitattributes */
   noModifyAttrs?: boolean | undefined;
@@ -3299,9 +3321,12 @@ export type RemoteInfo = {
  */
 export type RemoteAddOpts = CheckedOptions<
   {
-    /** Set up tracking for default branch */
+    /**
+     * Fetch only this branch: the remote's fetch refspec covers just `refs/heads/<track>`
+     * instead of every branch (`-t`)
+     */
     track?: string;
-    /** Only fetch specified branches */
+    /** Fetch from the new remote right after adding it (`-f`) */
     fetch?: boolean;
     /** Set up as mirror */
     mirror?: 'fetch' | 'push';
