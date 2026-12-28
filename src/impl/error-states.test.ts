@@ -101,6 +101,11 @@ describe('GitError refusal checks', () => {
     expectOnly(await failure(tg.cherryPick(repo, 'side')), 'overwrite');
     // read-tree's per-entry wording: `error: Entry 'f' not uptodate. Cannot merge.`
     expectOnly(await failure(tg.reset(repo, 'side', { mode: 'merge' })), 'overwrite');
+    // A staged change in the way: merge's own check before the strategy runs (printed without
+    // `error: ` by Git 2.34 to 2.37).
+    await tg.add(repo, 'f');
+    expectOnly(await failure(tg.merge(repo, 'side')), 'overwrite');
+    await tg.raw(repo, ['reset', '-q'], { throwOnNonZero: true });
     // rebase refuses any unstaged change without checking what it would overwrite.
     expectOnly(await failure(tg.rebase(repo, { upstream: 'side' })), 'none');
     await tg.raw(repo, ['checkout', '--', 'f'], { throwOnNonZero: true });

@@ -38,12 +38,16 @@ export function hasUnresolvedConflict(stderr: string): boolean {
 
 /**
  * unpack-trees.c (the porcelain messages that name the command, and the plain ones that name an
- * entry), merge.c / merge-ort-wrappers.c before a merge strategy runs, and sequencer.c.
+ * entry), merge.c / merge-ort-wrappers.c before a merge strategy runs (a staged change in the
+ * way), and sequencer.c.
  */
 const LOCAL_CHANGES: readonly RegExp[] = [
   /^error: Your local changes to the following files would be overwritten by .+:$/,
+  // merge-ort-wrappers.c of Git 2.34 to 2.37 prints merge's own check without `error: `.
+  /^Your local changes to the following files would be overwritten by merge:$/,
   /^error: The following untracked working tree files would be (?:overwritten|removed) by .+:$/,
   /^error: Updating the following directories would lose untracked files in them:$/,
+  /^error: Updating '.*' would lose untracked files in it$/,
   /^error: Entry '.*' (?:not uptodate|would be overwritten by merge)\. Cannot merge\.$/,
   /^error: Untracked working tree file '.*' would be (?:overwritten|removed) by merge\.$/,
   /^error: your local changes would be overwritten by .+\.$/,

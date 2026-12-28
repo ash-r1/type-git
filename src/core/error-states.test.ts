@@ -32,6 +32,9 @@ describe('GitError refusal checks', () => {
     'error: Updating the following directories would lose untracked files in them:\n\td\n',
     "error: Entry 'f' not uptodate. Cannot merge.\nfatal: Could not reset index file to revision 'side'.\n",
     "error: Entry 'f' would be overwritten by merge. Cannot merge.\n",
+    "error: Updating 'd' would lose untracked files in it\n",
+    // Git 2.34 to 2.37, for a staged change in the way of merge.
+    'Your local changes to the following files would be overwritten by merge:\n  f\nPlease commit your changes or stash them before you merge.\nAborting\n',
     "error: Untracked working tree file 'g' would be overwritten by merge.\n",
     'error: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\n',
     // After a progress update that ends with a bare carriage return.
@@ -63,6 +66,7 @@ describe('GitError refusal checks', () => {
     'remote: fatal: not a git repository (or any of the parent directories): .git\n',
     'hint: error: Merging is not possible because you have unmerged files.\n',
     'remote: error: Your local changes to the following files would be overwritten by checkout:\n',
+    'remote: Your local changes to the following files would be overwritten by merge:\n',
     // Translated messages (localizedMessages: true).
     'fatal: Git リポジトリではありません (またはどの親ディレクトリでもありません): .git\n',
     'fatal: kein Git-Repository (oder irgendeines der Elternverzeichnisse): .git\n',

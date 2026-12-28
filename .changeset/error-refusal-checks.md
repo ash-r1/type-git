@@ -16,7 +16,7 @@ Add three checks to `GitError`, in the form of `isLockConflict()`, for refusals 
 - `isNotRepository()`: Git found no repository (`fatal: not a git repository ...`), as for
   `openRepo()` on a directory outside any repository.
 
-They read Git's own English lines of `stderr` (checked with Git 2.30, 2.42, 2.56.1 and 2.98.0), so
+They read Git's own English lines of `stderr` (checked with Git 2.30, 2.33, 2.34, 2.37, 2.38, 2.41, 2.42, 2.56.1 and 2.98.0), so
 they are `false` for messages Git translated with `localizedMessages: true`. `rebase`, `pull
 --rebase` and `stash`, which refuse with `<path>: needs merge` or `cannot rebase: You have
 unstaged changes.`, and `openRepo()` on a path that does not exist are not recognized. `category`
