@@ -141,9 +141,11 @@ describe('submodule options', () => {
     const repo = await freshClone();
     await submoduleUpdate(repo, { init: true, jobs: 2 });
     expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
+    // From Git 2.39 until 2.98 --jobs=0 aborts; Git 2.98 maps 0 to the number of CPUs. type-git keeps
+    // refusing 0 on every version.
     if (atLeast(2, 39)) {
       const zero = await raw(repo, ['submodule', 'update', '--jobs=0']);
-      expect(zero.exitCode).not.toBe(0);
+      expect(zero.exitCode === 0).toBe(atLeast(2, 98));
     }
     for (const jobs of [0, -1, 1.5]) {
       await expect(submoduleUpdate(repo, { jobs })).rejects.toBeInstanceOf(GitArgumentError);
