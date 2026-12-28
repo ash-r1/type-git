@@ -1420,16 +1420,6 @@ function buildArguments(
     if (hiddenProblem) {
       throw new GitArgumentError(`${command}: [revision.exclude-hidden-order] ${hiddenProblem}`);
     }
-    const reflogProblem = REFLOG_WALK_COMMANDS.has(command)
-      ? reflogNegativeRevisionProblem(
-          state.argumentTokens as readonly unknown[],
-          spec.options,
-          command === 'reflog' || command === 'reflog show',
-        )
-      : undefined;
-    if (reflogProblem) {
-      throw new GitArgumentError(`${command}: [revision.reflog-negative] ${reflogProblem}`);
-    }
     // git grep compiles its pattern expression after option parsing, unless a zero max count
     // returns first; the runtime checks the expression grammar, the compiler accepts it.
     // With -f the pattern list also holds the file's lines (an empty file adds none), so the
@@ -1515,89 +1505,6 @@ function excludeHiddenOrderProblem(tokens: readonly unknown[]): string | undefin
       }
     } else if (flag === '--all' || flag === '--glob') {
       pending = false;
-    }
-  }
-  return undefined;
-}
-
-/**
- * Commands that read their revisions with setup_revisions, where --walk-reflogs (-g) makes
- * reflog-walk.c:add_reflog_for_walk die for every negative revision ("cannot walk reflogs for").
- * stash show and stash list are left out: they hand their words to Git differently.
- */
-const REFLOG_WALK_COMMANDS: ReadonlySet<string> = new Set([
-  'log',
-  'show',
-  'whatchanged',
-  'shortlog',
-  'rev-list',
-  'diff',
-  'diff-files',
-  'diff-index',
-  'diff-tree',
-  'cherry-pick',
-  'revert',
-  'format-patch',
-  'fast-export',
-  'backfill',
-  'last-modified',
-  'replay',
-  'blame',
-  'annotate',
-  'pickaxe',
-  'reflog',
-  'reflog show',
-]);
-
-/**
- * revision.c:setup_revisions reads options and revisions in order. Once --walk-reflogs holds
- * (reflog and reflog show start with it), each revision is added with add_reflog_for_walk, which
- * dies for an UNINTERESTING commit: a ^<rev>, either side of a <a>..<b> or <a>...<b> range (the
- * bottom is negative), and, after an odd number of --not, a plain revision. A plain word is
- * certainly a revision only after --end-of-options or before a later "--"; otherwise it may be a
- * path, so that case is left to Git. Words with ':' (a tree or blob path) and ^! (state: a root
- * commit has no parents) are left to Git too, and so is everything after --stdin or "--".
- * Checked at run time only; the option types do not track the order.
- */
-function reflogNegativeRevisionProblem(
-  tokens: readonly unknown[],
-  options: Readonly<Record<string, { key?: string } | undefined>>,
-  walkingFromStart: boolean,
-): string | undefined {
-  let walking = walkingFromStart;
-  let negated = false;
-  let endOfOptions = false;
-  const separator = tokens.findIndex(
-    (token) => Array.isArray(token) && token.length === 1 && token[0] === '--',
-  );
-  for (const [index, token] of tokens.entries()) {
-    if (Array.isArray(token)) {
-      const flag = token[0];
-      if (flag === '--' || flag === '--stdin') {
-        return undefined;
-      }
-      if (flag === '--end-of-options') {
-        endOfOptions = true;
-      } else if (typeof flag === 'string' && token.length === 1) {
-        const key = options[flag]?.key;
-        if (key === 'walk-reflogs') {
-          walking = true;
-        } else if (key === 'not') {
-          negated = !negated;
-        }
-      }
-      continue;
-    }
-    const word =
-      token !== null && typeof token === 'object' && 'operand' in token ? token.operand : undefined;
-    if (!walking || typeof word !== 'string' || word.includes(':') || word.endsWith('^!')) {
-      continue;
-    }
-    const range = word.includes('..');
-    const caret = word.length > 1 && word.startsWith('^') && !word.startsWith('^{');
-    const certainRevision = endOfOptions || index < separator;
-    if (range || (caret && !negated) || (!caret && negated && certainRevision)) {
-      return `--walk-reflogs cannot walk a negative revision (${JSON.stringify(word)}); Git dies with "cannot walk reflogs for".`;
     }
   }
   return undefined;
