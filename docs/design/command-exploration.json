@@ -172545,8 +172545,8 @@
         ]
       },
       "total": "886484858346720734400000000000",
-      "accepted": "2342583547388006400000000000",
-      "nodes": 180,
+      "accepted": "3904305912313344000000000000",
+      "nodes": 194,
       "isolatedRuleWitnesses": {
         "cli.pull.tag-shorthand": "{\"operands\":[\"origin\",\"tag\"]}",
         "cli.pull.cleanup": "{\"cleanup\":\"\",\"operands\":[]}",

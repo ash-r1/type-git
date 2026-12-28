@@ -9,9 +9,9 @@
   2.54 and later). For `commit`, `--dry-run` and the status formats, which return before the
   trailers are read, still accept it.
 - The revision commands (`log`, `show`, `rev-list` and the others) refuse `--reflog` with
-  `--graph` while `--no-walk` holds (as in `show`) and no `--not` precedes it.
+  `--graph` while `--no-walk` holds (as in `show`) and no `--not` appears anywhere.
 - They also refuse, at run time only, a `--exclude-hidden` given again before `--all` or `--glob`
   consumes it, or followed by `--branches`, `--tags` or `--remotes`.
 - `pull` refuses a final `--no-ipv4` or `--no-ipv6`, which it passes to fetch, where Git 2.42 and
   later have no negative form, and a `--signoff` with a value, which it passes to merge or rebase,
-  whose `--signoff` takes none.
+  whose `--signoff` takes none (unless `--dry-run` stops pull after fetch).

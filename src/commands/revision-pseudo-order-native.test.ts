@@ -85,10 +85,10 @@ const words = (tokens: unknown[]): string[] =>
 describe('revision pseudo-options read in order', () => {
   let root: string;
   let env: Record<string, string>;
-  const native = (args: string[]) => {
+  const native = (args: string[], input = '') => {
     const result = spawnSync('git', ['-C', root, ...args], {
       env,
-      input: '',
+      input,
       encoding: 'utf8',
       timeout: 30_000,
     });
@@ -156,5 +156,14 @@ describe('revision pseudo-options read in order', () => {
         stderr: '',
       });
     }
+  });
+
+  // Lines read by --stdin can consume a pending --exclude-hidden (Git 2.42 and later), so the
+  // check leaves everything after --stdin to Git.
+  it.skipIf(!gitAtLeast(2, 42))('leaves the order after --stdin to Git', () => {
+    const tokens = [['--exclude-hidden', 'fetch'], ['--stdin'], ['--branches']];
+    expect(accepted({ command: 'log', tokens, valid: true })).toBe(true);
+    const result = native(['log', ...words(tokens)], '--all\n');
+    expect({ status: result.status, stderr: result.stderr }).toEqual({ status: 0, stderr: '' });
   });
 });

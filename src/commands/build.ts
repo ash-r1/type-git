@@ -1479,8 +1479,10 @@ function buildArguments(
  * revision.c:handle_revision_pseudo_opt reads the pseudo-options in order: --exclude-hidden
  * holds until --all, --glob, --branches, --tags or --remotes consumes it, a second one before
  * that dies, and --branches, --tags or --remotes (with or without a pattern) refuse a pending
- * one. Git marks it pending in every repository (the config callback runs for any entry), so the
- * order alone decides. Checked at run time only; the option types do not track the order.
+ * one. Git marks it pending only when the config callback sees an entry; git init and git clone
+ * always write some, so a repository with no config entries anywhere is not covered. --stdin can
+ * supply --all or --glob lines (Git 2.42 and later), so the scan leaves everything after it to
+ * Git. Checked at run time only; the option types do not track the order.
  */
 function excludeHiddenOrderProblem(tokens: readonly unknown[]): string | undefined {
   let pending = false;
@@ -1489,7 +1491,7 @@ function excludeHiddenOrderProblem(tokens: readonly unknown[]): string | undefin
       continue;
     }
     const flag = token[0];
-    if (flag === '--' || flag === '--end-of-options') {
+    if (flag === '--' || flag === '--end-of-options' || flag === '--stdin') {
       return undefined;
     }
     if (flag === '--exclude-hidden') {

@@ -25721,8 +25721,14 @@
         }
       ],
       "origin": "git",
-      "reason": "Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value.",
-      "source": "Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c"
+      "reason": "Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value. --dry-run stops after fetch, and a pull into an unborn branch runs neither (repository state, not covered).",
+      "source": "Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c",
+      "guard": [
+        {
+          "key": "dry-run",
+          "test": "inactive"
+        }
+      ]
     },
     {
       "id": "cli.pull.signoff-value-empty",
@@ -25735,8 +25741,14 @@
         }
       ],
       "origin": "git",
-      "reason": "Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value.",
-      "source": "Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c"
+      "reason": "Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value. --dry-run stops after fetch, and a pull into an unborn branch runs neither (repository state, not covered).",
+      "source": "Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c",
+      "guard": [
+        {
+          "key": "dry-run",
+          "test": "inactive"
+        }
+      ]
     }
   ],
   "rev-parse": [

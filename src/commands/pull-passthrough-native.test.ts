@@ -19,6 +19,8 @@ const CASES: { tokens: unknown[]; valid: boolean }[] = [
   { tokens: [['--signoff', 'value'], ['--signoff']], valid: true },
   { tokens: [['--signoff', 'value'], ['--no-signoff']], valid: true },
   { tokens: [['--signoff']], valid: true },
+  { tokens: [['--dry-run'], ['--signoff', 'value']], valid: true },
+  { tokens: [['--dry-run'], ['--signoff', '']], valid: true },
 ];
 
 describe('pull options passed on to fetch, merge and rebase', () => {
