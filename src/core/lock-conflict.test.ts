@@ -68,6 +68,16 @@ describe('lock conflicts', () => {
     // Section rename/removal gives no reason, so a lock and a permission failure look alike.
     ['error: could not lock config file .git/config', 'unknown'],
     ["error: could not lock '.git/MERGE_MSG': Permission denied", 'permission'],
+    // Lowercase die_errno() messages (wrapper.c xopen()), and unlink failures.
+    ["fatal: unable to create '/repo/out.txt': Permission denied", 'permission'],
+    ["warning: x\nerror: unable to unlink '/repo/f': Permission denied", 'permission'],
+    ["remote: error: unable to unlink '/srv/r.git/f': Permission denied", 'unknown'],
+    // CRLF line ends and a progress line ending in a bare carriage return.
+    ['error: could not lock config file C:/r/.git/config: Permission denied\r\n', 'permission'],
+    [
+      "Rebasing (1/2)\rerror: cannot lock ref 'refs/heads/main': is at 1 but expected 2",
+      'permission',
+    ],
     // A lock in the remote repository is not this repository's lock, colored or not (the
     // remote's `color.ui` colors its `error:`).
     [
@@ -83,9 +93,17 @@ describe('lock conflicts', () => {
     ["fatal: Unable to create '/repo/out.txt': File exists.", 'unknown'],
     ["hint: Unable to create '/repo/.git/index.lock': File exists.", 'unknown'],
     ['CONFLICT (content): Merge conflict in index.lock', 'conflict'],
+    ["hint: error: cannot lock ref 'refs/heads/main'", 'unknown'],
   ])('does not count %j (category %s)', (stderr, category) => {
     expect(new GitError('NonZeroExit', 'failed', { stderr }).isLockConflict()).toBe(false);
     expect(detectErrorCategory(stderr)).toBe(category);
+  });
+
+  it('keeps a conflict a conflict when a lock line follows it', () => {
+    const stderr =
+      "CONFLICT (content): Merge conflict in f\nfatal: Unable to create '/r/.git/index.lock': File exists.\n";
+    expect(new GitError('NonZeroExit', 'failed', { stderr }).isLockConflict()).toBe(true);
+    expect(detectErrorCategory(stderr)).toBe('conflict');
   });
 
   it('needs stderr', () => {

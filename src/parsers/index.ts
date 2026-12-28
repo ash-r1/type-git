@@ -1093,15 +1093,19 @@ const ERROR_PATTERNS: Array<{
   // `fatal:` / `error:` line (`fatal: cannot lock ref ...` from branch and commit, `error: could
   // not delete reference <ref>: cannot lock ref ...` from newer `branch -d`), and Git's own
   // `error: cannot lock ref` lines. A `remote: error: cannot lock ref` line is the remote's, which
-  // the remote's configuration may color, and does not count (as for isLockConflict).
+  // the remote's configuration may color, and does not count (as for isLockConflict); nor do the
+  // other `remote:` lines below. Hook output that prints such a line itself cannot be told apart.
   { pattern: { test: hasLockConflict }, category: 'permission' },
   { pattern: /^error: cannot lock ref /m, category: 'permission' },
-  { pattern: /^(?:error|fatal): .*Unable to create .*Permission denied/m, category: 'permission' },
+  {
+    pattern: /^(?:error|fatal): .*[Uu]nable to create .*Permission denied/m,
+    category: 'permission',
+  },
   {
     pattern: /^error: could not lock (?:config file .*|'.*'): Permission denied\r?$/m,
     category: 'permission',
   },
-  { pattern: /error:\s*unable to unlink.*Permission denied/i, category: 'permission' },
+  { pattern: /^(?:error|fatal): .*unable to unlink .*Permission denied/m, category: 'permission' },
 
   // Corruption errors
   { pattern: /fatal:\s*bad object/i, category: 'corruption' },
