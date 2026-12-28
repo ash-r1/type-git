@@ -173,8 +173,9 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     'pull',
     'gpgSign',
     opts?.gpgSign,
-    typeof opts?.gpgSign === 'boolean' || typeof opts?.gpgSign === 'string',
-    "a boolean, a key ID or 'no'",
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
   );
   if (opts?.gpgSign !== undefined) {
     if (opts.gpgSign === 'no') {

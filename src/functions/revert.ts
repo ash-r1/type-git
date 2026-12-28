@@ -127,8 +127,9 @@ export async function revert(
     'revert',
     'gpgSign',
     opts?.gpgSign,
-    typeof opts?.gpgSign === 'boolean' || typeof opts?.gpgSign === 'string',
-    "a boolean, a key ID or 'no'",
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
   );
   if (opts?.gpgSign === 'no') {
     args.push('--no-gpg-sign');

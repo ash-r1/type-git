@@ -7,6 +7,7 @@ A value outside an option's type, as JavaScript callers or untyped input pass it
 - `pull()`: `rebase`, `recurseSubmodules`, `log`, `gpgSign`
 - `merge()`: `log`, `gpgSign`
 - `cherryPick()`, `revert()`, `rebase()`: `gpgSign` (a boolean, a key ID or `'no'`)
+- `merge()`, `pull()`, `rebase()`, `revert()`, `cherryPick()`: an empty `gpgSign`, which used to become a bare `-S` and sign with the default key
 - `fetch()`: `recurseSubmodules`
 - `push()`: `recurseSubmodules` (an empty string included), `signed` (`'yes'` included; use `true`)
 - `diff()`: `detectRenames`, `detectCopies`, `detectRewrites` (a boolean or a string such as `'50%'`)

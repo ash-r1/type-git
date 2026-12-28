@@ -72,6 +72,16 @@ describe('option values outside the type', () => {
     ],
     ['revert gpgSign', (r) => tg.revert(r, 'HEAD', { gpgSign: 1 as never }), 'revert: gpgSign'],
     ['rebase gpgSign', (r) => tg.rebase(r, { gpgSign: 1 as never }), 'rebase: gpgSign must be'],
+    // An empty key ID would become a bare -S, which signs with the default key.
+    ['merge empty gpgSign', (r) => tg.merge(r, 'topic', { gpgSign: '' }), 'merge: gpgSign must'],
+    ['pull empty gpgSign', (r) => tg.pull(r, { gpgSign: '' }), 'pull: gpgSign must be'],
+    ['rebase empty gpgSign', (r) => tg.rebase(r, { gpgSign: '' }), 'rebase: gpgSign must be'],
+    ['revert empty gpgSign', (r) => tg.revert(r, 'HEAD', { gpgSign: '' }), 'revert: gpgSign'],
+    [
+      'cherryPick empty gpgSign',
+      (r) => tg.cherryPick(r, 'topic', { gpgSign: '' }),
+      'cherryPick: gpgSign must be',
+    ],
     [
       'fetch recurseSubmodules',
       (r) => tg.fetch(r, { recurseSubmodules: bogus }),
