@@ -6,10 +6,12 @@
  *
  * const head = await plumbing.revParse(repo, 'HEAD');
  * const files = await plumbing.lsTree(repo, 'HEAD', { recursive: true, nameOnly: true });
+ * const untracked = await plumbing.lsFiles(repo, { others: true, excludeStandard: true });
  * ```
  */
 
 export { checkIgnore } from '../functions/check-ignore.js';
+export { lsFiles } from '../functions/ls-files.js';
 export { lsTree } from '../functions/ls-tree.js';
 export {
   isAncestor,

@@ -32,6 +32,7 @@ import {
   FETCH,
   FORBIDDEN,
   LOG,
+  LS_FILES,
   MERGE,
   PULL,
   PUSH,
@@ -82,6 +83,12 @@ const CASES: Case[] = [
     call: ({ repo }, o) => tg.status(repo, o),
   },
   { method: 'log', command: 'log', samples: LOG, call: ({ repo }, o) => tg.log(repo, o) },
+  {
+    method: 'lsFiles',
+    command: 'ls-files',
+    samples: LS_FILES,
+    call: ({ repo }, o) => tg.lsFiles(repo, o as never),
+  },
   {
     method: 'diff',
     command: 'diff',

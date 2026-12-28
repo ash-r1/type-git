@@ -16,6 +16,7 @@ import type {
   CommitOpts,
   DiffOpts,
   FetchOpts,
+  LsFilesOpts,
   LogOpts,
   MergeOpts,
   PullOpts,
@@ -520,3 +521,27 @@ export const STASH_APPLY_WITH_LABELS = {
   labelBase: 'base',
 } satisfies Samples<StashApplyOpts & StashApplyLabelOpts>;
 
+
+export const LS_FILES = {
+  cached: true,
+  deleted: true,
+  modified: true,
+  others: true,
+  ignored: withOptions(true, { others: true, excludeStandard: true }),
+  killed: true,
+  unmerged: true,
+  stage: true,
+  tags: true,
+  eol: true,
+  directory: withOptions(true, { others: true }),
+  noEmptyDirectory: withOptions(true, { others: true, directory: true }),
+  exclude: withOptions(['*.log'], { others: true }),
+  excludeFrom: withOptions('.gitignore', { others: true }),
+  excludeStandard: withOptions(true, { others: true }),
+  errorUnmatch: withOptions(true, { paths: ['file.txt'] }),
+  withTree: 'HEAD',
+  recurseSubmodules: true,
+  deduplicate: true,
+  sparse: true,
+  paths: ['file.txt'],
+} satisfies Samples<LsFilesOpts>;

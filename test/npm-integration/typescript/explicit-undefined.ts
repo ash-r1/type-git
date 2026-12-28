@@ -66,6 +66,7 @@ import type {
   LfsUnlockOpts,
   LogOpts,
   LsRemoteOpts,
+  LsFilesOpts,
   LsTreeOpts,
   MergeBaseOpts,
   MergeControlOpts,
@@ -225,6 +226,7 @@ expectType<true>(true as NoneRefuse<LfsTrackOpts>);
 expectType<true>(true as NoneRefuse<LfsUnlockOpts>);
 expectType<true>(true as NoneRefuse<LogOpts>);
 expectType<true>(true as NoneRefuse<LsRemoteOpts>);
+expectType<true>(true as NoneRefuse<LsFilesOpts>);
 expectType<true>(true as NoneRefuse<LsTreeOpts>);
 expectType<true>(true as NoneRefuse<MergeBaseOpts>);
 expectType<true>(true as NoneRefuse<MergeControlOpts>);

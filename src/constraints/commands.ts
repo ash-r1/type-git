@@ -23,6 +23,7 @@ import { lfsPullConstraints } from './commands/lfs-pull.js';
 import { lfsPushConstraints } from './commands/lfs-push.js';
 import { lfsStatusConstraints } from './commands/lfs-status.js';
 import { logConstraints } from './commands/log.js';
+import { lsFilesConstraints } from './commands/ls-files.js';
 import { lsRemoteConstraints } from './commands/ls-remote.js';
 import { lsTreeConstraints } from './commands/ls-tree.js';
 import { mergeConstraints } from './commands/merge.js';
@@ -62,6 +63,7 @@ export const COMMAND_CONSTRAINTS = {
   clone: cloneConstraints,
   init: initConstraints,
   lsRemote: lsRemoteConstraints,
+  lsFiles: lsFilesConstraints,
   lsTree: lsTreeConstraints,
   status: statusConstraints,
   log: logConstraints,
