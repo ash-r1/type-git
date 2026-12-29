@@ -130,9 +130,9 @@ export const witness63: DescribeOpts = {};
 // @ts-expect-error describe.contains-describe-options
 export const witness64: DescribeOpts = {"contains":true,"tags":true};
 // @ts-expect-error describe.contains-all-match
-export const witness65: DescribeOpts = {"all":true,"contains":true,"match":"value"};
+export const witness65: DescribeOpts = {"all":true,"contains":true,"match":""};
 // @ts-expect-error describe.contains-all-exclude
-export const witness66: DescribeOpts = {"all":true,"contains":true,"exclude":"value"};
+export const witness66: DescribeOpts = {"all":true,"contains":true,"exclude":""};
 import type { CheckoutBranchOpts } from '../../src/core/repo.js';
 export const witness67: CheckoutBranchOpts = {};
 // @ts-expect-error checkoutBranch.createBranch-forceCreateBranch-detach-orphan

@@ -274,6 +274,10 @@ group('describe', () => {
       [undefined, { contains: true, all: true, match: 'v*' }],
       // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, all: true, exclude: 'v*' }],
+      // @ts-expect-error -- an empty pattern is sent, so the same refusal applies
+      [undefined, { contains: true, all: true, match: '' }],
+      // @ts-expect-error -- an empty pattern is sent, so the same refusal applies
+      [undefined, { contains: true, all: true, exclude: '' }],
       [undefined, { dirty: ':wip' }],
       [undefined, { dirty: '-not-broken', broken: true, long: true }],
       [undefined, { dirty: true, broken: '-dirty', long: true }],

@@ -1736,12 +1736,12 @@
       ]
     },
     "total": "96446700",
-    "accepted": "64313352",
+    "accepted": "64312392",
     "nodes": 110,
     "isolatedRuleWitnesses": {
       "describe.contains-describe-options": "{\"contains\":true,\"tags\":true}",
-      "describe.contains-all-match": "{\"all\":true,\"contains\":true,\"match\":\"value\"}",
-      "describe.contains-all-exclude": "{\"all\":true,\"contains\":true,\"exclude\":\"value\"}"
+      "describe.contains-all-match": "{\"all\":true,\"contains\":true,\"match\":\"\"}",
+      "describe.contains-all-exclude": "{\"all\":true,\"contains\":true,\"exclude\":\"\"}"
     }
   },
   {
