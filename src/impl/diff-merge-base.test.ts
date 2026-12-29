@@ -55,8 +55,10 @@ describe('diff mergeBase', () => {
   it.skipIf(USE_LEGACY_VERSION)(
     'Git itself rejects --merge-base without a revision or --cached',
     () => {
-      expect(run('diff', '--merge-base').status).toBe(129);
-      expect(run('diff', '--merge-base', '--', 'a.txt').status).toBe(129);
+      // Git before 2.43 also refuses them, but with exit code 255 (die) instead of 129 (usage).
+      const refused = gitAtLeast(2, 43) ? 129 : 255;
+      expect(run('diff', '--merge-base').status).toBe(refused);
+      expect(run('diff', '--merge-base', '--', 'a.txt').status).toBe(refused);
       expect(run('diff', '--merge-base', '--cached').status).toBe(0);
       expect(run('diff', '--merge-base', 'side').status).toBe(0);
     },

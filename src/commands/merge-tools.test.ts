@@ -285,7 +285,7 @@ describe('merge strategies and tool frontends', () => {
     expect(version.status).toBe(0);
     const match = /git version (\d+)\.(\d+)/.exec(version.stdout);
     expect(match).not.toBe(null);
-    const modern = Number(match?.[1]) > 2 || (Number(match?.[1]) === 2 && Number(match?.[2]) >= 55);
+    const modern = Number(match?.[1]) > 2 || (Number(match?.[1]) === 2 && Number(match?.[2]) >= 49);
     for (const flag of ['-S', '-G'] as const) {
       expect(() =>
         commandArguments('difftool', [[flag, ''], { operand: 'HEAD' }, { operand: 'HEAD' }], true),
@@ -301,6 +301,7 @@ describe('merge strategies and tool frontends', () => {
       expect(overwritten.error).toBeUndefined();
       expect(overwritten.signal).toBe(null);
       if (!modern) {
+        // Releases before Git 2.49 take the last value instead of refusing the empty one.
         expect(overwritten.status, overwritten.stderr).toBe(0);
         continue;
       }

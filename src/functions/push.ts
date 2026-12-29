@@ -14,6 +14,7 @@ import { push as pushRepository } from '../internal/transport.js';
  * ```
  */
 export async function push(repo: Repo, opts?: PushOpts & ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   return pushRepository(runner, context, opts);
 }

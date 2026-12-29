@@ -251,7 +251,8 @@ export async function blame(
   path: string,
   opts?: BlameOpts & ExecOpts,
 ): Promise<BlameResult> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // The path follows `--`, so a name starting with '-' is a path, not an option.
   const args = blameArgs(path, opts);
   const result = await runner.runOrThrow(context, args, { signal: opts?.signal });

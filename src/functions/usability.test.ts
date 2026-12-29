@@ -184,6 +184,41 @@ describe('usability fixes', () => {
     ).rejects.toThrow(GitArgumentError);
   });
 
+  it("pull with rebase 'no' merges whatever pull.rebase says; false leaves it to the config", async () => {
+    async function diverged(): Promise<WorktreeRepo> {
+      const origin = await fresh();
+      const copy = (await clone(
+        git,
+        origin.workdir,
+        join(tempDir, `copy-${counter}`),
+      )) as WorktreeRepo;
+      await writeFile(join(origin.workdir, 'f'), 'upstream\n');
+      await run(origin, ['commit', '-q', '-am', 'upstream']);
+      await writeFile(join(copy.workdir, 'g'), 'local\n');
+      await run(copy, ['add', 'g']);
+      await run(copy, ['commit', '-q', '-m', 'local']);
+      return copy;
+    }
+    const parents = async (target: WorktreeRepo): Promise<number> =>
+      (await run(target, ['log', '-1', '--format=%P'])).split(' ').length;
+
+    // No pull.rebase or pull.ff: 'no' merges, where Git 2.34 and later refuse a bare pull.
+    const plain = await diverged();
+    await pull(plain, { remote: 'origin', branch: 'main', rebase: 'no' });
+    expect(await parents(plain)).toBe(2);
+
+    const merged = await diverged();
+    await run(merged, ['config', 'pull.rebase', 'true']);
+    await pull(merged, { remote: 'origin', branch: 'main', rebase: 'no' });
+    expect(await parents(merged)).toBe(2);
+
+    const rebased = await diverged();
+    await run(rebased, ['config', 'pull.rebase', 'true']);
+    await pull(rebased, { remote: 'origin', branch: 'main', rebase: false });
+    expect(await parents(rebased)).toBe(1);
+    expect(await run(rebased, ['log', '-2', '--format=%s'])).toBe('local\nupstream');
+  });
+
   it('conflict paths pass to add() from a subdirectory with :(top,literal)', async () => {
     const repo = await fresh();
     // A conflicting path with glob characters, next to a modified file the glob would match.

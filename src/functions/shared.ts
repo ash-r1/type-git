@@ -12,7 +12,8 @@ export async function exitCodeAnswer(
   whenZero: boolean,
   opts?: ExecOpts,
 ): Promise<boolean> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.run(context, args, { signal: opts?.signal });
   if (!(result.aborted || result.signal)) {
     if (result.exitCode === 0) {

@@ -20,6 +20,23 @@ import { createBunAdapters, createContext } from '../../src/adapters/bun/index.j
  */
 const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
+/**
+ * On Windows, start Windows PowerShell once. Git for Windows' `sleep` holds the pipes until the
+ * adapter's PowerShell ends it after a kill, and PowerShell's first start on a fresh machine can
+ * take seconds.
+ */
+function warmWindowsPowerShell(): void {
+  if (process.platform === 'win32') {
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
+    Bun.spawnSync([
+      join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      '-NoProfile',
+      '-Command',
+      '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+    ]);
+  }
+}
+
 describe('BunExecAdapter', () => {
   const adapter = new BunExecAdapter();
 
@@ -141,6 +158,18 @@ describe('BunExecAdapter', () => {
 
       const result = await resultPromise;
       expect(result.aborted).toBe(true);
+    });
+
+    test('reports exit code -1 for a process stopped by a signal', async () => {
+      const result = await adapter.spawn({ argv: ['sh', '-c', 'kill -TERM $$'] });
+      if (process.platform === 'win32') {
+        // Windows has no signals: Git for Windows' sh ends itself with an exit code instead.
+        expect(result.signal).toBeUndefined();
+        expect(result.exitCode).not.toBe(0);
+      } else {
+        expect(result.signal).toBe('SIGTERM');
+        expect(result.exitCode).toBe(-1);
+      }
     });
 
     test('kills with killSignal on abort', async () => {
@@ -300,6 +329,45 @@ describe('BunExecAdapter', () => {
 
       expect(lines).toEqual(['line1', 'line2']);
       expect(result.exitCode).toBe(0);
+    });
+
+    test('stops the process when the caller stops reading stdout', async () => {
+      const handle = adapter.spawnStreaming({
+        // Bounded, so that a writer that is not stopped fails the test instead of hanging it. Perl
+        // exits on a write error (a shell loop ignores it and runs on), as Git does.
+        argv: ['perl', '-e', 'print "line\\n" for 1 .. 1_000_000'],
+      });
+      let count = 0;
+      for await (const _line of handle.stdout) {
+        if (++count === 3) {
+          break;
+        }
+      }
+      // As in Node: the closed pipe stops the writer, instead of the output being collected forever.
+      const result = await handle.wait();
+      if (process.platform === 'darwin' || process.platform === 'win32') {
+        // Bun on macOS starts its children with SIGPIPE blocked, and Windows has no signals: the
+        // writer gets EPIPE instead and exits on it (Git with exit code 141 on macOS).
+        expect(result.exitCode).not.toBe(0);
+      } else {
+        expect(result.signal).toBe('SIGPIPE');
+        expect(result.exitCode).toBe(-1);
+      }
+    });
+
+    test('returns at once when the caller stops reading stderr', async () => {
+      warmWindowsPowerShell();
+      const handle = adapter.spawnStreaming({
+        argv: ['sh', '-c', 'echo err >&2; sleep 5'],
+      });
+      const started = Date.now();
+      for await (const _line of handle.stderr) {
+        break;
+      }
+      handle.kill('SIGKILL');
+      const result = await handle.wait();
+      expect(result.signal).toBe('SIGKILL');
+      expect(Date.now() - started < 3000).toBe(true);
     });
 
     test('can kill process', async () => {

@@ -24,7 +24,7 @@ export async function globalConfigGet<K extends ConfigKey>(
   key: K,
   opts?: ExecOpts,
 ): Promise<ConfigSchema[K] | undefined> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const values = await readTypedConfig(runner, { type: 'global' }, key, opts);
   return values.at(-1);
 }
@@ -39,7 +39,7 @@ export async function globalConfigGetAll<K extends ConfigKey>(
   key: K,
   opts?: ExecOpts,
 ): Promise<ConfigSchema[K][]> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   return readTypedConfig(runner, { type: 'global' }, key, opts, true);
 }
 
@@ -54,7 +54,7 @@ export async function globalConfigSet<K extends ConfigKey>(
   value: ConfigSchema[K],
   opts?: ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   await runner.runOrThrow(
     { type: 'global' },
     ['config', '--global', '--', checkedConfigKey('globalConfigSet', 'key', key), String(value)],
@@ -75,7 +75,7 @@ export async function globalConfigAdd<K extends ConfigKey>(
   value: ConfigSchema[K],
   opts?: ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   await runner.runOrThrow(
     { type: 'global' },
     [
@@ -100,7 +100,7 @@ export async function globalConfigUnset<K extends ConfigKey>(
   key: K,
   opts?: ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   await runner.runOrThrow(
     { type: 'global' },
     ['config', '--global', '--unset', checkedConfigKey('globalConfigUnset', 'key', key)],
@@ -140,7 +140,7 @@ export async function globalConfigGetRaw(
   key: string,
   opts?: ConfigGetOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   return readConfig(runner, { type: 'global' }, key, opts);
 }
 
@@ -155,7 +155,7 @@ export async function globalConfigSetRaw(
   value: string,
   opts?: ConfigSetOpts & ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const args = ['config', '--global'];
 
   if (opts?.add) {
@@ -179,7 +179,7 @@ export async function globalConfigUnsetRaw(
   key: string,
   opts?: ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   await runner.runOrThrow(
     { type: 'global' },
     ['config', '--global', '--unset', checkedConfigKey('globalConfigUnsetRaw', 'key', key)],
@@ -198,6 +198,6 @@ export async function globalConfigList(
   ctx: GitContext,
   opts?: GlobalConfigListOpts & ExecOpts,
 ): Promise<ConfigEntry[]> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   return listConfig(runner, { type: 'global' }, opts);
 }

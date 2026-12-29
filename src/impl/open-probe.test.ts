@@ -576,8 +576,12 @@ describe('open with an absolute path that is not a directory', () => {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  /** Node adapters whose spawn fails as `spawn git ENOENT` when started in `cwd`. */
-  function failingIn(cwd: string, fs?: Partial<RuntimeAdapters['fs']>): RuntimeAdapters {
+  /** Node adapters whose spawn fails as `spawn git ENOENT` (or `message`) when started in `cwd`. */
+  function failingIn(
+    cwd: string,
+    fs?: Partial<RuntimeAdapters['fs']>,
+    message = 'spawn git ENOENT',
+  ): RuntimeAdapters {
     const node = createNodeAdapters();
     return {
       // Keep the adapter's prototype methods (`exists`, ...) and override only `fs`'s.
@@ -586,11 +590,23 @@ describe('open with an absolute path that is not a directory', () => {
         getCapabilities: () => node.exec.getCapabilities(),
         spawn: (options: SpawnOptions, handlers) =>
           options.cwd === cwd
-            ? Promise.reject(new Error('spawn git ENOENT'))
+            ? Promise.reject(new Error(message))
             : node.exec.spawn(options, handlers),
       },
     };
   }
+
+  it('reads the Deno wording of a missing working directory', async () => {
+    const missing = join(base, 'missing');
+    const git = {
+      runtime: failingIn(missing, undefined, `Failed to spawn 'git': No such cwd '${missing}'`),
+    };
+
+    await expect(tg.openRepo(git, missing)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+    });
+  });
 
   it('asks Git when a file reads as a directory, as on Windows', async () => {
     const file = join(base, 'file.txt');

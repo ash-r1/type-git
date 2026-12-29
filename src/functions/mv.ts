@@ -19,7 +19,8 @@ export async function mv(
   destination: string,
   opts?: MvOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['mv'];
 
   if (opts?.force) {

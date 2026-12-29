@@ -406,7 +406,9 @@ try {
 ```
 
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
-usual decisions. `category` is read from Git's English messages and is `'unknown'` when none
+usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict),
+`error.wouldOverwriteLocalChanges()` and `error.isNotRepository()` tell the common refusals
+apart. `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 
 Many invalid literal values are refused before that, at compile time. The type in the error then
@@ -739,11 +741,18 @@ Some flags require newer Git versions; LFS JSON queries require a compatible Git
 
 ### Audit status
 
-Every strict command scope has generated option types, but a scope counts as audited only when
-its constraints have been checked against the source of the pinned Git release (2.56.1) and
-independent Git runs under the [completion criterion](docs/design/audit-completion.md). Having a typed API is not the same
-as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
-coverage.
+This status is about the option grammar of the strict `command()` (`type-git/strict`). Every
+strict command scope has generated option types, but a scope counts as audited only when its
+constraints have been checked against the source of the pinned Git release (2.56.1) and
+independent Git runs under the [completion criterion](docs/design/audit-completion.md). Having a
+typed API is not the same as having an audited one, and passing a finite set of Git runs is not
+proof of exhaustive coverage. The reverse holds too: several audited commands, such as
+`ls-files`, `for-each-ref`, `cat-file`, `reflog`, `notes`, `sparse-checkout`, `bisect`, `am` and
+`apply`, have no command function yet and are reached through `command()` or `raw()` only. The
+command functions that have a constraint table (`status()`, `commit()`, ...) check option
+combinations against it, as [option constraints](docs/design/option-constraints.md) describes;
+the others check only the combinations their own code refuses, so an audited command does not
+make every combination of its function checked.
 
 - **Audited (184 of 433 scopes):** `status`, `add` with its alias `stage`, `branch`, `diff`, `diff
   --no-index`, `log`, `show`, `commit`, `init` with its alias `init-db`, `switch`, `restore`,
@@ -791,9 +800,10 @@ and typed API exceptions separately.
 - **Node.js**: Unit and real-Git integration tests run in CI on Linux, Windows and macOS
   with Node.js 20, 22, and 24. A separate job checks legacy Git 2.25 compatibility.
 - **Bun and Deno**: Adapter smoke tests and a shared repository contract suite run on Linux,
-  and Windows-specific platform tests (working directory errors, lock files left by an abort)
-  run on Windows. Their test coverage is narrower than Node.js; cross-runtime behavior still
-  needs more real-application feedback.
+  the smoke tests also on macOS and Windows, and platform tests (working directory errors, lock
+  files left by an abort, and an aborted `clone`, `fetch` and `push` stopping Git's remote
+  helper) run on Linux, macOS and Windows. Their test coverage is narrower than Node.js;
+  cross-runtime behavior still needs more real-application feedback.
 - **Package distribution**: CI installs the npm tarball and checks ESM, CommonJS,
   and TypeScript consumers. Repository API type assertions are also compiled in CI.
 - **LFS**: Automated tests cover command construction, progress callback wiring,

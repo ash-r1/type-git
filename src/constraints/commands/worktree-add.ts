@@ -24,7 +24,8 @@ export const worktreeAddConstraints = [
     kind: 'exclusive',
     keys: ['detach', 'track'],
     origin: 'git',
-    reason: '--track only applies to a branch that -b creates; Git refuses it with --detach.',
+    reason:
+      '--track and --no-track only apply to a branch that -b creates; Git refuses them with --detach.',
     source: git('builtin/worktree.c'),
   },
   {
@@ -49,6 +50,16 @@ export const worktreeAddConstraints = [
     keys: ['orphan', 'commitish'],
     origin: 'git',
     reason: 'An orphan worktree cannot take a commit-ish.',
+    source: git('builtin/worktree.c'),
+  },
+  {
+    id: 'worktreeAdd.guessRemote-branch',
+    kind: 'conflicts',
+    when: equal('guessRemote', true),
+    others: [present('branch'), present('forceBranch')],
+    origin: 'type-git',
+    reason:
+      'Git reads --guess-remote only for the branch it names after the path. With -b or -B it ignores it and starts the new branch at HEAD, not at the same-named remote-tracking branch; leave guessRemote out and pass the remote-tracking branch as commitish instead.',
     source: git('builtin/worktree.c'),
   },
   {

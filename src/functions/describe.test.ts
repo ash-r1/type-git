@@ -234,16 +234,26 @@ group('describe', () => {
     const refused: [string | undefined, DescribeOpts][] = [
       ['HEAD', { dirty: true }],
       ['HEAD', { broken: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, long: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, dirty: true }],
       [undefined, { abbrev: 0, long: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, broken: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, abbrev: 8 }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, candidates: 3 }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, exactMatch: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, firstParent: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, tags: true }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, all: true, match: 'v*' }],
+      // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, all: true, exclude: 'v*' }],
       [undefined, { dirty: ':wip' }],
       [undefined, { dirty: '-not-broken', broken: true, long: true }],

@@ -2,8 +2,10 @@ import { readBytes } from '../../internal/bytes.js';
 import {
   abortKillSignal,
   outputUntilAbortedExit,
+  settleWithinAbortGrace,
   untilAbortGrace,
 } from '../../internal/kill-signal.js';
+import { outputTooLarge, V8_MAX_STRING_LENGTH } from '../../internal/output-limit.js';
 /**
  * Deno ExecAdapter implementation
  *
@@ -22,9 +24,17 @@ import type { Capabilities } from '../../core/types.js';
 import {
   PROCESS_TABLE_TIMEOUT_MS,
   type ProcessEntry,
+  PS_TABLE_ARGS,
   parsePsTable,
   signalWithGroupDescendants,
 } from '../../internal/process-tree.js';
+import {
+  type SpawnMark,
+  spawnMark,
+  windowsDescendantStopArgs,
+  windowsPowerShellModulePath,
+  windowsPowerShellPath,
+} from '../../internal/windows-descendants.js';
 
 // Deno global type declarations
 declare const Deno: {
@@ -62,11 +72,12 @@ declare const Deno: {
   };
   env: {
     toObject(): Record<string, string>;
+    get(key: string): string | undefined;
   };
   readonly pid: number;
   readonly build: { readonly os: string };
   readonly permissions: {
-    querySync(descriptor: { name: 'run'; command?: string }): {
+    querySync(descriptor: { name: 'run'; command?: string } | { name: 'env'; variable?: string }): {
       state: 'granted' | 'denied' | 'prompt';
     };
   };
@@ -89,7 +100,7 @@ async function readDenoProcessTable(): Promise<readonly ProcessEntry[] | undefin
     return undefined;
   }
   const ps = new Deno.Command('/bin/ps', {
-    args: ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid='],
+    args: [...PS_TABLE_ARGS],
     stdin: 'null',
     stdout: 'piped',
     stderr: 'null',
@@ -120,6 +131,42 @@ async function readDenoProcessTable(): Promise<readonly ProcessEntry[] | undefin
   }
 }
 
+/**
+ * Start Windows PowerShell, without waiting for it, to end the descendants of a process that was
+ * just ended (see `internal/windows-descendants.ts`). Needs `--allow-run` without a program list
+ * and read access to the `SystemRoot` variable, both checked with `querySync` (which never
+ * prompts); does nothing without them or when PowerShell cannot be started.
+ */
+function stopWindowsDescendants(pid: number, spawnedAt: SpawnMark): void {
+  try {
+    if (
+      Deno.permissions.querySync({ name: 'run' }).state !== 'granted' ||
+      Deno.permissions.querySync({ name: 'env', variable: 'SystemRoot' }).state !== 'granted'
+    ) {
+      return;
+    }
+    const systemRoot = Deno.env.get('SystemRoot');
+    const powershell = windowsPowerShellPath(systemRoot);
+    const modulePath = windowsPowerShellModulePath(systemRoot);
+    if (powershell === undefined || modulePath === undefined) {
+      return;
+    }
+    const cleaner = new Deno.Command(powershell, {
+      args: windowsDescendantStopArgs(pid, spawnedAt),
+      env: { PSModulePath: modulePath },
+      // Not detached: Windows PowerShell started without a console exits without running it.
+      stdin: 'null',
+      stdout: 'null',
+      stderr: 'null',
+    }).spawn();
+    cleaner.status.catch(() => undefined);
+    // The program may exit before it finishes; the cleaner then still runs by itself.
+    cleaner.unref();
+  } catch {
+    // Only the process itself was ended, as before.
+  }
+}
+
 /** {@link killCommand} catches its own failures; this keeps a fire-and-forget call quiet. */
 function ignoreKillFailure(): void {
   // Nothing to do.
@@ -135,7 +182,20 @@ async function killCommand(
   child: { pid: number; kill(sig?: string): void },
   isRunning: () => boolean,
   signal: 'SIGTERM' | 'SIGKILL',
+  spawnedAt: SpawnMark,
 ): Promise<void> {
+  if (Deno.build.os === 'windows') {
+    const running = isRunning();
+    try {
+      child.kill(signal);
+    } catch {
+      // Process may have already exited
+    }
+    if (running) {
+      stopWindowsDescendants(child.pid, spawnedAt);
+    }
+    return;
+  }
   let table: readonly ProcessEntry[] | undefined;
   if (isRunning()) {
     try {
@@ -181,19 +241,23 @@ function resolveChildEnvOptions(
 }
 
 /**
- * Create an async iterable from a ReadableStream
+ * Create an async iterable from a ReadableStream. A caller that stops iterating before the end
+ * cancels the stream and calls `onAbandon`, as Node destroys a stream it stops reading.
  */
 async function* streamToAsyncIterable(
   stream: ReadableStream<Uint8Array>,
+  onAbandon?: () => void,
 ): AsyncGenerator<string, void, unknown> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let finished = false;
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
+        finished = true;
         break;
       }
 
@@ -211,20 +275,68 @@ async function* streamToAsyncIterable(
       yield buffer;
     }
   } finally {
+    if (!finished) {
+      // A tee'd branch finishes cancelling only once the other branch is cancelled too.
+      onAbandon?.();
+      await reader.cancel().catch(() => undefined);
+    }
     reader.releaseLock();
   }
 }
 
+/** Text stdout passed the longest string V8 can build; the reading stopped. */
+class OutputOverflow extends Error {}
+
+/** Whether appending `text` to `result` stays within the longest string V8 can build. */
+function fits(result: string, text: string): boolean {
+  return result.length + text.length <= V8_MAX_STRING_LENGTH;
+}
+
 /**
- * Read all data from a ReadableStream as a string
+ * Read all data from a ReadableStream as a string, up to the longest string V8 can build. Past
+ * it, `limit: 'throw'` stops the reading and throws {@link OutputOverflow}, `'drop'` reads and
+ * discards the rest and returns `undefined`, and `'truncate'` reads the rest and returns the text
+ * that fitted. `onChunk` sees every chunk in each mode. Once `abandon` aborts, the reading stops
+ * with the text read so far.
  */
 async function readStream(
   stream: ReadableStream<Uint8Array>,
   onChunk?: (text: string) => void,
-): Promise<string> {
+  limit?: 'throw' | 'truncate',
+  abandon?: AbortSignal,
+): Promise<string>;
+async function readStream(
+  stream: ReadableStream<Uint8Array>,
+  onChunk: ((text: string) => void) | undefined,
+  limit: 'drop',
+  abandon?: AbortSignal,
+): Promise<string | undefined>;
+async function readStream(
+  stream: ReadableStream<Uint8Array>,
+  onChunk?: (text: string) => void,
+  limit: 'throw' | 'drop' | 'truncate' = 'throw',
+  abandon?: AbortSignal,
+): Promise<string | undefined> {
   const reader = stream.getReader();
+  // Stop reading, with the text read so far, once the caller abandons the stream.
+  abandon?.addEventListener('abort', () => reader.cancel().catch(() => undefined), { once: true });
   const decoder = new TextDecoder();
   let result = '';
+  let overflowed = false;
+  const append = (text: string): void => {
+    if (overflowed) {
+      return;
+    }
+    if (!fits(result, text)) {
+      // Git blocks on the full pipe until the caller has signalled it and its descendants.
+      if (limit === 'throw') {
+        throw new OutputOverflow();
+      }
+      overflowed = true;
+      return;
+    }
+    result += text;
+  };
 
   try {
     while (true) {
@@ -233,11 +345,11 @@ async function readStream(
         break;
       }
       const text = decoder.decode(value, { stream: true });
-      result += text;
+      append(text);
       onChunk?.(text);
     }
     const tail = decoder.decode();
-    result += tail;
+    append(tail);
     if (tail) {
       onChunk?.(tail);
     }
@@ -245,7 +357,7 @@ async function readStream(
     reader.releaseLock();
   }
 
-  return result;
+  return overflowed && limit === 'drop' ? undefined : result;
 }
 
 /** Outcome of writing standard input: an error to rethrow, or the early-close error name. */
@@ -351,6 +463,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortSeen = new Promise<void>((resolve) => {
       markAborted = resolve;
     });
+    const spawnedAt = spawnMark();
     const child = cmd.spawn();
     // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
     // the listed process is this program's child guards that moment.
@@ -369,7 +482,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      killCommand(child, isRunning, killSignal).catch(ignoreKillFailure);
+      killCommand(child, isRunning, killSignal, spawnedAt).catch(ignoreKillFailure);
     };
 
     if (signal) {
@@ -377,6 +490,11 @@ export class DenoExecAdapter implements ExecAdapter {
     }
 
     try {
+      // Only stdout is limited: stderr past the longest string is cut, as Git's report is at
+      // its start.
+      const stderrText = child.stderr
+        ? readStream(child.stderr, onStderr, 'truncate')
+        : Promise.resolve('');
       // Stop waiting for output that a surviving descendant holds open after an abort.
       const output = (async (): Promise<[string | Uint8Array, string]> => {
         let out: string | Uint8Array = '';
@@ -385,7 +503,7 @@ export class DenoExecAdapter implements ExecAdapter {
         if (binary) {
           [out, err] = await Promise.all([
             child.stdout ? readBytes(child.stdout) : Promise.resolve(new Uint8Array(0)),
-            child.stderr ? readStream(child.stderr, onStderr) : Promise.resolve(''),
+            stderrText,
           ]);
         } else if (handlers?.onStdout || handlers?.onStderr) {
           // Stream processing mode
@@ -403,54 +521,51 @@ export class DenoExecAdapter implements ExecAdapter {
                   break;
                 }
                 const text = decoder.decode(value, { stream: true });
+                if (!fits(result, text)) {
+                  throw new OutputOverflow();
+                }
                 result += text;
                 onStdout(text);
               }
-              result += decoder.decode();
-            } finally {
-              reader.releaseLock();
-            }
-            return result;
-          })();
-
-          const stderrPromise = (async (): Promise<string> => {
-            if (!child.stderr) {
-              return '';
-            }
-            const reader = child.stderr.getReader();
-            const decoder = new TextDecoder();
-            let result = '';
-            try {
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) {
-                  break;
-                }
-                const text = decoder.decode(value, { stream: true });
-                result += text;
-                onStderr(text);
+              const tail = decoder.decode();
+              if (!fits(result, tail)) {
+                throw new OutputOverflow();
               }
-              result += decoder.decode();
+              result += tail;
             } finally {
               reader.releaseLock();
             }
             return result;
           })();
 
-          [out, err] = await Promise.all([stdoutPromise, stderrPromise]);
+          [out, err] = await Promise.all([stdoutPromise, stderrText]);
         } else {
           // Simple mode - read all at once
           [out, err] = await Promise.all([
             child.stdout ? readStream(child.stdout) : Promise.resolve(''),
-            child.stderr ? readStream(child.stderr) : Promise.resolve(''),
+            stderrText,
           ]);
         }
         return [out, err];
       })();
-      const [stdout, stderr] = await outputUntilAbortedExit(output, child.status, abortSeen, [
-        binary ? new Uint8Array(0) : '',
-        '',
-      ] as [string | Uint8Array, string]);
+      let collected: [string | Uint8Array, string];
+      try {
+        collected = await outputUntilAbortedExit(output, child.status, abortSeen, [
+          binary ? new Uint8Array(0) : '',
+          '',
+        ] as [string | Uint8Array, string]);
+      } catch (error) {
+        if (!(error instanceof OutputOverflow)) {
+          throw error;
+        }
+        // Appending would throw "Invalid string length", and Git would block on the full pipe.
+        // Signal first: a Git stopped by the closed pipe would leave its remote helpers.
+        await killCommand(child, isRunning, killSignal, spawnedAt);
+        await child.stdout?.cancel().catch(() => undefined);
+        await child.status;
+        throw outputTooLarge(V8_MAX_STRING_LENGTH, await settleWithinAbortGrace(stderrText, ''));
+      }
+      const [stdout, stderr] = collected;
       // Output read after this point is not part of the result, so do not report it either.
       settled = true;
 
@@ -465,7 +580,8 @@ export class DenoExecAdapter implements ExecAdapter {
       return {
         stdout,
         stderr,
-        exitCode: status.code,
+        // Deno reports 128 + the signal number; the adapter contract (and Node) say -1.
+        exitCode: status.signal ? -1 : status.code,
         signal: status.signal ?? undefined,
         aborted,
         ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
@@ -501,6 +617,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortSeen = new Promise<void>((resolve) => {
       markAborted = resolve;
     });
+    const spawnedAt = spawnMark();
     const child = cmd.spawn();
     // Cleared once Deno reports the exit (which can come a moment after the reap); the check that
     // the listed process is this program's child guards that moment.
@@ -518,7 +635,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       markAborted();
-      killCommand(child, isRunning, killSignal).catch(ignoreKillFailure);
+      killCommand(child, isRunning, killSignal, spawnedAt).catch(ignoreKillFailure);
     };
 
     if (signal) {
@@ -545,17 +662,28 @@ export class DenoExecAdapter implements ExecAdapter {
 
     const [stdout1, stdout2] = stdoutTee;
     const [stderr1, stderr2] = stderrTee;
+    // A caller that stops iterating a stream cancels both of its branches, so the pipe closes as
+    // in Node. (A generator that never started, returned before its first next(), cancels nothing.)
+    const stdoutAbandoned = new AbortController();
+    const stderrAbandoned = new AbortController();
 
     // Track whether process has exited (Deno doesn't have synchronous exitCode)
     let exited = false;
+    // Set when stdout did not fit in a string: wait() then rejects.
+    let overflowStderr: string | undefined;
 
     const waitPromise = (async (): Promise<SpawnResult> => {
       try {
-        const [stdout, stderr, status] = await Promise.all([
-          readStream(stdout2),
-          readStream(stderr2),
+        const [collected, stderr, status] = await Promise.all([
+          // The lines keep streaming; only the collected result of wait() may not fit.
+          readStream(stdout2, undefined, 'drop', stdoutAbandoned.signal),
+          readStream(stderr2, undefined, 'truncate', stderrAbandoned.signal),
           child.status,
         ]);
+        if (collected === undefined) {
+          overflowStderr = stderr;
+        }
+        const stdout = collected ?? '';
 
         // As in spawn(): an aborted call does not wait for a write that a descendant blocks.
         const stdinOutcome = await untilAbortGrace(stdinPromise, abortSeen, {});
@@ -566,7 +694,7 @@ export class DenoExecAdapter implements ExecAdapter {
         return {
           stdout,
           stderr,
-          exitCode: status.code,
+          exitCode: status.signal ? -1 : status.code,
           signal: status.signal ?? undefined,
           aborted,
           ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
@@ -577,18 +705,25 @@ export class DenoExecAdapter implements ExecAdapter {
     })();
 
     return {
-      stdout: streamToAsyncIterable(stdout1),
-      stderr: streamToAsyncIterable(stderr1),
-      wait: (): Promise<SpawnResult> => waitPromise,
+      stdout: streamToAsyncIterable(stdout1, () => stdoutAbandoned.abort()),
+      stderr: streamToAsyncIterable(stderr1, () => stderrAbandoned.abort()),
+      // Rejected only when asked for, so a caller that only reads the lines is not affected.
+      wait: (): Promise<SpawnResult> =>
+        waitPromise.then((result) => {
+          if (overflowStderr !== undefined) {
+            throw outputTooLarge(V8_MAX_STRING_LENGTH, overflowStderr);
+          }
+          return result;
+        }),
       kill: (sig?: 'SIGTERM' | 'SIGKILL'): void => {
         if (exited) {
           return;
         }
-        killCommand(child, isRunning, sig ?? 'SIGTERM').catch(ignoreKillFailure);
+        killCommand(child, isRunning, sig ?? 'SIGTERM', spawnedAt).catch(ignoreKillFailure);
       },
       [Symbol.asyncDispose]: async (): Promise<void> => {
         if (!exited) {
-          await killCommand(child, isRunning, 'SIGTERM');
+          await killCommand(child, isRunning, 'SIGTERM', spawnedAt);
         }
         await waitPromise.catch(() => {
           // Ignore errors during cleanup

@@ -1,4 +1,4 @@
-import { checkedRevision } from '../core/operands.js';
+import { checkedBooleanOrNo, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { ResetOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, type NonEmptyOperand } from '../core/types.js';
@@ -40,7 +40,8 @@ export async function reset(
   opts?: ResetOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('reset', opts);
   const args = ['reset'];
 
@@ -63,7 +64,10 @@ export async function reset(
     args.push('--no-refresh');
   }
 
-  if (opts?.recurseSubmodules) {
+  checkedBooleanOrNo('reset', 'recurseSubmodules', opts?.recurseSubmodules);
+  if (opts?.recurseSubmodules === 'no') {
+    args.push('--no-recurse-submodules');
+  } else if (opts?.recurseSubmodules) {
     args.push('--recurse-submodules');
   }
 

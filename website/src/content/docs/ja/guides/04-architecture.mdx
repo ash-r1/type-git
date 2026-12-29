@@ -190,7 +190,7 @@ JavaScriptランタイムごとにAPIが異なります：
 |-----------|---------|------|-----|
 | プロセス起動 | `child_process.spawn` | `Deno.Command` | `Bun.spawn` |
 | ファイル読み込み | `fs.readFile` | `Deno.readTextFile` | `Bun.file().text()` |
-| 一時ファイル | `os.tmpdir()` + `fs` | `Deno.makeTempFile` | `Bun.file` |
+| 一時ファイル | `os.tmpdir()` 内に `fs.mkdtemp` | `Deno.makeTempDir` | `os.tmpdir()` 内に `fs.mkdtemp` |
 
 ### アダプターアーキテクチャ
 

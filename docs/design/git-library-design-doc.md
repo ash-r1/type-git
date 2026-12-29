@@ -569,7 +569,7 @@ await repo.lfs.prune()
 
 #### 10.3.4 実装方針
 
-```typescript
+```text
 async preUpload(opts?: LfsPreUploadOpts): Promise<LfsPreUploadResult> {
   // 1. アップロード対象の OID を取得
   const oids = opts?.oids ?? await this.detectPendingLfsObjects()
@@ -682,9 +682,16 @@ class GitError extends Error {
   /**
    * 必要なロックファイルが既にあるか（stderr の Git 自身の fatal:/error: 行の
    * `Unable to create '<path>.lock': File exists.`・`could not lock config file <file>: File exists`・
-   * `could not lock '<file>': File exists`・`cannot lock references`）。category は変えない
+   * `could not lock '<file>': File exists`・`cannot lock references`）。これらの category は permission（先に判定する category、たとえば
+   * `CONFLICT (content)` 行の conflict が同じ stderr にあればそちら）
    */
   isLockConflict(): boolean;
+  /** 前の競合の未マージのパスが残っているため Git が拒否したか（`... is not possible because you have unmerged files.` など） */
+  isUnresolvedConflict(): boolean;
+  /** ローカルの変更を上書き・削除するため Git が拒否したか（`Your local changes to the following files would be overwritten by ...:` など） */
+  wouldOverwriteLocalChanges(): boolean;
+  /** Git がリポジトリを見つけられなかったか（`fatal: not a git repository ...`） */
+  isNotRepository(): boolean;
 }
 ```
 
@@ -703,7 +710,7 @@ stderr/stdout から category を推定するパターンマッチング：
 | `fatal: unable to connect to`（git://）/ `fatal: Could not read from remote repository`（ssh 等） | network |
 | `CONFLICT (content)` | conflict |
 | `LFS: .* 507 Insufficient Storage` | lfs |
-| `error: cannot lock ref` | permission |
+| Git 自身の `fatal:`/`error:` 行の既存ロックファイル（`isLockConflict()` が true になるもの。コマンドや Git の版で前置きが変わっても同じ。上の行に一致すればそちら）・`error: cannot lock ref`・`Unable to create`/`unable to create`/`could not lock …`/`unable to unlink` の `Permission denied`（`remote:` 行は含めない） | permission |
 | `fatal: bad object` | corruption |
 
 これらのパターンは Git 本体の英語メッセージを読む。Git は `LANG` / `LC_*` に合わせてメッセージを翻訳するため、type-git は既定で `GIT_TEXTDOMAINDIR` をディレクトリになり得ないパス（実行中のランタイムの実行ファイルの下）に向ける。Git はこの変数がディレクトリを指すときだけ翻訳を設定する（gettext.c の `git_setup_gettext`）。そのため翻訳されず、`LC_TIME` も設定されない。Git 2.39 未満では `LC_CTYPE` も同じ処理の中で設定されるため C のままになり、`grep -i` などで非 ASCII 文字の大文字小文字を区別しない照合が C ロケールに従う。翻訳を残したい場合は `localizedMessages: true` を指定する。この場合、翻訳されたメッセージの category は unknown になる。ssh・curl・Git LFS・ホスト側のメッセージは、もともと翻訳されない。

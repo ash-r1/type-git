@@ -4,6 +4,7 @@ import type { CloneOpts } from '../../core/git.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { removeAbortedDestination } from '../../internal/aborted-destination.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 import { serverOptionArgs } from '../../internal/transport.js';
@@ -149,12 +150,12 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   }
 
   // Special: shallowExclude can be string or array
-  if (opts.shallowExclude) {
+  if (opts.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push('--shallow-exclude', exclude);
+      args.push('--shallow-exclude', checkedOptionValue('clone', 'shallowExclude', exclude));
     }
   }
 
@@ -211,9 +212,10 @@ export async function clone(
   path: string,
   options?: CloneOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
-  const runner = contextRunner(ctx);
+  const baseRunner = contextRunner(ctx);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CLONE_OPTION_KEYS);
+  const runner = baseRunner.forCall(opts?.env);
   // Check operands before option probes can spawn Git.
   const checkedUrl = checkedOperand('clone', 'url', url);
   const checkedPath = checkedOperand('clone', 'path', path);
@@ -248,15 +250,15 @@ export async function clone(
       !destinationExisted &&
       !alreadyAborted
     ) {
-      await ctx.runtime.fs.deleteDirectory(path);
+      await removeAbortedDestination(ctx.runtime.fs, path);
     }
     throw error;
   }
 
   // Return the appropriate repo type
   if (opts?.bare || opts?.mirror) {
-    return createBareRepo(runner, path);
+    return createBareRepo(baseRunner, path);
   }
 
-  return createWorktreeRepo(runner, path);
+  return createWorktreeRepo(baseRunner, path);
 }

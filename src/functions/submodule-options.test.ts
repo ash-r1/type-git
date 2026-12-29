@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { SubmoduleSetBranchOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
@@ -19,6 +19,7 @@ import { raw } from './repository.js';
 import {
   submoduleAbsorbGitDirs,
   submoduleAdd,
+  submoduleSetBranch,
   submoduleStatus,
   submoduleSummary,
   submoduleUpdate,
@@ -141,9 +142,11 @@ describe('submodule options', () => {
     const repo = await freshClone();
     await submoduleUpdate(repo, { init: true, jobs: 2 });
     expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
+    // From Git 2.39 until 2.98 --jobs=0 aborts; Git 2.98 maps 0 to the number of CPUs. type-git keeps
+    // refusing 0 on every version.
     if (atLeast(2, 39)) {
       const zero = await raw(repo, ['submodule', 'update', '--jobs=0']);
-      expect(zero.exitCode).not.toBe(0);
+      expect(zero.exitCode === 0).toBe(atLeast(2, 98));
     }
     for (const jobs of [0, -1, 1.5]) {
       await expect(submoduleUpdate(repo, { jobs })).rejects.toBeInstanceOf(GitArgumentError);
@@ -254,6 +257,7 @@ describe('submodule options', () => {
     const repo = await initialized();
     const result = await raw(repo, ['submodule', 'summary', '--cached', '--files']);
     expect(result.exitCode).not.toBe(0);
+    // @ts-expect-error -- the types refuse cached with files too
     await expect(submoduleSummary(repo, { cached: true, files: true })).rejects.toBeInstanceOf(
       GitArgumentError,
     );
@@ -298,5 +302,63 @@ describe('submodule options', () => {
     await submoduleAbsorbGitDirs(repo, { paths: ['one'] });
     expect(await isDirectory('one')).toBe(false);
     expect(await isDirectory('two')).toBe(true);
+  });
+
+  it('setBranch refuses default with a non-empty branch, which Git refuses together', async () => {
+    const repo = await initialized();
+    const result = await raw(repo, [
+      'submodule',
+      'set-branch',
+      '--default',
+      '--branch',
+      'dev',
+      '--',
+      'sub',
+    ]);
+    expect(result.exitCode).not.toBe(0);
+    const branchOf = () => raw(repo, ['config', '-f', '.gitmodules', 'submodule.sub.branch']);
+    await submoduleSetBranch(repo, 'sub', 'dev');
+    expect((await branchOf()).stdout.trim()).toBe('dev');
+    // Dropping the branch would run --default, which removes the setting the caller asked for.
+    await expect(
+      // @ts-expect-error -- default with a non-empty literal branch is refused by the types too
+      submoduleSetBranch(repo, 'sub', 'main', { default: true }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    const dynamic: string = 'main';
+    await expect(submoduleSetBranch(repo, 'sub', dynamic, { default: true })).rejects.toThrow(
+      /default removes the branch setting/,
+    );
+    expect((await branchOf()).stdout.trim()).toBe('dev');
+    await submoduleSetBranch(repo, 'sub', '', { default: true });
+    expect((await branchOf()).exitCode).toBe(1);
+  });
+
+  it('setBranch refuses an empty branch without default, which Git refuses', async () => {
+    const repo = await initialized();
+    expect(
+      (await raw(repo, ['submodule', 'set-branch', '--branch', '', '--', 'sub'])).exitCode,
+    ).not.toBe(0);
+    await expect(submoduleSetBranch(repo, 'sub', '')).rejects.toThrow(/pass default: true/);
+    await expect(submoduleSetBranch(repo, 'sub', '', { default: false })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+
+  it('setBranch types: default follows the branch argument', () => {
+    const typesOnly = (repo: WorktreeRepo, dynamic: string, flag: boolean, either: '' | 'dev') => {
+      void submoduleSetBranch(repo, 'sub', 'dev', { default: false });
+      void submoduleSetBranch(repo, 'sub', 'dev', { default: undefined });
+      void submoduleSetBranch(repo, 'sub', '', { default: true });
+      void submoduleSetBranch(repo, 'sub', dynamic, { default: flag });
+      // A union that includes '' is checked at runtime only.
+      void submoduleSetBranch(repo, 'sub', either, { default: true });
+      // @ts-expect-error -- a boolean flag with a non-empty literal branch may be true
+      void submoduleSetBranch(repo, 'sub', 'dev', { default: flag });
+      // Options typed by annotation do not widen the branch argument.
+      const annotated: SubmoduleSetBranchOpts = { default: true };
+      // @ts-expect-error -- default with a non-empty literal branch, through an annotated variable
+      void submoduleSetBranch(repo, 'sub', 'dev', annotated);
+    };
+    expect(typeof typesOnly).toBe('function');
   });
 });
