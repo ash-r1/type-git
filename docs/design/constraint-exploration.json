@@ -1665,6 +1665,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "recurseSubmodules": [
         "undefined",
         "false",
@@ -1702,8 +1707,8 @@
         "true"
       ]
     },
-    "total": "25509168",
-    "accepted": "7581600",
+    "total": "76527504",
+    "accepted": "22744800",
     "nodes": 117,
     "isolatedRuleWitnesses": {
       "checkoutBranch.createBranch-forceCreateBranch-detach-orphan": "{\"forceCreateBranch\":true,\"orphan\":true}",
@@ -1729,6 +1734,11 @@
         "\"value\""
       ],
       "quiet": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "progress": [
         "undefined",
         "false",
         "true"
@@ -1759,8 +1769,8 @@
         "true"
       ]
     },
-    "total": "6561",
-    "accepted": "2898",
+    "total": "19683",
+    "accepted": "8694",
     "nodes": 40,
     "isolatedRuleWitnesses": {
       "checkoutPath.source-ours": "{\"ours\":true,\"source\":\"\"}",
@@ -2217,6 +2227,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "quit": [
         "undefined",
         "false",
@@ -2257,9 +2272,9 @@
         "\"value\""
       ]
     },
-    "total": "200838781497600",
-    "accepted": "51573416085504",
-    "nodes": 440,
+    "total": "602516344492800",
+    "accepted": "154720247076864",
+    "nodes": 467,
     "isolatedRuleWitnesses": {
       "merge.abort-continue-quit": "{\"continue\":true,\"quit\":true}",
       "merge.abort-options": "{\"abort\":true,\"verifySignatures\":true}",
@@ -2836,6 +2851,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "recurseSubmodules": [
         "undefined",
         "false",
@@ -2874,8 +2894,8 @@
         "true"
       ]
     },
-    "total": "34012224",
-    "accepted": "7216128",
+    "total": "102036672",
+    "accepted": "21648384",
     "nodes": 143,
     "isolatedRuleWitnesses": {
       "switch.create-forceCreate-detach-orphan": "{\"forceCreate\":true,\"orphan\":true}",

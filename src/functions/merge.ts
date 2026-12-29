@@ -186,6 +186,14 @@ export async function merge(
     args.push('--quiet');
   }
 
+  // Git reports rename detection to a pipe only with --progress (updating files it reports
+  // regardless); an explicit `progress` wins.
+  if (opts?.progress === true || (opts?.progress === undefined && opts?.onProgress)) {
+    args.push('--progress');
+  } else if (opts?.progress === false) {
+    args.push('--no-progress');
+  }
+
   if (opts?.allowUnrelatedHistories) {
     args.push('--allow-unrelated-histories');
   }
@@ -234,6 +242,8 @@ export async function merge(
   // that as category 'conflict'.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
     env: lfsModeEnv(state),
   });
   return { raw: result.stdout };

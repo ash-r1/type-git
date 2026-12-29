@@ -90,6 +90,16 @@ export async function checkout(
       args.push('--quiet');
     }
 
+    // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+    if (
+      pathOpts?.progress === true ||
+      (pathOpts?.progress === undefined && (pathOpts?.onProgress || pathOpts?.onLfsProgress))
+    ) {
+      args.push('--progress');
+    } else if (pathOpts?.progress === false) {
+      args.push('--no-progress');
+    }
+
     if (pathOpts?.overlay !== undefined) {
       args.push(pathOpts.overlay ? '--overlay' : '--no-overlay');
     }
@@ -144,6 +154,16 @@ export async function checkout(
       args.push('--quiet');
     }
 
+    // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+    if (
+      branchOpts?.progress === true ||
+      (branchOpts?.progress === undefined && (branchOpts?.onProgress || branchOpts?.onLfsProgress))
+    ) {
+      args.push('--progress');
+    } else if (branchOpts?.progress === false) {
+      args.push('--no-progress');
+    }
+
     if (branchOpts?.recurseSubmodules) {
       args.push('--recurse-submodules');
     }
@@ -193,6 +213,8 @@ export async function checkout(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

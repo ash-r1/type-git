@@ -104,6 +104,16 @@ export async function switchBranch(
     args.push('--quiet');
   }
 
+  // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+  if (
+    opts?.progress === true ||
+    (opts?.progress === undefined && (opts?.onProgress || opts?.onLfsProgress))
+  ) {
+    args.push('--progress');
+  } else if (opts?.progress === false) {
+    args.push('--no-progress');
+  }
+
   checkedBooleanOrNo('switch', 'recurseSubmodules', opts?.recurseSubmodules);
   if (opts?.recurseSubmodules === 'no') {
     args.push('--no-recurse-submodules');
@@ -152,6 +162,8 @@ export async function switchBranch(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
     env: lfsModeEnv(state),
   });
 }
