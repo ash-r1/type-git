@@ -1953,7 +1953,10 @@
       "gpgSign": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"\"",
+        "\"value\"",
+        "\"no\""
       ],
       "noGpgSign": [
         "undefined",
@@ -2054,8 +2057,8 @@
         "true"
       ]
     },
-    "total": "24100653779712",
-    "accepted": "891392366592",
+    "total": "48201307559424",
+    "accepted": "1782784733184",
     "nodes": 243,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",

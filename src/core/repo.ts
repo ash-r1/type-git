@@ -1332,9 +1332,17 @@ export type CommitOpts = CheckedOptions<
     date?: string | Date;
     /** Bypass pre-commit and commit-msg hooks */
     noVerify?: boolean;
-    /** GPG-sign the commit with the default key */
-    gpgSign?: boolean;
-    /** Do not GPG-sign the commit (override commit.gpgSign config) */
+    /**
+     * GPG-sign the commit: `true` with the default key (`-S`), a key ID with that key
+     * (`-S<keyid>`). `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false` passes
+     * nothing and leaves the default to that configuration. A key ID of `no` cannot be given here.
+     * An empty key ID is refused: Git would sign with the default key.
+     */
+    gpgSign?: boolean | string | 'no';
+    /**
+     * Do not GPG-sign the commit (`--no-gpg-sign`, overriding `commit.gpgSign`); the same as
+     * `gpgSign: 'no'`. With `gpgSign`, this wins: it is passed after `-S`, and Git keeps the later.
+     */
     noGpgSign?: boolean;
 
     // New options
