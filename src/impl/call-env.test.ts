@@ -193,4 +193,20 @@ describe("a command function's env", () => {
       ['credential.helper=store'],
     ]);
   });
+
+  it('keeps run options read through a getter when it hides the env', async () => {
+    const repo = await tg.init(context(), join(tempDir, 'repo'));
+    await tg.commit(repo, { message: 'one', allowEmpty: true });
+    class Options {
+      get signal(): AbortSignal {
+        return AbortSignal.abort();
+      }
+      readonly env = { GIT_TRACE: '0' };
+    }
+    await expect(tg.branchCurrent(repo, new Options())).rejects.toMatchObject({ kind: 'Aborted' });
+    await expect(tg.stashList(repo, new Options())).rejects.toMatchObject({ kind: 'Aborted' });
+    await expect(tg.configGet(repo, 'user.name', new Options())).rejects.toMatchObject({
+      kind: 'Aborted',
+    });
+  });
 });

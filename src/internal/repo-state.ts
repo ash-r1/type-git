@@ -213,7 +213,9 @@ export function isGitContext(target: Repo | GitContext): target is GitContext {
 /**
  * Options passed on to the runner as they are, without the call's `env`: the runner the call got
  * from `forCall(opts.env)` already carries it, and a run option `env` would be applied over
- * type-git's own settings, as `raw()` applies its `env`.
+ * type-git's own settings, as `raw()` applies its `env`. The result inherits from `opts` and only
+ * hides `env`, so options read through a getter or from a prototype (`signal`, `onProgress`, ...)
+ * still reach the runner.
  */
 export function withoutCallEnv<T extends { env?: unknown }>(
   opts: T | undefined,
@@ -221,6 +223,5 @@ export function withoutCallEnv<T extends { env?: unknown }>(
   if (opts === undefined) {
     return undefined;
   }
-  const { env: _env, ...rest } = opts;
-  return rest;
+  return Object.create(opts, { env: { value: undefined, enumerable: false } }) as Omit<T, 'env'>;
 }
