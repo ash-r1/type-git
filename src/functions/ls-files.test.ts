@@ -343,6 +343,20 @@ describe('lsFiles', () => {
     );
   });
 
+  it('refuses an empty path and an empty exclude pattern', async () => {
+    const repo = await fixture();
+    // Git refuses an empty pathspec, and adds an empty exclude pattern that matches nothing.
+    expect((await raw(repo, ['ls-files', '--', ''])).exitCode).not.toBe(0);
+    await writeFile(join(repo.workdir, 'u.txt'), 'u\n');
+    expect(await run(repo, ['ls-files', '-o', '--exclude='])).toBe(
+      await run(repo, ['ls-files', '-o']),
+    );
+    await expect(lsFiles(repo, { paths: ['a.txt', ''] })).rejects.toThrow(GitArgumentError);
+    await expect(lsFiles(repo, { others: true, exclude: [''] })).rejects.toThrow(
+      'lsFiles: exclude patterns must not be empty.',
+    );
+  });
+
   it('rejects a record it cannot read instead of returning a wrong path', () => {
     expect(() => parseLsFiles('a.txt\0', { tags: true, stage: false, eol: false })).toThrow(
       GitError,

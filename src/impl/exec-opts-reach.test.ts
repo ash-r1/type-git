@@ -148,6 +148,7 @@ const CALLS: { [K in ExecNames]: Call } = {
   lfsUntrack: ({ repo, o }) => tg.lfsUntrack(repo, '*.bin', o),
   lfsVersion: ({ repo, o }) => tg.lfsVersion(repo, o),
   log: ({ repo, o }) => tg.log(repo, o),
+  lsFiles: ({ repo, o }) => tg.lsFiles(repo, o),
   lsRemote: ({ repo, o }) => tg.lsRemote(repo, 'origin', o),
   lsTree: ({ repo, o }) => tg.lsTree(repo, 'HEAD', o),
   merge: ({ repo, o }) => tg.merge(repo, 'main', o),

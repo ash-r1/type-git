@@ -182,7 +182,10 @@ export type LsFilesOpts = CheckedOptions<
     directory?: boolean;
     /** Leave out untracked directories that hold no files (`--no-empty-directory`). With `directory`. */
     noEmptyDirectory?: boolean;
-    /** Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`. */
+    /**
+     * Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`.
+     * An empty pattern is refused: Git ignores it.
+     */
     exclude?: string[];
     /** A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. */
     excludeFrom?: string;
@@ -205,7 +208,7 @@ export type LsFilesOpts = CheckedOptions<
     deduplicate?: boolean;
     /** List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`, Git 2.35 and later). */
     sparse?: boolean;
-    /** Pathspecs that limit the listing, read from `repo.workdir`. */
+    /** Pathspecs that limit the listing, read from `repo.workdir`. Git refuses an empty one. */
     paths?: string[];
   },
   'lsFiles'

@@ -1,4 +1,4 @@
-import { validateOptions } from '../core/option-rules.js';
+import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type {
   LsFilesEntry,
   LsFilesEol,
@@ -175,14 +175,23 @@ export async function lsFiles(
   repo: WorktreeRepo,
   options?: LsFilesOpts & ExecOpts,
 ): Promise<LsFilesEntry[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options as LsFilesOpts & ExecOpts, LS_FILES_OPTION_KEYS);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('lsFiles', opts);
   refuseUnusedOptions(opts);
   const paths = opts?.paths === undefined ? [] : checkedPathList('lsFiles', 'paths', opts.paths);
+  if (paths.length > 0) {
+    // Git's parse_pathspec refuses an empty path.
+    validatePathInput('lsFiles', [...paths]);
+  }
   const exclude =
     opts?.exclude === undefined ? [] : checkedPathList('lsFiles', 'exclude', opts.exclude);
+  if (exclude.includes('')) {
+    // Git adds an empty pattern that matches nothing, so the call would filter nothing.
+    throw new GitArgumentError('lsFiles: exclude patterns must not be empty.');
+  }
 
   const args = ['ls-files', '-z'];
   const flags = opts as unknown as Record<string, unknown> | undefined;
