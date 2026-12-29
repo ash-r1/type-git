@@ -30,6 +30,21 @@ const CASES: { command: string; tokens: unknown[]; valid: boolean; git?: boolean
     git: true,
   },
   { command: 'rev-list', tokens: [E, { operand: '--count' }], valid: true, git: false },
+  // cmd_rev_list scans every word for these before setup_revisions, past the marker, so a
+  // revision word of that spelling would switch the output or object handling.
+  { command: 'rev-list', tokens: [E, HEAD, { operand: '-z' }], valid: false, git: true },
+  {
+    command: 'rev-list',
+    tokens: [E, HEAD, { operand: '--exclude-promisor-objects' }],
+    valid: false,
+    git: true,
+  },
+  {
+    command: 'rev-list',
+    tokens: [E, HEAD, { operand: '--missing=print' }],
+    valid: false,
+    git: true,
+  },
   { command: 'rev-parse', tokens: [E, HEAD], valid: true },
   { command: 'rev-parse', tokens: [E], valid: true },
   { command: 'rev-parse', tokens: [['--verify'], E, HEAD], valid: true },
@@ -73,8 +88,10 @@ describe('rev-list and rev-parse --end-of-options', () => {
     };
     expect(spawnSync('git', ['init', '-q', work], { env }).status).toBe(0);
     expect(native(['commit', '-q', '--allow-empty', '-m', 'one']).status).toBe(0);
-    // A ref whose name starts with a dash, which the marker lets a revision word name.
-    expect(native(['update-ref', 'refs/heads/-x', 'HEAD']).status).toBe(0);
+    // Refs whose names start with a dash, which the marker lets a revision word name.
+    for (const name of ['-x', '-z', '--exclude-promisor-objects', '--missing=print']) {
+      expect(native(['update-ref', `refs/heads/${name}`, 'HEAD']).status).toBe(0);
+    }
   });
 
   afterAll(async () => {

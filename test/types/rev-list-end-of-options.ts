@@ -24,6 +24,8 @@ export type RevListEndOfOptionsCases = readonly [
   Check<Refused<'rev-list', readonly [E, HEAD, { readonly operand: '--' }]>>,
   Check<Refused<'rev-list', readonly [E, HEAD, readonly ['--count']]>>,
   Check<Refused<'rev-list', readonly [E, E, HEAD]>>,
+  Check<Refused<'rev-list', readonly [E, HEAD, { readonly operand: '-z' }]>>,
+  Check<Refused<'rev-list', readonly [E, HEAD, { readonly operand: '--missing=print' }]>>,
   Check<Accepted<'rev-parse', readonly [E, HEAD]>>,
   Check<Accepted<'rev-parse', readonly [readonly ['--verify'], E, HEAD]>>,
   Check<Accepted<'rev-parse', readonly [E, HEAD, readonly ['--'], { readonly operand: 'a' }]>>,

@@ -23466,6 +23466,150 @@
       "origin": "git",
       "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; handle_revision_arg, verify_filename); refs.c:check_refname_format",
       "reason": "After --end-of-options every word before \"--\" is a revision. A word that starts with \"-\" and has no \":\", \"{\", \"^\", \"~\" or \"..\" can name only a ref, and check_refname_format refuses a name with a space, \"\\\\\", \"*\", \"?\" or \"[\", with \"//\", a component that starts with \".\", or an end in \"/\" or \".lock\" (also before a \"/\"), so no ref (loose or packed) has it under any rule of repo_dwim_ref, refs/remotes/<word>/HEAD included (which is why a final \".\" is left to Git). Without \"--\" Git then dies with \"option must come before non-option arguments\", and with \"--\" with \"bad revision\". Only an --ignore-missing skips it."
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-nul",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled -z after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-nul-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-promisor",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --exclude-promisor-objects after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-promisor-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-missing-error",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --missing=error after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-error-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-missing-allow-any",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --missing=allow-any after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-allow-any-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-missing-print",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --missing=print after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-print-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-missing-print-info",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --missing=print-info after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-print-info-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-missing-allow-promisor",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --missing=allow-promisor after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-allow-promisor-word"
+        }
+      ]
+    },
+    {
+      "id": "rev-list.end-of-options-raw-revision-missing-only",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan ignores --end-of-options and reads a revision word spelled --missing-only after it as the option; type-git refuses that word instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-only-word"
+        }
+      ]
     }
   ],
   "bundle create": [

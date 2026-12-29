@@ -125657,7 +125657,7 @@
           }
         }
       ],
-      "rules": 70,
+      "rules": 78,
       "domains": {
         "missing": [
           "undefined",
@@ -126941,7 +126941,23 @@
           "[\"\"]",
           "[\"value\",\"\"]",
           "[\"--\"]",
-          "[\"value\",\"--\"]"
+          "[\"value\",\"--\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]",
+          "[\"--missing-only\"]",
+          "[\"value\",\"--missing-only\"]"
         ],
         "argumentTokens": [
           "undefined",
@@ -126984,9 +127000,9 @@
           "true"
         ]
       },
-      "total": "448861017658090683981663789029625189486022480488344094548434529638164725760000000000000000000000000000000000000000",
-      "accepted": "51415534756676010048617559344691327625685895913771377799005321546196819549303603200000000000000000000000000000",
-      "nodes": 1330561,
+      "total": "807949831784563231166994820253325341074840464879019370187182153348696506368000000000000000000000000000000000000000",
+      "accepted": "86589872911643345111956576567782665839518030306796389501288598850307472472879923200000000000000000000000000000",
+      "nodes": 2572817,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -127057,7 +127073,15 @@
         "rev-list.end-of-options-separator-word": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--\"],\"pathsAfterSeparator\":[],\"separator-operand\":\"--\"}",
         "rev-list.end-of-options-path-option-word": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~1\",\"-x\"],\"pathsAfterSeparator\":[]}",
         "rev-list.end-of-options-exclude-parent-option-word": "{\"end-of-options\":true,\"ignore-missing\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD^-0\",\"-x\"],\"pathsAfterSeparator\":[]}",
-        "rev-list.end-of-options-unresolvable-dash-word": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"-x.lock\"],\"pathsAfterSeparator\":[]}"
+        "rev-list.end-of-options-unresolvable-dash-word": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"-x.lock\"],\"pathsAfterSeparator\":[]}",
+        "rev-list.end-of-options-raw-revision-nul": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"-z\"],\"pathsAfterSeparator\":[],\"raw-nul-word\":\"-z\"}",
+        "rev-list.end-of-options-raw-revision-promisor": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--exclude-promisor-objects\"],\"pathsAfterSeparator\":[],\"raw-promisor-word\":\"--exclude-promisor-objects\"}",
+        "rev-list.end-of-options-raw-revision-missing-error": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--missing=error\"],\"pathsAfterSeparator\":[],\"raw-missing-error-word\":\"--missing=error\"}",
+        "rev-list.end-of-options-raw-revision-missing-allow-any": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--missing=allow-any\"],\"pathsAfterSeparator\":[],\"raw-missing-allow-any-word\":\"--missing=allow-any\"}",
+        "rev-list.end-of-options-raw-revision-missing-print": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--missing=print\"],\"pathsAfterSeparator\":[],\"raw-missing-print-word\":\"--missing=print\"}",
+        "rev-list.end-of-options-raw-revision-missing-print-info": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--missing=print-info\"],\"pathsAfterSeparator\":[],\"raw-missing-print-info-word\":\"--missing=print-info\"}",
+        "rev-list.end-of-options-raw-revision-missing-allow-promisor": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--missing=allow-promisor\"],\"pathsAfterSeparator\":[],\"raw-missing-allow-promisor-word\":\"--missing=allow-promisor\"}",
+        "rev-list.end-of-options-raw-revision-missing-only": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--missing-only\"],\"pathsAfterSeparator\":[],\"raw-missing-only-word\":\"--missing-only\"}"
       }
     },
     {
