@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { SubmoduleSetBranchOpts, WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { raw } from './repository.js';
@@ -331,6 +331,18 @@ describe('submodule options', () => {
     expect((await branchOf()).stdout.trim()).toBe('dev');
     await submoduleSetBranch(repo, 'sub', '', { default: true });
     expect((await branchOf()).exitCode).toBe(1);
+    // With no branch left, Git fails without a message; the error names the likely cause.
+    const silent = await raw(repo, ['submodule', 'set-branch', '--default', '--', 'sub']);
+    expect(silent.exitCode).not.toBe(0);
+    expect(silent.stderr.trim()).toBe('');
+    const error = await submoduleSetBranch(repo, 'sub', '', { default: true }).catch((e) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error.message).toMatch(/exited with code \d+ and no message.*"sub" has no branch set/);
+    expect(error.context.exitCode).toBe(silent.exitCode);
+    // A failure Git explains keeps Git's message.
+    await expect(submoduleSetBranch(repo, 'nosuch', '', { default: true })).rejects.toThrow(
+      /nosuch/,
+    );
   });
 
   it('setBranch refuses an empty branch without default, which Git refuses', async () => {

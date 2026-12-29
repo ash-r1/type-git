@@ -1,4 +1,4 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import { checkedRevision, checkedString } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { DescribeOpts, DescribeOutput, DescribeResult, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
@@ -145,11 +145,13 @@ export async function describe(
   if (opts?.long) {
     args.push('--long');
   }
+  // An empty pattern goes to Git, which accepts it: an empty `match` pattern matches no tag, an
+  // empty `exclude` pattern excludes none.
   for (const pattern of list(opts?.match)) {
-    args.push(`--match=${checkedOptionValue('describe', 'match', pattern)}`);
+    args.push(`--match=${checkedString('describe', 'match', pattern)}`);
   }
   for (const pattern of list(opts?.exclude)) {
-    args.push(`--exclude=${checkedOptionValue('describe', 'exclude', pattern)}`);
+    args.push(`--exclude=${checkedString('describe', 'exclude', pattern)}`);
   }
   if (opts?.always) {
     args.push('--always');

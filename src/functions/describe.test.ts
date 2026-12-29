@@ -121,6 +121,23 @@ group('describe', () => {
     expect(await describe(repo, 'HEAD~2', { exactMatch: true })).toEqual({ description: 'v1' });
   });
 
+  it('passes empty patterns to Git, which accepts them', async () => {
+    // An empty match pattern matches no tag; an empty exclude pattern excludes none.
+    await expect(describe(repo, undefined, { match: '' })).rejects.toBeInstanceOf(GitError);
+    expect(await describe(repo, undefined, { always: true, match: '' })).toEqual({
+      description: head,
+    });
+    expect(await describe(repo, undefined, { match: ['', 'v*'] })).toEqual({
+      description: gitDescribe(['--match=v*']),
+    });
+    expect(await describe(repo, undefined, { exclude: '' })).toEqual({
+      description: gitDescribe([]),
+    });
+    await expect(describe(repo, undefined, { exclude: ['', '*'] })).rejects.toBeInstanceOf(
+      GitError,
+    );
+  });
+
   it('returns a name-rev expression with contains', async () => {
     const contains = await describe(repo, 'HEAD~2', { contains: true });
     expect(contains).toEqual({ description: gitDescribe(['--contains', 'HEAD~2']) });
@@ -266,7 +283,6 @@ group('describe', () => {
       [undefined, { dirty: '-g1f', long: true }],
       [undefined, { dirty: '-3-ga9ef4dd', long: true }],
       [undefined, { dirty: 'a\nb' }],
-      [undefined, { match: '' }],
       ['-x', {}],
       ['', {}],
     ];

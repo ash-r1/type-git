@@ -989,9 +989,15 @@ export type DescribeOpts = CheckedOptions<
      * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
      */
     long?: boolean | undefined;
-    /** Only use tags matching these shell globs (`--match`, repeated) */
+    /**
+     * Only use tags matching these shell globs (`--match`, repeated). An empty pattern is passed
+     * to Git and matches no tag.
+     */
     match?: string | readonly string[] | undefined;
-    /** Do not use tags matching these shell globs (`--exclude`, repeated) */
+    /**
+     * Do not use tags matching these shell globs (`--exclude`, repeated). An empty pattern is
+     * passed to Git and excludes no tag.
+     */
     exclude?: string | readonly string[] | undefined;
     /** Describe by the abbreviated object name when no tag can (`--always`) */
     always?: boolean | undefined;
