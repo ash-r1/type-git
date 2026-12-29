@@ -88,6 +88,15 @@ describe('GitError refusal checks', () => {
     expect(e.isNotRepository()).toBe(false);
   });
 
+  it('reads many unfinished per-entry lines in linear time', { timeout: 2000 }, () => {
+    // A quoted path that never closes, repeated: a backtracking match would take minutes.
+    const stderr = "error: Entry 'unfinished\n".repeat(80_000);
+    expect(error(stderr).wouldOverwriteLocalChanges()).toBe(false);
+    expect(error(`${stderr}x' not uptodate. Cannot merge.\n`).wouldOverwriteLocalChanges()).toBe(
+      true,
+    );
+  });
+
   it('needs stderr', () => {
     const e = new GitError('Aborted', 'aborted');
     expect(e.isUnresolvedConflict() || e.wouldOverwriteLocalChanges() || e.isNotRepository()).toBe(

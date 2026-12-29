@@ -52,20 +52,31 @@ const LOCAL_CHANGES: readonly RegExp[] = [
 
 /**
  * The per-entry forms quote the path as it is, so a path with a line feed spreads the message
- * over several lines: these are matched against the whole of `stderr`, with the quoted path
- * allowed to hold line breaks.
+ * over several lines. Each form is a line that begins with the opening text and a later line that
+ * ends with the closing text; the two are found separately so that the check stays linear in the
+ * size of `stderr`.
  */
-const LOCAL_CHANGES_ENTRY: readonly RegExp[] = [
-  /^error: Updating '[\s\S]*?' would lose untracked files in it$/m,
-  /^error: Entry '[\s\S]*?' (?:not uptodate|would be overwritten by merge)\. Cannot merge\.$/m,
-  /^error: Untracked working tree file '[\s\S]*?' would be (?:overwritten|removed) by merge\.$/m,
+const LOCAL_CHANGES_ENTRY: readonly (readonly [opening: RegExp, closing: RegExp])[] = [
+  [/^error: Updating '/m, /' would lose untracked files in it$/m],
+  [/^error: Entry '/m, /' (?:not uptodate|would be overwritten by merge)\. Cannot merge\.$/m],
+  [/^error: Untracked working tree file '/m, /' would be (?:overwritten|removed) by merge\.$/m],
 ];
 
 /** Whether Git refused because the command would overwrite or remove local changes. */
 export function hasLocalChangesRefusal(stderr: string): boolean {
-  return (
-    someLine(stderr, LOCAL_CHANGES) || LOCAL_CHANGES_ENTRY.some((pattern) => pattern.test(stderr))
-  );
+  if (someLine(stderr, LOCAL_CHANGES)) {
+    return true;
+  }
+  return LOCAL_CHANGES_ENTRY.some(([opening, closing]) => {
+    const found = opening.exec(stderr);
+    if (found === null) {
+      return false;
+    }
+    // The first opening line is the best start: look for a closing text after it.
+    const after = new RegExp(closing.source, 'gm');
+    after.lastIndex = found.index + found[0].length;
+    return after.test(stderr);
+  });
 }
 
 /**
