@@ -1046,7 +1046,7 @@ const ERROR_PATTERNS: Array<{
     category: 'auth',
   },
   // The same refusal when Git may not ask at all (`credential.interactive` false or `never`,
-  // Git 2.46 and later) and no credential helper had an answer.
+  // Git 2.47 and later) and no credential helper had an answer.
   { pattern: /^fatal: unable to get password from user\r?$/m, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   // PuTTY's plink when the server accepts none of the keys or methods it offered.
