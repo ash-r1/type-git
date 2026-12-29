@@ -369,6 +369,7 @@ export async function diff(
         status: code[0] as DiffEntry['status'],
         path,
         ...(renamed ? { oldPath, similarity: Number(code.slice(1)) } : {}),
+        ...(!renamed && code.length > 1 ? { dissimilarity: Number(code.slice(1)) } : {}),
       });
     }
     return { files };

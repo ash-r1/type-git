@@ -137,6 +137,9 @@ function parseStatus(stdout: string): StatusPorcelain {
       result.ahead = Number(ab[1]);
       result.behind = Number(ab[2]);
     }
+    if (line === '# branch.ab +? -?') {
+      result.aheadBehindUnknown = true;
+    }
     if (line.startsWith('# stash ')) {
       result.stash = Number(line.slice(8));
     }

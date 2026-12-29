@@ -218,7 +218,7 @@ try {
 }
 ```
 
-`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort).
+`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort). `error.isUnresolvedConflict()` tells that Git refused because unmerged paths from an earlier conflict remain, `error.wouldOverwriteLocalChanges()` that the command would overwrite local changes, and `error.isNotRepository()` that Git found no repository. These checks read Git's English messages, so they are `false` for messages Git translated with `localizedMessages: true`.
 
 ### Available Categories
 
