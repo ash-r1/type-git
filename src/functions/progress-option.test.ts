@@ -22,7 +22,9 @@ import { switchBranch } from './switch.js';
 
 const FILES = 300;
 
-describe('progress option of switch, checkout and merge', () => {
+// Each test copies a 300-file repository and runs Git on it, which can pass the default 30 s on a
+// busy Windows runner.
+describe('progress option of switch, checkout and merge', { timeout: 120_000 }, () => {
   let tempDir: string;
   let git: GitContext;
   let counter = 0;
