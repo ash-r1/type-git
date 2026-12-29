@@ -103,18 +103,24 @@ echo ""
 log_info "Running TypeScript type definition tests..."
 cd "$SCRIPT_DIR/typescript"
 npm install "$TARBALL_PATH" --silent --no-save --include=dev
-npx tsc --noEmit
-log_success "TypeScript type definitions are valid"
-# The same file under the stricter settings applications turn on, such as
-# exactOptionalPropertyTypes: correct calls must still compile there.
-npx tsc --noEmit -p tsconfig.strictest.json
-# Explicit undefined options under exactOptionalPropertyTypes
-npx tsc --noEmit -p tsconfig.exact-optional.json
-# The packaged declarations themselves, checked under the strictest settings (skipLibCheck off).
-# The declarations use AbortSignal and AsyncDisposable, so the lib includes DOM (or a project
-# has @types/node) and ESNext.Disposable.
-npx tsc --noEmit -p tsconfig.lib-check.json
-log_success "TypeScript type definitions are valid under the strictest settings"
+# Each check runs with the lowest supported TypeScript (5.9, this package's devDependency) and
+# with TypeScript 7, the repository's own compiler, already installed in the root.
+TSC_LOWEST="$SCRIPT_DIR/typescript/node_modules/.bin/tsc"
+TSC_7="$ROOT_DIR/node_modules/.bin/tsc"
+for TSC in "$TSC_LOWEST" "$TSC_7"; do
+  log_info "TypeScript $("$TSC" --version)"
+  "$TSC" --noEmit
+  # The same file under the stricter settings applications turn on, such as
+  # exactOptionalPropertyTypes: correct calls must still compile there.
+  "$TSC" --noEmit -p tsconfig.strictest.json
+  # Explicit undefined options under exactOptionalPropertyTypes
+  "$TSC" --noEmit -p tsconfig.exact-optional.json
+  # The packaged declarations themselves, checked under the strictest settings (skipLibCheck
+  # off). They use AbortSignal and AsyncDisposable, so this lib includes DOM and
+  # ESNext.Disposable.
+  "$TSC" --noEmit -p tsconfig.lib-check.json
+done
+log_success "TypeScript type definitions are valid, also under the strictest settings"
 
 echo ""
 echo "========================================"

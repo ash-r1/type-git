@@ -159,7 +159,7 @@ function expectType<T>(_value: T): void {}
 /** The optional keys of `O` (of any union member) that refuse an explicit `undefined`. */
 type RefusesUndefined<O> = O extends unknown
   ? {
-      [K in keyof O]-?: Partial<Pick<O, K>> extends Pick<O, K>
+      [K in keyof O]-?: {} extends Pick<O, K>
         ? undefined extends Required<O>[K]
           ? never
           : K

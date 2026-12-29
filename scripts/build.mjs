@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compactDeclarations } from './compact-declarations.mjs';
 import { dedupeDeclarations } from './dedupe-declarations.mjs';
 import { shareStrictData } from './share-strict-data.mjs';
 
@@ -26,6 +27,8 @@ try {
   run(cli, process.argv.slice(2), { ...process.env, TYPE_GIT_DECLARATIONS_DIR: declarations });
   // Ship shared declaration chunks once (CJS format) instead of as ESM + CJS twins.
   await dedupeDeclarations(fileURLToPath(new URL('..', import.meta.url)));
+  // Ship declarations without indentation (about a sixth of their bytes).
+  await compactDeclarations(fileURLToPath(new URL('..', import.meta.url)));
   // Ship the strict command catalogue once for both module formats.
   await shareStrictData(fileURLToPath(new URL('..', import.meta.url)));
 } finally {

@@ -198,6 +198,24 @@ compiler and runtime checks. Review rule deletions and newly accepted cases as
 carefully as new rejections. Do not convert warnings or ignored options into hard
 errors without a separate, justified wrapper exception.
 
+## Type cost of rules
+
+`Constrained<T, Rules>` is one intersection per call, and every rule that is a union (an
+`exclusive` group, a `forbid`, an `exclusiveGroups` rule) multiplies the alternatives TypeScript
+must reduce. Unguarded `forbid` rules are combined only when they share every predicate except
+the last one, in the same order: `[A, B, X1]` and `[A, B, X2]` become one rule with three
+alternatives, while `[X1, A, B]` and `[X2, A, B]` stay two rules with nine. Put the predicates
+that several forbids share first, and the one that differs last. Five rebase forbids written the
+other way raised one `rebase()` call from about 5,800 to 20,600 types (1.6 s instead of 0.15 s on
+TypeScript 5.9).
+
+After `pnpm build`, `pnpm type-cost:check` (`scripts/light-type-cost.mjs`, also run in CI)
+type-checks one representative call of each priority and next-priority command against the
+built package with TypeScript 7 and bounds the types and instantiations it adds. The counts do
+not depend on the machine, only on the TypeScript release the lockfile pins. When a new rule
+raises a count past its bound, reorder or combine the rule first; raise the bound only when the
+growth is inherent, and say why in the change.
+
 ## Inventory reproduction and audit completion
 
 Download the version-pinned upstream source trees, then run:

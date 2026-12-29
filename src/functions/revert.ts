@@ -62,8 +62,9 @@ export async function revert(
     'revert',
   );
   // Refused before validateMainlineOptions, which may run Git to probe integer widths.
-  // Git accepts --strategy with every control option; --continue and --skip resume the
-  // sequencer with it, so only --abort and --quit leave the value unused.
+  // Git 2.48 and later accept --strategy with every control option (earlier Git refuses it
+  // there); --continue and --skip resume the sequencer with it, so only --abort and --quit leave
+  // the value unused.
   if (opts?.strategy !== undefined && !opts.abort && !opts.quit) {
     checkedOptionValue('revert', 'strategy', opts.strategy);
   }

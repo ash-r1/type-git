@@ -549,7 +549,7 @@ export type FetchOpts = CheckedOptions<
     setUpstream?: boolean;
     /** Append ref names and object names of fetched refs to .git/FETCH_HEAD */
     append?: boolean;
-    /** Use atomic transaction to update refs */
+    /** Use atomic transaction to update refs. Needs Git 2.31 or later. */
     atomic?: boolean;
     /** Force update of local branches */
     force?: boolean;
@@ -563,7 +563,9 @@ export type FetchOpts = CheckedOptions<
      * so pass a positive number when the installed Git can be 2.39.
      */
     jobs?: number;
-    /** Modify the configured refspec to place all refs into refs/prefetch/ */
+    /**
+     * Modify the configured refspec to place all refs into refs/prefetch/. Needs Git 2.32 or later.
+     */
     prefetch?: boolean;
     /**
      * Also prune tags that are no longer on the remote. `'no'` passes `--no-prune-tags`, overriding
@@ -575,7 +577,7 @@ export type FetchOpts = CheckedOptions<
     recurseSubmodules?: boolean | 'yes' | 'on-demand' | 'no';
     /** Dry run - show what would be done without making changes */
     dryRun?: boolean;
-    /** Allow updating FETCH_HEAD */
+    /** Allow updating FETCH_HEAD. `false` (`--no-write-fetch-head`) needs Git 2.29 or later. */
     writeFetchHead?: boolean;
     /** Keep downloaded pack */
     keep?: boolean;
@@ -597,7 +599,7 @@ export type FetchOpts = CheckedOptions<
     deepen?: number;
     /** Convert a shallow repository to a complete one */
     unshallow?: boolean;
-    /** Re-fetch all objects even if we already have them */
+    /** Re-fetch all objects even if we already have them. Needs Git 2.36 or later. */
     refetch?: boolean;
     /** Update shallow boundary if new refs need it */
     updateShallow?: boolean;
@@ -678,7 +680,11 @@ export type PushOpts = CheckedOptions<
     forceWithLease?: boolean | ForceWithLeaseOpts;
     /** Push all tags */
     tags?: boolean;
-    /** Set upstream tracking for the pushed branches */
+    /**
+     * Set upstream tracking for the pushed branches. Git sets it only for branches this push
+     * creates or updates: with `tags` and no branch refspec only tags are pushed, and a deletion
+     * sets nothing, so Git then ignores this option without an error.
+     */
     setUpstream?: boolean;
     /** Bypass pre-push hook */
     noVerify?: boolean;
@@ -700,7 +706,7 @@ export type PushOpts = CheckedOptions<
     repo?: string;
     /** Push all branches */
     all?: boolean;
-    /** Push all branches (alias for all) */
+    /** Push all branches (alias for all). Needs Git 2.41 or later. */
     branches?: boolean;
     /** Mirror mode - push all refs */
     mirror?: boolean;
@@ -711,7 +717,7 @@ export type PushOpts = CheckedOptions<
     /**
      * Force only if the remote tip is included in local history. `'no'` passes
      * `--no-force-if-includes`, overriding `push.useForceIfIncludes`; `false` passes nothing and
-     * leaves the default to that configuration.
+     * leaves the default to that configuration. Needs Git 2.30 or later.
      */
     forceIfIncludes?: boolean | 'no';
     /** Push submodules recursively */
@@ -778,7 +784,7 @@ export type AddOpts = CheckedOptions<
     ignoreErrors?: boolean | 'no';
     /** Don't report missing files (with --dry-run) */
     ignoreMissing?: boolean;
-    /** Allow updating index entries outside of sparse-checkout cone */
+    /** Allow updating index entries outside of sparse-checkout cone. Needs Git 2.34 or later. */
     sparse?: boolean;
     /** Override the executable bit of the listed files */
     chmod?: '+x' | '-x';
@@ -826,7 +832,7 @@ export type BranchOpts = {
   verbose?: boolean | undefined;
 
   // New options
-  /** Suppress informational messages */
+  /** Suppress informational messages (`--quiet`). Listing prints none, so it changes nothing. */
   quiet?: boolean | undefined;
   /** Only list branches that contain the specified commit */
   contains?: string | undefined;
@@ -840,7 +846,10 @@ export type BranchOpts = {
   abbrev?: number | undefined;
   /** Only list branches whose tips are reachable from the specified commit */
   merged?: string | undefined;
-  /** Only list branches whose tips are not reachable from the specified commit */
+  /**
+   * Only list branches whose tips are not reachable from the specified commit. Git before 2.29
+   * refuses it together with `merged`.
+   */
   noMerged?: string | undefined;
   /** Sorting key (e.g., -committerdate, refname) */
   sort?: string | undefined;
@@ -1173,11 +1182,16 @@ export type BranchCreateOpts = {
   track?: boolean | 'no' | undefined;
 
   // New options
-  /** Create the branch's reflog */
+  /**
+   * Create the branch's reflog (`--create-reflog`). It changes nothing where
+   * `core.logAllRefUpdates` already creates one, as it does by default in a repository with a
+   * working tree.
+   */
   createReflog?: boolean | undefined;
   /**
    * Also create the branch in each submodule (`--recurse-submodules`; Git marks it experimental
    * and needs `submodule.propagateBranches`). It does not update the submodules' checkouts.
+   * Needs Git 2.36 or later.
    */
   recurseSubmodules?: boolean | undefined;
 };
@@ -1186,7 +1200,10 @@ export type BranchCreateOpts = {
  * Options for deleting a branch
  */
 export type BranchDeleteOpts = {
-  /** Force delete (even if not merged) */
+  /**
+   * Force delete (even if not merged). With `remote` it changes nothing: Git deletes a
+   * remote-tracking branch without checking that it is merged.
+   */
   force?: boolean | undefined;
   /** Delete remote-tracking branch */
   remote?: boolean | undefined;
@@ -1224,9 +1241,15 @@ export type CheckoutBranchOpts = CheckedOptions<
     track?: boolean | 'no';
     /** Create or reset and checkout branch (like -b but forces) */
     forceCreateBranch?: boolean;
-    /** Create reflog for new branch */
+    /**
+     * Create reflog for new branch (`-l`). Git uses it only when this call creates a branch
+     * (`createBranch`, `forceCreateBranch`, `orphan`) and ignores it otherwise, without an error.
+     */
     createReflog?: boolean;
-    /** Try to guess remote tracking branch if target not found */
+    /**
+     * Try to guess remote tracking branch if target not found. Git ignores it, without an error,
+     * when this call creates a branch (`createBranch`, `forceCreateBranch`) or sets `track`.
+     */
     guess?: boolean;
     /**
      * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
@@ -1246,7 +1269,7 @@ export type CheckoutBranchOpts = CheckedOptions<
     recurseSubmodules?: boolean;
     /** Merge local modifications with the new branch */
     merge?: boolean;
-    /** Conflict style for merge conflicts */
+    /** Conflict style for merge conflicts. `zdiff3` needs Git 2.35 or later. */
     conflict?: 'merge' | 'diff3' | 'zdiff3';
     /** Detach HEAD at specified commit */
     detach?: boolean;
@@ -1364,7 +1387,7 @@ export type CommitOpts = CheckedOptions<
     squash?: string;
     /** Override author date and ignore cached author identity */
     resetAuthor?: boolean;
-    /** Add trailers to the commit message */
+    /** Add trailers to the commit message. Needs Git 2.32 or later. */
     trailer?: string | string[];
     /** Add Signed-off-by trailer */
     signoff?: boolean;
@@ -1477,6 +1500,7 @@ export type DiffOpts = CheckedOptions<
     /**
      * Compare with the merge base of the target and `HEAD` (`--merge-base`). Needs a target
      * revision or `staged`; Git rejects it alone, and rejects a range target (`A..B`).
+     * Needs Git 2.30 or later.
      */
     mergeBase?: boolean;
     /** Show word diff */
@@ -1590,7 +1614,7 @@ export type MergeOpts = CheckedOptions<
     squash?: boolean;
     /** No commit after merge */
     noCommit?: boolean;
-    /** Strategy to use */
+    /** Strategy to use. `ort` needs Git 2.30 or later. */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -1613,7 +1637,7 @@ export type MergeOpts = CheckedOptions<
     noDiffstat?: boolean;
     /** Show diffstat at end of merge */
     stat?: boolean;
-    /** Show compact summary of changed files */
+    /** Show compact summary of changed files. Needs Git 2.51 or later. */
     compactSummary?: boolean;
     /**
      * Add log of commits being merged (optionally with count). `'no'` passes `--no-log`, overriding
@@ -1658,14 +1682,14 @@ export type MergeOpts = CheckedOptions<
     /**
      * Automatically stash before merge and unstash after. `'no'` passes `--no-autostash`,
      * overriding `merge.autoStash`; `false` passes nothing and leaves the default to that
-     * configuration. Unlike `rebase`, `false` passes nothing here.
+     * configuration. Unlike `rebase`, `false` passes nothing here. Needs Git 2.27 or later.
      */
     autostash?: boolean | 'no';
     /** Silently overwrite ignored files */
     overwriteIgnore?: boolean;
     /** Add Signed-off-by trailer */
     signoff?: boolean;
-    /** Use custom branch name in merge commit message */
+    /** Use custom branch name in merge commit message. Needs Git 2.35 or later. */
     intoName?: string;
   },
   'merge'
@@ -1751,7 +1775,7 @@ export type PullOpts = CheckedOptions<
     noStat?: boolean;
     /** Show diffstat at end of merge */
     stat?: boolean;
-    /** Show compact summary of changed files */
+    /** Show compact summary of changed files. Needs Git 2.51 or later. */
     compactSummary?: boolean;
     /**
      * Add log of commits being merged (optionally with count). `'no'` passes `--no-log`, overriding
@@ -1779,9 +1803,10 @@ export type PullOpts = CheckedOptions<
      * `pull.autoStash` (Git 2.51 and later, which takes precedence when set), `merge.autoStash` and
      * `rebase.autoStash`; `false` passes nothing and leaves the default to that configuration.
      * Unlike `rebase`, `false` passes nothing here.
+     * Without `rebase`, needs Git 2.27 or later (older Git accepts it only with `--rebase`).
      */
     autostash?: boolean | 'no';
-    /** Merge strategy to use */
+    /** Merge strategy to use. `ort` needs Git 2.30 or later. */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -1816,16 +1841,16 @@ export type PullOpts = CheckedOptions<
     /**
      * Deepen shallow clone since date (`--shallow-since`).
      * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
-     * `unshallow`, so that combination is refused before Git runs.
+     * `unshallow`, so that combination is refused before Git runs. Needs Git 2.27 or later.
      */
     shallowSince?: string | Date;
     /**
      * Deepen shallow clone excluding revision (`--shallow-exclude`).
      * Git's server (upload-pack) refuses it together with `depth`, a nonzero `deepen` or
-     * `unshallow`, so that combination is refused before Git runs.
+     * `unshallow`, so that combination is refused before Git runs. Needs Git 2.27 or later.
      */
     shallowExclude?: string | string[];
-    /** Deepen shallow clone by specified commits */
+    /** Deepen shallow clone by specified commits. Needs Git 2.27 or later. */
     deepen?: number;
     /** Convert shallow repository to complete one */
     unshallow?: boolean;
@@ -1873,7 +1898,7 @@ export type ResetOpts = CheckedOptions<
     // New options
     /** Be quiet (report only errors) */
     quiet?: boolean;
-    /** Skip refreshing the index after reset */
+    /** Skip refreshing the index after reset. Needs Git 2.36 or later. */
     noRefresh?: boolean;
     /**
      * Reset submodules. `'no'` passes `--no-recurse-submodules`, overriding `submodule.recurse`;
@@ -1916,9 +1941,9 @@ export type RmOpts = CheckedOptions<
     quiet?: boolean;
     /** Exit with zero status even if no files matched */
     ignoreUnmatch?: boolean;
-    /** Allow removing files outside of sparse-checkout cone */
+    /** Allow removing files outside of sparse-checkout cone. Needs Git 2.34 or later. */
     sparse?: boolean;
-    /** Read pathspecs from file instead of command line */
+    /** Read pathspecs from file instead of command line. Needs Git 2.26 or later. */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -2038,13 +2063,13 @@ export type StashPushOpts = CheckedOptions<
     paths?: string[];
 
     // New options
-    /** Stash only staged changes */
+    /** Stash only staged changes. Needs Git 2.35 or later. */
     staged?: boolean;
     /** Suppress output */
     quiet?: boolean;
     /** Stash all files including untracked and ignored */
     all?: boolean;
-    /** Read pathspecs from file instead of command line */
+    /** Read pathspecs from file instead of command line. Needs Git 2.26 or later. */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -2073,11 +2098,16 @@ export type StashApplyOpts = {
  * Git 2.55+). A label with a line break is refused because it would split the conflict marker.
  */
 export type StashApplyLabelOpts = {
-  /** Label of the working-tree side (Git's default is `Updated upstream`) */
+  /**
+   * Label of the working-tree side (Git's default is `Updated upstream`). Needs Git 2.55 or later.
+   */
   labelOurs?: string | undefined;
-  /** Label of the stashed side (Git's default is `Stashed changes`) */
+  /** Label of the stashed side (Git's default is `Stashed changes`). Needs Git 2.55 or later. */
   labelTheirs?: string | undefined;
-  /** Label of the base in diff3/zdiff3 conflict style (Git's default is `Stash base`) */
+  /**
+   * Label of the base in diff3/zdiff3 conflict style (Git's default is `Stash base`). Needs
+   * Git 2.55 or later.
+   */
   labelBase?: string | undefined;
 };
 
@@ -2104,7 +2134,10 @@ export type SwitchOpts = CheckedOptions<
     detach?: boolean;
 
     // New options
-    /** Try to guess remote tracking branch if target not found */
+    /**
+     * Try to guess remote tracking branch if target not found. Git ignores it, without an error,
+     * when this call creates a branch (`create`, `forceCreate`, `orphan`) or sets `track`.
+     */
     guess?: boolean;
     /**
      * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
@@ -2127,7 +2160,7 @@ export type SwitchOpts = CheckedOptions<
     recurseSubmodules?: boolean | 'no';
     /** Merge local modifications with the new branch */
     merge?: boolean;
-    /** Conflict style for merge conflicts */
+    /** Conflict style for merge conflicts. `zdiff3` needs Git 2.35 or later. */
     conflict?: 'merge' | 'diff3' | 'zdiff3';
     /** Force switch (throw away local modifications) */
     force?: boolean;
@@ -2216,9 +2249,13 @@ export type TagCreateOpts = CheckedOptions<
      * change directory).
      */
     file?: string;
-    /** Add trailers to the tag message */
+    /** Add trailers to the tag message. Needs Git 2.46 or later. */
     trailer?: string | string[];
-    /** How to clean up the tag message */
+    /**
+     * How to clean up the tag message. Git ignores it, without an error, for a lightweight tag
+     * (no `message`, `file`, `annotate`, `sign`, `localUser` or `trailer`); an unknown mode still
+     * fails.
+     */
     cleanup?: string;
     /** Key to use for GPG signing */
     localUser?: string;
@@ -2301,17 +2338,33 @@ export type CherryPickOpts = CheckedOptions<
     signoff?: boolean;
     /** Mainline parent number for merge commits */
     mainline?: number;
-    /** Strategy to use */
+    /**
+     * Strategy to use. Git 2.47 and earlier refuse it with `abort`, `continue`, `skip` or `quit`;
+     * Git 2.48 and later accept it there. `ort` needs Git 2.30 or later.
+     */
     strategy?: string;
-    /** Abort cherry-pick */
+    /**
+     * Abort cherry-pick. Git ignores `edit`, `cleanup`, `gpgSign`, `allowEmpty` and
+     * `allowEmptyMessage` here, without an error, and `strategy` from Git 2.48 (earlier Git
+     * refuses it).
+     */
     abort?: boolean;
-    /** Continue cherry-pick */
+    /**
+     * Continue cherry-pick. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign`,
+     * `allowEmpty` and `allowEmptyMessage` given here apply to the resolved pick and the picks
+     * still to come.
+     */
     continue?: boolean;
-    /** Skip current commit */
+    /**
+     * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign`,
+     * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come.
+     */
     skip?: boolean;
     /**
      * Forget the in-progress sequence but keep `HEAD` and the index where they are (`--quit`).
-     * A no-op when nothing is in progress.
+     * A no-op when nothing is in progress. Git ignores `edit`, `cleanup`, `gpgSign`, `allowEmpty`
+     * and `allowEmptyMessage` here, without an error, and `strategy` from Git 2.48 (earlier Git
+     * refuses it).
      */
     quit?: boolean;
 
@@ -2341,7 +2394,7 @@ export type CherryPickOpts = CheckedOptions<
     /**
      * How to handle a commit that becomes empty because its changes are already in `HEAD`
      * (`--empty`); a commit that was empty to begin with is kept only with `allowEmpty` or
-     * `empty: 'keep'`
+     * `empty: 'keep'`. Needs Git 2.45 or later.
      */
     empty?: 'drop' | 'keep' | 'stop';
     /**
@@ -2397,7 +2450,7 @@ export type MvOpts = {
   verbose?: boolean | undefined;
   /** Skip errors */
   skipErrors?: boolean | undefined;
-  /** Allow moving files outside of sparse-checkout cone */
+  /** Allow moving files outside of sparse-checkout cone. Needs Git 2.34 or later. */
   sparse?: boolean | undefined;
 };
 
@@ -2453,7 +2506,7 @@ export type RebaseOpts = CheckedOptions<
     signoff?: boolean;
     /** Set committer date to author date */
     committerDateIsAuthorDate?: boolean;
-    /** Set author date to committer date */
+    /** Set author date to committer date. Needs Git 2.29 or later. */
     resetAuthorDate?: boolean;
     /** Ignore whitespace differences */
     ignoreWhitespace?: boolean;
@@ -2466,15 +2519,18 @@ export type RebaseOpts = CheckedOptions<
      * `--force-rebase`). It does not create a merge commit.
      */
     noFf?: boolean;
-    /** Use apply strategy */
+    /** Use apply strategy. Needs Git 2.26 or later. */
     apply?: boolean;
     /** Automatically update rerere state */
     rerereAutoupdate?: boolean;
-    /** How to handle commits that become empty ('ask' is Git's deprecated synonym of 'stop') */
+    /**
+     * How to handle commits that become empty ('ask' is Git's deprecated synonym of 'stop'). Needs
+     * Git 2.26 or later.
+     */
     empty?: 'drop' | 'keep' | 'stop' | 'ask';
     /** Automatically squash fixup commits */
     autosquash?: boolean;
-    /** Update refs that point to rebased commits */
+    /** Update refs that point to rebased commits. Needs Git 2.38 or later. */
     updateRefs?: boolean;
     /**
      * GPG-sign commits. `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign` (Git before 2.27
@@ -2488,7 +2544,7 @@ export type RebaseOpts = CheckedOptions<
     exec?: string;
     /** Use fork point for base */
     forkPoint?: boolean;
-    /** Merge strategy */
+    /** Merge strategy. `ort` needs Git 2.30 or later. */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -2496,7 +2552,7 @@ export type RebaseOpts = CheckedOptions<
     root?: boolean;
     /** Reschedule failed exec commands */
     rescheduleFailedExec?: boolean;
-    /** Reapply cherry-picks */
+    /** Reapply cherry-picks. Needs Git 2.27 or later. */
     reapplyCherryPicks?: boolean;
     /**
      * Add these trailers to every rebased commit (`--trailer=<token>[:<value>]`, repeatable,
@@ -2546,7 +2602,7 @@ export type RestoreOpts = CheckedOptions<
     progress?: boolean;
     /** Attempt to recreate merge conflicts */
     merge?: boolean;
-    /** Conflict style for merge conflicts */
+    /** Conflict style for merge conflicts. `zdiff3` needs Git 2.35 or later. */
     conflict?: 'merge' | 'diff3' | 'zdiff3';
     /** Ignore skip-worktree bits */
     ignoreSkipWorktreeBits?: boolean;
@@ -2567,21 +2623,34 @@ export type RestoreOpts = CheckedOptions<
 export type RevertOpts = CheckedOptions<
   {
     // Existing options
-    /** Edit commit message */
+    /**
+     * Edit commit message. Git ignores it, without an error, with `noCommit`, which makes no
+     * commit.
+     */
     edit?: boolean;
     /** No commit after revert */
     noCommit?: boolean;
     /** Mainline parent number for merge commits */
     mainline?: number;
-    /** Abort revert */
+    /**
+     * Abort revert. Git ignores `edit`, `cleanup`, `gpgSign` and `reference` here, without an
+     * error, and `strategy` from Git 2.48 (earlier Git refuses it).
+     */
     abort?: boolean;
-    /** Continue revert */
+    /**
+     * Continue revert. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
+     * `reference` given here apply to the resolved revert and the reverts still to come.
+     */
     continue?: boolean;
-    /** Skip current commit */
+    /**
+     * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
+     * `reference` given here apply to the reverts still to come.
+     */
     skip?: boolean;
     /**
      * Forget the in-progress sequence but keep `HEAD` and the index where they are (`--quit`).
-     * A no-op when nothing is in progress.
+     * A no-op when nothing is in progress. Git ignores `edit`, `cleanup`, `gpgSign` and
+     * `reference` here, without an error, and `strategy` from Git 2.48 (earlier Git refuses it).
      */
     quit?: boolean;
 
@@ -2592,7 +2661,10 @@ export type RevertOpts = CheckedOptions<
     signoff?: boolean;
     /** Automatically update rerere state */
     rerereAutoupdate?: boolean;
-    /** Merge strategy */
+    /**
+     * Merge strategy. Git 2.47 and earlier refuse it with `abort`, `continue`, `skip` or `quit`;
+     * Git 2.48 and later accept it there. `ort` needs Git 2.30 or later.
+     */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -2604,7 +2676,7 @@ export type RevertOpts = CheckedOptions<
      * revert with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
      */
     gpgSign?: boolean | string | 'no';
-    /** Add reference to reverted commit */
+    /** Add reference to reverted commit. Needs Git 2.37 or later. */
     reference?: boolean;
   },
   'revert'
@@ -3719,7 +3791,7 @@ export type WorktreeAddOpts = CheckedOptions<
     checkout?: boolean;
     /** Keep the worktree locked after creation */
     lock?: boolean;
-    /** Create worktree with orphan branch */
+    /** Create worktree with orphan branch. Needs Git 2.42 or later. */
     orphan?: boolean;
     /**
      * Branch to create, or reset to the commit-ish if it already exists (`-B`). Git refuses a

@@ -34,15 +34,16 @@ This library wraps Git CLI with a focus on:
 - **Node.js 20+**, Deno 2+, or Bun
 - **Git 2.30.0+** (recommended)
   - Git 2.25.0+ works for the core commands; `checkVersion(ctx, { legacy: true })` accepts it
-- **TypeScript 5.9+** to type-check code that uses type-git. With TypeScript 5.8 and earlier the
-  `type-git/strict` declarations fail with TS2589 (type instantiation is excessively deep);
-  5.0 and 5.4 to 5.8 were checked. The packaged declarations pass with TypeScript 5.9, 6.0
-  and 7.1.
+- **TypeScript 5.9+** to type-check code that uses type-git. CI checks the packaged declarations
+  with TypeScript 5.9 and 7. TypeScript 6.0 and 5.4 to 5.8 pass the same checks but are not
+  checked in CI, so 5.9 is the lowest supported version; 5.0 fails with many errors.
 - **`skipLibCheck: true` is recommended.** The declarations are large, and without it the
   compiler checks all of them. For a four-line application measured with TypeScript 5.9, it cut
   the type check from about 5.6 s and 640 MB to 0.7 s and 115 MB with the main entry, and from
   about 19 s and 1.3 GB to 5 s and 660 MB when the application also imports `type-git/strict`.
-  Your own code is still checked against the declarations with it on.
+  Your own code is still checked against the declarations with it on. With `skipLibCheck: false`
+  the declarations need `AbortSignal` and `AsyncDisposable`: put `DOM` and `ESNext.Disposable` in
+  `lib`, or install a current `@types/node` (checked with 22), which declares both.
 - **`strictNullChecks` (part of `strict: true`) for `type-git/strict`.** An option not given is
   `undefined` in the state `command()` checks, so without the setting most `command()` calls are
   refused. The other entry points type-check either way.

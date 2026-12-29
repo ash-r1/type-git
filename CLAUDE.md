@@ -73,6 +73,7 @@ TypeScript 6 API package (`@typescript/typescript6`). npm and Yarn do not run th
 # Build
 pnpm build           # TypeScript compilation
 pnpm size:check      # Lightweight entry bundle/declaration budget (after build)
+pnpm type-cost:check # Types/instantiations of one light API call per priority command (after build)
 
 # Test
 pnpm test            # Vitest (watch mode)
