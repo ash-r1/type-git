@@ -563,6 +563,130 @@
     }
   },
   {
+    "command": "lsFiles",
+    "type": "LsFilesOpts",
+    "domains": {
+      "cached": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "deleted": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "modified": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "others": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignored": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "killed": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "unmerged": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "stage": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "tags": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "eol": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "directory": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "noEmptyDirectory": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "exclude": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "excludeFrom": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "excludeStandard": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "errorUnmatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "withTree": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "recurseSubmodules": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "deduplicate": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "sparse": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ]
+    },
+    "total": "18596183472",
+    "accepted": "6277004928",
+    "nodes": 189,
+    "isolatedRuleWitnesses": {
+      "lsFiles.ignored-others-or-cached": "{\"excludeStandard\":true,\"ignored\":true}",
+      "lsFiles.ignored-exclude-pattern": "{\"ignored\":true,\"others\":true}",
+      "lsFiles.withTree-stage": "{\"unmerged\":true,\"withTree\":\"value\"}",
+      "lsFiles.recurseSubmodules-mode": "{\"recurseSubmodules\":true,\"withTree\":\"value\"}",
+      "lsFiles.stage-untracked": "{\"others\":true,\"unmerged\":true}",
+      "lsFiles.stage-killed": "{\"killed\":true,\"unmerged\":true}"
+    }
+  },
+  {
     "command": "status",
     "type": "StatusOpts",
     "domains": {
@@ -1024,16 +1148,16 @@
       ]
     },
     "total": "688719562932073881600",
-    "accepted": "3141279213647662080",
+    "accepted": "2231961546539128320",
     "nodes": 160,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
       "fetch.deepen-unshallow": "{\"deepen\":1,\"unshallow\":true}",
-      "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"value\",\"unshallow\":true}",
+      "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "fetch.all-remote": "{\"all\":true,\"remote\":\"\"}",
-      "fetch.all-refspec": "{\"all\":true,\"refspec\":\"\"}",
-      "fetch.refspec-remote": "{\"refspec\":\"value\"}",
+      "fetch.all-refspec": "{\"all\":true,\"refspec\":[]}",
+      "fetch.refspec-remote": "{\"refspec\":\"\"}",
       "fetch.tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
       "fetch.unsupported": null,
       "fetch.depth": "{\"depth\":1.5}",
@@ -1213,8 +1337,8 @@
       "push.delete-tags": "{\"deleteRefs\":true,\"refspec\":\"value\",\"remote\":\"value\",\"tags\":true}",
       "push.delete-refs": "{\"deleteRefs\":true}",
       "push.refspec-remote": "{\"refspec\":\"value\"}",
-      "push.tag-shorthand": "{\"refspec\":\"\"}",
-      "push.delete-names": "{\"deleteRefs\":true,\"refspec\":\"\"}",
+      "push.tag-shorthand": "{\"refspec\":\"\",\"remote\":\"value\"}",
+      "push.delete-names": "{\"deleteRefs\":true,\"refspec\":\"\",\"remote\":\"value\"}",
       "push.option-newline": "{\"pushOption\":\"a\\nb\"}"
     }
   },
@@ -1612,12 +1736,12 @@
       ]
     },
     "total": "96446700",
-    "accepted": "64313352",
+    "accepted": "64312392",
     "nodes": 110,
     "isolatedRuleWitnesses": {
       "describe.contains-describe-options": "{\"contains\":true,\"tags\":true}",
-      "describe.contains-all-match": "{\"all\":true,\"contains\":true,\"match\":\"value\"}",
-      "describe.contains-all-exclude": "{\"all\":true,\"contains\":true,\"exclude\":\"value\"}"
+      "describe.contains-all-match": "{\"all\":true,\"contains\":true,\"match\":\"\"}",
+      "describe.contains-all-exclude": "{\"all\":true,\"contains\":true,\"exclude\":\"\"}"
     }
   },
   {
@@ -1665,6 +1789,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "recurseSubmodules": [
         "undefined",
         "false",
@@ -1702,8 +1831,8 @@
         "true"
       ]
     },
-    "total": "25509168",
-    "accepted": "7581600",
+    "total": "76527504",
+    "accepted": "22744800",
     "nodes": 117,
     "isolatedRuleWitnesses": {
       "checkoutBranch.createBranch-forceCreateBranch-detach-orphan": "{\"forceCreateBranch\":true,\"orphan\":true}",
@@ -1729,6 +1858,11 @@
         "\"value\""
       ],
       "quiet": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "progress": [
         "undefined",
         "false",
         "true"
@@ -1759,8 +1893,8 @@
         "true"
       ]
     },
-    "total": "6561",
-    "accepted": "2898",
+    "total": "19683",
+    "accepted": "8694",
     "nodes": 40,
     "isolatedRuleWitnesses": {
       "checkoutPath.source-ours": "{\"ours\":true,\"source\":\"\"}",
@@ -2217,6 +2351,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "quit": [
         "undefined",
         "false",
@@ -2257,9 +2396,9 @@
         "\"value\""
       ]
     },
-    "total": "200838781497600",
-    "accepted": "51573416085504",
-    "nodes": 440,
+    "total": "602516344492800",
+    "accepted": "154720246880256",
+    "nodes": 467,
     "isolatedRuleWitnesses": {
       "merge.abort-continue-quit": "{\"continue\":true,\"quit\":true}",
       "merge.abort-options": "{\"abort\":true,\"verifySignatures\":true}",
@@ -2557,14 +2696,14 @@
       ]
     },
     "total": "468604790618983069040640000",
-    "accepted": "472264843153422090240000",
+    "accepted": "352012221054171095040000",
     "nodes": 267,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",
-      "pull.refspec-remote": "{\"refspec\":\"value\"}",
+      "pull.refspec-remote": "{\"refspec\":\"\"}",
       "pull.branch-refspec": "{\"branch\":\"\",\"refspec\":\"\",\"remote\":\"value\"}",
       "pull.refspec-tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
-      "pull.depth-shallow-since-exclude": "{\"shallowSince\":\"value\",\"unshallow\":true}",
+      "pull.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "pull.all-remote": "{\"all\":true,\"remote\":\"value\"}",
       "pull.tag-shorthand": "{\"branch\":\"tag\",\"remote\":\"value\"}",
       "pull.cleanup": "{\"cleanup\":\"value\"}",
@@ -2836,6 +2975,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "recurseSubmodules": [
         "undefined",
         "false",
@@ -2874,8 +3018,8 @@
         "true"
       ]
     },
-    "total": "34012224",
-    "accepted": "7216128",
+    "total": "102036672",
+    "accepted": "21648384",
     "nodes": 143,
     "isolatedRuleWitnesses": {
       "switch.create-forceCreate-detach-orphan": "{\"forceCreate\":true,\"orphan\":true}",
@@ -3071,17 +3215,17 @@
       ]
     },
     "total": "45457337376",
-    "accepted": "2998674432",
+    "accepted": "2995688448",
     "nodes": 221,
     "isolatedRuleWitnesses": {
       "cherryPick.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "cherryPick.unsupported": null,
       "cherryPick.mainline": null,
       "cherryPick.mainline-range": "{\"mainline\":-1}",
-      "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
-      "cherryPick.quit-options": "{\"quit\":true,\"strategyOption\":\"value\"}",
-      "cherryPick.continue-options": "{\"continue\":true,\"strategyOption\":\"value\"}",
-      "cherryPick.skip-options": "{\"skip\":true,\"strategyOption\":\"value\"}",
+      "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"\"}",
+      "cherryPick.quit-options": "{\"quit\":true,\"strategyOption\":\"\"}",
+      "cherryPick.continue-options": "{\"continue\":true,\"strategyOption\":\"\"}",
+      "cherryPick.skip-options": "{\"skip\":true,\"strategyOption\":\"\"}",
       "cherryPick.ff-signoff": "{\"ff\":true,\"signoff\":true}",
       "cherryPick.ff-noCommit": "{\"ff\":true,\"noCommit\":true}",
       "cherryPick.ff-appendCommitName": "{\"appendCommitName\":true,\"ff\":true}",
@@ -3330,7 +3474,7 @@
       ]
     },
     "total": "98827743405431520",
-    "accepted": "5789622958571520",
+    "accepted": "5787800941424640",
     "nodes": 1033,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",
@@ -3540,17 +3684,17 @@
       ]
     },
     "total": "140300424",
-    "accepted": "12970368",
+    "accepted": "12845952",
     "nodes": 110,
     "isolatedRuleWitnesses": {
       "revert.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "revert.unsupported": null,
       "revert.mainline": null,
       "revert.mainline-range": "{\"mainline\":-1}",
-      "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
-      "revert.quit-options": "{\"quit\":true,\"strategyOption\":\"value\"}",
-      "revert.continue-options": "{\"continue\":true,\"strategyOption\":\"value\"}",
-      "revert.skip-options": "{\"skip\":true,\"strategyOption\":\"value\"}"
+      "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"\"}",
+      "revert.quit-options": "{\"quit\":true,\"strategyOption\":\"\"}",
+      "revert.continue-options": "{\"continue\":true,\"strategyOption\":\"\"}",
+      "revert.skip-options": "{\"skip\":true,\"strategyOption\":\"\"}"
     }
   },
   {

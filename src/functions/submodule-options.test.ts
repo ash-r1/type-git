@@ -12,9 +12,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { SubmoduleSetBranchOpts, WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 import {
   submoduleAbsorbGitDirs,
@@ -142,9 +143,11 @@ describe('submodule options', () => {
     const repo = await freshClone();
     await submoduleUpdate(repo, { init: true, jobs: 2 });
     expect(await exists(join(repo.workdir, 'sub', '.git'))).toBe(true);
+    // From Git 2.39 until 2.98 --jobs=0 aborts; Git 2.98 maps 0 to the number of CPUs. type-git keeps
+    // refusing 0 on every version.
     if (atLeast(2, 39)) {
       const zero = await raw(repo, ['submodule', 'update', '--jobs=0']);
-      expect(zero.exitCode).not.toBe(0);
+      expect(zero.exitCode === 0).toBe(atLeast(2, 98));
     }
     for (const jobs of [0, -1, 1.5]) {
       await expect(submoduleUpdate(repo, { jobs })).rejects.toBeInstanceOf(GitArgumentError);
@@ -329,6 +332,33 @@ describe('submodule options', () => {
     expect((await branchOf()).stdout.trim()).toBe('dev');
     await submoduleSetBranch(repo, 'sub', '', { default: true });
     expect((await branchOf()).exitCode).toBe(1);
+    // With no branch left, Git fails without a message; the error names the likely cause.
+    const silent = await raw(repo, ['submodule', 'set-branch', '--default', '--', 'sub']);
+    expect(silent.exitCode).not.toBe(0);
+    expect(silent.stderr.trim()).toBe('');
+    const error = await submoduleSetBranch(repo, 'sub', '', { default: true }).catch((e) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error.message).toMatch(/exited with code \d+ and no message.*"sub" has no branch set/);
+    expect(error.context.exitCode).toBe(silent.exitCode);
+    // A failure Git explains keeps Git's message.
+    await expect(submoduleSetBranch(repo, 'nosuch', '', { default: true })).rejects.toThrow(
+      /nosuch/,
+    );
+    // So does a Git that cannot be started, which has no stderr either.
+    const runtime = createNodeAdapters();
+    const spawn = runtime.exec.spawn.bind(runtime.exec);
+    runtime.exec.spawn = async (options, handlers) => {
+      if (options.argv.includes('set-branch')) {
+        throw Object.assign(new Error('spawn git ENOENT'), { code: 'ENOENT' });
+      }
+      return spawn(options, handlers);
+    };
+    const unstartable = await openRepo({ ...git, runtime }, repo.workdir);
+    const spawnError = await submoduleSetBranch(unstartable, 'sub', '', { default: true }).catch(
+      (e) => e,
+    );
+    expect(spawnError).toMatchObject({ kind: 'SpawnFailed' });
+    expect(spawnError.message).not.toMatch(/no branch set/);
   });
 
   it('setBranch refuses an empty branch without default, which Git refuses', async () => {

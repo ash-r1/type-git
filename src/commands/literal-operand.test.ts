@@ -132,7 +132,10 @@ describe('operand objects never become live options', () => {
         ]),
       ).rejects.toThrow(GitArgumentError);
       expect(existsSync(marker)).toBe(false);
-      await expect(strictCommand(repo, 'reset', [{ operand: '--hard' }])).rejects.toThrow(refusal);
+      await expect(
+        // @ts-expect-error -- the types refuse this dash operand too; the runtime check is tested
+        strictCommand(repo, 'reset', [{ operand: '--hard' }]),
+      ).rejects.toThrow(refusal);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

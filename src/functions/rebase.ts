@@ -181,7 +181,8 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--strategy', checkedOptionValue('rebase', 'strategy', opts.strategy));
   }
 
-  if (opts?.strategyOption) {
+  // An empty strategy option is passed on, as for merge (rebase's merge backend accepts it).
+  if (opts?.strategyOption !== undefined) {
     const strategyOptions = Array.isArray(opts.strategyOption)
       ? opts.strategyOption
       : [opts.strategyOption];

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -124,14 +125,20 @@ describe('revision count shorthand', () => {
     120_000,
   );
 
-  it.each([
+  it.for([
     ['cherry-pick', ['baseline..side']],
     ['revert', ['baseline']],
     ['replay', ['--onto', 'baseline', 'baseline..side']],
     ['backfill', []],
   ] as const)(
     'matches native counts for %s in fresh independent repository copies',
-    async (command, suffix) => {
+    { timeout: 120_000 },
+    async ([command, suffix], test) => {
+      // backfill (Git 2.49) refuses a count shorthand with a usage error (129) before Git 2.54.
+      if (command === 'backfill' && gitAtLeast(2, 49) && !gitAtLeast(2, 54)) {
+        test.skip();
+        return;
+      }
       for (const count of ['-0', '-1', '-3']) {
         const copies = await mkdtemp(join(tmpdir(), 'type-git-count-copies-'));
         try {
@@ -162,7 +169,6 @@ describe('revision count shorthand', () => {
         }
       }
     },
-    120_000,
   );
 
   it('preserves the selected Git deprecation prerequisite with and without explicit opt-in', async () => {

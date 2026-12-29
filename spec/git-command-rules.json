@@ -2122,6 +2122,29 @@
       ]
     },
     {
+      "id": "cli.commit.trailer",
+      "kind": "eachScalar",
+      "key": "trailer",
+      "parser": "rebase-trailer",
+      "guard": [
+        {
+          "key": "dry-run",
+          "test": "inactive"
+        },
+        {
+          "key": "format",
+          "test": "inactive"
+        },
+        {
+          "key": "null",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Each --trailer value that a later --no-trailer has not cleared must be nonempty and must not start with '=': prepare_to_commit passes the values to amend_file_with_trailers, whose validate_trailer_args refuses them (from Git 2.54; earlier releases ignore them). --dry-run and the status formats return before prepare_to_commit.",
+      "source": "Git 2.55.0 builtin/commit.c:prepare_to_commit -> trailer.c:amend_file_with_trailers/validate_trailer_args"
+    },
+    {
       "id": "cli.commit.reword-paths",
       "kind": "arity",
       "key": "operands",
@@ -9256,6 +9279,15 @@
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
       "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "cli.tag.trailer",
+      "kind": "eachScalar",
+      "key": "trailer",
+      "parser": "rebase-trailer",
+      "origin": "git",
+      "reason": "Each --trailer value that a later --no-trailer has not cleared must be nonempty and must not start with '=': a trailer makes git tag create a tag object (any other mode refuses it as a usage error), and create_tag passes the values to amend_file_with_trailers, whose validate_trailer_args refuses them (from Git 2.54; earlier releases ignore them).",
+      "source": "Git 2.55.0 builtin/tag.c:cmd_tag/create_tag -> trailer.c:amend_file_with_trailers/validate_trailer_args"
     }
   ],
   "stash clear": [
@@ -12973,6 +13005,91 @@
       "origin": "git",
       "source": "Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff.c:cmd_diff (git_diff_ui_config)",
       "reason": "--diff-merges=m selects the default merge format, which git diff keeps as separate, so --combined-all-paths is refused with exit 128."
+    },
+    {
+      "id": "diff.end-of-options-separator-word",
+      "kind": "forbid",
+      "beforeHelp": true,
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "diff.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "diff.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments; with exactly two such words, a path outside the repository (\"..\") selects the implicit no-index mode instead. type-git refuses the dash word in both cases."
+    },
+    {
+      "id": "diff.end-of-options-no-index-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "no-index-word"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.56.1 builtin/diff.c:cmd_diff (explicit --no-index loop)",
+      "reason": "cmd_diff scans the words before the first \"--\" for --no-index and reads past --end-of-options, so an operand \"--no-index\" that only dash words precede after the marker selects the no-index mode, whose own option pass reads the marker and the later words as paths. After a word without a leading dash the scan has stopped, and Git refuses the word as an option after a non-option argument unless a ref has that name; type-git refuses it before \"--\" in both places."
     }
   ],
   "diff-files": [
@@ -25650,6 +25767,34 @@
       "origin": "type-git",
       "reason": "A valueless --jobs or -j is forwarded without a value; fetch then consumes the next forwarded word as the count, failing on an option word or no word and otherwise reinterpreting the repository operand.",
       "source": "Git 2.25.1/2.55.0 builtin/pull.c:run_fetch; builtin/fetch.c:cmd_fetch"
+    },
+    {
+      "id": "cli.pull.no-ipv4",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ipv4",
+          "test": "equals",
+          "value": false
+        }
+      ],
+      "origin": "git",
+      "reason": "Pull keeps the last --ipv4 or --no-ipv4 it was given and passes it to fetch, which takes --ipv4 without a negative form, so a final --no-ipv4 makes fetch fail with an unknown option (from Git 2.42; earlier fetch also took the negative form).",
+      "source": "Git 2.55.0 builtin/pull.c:run_fetch (OPT_PASSTHRU); builtin/fetch.c OPT_IPVERSION"
+    },
+    {
+      "id": "cli.pull.no-ipv6",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ipv6",
+          "test": "equals",
+          "value": false
+        }
+      ],
+      "origin": "git",
+      "reason": "Pull keeps the last --ipv6 or --no-ipv6 it was given and passes it to fetch, which takes --ipv6 without a negative form, so a final --no-ipv6 makes fetch fail with an unknown option (from Git 2.42; earlier fetch also took the negative form).",
+      "source": "Git 2.55.0 builtin/pull.c:run_fetch (OPT_PASSTHRU); builtin/fetch.c OPT_IPVERSION"
     }
   ],
   "rev-parse": [

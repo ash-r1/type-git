@@ -851,6 +851,17 @@ export type GitOpenOptions = {
    * @default true
    */
   probeBare?: boolean | undefined;
+  /**
+   * Stop opening the repository: every Git process the open starts (the `rev-parse` probes, and
+   * with `untrusted: true` the version, configuration and index checks) gets this signal, and
+   * once it is aborted the open throws `GitError` with kind `Aborted`. The open's filesystem
+   * reads are not interrupted; the signal is checked again after them. Opening changes nothing,
+   * so there is nothing to clean up.
+   *
+   * It applies only while the repository is opened: the handle does not keep it, unlike `env`.
+   * Pass `signal` to each later call (its `ExecOpts`) to stop that call.
+   */
+  signal?: AbortSignal | undefined;
 };
 
 // =============================================================================

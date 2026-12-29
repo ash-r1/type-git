@@ -26,6 +26,7 @@ const MERGE_OPTION_KEYS = [
     noVerify: true,
     noDiffstat: true,
     compactSummary: true,
+    progress: true,
     cleanup: true,
     rerereAutoupdate: true,
     verifySignatures: true,
@@ -56,6 +57,9 @@ const MERGE_OPTION_KEYS = [
  * `autostashConflicts`; the merge itself is done, so there is nothing to continue or abort.
  * Resolve the paths, then drop the stash entry.
  *
+ * Without a branch (`mergeEx(repo)` or `mergeEx(repo, opts)`), Git merges the current branch's
+ * upstream, as `merge()` does, and `fastForward` compares the new HEAD with `@{upstream}`.
+ *
  * `continue` reads `commit.cleanup` first: with `whitespace` or `verbatim`, Git would keep the
  * comment lines of the prepared message, so the commit is made with `strip`.
  *
@@ -66,6 +70,7 @@ const MERGE_OPTION_KEYS = [
  * ```
  */
 export function mergeEx(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
+export function mergeEx(repo: WorktreeRepo, opts?: MergeOpts & ExecOpts): Promise<MergeResult>;
 export function mergeEx(
   repo: WorktreeRepo,
   branch: string,
@@ -73,14 +78,15 @@ export function mergeEx(
 ): Promise<MergeResult>;
 export async function mergeEx(
   repo: WorktreeRepo,
-  branchOrOpts: string | MergeControlOpts,
+  branchOrOpts?: string | MergeControlOpts | (MergeOpts & ExecOpts),
   maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
-  if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
+  const isControl =
+    branchOrOpts === undefined || (typeof branchOrOpts === 'object' && branchOrOpts !== null);
+  if (isControl && maybeOpts !== undefined) {
     throw new GitArgumentError('mergeEx: pass the options once, without a branch');
   }
-  const isControl = typeof branchOrOpts === 'object' && branchOrOpts !== null;
   // Read once: merge() gets the options after awaits, and every process uses the same env.
   const opts = isControl ? undefined : snapshotOptions(maybeOpts, MERGE_OPTION_KEYS);
   const control = (
@@ -109,25 +115,30 @@ export async function mergeEx(
       ? { success: true, hash, autostashConflicts }
       : { success: true, hash };
   }
-  if (typeof branchOrOpts !== 'string') {
-    throw new GitArgumentError('mergeEx: without a branch, pass abort, continue or quit');
+  if (!isControl && typeof branchOrOpts !== 'string') {
+    throw new GitArgumentError('mergeEx: branch must be a string');
   }
 
-  const branch = branchOrOpts;
-  const signal = opts?.signal;
+  // Without a branch Git merges the upstream, which rev-parse spells `@{upstream}`.
+  const branch = isControl ? undefined : (branchOrOpts as string);
+  const mergeOpts = (isControl ? control : opts) as (MergeOpts & ExecOpts) | undefined;
+  const signal = mergeOpts?.signal;
   // HEAD before the merge; an unborn branch has none.
   const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {
     signal,
   });
   // The merged commit, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
+  const target = branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch;
   const merged = await runner.run(
     context,
-    ['rev-parse', '--verify', '--quiet', `${branch === '-' ? '@{-1}' : branch}^{commit}`],
-    { signal },
+    ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
+    {
+      signal,
+    },
   );
   try {
-    await merge(repo, branch, opts);
+    await (branch === undefined ? merge(repo, mergeOpts) : merge(repo, branch, mergeOpts));
   } catch (error) {
     // Only a merge that stopped on conflicts is represented as a result. Other failures, such as
     // a merge refused because the index already holds unresolved entries, throw.

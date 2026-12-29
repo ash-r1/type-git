@@ -144,6 +144,154 @@ export type LsTreeOpts = CheckedOptions<
 >;
 
 /**
+ * Options for `lsFiles` (`git ls-files -z`). The selectors `cached`, `deleted`, `modified`,
+ * `others` and `killed` add up; with none, Git lists the cached files. `stage` also lists every
+ * index entry, `unmerged` limits the index listing to unmerged entries, and `ignored` keeps only
+ * the entries the exclude patterns match.
+ *
+ * The types refuse the combinations Git refuses and those that would mix entries without index
+ * fields into a `stage` listing. Options that would change nothing in the combination given
+ * (exclude patterns without `others`, `ignored` or `killed`, `directory` without `others` or `killed`,
+ * `noEmptyDirectory` without `directory`, `errorUnmatch` without `paths`, `deduplicate` with
+ * `tags`, `stage` or `unmerged`) are refused at runtime only, to keep the option type small.
+ */
+export type LsFilesOpts = CheckedOptions<
+  {
+    /** List the files in the index; the default when no other selector is given (`--cached`). */
+    cached?: boolean;
+    /** List the files deleted from the working tree (`--deleted`). */
+    deleted?: boolean;
+    /** List the files modified in the working tree, deleted ones included (`--modified`). */
+    modified?: boolean;
+    /** List untracked files (`--others`). Not with `stage` or `unmerged`. */
+    others?: boolean;
+    /**
+     * List only ignored files (`--ignored`), with `others` (untracked ones) or `cached` (tracked
+     * ones), and an exclude pattern such as `excludeStandard`.
+     */
+    ignored?: boolean;
+    /** List untracked files that block a checkout of the index, such as a file where a directory goes (`--killed`). Not with `stage` or `unmerged`. */
+    killed?: boolean;
+    /**
+     * List unmerged entries, one per stage, with their mode, object and stage (`--unmerged`). It
+     * limits the index listing (`cached`, `stage`) to unmerged entries instead of adding to it.
+     */
+    unmerged?: boolean;
+    /**
+     * Return the mode, object name and stage of each entry (`--stage`). Git then also lists every
+     * index entry, so with `deleted` or `modified` such a path appears twice.
+     */
+    stage?: boolean;
+    /** Return the status tag of each entry, such as `H` (cached) or `?` (untracked) (`-t`). */
+    tags?: boolean;
+    /** Return the line endings in the index and the working tree, and the `text`/`eol` attributes (`--eol`). */
+    eol?: boolean;
+    /** List an untracked directory once, by its name with a trailing `/` (`--directory`). With `others` or `killed`. */
+    directory?: boolean;
+    /** Leave out untracked directories that hold no files (`--no-empty-directory`). With `directory`. */
+    noEmptyDirectory?: boolean;
+    /**
+     * Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`.
+     * An empty pattern is passed on; it excludes nothing, as Git reads it.
+     */
+    exclude?: string[];
+    /**
+     * A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. Git reads
+     * a relative path from the top of the working tree, also when the handle was opened at a
+     * subdirectory (unlike `paths`).
+     */
+    excludeFrom?: string;
+    /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others`, `ignored` or `killed`. */
+    excludeStandard?: boolean;
+    /**
+     * Fail with a `GitError` when a path in `paths` matches no listed file (`--error-unmatch`).
+     * Needs `paths`.
+     */
+    errorUnmatch?: boolean;
+    /**
+     * Also list the paths of this tree-ish that the index no longer has, and treat them as
+     * tracked, so `others` leaves them out (`--with-tree`). Not with `stage` or `unmerged`.
+     */
+    withTree?: string;
+    /**
+     * List the files of active submodules too, with their path under the submodule's path
+     * (`--recurse-submodules`). Only for cached and staged files; with `stage`, Git 2.36 and
+     * later (earlier releases refuse the pair).
+     */
+    recurseSubmodules?: boolean;
+    /**
+     * List an index path once when several of `cached`, `modified` and `deleted` match it
+     * (`--deduplicate`, Git 2.31 and later). Git still lists a path once for `others` and once for
+     * `killed` when both match it. Not with `tags`, `stage` or `unmerged`.
+     */
+    deduplicate?: boolean;
+    /** List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`, Git 2.35 and later). */
+    sparse?: boolean;
+    /** Pathspecs that limit the listing, read from `repo.workdir`. Git refuses an empty one. */
+    paths?: string[];
+  },
+  'lsFiles'
+>;
+
+/** Status tag of an `lsFiles` entry (`-t`). */
+export type LsFilesTag =
+  /** Cached */
+  | 'H'
+  /** Skip-worktree */
+  | 'S'
+  /** Unmerged */
+  | 'M'
+  /** Removed (deleted) */
+  | 'R'
+  /** Modified */
+  | 'C'
+  /** To be killed */
+  | 'K'
+  /** Untracked */
+  | '?';
+
+/**
+ * Line endings of an `lsFiles` entry (`--eol`). `index` and `worktree` are what Git found in the
+ * content: `lf`, `crlf`, `mixed`, `none` (no line ending), `-text` (binary), or an empty string when
+ * there is no regular file there. `attr` is the `text`/`eol` attribute as Git prints it, such as
+ * `text=auto eol=lf`, or an empty string.
+ */
+export type LsFilesEol = { index: string; worktree: string; attr: string };
+
+/** Mode, object name and stage of an index entry (`--stage`). */
+export type LsFilesStage = {
+  /**
+   * File mode, such as `100644`, `100755`, `120000` (symbolic link), `160000` (submodule), or
+   * `040000` for a sparse directory of a sparse index (with `sparse`; its path ends with `/`)
+   */
+  mode: string;
+  /** Object name of the blob (a commit for a submodule, a tree for a sparse directory) */
+  object: string;
+  /** 0 for a merged entry; 1 (base), 2 (ours) and 3 (theirs) for an unmerged one */
+  stage: 0 | 1 | 2 | 3;
+};
+
+type LsFilesPart<Flag, Part> = [Flag] extends [true]
+  ? Part
+  : [Flag] extends [false | undefined]
+    ? unknown
+    : Partial<Part>;
+
+/**
+ * One entry of `lsFiles`. `path` is relative to `repo.workdir`. The other fields are there
+ * when the option that asks for them is given: `tag` with `tags`, `mode`/`object`/`stage` with
+ * `stage` or `unmerged`, `eol` with `eol`. The type parameters are those options' values; with a
+ * `boolean`, the fields are optional.
+ */
+export type LsFilesEntry<
+  Tags extends boolean | undefined = boolean,
+  Stage extends boolean | undefined = boolean,
+  Eol extends boolean | undefined = boolean,
+> = { path: string } & LsFilesPart<Tags, { tag: LsFilesTag }> &
+  LsFilesPart<Stage, LsFilesStage> &
+  LsFilesPart<Eol, { eol: LsFilesEol }>;
+
+/**
  * Status file entry. Paths are relative to the top of the working tree, while paths passed to
  * `add()` and the other functions are read from `repo.workdir`, which can be a subdirectory.
  * Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:
@@ -318,13 +466,14 @@ export type LogOpts = CheckedOptions<
      * Requires `decorate: true`. A pattern is a ref prefix or a glob, and Git prefixes a pattern
      * that does not start with `refs/` with `refs/` (`tags/` means `refs/tags/`). When any
      * pattern is given, `HEAD` and the `replaced` marker are kept only if a pattern matches them
-     * (`refs/replace/` for `replaced`); `grafted` is never filtered. Empty patterns are refused
-     * because Git reads them as `refs`, which matches every ref but HEAD.
+     * (`refs/replace/` for `replaced`); `grafted` is never filtered. An empty pattern is passed
+     * to Git, which reads it as `refs/`: every ref matches, but `HEAD` does not.
      */
     decorateRefs?: string | string[];
     /**
      * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
-     * repeatable). Requires `decorate: true`. Empty patterns are refused. Without `decorateRefs`,
+     * repeatable). Requires `decorate: true`. An empty pattern is passed to Git, which reads it as
+     * `refs/` and so excludes every ref (`HEAD` stays). Without `decorateRefs`,
      * any exclude pattern also turns off Git's default set (Git 2.38+), so every other ref under
      * `refs/` is decorated, including `refs/notes/`, `refs/bisect/` and refs a host adds (such as
      * `refs/pull/`). Pass `decorateRefs` as well to keep the set narrow.
@@ -368,7 +517,10 @@ export type LogOpts = CheckedOptions<
 export type FetchOpts = CheckedOptions<
   {
     // Existing options
-    /** Remote name to fetch from */
+    /**
+     * Remote name to fetch from. An empty name is refused: Git fetches nothing and still
+     * exits 0, so the call would look like a successful fetch.
+     */
     remote?: string;
     /** Refspec(s) to fetch */
     refspec?: string | string[];
@@ -837,9 +989,15 @@ export type DescribeOpts = CheckedOptions<
      * read the description apart into `name`, `distance`, `commit` and the `dirty` / `broken` state
      */
     long?: boolean | undefined;
-    /** Only use tags matching these shell globs (`--match`, repeated) */
+    /**
+     * Only use tags matching these shell globs (`--match`, repeated). An empty pattern is passed
+     * to Git and matches no tag (with `all`, no ref).
+     */
     match?: string | readonly string[] | undefined;
-    /** Do not use tags matching these shell globs (`--exclude`, repeated) */
+    /**
+     * Do not use tags matching these shell globs (`--exclude`, repeated). An empty pattern is
+     * passed to Git and excludes no tag.
+     */
     exclude?: string | readonly string[] | undefined;
     /** Describe by the abbreviated object name when no tag can (`--always`) */
     always?: boolean | undefined;
@@ -1070,8 +1228,20 @@ export type CheckoutBranchOpts = CheckedOptions<
     createReflog?: boolean;
     /** Try to guess remote tracking branch if target not found */
     guess?: boolean;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
+    /**
+     * Report the progress of updating files (`--progress`), and of files a filter such as Git LFS
+     * delays. `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`, and
+     * only after the update has run for two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * A delayed filter's progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
+    progress?: boolean;
     /** Update submodules */
     recurseSubmodules?: boolean;
     /** Merge local modifications with the new branch */
@@ -1101,8 +1271,20 @@ export type CheckoutPathOpts = CheckedOptions<
     force?: boolean;
     /** Source tree-ish to checkout from (default: index) */
     source?: string;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
+    /**
+     * Report the progress of files a filter such as Git LFS delays (`--progress`); Git reports
+     * none for other files checked out by path. `false` passes `--no-progress`. Git reports it to
+     * a pipe only with `--progress`, and only after two seconds (`GIT_PROGRESS_DELAY`); `quiet`
+     * does not suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress`
+     * is given. The progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
+    progress?: boolean;
     /**
      * Overlay mode (`--overlay`, Git's default for `checkout`) keeps tracked files that `source`
      * does not have; `false` (`--no-overlay`) removes them from the index and the working tree
@@ -1439,6 +1621,15 @@ export type MergeOpts = CheckedOptions<
     verbose?: boolean;
     /** Be quiet */
     quiet?: boolean;
+    /**
+     * Report the progress of rename detection (`--progress`); `false` passes `--no-progress`.
+     * `quiet` does not suppress it. A fast-forward reports updating files, and files a filter such
+     * as Git LFS delays, whatever this says; a true merge reports neither. Git reports progress
+     * only after two seconds (`GIT_PROGRESS_DELAY`). Left out, `--progress` is passed when
+     * `onProgress` is given. Not with `abort`, `continue` or `quit`, which Git refuses with any
+     * other option.
+     */
+    progress?: boolean;
     /** Quit the current in-progress merge without cleanup */
     quit?: boolean;
     /** Allow merging histories that do not share a common ancestor */
@@ -1753,7 +1944,8 @@ export type StashBranchOpts = {
 export type StashCreateOpts = {
   /**
    * Message of the stash commit; Git writes `On <branch>: <message>` in place of
-   * `WIP on <branch>: ...`. An empty message is refused, because Git would treat it as none.
+   * `WIP on <branch>: ...`. An empty message is passed to Git, which then uses that default
+   * message.
    */
   message?: string | undefined;
 };
@@ -1901,8 +2093,20 @@ export type SwitchOpts = CheckedOptions<
     // New options
     /** Try to guess remote tracking branch if target not found */
     guess?: boolean;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
+    /**
+     * Report the progress of updating files (`--progress`), and of files a filter such as Git LFS
+     * delays. `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`, and
+     * only after the update has run for two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * A delayed filter's progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
+    progress?: boolean;
     /**
      * Update submodules. `'no'` passes `--no-recurse-submodules`, overriding `submodule.recurse`;
      * `false` passes nothing and leaves the default to that configuration.
@@ -2058,9 +2262,15 @@ export type CherryEntry = {
 export type NameRevOpts = {
   /** Only use tags (`--tags`); the name is then the tag name without `tags/` */
   tags?: boolean | undefined;
-  /** Only use refs matching these shell globs (`--refs`, repeated) */
+  /**
+   * Only use refs matching these shell globs (`--refs`, repeated). An empty pattern is passed to
+   * Git, where it matches no ref, so the commit is not named and the result is `undefined`.
+   */
   refs?: string | readonly string[] | undefined;
-  /** Do not use refs matching these shell globs (`--exclude`, repeated) */
+  /**
+   * Do not use refs matching these shell globs (`--exclude`, repeated). An empty pattern is
+   * passed to Git, where it excludes no ref.
+   */
   exclude?: string | readonly string[] | undefined;
 };
 
@@ -2312,7 +2522,14 @@ export type RestoreOpts = CheckedOptions<
     quiet?: boolean;
     /** Recurse into submodules */
     recurseSubmodules?: boolean;
-    /** Show progress */
+    /**
+     * Report the progress of files a filter such as Git LFS delays (`--progress`); Git reports
+     * none for other restored files. `false` passes `--no-progress`. Git reports it to a pipe
+     * only with `--progress`, and only after two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * The progress ("Filtering content") goes to `onLfsProgress` when it is given, otherwise to
+     * `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
     progress?: boolean;
     /** Attempt to recreate merge conflicts */
     merge?: boolean;
@@ -3526,7 +3743,10 @@ export type WorktreeRepairOpts = {
  * Options for locking a worktree
  */
 export type WorktreeLockOpts = {
-  /** Reason for locking */
+  /**
+   * Reason for locking (`--reason`). An empty reason is passed to Git, which records an empty
+   * reason, as a lock without one does.
+   */
   reason?: string | undefined;
 };
 

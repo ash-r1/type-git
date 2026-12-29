@@ -86,7 +86,7 @@ export const pushConstraints = [
   {
     id: 'push.refspec-remote',
     kind: 'requires',
-    when: { key: 'refspec', test: 'nonempty' },
+    when: { key: 'refspec', test: 'sent' },
     required: [{ key: 'remote', test: 'nonempty' }],
     origin: 'git',
     reason:

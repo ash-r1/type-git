@@ -61,12 +61,19 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
     return args;
   }
 
-  // Git accepts an empty --revision or --bundle-uri without complaint; refuse both as likely
-  // mistakes. A plain string type cannot exclude '', so this check stays at runtime.
-  for (const key of ['revision', 'bundleUri'] as const) {
-    if (opts[key] === '') {
-      throw new GitArgumentError(`clone: ${key} must not be empty`);
-    }
+  // Git accepts both empty values without complaint, but neither does what the option says
+  // (checked with Git 2.56.1 and 2.98.0). A plain string type cannot exclude '', so these checks
+  // stay at runtime.
+  if (opts.revision === '') {
+    throw new GitArgumentError(
+      "clone: revision must not be empty; Git would detach HEAD at the remote's default branch " +
+        'and create no local branch. Leave revision out to clone normally.',
+    );
+  }
+  if (opts.bundleUri === '') {
+    throw new GitArgumentError(
+      'clone: bundleUri must not be empty; Git ignores an empty --bundle-uri. Leave it out instead.',
+    );
   }
   // Git can never resolve an empty reference or separate git directory path.
   for (const key of ['reference', 'separateGitDir'] as const) {
@@ -143,7 +150,8 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   }
 
   // Special: shallowSince can be Date or string
-  if (opts.shallowSince) {
+  // An empty date is passed on; Git then fails ("no commits selected for shallow requests").
+  if (opts.shallowSince !== undefined) {
     const since =
       opts.shallowSince instanceof Date ? opts.shallowSince.toISOString() : opts.shallowSince;
     args.push('--shallow-since', since);

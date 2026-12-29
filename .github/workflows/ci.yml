@@ -212,7 +212,7 @@ jobs:
         id: cache-git
         uses: actions/cache@v4
         with:
-          path: ${{ runner.home }}/git-2.25.1
+          path: ~/git-2.25.1
           key: git-2.25.1-${{ runner.os }}-v1
 
       - name: Build Git 2.25.1 from source

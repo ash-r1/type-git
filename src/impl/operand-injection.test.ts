@@ -150,6 +150,7 @@ describe('convenience APIs reject option-like operands', () => {
       // @ts-expect-error -- the literal branch name is refused in the types too.
       ['branchCreate', (r: WorktreeRepo) => tg.branchCreate(r, '--force')],
       ['branchDelete', (r: WorktreeRepo) => tg.branchDelete(r, '--all')],
+      ['branchDeleteEx', (r: WorktreeRepo) => tg.branchDeleteEx(r, '--all')],
       ['tagCreate', (r: WorktreeRepo) => tg.tagCreate(r, '--force')],
       ['cherryPick', (r: WorktreeRepo) => tg.cherryPick(r, '--no-verify')],
       ['revert', (r: WorktreeRepo) => tg.revert(r, '--no-verify')],

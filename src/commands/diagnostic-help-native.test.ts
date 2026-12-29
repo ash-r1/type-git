@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -75,7 +76,8 @@ for (const [command, mode] of [
       await rm(root, { recursive: true, force: true });
     });
     it('matches ordered errors, ignored tails and completion without writing reports', async (context) => {
-      if (!supported) {
+      // bugreport --diagnose and git diagnose arrived in Git 2.38.
+      if (!(supported && gitAtLeast(2, 38))) {
         context.skip();
         return;
       }

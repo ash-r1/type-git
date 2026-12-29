@@ -62,28 +62,46 @@ export const sentences = (text) => (text ?? '').split(/(?<=\.)\s+|;\s+/).map((s)
 /** Count native corpus cases per command scope, with the Git releases each fixture names. */
 async function loadCorpora() {
   const dir = new URL('test/fixtures/', root);
+  const entries = await readdir(dir, { withFileTypes: true });
+  // A corpus too large for one file is split into `<name>-corpus/part-*.json`.
+  const fixtures = [];
+  for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    if (entry.isFile() && entry.name.endsWith('.json')) {
+      fixtures.push({ fixture: `test/fixtures/${entry.name}`, files: [`test/fixtures/${entry.name}`] });
+    } else if (entry.isDirectory() && entry.name.endsWith('-corpus')) {
+      const parts = (await readdir(new URL(`${entry.name}/`, dir)))
+        .filter((n) => /^part-.*\.json$/.test(n))
+        .sort()
+        .map((n) => `test/fixtures/${entry.name}/${n}`);
+      if (parts.length) fixtures.push({ fixture: `test/fixtures/${entry.name}/`, files: parts });
+    }
+  }
   const corpora = [];
-  for (const name of (await readdir(dir)).filter((n) => n.endsWith('.json')).sort()) {
-    const data = await json(`test/fixtures/${name}`);
-    if (!Array.isArray(data?.cases)) continue;
-    const profile = String(data.profile ?? data.scope ?? data.source ?? '');
+  for (const { fixture, files } of fixtures) {
+    const profiles = [];
     const counts = new Map();
-    for (const row of data.cases) {
-      if (typeof row?.command !== 'string') continue;
-      // A root-dispatch row ("stash" with argv "stash push ...") also counts toward the
-      // operation scope it reaches; only audited scopes are ever looked up.
-      const keys = [row.command];
-      if (Array.isArray(row.argv) && row.argv[0] === row.command && typeof row.argv[1] === 'string') {
-        keys.push(`${row.command} ${row.argv[1]}`);
-      }
-      for (const key of keys) {
-        const entry = counts.get(key) ?? { cases: 0, accepted: 0 };
-        entry.cases += 1;
-        if (row.valid === true || row.accepted === true) entry.accepted += 1;
-        counts.set(key, entry);
+    for (const file of files) {
+      const data = await json(file);
+      if (!Array.isArray(data?.cases)) continue;
+      profiles.push(String(data.profile ?? data.scope ?? data.source ?? ''));
+      for (const row of data.cases) {
+        if (typeof row?.command !== 'string') continue;
+        // A root-dispatch row ("stash" with argv "stash push ...") also counts toward the
+        // operation scope it reaches; only audited scopes are ever looked up.
+        const keys = [row.command];
+        if (Array.isArray(row.argv) && row.argv[0] === row.command && typeof row.argv[1] === 'string') {
+          keys.push(`${row.command} ${row.argv[1]}`);
+        }
+        for (const key of keys) {
+          const entry = counts.get(key) ?? { cases: 0, accepted: 0 };
+          entry.cases += 1;
+          if (row.valid === true || row.accepted === true) entry.accepted += 1;
+          counts.set(key, entry);
+        }
       }
     }
-    if (counts.size) corpora.push({ fixture: `test/fixtures/${name}`, versions: releases([...profile.matchAll(VERSION)].map((m) => m[1])), counts });
+    const versions = releases(profiles.flatMap((profile) => [...profile.matchAll(VERSION)].map((m) => m[1])));
+    if (counts.size) corpora.push({ fixture, versions, counts });
   }
   return corpora;
 }

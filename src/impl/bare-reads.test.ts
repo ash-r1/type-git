@@ -69,74 +69,79 @@ describe('bare repository reads and ref updates', () => {
       'main',
       'renamed',
     ]);
-    await tg.branchDelete(bare, 'renamed', { force: true });
+    await tg.branchDeleteEx(bare, 'renamed', { force: true });
     // Git would delete the branch HEAD points to in a bare repository, even with -d.
-    await expect(tg.branchDelete(bare, 'main', { force: true })).rejects.toThrow('HEAD points to');
+    await expect(tg.branchDeleteEx(bare, 'main', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
+    await expect(tg.branchDeleteEx(bare, 'main')).rejects.toThrow('HEAD points to');
     // "topic@{u}" expands to the upstream; Git deletes HEAD's branch when that is the upstream.
     await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
     await tg.branchCreate(bare, 'other', { startPoint: 'HEAD~1' });
     await tg.raw(bare, ['config', 'branch.topic.remote', '.']);
     await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/main']);
-    await expect(tg.branchDelete(bare, 'topic@{u}', { force: true })).rejects.toThrow(
+    await expect(tg.branchDeleteEx(bare, 'topic@{u}', { force: true })).rejects.toThrow(
       'HEAD points to',
     );
     await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/other']);
-    await tg.branchDelete(bare, 'topic@{u}', { force: true });
+    await tg.branchDeleteEx(bare, 'topic@{u}', { force: true });
     expect(await tg.refExists(bare, 'refs/heads/other')).toBe(false);
     // A "@{...}" name that cannot be expanded is refused: its expansion is unknown.
-    await expect(tg.branchDelete(bare, 'main@{0}', { force: true })).rejects.toThrow(
+    await expect(tg.branchDeleteEx(bare, 'main@{0}', { force: true })).rejects.toThrow(
       'HEAD points to',
     );
     // A name that is not a branch is left to Git's own "not found" error.
-    await expect(tg.branchDelete(bare, 'missing', { force: true })).rejects.not.toThrow(
+    await expect(tg.branchDeleteEx(bare, 'missing', { force: true })).rejects.not.toThrow(
       'HEAD points to',
     );
     // Without core.ignorecase another case is another branch.
     await tg.raw(bare, ['config', 'core.ignorecase', 'false']);
     await tg.branchCreate(bare, 'Main', { startPoint: 'HEAD~1' });
-    await tg.branchDelete(bare, 'Main', { force: true });
-    await tg.branchDelete(bare, 'topic', { force: true });
+    await tg.branchDeleteEx(bare, 'Main', { force: true });
+    await tg.branchDeleteEx(bare, 'topic', { force: true });
     // Every link of HEAD's symbolic-ref chain is refused: the first, a middle and the last.
     await tg.raw(bare, ['symbolic-ref', 'refs/heads/middle', 'refs/heads/main']);
     await tg.raw(bare, ['symbolic-ref', 'refs/heads/alias', 'refs/heads/middle']);
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/alias']);
     for (const name of ['alias', 'middle', 'main']) {
-      await expect(tg.branchDelete(bare, name, { force: true }), name).rejects.toThrow(
+      await expect(tg.branchDeleteEx(bare, name, { force: true }), name).rejects.toThrow(
         'HEAD points to',
       );
     }
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     // With HEAD unborn on a missing branch, Git's own "not found" error stands.
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/ghost']);
-    await expect(tg.branchDelete(bare, 'ghost', { force: true })).rejects.not.toThrow(
+    await expect(tg.branchDeleteEx(bare, 'ghost', { force: true })).rejects.not.toThrow(
       'HEAD points to',
     );
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     // An alias of HEAD's branch that HEAD does not go through is deleted on Git 2.39+, which can
     // walk HEAD's chain link by link; older Git refuses it conservatively. Go by the Git that
-    // runs: branchDelete probes --no-recurse, whatever TYPE_GIT_USE_LEGACY_VERSION says.
+    // runs: branchDeleteEx probes --no-recurse, whatever TYPE_GIT_USE_LEGACY_VERSION says.
     if (!gitAtLeast(2, 39)) {
-      await expect(tg.branchDelete(bare, 'alias', { force: true })).rejects.toThrow(
+      await expect(tg.branchDeleteEx(bare, 'alias', { force: true })).rejects.toThrow(
         'HEAD points to',
       );
       await tg.raw(bare, ['symbolic-ref', '--delete', 'refs/heads/alias']);
     } else {
-      await tg.branchDelete(bare, 'alias', { force: true });
+      await tg.branchDeleteEx(bare, 'alias', { force: true });
     }
     // A name ending in Unicode whitespace is compared as Git prints it, not trimmed.
     await tg.raw(bare, ['update-ref', 'refs/heads/topic\u3000', 'refs/heads/main']);
     await tg.raw(bare, ['update-ref', 'refs/heads/topic', 'refs/heads/main']);
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/topic\u3000']);
-    await expect(tg.branchDelete(bare, 'topic\u3000', { force: true })).rejects.toThrow(
+    await expect(tg.branchDeleteEx(bare, 'topic\u3000', { force: true })).rejects.toThrow(
       'HEAD points to',
     );
-    await tg.branchDelete(bare, 'topic', { force: true });
+    await tg.branchDeleteEx(bare, 'topic', { force: true });
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
-    await tg.branchDelete(bare, 'topic\u3000', { force: true });
+    await tg.branchDeleteEx(bare, 'topic\u3000', { force: true });
     // A branch named "HEAD" that HEAD points to is refused too.
     await tg.raw(bare, ['update-ref', 'refs/heads/HEAD', 'refs/heads/main']);
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/HEAD']);
-    await expect(tg.branchDelete(bare, 'HEAD', { force: true })).rejects.toThrow('HEAD points to');
+    await expect(tg.branchDeleteEx(bare, 'HEAD', { force: true })).rejects.toThrow(
+      'HEAD points to',
+    );
     await tg.raw(bare, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     await tg.raw(bare, ['update-ref', '-d', 'refs/heads/HEAD']);
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
@@ -145,10 +150,10 @@ describe('bare repository reads and ref updates', () => {
     await tg.branchCreate(bare, 'topic', { startPoint: 'HEAD~1' });
     await tg.raw(bare, ['config', 'branch.topic.remote', '.']);
     await tg.raw(bare, ['config', 'branch.topic.merge', 'refs/heads/mai']);
-    await expect(tg.branchDelete(bare, 'topic@{u}n', { force: true })).rejects.toThrow(
+    await expect(tg.branchDeleteEx(bare, 'topic@{u}n', { force: true })).rejects.toThrow(
       'HEAD points to',
     );
-    await tg.branchDelete(bare, 'topic', { force: true });
+    await tg.branchDeleteEx(bare, 'topic', { force: true });
     expect(await tg.refExists(bare, 'refs/heads/main')).toBe(true);
     await tg.tagCreate(bare, 'v1', { message: 'release', commit: 'HEAD~1' });
     expect(await tg.tagList(bare)).toContain('v1');
@@ -190,7 +195,7 @@ describe('bare repository reads and ref updates', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      tg.branchDelete(bare, 'topic@{u}', { force: true, signal: controller.signal }),
+      tg.branchDeleteEx(bare, 'topic@{u}', { force: true, signal: controller.signal }),
     ).rejects.not.toBeInstanceOf(GitArgumentError);
     expect(await tg.hasDiff(bare, 'HEAD', { staged: true })).toBe(true);
     // Git refuses staged with two revisions (usage, exit 129); a non-literal range is refused first.
@@ -215,6 +220,40 @@ describe('bare repository reads and ref updates', () => {
     const empty: string = '';
     await expect(tg.diff(bare, empty as never)).rejects.toThrow(/target/);
     await expect(tg.hasDiff(bare, 'HEAD~1..HEAD', { paths: [''] })).rejects.toThrow(/paths/);
+  });
+
+  it('branchDelete deletes the branch HEAD points to, as Git does, and it can be restored', async () => {
+    await tg.clone(git, join(base, 'work'), join(base, 'copy.git'), { bare: true });
+    const runtime = createNodeAdapters();
+    const spawned: string[][] = [];
+    const exec: ExecAdapter = {
+      getCapabilities: () => runtime.exec.getCapabilities(),
+      spawn: (options, handlers) => {
+        spawned.push(options.argv);
+        return runtime.exec.spawn(options, handlers);
+      },
+    };
+    const copy = await tg.openBareRepo(
+      { runtime: { ...runtime, exec }, env },
+      join(base, 'copy.git'),
+    );
+    const commit = await tg.revParse(copy, 'refs/heads/main');
+    spawned.length = 0;
+    await tg.branchDelete(copy, 'main');
+    // One Git process: HEAD is not probed first.
+    expect(spawned).toHaveLength(1);
+    expect(spawned[0]).toEqual(expect.arrayContaining(['branch', '-d', 'main']));
+    expect(await tg.refExists(copy, 'refs/heads/main')).toBe(false);
+    expect(await tg.symbolicRef(copy, 'HEAD')).toBe('refs/heads/main');
+    expect(await tg.log(copy).catch((error: unknown) => error)).toBeInstanceOf(GitError);
+    await tg.raw(copy, ['update-ref', 'refs/heads/main', commit]);
+    // branchDeleteEx with remote runs Git once too: no remote-tracking branch is HEAD's.
+    spawned.length = 0;
+    await expect(tg.branchDeleteEx(copy, 'origin/none', { remote: true })).rejects.toThrow(
+      GitError,
+    );
+    expect(spawned).toHaveLength(1);
+    expect((await tg.log(copy)).map((c) => c.subject)).toEqual(['second', 'first']);
   });
 
   it('a guard run aborted or failing after HEAD was read is reported as such', async () => {
@@ -242,7 +281,7 @@ describe('bare repository reads and ref updates', () => {
     const watched = await tg.openBareRepo({ runtime: { ...runtime, exec }, env }, bare.gitDir);
     // Aborted while expanding an "@{" name: the abort, not "cannot tell which branch".
     abortOn = 'check-ref-format';
-    const aborted = tg.branchDelete(watched, 'main@{0}', {
+    const aborted = tg.branchDeleteEx(watched, 'main@{0}', {
       force: true,
       signal: controller.signal,
     });
@@ -252,12 +291,12 @@ describe('bare repository reads and ref updates', () => {
     // A failed listing of the branch's ref is Git's error, not a guess.
     await tg.branchCreate(bare, 'other');
     failOn = 'for-each-ref';
-    await expect(tg.branchDelete(watched, 'other', { force: true })).rejects.toMatchObject({
+    await expect(tg.branchDeleteEx(watched, 'other', { force: true })).rejects.toMatchObject({
       kind: 'NonZeroExit',
     });
     failOn = undefined;
     expect(await tg.refExists(bare, 'refs/heads/other')).toBe(true);
-    await tg.branchDelete(watched, 'other', { force: true });
+    await tg.branchDeleteEx(watched, 'other', { force: true });
   });
   it('manages linked worktrees of a bare repository', async () => {
     const head = (await tg.raw(bare, ['rev-parse', 'HEAD'])).stdout.trim();
@@ -284,6 +323,23 @@ describe('bare repository reads and ref updates', () => {
     // `git worktree list --porcelain` shows the lock from Git 2.31 on.
     if (atLeast('2.31.0')) {
       expect(await tg.worktreeList(bare)).toMatchObject([{ locked: true, lockReason: 'kept' }]);
+    }
+    await tg.worktreeUnlock(bare, join(base, 'linked'));
+    // An empty reason reaches Git, which records it as a lock without a reason.
+    const lockArgv: string[][] = [];
+    const audited = await tg.openBareRepo(
+      {
+        ...git,
+        audit: { onAudit: (event) => event.type === 'start' && lockArgv.push(event.argv) },
+      },
+      bare.gitDir,
+    );
+    await tg.worktreeLock(audited, join(base, 'linked'), { reason: '' });
+    expect(lockArgv.at(-1)?.slice(-3)).toEqual(['--reason', '', join(base, 'linked')]);
+    if (atLeast('2.31.0')) {
+      const [emptyReason] = await tg.worktreeList(bare);
+      expect(emptyReason).toMatchObject({ locked: true });
+      expect(emptyReason).not.toHaveProperty('lockReason');
     }
     await tg.worktreeUnlock(bare, join(base, 'linked'));
     const moved = await tg.worktreeMove(bare, join(base, 'linked'), join(base, 'moved'));

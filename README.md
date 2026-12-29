@@ -375,8 +375,9 @@ stable format (`status()`, `log()`, `diff(..., { nameStatus: true })`), and othe
 text (`commit()`, `merge()`, `diff()`). It adds no output option and no second Git call you did
 not ask for. For the frequent commands, an `Ex` (extended) function puts a richer result together
 from several calls: `commitEx()` (the new commit's hash, branch, subject and counts),
-`mergeEx()` (the new HEAD, fast-forward, conflicted paths) and `diffEx()` (changed
-files with line counts, and the patch).
+`mergeEx()` (the new HEAD, fast-forward, conflicted paths), `diffEx()` (changed
+files with line counts, and the patch) and `branchDeleteEx()` (refuses to delete the branch a bare
+repository's HEAD points to).
 
 ### Errors
 

@@ -194,6 +194,84 @@ describe("a command function's env", () => {
     ]);
   });
 
+  it('reads a progress callback getter once for the argv and the runner', async () => {
+    const spawned: string[][] = [];
+    const runtime = {
+      exec: {
+        getCapabilities: () => ({}),
+        spawn: async (options: SpawnOptions) => {
+          spawned.push([...options.argv]);
+          return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+        },
+      },
+      fs: {},
+    } as unknown as RuntimeAdapters;
+    const repo = createWorktreeRepo(new CliRunner(runtime), '/repo');
+    let reads = 0;
+    const callOptions = {
+      get onProgress() {
+        reads += 1;
+        return reads === 1 ? () => undefined : undefined;
+      },
+    };
+    await tg.restore(repo, ['a'], callOptions);
+    expect(reads).toBe(1);
+    await tg
+      .submoduleAdd(repo, 'https://example.test/s.git', 'sub', callOptions)
+      .catch(() => undefined);
+    expect(reads).toBe(2);
+    expect(spawned.find((argv) => argv.includes('restore'))).toContain('--progress');
+  });
+
+  it('reads the progress option and callbacks once in switch, checkout, merge and restore', async () => {
+    const spawned: string[][] = [];
+    const runtime = {
+      exec: {
+        getCapabilities: () => ({}),
+        spawn: async (spawnOptions: SpawnOptions) => {
+          spawned.push([...spawnOptions.argv]);
+          return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+        },
+      },
+      fs: {},
+    } as unknown as RuntimeAdapters;
+    const repo = createWorktreeRepo(new CliRunner(runtime), '/repo');
+    const reads = { progress: 0, onProgress: 0, onLfsProgress: 0 };
+    const calls = {
+      get progress() {
+        reads.progress += 1;
+        return reads.progress === 1 ? undefined : false;
+      },
+      get onProgress() {
+        reads.onProgress += 1;
+        return reads.onProgress === 1 ? () => undefined : undefined;
+      },
+      get onLfsProgress() {
+        reads.onLfsProgress += 1;
+        return undefined;
+      },
+    };
+    const run: [string, () => Promise<unknown>][] = [
+      ['switch', () => tg.switch(repo, 'main', calls)],
+      ['checkout', () => tg.checkout(repo, 'main', calls)],
+      ['checkout', () => tg.checkout(repo, ['a'], calls)],
+      ['merge', () => tg.merge(repo, 'topic', calls)],
+      ['restore', () => tg.restore(repo, ['a'], calls)],
+    ];
+    for (const [command, call] of run) {
+      reads.progress = 0;
+      reads.onProgress = 0;
+      reads.onLfsProgress = 0;
+      spawned.length = 0;
+      await call();
+      expect(reads, command).toEqual({ progress: 1, onProgress: 1, onLfsProgress: 1 });
+      expect(
+        spawned.find((argv) => argv.includes(command)),
+        command,
+      ).toContain('--progress');
+    }
+  });
+
   it('keeps run options read through a getter when it hides the env', async () => {
     const repo = await tg.init(context(), join(tempDir, 'repo'));
     await tg.commit(repo, { message: 'one', allowEmpty: true });

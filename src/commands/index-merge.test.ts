@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -207,7 +208,8 @@ describe('index, ref update and low-level merge grammars', () => {
       );
     }
     compare('read-tree', [['--dry-run'], ['-m']], ['--dry-run', '-m'], false);
-    for (const count of [8, 9]) {
+    // Git before 2.43 aborts on eight trees (BUG: traverse_trees() called with too many trees).
+    for (const count of gitAtLeast(2, 43) ? [8, 9] : [9]) {
       compare(
         'read-tree',
         [['--dry-run'], ['-m'], ...Array.from({ length: count }, () => ({ operand: 'HEAD' }))],

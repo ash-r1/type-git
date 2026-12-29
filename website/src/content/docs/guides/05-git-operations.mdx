@@ -171,8 +171,8 @@ options, results and errors: the main entry under "API Reference", the other ent
   `blame`, `grep`, `grepFiles`, `describe`, `shortlog`, `nameRev`, `cherry`
 - **Merging and rewriting:** `merge`, `mergeEx`, `rebase`, `cherryPick`, `revert`
 - **Remote exchange:** `fetch`, `pull`, `push`
-- **branch:** `branchList`, `branchCurrent`, `branchCreate`, `branchDelete`, `branchRename`,
-  `branchSetUpstream`
+- **branch:** `branchList`, `branchCurrent`, `branchCreate`, `branchDelete`, `branchDeleteEx`,
+  `branchRename`, `branchSetUpstream`
 - **tag:** `tagList`, `tagCreate`, `tagDelete`, `tagShow`
 - **stash:** `stashList`, `stashPush`, `stashPop`, `stashApply`, `stashDrop`, `stashClear`,
   `stashShow`, `stashCreate`, `stashStore`, `stashBranch`
@@ -213,7 +213,7 @@ options, results and errors: the main entry under "API Reference", the other ent
 
 ### `type-git/plumbing`
 
-`revParse`, `lsTree`, `checkIgnore`, `showRef`, `refExists`, `symbolicRef`,
+`revParse`, `lsTree`, `lsFiles`, `checkIgnore`, `showRef`, `refExists`, `symbolicRef`,
 `symbolicRefDelete`, `revListCount`, `isAncestor`, `mergeBase`, `mergeBaseForkPoint`,
 `mergeBaseIndependent`, `mergeBaseOctopus`
 

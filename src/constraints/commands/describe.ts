@@ -26,7 +26,7 @@ export const describeConstraints = [
   {
     id: 'describe.contains-all-match',
     kind: 'forbid',
-    when: [active('contains'), active('all'), { key: 'match', test: 'nonempty' }],
+    when: [active('contains'), active('all'), { key: 'match', test: 'sent' }],
     origin: 'type-git',
     reason:
       'Git before 2.55 ignores match with contains and all; refused on every release so that the result does not depend on the Git version.',
@@ -35,7 +35,7 @@ export const describeConstraints = [
   {
     id: 'describe.contains-all-exclude',
     kind: 'forbid',
-    when: [active('contains'), active('all'), { key: 'exclude', test: 'nonempty' }],
+    when: [active('contains'), active('all'), { key: 'exclude', test: 'sent' }],
     origin: 'type-git',
     reason:
       'Git before 2.55 ignores exclude with contains and all; refused on every release so that the result does not depend on the Git version.',

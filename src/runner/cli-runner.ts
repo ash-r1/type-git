@@ -1,11 +1,4 @@
 import { validInitialDepth } from '../constraints/git-scalars.js';
-import {
-  OBJECT_FILTER_CHAR_PROBE,
-  OBJECT_FILTER_EMPTY_PROBE,
-  objectFilterCombineEmptyComponents,
-  objectFilterUnsignedChar,
-  objectFilterUsesEmptyComponent,
-} from '../constraints/object-filter.js';
 import { validateOptions as checkOptions } from '../core/option-rules.js';
 /**
  * CLI Runner - Core execution engine for Git commands
@@ -623,6 +616,8 @@ export class CliRunner {
   private credential: CredentialConfig | undefined;
   private readonly credentialBridge: CredentialBridgeAdapter | undefined;
   private credentialPlan: CredentialPlan;
+  /** A signal for every process this runner starts (see {@link CliRunner.withSignal}). */
+  private boundSignal: AbortSignal | undefined;
   private readonly audit: AuditConfig | undefined;
   private readonly configOverrides: readonly string[];
 
@@ -683,6 +678,23 @@ export class CliRunner {
     return this.derive({}, merged);
   }
 
+  /**
+   * A runner that hands `signal` to every process it starts, unless a call passes its own, and
+   * throws `GitError` with kind `Aborted` from any call the signal stopped. Runners derived from
+   * it keep the signal. For the probes of a single operation, such as opening a repository; a
+   * repository handle must not keep such a runner.
+   *
+   * @internal
+   */
+  public withSignal(signal: AbortSignal | undefined): CliRunner {
+    if (signal === undefined) {
+      return this;
+    }
+    const derived = this.derive({}, { ...this.baseEnv });
+    derived.boundSignal = signal;
+    return derived;
+  }
+
   private derive(options: CliRunnerOptions, mergedEnv: Record<string, string>): CliRunner {
     // A string would be spread into single characters, so the shapes are checked first.
     const mergedPathPrefix = [
@@ -734,6 +746,7 @@ export class CliRunner {
       derived.credential = this.credential;
       derived.credentialPlan = this.credentialPlan;
     }
+    derived.boundSignal = this.boundSignal;
     return derived;
   }
 
@@ -1074,51 +1087,14 @@ export class CliRunner {
       ...(opts?.env ? { env: opts.env } : {}),
       ...(opts?.signal ? { signal: opts.signal } : {}),
     };
-    const filter = (options as { filter?: unknown } | undefined)?.filter;
-    if (typeof filter === 'string' && objectFilterUsesEmptyComponent(filter)) {
-      const args = [...OBJECT_FILTER_EMPTY_PROBE];
-      const probe = await this.probe(context, args, probeOptions);
-      if (probe.aborted) {
-        throw this.mapError(probe, context, this.buildArgv(context, args));
-      }
-      if (objectFilterCombineEmptyComponents(probe) === false) {
-        // Older Git rejects every empty component independently of ABI dimensions.
-        checkOptions(name, options, { ...valid[0]!, depthAtoiBits, combineEmptyComponents: false });
-      }
-    }
+    // Filters whose validity depends on the Git build (empty combined components, which Git 2.54+
+    // skips, and raw high bytes, which a signed-char build refuses) are not probed: Git checks
+    // them while parsing its options, before any transfer, so it refuses them itself.
     if (valid.length === 8) {
       return;
     }
-    let unsignedChar = true;
-    const charDependent = [32, 64].some((candidateLongBits) =>
-      [false, true].some(
-        (negative) =>
-          valid.some(
-            (e) =>
-              e.longBits === candidateLongBits &&
-              e.negativeMagnitudes === negative &&
-              e.unsignedChar === false,
-          ) !==
-          valid.some(
-            (e) =>
-              e.longBits === candidateLongBits &&
-              e.negativeMagnitudes === negative &&
-              e.unsignedChar === true,
-          ),
-      ),
-    );
-    if (charDependent) {
-      const args = [...OBJECT_FILTER_CHAR_PROBE];
-      const probe = await this.probe(context, args, probeOptions);
-      if (probe.aborted) {
-        throw this.mapError(probe, context, this.buildArgv(context, args));
-      }
-      const observed = objectFilterUnsignedChar(probe);
-      if (observed === undefined) {
-        return;
-      }
-      unsignedChar = observed;
-    }
+    // Take the C char profile that accepts the value, if any; Git refuses it otherwise.
+    const unsignedChar = valid.some((e) => e.unsignedChar);
     const charValid = valid.filter((e) => e.unsignedChar === unsignedChar);
     let negativeMagnitudes = false;
     const signDependent = [32, 64].some(
@@ -1227,6 +1203,35 @@ export class CliRunner {
 
   /** Validate per-call options, then spawn one Git or companion process and collect its result. */
   private async execute(
+    context: ExecutionContext,
+    args: string[],
+    opts: RunOptions | undefined,
+    binary: boolean,
+    executable?: CompanionExecutable,
+    internal = false,
+  ): Promise<RawResult<string | Uint8Array>> {
+    const bound = this.boundSignal;
+    if (bound === undefined || opts?.signal !== undefined) {
+      return await this.executeOnce(context, args, opts, binary, executable, internal);
+    }
+    const result = await this.executeOnce(
+      context,
+      args,
+      { ...opts, signal: bound },
+      binary,
+      executable,
+      internal,
+    );
+    if (result.aborted) {
+      const argv = executable
+        ? [this.companionBinaries[executable], ...args]
+        : this.buildArgv(context, args);
+      throw this.mapError(result as RawResult, context, argv);
+    }
+    return result;
+  }
+
+  private async executeOnce(
     context: ExecutionContext,
     args: string[],
     opts: RunOptions | undefined,

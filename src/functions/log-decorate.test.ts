@@ -148,11 +148,20 @@ describe('log decorate and source', () => {
     );
   });
 
-  it('refuses empty patterns and non-boolean switches', async () => {
-    await expect(log(repo, { decorate: true, decorateRefs: '' })).rejects.toThrow(/empty/);
-    await expect(
-      log(repo, { decorate: true, decorateRefsExclude: ['refs/tags/', ''] }),
-    ).rejects.toThrow(/empty/);
+  it('passes empty patterns to Git, which reads them as refs/', async () => {
+    const decorations = async (filters: {
+      decorateRefs?: string;
+      decorateRefsExclude?: string | string[];
+    }) => (await log(repo, { decorate: true, maxCount: 1, ...filters })).map((c) => c.decorations);
+    expect(await decorations({ decorateRefs: '' })).toEqual(
+      await decorations({ decorateRefs: 'refs/' }),
+    );
+    expect(await decorations({ decorateRefsExclude: ['refs/tags/', ''] })).toEqual(
+      await decorations({ decorateRefsExclude: 'refs/' }),
+    );
+  });
+
+  it('refuses non-boolean switches', async () => {
     await expect(log(repo, { decorate: 'full' } as never)).rejects.toThrow(/decorate/);
     await expect(log(repo, { source: 'yes' } as never)).rejects.toThrow(/source/);
   });

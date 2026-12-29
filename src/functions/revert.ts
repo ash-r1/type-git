@@ -115,7 +115,8 @@ export async function revert(
     args.push('--strategy', opts.strategy);
   }
 
-  if (opts?.strategyOption) {
+  // An empty strategy option is passed on, as merge does; `git revert -X ''` accepts it.
+  if (opts?.strategyOption !== undefined) {
     const strategyOptions = Array.isArray(opts.strategyOption)
       ? opts.strategyOption
       : [opts.strategyOption];

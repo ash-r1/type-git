@@ -1,5 +1,64 @@
 # type-git
 
+## 0.12.17
+
+### Patch Changes
+
+- [#636](https://github.com/ash-r1/type-git/pull/636) [`fc19759`](https://github.com/ash-r1/type-git/commit/fc1975929c51ae28e8f47d0c60e4e391be1dad77) Thanks [@ash-r1](https://github.com/ash-r1)! - `command()` in `type-git/strict` refuses more argument lists that Git 2.56.1 refuses:
+
+  - `commit` and `tag` refuse a `--trailer` value that is empty or starts with `=`, unless a later
+    `--no-trailer` clears it, as Git 2.54 and later refuse it when they write the commit or the tag
+    object. `command()` refuses it whatever the Git release; older Git writes the object anyway. For `commit`, `--dry-run` and the status formats, which return before the
+    trailers are read, still accept it.
+  - The revision commands (`log`, `show`, `rev-list` and the others) refuse `--reflog` with
+    `--graph` while `--no-walk` holds (as in `show`) and no `--not` appears anywhere.
+  - They also refuse, at run time only, a `--exclude-hidden` given again before `--all` or `--glob`
+    consumes it, or followed by `--branches`, `--tags` or `--remotes`. Git refuses these only when it
+    reads at least one configuration entry, which every repository `git init` or `git clone` made
+    has; in a repository without any (no repository, global or system entry at all) Git accepts
+    them, and `command()` still refuses them.
+  - `pull` refuses a final `--no-ipv4` or `--no-ipv6`, which it passes to fetch, where Git 2.42 and
+    later have no negative form. `command()` refuses these whatever the Git release.
+
+- [#636](https://github.com/ash-r1/type-git/pull/636) [`fc19759`](https://github.com/ash-r1/type-git/commit/fc1975929c51ae28e8f47d0c60e4e391be1dad77) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` types now refuse an operand object that starts with a dash before `["--"]` in the priority and audited mid-frequency commands, which the runtime already refuses. The types refuse only the plainest lists: exactly one literal operand starts with a dash, it is not a short option cluster with `h`, no option value starts with a dash or is the next word, and no help or other parser exit appears. Every other list, including a non-literal or template word, is still left to the runtime check.
+
+- [#636](https://github.com/ash-r1/type-git/pull/636) [`fc19759`](https://github.com/ash-r1/type-git/commit/fc1975929c51ae28e8f47d0c60e4e391be1dad77) Thanks [@ash-r1](https://github.com/ash-r1)! - Accept `['--end-of-options']` in strict `command(repo, 'diff', ...)` and `'diff --no-index'`, as Git does. In `diff` a later `--` is the path separator, spelled `['--']`; in `diff --no-index` it is a path, spelled `{ operand: '--' }`. An operand `--no-index` before `--` after the marker is refused: Git's scan for `--no-index` reads past the marker, so the operand would switch to the no-index mode. Strict calls also type-check faster: a rule that needs an option no call state has set is no longer evaluated. `stash list` now accepts an operand starting with `-` after `['--end-of-options']`, which Git reads as a revision, as log does.
+
+## 0.12.16
+
+### Patch Changes
+
+- [#633](https://github.com/ash-r1/type-git/pull/633) [`08ed566`](https://github.com/ash-r1/type-git/commit/08ed56612b9b599370821dbd7254e2e2d41cee65) Thanks [@ash-r1](https://github.com/ash-r1)! - `diffEx()`, `mergeEx()` and `commitEx()` read their options once, when called. They run several
+  Git processes and await between them; a caller that changed the options object (or its `paths`
+  array or `env` object) while the call ran could give the later processes other options than the
+  first. Options read through a getter, as from a class instance, are still read.
+
+- [#633](https://github.com/ash-r1/type-git/pull/633) [`08ed566`](https://github.com/ash-r1/type-git/commit/08ed56612b9b599370821dbd7254e2e2d41cee65) Thanks [@ash-r1](https://github.com/ash-r1)! - Every command function now takes `env` in its options (`ExecOpts.env`) for that call only, such as
+  `git.commit(repo, { message, env: { GIT_COMMITTER_DATE: '...' } })` or
+  `git.fetch(repo, { env: { GIT_SSH_COMMAND: '...' } })`. Until now only `raw()` and `command()`
+  accepted it. An `env` passed to most other functions from JavaScript was ignored without a word;
+  a few (`branchCurrent`, `lfsStatus`, `merge({ quit })`, `stashList`, `configGet*`, `configList`
+  and the global config functions) applied it as `raw()` does, over type-git's own settings, and now
+  apply it as described below, so a `HOME`, `PATH` or `GIT_TEXTDOMAINDIR` passed to them no longer
+  overrides those settings.
+
+  The variables are laid over the context's `env` and reach every Git process the call starts,
+  including each process of the functions that run several (`commitEx`, `mergeEx`, ...). A handle
+  that the call returns (`clone`, `init`, `worktreeAdd`) does not keep them. The settings type-git
+  applies for reading Git's output still hold: messages stay untranslated unless the context sets
+  `localizedMessages` (a `GIT_TEXTDOMAINDIR` in `env` gives way), a handle's `home` replaces a
+  `HOME` in `env`, `pathPrefix` goes before a `PATH` in `env`, and the variables a function sets
+  itself (`GIT_LITERAL_PATHSPECS`, `GIT_LFS_SKIP_SMUDGE`, `GIT_LFS_FORCE_PROGRESS`) win. `raw()` and
+  `command()` keep applying their `env` over all of these. Variables that select another repository
+  (`GIT_DIR`, `GIT_WORK_TREE`, ...) are not refused; the adapters guide describes what they do.
+
+  On Windows, a variable in the context's `env` or the call's `env` now replaces an inherited
+  variable whose name differs only in case (such as `PATH` and `Path`) instead of reaching Git
+  next to it, so `pathPrefix` applies to the value Git uses. `openRepo()`'s `env` replaces the
+  context's variable the same way, and when one `env` object holds several case variants of a
+  name, the last one wins. A `__proto__` name in a context's or `openRepo()`'s `env` stays an
+  ordinary variable.
+
 ## 0.12.15
 
 ### Patch Changes

@@ -186,6 +186,9 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
      `cwd: <path>`. Git trusts an explicit `--git-dir`, so this opens a bare repository that
      `safe.bareRepository=explicit` refused. Pass `probeBare: false` to skip steps 2 and 3.
 
+  Every step gets the open's `signal` (`GitOpenOptions.signal`), when one is given; the handle
+  does not keep it.
+
   Step 1 runs with untranslated messages even with `localizedMessages`, so the refusal is
   recognized. Any other failure of step 1 (for example `detected dubious ownership` when
   `safe.directory` does not allow the repository) or a failure of step 2 throws at once.

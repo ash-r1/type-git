@@ -5,6 +5,7 @@ import {
   checkedOperands,
   checkedOptionChoice,
   checkedOptionValue,
+  checkedString,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
@@ -64,18 +65,22 @@ export async function fetch(
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, FETCH_OPTION_KEYS);
   // Check operands before option probes can spawn Git.
-  // An empty remote is refused rather than dropped, which would fetch the default remote.
+  // An empty remote is refused rather than passed on: `git fetch ''` fetches nothing and exits 0
+  // (Git 2.56.1 and 2.98.0). Dropping it would fetch the default remote instead.
   const remote =
     opts?.remote === undefined
       ? undefined
-      : checkedOperand('fetch', 'remote', checkedOptionValue('fetch', 'remote', opts.remote));
-  const refspecs = opts?.refspec
-    ? checkedOperands(
-        'fetch',
-        'refspec',
-        Array.isArray(opts.refspec) ? opts.refspec : [opts.refspec],
-      )
-    : [];
+      : checkedOperand('fetch', 'remote', fetchRemote(opts.remote));
+  // An empty refspec is passed on: `git fetch <remote> ''` fetches the remote's HEAD into
+  // FETCH_HEAD only, which differs from leaving refspec out.
+  const refspecs =
+    opts?.refspec !== undefined
+      ? checkedOperands(
+          'fetch',
+          'refspec',
+          Array.isArray(opts.refspec) ? opts.refspec : [opts.refspec],
+        )
+      : [];
   await runner.validateFetchOptions(context, opts, { signal: opts?.signal });
   const args = ['fetch'];
 
@@ -196,9 +201,12 @@ export async function fetch(
     args.push(`--depth=${opts.depth}`);
   }
 
-  if (opts?.shallowSince) {
+  // An empty date is passed on; Git then fails ("no commits selected for shallow requests").
+  if (opts?.shallowSince !== undefined) {
     const since =
-      opts.shallowSince instanceof Date ? opts.shallowSince.toISOString() : opts.shallowSince;
+      opts.shallowSince instanceof Date
+        ? opts.shallowSince.toISOString()
+        : checkedString('fetch', 'shallowSince', opts.shallowSince);
     args.push(`--shallow-since=${since}`);
   }
 
@@ -431,7 +439,8 @@ export async function push(
   }
 
   // Push options
-  if (opts?.pushOption) {
+  // An empty push option is sent as one, as `git push --push-option=` does.
+  if (opts?.pushOption !== undefined) {
     const pushOptions = Array.isArray(opts.pushOption) ? opts.pushOption : [opts.pushOption];
     for (const opt of pushOptions) {
       args.push('--push-option', opt);
@@ -490,4 +499,16 @@ export async function push(
     onProgress: opts?.onProgress,
     onLfsProgress: opts?.onLfsProgress,
   });
+}
+
+/** The fetch remote, refused when empty: Git 2.56 and later fetch nothing and still exit 0. */
+function fetchRemote(value: string): string {
+  if (value === '') {
+    throw new GitArgumentError(
+      "fetch: remote must not be empty; git fetch '' names no remote (Git 2.56 and later fetch " +
+        'nothing and exit 0). ' +
+        'Leave remote out to fetch from the default remote.',
+    );
+  }
+  return value;
 }

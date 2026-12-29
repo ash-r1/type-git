@@ -1,4 +1,4 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import { checkedRevision, checkedString } from '../core/operands.js';
 import type { NameRevOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitError } from '../core/types.js';
 import { withoutStaleAlternates } from '../internal/git-stderr.js';
@@ -35,11 +35,13 @@ export async function nameRev(
   if (opts?.tags) {
     args.push('--tags');
   }
+  // An empty pattern goes to Git, which accepts it: an empty `refs` pattern matches no ref (so
+  // the commit is not named and the result is undefined), an empty `exclude` pattern excludes none.
   for (const pattern of list(opts?.refs)) {
-    args.push(`--refs=${checkedOptionValue('nameRev', 'refs', pattern)}`);
+    args.push(`--refs=${checkedString('nameRev', 'refs', pattern)}`);
   }
   for (const pattern of list(opts?.exclude)) {
-    args.push(`--exclude=${checkedOptionValue('nameRev', 'exclude', pattern)}`);
+    args.push(`--exclude=${checkedString('nameRev', 'exclude', pattern)}`);
   }
   args.push(checkedRevision('nameRev', 'commitish', commitish));
   // `cannot describe` is read untranslated.

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -158,7 +159,9 @@ describe('index-pack sole full usage and pack verification controls', () => {
     }
   });
   it('preserves actual pack verification without changing pack or index bytes', async () => {
-    for (const outside of [false, true]) {
+    // Git 2.46 crashes (SIGSEGV) in index-pack --verify outside a repository.
+    const outsides = gitAtLeast(2, 46) && !gitAtLeast(2, 47) ? [false] : [false, true];
+    for (const outside of outsides) {
       for (const options of [[], [['--strict']], [['--threads', '1']], [['-v']]] as const) {
         const words = [
           '--verify',

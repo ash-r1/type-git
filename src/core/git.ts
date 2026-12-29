@@ -97,6 +97,7 @@ export type CloneOpts = CheckedOptions<
     /**
      * Clone only this revision and detach HEAD at it (`--revision`, Git 2.49+). Git creates no
      * local branch, remote-tracking refs or tags. Cannot be combined with `branch` or `mirror`.
+     * An empty value is refused: Git would detach HEAD at the remote's default branch instead.
      */
     revision?: string;
     /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
@@ -111,7 +112,7 @@ export type CloneOpts = CheckedOptions<
     /**
      * Download bundles from this URI before fetching from the origin (`--bundle-uri`, Git 2.38+).
      * A failed download only warns. Cannot be combined with `depth`, `shallowSince` or
-     * `shallowExclude`.
+     * `shallowExclude`. An empty value is refused, because Git ignores it.
      */
     bundleUri?: string;
   },

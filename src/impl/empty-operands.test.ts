@@ -109,6 +109,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
       (r) => tg.branchDelete(r, '', { force: true }),
       ['branch', '-D', ''],
     ],
+    ['branchDeleteEx name', (r) => tg.branchDeleteEx(r, ''), ['branch', '-d', '']],
     [
       'remote-tracking branch delete name',
       (r) => tg.branchDelete(r, '', { remote: true }),

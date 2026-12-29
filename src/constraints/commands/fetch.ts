@@ -32,7 +32,7 @@ export const fetchConstraints = [
     groups: [
       [present('depth'), { key: 'deepen', test: 'nonzero' }, active('unshallow')],
       [
-        { key: 'shallowSince', test: 'nonempty' },
+        { key: 'shallowSince', test: 'sent' },
         { key: 'shallowExclude', test: 'nonempty' },
       ],
     ],
@@ -60,7 +60,7 @@ export const fetchConstraints = [
   {
     id: 'fetch.refspec-remote',
     kind: 'requires',
-    when: { key: 'refspec', test: 'nonempty' },
+    when: { key: 'refspec', test: 'sent' },
     required: [{ key: 'remote', test: 'nonempty' }],
     origin: 'git',
     reason:
@@ -147,7 +147,7 @@ export const fetchConstraints = [
     id: 'fetch.refmap-refspec',
     kind: 'requires',
     when: present('refmap'),
-    required: [{ key: 'refspec', test: 'nonempty' }],
+    required: [{ key: 'refspec', test: 'sent' }],
     origin: 'git',
     reason: 'Git refuses --refmap without command-line refspecs.',
     source: git('builtin/fetch.c'),

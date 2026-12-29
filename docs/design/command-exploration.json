@@ -5946,7 +5946,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 29,
+      "rules": 30,
       "domains": {
         "empty-pathspec": [
           "undefined",
@@ -6254,8 +6254,8 @@
         ]
       },
       "total": "1505688344887507200000000000",
-      "accepted": "29090734541074464768000",
-      "nodes": 3596,
+      "accepted": "28659376680228775526400",
+      "nodes": 4610,
       "isolatedRuleWitnesses": {
         "cli.commit.long-nul": "{\"format\":\"long\",\"null\":true,\"operands\":[]}",
         "cli.commit.untracked": "{\"operands\":[],\"untracked-files\":\"value\"}",
@@ -6276,6 +6276,7 @@
         "cli.commit.fixup-reword-message": "{\"fixup\":\"reword:\",\"message\":\"\",\"operands\":[]}",
         "cli.commit.author-ident": "{\"author\":\"x>\",\"operands\":[]}",
         "cli.commit.date": "{\"date\":\"\",\"operands\":[]}",
+        "cli.commit.trailer": "{\"operands\":[],\"trailer\":[\"\"]}",
         "cli.commit.reword-paths": "{\"fixup\":\"reword:\",\"operands\":[\"value\"]}",
         "cli.commit.reword-content": "{\"fixup\":\"reword:\",\"operands\":[],\"patch\":true}",
         "cli.commit.unified-minimum": "{\"operands\":[],\"patch\":true,\"unified\":-2}",
@@ -19547,7 +19548,7 @@
           }
         }
       ],
-      "rules": 137,
+      "rules": 138,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -19837,8 +19838,8 @@
         ]
       },
       "total": "58413901743783936000000",
-      "accepted": "504090213012771840",
-      "nodes": 3274,
+      "accepted": "504068806474813440",
+      "nodes": 3403,
       "isolatedRuleWitnesses": {
         "tag-list-annotate": "{\"annotate\":true,\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-list-edit": "{\"edit\":true,\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
@@ -19846,7 +19847,7 @@
         "tag-list-message": "{\"list\":true,\"message\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-list-file": "{\"file\":\"\",\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-list-local-user": "{\"list\":true,\"local-user\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
-        "tag-list-trailer": "{\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
+        "tag-list-trailer": "{\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
         "tag-list-force": "{\"force\":[true],\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-delete-annotate": "{\"annotate\":true,\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-delete-edit": "{\"delete\":true,\"edit\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
@@ -19854,7 +19855,7 @@
         "tag-delete-message": "{\"delete\":true,\"message\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-delete-file": "{\"delete\":true,\"file\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-delete-local-user": "{\"delete\":true,\"local-user\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
-        "tag-delete-trailer": "{\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
+        "tag-delete-trailer": "{\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
         "tag-delete-force": "{\"delete\":true,\"force\":[true],\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-verify-annotate": "{\"annotate\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"verify\":true}",
         "tag-verify-edit": "{\"edit\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"verify\":true}",
@@ -19862,7 +19863,7 @@
         "tag-verify-message": "{\"message\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"verify\":true}",
         "tag-verify-file": "{\"file\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"verify\":true}",
         "tag-verify-local-user": "{\"local-user\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"verify\":true}",
-        "tag-verify-trailer": "{\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"],\"verify\":true}",
+        "tag-verify-trailer": "{\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"],\"verify\":true}",
         "tag-verify-force": "{\"force\":[true],\"operand0\":\"\",\"operands\":[\"value\"],\"verify\":true}",
         "tag-delete-filter-contains": "{\"contains\":\"\",\"delete\":true,\"operand0\":\"\",\"operands\":[]}",
         "tag-delete-filter-no-contains": "{\"delete\":true,\"no-contains\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -19934,15 +19935,15 @@
         "tag-implicit-list-local-user-no-merged": "{\"local-user\":\"\",\"no-merged\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-implicit-list-local-user-points-at": "{\"local-user\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"points-at\":\"\"}",
         "tag-implicit-list-local-user-n": "{\"local-user\":\"\",\"n\":-2,\"operand0\":\"\",\"operands\":[\"value\"]}",
-        "tag-creation-name-trailer": "{\"operands\":[],\"trailer\":[\"\"]}",
-        "tag-implicit-list-trailer-contains": "{\"contains\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
-        "tag-implicit-list-trailer-no-contains": "{\"no-contains\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
-        "tag-implicit-list-trailer-with": "{\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"],\"with\":\"\"}",
-        "tag-implicit-list-trailer-without": "{\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"],\"without\":\"\"}",
-        "tag-implicit-list-trailer-merged": "{\"merged\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
-        "tag-implicit-list-trailer-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
-        "tag-implicit-list-trailer-points-at": "{\"operand0\":\"\",\"operands\":[\"value\"],\"points-at\":\"\",\"trailer\":[\"\"]}",
-        "tag-implicit-list-trailer-n": "{\"n\":-2,\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"\"]}",
+        "tag-creation-name-trailer": "{\"operands\":[],\"trailer\":[\"value\"]}",
+        "tag-implicit-list-trailer-contains": "{\"contains\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
+        "tag-implicit-list-trailer-no-contains": "{\"no-contains\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
+        "tag-implicit-list-trailer-with": "{\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"],\"with\":\"\"}",
+        "tag-implicit-list-trailer-without": "{\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"],\"without\":\"\"}",
+        "tag-implicit-list-trailer-merged": "{\"merged\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
+        "tag-implicit-list-trailer-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
+        "tag-implicit-list-trailer-points-at": "{\"operand0\":\"\",\"operands\":[\"value\"],\"points-at\":\"\",\"trailer\":[\"value\"]}",
+        "tag-implicit-list-trailer-n": "{\"n\":-2,\"operand0\":\"\",\"operands\":[\"value\"],\"trailer\":[\"value\"]}",
         "tag-creation-name-force": "{\"force\":[true],\"operands\":[]}",
         "tag-implicit-list-force-contains": "{\"contains\":\"\",\"force\":[true],\"operand0\":\"\",\"operands\":[\"value\"]}",
         "tag-implicit-list-force-no-contains": "{\"force\":[true],\"no-contains\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
@@ -19976,7 +19977,8 @@
         "tag-format-merged": "{\"format\":\"%(foo)\",\"merged\":\"\",\"operand0\":\"\",\"operands\":[]}",
         "tag-format-no-merged": "{\"format\":\"%(foo)\",\"no-merged\":\"\",\"operand0\":\"\",\"operands\":[]}",
         "tag-format-points-at": "{\"format\":\"%(foo)\",\"operand0\":\"\",\"operands\":[],\"points-at\":\"\"}",
-        "tag-format-n": "{\"format\":\"%(foo)\",\"n\":-2,\"operand0\":\"\",\"operands\":[]}"
+        "tag-format-n": "{\"format\":\"%(foo)\",\"n\":-2,\"operand0\":\"\",\"operands\":[]}",
+        "cli.tag.trailer": "{\"operands\":[\"value\"],\"trailer\":[\"\"]}"
       }
     },
     {
@@ -42741,7 +42743,7 @@
           }
         }
       ],
-      "rules": 45,
+      "rules": 47,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -44208,8 +44210,8 @@
         ]
       },
       "total": "28350009234735963229054872368918057279120567376297881703718542559304666207748096000000000000000000000000000000000000",
-      "accepted": "35799431221524778843140682108399796964235015189551302201324238993031751075364864000000000000000000000000000000",
-      "nodes": 566794,
+      "accepted": "35799430930663220017250439195372524482016356511154959759761719311339259338686464000000000000000000000000000000",
+      "nodes": 582954,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -44218,7 +44220,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[]}",
@@ -62108,7 +62112,7 @@
           }
         }
       ],
-      "rules": 44,
+      "rules": 46,
       "domains": {
         "no-walk": [
           "undefined",
@@ -63571,8 +63575,8 @@
         ]
       },
       "total": "27388991972541523797561486864886936693387666787270834866304354675938406336299008000000000000000000000000000000000000",
-      "accepted": "34516414633095509248825607014831130752170296341028992730850929223794593577828352000000000000000000000000000000",
-      "nodes": 511718,
+      "accepted": "34516414375468868612060362867935916813944300759569313098595767788921976210325504000000000000000000000000000000",
+      "nodes": 526222,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -63581,7 +63585,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[]}",
@@ -64038,11 +64044,19 @@
           }
         }
       ],
-      "rules": 33,
+      "rules": 39,
       "domains": {
         "dash-word": [
           "undefined",
           "\"-\""
+        ],
+        "separator-operand": [
+          "undefined",
+          "\"--\""
+        ],
+        "no-index-word": [
+          "undefined",
+          "\"--no-index\""
         ],
         "no-output": [
           "undefined",
@@ -65187,6 +65201,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -65194,7 +65212,11 @@
           "[\"value\",\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\",\"value\"]",
           "[\"-\"]",
-          "[\"value\",\"-\"]"
+          "[\"value\",\"-\"]",
+          "[\"--\"]",
+          "[\"value\",\"--\"]",
+          "[\"--no-index\"]",
+          "[\"value\",\"--no-index\"]"
         ],
         "operand0": [
           "undefined",
@@ -65213,8 +65235,17 @@
           "[\"value..value\"]",
           "[\"value^!value\"]",
           "[\"value^-value\"]",
+          "[\"~1\",\"-x\"]",
+          "[\"HEAD^-0\",\"-x\"]",
+          "[\"..\",\"-x\"]",
+          "[\"-x\",\"~1\"]",
+          "[\"~1\",\"-\"]",
           "[\"-\"]",
-          "[\"value\",\"-\"]"
+          "[\"value\",\"-\"]",
+          "[\"--\"]",
+          "[\"value\",\"--\"]",
+          "[\"--no-index\"]",
+          "[\"value\",\"--no-index\"]"
         ],
         "argumentTokens": [
           "undefined",
@@ -65236,9 +65267,9 @@
           "true"
         ]
       },
-      "total": "2386522337808858888357370406081991567362749733499225329087813796904304640000000000000000000000000000000000",
-      "accepted": "1126745373417732065235309239360959392444708624718005037131950661562847503319040000000000000000000000000",
-      "nodes": 64512,
+      "total": "60003990207765594907271027352918645122263421870837665417065032607879659520000000000000000000000000000000000",
+      "accepted": "26387786720901173332245888989522009012424656442565484614240410220416257816002560000000000000000000000000",
+      "nodes": 221999,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -65247,7 +65278,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -65270,9 +65303,13 @@
         "diff.max-depth-zero-without-trees": "{\"max-depth\":0,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.object-pickaxe-regex": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
         "diff.object-pickaxe-ignore-case": "{\"find-object\":\"\",\"operands\":[],\"regexp-ignore-case\":true}",
-        "diff.dash-word": "{\"dash-word\":\"-\",\"operands\":[],\"operandsBeforeSeparator\":[\"-\"]}",
+        "diff.dash-word": "{\"dash-word\":\"-\",\"operands\":[],\"operandsBeforeSeparator\":[\"~1\",\"-\"]}",
         "diff.combined-paths-default": "{\"combined-all-paths\":true,\"diff-merges\":\"on\",\"operands\":[]}",
-        "diff.combined-paths-default-m": "{\"combined-all-paths\":true,\"diff-merges\":\"m\",\"operands\":[]}"
+        "diff.combined-paths-default-m": "{\"combined-all-paths\":true,\"diff-merges\":\"m\",\"operands\":[]}",
+        "diff.end-of-options-separator-word": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"--\"],\"separator-operand\":\"--\"}",
+        "diff.end-of-options-path-option-word": "{\"end-of-options\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~1\",\"-x\"]}",
+        "diff.end-of-options-exclude-parent-option-word": "{\"end-of-options\":true,\"ignore-missing\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD^-0\",\"-x\"]}",
+        "diff.end-of-options-no-index-word": "{\"end-of-options\":true,\"no-index-word\":\"--no-index\",\"operands\":[],\"operandsBeforeSeparator\":[\"--no-index\"]}"
       }
     },
     {
@@ -65652,7 +65689,7 @@
           }
         }
       ],
-      "rules": 45,
+      "rules": 47,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -67054,8 +67091,8 @@
         ]
       },
       "total": "2045381730207909161716250625533517678559074231349188145785245937233054473912320000000000000000000000000000000000",
-      "accepted": "4819298370537888459709481256959180704317654892114327952570367697257350798770176000000000000000000000000000",
-      "nodes": 662395,
+      "accepted": "4819298300237572365863839583555479108831465448655638117447753371717678714060800000000000000000000000000000",
+      "nodes": 668076,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -67064,7 +67101,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -67480,7 +67519,7 @@
           }
         }
       ],
-      "rules": 47,
+      "rules": 49,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -68926,8 +68965,8 @@
         ]
       },
       "total": "105923843833964449377907399165560225861429173360152314007436560762037805357465600000000000000000000000000000000000",
-      "accepted": "107410810171160435370224597118010780815152148141341596171189752145368049845377433600000000000000000000000000",
-      "nodes": 611426,
+      "accepted": "107410808546201293594851390906587565575958880764349555818448536021501657984113049600000000000000000000000000",
+      "nodes": 618956,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -68936,7 +68975,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -69337,7 +69378,7 @@
           }
         }
       ],
-      "rules": 45,
+      "rules": 47,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -70775,8 +70816,8 @@
         ]
       },
       "total": "4071527895554928895579370367441328294310382874315782045685364169727240096972800000000000000000000000000000000000",
-      "accepted": "156500805042506859251884135632565061088742265151119000976211888573414035259234713600000000000000000000000000",
-      "nodes": 498634,
+      "accepted": "156500803192784704143935046207677742745068048017853217997365365543159910622665113600000000000000000000000000",
+      "nodes": 511951,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -70785,7 +70826,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -71400,6 +71443,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -71425,8 +71472,8 @@
           "true"
         ]
       },
-      "total": "202162726050414496704970201497600000000000000000000",
-      "accepted": "2443922732698344137944528658104320000000000000000",
+      "total": "404325452100828993409940402995200000000000000000000",
+      "accepted": "4887845465396688275889057316208640000000000000000",
       "nodes": 208,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
@@ -90370,7 +90417,7 @@
           }
         }
       ],
-      "rules": 44,
+      "rules": 46,
       "domains": {
         "walk-reflogs": [
           "undefined",
@@ -91833,8 +91880,8 @@
         ]
       },
       "total": "27388991972541523797561486864886936693387666787270834866304354675938406336299008000000000000000000000000000000000000",
-      "accepted": "34516414633095509248825607014831130752170296341028992730850929223794593577828352000000000000000000000000000000",
-      "nodes": 511718,
+      "accepted": "34516414375468868612060362867935916813944300759569313098595767788921976210325504000000000000000000000000000000",
+      "nodes": 526222,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -91843,7 +91890,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[]}",
@@ -94364,7 +94413,7 @@
           }
         }
       ],
-      "rules": 20,
+      "rules": 22,
       "domains": {
         "empty-stash-reference": [
           "undefined",
@@ -95530,8 +95579,8 @@
         ]
       },
       "total": "8138562039898762330087758701296474219056996238991653838035079292518400000000000000000000000000000000000",
-      "accepted": "2149535516350440195569326344123160396620011378632567920455961431506944000000000000000000000000000000",
-      "nodes": 9523,
+      "accepted": "2149535487603830851546156405808403533986236201353601840516288015425863680000000000000000000000000000",
+      "nodes": 10291,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"stash-operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"stash-operands\":[]}",
@@ -95540,7 +95589,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"stash-operands\":[],\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"stash-operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"stash-operands\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true,\"stash-operands\":[]}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"stash-operands\":[]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true,\"stash-operands\":[]}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[],\"stash-operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[],\"stash-operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[],\"stash-operands\":[]}",
@@ -102876,7 +102927,7 @@
           }
         }
       ],
-      "rules": 28,
+      "rules": 30,
       "domains": {
         "S": [
           "undefined",
@@ -104130,8 +104181,8 @@
         ]
       },
       "total": "434943696065664532403130756508442963151861138930233816226254064485809520640000000000000000000000000000000000000",
-      "accepted": "23342218443971311225081240147964269577465338058434997918172287256429538050048000000000000000000000000000000",
-      "nodes": 66746,
+      "accepted": "23342218273699394758563199969338301728712960928376226033473613678298083098624000000000000000000000000000000",
+      "nodes": 68776,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -104140,7 +104191,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"skip\":true}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -108031,7 +108084,7 @@
           }
         }
       ],
-      "rules": 27,
+      "rules": 29,
       "domains": {
         "S": [
           "undefined",
@@ -109260,8 +109313,8 @@
         ]
       },
       "total": "2013628222526224687051531280131680384962320087639971371417842891138007040000000000000000000000000000000000000",
-      "accepted": "151183883964306099655592836409491626581783676584611928332644112793893601280000000000000000000000000000000",
-      "nodes": 50062,
+      "accepted": "151183882861481632093976680594143681488015210692637047811322096286055792640000000000000000000000000000000",
+      "nodes": 51940,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -109270,7 +109323,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"skip\":true}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -125602,7 +125657,7 @@
           }
         }
       ],
-      "rules": 64,
+      "rules": 66,
       "domains": {
         "missing": [
           "undefined",
@@ -126903,8 +126958,8 @@
         ]
       },
       "total": "21370273050701697464367012995700455271429530296050062341450967956073022593433600000000000000000000000000000000000",
-      "accepted": "2466239968021569595329970964376979015685224155635228680143374050542734546873352192000000000000000000000000000",
-      "nodes": 1021673,
+      "accepted": "2466239941939535910046703589190611430829929073425420090620843080579128584591900672000000000000000000000000000",
+      "nodes": 1042290,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -126913,7 +126968,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -130113,7 +130170,7 @@
           }
         }
       ],
-      "rules": 21,
+      "rules": 23,
       "domains": {
         "no-output": [
           "undefined",
@@ -131273,8 +131330,8 @@
         ]
       },
       "total": "3995294092313937871133990635181905525718889062777720975035402561781760000000000000000000000000000000000",
-      "accepted": "85981421161749928704221250078018225386643756977762377450939182531320217600000000000000000000000000",
-      "nodes": 3828,
+      "accepted": "85981420534551179380079360514787166565543207655312208434073580725914828800000000000000000000000000",
+      "nodes": 4408,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": null,
@@ -131283,7 +131340,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -133729,7 +133788,7 @@
           }
         }
       ],
-      "rules": 16,
+      "rules": 18,
       "domains": {
         "boundary": [
           "undefined",
@@ -134865,8 +134924,8 @@
         ]
       },
       "total": "34681372329114044020260335374842929910754245336612161241626758348800000000000000000000000000000000000",
-      "accepted": "26869194113046852720069140649380695433326174055550742953418494541037568000000000000000000000000000",
-      "nodes": 3435,
+      "accepted": "26869193917047243556274800160870989551732252392285065135647993976848384000000000000000000000000000",
+      "nodes": 4015,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -134875,7 +134934,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -138589,7 +138650,7 @@
           }
         }
       ],
-      "rules": 22,
+      "rules": 24,
       "domains": {
         "no-output": [
           "undefined",
@@ -139775,8 +139836,8 @@
         ]
       },
       "total": "1820772047278487311063667607179253820314597880172138465185404813312000000000000000000000000000000000000000",
-      "accepted": "40487470694885136821731273445367282428929169392800381569169699363341991936000000000000000000000000000",
-      "nodes": 24351,
+      "accepted": "40487470524533476514227735226496846631269538050042041020124595730123849728000000000000000000000000000",
+      "nodes": 26325,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -139785,7 +139846,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"revert\":\"\"}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -140047,7 +140110,7 @@
           }
         }
       ],
-      "rules": 33,
+      "rules": 35,
       "domains": {
         "S": [
           "undefined",
@@ -141393,8 +141456,8 @@
         ]
       },
       "total": "90063865900264916010807792538302059268490177764416769959907593020493910937436160000000000000000000000000000000000000",
-      "accepted": "2956463256168896567350537328304410226914060053733289274719693038473136027222409216000000000000000000000000000000",
-      "nodes": 130579,
+      "accepted": "2956463207927124998239066653144293850675231969339089388614845057450935977420783616000000000000000000000000000000",
+      "nodes": 135502,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
@@ -141403,7 +141466,9 @@
         "revision.graph-walk-order": "{\"graph\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
@@ -141671,7 +141736,7 @@
           }
         }
       ],
-      "rules": 23,
+      "rules": 25,
       "domains": {
         "S": [
           "undefined",
@@ -142999,8 +143064,8 @@
         ]
       },
       "total": "2552830666107282199852828586686566305796206852732901642854523611692004278272000000000000000000000000000000000000000",
-      "accepted": "373690732698891198168217382965234872311143347560438209814654098558083044003020800000000000000000000000000000000",
-      "nodes": 16973,
+      "accepted": "373690726044853740359738669150046406623029129023307191041571618417089933685555200000000000000000000000000000000",
+      "nodes": 18200,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[\"value\"]}",
@@ -143009,7 +143074,9 @@
         "revision.graph-walk-order": "{\"graph\":true,\"operands\":[\"value\"],\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[\"value\"]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[\"value\"]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[\"value\"]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[\"value\"]}",
@@ -146009,7 +146076,7 @@
           }
         }
       ],
-      "rules": 27,
+      "rules": 29,
       "domains": {
         "no-output": [
           "undefined",
@@ -147400,8 +147467,8 @@
         ]
       },
       "total": "23223190021865437801895677843846795908523445088877474513838321265392222208000000000000000000000000000000000000000000000000000",
-      "accepted": "270031690801019373534440341603027218264104251893880021071858845531509554382110720000000000000000000000000000000000000000",
-      "nodes": 12625,
+      "accepted": "270031688831250364603165005442405585248368279357130465873315621276195568861839360000000000000000000000000000000000000000",
+      "nodes": 13601,
       "isolatedRuleWitnesses": {
         "diff.output-formats": null,
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -147410,7 +147477,9 @@
         "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -147870,7 +147939,7 @@
           }
         }
       ],
-      "rules": 23,
+      "rules": 25,
       "domains": {
         "S": [
           "undefined",
@@ -149198,8 +149267,8 @@
         ]
       },
       "total": "2552830666107282199852828586686566305796206852732901642854523611692004278272000000000000000000000000000000000000000",
-      "accepted": "373690732698891198168217382965234872311143347560438209814654098558083044003020800000000000000000000000000000000",
-      "nodes": 16973,
+      "accepted": "373690726044853740359738669150046406623029129023307191041571618417089933685555200000000000000000000000000000000",
+      "nodes": 18200,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[\"value\"]}",
@@ -149208,7 +149277,9 @@
         "revision.graph-walk-order": "{\"graph\":true,\"operands\":[\"value\"],\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[\"value\"]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[\"value\"]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operands\":[\"value\"]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[\"value\"]}",
@@ -166932,7 +167003,7 @@
           }
         }
       ],
-      "rules": 36,
+      "rules": 38,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -168343,8 +168414,8 @@
         ]
       },
       "total": "93445499750343527354698326704429197162724875381352728589682883816664019763200000000000000000000000000000000000000",
-      "accepted": "642646407425866591806227134031510531246956435493214198863702023867667312290037760000000000000000000000000000",
-      "nodes": 218915,
+      "accepted": "642646402217764726226384188914074801268819220616698878909836676129791592879882240000000000000000000000000000",
+      "nodes": 224497,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"i-still-use-this\":true,\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[]}",
@@ -168353,7 +168424,9 @@
         "revision.graph-walk-order": "{\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"i-still-use-this\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"i-still-use-this\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"i-still-use-this\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"i-still-use-this\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"i-still-use-this\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[]}",
@@ -168684,7 +168757,7 @@
           }
         }
       ],
-      "rules": 32,
+      "rules": 34,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -170069,8 +170142,8 @@
         ]
       },
       "total": "597559379982459924926097194452007760803740650464966132823498441248667284275200000000000000000000000000000000000",
-      "accepted": "59531919213364275970005278229789404504340101931908648628194549956067736708081254400000000000000000000000000",
-      "nodes": 138204,
+      "accepted": "59531918780984459072805362349600311750636231383760746648946197317829613678336409600000000000000000000000000",
+      "nodes": 142940,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -170079,7 +170152,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -172168,7 +172243,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 10,
+      "rules": 12,
       "domains": {
         "verbose": [
           "undefined",
@@ -172503,8 +172578,8 @@
         ]
       },
       "total": "886484858346720734400000000000",
-      "accepted": "15812438944869043200000000000",
-      "nodes": 89,
+      "accepted": "7027750642164019200000000000",
+      "nodes": 123,
       "isolatedRuleWitnesses": {
         "cli.pull.tag-shorthand": "{\"operands\":[\"origin\",\"tag\"]}",
         "cli.pull.cleanup": "{\"cleanup\":\"\",\"operands\":[]}",
@@ -172515,7 +172590,9 @@
         "cli.pull.deepen-unshallow": "{\"deepen\":1,\"operands\":[],\"unshallow\":true}",
         "cli.pull.depth-initial": "{\"depth\":\"\",\"operands\":[]}",
         "cli.pull.jobs-forwarded": "{\"jobs\":\"\",\"operands\":[]}",
-        "cli.pull.jobs-valueless": "{\"jobs\":true,\"operands\":[]}"
+        "cli.pull.jobs-valueless": "{\"jobs\":true,\"operands\":[]}",
+        "cli.pull.no-ipv4": "{\"ipv4\":false,\"operands\":[]}",
+        "cli.pull.no-ipv6": "{\"ipv6\":false,\"operands\":[]}"
       }
     },
     {
@@ -180860,7 +180937,7 @@
           }
         }
       ],
-      "rules": 19,
+      "rules": 21,
       "domains": {
         "rewrite-parents": [
           "undefined",
@@ -182126,8 +182203,8 @@
         ]
       },
       "total": "29957856616767710140011557208489693890561864161011002648236887094685859840000000000000000000000000000000000000000",
-      "accepted": "3032731187566648296894308574533761546949858711671517389907665190063008043237376000000000000000000000000000000",
-      "nodes": 4575,
+      "accepted": "3032731165444134151453132590940407686999764686405211665155598762581264715428659200000000000000000000000000000",
+      "nodes": 5155,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[{\"operand\":\"value\"}],\"find-object\":\"\",\"operands\":[]}",
@@ -182136,7 +182213,9 @@
         "revision.graph-walk-order": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
         "revision.no-walk-graph": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"graph-lane-limit\":1,\"operands\":[]}",
         "revision.graph-indent": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"graph-indent\":true,\"operands\":[]}",
         "revision.grep-reflog": "{\"argumentTokens\":[{\"operand\":\"value\"}],\"grep-reflog\":[\"\"],\"operands\":[]}",
@@ -205420,7 +205499,7 @@
           }
         }
       ],
-      "rules": 44,
+      "rules": 46,
       "domains": {
         "walk-reflogs": [
           "undefined",
@@ -206883,8 +206962,8 @@
         ]
       },
       "total": "27388991972541523797561486864886936693387666787270834866304354675938406336299008000000000000000000000000000000000000",
-      "accepted": "34516414633095509248825607014831130752170296341028992730850929223794593577828352000000000000000000000000000000",
-      "nodes": 511718,
+      "accepted": "34516414375468868612060362867935916813944300759569313098595767788921976210325504000000000000000000000000000000",
+      "nodes": 526222,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -206893,7 +206972,9 @@
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.no-walk-graph-reflog": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"reflog\":true}",
         "revision.no-walk-graph-revisions": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "revision.no-walk-graph-reflog-revisions": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"reflog\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[]}",
         "revision.graph-indent": "{\"graph-indent\":true,\"operand0\":\"\",\"operands\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[]}",
