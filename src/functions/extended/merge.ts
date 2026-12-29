@@ -173,7 +173,7 @@ export async function mergeEx(
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
   // With several upstreams Git may fast-forward to one that `@{upstream}` does not name. A
   // fast-forward lands on the tip of the ref it merged, so another ref points at the new HEAD; the
-  // merge commit this merge made is pointed at by the current branch alone.
+  // merge commit this merge made is pointed at by the current branch alone (and symbolic refs).
   let fastForward = hash !== previous && merged.includes(hash);
   if (hash !== previous && !fastForward && branch === undefined) {
     const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
@@ -181,12 +181,13 @@ export async function mergeEx(
     const pointing = (
       await runner.runOrThrow(
         context,
-        ['for-each-ref', `--points-at=${hash}`, '--format=%(refname)'],
+        // `%(symref)` is set for a symbolic ref, which can point at the current branch.
+        ['for-each-ref', `--points-at=${hash}`, '--format=%(symref) %(refname)'],
         { signal },
       )
     ).stdout
       .split('\n')
-      .filter((ref) => ref !== '' && ref !== self);
+      .filter((line) => line.startsWith(' ') && line.slice(1) !== self);
     fastForward = pointing.length > 0;
   }
   const autostashConflicts = await unmergedPaths(runner, context, signal);

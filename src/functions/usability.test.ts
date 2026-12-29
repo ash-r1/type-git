@@ -153,6 +153,8 @@ describe('usability fixes', () => {
     await writeFile(join(repo.workdir, 'g'), 'main\n');
     await run(repo, ['add', 'g']);
     await run(repo, ['commit', '-q', '-m', 'main change']);
+    // A symbolic ref to main also points at the new merge commit.
+    await run(repo, ['symbolic-ref', 'refs/heads/main-alias', 'refs/heads/main']);
     const made = await merge(repo, { message: 'merge upstreams' });
     expect(made).toMatchObject({ success: true, fastForward: false });
     await run(repo, ['config', '--unset-all', 'branch.main.remote']);
