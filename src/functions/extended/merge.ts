@@ -203,31 +203,51 @@ async function upstreamTargets(
   if (values.length <= 1) {
     return fallback;
   }
-  const [remote] = await config(`branch.${name}.remote`);
-  if (remote === undefined || remote === '.') {
-    return values;
+  // Git uses the last `branch.<name>.remote`; with none it merges nothing and fails.
+  const remote = (await config(`branch.${name}.remote`)).at(-1);
+  if (remote === undefined) {
+    return fallback;
   }
-  const refspecs = (await config(`remote.${remote}.fetch`))
-    .map((spec) => spec.replace(/^\+/, ''))
-    .filter((spec) => !spec.startsWith('^') && spec.includes(':'));
+  // As Git's `set_merge`: each value maps through the remote's fetch refspecs (the first
+  // non-negative match, none when a negative one matches); for `.`, a value without a mapping
+  // names the local ref itself.
+  const refspecs = (await config(`remote.${remote}.fetch`)).map((spec) => spec.replace(/^\+/, ''));
+  const negative = refspecs.filter((spec) => spec.startsWith('^')).map((spec) => spec.slice(1));
+  const positive = refspecs.filter((spec) => !spec.startsWith('^') && spec.includes(':'));
   return values.flatMap((value) => {
-    for (const spec of refspecs) {
-      const [src = '', dst = ''] = spec.split(':');
-      const star = src.indexOf('*');
-      if (star < 0) {
-        if (src === value) {
-          return [dst];
-        }
-        continue;
-      }
-      const prefix = src.slice(0, star);
-      const suffix = src.slice(star + 1);
-      if (value.startsWith(prefix) && value.endsWith(suffix) && value.length >= src.length - 1) {
-        return [dst.replace('*', value.slice(prefix.length, value.length - suffix.length))];
-      }
+    const tracking = negative.some((src) => matchRefspec(src, value) !== undefined)
+      ? undefined
+      : positive
+          .map((spec) => {
+            const colon = spec.indexOf(':');
+            const middle = matchRefspec(spec.slice(0, colon), value);
+            const dst = spec.slice(colon + 1);
+            return middle === undefined || dst === '' ? undefined : dst.replace('*', () => middle);
+          })
+          .find((dst) => dst !== undefined);
+    if (tracking !== undefined) {
+      return [tracking];
     }
-    return [];
+    return remote === '.' ? [value] : [];
   });
+}
+
+/**
+ * What the `*` of a refspec source matches in `ref` ('' for an exact match without one), or
+ * undefined when the source does not match.
+ */
+function matchRefspec(src: string, ref: string): string | undefined {
+  const star = src.indexOf('*');
+  if (star < 0) {
+    return src === ref ? '' : undefined;
+  }
+  const prefix = src.slice(0, star);
+  const suffix = src.slice(star + 1);
+  return ref.length >= prefix.length + suffix.length &&
+    ref.startsWith(prefix) &&
+    ref.endsWith(suffix)
+    ? ref.slice(prefix.length, ref.length - suffix.length)
+    : undefined;
 }
 
 /** Unmerged paths, relative to the top of the working tree (read-only: takes no index lock). */

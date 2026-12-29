@@ -119,6 +119,22 @@ describe('usability fixes', () => {
     await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
     await run(repo, ['config', '--add', 'branch.main.merge', 'refs/heads/topic']);
     expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    // Git maps each value through the remote's fetch refspecs first, for `.` too, and uses the
+    // last branch.main.remote. A `$` in the branch name is kept as it is.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['branch', '-q', '-f', 'topic$&', base]);
+    await run(repo, ['update-ref', 'refs/remotes/local/first', base]);
+    await run(repo, ['update-ref', 'refs/remotes/local/topic$&', tip]);
+    await run(repo, ['config', 'remote...fetch', '+refs/heads/*:refs/remotes/local/*']);
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
+    await run(repo, ['config', '--add', 'branch.main.merge', 'refs/heads/topic$&']);
+    await run(repo, ['config', 'branch.main.remote', 'elsewhere']);
+    await run(repo, ['config', '--add', 'branch.main.remote', '.']);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    await run(repo, ['config', '--unset-all', 'branch.main.remote']);
+    await run(repo, ['config', 'branch.main.remote', '.']);
+    await run(repo, ['config', '--unset', 'remote...fetch']);
     await run(repo, ['config', '--unset-all', 'branch.main.merge']);
     await run(repo, ['config', 'branch.main.merge', 'refs/heads/topic']);
     // @ts-expect-error: no options after an options object
