@@ -222,6 +222,78 @@ describe('lsFiles', () => {
     expect(await lsFiles(sub as WorktreeRepo, { paths: ['f.txt'] })).toEqual([{ path: 'f.txt' }]);
   });
 
+  it('reads paths outside a subdirectory handle and excludeFrom relative to it', async () => {
+    const repo = await fixture();
+    await mkdir(join(repo.workdir, 'sub'));
+    await writeFile(join(repo.workdir, 'sub', 'f.txt'), 'f\n');
+    await writeFile(join(repo.workdir, 'sub', 'g.tmp'), 'g\n');
+    await writeFile(join(repo.workdir, 'sub', 'patterns'), '*.tmp\npatterns\n');
+    await run(repo, ['add', 'sub/f.txt']);
+    const sub = (await openRepo(git, join(repo.workdir, 'sub'))) as WorktreeRepo;
+    // Git prints a path outside the handle's directory relative to it, with `../`.
+    expect(await lsFiles(sub, { paths: ['../a.txt'] })).toEqual([{ path: '../a.txt' }]);
+    expect(paths(await lsFiles(sub, { others: true, paths: ['..'] }))).toEqual([
+      '../u.txt',
+      '../x.log',
+      'g.tmp',
+      'patterns',
+    ]);
+    // Git reads a relative excludeFrom from the top of the working tree, not from the handle's
+    // directory.
+    await expect(lsFiles(sub, { others: true, excludeFrom: 'patterns' })).rejects.toThrow(GitError);
+    expect(paths(await lsFiles(sub, { others: true, excludeFrom: 'sub/patterns' }))).toEqual([]);
+    expect(
+      paths(await lsFiles(sub, { others: true, excludeFrom: 'sub/patterns', paths: ['..'] })),
+    ).toEqual(['../u.txt', '../x.log']);
+  });
+
+  it('lists the tracked files the exclude patterns match with ignored and cached', async () => {
+    const repo = await fixture();
+    await writeFile(join(repo.workdir, 'kept.log'), 'kept\n');
+    await run(repo, ['add', '-f', 'kept.log']);
+    expect(
+      paths(await lsFiles(repo, { cached: true, ignored: true, excludeStandard: true })),
+    ).toEqual(['kept.log']);
+    expect(
+      paths(await lsFiles(repo, { others: true, ignored: true, excludeStandard: true })),
+    ).toEqual(['x.log']);
+  });
+
+  it.skipIf(!gitAtLeast(2, 29))('reads SHA-256 object names', async () => {
+    counter += 1;
+    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+      initialBranch: 'main',
+      objectFormat: 'sha256',
+    })) as WorktreeRepo;
+    await writeFile(join(repo.workdir, 'a.txt'), 'a\n');
+    await run(repo, ['add', 'a.txt']);
+    const object = await run(repo, ['rev-parse', ':a.txt']);
+    expect(object).toMatch(/^[0-9a-f]{64}$/);
+    expect(await lsFiles(repo, { stage: true, tags: true })).toEqual([
+      { tag: 'H', mode: '100644', object, stage: 0, path: 'a.txt' },
+    ]);
+  });
+
+  it.skipIf(!gitAtLeast(2, 35))('lists a sparse directory as one entry with sparse', async () => {
+    const repo = await fixture();
+    await mkdir(join(repo.workdir, 'in'));
+    await mkdir(join(repo.workdir, 'out'));
+    await writeFile(join(repo.workdir, 'in', 'a'), 'a\n');
+    await writeFile(join(repo.workdir, 'out', 'b'), 'b\n');
+    await run(repo, ['add', 'in', 'out']);
+    await run(repo, ['commit', '-m', 'dirs']);
+    await run(repo, ['sparse-checkout', 'init', '--cone', '--sparse-index']);
+    await run(repo, ['sparse-checkout', 'set', 'in']);
+    const sparse = await lsFiles(repo, { sparse: true, stage: true, tags: true });
+    expect(sparse.find((entry) => entry.path === 'out/')).toMatchObject({
+      tag: 'S',
+      mode: '040000',
+    });
+    expect(paths(sparse)).not.toContain('out/b');
+    // Without sparse, Git expands the sparse directory into its files.
+    expect(paths(await lsFiles(repo))).toContain('out/b');
+  });
+
   it.skipIf(WINDOWS)('applies exclude patterns and directory to killed files', async () => {
     const repo = await fixture();
     await mkdir(join(repo.workdir, 'x'));

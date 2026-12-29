@@ -196,8 +196,9 @@ export type LsFilesOpts = CheckedOptions<
      */
     exclude?: string[];
     /**
-     * A file of exclude patterns (`--exclude-from`), a relative path read from `repo.workdir`. With
-     * `others`, `ignored` or `killed`.
+     * A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. Git reads
+     * a relative path from the top of the working tree, also when the handle was opened at a
+     * subdirectory (unlike `paths`).
      */
     excludeFrom?: string;
     /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others`, `ignored` or `killed`. */
