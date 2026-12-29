@@ -72575,6 +72575,7 @@ const commandSpec188 = {
   initial: {
     missing: 'error',
     'empty-operand': '',
+    'separator-operand': '--',
     'raw-nul-word': '-z',
     'raw-promisor-word': '--exclude-promisor-objects',
     'raw-missing-error-word': '--missing=error',
@@ -73177,6 +73178,7 @@ const commandSpec188 = {
     },
     '--filter': sharedOption598 as typeof sharedOption598,
     '--no-filter': sharedOption599 as typeof sharedOption599,
+    '--end-of-options': sharedOption49 as typeof sharedOption49,
     '--header': {
       key: 'header',
       value: 'flag',
@@ -74295,6 +74297,45 @@ const commandSpec188 = {
           valueKey: 'raw-missing-only-word',
         },
       ],
+    },
+    {
+      id: 'rev-list.end-of-options-separator-word',
+      kind: 'forbid',
+      when: sharedPredicates117 as typeof sharedPredicates117,
+      origin: 'type-git',
+      source: 'Git 2.55.0 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
+      reason:
+        'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
+    },
+    {
+      id: 'rev-list.end-of-options-path-option-word',
+      kind: 'forbid',
+      when: sharedPredicates118 as typeof sharedPredicates118,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
+      reason:
+        'After --end-of-options every word is a revision, and without "--" the first one that never resolves (":", a name that starts with "^", "~" or ".", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with "-" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name.',
+    },
+    {
+      id: 'rev-list.end-of-options-exclude-parent-option-word',
+      kind: 'forbid',
+      when: sharedPredicates119 as typeof sharedPredicates119,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)',
+      reason:
+        'After --end-of-options, a word whose "^-" parent number is not a positive int, or a bare "..", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without "--" a bare ".." is the parent directory). Every later word is then a path, and Git refuses one that starts with "-" (other than a lone "-") as an option after non-option arguments.',
+    },
+    {
+      id: 'rev-list.end-of-options-unresolvable-dash-word',
+      kind: 'forbid',
+      when: sharedPredicates120 as typeof sharedPredicates120,
+      origin: 'git',
+      source:
+        'Git 2.56.1 revision.c:setup_revisions (seen_end_of_options; handle_revision_arg, verify_filename); refs.c:check_refname_format',
+      reason:
+        'After --end-of-options every word before "--" is a revision. A word that starts with "-" and has no ":", "{", "^", "~" or ".." can name only a ref, and check_refname_format refuses a name with a space, "\\\\", "*", "?" or "[", with "//", a component that starts with ".", or an end in "/" or ".lock" (also before a "/"), so no ref (loose or packed) has it under any rule of repo_dwim_ref, refs/remotes/<word>/HEAD included (which is why a final "." is left to Git). Without "--" Git then dies with "option must come before non-option arguments", and with "--" with "bad revision". Only an --ignore-missing skips it.',
     },
   ],
   source: 'builtin/rev-list.c',
@@ -86661,10 +86702,12 @@ const commandSpec214 = {
   initial: {
     'empty-operand': '',
     'caret-operand': '^',
+    'separator-operand': '--',
   },
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--end-of-options': sharedOption49 as typeof sharedOption49,
     '--local-env-vars': {
       key: 'local-env-vars',
       value: 'flag',
@@ -87581,6 +87624,16 @@ const commandSpec214 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
       reason:
         '--verify fails with more than one plain revision or a lone "^", whatever the default.',
+    },
+    {
+      id: 'rev-parse.end-of-options-separator-word',
+      kind: 'forbid',
+      when: sharedPredicates117 as typeof sharedPredicates117,
+      origin: 'type-git',
+      source:
+        'Git 2.56.1 builtin/rev-parse.c:cmd_rev_parse ("--" check before seen_end_of_options)',
+      reason:
+        'After --end-of-options every other word is a revision, but cmd_rev_parse still takes a raw "--" word as the separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
     },
   ],
   source: 'builtin/rev-parse.c',

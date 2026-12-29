@@ -1,0 +1,118 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { GitArgumentError } from '../core/types.js';
+import { commandArguments } from './build.js';
+
+const E = ['--end-of-options'];
+const HEAD = { operand: 'HEAD' };
+
+// rev-list and rev-parse take --end-of-options as log does: later words are revisions, a later
+// raw "--" is still the separator, and an option word after the marker is refused. `git` is Git's
+// answer where it differs from command(): an operand "--" would be read as the separator, and a
+// dash word that could name a ref (refs/heads/--count) is left to Git, which refuses it here.
+const CASES: { command: string; tokens: unknown[]; valid: boolean; git?: boolean }[] = [
+  { command: 'rev-list', tokens: [E, HEAD], valid: true },
+  { command: 'rev-list', tokens: [['--count'], E, HEAD], valid: true },
+  { command: 'rev-list', tokens: [['--all'], E], valid: true },
+  { command: 'rev-list', tokens: [E, { operand: '-x' }], valid: true },
+  { command: 'rev-list', tokens: [E, HEAD, ['--'], { operand: 'f' }], valid: true },
+  { command: 'rev-list', tokens: [E], valid: false },
+  { command: 'rev-list', tokens: [E, ['--all']], valid: false },
+  { command: 'rev-list', tokens: [E, HEAD, ['--count']], valid: false },
+  { command: 'rev-list', tokens: [E, E, HEAD], valid: false },
+  {
+    command: 'rev-list',
+    tokens: [E, HEAD, { operand: '--' }, { operand: 'f' }],
+    valid: false,
+    git: true,
+  },
+  { command: 'rev-list', tokens: [E, { operand: '--count' }], valid: true, git: false },
+  { command: 'rev-parse', tokens: [E, HEAD], valid: true },
+  { command: 'rev-parse', tokens: [E], valid: true },
+  { command: 'rev-parse', tokens: [['--verify'], E, HEAD], valid: true },
+  { command: 'rev-parse', tokens: [E, { operand: '-x' }], valid: true },
+  { command: 'rev-parse', tokens: [E, HEAD, ['--'], { operand: 'f' }], valid: true },
+  { command: 'rev-parse', tokens: [E, ['--verify']], valid: false },
+  { command: 'rev-parse', tokens: [E, E], valid: false },
+  { command: 'rev-parse', tokens: [E, ['-h']], valid: false },
+  { command: 'rev-parse', tokens: [E, HEAD, { operand: '--' }], valid: false, git: true },
+  { command: 'rev-parse', tokens: [E, { operand: '--verify' }], valid: true, git: false },
+];
+
+describe('rev-list and rev-parse --end-of-options', () => {
+  let root: string;
+  let work: string;
+  let env: Record<string, string>;
+  const native = (args: string[]) => {
+    const result = spawnSync('git', ['-C', work, ...args], { env, input: '', encoding: 'utf8' });
+    expect(result.error).toBeUndefined();
+    return result;
+  };
+
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'type-git-rev-list-eoo-'));
+    work = join(root, 'work');
+    env = {
+      ...Object.fromEntries(
+        Object.entries(process.env).filter(
+          (entry): entry is [string, string] =>
+            entry[1] !== undefined && !entry[0].toUpperCase().startsWith('GIT_'),
+        ),
+      ),
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+      GIT_CONFIG_NOSYSTEM: '1',
+      LC_ALL: 'C',
+      GIT_AUTHOR_NAME: 'Fixture',
+      GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
+      GIT_COMMITTER_NAME: 'Fixture',
+      GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
+    };
+    expect(spawnSync('git', ['init', '-q', work], { env }).status).toBe(0);
+    expect(native(['commit', '-q', '--allow-empty', '-m', 'one']).status).toBe(0);
+    // A ref whose name starts with a dash, which the marker lets a revision word name.
+    expect(native(['update-ref', 'refs/heads/-x', 'HEAD']).status).toBe(0);
+  });
+
+  afterAll(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  const words = (command: string, tokens: unknown[]) => [
+    command,
+    ...tokens.flatMap((token) =>
+      Array.isArray(token) ? (token as string[]) : [(token as { operand: string }).operand],
+    ),
+  ];
+
+  it('accepts the marker and refuses what Git refuses', () => {
+    for (const { command, tokens, valid } of CASES) {
+      let accepted = true;
+      try {
+        expect(commandArguments(command as never, tokens as never, true)).toEqual(
+          words(command, tokens),
+        );
+      } catch (error) {
+        if (!(error instanceof GitArgumentError)) {
+          throw error;
+        }
+        accepted = false;
+      }
+      expect({ command, tokens, accepted }).toEqual({ command, tokens, accepted: valid });
+    }
+  });
+
+  it('matches Git', () => {
+    for (const { command, tokens, valid, git } of CASES) {
+      const result = native(words(command, tokens));
+      expect({ command, tokens, accepted: result.status === 0 }).toEqual({
+        command,
+        tokens,
+        accepted: git ?? valid,
+      });
+    }
+  });
+});

@@ -1661,7 +1661,10 @@ the reading described above (reset's later marker is a path).
 later word is a revision or path, so a later `--` is the separator, spelled `['--']`
 (`{ operand: '--' }` there is refused). `cmd_diff` first scans the words before the first `--` for
 `--no-index` and reads past the marker, so `diff --end-of-options --no-index a b` selects the
-no-index mode: an operand `--no-index` before `--` after the marker is refused. The scan also
+no-index mode: an operand `--no-index` before `--` after the marker is refused. That mode's
+option pass then reads the marker itself as a path, so Git 2.30.0, 2.56.1 and 2.98.0 stop that
+argv with usage (exit 129) unless a directory named `--end-of-options` exists; the no-index
+comparison is spelled `command(repo, 'diff --no-index', [['--end-of-options'], …])`. The scan also
 reads past `--` and dash operands after the marker, so a path outside the repository selects the
 implicit no-index mode, whose option pass reads those words as more paths (usage, exit 129); like
 the other outside-repository outcomes, that is left to Git.
@@ -1675,6 +1678,15 @@ word, `--` included, as a path, so `--` there is spelled `{ operand: '--' }` and
 is refused. `node scripts/diff-end-of-options-corpus.mjs --check` reproduces 105 Git 2.56.1
 outcomes for both scopes, which `src/commands/diff-end-of-options-corpus.test.ts` compares with
 the builder; the type mirror is `test/types/diff-end-of-options.ts`.
+
+`rev-list` and `rev-parse` accept the marker in the same way. setup_revisions (rev-list) and
+cmd_rev_parse consume it, every later word but `--` is a revision, an option tuple after it is
+refused (Git: "option must come before non-option arguments"), and a later `--` is the
+separator, spelled `['--']` (`{ operand: '--' }` there is refused). As in `log`, a dash word after
+the marker that could name a ref (`refs/heads/-x`) is left to Git.
+`src/commands/rev-list-end-of-options-native.test.ts` compares the builder with the Git on
+`PATH` (checked with 2.30.0, 2.56.1 and 2.98.0); the type mirror is
+`test/types/rev-list-end-of-options.ts`.
 
 `node scripts/end-of-options-operand-phase-corpus.mjs --check` reproduces 165 Git 2.56.1
 outcomes. Each `--` row runs in a repository where a file named `--` changed, or reads the

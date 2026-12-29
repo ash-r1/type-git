@@ -1,0 +1,32 @@
+// rev-list and rev-parse --end-of-options in the types (src/commands/rev-list-end-of-options-native.test.ts
+// compares the builder with Git): setup_revisions consumes the marker, reads a later dash word as
+// a revision and a later raw "--" as its separator.
+import type { CheckedCommandArguments, GitCommandName } from '../../src/commands/types.js';
+
+type Check<T extends true> = T;
+type Accepted<C extends GitCommandName, A extends readonly unknown[]> = [A] extends [
+  CheckedCommandArguments<C, A>,
+]
+  ? true
+  : false;
+type Refused<C extends GitCommandName, A extends readonly unknown[]> = Accepted<C, A> extends false
+  ? true
+  : false;
+type E = readonly ['--end-of-options'];
+type HEAD = { readonly operand: 'HEAD' };
+
+export type RevListEndOfOptionsCases = readonly [
+  Check<Accepted<'rev-list', readonly [E, HEAD]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--count'], E, HEAD]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--all'], E]>>,
+  Check<Accepted<'rev-list', readonly [E, { readonly operand: '-x' }]>>,
+  Check<Accepted<'rev-list', readonly [E, HEAD, readonly ['--'], { readonly operand: 'a' }]>>,
+  Check<Refused<'rev-list', readonly [E, HEAD, { readonly operand: '--' }]>>,
+  Check<Refused<'rev-list', readonly [E, HEAD, readonly ['--count']]>>,
+  Check<Refused<'rev-list', readonly [E, E, HEAD]>>,
+  Check<Accepted<'rev-parse', readonly [E, HEAD]>>,
+  Check<Accepted<'rev-parse', readonly [readonly ['--verify'], E, HEAD]>>,
+  Check<Accepted<'rev-parse', readonly [E, HEAD, readonly ['--'], { readonly operand: 'a' }]>>,
+  Check<Refused<'rev-parse', readonly [E, HEAD, { readonly operand: '--' }]>>,
+  Check<Refused<'rev-parse', readonly [E, readonly ['--verify']]>>,
+];

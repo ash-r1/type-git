@@ -12788,6 +12788,7 @@
     "initial": {
       "missing": "error",
       "empty-operand": "",
+      "separator-operand": "--",
       "raw-nul-word": "-z",
       "raw-promisor-word": "--exclude-promisor-objects",
       "raw-missing-error-word": "--missing=error",
@@ -12798,6 +12799,11 @@
       "raw-missing-only-word": "--missing-only"
     },
     "options": {
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
+      },
       "--header": {
         "key": "header",
         "value": "flag"
@@ -15442,9 +15448,15 @@
     "source": "builtin/rev-parse.c",
     "initial": {
       "empty-operand": "",
-      "caret-operand": "^"
+      "caret-operand": "^",
+      "separator-operand": "--"
     },
     "options": {
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
+      },
       "--local-env-vars": {
         "key": "local-env-vars",
         "value": "flag"

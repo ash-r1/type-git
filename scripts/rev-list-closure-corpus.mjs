@@ -153,7 +153,6 @@ function restricted(tokens) {
   const bitmap = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--test-bitmap');
   const tail = bitmap < 0 ? [] : tokens.slice(bitmap + 1);
   if (tokens.some((token) => Array.isArray(token) && token[0] === '--git-completion-helper')) return 'completion-helper';
-  if (tokens.some((token) => Array.isArray(token) && token[0] === '--end-of-options')) return 'end-of-options';
   if (
     tail.some(
       (token) =>
@@ -410,7 +409,7 @@ try {
   // Unknown spellings and values outside the typed vocabulary are not argument types.
   const untyped = ['--disk-usage:bogus', '--date:bogus', '--filter:bogus'];
   const typable = (row) =>
-    !row.tokens.some((token) => Array.isArray(token) && (untyped.includes(`${token[0]}:${token[1]}`) || ['--git-completion-helper', '--end-of-options'].includes(token[0]) || ['--head', '--objec', '--disk', '--no-header', '--count=1'].includes(token[0])));
+    !row.tokens.some((token) => Array.isArray(token) && (untyped.includes(`${token[0]}:${token[1]}`) || token[0] === '--git-completion-helper' || ['--head', '--objec', '--disk', '--no-header', '--count=1'].includes(token[0])));
   for (const row of cases.filter((candidate) => !candidate.delegated && typable(candidate))) {
     const family = `${row.restricted ?? ''}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
     if ((taken.get(family) ?? 0) < 2) {

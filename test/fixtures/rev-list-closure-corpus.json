@@ -165750,8 +165750,7 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": "",
-      "restricted": "end-of-options"
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
