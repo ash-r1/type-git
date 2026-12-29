@@ -266,6 +266,8 @@ void AllOthers;
  * their own argv and so can drop an option the main form passes.
  */
 const VARIANTS: Record<string, Call> = {
+  'merge upstream': ({ repo, o }) => tg.merge(repo, o),
+  'mergeEx upstream': ({ repo, o }) => tg.mergeEx(repo, o),
   'merge abort': ({ repo, o }) => tg.merge(repo, { ...o, abort: true }),
   'merge continue': ({ repo, o }) => tg.merge(repo, { ...o, continue: true }),
   'merge quit': ({ repo, o }) => tg.merge(repo, { ...o, quit: true }),
