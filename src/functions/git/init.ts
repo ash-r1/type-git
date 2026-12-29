@@ -5,6 +5,7 @@ import { validateOptions } from '../../core/option-rules.js';
 import { messageLines } from '../../core/redact.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
+import { removeAbortedDestination } from '../../internal/aborted-destination.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 
@@ -57,7 +58,8 @@ export async function init(
 ): Promise<WorktreeRepo | BareRepo> {
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, INIT_OPTION_KEYS);
-  const runner = contextRunner(ctx);
+  const baseRunner = contextRunner(ctx);
+  const runner = baseRunner.forCall(opts?.env);
   validateOptions('init', opts);
   if (path === '') {
     throw new GitArgumentError('init: path must not be empty; Git cannot create an empty path.');
@@ -156,16 +158,16 @@ export async function init(
       !destinationExisted &&
       !alreadyAborted
     ) {
-      await ctx.runtime.fs.deleteDirectory(path);
+      await removeAbortedDestination(ctx.runtime.fs, path);
     }
     throw error;
   }
 
   if (opts?.bare) {
-    return createBareRepo(runner, path);
+    return createBareRepo(baseRunner, path);
   }
 
-  return createWorktreeRepo(runner, path);
+  return createWorktreeRepo(baseRunner, path);
 }
 
 /**

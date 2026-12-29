@@ -102,6 +102,32 @@ describe('worktree and init options', () => {
     );
   });
 
+  it('refuses guessRemote with branch or forceBranch, where Git would start at HEAD', async () => {
+    const repo = await twoCommits();
+    await expect(
+      worktreeAdd(repo, path('x'), { guessRemote: true, branch: 'feature' } as never),
+    ).rejects.toThrow(/worktreeAdd\.guessRemote-branch/);
+    await expect(
+      worktreeAdd(repo, path('x'), { guessRemote: true, forceBranch: 'feature' } as never),
+    ).rejects.toThrow(GitArgumentError);
+    const off = await worktreeAdd(repo, path('off'), { guessRemote: false, branch: 'off' });
+    expect(await run(off, ['rev-parse', 'HEAD'])).toBe(await run(repo, ['rev-parse', 'HEAD']));
+  });
+
+  it('shows that Git starts a -b branch at HEAD even when --guess-remote finds a remote branch', async () => {
+    const repo = await twoCommits();
+    const head = await run(repo, ['rev-parse', 'HEAD']);
+    const base = await run(repo, ['rev-parse', 'HEAD~1']);
+    await run(repo, ['remote', 'add', 'origin', repo.workdir]);
+    await run(repo, ['update-ref', 'refs/remotes/origin/feature', base]);
+    // With -b, Git ignores --guess-remote: the branch starts at HEAD, not at origin/feature.
+    await run(repo, ['worktree', 'add', '--guess-remote', '-b', 'other', path('feature')]);
+    expect(await run(repo, ['rev-parse', 'refs/heads/other'])).toBe(head);
+    // Without -b, the same path makes a branch feature at origin/feature.
+    await run(repo, ['worktree', 'add', '--guess-remote', path('feature')]);
+    expect(await run(repo, ['rev-parse', 'refs/heads/feature'])).toBe(base);
+  });
+
   it.skipIf(!atLeast(2, 33))('records the lock reason', async () => {
     const repo = await twoCommits();
     const where = path('locked');

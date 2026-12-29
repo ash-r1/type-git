@@ -1,9 +1,14 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOptionChoice,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
-import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 
 /**
  * Merge branches
@@ -53,7 +58,8 @@ export async function merge(
     opts = maybeOpts;
   }
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('merge', opts);
   if (opts?.abort) {
     const result = await runner.runOrThrow(context, ['merge', '--abort'], {
@@ -74,7 +80,7 @@ export async function merge(
   }
 
   if (opts?.quit) {
-    const result = await runner.runOrThrow(context, ['merge', '--quit'], opts);
+    const result = await runner.runOrThrow(context, ['merge', '--quit'], withoutCallEnv(opts));
     return { raw: result.stdout };
   }
   const args = ['merge'];
@@ -91,11 +97,13 @@ export async function merge(
   }
 
   // A value outside the type would otherwise be dropped, leaving Git's configured behavior.
-  if (opts?.ff !== undefined && !['only', 'no', true, false].includes(opts.ff)) {
-    throw new GitArgumentError(
-      `merge: ff must be 'only', 'no', true or false (got ${JSON.stringify(opts.ff)})`,
-    );
-  }
+  checkedOptionChoice(
+    'merge',
+    'ff',
+    opts?.ff,
+    (['only', 'no', true, false] as unknown[]).includes(opts?.ff),
+    "'only', 'no', true or false",
+  );
   if (opts?.ff === 'only') {
     args.push('--ff-only');
   } else if (opts?.ff === 'no' || opts?.ff === false) {
@@ -138,23 +146,35 @@ export async function merge(
     args.push('--compact-summary');
   }
 
+  checkedOptionChoice(
+    'merge',
+    'log',
+    opts?.log,
+    typeof opts?.log === 'boolean' || typeof opts?.log === 'number' || opts?.log === 'no',
+    "a boolean, a number or 'no'",
+  );
   if (opts?.log !== undefined) {
-    if (opts.log === true) {
+    if (opts.log === 'no') {
+      args.push('--no-log');
+    } else if (opts.log === true) {
       args.push('--log');
     } else if (typeof opts.log === 'number') {
       args.push(`--log=${opts.log}`);
     }
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('merge', 'cleanup', opts.cleanup)}`);
   }
 
   if (opts?.rerereAutoupdate !== undefined) {
     args.push(opts.rerereAutoupdate ? '--rerere-autoupdate' : '--no-rerere-autoupdate');
   }
 
-  if (opts?.verifySignatures) {
+  checkedBooleanOrNo('merge', 'verifySignatures', opts?.verifySignatures);
+  if (opts?.verifySignatures === 'no') {
+    args.push('--no-verify-signatures');
+  } else if (opts?.verifySignatures) {
     args.push('--verify-signatures');
   }
 
@@ -170,15 +190,28 @@ export async function merge(
     args.push('--allow-unrelated-histories');
   }
 
+  checkedOptionChoice(
+    'merge',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
+  );
   if (opts?.gpgSign !== undefined) {
-    if (opts.gpgSign === true) {
+    if (opts.gpgSign === 'no') {
+      args.push('--no-gpg-sign');
+    } else if (opts.gpgSign === true) {
       args.push('-S');
     } else if (typeof opts.gpgSign === 'string') {
       args.push(`-S${opts.gpgSign}`);
     }
   }
 
-  if (opts?.autostash) {
+  checkedBooleanOrNo('merge', 'autostash', opts?.autostash);
+  if (opts?.autostash === 'no') {
+    args.push('--no-autostash');
+  } else if (opts?.autostash) {
     args.push('--autostash');
   }
 

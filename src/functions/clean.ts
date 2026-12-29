@@ -23,7 +23,8 @@ import { checkedPathList } from './shared.js';
  * ```
  */
 export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('clean', opts);
   // A string spread into argv would become one path per character, such as `.` for every file.
   const paths = opts?.paths === undefined ? [] : checkedPathList('clean', 'paths', opts.paths);

@@ -338,7 +338,8 @@ export type CliRunnerOptions = {
    * By default type-git sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git
    * leaves its messages untranslated whatever the locale is. The error category
    * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
-   * messages, so a translated message would leave it `unknown`; `isLockConflict()` reads them
+   * messages, so a translated message would leave it `unknown`; `isLockConflict()`,
+   * `isUnresolvedConflict()`, `wouldOverwriteLocalChanges()` and `isNotRepository()` read them
    * too. `pushRejections()` is not affected: Git does not translate the ` ! [rejected]` lines.
    * Functions whose result is parsed from Git's messages
    * (`branchList`, `clean`, `grep`, `nameRev`, ...) and type-git's own probes keep them
@@ -348,7 +349,8 @@ export type CliRunnerOptions = {
    * matching of non-ASCII text in `grep -i` and `log -i --grep` follows the C locale). The
    * output of ssh, curl and Git LFS is not affected. Set `true` to keep Git's translations
    * (and any `GIT_TEXTDOMAINDIR` you pass in `env`). A `GIT_TEXTDOMAINDIR` passed in the `env`
-   * of a single call is used as given.
+   * of a single `raw()` or `command()` call is used as given; one in the `env` of another
+   * function's call is replaced like the context's.
    *
    * @default false
    */
@@ -371,11 +373,10 @@ export type CliRunnerOptions = {
 /**
  * Per-call options for {@link CliRunner.run} / {@link CliRunner.runOrThrow}.
  *
- * Extends {@link ExecOpts} with an `env` overlay so callers (e.g. the repository
- * implementations) can inject command-specific environment variables — such as
- * `GIT_LFS_SKIP_SMUDGE` for an LFS skip-smudge mode. This keeps `env` out of the
- * public `ExecOpts` / repository operation option types, scoping it to the
- * runner's own `run` / `runOrThrow` entry points.
+ * Extends {@link ExecOpts} with standard input. Here `env` is applied over everything the runner
+ * resolved, so command functions use it for the variables they set themselves (such as
+ * `GIT_LFS_SKIP_SMUDGE` for an LFS skip-smudge mode) and `raw()` for its caller's `env`. A
+ * command function's own `ExecOpts.env` goes to {@link CliRunner.forCall} instead, never here.
  */
 export type RunOptions = ExecOpts & {
   /** Data written to standard input (UTF-8 for a string, bytes unchanged), then closed. */
@@ -430,7 +431,13 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
         }
       }
     }
-    env[name] = value;
+    // defineProperty keeps a `__proto__` name an own variable instead of a prototype change.
+    Object.defineProperty(env, name, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
 }
 
@@ -612,9 +619,10 @@ export class CliRunner {
   private readonly localizedMessages: boolean;
   private readonly pathPrefix: string[];
   private readonly home: string | undefined;
-  private readonly credential: CredentialConfig | undefined;
+  // Not readonly: a derived runner takes over its parent's configuration and plan (see derive).
+  private credential: CredentialConfig | undefined;
   private readonly credentialBridge: CredentialBridgeAdapter | undefined;
-  private readonly credentialPlan: CredentialPlan;
+  private credentialPlan: CredentialPlan;
   private readonly audit: AuditConfig | undefined;
   private readonly configOverrides: readonly string[];
 
@@ -648,7 +656,34 @@ export class CliRunner {
    * Used to create a runner for a specific repository with custom environment
    */
   public withOptions(options: CliRunnerOptions): CliRunner {
-    const mergedEnv = { ...this.baseEnv, ...options.env };
+    const env = { ...this.baseEnv };
+    applyEnvOverride(env, options.env ?? {});
+    return this.derive(options, env);
+  }
+
+  /**
+   * The runner for one call of a command function: `env` (the call's `ExecOpts.env`) is laid
+   * over the configured environment, as a context's `env` is, so type-git's own settings
+   * applied after it (untranslated messages, `home`, `pathPrefix`) still hold. Without `env`
+   * this runner itself is returned. Repository handles keep the runner they were created with.
+   *
+   * @internal
+   */
+  public forCall(env: Record<string, string> | undefined): CliRunner {
+    if (env === undefined) {
+      return this;
+    }
+    // Read once: a getter or proxy must not hand the merge other values than were checked.
+    const entries = Object.fromEntries(
+      env !== null && typeof env === 'object' && !Array.isArray(env) ? Object.entries(env) : [],
+    );
+    validateEnv(env === null || typeof env !== 'object' || Array.isArray(env) ? env : entries);
+    const merged = { ...this.baseEnv };
+    applyEnvOverride(merged, entries);
+    return this.derive({}, merged);
+  }
+
+  private derive(options: CliRunnerOptions, mergedEnv: Record<string, string>): CliRunner {
     // A string would be spread into single characters, so the shapes are checked first.
     const mergedPathPrefix = [
       ...this.pathPrefix,
@@ -660,12 +695,9 @@ export class CliRunner {
         ? this.inheritEnv
         : checkedEnvInheritance(options.inheritEnv);
     const home = options.home ?? this.home;
-    // A credential configuration given for this runner replaces the parent's as a whole, so a
-    // secret meant for one remote is not sent to the remotes of another repository.
-    const credential = options.credential ?? this.credential;
     const audit = options.audit ?? this.audit;
 
-    return new CliRunner(
+    const derived = new CliRunner(
       {
         exec: this.exec,
         fs: this.fs,
@@ -686,7 +718,7 @@ export class CliRunner {
             : checkedOptionalBoolean(options.localizedMessages, 'localizedMessages'),
         pathPrefix: mergedPathPrefix,
         home,
-        credential,
+        credential: options.credential,
         audit,
         configOverrides: [
           ...this.configOverrides,
@@ -694,6 +726,15 @@ export class CliRunner {
         ],
       },
     );
+    // A credential configuration given for this runner replaces the parent's as a whole, so a
+    // secret meant for one remote is not sent to the remotes of another repository.
+    if (options.credential === undefined) {
+      // The parent's plan, made from its snapshot of the configuration: planning again would read
+      // the caller's object as it is now, which may have changed since.
+      derived.credential = this.credential;
+      derived.credentialPlan = this.credentialPlan;
+    }
+    return derived;
   }
 
   /** `key=value` pairs passed with `-c`: the credential helper, then the configured overrides. */
@@ -750,10 +791,14 @@ export class CliRunner {
         ? [...inheritEnv, ...displayVariables]
         : { ...inheritEnv, add: [...(inheritEnv?.add ?? []), ...displayVariables] };
     }
-    const env: Record<string, string> = {
-      ...resolveInheritedEnv(process.env, inheritEnv, process.platform),
-      ...this.baseEnv,
-    };
+    const env: Record<string, string> = resolveInheritedEnv(
+      process.env,
+      inheritEnv,
+      process.platform,
+    );
+    // Over the inherited variables as a per-call override is: on Windows an inherited `Path` and
+    // a configured `PATH` are one variable, so they must not both reach the child.
+    applyEnvOverride(env, this.baseEnv);
 
     // Internal probes compare Git's English diagnostics, so they stay untranslated.
     if (!this.localizedMessages || internal) {
@@ -1384,6 +1429,19 @@ export class CliRunner {
           ...(cleanupError ? { cleanupError: cleanupError.error } : {}),
         });
       }
+      if (error instanceof GitError && error.kind === 'OutputTooLarge' && !error.context.argv) {
+        // The adapter does not know the target; name the command as for other failures.
+        // Kept as OutputTooLarge even when the signal fired too: the output was the failure.
+        throw new GitError(error.kind, error.message, {
+          argv,
+          ...(error.context.stderr === undefined ? {} : { stderr: error.context.stderr }),
+          ...(target.type === 'worktree'
+            ? { workdir: target.workdir }
+            : target.type === 'bare'
+              ? { gitDir: target.gitDir }
+              : {}),
+        });
+      }
       if (error instanceof GitError) {
         throw error;
       }
@@ -1392,10 +1450,10 @@ export class CliRunner {
         error instanceof Error ? error.message : String(error),
         {
           argv,
-          ...(context.type === 'worktree'
-            ? { workdir: context.workdir }
-            : context.type === 'bare'
-              ? { gitDir: context.gitDir }
+          ...(target.type === 'worktree'
+            ? { workdir: target.workdir }
+            : target.type === 'bare'
+              ? { gitDir: target.gitDir }
               : {}),
         },
       );
@@ -1455,8 +1513,8 @@ export class CliRunner {
           ...(result.signal ? { signal: result.signal } : {}),
           stdout: typeof result.stdout === 'string' ? result.stdout : '',
           stderr: result.stderr,
-          ...(context.type === 'worktree' && { workdir: context.workdir }),
-          ...(context.type === 'bare' && { gitDir: context.gitDir }),
+          ...(target.type === 'worktree' && { workdir: target.workdir }),
+          ...(target.type === 'bare' && { gitDir: target.gitDir }),
         },
       );
     }
@@ -1587,7 +1645,12 @@ export class CliRunner {
     }
     // `stash pop`/`stash apply` report a conflict only on stdout.
     const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
-    return conflict ?? `Git exited with code ${result.exitCode}`;
+    return (
+      conflict ??
+      (result.signal
+        ? `Git was stopped by ${result.signal}`
+        : `Git exited with code ${result.exitCode}`)
+    );
   }
 
   /**

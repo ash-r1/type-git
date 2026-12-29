@@ -55,7 +55,8 @@ export const rebaseConstraints = [
         { key: 'strategy', test: 'nonempty' },
         { key: 'strategyOption', test: 'nonempty' },
         { key: 'exec', test: 'nonempty' },
-        active('rebaseMerges'),
+        // `--no-rebase-merges` (rebaseMerges: 'no') goes with --apply.
+        equal('rebaseMerges', true),
         equal('updateRefs', true),
         equal('autosquash', true),
         { key: 'empty', test: 'nonempty' },
@@ -66,6 +67,61 @@ export const rebaseConstraints = [
     origin: 'git',
     reason:
       'Apply options (--apply, --whitespace) cannot be combined with options that select or require the merge backend.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.apply-root-without-onto',
+    kind: 'forbid',
+    when: [active('root'), { key: 'onto', test: 'inactive' }, active('apply')],
+    origin: 'git',
+    reason: '--root without --onto implies the merge backend, which --apply cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.whitespace-root-without-onto',
+    kind: 'forbid',
+    when: [
+      active('root'),
+      { key: 'onto', test: 'inactive' },
+      { key: 'whitespace', test: 'nonempty' },
+    ],
+    origin: 'git',
+    reason: '--root without --onto implies the merge backend, which --whitespace cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.apply-reapply-without-keepBase',
+    kind: 'forbid',
+    when: [present('reapplyCherryPicks'), { key: 'keepBase', test: 'inactive' }, active('apply')],
+    origin: 'git',
+    reason:
+      '--[no-]reapply-cherry-picks without --keep-base implies the merge backend, which --apply cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.whitespace-reapply-without-keepBase',
+    kind: 'forbid',
+    when: [
+      present('reapplyCherryPicks'),
+      { key: 'keepBase', test: 'inactive' },
+      { key: 'whitespace', test: 'nonempty' },
+    ],
+    origin: 'git',
+    reason:
+      '--[no-]reapply-cherry-picks without --keep-base implies the merge backend, which --whitespace cannot use.',
+    source: git('builtin/rebase.c'),
+  },
+  {
+    id: 'rebase.whitespace-ignoreWhitespace-without-apply',
+    kind: 'forbid',
+    when: [
+      { key: 'whitespace', test: 'nonempty' },
+      active('ignoreWhitespace'),
+      { key: 'apply', test: 'inactive' },
+    ],
+    origin: 'git',
+    reason:
+      '--ignore-whitespace without --apply becomes a merge strategy option, which --whitespace cannot use.',
     source: git('builtin/rebase.c'),
   },
   {

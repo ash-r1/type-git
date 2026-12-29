@@ -17,7 +17,8 @@ import { checkedPathList } from './shared.js';
  * ```
  */
 export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('log', opts);
   const base = opts?.useMailmap
     ? GIT_LOG_FORMAT.replace('%an', '%aN')
@@ -128,7 +129,9 @@ export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit
 
   // A string spread here would become one path per character.
   const paths = opts?.paths === undefined ? [] : checkedPathList('log', 'paths', opts.paths);
-  if (paths.length > 0) {
+  // The separator also comes after a ref with no paths, so Git reads the ref as a revision even
+  // when a file of the same name exists, instead of filtering by that file.
+  if (paths.length > 0 || opts?.ref !== undefined) {
     args.push('--', ...paths);
   }
 

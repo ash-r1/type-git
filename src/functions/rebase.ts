@@ -1,33 +1,14 @@
-import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOptionChoice,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { RebaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
-
-/**
- * Apply options (--apply, --whitespace) select the apply backend, which cmd_rebase refuses
- * once another option has implied the merge backend. These implications depend on two
- * options at once, so they are checked here rather than in the option types.
- */
-function checkRebaseBackend(opts: RebaseOpts | undefined): void {
-  if (!(opts?.apply || opts?.whitespace)) {
-    return;
-  }
-  const implied =
-    opts.root && !opts.onto
-      ? '--root without --onto'
-      : opts.reapplyCherryPicks !== undefined && !opts.keepBase
-        ? '--[no-]reapply-cherry-picks without --keep-base'
-        : !opts.apply && opts.ignoreWhitespace
-          ? '--ignore-whitespace without --apply'
-          : undefined;
-  if (implied) {
-    throw new GitArgumentError(
-      `rebase: ${implied} implies the merge backend, which apply options cannot use [rebase.apply-implied-merge]`,
-    );
-  }
-}
 
 /**
  * Reapply commits on top of another base
@@ -54,9 +35,9 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
  */
 export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('rebase', opts);
-  checkRebaseBackend(opts);
   // --continue commits the resolved step through an editor for its message; with no terminal
   // that fails. See CONTINUE_WITHOUT_EDITOR.
   const args = opts?.continue ? [...CONTINUE_WITHOUT_EDITOR, 'rebase'] : ['rebase'];
@@ -77,7 +58,10 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--onto', checkedOptionValue('rebase', 'onto', opts.onto));
   }
 
-  if (opts?.rebaseMerges) {
+  checkedBooleanOrNo('rebase', 'rebaseMerges', opts?.rebaseMerges);
+  if (opts?.rebaseMerges === 'no') {
+    args.push('--no-rebase-merges');
+  } else if (opts?.rebaseMerges) {
     args.push('--rebase-merges');
   }
 
@@ -114,8 +98,8 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--ignore-whitespace');
   }
 
-  if (opts?.whitespace) {
-    args.push('--whitespace', opts.whitespace);
+  if (opts?.whitespace !== undefined) {
+    args.push('--whitespace', checkedOptionValue('rebase', 'whitespace', opts.whitespace));
   }
 
   if (opts?.forceRebase) {
@@ -152,7 +136,17 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
     args.push('--no-update-refs');
   }
 
-  if (opts?.gpgSign === true) {
+  checkedOptionChoice(
+    'rebase',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
+  );
+  if (opts?.gpgSign === 'no') {
+    args.push('--no-gpg-sign');
+  } else if (opts?.gpgSign === true) {
     args.push('-S');
   } else if (typeof opts?.gpgSign === 'string') {
     args.push(`-S${opts.gpgSign}`);

@@ -1,3 +1,4 @@
+import { checkedBooleanOrNo } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { AddOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -31,7 +32,8 @@ export async function add(
   paths: string | string[],
   opts?: AddOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   // repo.add has no edit mode, so every emitted path reaches parse_pathspec.
   validatePathInput('add', paths, opts);
   validateOptions('add', opts);
@@ -76,7 +78,10 @@ export async function add(
     args.push('--refresh');
   }
 
-  if (opts?.ignoreErrors) {
+  checkedBooleanOrNo('add', 'ignoreErrors', opts?.ignoreErrors);
+  if (opts?.ignoreErrors === 'no') {
+    args.push('--no-ignore-errors');
+  } else if (opts?.ignoreErrors) {
     args.push('--ignore-errors');
   }
 

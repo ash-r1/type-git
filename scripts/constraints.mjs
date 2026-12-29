@@ -42,11 +42,23 @@ try {
     for (const declaration of source.statements) {
       if (!ts.isTypeAliasDeclaration(declaration) || !ts.isTypeReferenceNode(declaration.type)) continue;
       if (declaration.type.typeName.getText(source) !== 'CheckedOptions') continue;
-      const [options, name] = declaration.type.typeArguments;
-      if (!ts.isTypeLiteralNode(options) || !ts.isLiteralTypeNode(name) || !ts.isStringLiteral(name.literal)) {
+      const [declared, name] = declaration.type.typeArguments;
+      // The options are a type literal, or an intersection of type literals and aliases of them.
+      const literals = (node) =>
+        ts.isTypeLiteralNode(node)
+          ? [node]
+          : ts.isIntersectionTypeNode(node)
+            ? node.types.flatMap(literals)
+            : ts.isTypeReferenceNode(node) && aliases.has(node.typeName.getText(source))
+              ? literals(aliases.get(node.typeName.getText(source)))
+              : [undefined];
+      const parts = literals(declared);
+      if (parts.includes(undefined) || !ts.isLiteralTypeNode(name) || !ts.isStringLiteral(name.literal)) {
         throw new Error(`Unrecognized CheckedOptions declaration: ${declaration.name.text}`);
       }
       const command = name.literal.text;
+      const options =
+        parts.length === 1 ? parts[0] : ts.factory.createTypeLiteralNode(parts.flatMap((part) => [...part.members]));
       const keys = new Set(options.members.map((member) => member.name?.getText(source)));
       if (!(command in COMMAND_CONSTRAINTS)) throw new Error(`Missing command schema: ${command}`);
       for (const rule of COMMAND_CONSTRAINTS[command]) {

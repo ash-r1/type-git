@@ -1,9 +1,11 @@
 import type { CommitLiterals } from '../core/literal-values.js';
-import { checkedOptionValue } from '../core/operands.js';
+import { checkedBooleanOrNo, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+
+const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
 
 /**
  * Create a commit
@@ -33,7 +35,8 @@ export async function commit(
   repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,
 ): Promise<CommitOutput> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('commit', opts);
   validateInput('commitPaths', { ...opts }, 'commit');
   const args = ['commit'];
@@ -83,7 +86,10 @@ export async function commit(
     args.push('--quiet');
   }
 
-  if (opts?.verbose) {
+  checkedBooleanOrNo('commit', 'verbose', opts?.verbose);
+  if (opts?.verbose === 'no') {
+    args.push('--no-verbose');
+  } else if (opts?.verbose) {
     args.push('--verbose');
   }
 
@@ -107,10 +113,10 @@ export async function commit(
     args.push('--reset-author');
   }
 
-  if (opts?.trailer) {
+  if (opts?.trailer !== undefined) {
     const trailers = Array.isArray(opts.trailer) ? opts.trailer : [opts.trailer];
     for (const trailer of trailers) {
-      args.push('--trailer', trailer);
+      args.push('--trailer', checkedOptionValue('commit', 'trailer', trailer));
     }
   }
 
@@ -118,8 +124,8 @@ export async function commit(
     args.push('--signoff');
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('commit', 'cleanup', opts.cleanup)}`);
   }
 
   if (opts?.include) {
@@ -134,7 +140,14 @@ export async function commit(
     args.push('--no-post-rewrite');
   }
 
-  if (opts?.untrackedFiles) {
+  checkedOptionChoice(
+    'commit',
+    'untrackedFiles',
+    opts?.untrackedFiles,
+    UNTRACKED_FILES_MODES.includes(opts?.untrackedFiles as string),
+    "'no', 'normal' or 'all'",
+  );
+  if (opts?.untrackedFiles !== undefined) {
     args.push(`--untracked-files=${opts.untrackedFiles}`);
   }
 

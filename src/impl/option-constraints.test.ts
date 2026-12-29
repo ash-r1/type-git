@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
@@ -1274,6 +1275,14 @@ describe('option constraints against independent Git executions', () => {
           tg.worktreeAdd(r, join(place, 'tracked'), { detach: true, track: true }),
       ),
     ).toBe('argument');
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', '--detach', '--no-track', join(place, 'untracked')],
+        (r, place) =>
+          // @ts-expect-error -- the types refuse --no-track with --detach too
+          tg.worktreeAdd(r, join(place, 'untracked'), { detach: true, track: 'no' }),
+      ),
+    ).toBe('argument');
     for (const [expire, expected] of [
       ['2.weeks.ago', 'ok'],
       ['never', 'ok'],
@@ -1554,11 +1563,13 @@ describe('option constraints against independent Git executions', () => {
         );
       }
     }
-    // An empty cleanup is not emitted, so the tag is created with Git's default cleanup.
+    // Git refuses an empty cleanup too, so it is refused rather than dropped.
+    expect(raw(['-C', repo.workdir, 'tag', '-a', '-m', 'm', '--cleanup=', 'c']).stderr).toMatch(
+      /Invalid cleanup mode/,
+    );
     await expect(
       tg.tagCreate(repo, 'c', { message: 'm', cleanup: '' } as never),
-    ).resolves.toBeUndefined();
-    raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+    ).rejects.toBeInstanceOf(GitArgumentError);
     expect(raw(['-C', repo.workdir, 'tag', '-l', '--sort=bogus']).stderr).toMatch(
       /unknown field name: bogus/,
     );
@@ -1669,6 +1680,55 @@ describe('option constraints against independent Git executions', () => {
     await expect(
       tg.clone(git, repo.workdir, join(root, 'typed-shallow'), options),
     ).resolves.toHaveProperty('kind', 'worktree');
+  });
+
+  it('refuses noTags with mirror, whose refspec copies the tags anyway', async () => {
+    await tg.tagCreate(repo, 'v1');
+    const url = pathToFileURL(repo.workdir).href;
+    const mirror = join(root, 'raw-mirror');
+    expect(raw(['clone', '--mirror', '--no-tags', url, mirror]).status).toBe(0);
+    expect(raw(['-C', mirror, 'tag']).stdout.trim()).toBe('v1');
+    await expect(
+      tg.clone(git, url, join(root, 'typed-mirror'), { mirror: true, noTags: true } as never),
+    ).rejects.toThrow(/clone\.mirror-noTags/);
+    await expect(
+      tg.clone(git, url, join(root, 'typed-bare'), { bare: true, noTags: true }),
+    ).resolves.toHaveProperty('kind', 'bare');
+  });
+
+  it('refuses a fetch or pull depth with shallowSince or shallowExclude, which upload-pack refuses', async () => {
+    const url = pathToFileURL(repo.workdir).href;
+    const shallow = (await tg.clone(git, url, join(root, 'shallow'), { depth: 1 })) as WorktreeRepo;
+    for (const [flags, options] of [
+      [['--depth=1', '--shallow-since=2000-01-01'], { depth: 1, shallowSince: '2000-01-01' }],
+      [
+        ['--depth=1', '--shallow-since=2000-01-01T00:00:00.000Z'],
+        { depth: 1, shallowSince: new Date('2000-01-01T00:00:00Z') },
+      ],
+      [['--deepen=1', '--shallow-exclude=main'], { deepen: 1, shallowExclude: 'main' }],
+      [['--unshallow', '--shallow-exclude=main'], { unshallow: true, shallowExclude: ['main'] }],
+    ] as const) {
+      const result = raw(['-C', shallow.workdir, 'fetch', ...flags, 'origin']);
+      expect(result.status, result.stderr).not.toBe(0);
+      expect(result.stderr).toContain('cannot be used together');
+      await expect(tg.fetch(shallow, options as never)).rejects.toThrow(
+        /fetch\.depth-shallow-since-exclude/,
+      );
+      await expect(tg.pull(shallow, options as never)).rejects.toThrow(
+        /pull\.depth-shallow-since-exclude/,
+      );
+    }
+    // deepen: 0 sends no depth, so Git accepts it next to shallowSince.
+    expect(
+      raw(['-C', shallow.workdir, 'fetch', '--deepen=0', '--shallow-since=2000-01-01', 'origin'])
+        .status,
+    ).toBe(0);
+    await expect(
+      tg.fetch(shallow, { deepen: 0, shallowSince: '2000-01-01' }),
+    ).resolves.toBeUndefined();
+    // type-git does not send an empty shallowSince, so the depth goes alone.
+    await expect(tg.fetch(shallow, { depth: 1, shallowSince: '' })).resolves.toBeUndefined();
+    await expect(tg.pull(shallow, { depth: 1, shallowSince: '' })).resolves.toBeUndefined();
   });
 
   it('preserves Git precedence for diff output, status rename controls, date aliases, and signing', async () => {

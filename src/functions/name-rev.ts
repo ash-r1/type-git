@@ -29,7 +29,8 @@ export async function nameRev(
   commitish: string,
   opts?: NameRevOpts & ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['name-rev', '--name-only', '--no-undefined'];
   if (opts?.tags) {
     args.push('--tags');

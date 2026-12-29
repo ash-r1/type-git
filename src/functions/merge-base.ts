@@ -64,7 +64,8 @@ async function mergeBaseList(
   opts: ExecOpts | undefined,
   mode: { skipsUnreadable?: boolean } = {},
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.run(context, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
@@ -214,7 +215,8 @@ export async function mergeBaseForkPoint(
     // in the walk (with the line skipped above, before Git 2.56). Plain merge-base fails on both
     // and exits 1 only for unrelated histories. A ref named like an object id would be read as
     // that object here, so then only `commit` is checked.
-    const { runner, context } = repoStateOf(repo);
+    const { runner: repoRunner, context } = repoStateOf(repo);
+    const runner = repoRunner.forCall(opts?.env);
     const commitArg = commit === undefined ? 'HEAD' : (args[3] as string);
     const check = [
       'merge-base',
