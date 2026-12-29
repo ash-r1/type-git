@@ -248,7 +248,8 @@ describe('progress option of switch, checkout and merge', () => {
     await merge(repo, 'ren', { message: 'merge', onProgress: progress.onProgress });
     expect(progress.seen).toContain('Performing inexact rename detection');
 
-    await run(repo, ['reset', '-q', '--hard', 'edit']);
+    // Back to edit before the merge, so the second merge detects the renames again.
+    await run(repo, ['reset', '-q', '--hard', 'HEAD^1']);
     const off = phases();
     await merge(repo, 'ren', { message: 'merge', progress: false, onProgress: off.onProgress });
     expect(off.seen).not.toContain('Performing inexact rename detection');

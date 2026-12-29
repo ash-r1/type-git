@@ -125,4 +125,19 @@ describe('the signal of openRepo, openBareRepo and openAnyRepo', () => {
     expect(error).toBeInstanceOf(GitError);
     expect((error as GitError).kind).toBe('Aborted');
   });
+
+  it('reports the abort, not the refusal, when the signal aborts as a refusing Git ends', async () => {
+    const controller = new AbortController();
+    const signals: (AbortSignal | undefined)[] = [];
+    const ctx: GitContext = {
+      runtime: recording(signals, undefined, () => controller.abort()),
+    };
+    // Not a repository: Git refuses it, and the signal aborts after the process has ended.
+    const error = await tg
+      .openRepo(ctx, base, { signal: controller.signal })
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).kind).toBe('Aborted');
+    expect(signals).toHaveLength(1);
+  });
 });
