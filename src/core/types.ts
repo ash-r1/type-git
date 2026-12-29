@@ -429,8 +429,10 @@ export class GitError extends Error {
    * for these errors: no retry succeeds while a left-over lock stays, and Git already waits a
    * little for some locks itself (such as `core.filesRefLockTimeout` for refs). Retry only when
    * you know another Git process is running. These errors have `category` `'permission'`, as
-   * Git's other lock and permission failures do, whichever command and Git release report them;
-   * a lock in the remote repository (`remote: error: ...`) does not count.
+   * Git's other lock and permission failures do, whichever command and Git release report them,
+   * unless `stderr` also holds a message of a category that is checked first, such as a
+   * `CONFLICT (content)` line (`'conflict'`). A lock in the remote repository
+   * (`remote: error: ...`) does not count.
    */
   public isLockConflict(): boolean {
     return hasLockConflict(rawStderr(this));
@@ -465,7 +467,9 @@ export class GitError extends Error {
    * `Untracked working tree file '<path>' would be overwritten by merge.`) and the sequencer's
    * `your local changes would be overwritten by cherry-pick.`, on one of Git's own lines of
    * `stderr`. The paths are listed in `stderr` after the line. Commit, stash or remove the changes
-   * first. Nothing was changed by the refused command.
+   * first. The refused command leaves the working tree and the index as they were; `pull`
+   * fetches before it merges, so its remote-tracking branches and `FETCH_HEAD` may already be
+   * updated.
    *
    * `false` for commands that refuse any uncommitted change without checking what they would
    * overwrite (`rebase` and `pull --rebase`: `cannot rebase: You have unstaged changes.`).

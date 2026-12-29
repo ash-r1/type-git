@@ -39,6 +39,10 @@ describe('GitError refusal checks', () => {
     'error: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\n',
     // After a progress update that ends with a bare carriage return.
     'Updating files: 50%\rerror: Your local changes to the following files would be overwritten by checkout:\r\n\tf\r\n',
+    // Git quotes a path with a line feed as it is (Git 2.56.1, `reset --merge`, `merge`).
+    "error: Entry 'f\nx' not uptodate. Cannot merge.\nfatal: Could not reset index file to revision 'side'.\n",
+    "error: Untracked working tree file 'u\ny' would be overwritten by merge.\n",
+    "error: Updating 'd\ne' would lose untracked files in it\n",
   ])('wouldOverwriteLocalChanges() recognizes %j', (stderr) => {
     expect(error(stderr).wouldOverwriteLocalChanges()).toBe(true);
     expect(error(stderr).isUnresolvedConflict()).toBe(false);
@@ -71,6 +75,7 @@ describe('GitError refusal checks', () => {
     'hint: error: Merging is not possible because you have unmerged files.\n',
     'remote: error: Your local changes to the following files would be overwritten by checkout:\n',
     'remote: Your local changes to the following files would be overwritten by merge:\n',
+    "remote: error: Entry 'f\nremote: x' not uptodate. Cannot merge.\n",
     // Translated messages (localizedMessages: true).
     'fatal: Git リポジトリではありません (またはどの親ディレクトリでもありません): .git\n',
     'fatal: kein Git-Repository (oder irgendeines der Elternverzeichnisse): .git\n',

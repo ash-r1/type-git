@@ -6,7 +6,8 @@
 the command or the Git release. Every error for which `isLockConflict()` is `true` (a left-over
 `index.lock`, a ref, `packed-refs`, config or sequencer lock, or the reftable `cannot lock
 references`) now has category `permission`, as the `GitErrorCategory` documentation describes for
-file locks. Before, only lines that began with `error: cannot lock ref` were `permission`, so
+file locks, unless `stderr` also holds a message of a category that is checked first (such as a
+`CONFLICT (content)` line, which stays `conflict`). Before, only lines that began with `error: cannot lock ref` were `permission`, so
 `branchDelete()` on a locked ref was `permission` with Git before 2.44 and `unknown` from it
 (`error: could not delete reference ...`), and `branchCreate()`, `commit()` and the index lock were
 `unknown`. Other `cannot lock ref` failures (such as `is at <oid> but expected <oid>`) keep their

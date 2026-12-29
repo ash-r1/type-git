@@ -12,7 +12,7 @@ Add three checks to `GitError`, in the form of `isLockConflict()`, for refusals 
 - `wouldOverwriteLocalChanges()`: the command would overwrite or remove local changes or
   untracked files (`error: Your local changes to the following files would be overwritten by
   ...:`, `The following untracked working tree files would be overwritten by ...:` and the
-  per-entry and sequencer forms).
+  per-entry and sequencer forms, also when the path in a per-entry form holds a line feed).
 - `isNotRepository()`: Git found no repository (`fatal: not a git repository ...`), as for
   `openRepo()` on a directory outside any repository.
 
