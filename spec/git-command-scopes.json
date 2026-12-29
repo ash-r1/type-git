@@ -12796,7 +12796,9 @@
       "raw-missing-print-word": "--missing=print",
       "raw-missing-print-info-word": "--missing=print-info",
       "raw-missing-allow-promisor-word": "--missing=allow-promisor",
-      "raw-missing-only-word": "--missing-only"
+      "raw-missing-only-word": "--missing-only",
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
     },
     "options": {
       "--end-of-options": {
@@ -13015,6 +13017,29 @@
             "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
             "reason": "setup_revisions handles words in order, so an empty word before the first --ignore-missing was already refused as an ambiguous argument when it was reached; a repeated --ignore-missing changes nothing."
           }
+        ],
+        "effects": [
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
         ]
       }
     },
@@ -13111,7 +13136,69 @@
           "set": false
         }
       ]
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-exclude-parent-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "bundle create": {
     "tables": [

@@ -32,3 +32,13 @@ export type RevListEndOfOptionsCases = readonly [
   Check<Refused<'rev-parse', readonly [E, HEAD, { readonly operand: '--' }]>>,
   Check<Refused<'rev-parse', readonly [E, readonly ['--verify']]>>,
 ];
+
+// rev-list reads revisions as log does: with "--" every earlier word is a revision, so a word
+// that never resolves ("~1", a lone "^") is refused unless --ignore-missing came first.
+type S = readonly ['--'];
+export type RevListRevisionBaseCases = readonly [
+  Check<Accepted<'rev-list', readonly [HEAD, S]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--ignore-missing'], { readonly operand: '~1' }, S]>>,
+  Check<Refused<'rev-list', readonly [{ readonly operand: '~1' }, S]>>,
+  Check<Refused<'rev-list', readonly [HEAD, { readonly operand: '^' }, S]>>,
+];
