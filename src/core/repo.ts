@@ -1070,13 +1070,18 @@ export type CheckoutBranchOpts = CheckedOptions<
     createReflog?: boolean;
     /** Try to guess remote tracking branch if target not found */
     guess?: boolean;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
     /**
      * Report the progress of updating files (`--progress`), and of files a filter such as Git LFS
      * delays. `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`, and
      * only after the update has run for two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
      * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * A delayed filter's progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
      */
     progress?: boolean;
     /** Update submodules */
@@ -1108,14 +1113,18 @@ export type CheckoutPathOpts = CheckedOptions<
     force?: boolean;
     /** Source tree-ish to checkout from (default: index) */
     source?: string;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
     /**
      * Report the progress of files a filter such as Git LFS delays (`--progress`); Git reports
      * none for other files checked out by path. `false` passes `--no-progress`. Git reports it to
      * a pipe only with `--progress`, and only after two seconds (`GIT_PROGRESS_DELAY`); `quiet`
      * does not suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress`
-     * is given.
+     * is given. The progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
      */
     progress?: boolean;
     /**
@@ -1455,10 +1464,12 @@ export type MergeOpts = CheckedOptions<
     /** Be quiet */
     quiet?: boolean;
     /**
-     * Report the progress of rename detection (`--progress`); `false` passes `--no-progress`. Git
-     * reports updating files whatever this says (after two seconds, `GIT_PROGRESS_DELAY`), and
-     * `quiet` does not suppress either. Left out, `--progress` is passed when `onProgress` is
-     * given. Not with `abort`, `continue` or `quit`, which Git refuses with any other option.
+     * Report the progress of rename detection (`--progress`); `false` passes `--no-progress`.
+     * `quiet` does not suppress it. A fast-forward reports updating files, and files a filter such
+     * as Git LFS delays, whatever this says; a true merge reports neither. Git reports progress
+     * only after two seconds (`GIT_PROGRESS_DELAY`). Left out, `--progress` is passed when
+     * `onProgress` is given. Not with `abort`, `continue` or `quit`, which Git refuses with any
+     * other option.
      */
     progress?: boolean;
     /** Quit the current in-progress merge without cleanup */
@@ -1923,13 +1934,18 @@ export type SwitchOpts = CheckedOptions<
     // New options
     /** Try to guess remote tracking branch if target not found */
     guess?: boolean;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
     /**
      * Report the progress of updating files (`--progress`), and of files a filter such as Git LFS
      * delays. `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`, and
      * only after the update has run for two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
      * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * A delayed filter's progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
      */
     progress?: boolean;
     /**

@@ -8,11 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import type { RuntimeAdapters, SpawnOptions, StreamHandler } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError, type GitProgress } from '../core/types.js';
+import { GitArgumentError, type GitProgress, type LfsProgress } from '../core/types.js';
 import { checkout } from './checkout.js';
+import { mergeEx } from './extended/merge.js';
 import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
 import { merge } from './merge.js';
 import { raw } from './repository.js';
 import { switchBranch } from './switch.js';
@@ -122,13 +125,111 @@ describe('progress option of switch, checkout and merge', () => {
     expect(off.seen.size).toBe(0);
   });
 
-  it('checkout by path passes --progress, which Git uses only for delayed filters', async () => {
+  it('checkout by path reports nothing for files no filter delays', async () => {
     const repo = await fixture();
     await rm(join(repo.workdir, 'f1'));
     const progress = phases();
     await checkout(repo, ['f1'], { onProgress: progress.onProgress });
     expect(progress.seen.size).toBe(0);
-    await checkout(repo, ['f1'], { progress: true, quiet: true });
+  });
+
+  it('a true merge reports no updating files', async () => {
+    const repo = await fixture();
+    await run(repo, ['commit', '-q', '--allow-empty', '-m', 'diverge']);
+    const progress = phases();
+    await merge(repo, 'side', { message: 'merge', onProgress: progress.onProgress });
+    expect(progress.seen).not.toContain('Updating files');
+  });
+
+  it('mergeEx reports rename detection with onProgress', async () => {
+    const repo = await fixture();
+    await run(repo, ['checkout', '-q', 'edit']);
+    const progress = phases();
+    await mergeEx(repo, 'ren', { message: 'merge', onProgress: progress.onProgress });
+    expect(progress.seen).toContain('Performing inexact rename detection');
+  });
+
+  /**
+   * The argv each option builds, and whether the callbacks reach the runner: a runtime that runs
+   * Git, records the argv, and feeds a delayed filter's progress line to the runner when it asks
+   * for stderr (Git prints that line for files a filter such as Git LFS delays).
+   */
+  describe('argv and callbacks', () => {
+    let argvs: string[][] = [];
+
+    function recording(): RuntimeAdapters {
+      const real = createNodeAdapters();
+      return {
+        ...real,
+        exec: {
+          ...real.exec,
+          getCapabilities: () => real.exec.getCapabilities(),
+          spawn: (options: SpawnOptions, handlers?: StreamHandler) => {
+            argvs.push([...options.argv]);
+            handlers?.onStderr?.('Filtering content: 100% (1/1), 6 bytes | 1.00 KiB/s, done.\n');
+            return real.exec.spawn(options, handlers);
+          },
+          spawnBytes: undefined,
+          spawnStreaming: undefined,
+        },
+      } as RuntimeAdapters;
+    }
+
+    async function recorded(): Promise<WorktreeRepo> {
+      const repo = await fixture();
+      const ctx: GitContext = { ...git, runtime: recording() };
+      const opened = await openRepo(ctx, repo.workdir);
+      argvs = [];
+      return opened;
+    }
+
+    const flags = (): string[] =>
+      (argvs.at(-1) ?? []).filter((word) => word === '--progress' || word === '--no-progress');
+
+    function lfsSpy(): { onLfsProgress: (progress: LfsProgress) => void; calls: LfsProgress[] } {
+      const calls: LfsProgress[] = [];
+      return { onLfsProgress: (progress) => calls.push(progress), calls };
+    }
+
+    it('switchBranch and checkout pass --progress for onLfsProgress alone and call it', async () => {
+      const repo = await recorded();
+      const lfs = lfsSpy();
+      await switchBranch(repo, 'side', { onLfsProgress: lfs.onLfsProgress });
+      expect(flags()).toEqual(['--progress']);
+      expect(lfs.calls.length).toBeGreaterThan(0);
+
+      const again = lfsSpy();
+      await checkout(repo, 'main', { onLfsProgress: again.onLfsProgress });
+      expect(flags()).toEqual(['--progress']);
+      expect(again.calls.length).toBeGreaterThan(0);
+
+      const byPath = lfsSpy();
+      await checkout(repo, ['f1'], { onLfsProgress: byPath.onLfsProgress });
+      expect(flags()).toEqual(['--progress']);
+      expect(byPath.calls.length).toBeGreaterThan(0);
+    });
+
+    it('progress: true passes --progress without a callback, and false wins over one', async () => {
+      const repo = await recorded();
+      await switchBranch(repo, 'side', { progress: true });
+      expect(flags()).toEqual(['--progress']);
+      await checkout(repo, 'main', { progress: true });
+      expect(flags()).toEqual(['--progress']);
+      await checkout(repo, ['f1'], { progress: true });
+      expect(flags()).toEqual(['--progress']);
+      await checkout(repo, ['f1'], { progress: false, onProgress: () => undefined });
+      expect(flags()).toEqual(['--no-progress']);
+      await switchBranch(repo, 'side', {});
+      expect(flags()).toEqual([]);
+    });
+
+    it('merge passes --progress for onProgress only, and still calls onLfsProgress', async () => {
+      const repo = await recorded();
+      const lfs = lfsSpy();
+      await merge(repo, 'side', { onLfsProgress: lfs.onLfsProgress });
+      expect(flags()).toEqual([]);
+      expect(lfs.calls.length).toBeGreaterThan(0);
+    });
   });
 
   it('merge reports rename detection with onProgress, and not with progress: false', async () => {
@@ -144,7 +245,7 @@ describe('progress option of switch, checkout and merge', () => {
     expect(off.seen).not.toContain('Performing inexact rename detection');
   });
 
-  it('merge reports updating files whatever progress says', async () => {
+  it('a fast-forward merge reports updating files whatever progress says', async () => {
     const repo = await fixture();
     const progress = phases();
     await merge(repo, 'side', { progress: false, onProgress: progress.onProgress });
@@ -160,5 +261,11 @@ describe('progress option of switch, checkout and merge', () => {
     await merge(repo, { abort: true, onProgress: progress.onProgress });
     // @ts-expect-error -- Git refuses --progress with --abort
     await expect(merge(repo, { abort: true, progress: true })).rejects.toThrow(GitArgumentError);
+    // @ts-expect-error -- and --no-progress
+    await expect(merge(repo, { abort: true, progress: false })).rejects.toThrow(GitArgumentError);
+    await expect(
+      // @ts-expect-error -- and either with --continue
+      mergeEx(repo, { continue: true, progress: true }),
+    ).rejects.toThrow(GitArgumentError);
   });
 });
