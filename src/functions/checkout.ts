@@ -64,6 +64,11 @@ export async function checkout(
     );
   }
   validateOptions(Array.isArray(targetOrPaths) ? 'checkoutPath' : 'checkoutBranch', opts);
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same values.
+  const progress = (opts as { progress?: boolean } | undefined)?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
   const args = ['checkout'];
 
   // Determine mode based on first argument type
@@ -88,6 +93,13 @@ export async function checkout(
 
     if (pathOpts?.quiet) {
       args.push('--quiet');
+    }
+
+    // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+    if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
+      args.push('--progress');
+    } else if (progress === false) {
+      args.push('--no-progress');
     }
 
     if (pathOpts?.overlay !== undefined) {
@@ -144,6 +156,13 @@ export async function checkout(
       args.push('--quiet');
     }
 
+    // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+    if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
+      args.push('--progress');
+    } else if (progress === false) {
+      args.push('--no-progress');
+    }
+
     if (branchOpts?.recurseSubmodules) {
       args.push('--recurse-submodules');
     }
@@ -193,6 +212,8 @@ export async function checkout(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

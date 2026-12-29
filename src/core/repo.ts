@@ -1070,8 +1070,20 @@ export type CheckoutBranchOpts = CheckedOptions<
     createReflog?: boolean;
     /** Try to guess remote tracking branch if target not found */
     guess?: boolean;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
+    /**
+     * Report the progress of updating files (`--progress`), and of files a filter such as Git LFS
+     * delays. `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`, and
+     * only after the update has run for two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * A delayed filter's progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
+    progress?: boolean;
     /** Update submodules */
     recurseSubmodules?: boolean;
     /** Merge local modifications with the new branch */
@@ -1101,8 +1113,20 @@ export type CheckoutPathOpts = CheckedOptions<
     force?: boolean;
     /** Source tree-ish to checkout from (default: index) */
     source?: string;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
+    /**
+     * Report the progress of files a filter such as Git LFS delays (`--progress`); Git reports
+     * none for other files checked out by path. `false` passes `--no-progress`. Git reports it to
+     * a pipe only with `--progress`, and only after two seconds (`GIT_PROGRESS_DELAY`); `quiet`
+     * does not suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress`
+     * is given. The progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
+    progress?: boolean;
     /**
      * Overlay mode (`--overlay`, Git's default for `checkout`) keeps tracked files that `source`
      * does not have; `false` (`--no-overlay`) removes them from the index and the working tree
@@ -1439,6 +1463,15 @@ export type MergeOpts = CheckedOptions<
     verbose?: boolean;
     /** Be quiet */
     quiet?: boolean;
+    /**
+     * Report the progress of rename detection (`--progress`); `false` passes `--no-progress`.
+     * `quiet` does not suppress it. A fast-forward reports updating files, and files a filter such
+     * as Git LFS delays, whatever this says; a true merge reports neither. Git reports progress
+     * only after two seconds (`GIT_PROGRESS_DELAY`). Left out, `--progress` is passed when
+     * `onProgress` is given. Not with `abort`, `continue` or `quit`, which Git refuses with any
+     * other option.
+     */
+    progress?: boolean;
     /** Quit the current in-progress merge without cleanup */
     quit?: boolean;
     /** Allow merging histories that do not share a common ancestor */
@@ -1901,8 +1934,20 @@ export type SwitchOpts = CheckedOptions<
     // New options
     /** Try to guess remote tracking branch if target not found */
     guess?: boolean;
-    /** Suppress progress reporting */
+    /**
+     * Suppress feedback messages (`--quiet`). Progress is still reported when `progress` is true
+     * or a progress callback is given.
+     */
     quiet?: boolean;
+    /**
+     * Report the progress of updating files (`--progress`), and of files a filter such as Git LFS
+     * delays. `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`, and
+     * only after the update has run for two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * A delayed filter's progress ("Filtering content") goes to `onLfsProgress` when it is given,
+     * otherwise to `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
+    progress?: boolean;
     /**
      * Update submodules. `'no'` passes `--no-recurse-submodules`, overriding `submodule.recurse`;
      * `false` passes nothing and leaves the default to that configuration.
@@ -2312,7 +2357,14 @@ export type RestoreOpts = CheckedOptions<
     quiet?: boolean;
     /** Recurse into submodules */
     recurseSubmodules?: boolean;
-    /** Show progress */
+    /**
+     * Report the progress of files a filter such as Git LFS delays (`--progress`); Git reports
+     * none for other restored files. `false` passes `--no-progress`. Git reports it to a pipe
+     * only with `--progress`, and only after two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * The progress ("Filtering content") goes to `onLfsProgress` when it is given, otherwise to
+     * `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
     progress?: boolean;
     /** Attempt to recreate merge conflicts */
     merge?: boolean;

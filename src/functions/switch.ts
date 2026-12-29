@@ -78,6 +78,11 @@ export async function switchBranch(
     'switch',
   );
   validateOptions('switch', opts);
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same values.
+  const progress = (opts as { progress?: boolean } | undefined)?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
   const args = ['switch'];
 
   if (opts?.discard) {
@@ -102,6 +107,13 @@ export async function switchBranch(
 
   if (opts?.quiet) {
     args.push('--quiet');
+  }
+
+  // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
+    args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   checkedBooleanOrNo('switch', 'recurseSubmodules', opts?.recurseSubmodules);
@@ -152,6 +164,8 @@ export async function switchBranch(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

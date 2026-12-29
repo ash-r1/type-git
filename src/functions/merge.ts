@@ -83,6 +83,11 @@ export async function merge(
     const result = await runner.runOrThrow(context, ['merge', '--quit'], withoutCallEnv(opts));
     return { raw: result.stdout };
   }
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same values.
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
   const args = ['merge'];
 
   // Existing options
@@ -186,6 +191,14 @@ export async function merge(
     args.push('--quiet');
   }
 
+  // Git reports rename detection to a pipe only with --progress (updating files it reports
+  // regardless); an explicit `progress` wins.
+  if (progress === true || (progress === undefined && onProgress)) {
+    args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
+  }
+
   if (opts?.allowUnrelatedHistories) {
     args.push('--allow-unrelated-histories');
   }
@@ -234,6 +247,8 @@ export async function merge(
   // that as category 'conflict'.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
   return { raw: result.stdout };

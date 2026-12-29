@@ -26,6 +26,7 @@ const MERGE_OPTION_KEYS = [
     noVerify: true,
     noDiffstat: true,
     compactSummary: true,
+    progress: true,
     cleanup: true,
     rerereAutoupdate: true,
     verifySignatures: true,
