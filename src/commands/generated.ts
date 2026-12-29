@@ -85147,28 +85147,6 @@ const commandSpec213 = {
         'Pull keeps the last --ipv6 or --no-ipv6 it was given and passes it to fetch, which takes --ipv6 without a negative form, so a final --no-ipv6 makes fetch fail with an unknown option (from Git 2.42; earlier fetch also took the negative form).',
       source: 'Git 2.55.0 builtin/pull.c:run_fetch (OPT_PASSTHRU); builtin/fetch.c OPT_IPVERSION',
     },
-    {
-      id: 'cli.pull.signoff-value',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'signoff',
-          test: 'startsWith',
-          value: '',
-        },
-      ],
-      origin: 'git',
-      reason:
-        'Pull keeps the last --signoff spelling, with any value it was given, and passes it to merge or rebase, whose --signoff takes no value. --dry-run stops after fetch, and a pull into an unborn branch runs neither (repository state, not covered).',
-      source:
-        'Git 2.55.0 builtin/pull.c:run_merge/run_rebase (OPT_PASSTHRU, PARSE_OPT_OPTARG); builtin/merge.c, builtin/rebase.c',
-      guard: [
-        {
-          key: 'dry-run',
-          test: 'inactive',
-        },
-      ],
-    },
   ],
   source: 'builtin/pull.c',
   separator: true,

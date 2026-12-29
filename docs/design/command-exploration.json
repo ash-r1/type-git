@@ -172243,7 +172243,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 13,
+      "rules": 12,
       "domains": {
         "verbose": [
           "undefined",
@@ -172578,8 +172578,8 @@
         ]
       },
       "total": "886484858346720734400000000000",
-      "accepted": "3904305912313344000000000000",
-      "nodes": 159,
+      "accepted": "7027750642164019200000000000",
+      "nodes": 123,
       "isolatedRuleWitnesses": {
         "cli.pull.tag-shorthand": "{\"operands\":[\"origin\",\"tag\"]}",
         "cli.pull.cleanup": "{\"cleanup\":\"\",\"operands\":[]}",
@@ -172592,8 +172592,7 @@
         "cli.pull.jobs-forwarded": "{\"jobs\":\"\",\"operands\":[]}",
         "cli.pull.jobs-valueless": "{\"jobs\":true,\"operands\":[]}",
         "cli.pull.no-ipv4": "{\"ipv4\":false,\"operands\":[]}",
-        "cli.pull.no-ipv6": "{\"ipv6\":false,\"operands\":[]}",
-        "cli.pull.signoff-value": "{\"operands\":[],\"signoff\":\"\"}"
+        "cli.pull.no-ipv6": "{\"ipv6\":false,\"operands\":[]}"
       }
     },
     {

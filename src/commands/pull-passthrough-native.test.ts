@@ -8,14 +8,17 @@ import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
 // Found by comparing random option combinations with Git 2.56.1: pull passes the last spelling
-// of these options on to a child that refuses it.
-const CASES: { tokens: unknown[]; valid: boolean }[] = [
+// of these options on to a child that refuses it. `onBranch` is Git's answer in a clone whose
+// branch has a commit, where it differs from command(): pull passes a --signoff value on to merge
+// or rebase, which take none, but a pull into an unborn branch runs neither and accepts it, so
+// command() leaves that to Git.
+const CASES: { tokens: unknown[]; valid: boolean; onBranch?: boolean }[] = [
   { tokens: [['--no-ipv4']], valid: false },
   { tokens: [['--ipv6'], ['--no-ipv6']], valid: false },
   { tokens: [['--no-ipv6'], ['--ipv6']], valid: true },
   { tokens: [['-4']], valid: true },
-  { tokens: [['--signoff', 'value']], valid: false },
-  { tokens: [['--signoff', '']], valid: false },
+  { tokens: [['--signoff', 'value']], valid: true, onBranch: false },
+  { tokens: [['--signoff', '']], valid: true, onBranch: false },
   { tokens: [['--signoff', 'value'], ['--signoff']], valid: true },
   { tokens: [['--signoff', 'value'], ['--no-signoff']], valid: true },
   { tokens: [['--signoff']], valid: true },
@@ -71,7 +74,7 @@ describe('pull options passed on to fetch, merge and rebase', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('refuses a final --no-ipv4/--no-ipv6 and a --signoff value', () => {
+  it('refuses a final --no-ipv4/--no-ipv6', () => {
     for (const { tokens, valid } of CASES) {
       let accepted = true;
       try {
@@ -88,12 +91,23 @@ describe('pull options passed on to fetch, merge and rebase', () => {
 
   // Before Git 2.42 fetch also took --no-ipv4 and --no-ipv6.
   it.skipIf(!gitAtLeast(2, 42))('matches Git', () => {
-    for (const { tokens, valid } of CASES) {
+    for (const { tokens, valid, onBranch } of CASES) {
       const words = (tokens as string[][]).map((token) =>
         token.length === 2 ? `${token[0]}=${token[1]}` : (token[0] as string),
       );
       const result = native(work, ['pull', ...words]);
-      expect({ tokens, accepted: result.status === 0 }).toEqual({ tokens, accepted: valid });
+      expect({ tokens, accepted: result.status === 0 }).toEqual({
+        tokens,
+        accepted: onBranch ?? valid,
+      });
     }
+  });
+
+  it('matches Git on a pull into an unborn branch, which runs neither merge nor rebase', () => {
+    const unborn = join(root, 'unborn');
+    expect(native(root, ['init', '-q', unborn]).status).toBe(0);
+    const result = native(unborn, ['pull', '-q', '--signoff=value', join(root, 'upstream')]);
+    expect(result.status).toBe(0);
+    expect(() => commandArguments('pull', [['--signoff', 'value']], true)).not.toThrow();
   });
 });
