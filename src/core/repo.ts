@@ -2312,7 +2312,14 @@ export type RestoreOpts = CheckedOptions<
     quiet?: boolean;
     /** Recurse into submodules */
     recurseSubmodules?: boolean;
-    /** Show progress */
+    /**
+     * Report the progress of files a filter such as Git LFS delays (`--progress`); Git reports
+     * none for other restored files. `false` passes `--no-progress`. Git reports it to a pipe
+     * only with `--progress`, and only after two seconds (`GIT_PROGRESS_DELAY`); `quiet` does not
+     * suppress it. Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given.
+     * The progress ("Filtering content") goes to `onLfsProgress` when it is given, otherwise to
+     * `onProgress`; some older Git (2.25, for one) reports it whatever this says.
+     */
     progress?: boolean;
     /** Attempt to recreate merge conflicts */
     merge?: boolean;

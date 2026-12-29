@@ -322,7 +322,7 @@ const REPORTS_PROGRESS: Record<string, readonly Callback[]> = {
   fetch: ['onProgress'],
   pull: ['onProgress', 'onLfsProgress'],
   push: ['onProgress', 'onLfsProgress'],
-  restore: ['onProgress'],
+  restore: ['onProgress', 'onLfsProgress'],
   submoduleAdd: ['onProgress'],
   submoduleUpdate: ['onProgress'],
   worktreeAdd: ['onProgress'],
