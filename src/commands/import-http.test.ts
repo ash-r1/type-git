@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -103,8 +104,9 @@ describe('import and HTTP entrypoint grammars', () => {
       const packProbe = direct(['http-fetch', '--stdin', '--index-pack-arg=--keep', url]);
       expect(packProbe.error).toBeUndefined();
       expect(packProbe.signal).toBe(null);
-      packedFetch =
-        packProbe.stderr.includes('requires') && packProbe.stderr.includes('--packfile');
+      // Git 2.31 to 2.34 say "--index-pack-args can only be used with --packfile"; later releases
+      // say "the option '--index-pack-args' requires '--packfile'".
+      packedFetch = packProbe.stderr.includes('--packfile');
       if (packedFetch) {
         expect(packProbe.status).toBe(128);
       } else {
@@ -244,7 +246,8 @@ describe('import and HTTP entrypoint grammars', () => {
     expect(result.status).toBe(0);
   });
   it('accepts import signature callbacks without invoking a signer', (context) => {
-    if (!signingModes) {
+    // --signed-tags takes strip-if-invalid from Git 2.53 and sign-if-invalid from 2.54.
+    if (!(signingModes && gitAtLeast(2, 54))) {
       context.skip();
       return;
     }

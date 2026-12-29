@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -179,7 +180,10 @@ describe('retained revision initial parser phases', () => {
 
   it('retains backfill command-specific deferred diff semantics', async () => {
     const expected = native(['backfill', '--diff-merges=cc', 'HEAD']);
-    expect(expected.status).not.toBe(0);
+    // Git 2.54 accepts it (exit 0); the releases before and after refuse it.
+    if (!gitAtLeast(2, 54) || gitAtLeast(2, 55)) {
+      expect(expected.status).not.toBe(0);
+    }
     await expect(
       strictCommand(repo, 'backfill', [['--diff-merges', 'cc'], { operand: 'HEAD' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);

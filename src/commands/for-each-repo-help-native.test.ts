@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -85,36 +86,45 @@ describe('for-each-repo internal help and callback order', () => {
       ['--help-all', '--git-completion-helper'],
     );
   });
-  it('keeps help-looking config values and final config lookup separate', async () => {
-    const value = await compare([['--config', '--help-all']], ['--config=--help-all']);
-    expect(value.status).not.toBe(0);
-    await compare(
-      [['--config', '--help-all'], ['--help-all']],
-      ['--config=--help-all', '--help-all'],
-    );
-    await compare(
-      [['--config', 'invalid-key'], ['--help-all']],
-      ['--config=invalid-key', '--help-all'],
-    );
-    const invalid = await compare([['--config', 'invalid-key']], ['--config=invalid-key']);
-    expect(invalid.status).not.toBe(0);
-  });
-  it('uses an unconfigured key without launching a delegated child', async () => {
-    expect(native(['config', '--get-all', 'typegit.missing']).status).toBe(1);
-    await compare([['--config', 'typegit.missing']], ['--config=typegit.missing']);
-    await compare(
-      [
-        ['--config', 'typegit.missing'],
-        { operand: 'type-git-must-not-run' },
-        { operand: '--help-all' },
-      ],
-      ['--config=typegit.missing', 'type-git-must-not-run', '--help-all'],
-    );
-    await compare(
-      [['--config', 'typegit.missing'], ['--'], { operand: '--help-all' }],
-      ['--config=typegit.missing', '--', '--help-all'],
-    );
-  });
+  // Git before 2.41 accepts an invalid key such as `--help-all` (exit 0) instead of refusing it;
+  // Git 2.30 crashes (SIGSEGV) on it.
+  it.skipIf(!gitAtLeast(2, 31))(
+    'keeps help-looking config values and final config lookup separate',
+    async () => {
+      const value = await compare([['--config', '--help-all']], ['--config=--help-all']);
+      expect(value.status !== 0).toBe(gitAtLeast(2, 41));
+      await compare(
+        [['--config', '--help-all'], ['--help-all']],
+        ['--config=--help-all', '--help-all'],
+      );
+      await compare(
+        [['--config', 'invalid-key'], ['--help-all']],
+        ['--config=invalid-key', '--help-all'],
+      );
+      const invalid = await compare([['--config', 'invalid-key']], ['--config=invalid-key']);
+      expect(invalid.status !== 0).toBe(gitAtLeast(2, 41));
+    },
+  );
+  // Git 2.30 crashes (SIGSEGV) on a key with no values.
+  it.skipIf(!gitAtLeast(2, 31))(
+    'uses an unconfigured key without launching a delegated child',
+    async () => {
+      expect(native(['config', '--get-all', 'typegit.missing']).status).toBe(1);
+      await compare([['--config', 'typegit.missing']], ['--config=typegit.missing']);
+      await compare(
+        [
+          ['--config', 'typegit.missing'],
+          { operand: 'type-git-must-not-run' },
+          { operand: '--help-all' },
+        ],
+        ['--config=typegit.missing', 'type-git-must-not-run', '--help-all'],
+      );
+      await compare(
+        [['--config', 'typegit.missing'], ['--'], { operand: '--help-all' }],
+        ['--config=typegit.missing', '--', '--help-all'],
+      );
+    },
+  );
   it('retains reached completion and representation errors', async () => {
     await expect(
       command(repo, 'for-each-repo', [

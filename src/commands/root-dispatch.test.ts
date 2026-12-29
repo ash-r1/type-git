@@ -154,11 +154,13 @@ describe('required native root dispatch', () => {
       );
     }
   });
+  // The release each target first runs in: `refs verify` arrived after `refs migrate` (2.46), and
+  // `repo info --format=lines` after the `repo` command itself (2.52).
   const modernTargets = [
-    ['hook', ['run', '--ignore-missing', 'pre-commit']],
-    ['refs', ['verify']],
-    ['repo', ['info', '--format=lines']],
-    ['history', ['reword', '--dry-run', 'HEAD']],
+    ['hook', ['run', '--ignore-missing', 'pre-commit'], 0],
+    ['refs', ['verify'], 47],
+    ['repo', ['info', '--format=lines'], 54],
+    ['history', ['reword', '--dry-run', 'HEAD'], 0],
   ] as const;
   it.skipIf(!nativeCommands.has('maintenance'))(
     'executes maintenance dispatch in an isolated repository',
@@ -180,8 +182,8 @@ describe('required native root dispatch', () => {
       ).toThrow(GitArgumentError);
     },
   );
-  for (const [command, words] of modernTargets) {
-    it.skipIf(!nativeCommands.has(command))(
+  for (const [command, words, minor] of modernTargets) {
+    it.skipIf(!(nativeCommands.has(command) && gitAtLeast(2, minor)))(
       `executes ${command} dispatch in an isolated repository`,
       () => {
         compare(
