@@ -171,18 +171,23 @@ export async function mergeEx(
   // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
-  // A HEAD that moved to a commit other than the merged one is still a fast-forward unless it is
-  // the merge commit this merge made (first parent the previous HEAD, more than one parent): with
-  // several upstreams, Git may fast-forward to one that `@{upstream}` does not name.
+  // With several upstreams Git may fast-forward to one that `@{upstream}` does not name. A
+  // fast-forward lands on the tip of the ref it merged, so another ref points at the new HEAD; the
+  // merge commit this merge made is pointed at by the current branch alone.
   let fastForward = hash !== previous && merged.includes(hash);
   if (hash !== previous && !fastForward && branch === undefined) {
-    const parents = (
-      await runner.runOrThrow(context, ['rev-list', '--parents', '--max-count=1', hash], { signal })
+    const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
+    const self = current.exitCode === 0 ? current.stdout.trim() : undefined;
+    const pointing = (
+      await runner.runOrThrow(
+        context,
+        ['for-each-ref', `--points-at=${hash}`, '--format=%(refname)'],
+        { signal },
+      )
     ).stdout
-      .trim()
-      .split(' ')
-      .slice(1);
-    fastForward = !(parents.length > 1 && parents[0] === previous);
+      .split('\n')
+      .filter((ref) => ref !== '' && ref !== self);
+    fastForward = pointing.length > 0;
   }
   const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0

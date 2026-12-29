@@ -132,6 +132,22 @@ describe('usability fixes', () => {
     await run(repo, ['config', 'branch.main.remote', 'elsewhere']);
     await run(repo, ['config', '--add', 'branch.main.remote', '.']);
     expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    // A fast-forward to an existing merge commit whose first parent is HEAD is still one.
+    const existing = (
+      await raw(repo, [
+        'commit-tree',
+        `${tip}^{tree}`,
+        '-p',
+        base,
+        '-p',
+        tip,
+        '-m',
+        'existing merge',
+      ])
+    ).stdout.trim();
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['update-ref', 'refs/remotes/local/topic$&', existing]);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: existing, fastForward: true });
     // A merge commit is no fast-forward, with several upstreams too.
     await run(repo, ['reset', '-q', '--hard', base]);
     await writeFile(join(repo.workdir, 'g'), 'main\n');
