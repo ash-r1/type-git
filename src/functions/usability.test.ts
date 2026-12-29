@@ -162,6 +162,21 @@ describe('usability fixes', () => {
     await run(repo, ['config', '--unset', 'remote...fetch']);
     await run(repo, ['config', '--unset-all', 'branch.main.merge']);
     await run(repo, ['config', 'branch.main.merge', 'refs/heads/topic']);
+    // With a single upstream, a ref a post-merge hook points at the merge commit does not count.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await writeFile(join(repo.workdir, 'g'), 'main again\n');
+    await run(repo, ['add', 'g']);
+    await run(repo, ['commit', '-q', '-m', 'main change again']);
+    const hook = join(repo.workdir, '.git', 'hooks', 'post-merge');
+    await writeFile(hook, '#!/bin/sh\ngit update-ref refs/heads/hooked HEAD\n', { mode: 0o755 });
+    expect(await merge(repo, { message: 'merge topic' })).toMatchObject({
+      success: true,
+      fastForward: false,
+    });
+    expect(await run(repo, ['rev-parse', 'refs/heads/hooked'])).toBe(
+      await run(repo, ['rev-parse', 'HEAD']),
+    );
+    await rm(hook);
     // @ts-expect-error: no options after an options object
     await expect(merge(repo, { abort: true }, {})).rejects.toThrow(GitArgumentError);
     // @ts-expect-error: no options after an options object

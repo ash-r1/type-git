@@ -178,13 +178,28 @@ export async function mergeEx(
   if (hash !== previous && !fastForward && branch === undefined) {
     const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
     const self = current.exitCode === 0 ? current.stdout.trim() : undefined;
+    // With a single upstream, `@{upstream}` is the commit Git merged, so the check above is exact.
+    const values =
+      self === undefined
+        ? 0
+        : (
+            await runner.run(
+              context,
+              ['config', '--get-all', `branch.${self.replace(/^refs\/heads\//, '')}.merge`],
+              { signal },
+            )
+          ).stdout
+            .split('\n')
+            .filter((line) => line !== '').length;
     const pointing = (
-      await runner.runOrThrow(
-        context,
-        // `%(symref)` is set for a symbolic ref, which can point at the current branch.
-        ['for-each-ref', `--points-at=${hash}`, '--format=%(symref) %(refname)'],
-        { signal },
-      )
+      values < 2
+        ? { stdout: '' }
+        : await runner.runOrThrow(
+            context,
+            // `%(symref)` is set for a symbolic ref, which can point at the current branch.
+            ['for-each-ref', `--points-at=${hash}`, '--format=%(symref) %(refname)'],
+            { signal },
+          )
     ).stdout
       .split('\n')
       .filter((line) => line.startsWith(' ') && line.slice(1) !== self);
