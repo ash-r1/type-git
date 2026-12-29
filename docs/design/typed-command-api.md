@@ -14,7 +14,7 @@ await command(repo, 'remote add', [
 await command(repo, 'lfs pointer', [['--check'], ['--stdin']], { stdin: pointer });
 ```
 
-Option tuples distinguish flag names and values from positional operands. Argument ordering, repetitions, empty values, aliases, and explicit `['--']` are preserved. An operand beginning with a dash needs the separator. This holds through every native parser pass: an operand object is refused wherever the selected parser would read it as an option or as a `--`/`--end-of-options` boundary, including after a separator that the first parser drops before revision parsing, as in `cherry-pick`, `revert` and `stash list`. Operand words that precede a native help or completion exit are retained, because the command does not run. The same provenance check guards the original argv that the runner forwards when a native profile observation is inconclusive (legacy stash help, filename, pickaxe, submodule alias, depth, ls-tree, read-tree, repack and `--empty` probes); semantic checks there remain with the selected Git, and both first-pass `--empty` arities are checked. Git's parent-only options, such as `remote -v show`, have an explicit insertion position. Native Git boolean flags take no value; use their negated spelling. LFS flags also accept boolean values, including `false`.
+Option tuples distinguish flag names and values from positional operands. Argument ordering, repetitions, empty values, aliases, and explicit `['--']` are preserved. An operand beginning with a dash needs the separator. This holds through every native parser pass: an operand object is refused wherever the selected parser would read it as an option or as a `--`/`--end-of-options` boundary, including after a separator that the first parser drops before revision parsing, as in `cherry-pick`, `revert` and `stash list`. Operand words that precede a native help or completion exit are retained, because the command does not run. The types refuse the plainest such lists in the priority and audited mid-frequency commands (exactly one literal operand starts with a dash, it is not a short cluster with `h`, no option value starts with a dash or is the next word, and no help or parser exit appears), and leave every other list to this runtime check; `test/fixtures/type-literal-operand-refusals.json` lists the rows of the Git-derived type corpora that the types refuse for this reason. The same provenance check guards the original argv that the runner forwards when a native profile observation is inconclusive (legacy stash help, filename, pickaxe, submodule alias, depth, ls-tree, read-tree, repack and `--empty` probes); semantic checks there remain with the selected Git, and both first-pass `--empty` arities are checked. Git's parent-only options, such as `remote -v show`, have an explicit insertion position. Native Git boolean flags take no value; use their negated spelling. LFS flags also accept boolean values, including `false`.
 
 A known option name does not imply that its argument contents are fully validated. Git still evaluates repository state, configuration, object names, protocols, and callback-specific argument languages. Execution returns `RawResult`, including nonzero exit status, unless `{ throwOnNonZero: true }` is passed; then a nonzero exit, abort, or native signal throws the `GitError` that `raw()` would throw for the executed argv (binary stdout is decoded as UTF-8 into `context.stdout`; an abort during a parser probe throws `Aborted` without `context.argv`). `stdin` accepts UTF-8 strings or unencoded `Uint8Array` views. Output defaults to decoded text; request `{ stdout: 'bytes' }` for binary protocols such as packs. This returns `RawResult<Uint8Array>` without UTF-8 decoding. All three builtin adapters support binary collection, while custom adapters require `spawnBytes` for this mode. Audit events retain an independent copy of binary data in `stdoutBytes` and leave the text `stdout` empty. When the adapter reports termination by a native signal, `RawResult.signal`, the end audit event, and mapped `GitError.context.signal` retain its name. This is separate from `aborted`, which records cancellation through `AbortSignal`. Native signal termination is classified as `NonZeroExit`; a spawn failure without a process signal retains `SpawnFailed`. `raw()` remains available for commands not yet in the typed catalogue.
 
@@ -1655,9 +1655,26 @@ still exits. A typed marker that the option pass does not stop at is refused: af
 LASTARG_DEFAULT option such as branch `--contains` or `--merged`, Git takes it as the option's
 value. The implicit push `stash --end-of-options ...` is accepted: cmd_stash retains the marker
 and push_stash consumes it (see the next section). The rule applies only after a consumed marker: a later `['--']` without one keeps
-the reading described above (reset's later marker is a path). `diff` still refuses the marker:
-`cmd_diff` scans the words before the first `--` for `--no-index` and reads past
-`--end-of-options`, so `diff --end-of-options --no-index a b` selects the no-index mode.
+the reading described above (reset's later marker is a path).
+
+`diff` accepts the marker too, read as `log` reads it: setup_revisions consumes it and every
+later word is a revision or path, so a later `--` is the separator, spelled `['--']`
+(`{ operand: '--' }` there is refused). `cmd_diff` first scans the words before the first `--` for
+`--no-index` and reads past the marker, so `diff --end-of-options --no-index a b` selects the
+no-index mode: an operand `--no-index` before `--` after the marker is refused. The scan also
+reads past `--` and dash operands after the marker, so a path outside the repository selects the
+implicit no-index mode, whose option pass reads those words as more paths (usage, exit 129); like
+the other outside-repository outcomes, that is left to Git.
+`stash list` keeps a typed marker for `git log` (its own pass stops there without consuming
+it), so it reads as in log: a dash operand after it is a revision word, a later `--` is the
+separator, spelled `['--']`, and an option tuple after it is refused.
+`node scripts/stash-list-end-of-options-corpus.mjs --check` reproduces 71 Git 2.56.1 outcomes,
+which `src/commands/stash-list-end-of-options-corpus.test.ts` compares with the builder.
+`diff --no-index` accepts the marker as well: its option pass consumes it and reads every later
+word, `--` included, as a path, so `--` there is spelled `{ operand: '--' }` and a typed `['--']`
+is refused. `node scripts/diff-end-of-options-corpus.mjs --check` reproduces 105 Git 2.56.1
+outcomes for both scopes, which `src/commands/diff-end-of-options-corpus.test.ts` compares with
+the builder; the type mirror is `test/types/diff-end-of-options.ts`.
 
 `node scripts/end-of-options-operand-phase-corpus.mjs --check` reproduces 165 Git 2.56.1
 outcomes. Each `--` row runs in a repository where a file named `--` changed, or reads the

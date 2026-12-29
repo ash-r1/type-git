@@ -42,6 +42,7 @@ import type { GitContext } from '../core/context.js';
 import type { Repo } from '../core/repo.js';
 import type { GitOutputMode, RawExecOpts, RawResult } from '../core/types.js';
 import type { ArgumentsHaveLiteralNul } from './argument-string-types.js';
+import type { DashOperandRefused } from './dash-operand-types.js';
 import type { COMMAND_SPECS } from './generated.js';
 import type { GrepArgumentsRefused, GrepMarkerSeparatorRefused } from './grep-pattern-types.js';
 import type { CheckedGuiArguments, CommandGrammarContext } from './gui-syntax.js';
@@ -1677,10 +1678,25 @@ type CheckRules<S, R extends readonly Constraint[]> = R extends readonly [
           ? false
           : CheckRules<S, Rest>
         : CheckRules<S, Rest>
-      : false extends RuleStateValid<S, H>
-        ? false
-        : CheckRules<S, Rest>
+      : InactiveForbid<S, H> extends true
+        ? CheckRules<S, Rest>
+        : false extends RuleStateValid<S, H>
+          ? false
+          : CheckRules<S, Rest>
   : true;
+/**
+ * A forbid rule whose first predicate needs a key that no state member has set cannot refuse, so
+ * its requirement is not built (the --end-of-options rules, for example, cost nothing without the
+ * marker).
+ */
+type InactiveForbid<S, H> = H extends {
+  kind: 'forbid';
+  when: readonly [{ key: infer K extends string; test: 'active' }, ...unknown[]];
+}
+  ? [S] extends [{ readonly [P in K]?: undefined | false }]
+    ? true
+    : false
+  : false;
 type CheckedLegacyIntegerArguments<
   C extends GitCommandName,
   A extends readonly unknown[],
@@ -3123,6 +3139,55 @@ type BranchBareLastArgDefault<C extends GitCommandName, A extends readonly unkno
   : [C] extends ['tag']
     ? BareLastArgDefaultRejected<'tag', A>
     : false;
+/** The priority and audited mid-frequency commands whose types mirror the dash-operand refusal. */
+type DashOperandCommand =
+  | 'status'
+  | 'diff'
+  | 'log'
+  | 'show'
+  | 'add'
+  | 'stage'
+  | 'commit'
+  | 'switch'
+  | 'restore'
+  | 'branch'
+  | 'checkout'
+  | 'clone'
+  | 'fetch'
+  | 'pull'
+  | 'push'
+  | 'merge'
+  | 'rebase'
+  | 'reset'
+  | Exclude<`stash ${string}`, 'stash create'>
+  | 'am'
+  | 'apply'
+  | 'cherry-pick'
+  | 'revert'
+  | 'clean'
+  | 'config'
+  | `config ${string}`
+  | 'describe'
+  | 'format-patch'
+  | 'grep'
+  | 'ls-files'
+  | 'ls-remote'
+  | 'mv'
+  | 'notes'
+  | `notes ${string}`
+  | 'rm'
+  | 'tag'
+  | 'remote'
+  | `remote ${string}`
+  | 'worktree'
+  | `worktree ${string}`;
+type DashOperand<C extends GitCommandName, A extends readonly unknown[]> = [C] extends [
+  DashOperandCommand,
+]
+  ? [DashOperandRefused<Spec<C>, A>] extends [true]
+    ? true // A union of lists is refused only when every member is.
+    : false
+  : false;
 /** git grep compiles its pattern expression and reads its revisions after option parsing. */
 type GrepRefused<C extends GitCommandName, A extends readonly unknown[]> = [C] extends ['grep']
   ? GrepArgumentsRefused<Spec<'grep'>['options'], Spec<'grep'>['parserExit']['flags'][number], A>
@@ -3199,13 +3264,14 @@ type CheckedListsGrammar<
   A extends readonly unknown[],
   Ctx extends CommandGrammarContext,
 > = [Extract<A[number], readonly ['--end-of-options']>] extends [never]
-  ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A>
+  ? true extends BranchBareLastArgDefault<C, A> | GrepRefused<C, A> | DashOperand<C, A>
     ? never
     : CheckedCommandGrammarBody<C, A, Ctx>
   : true extends
         | EndOfOptionsRejected<C, A>
         | BranchBareLastArgDefault<C, A>
         | GrepMarkerRefused<C, A>
+        | DashOperand<C, A>
     ? never
     : CheckedCommandGrammarBody<C, A, Ctx>;
 /** Select child grammar after precisely the native dispatcher's global options. */

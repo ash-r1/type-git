@@ -60,8 +60,9 @@ describe('native diff --no-index option grammar, rule combinations and operand f
 
   it('samples every typed diff --no-index option spelling', () => {
     const spec = commandSpecs()['diff --no-index'] as { options: Record<string, unknown> };
-    // The mode word and help exits are covered by test/fixtures/diff-parser-corpus.json.
-    const parser = new Set(['--no-index', '-h', '--help', '--help-all']);
+    // The mode word and help exits are covered by test/fixtures/diff-parser-corpus.json, and
+    // --end-of-options by test/fixtures/diff-end-of-options-corpus.json.
+    const parser = new Set(['--no-index', '-h', '--help', '--help-all', '--end-of-options']);
     const sampled = new Set(
       rows.filter((row) => row.group === 'options').map((row) => (row.tokens[0] as [string])[0]),
     );

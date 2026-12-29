@@ -1,0 +1,1796 @@
+{
+  "git": "2.56.1",
+  "cases": [
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision 'missing'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-x'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--oneline"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--oneline"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-h'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision 'missing'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-x'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--oneline"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--oneline"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-h'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--oneline"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--oneline",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision 'missing'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-x'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--oneline"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--oneline"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-h'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-n",
+        "1",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "stash@{0}"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "missing"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "missing"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision 'missing'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-x'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-p"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--oneline"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--oneline"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--oneline"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--oneline'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "-p"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-p'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--end-of-options"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--end-of-options"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '--end-of-options'"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '-h'",
+      "site": "option-after-marker"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--stat"
+        ],
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "stash@{0}"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--stat",
+        "--end-of-options",
+        "stash@{0}",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: unrecognized argument: -x",
+      "site": "literal-option"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: unrecognized argument: -x",
+      "site": "literal-option"
+    },
+    {
+      "command": "stash list",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--end-of-options"
+        }
+      ],
+      "argv": [
+        "stash",
+        "list",
+        "--",
+        "--end-of-options"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    }
+  ]
+}

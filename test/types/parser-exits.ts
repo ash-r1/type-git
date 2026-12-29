@@ -46,6 +46,7 @@ command(git, 'checkout', [['--unified', 'invalid'], ['-h']]);
 command(git, 'add', [{ operand: '--dry-r' }, ['-h']]);
 command(git, 'rm', [{ operand: '-nh' }]);
 command(git, 'mv', [{ operand: '--ver' }, ['-h']]);
+// @ts-expect-error A dash operand before ["--"] is refused, as at runtime (no help exits here).
 command(git, 'clean', [{ operand: '-nq' }]);
 command(git, 'add', [['--'], ['--unified', 'bad']]);
 command(git, 'rm', [{ operand: '--end-of-options' }, ['-h']]);

@@ -5316,7 +5316,9 @@
       "color-flag"
     ],
     "initial": {
-      "dash-word": "-"
+      "dash-word": "-",
+      "separator-operand": "--",
+      "no-index-word": "--no-index"
     },
     "options": {
       "-h": {
@@ -5485,6 +5487,11 @@
             "source": "Git 2.55.0 builtin/diff.c:cmd_diff; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "numericOption": {
@@ -6315,6 +6322,12 @@
       "--help": {
         "key": "help",
         "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "usageExit": {

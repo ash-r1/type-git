@@ -25,7 +25,7 @@ export type NativeConditionalStashCases = readonly [
   Check<Accepted<"stash", [{"operand":"list"},["--format","%gs"]]> extends true ? true : false>,
   Check<Accepted<"stash list", [["-g"]]> extends true ? true : false>,
   Check<Accepted<"stash", [{"operand":"list"},["-g"]]> extends true ? true : false>,
-  Check<Accepted<"stash list", [{"operand":"--unknown"}]> extends true ? true : false>,
+  Check<Accepted<"stash list", [{"operand":"--unknown"}]> extends false ? true : false>,
   Check<Accepted<"stash", [{"operand":"list"},{"operand":"--unknown"}]> extends true ? true : false>,
   Check<Accepted<"stash list", [{"operand":"missing-revision"}]> extends true ? true : false>,
   Check<Accepted<"stash", [{"operand":"list"},{"operand":"missing-revision"}]> extends true ? true : false>,

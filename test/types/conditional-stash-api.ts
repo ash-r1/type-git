@@ -10,6 +10,7 @@ command(git, 'stash list', [['--decorate', dynamic]]);
 command(git, 'stash list', [['--diff-algorithm', 'invalid']]);
 command(git, 'stash list', [['--format', '%gs']]);
 command(git, 'stash list', [['--'], ['--color', 'bad']]);
+// @ts-expect-error A dash operand before ["--"] is refused, as at runtime; spell an option as a tuple.
 command(git, 'stash list', [{ operand: '--unknown' }]);
 command(git, 'stash', [{ operand: 'list' }, ['--graph']]);
 // Unconditional help exits even before the repository-ref gate.
