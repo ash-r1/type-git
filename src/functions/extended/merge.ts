@@ -129,10 +129,9 @@ export async function mergeEx(
   });
   // The merged commits, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
-  const targets =
-    branch === undefined
-      ? await upstreamTargets(runner, context, signal)
-      : [branch === '-' ? '@{-1}' : branch];
+  // Without a branch, `@{upstream}` names the first `branch.<name>.merge` value; Git merges every
+  // value, which the parent check below covers.
+  const targets = [branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch];
   const merged: string[] = [];
   for (const target of targets) {
     const resolved = await runner.run(
@@ -172,82 +171,23 @@ export async function mergeEx(
   // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
-  const fastForward = hash !== previous && merged.includes(hash);
+  // A HEAD that moved to a commit other than the merged one is still a fast-forward unless it is
+  // the merge commit this merge made (first parent the previous HEAD, more than one parent): with
+  // several upstreams, Git may fast-forward to one that `@{upstream}` does not name.
+  let fastForward = hash !== previous && merged.includes(hash);
+  if (hash !== previous && !fastForward && branch === undefined) {
+    const parents = (
+      await runner.runOrThrow(context, ['rev-list', '--parents', '--max-count=1', hash], { signal })
+    ).stdout
+      .trim()
+      .split(' ')
+      .slice(1);
+    fastForward = !(parents.length > 1 && parents[0] === previous);
+  }
   const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0
     ? { success: true, hash, fastForward, autostashConflicts }
     : { success: true, hash, fastForward };
-}
-
-/**
- * The refs `git merge` with no branch merges. `@{upstream}` names only the first
- * `branch.<name>.merge` value, while Git merges all of them; with more than one, map each through
- * the remote's fetch refspecs as Git does (a remote of `.` names local refs).
- */
-async function upstreamTargets(
-  runner: ReturnType<typeof repoStateOf>['runner'],
-  context: ReturnType<typeof repoStateOf>['context'],
-  signal: AbortSignal | undefined,
-): Promise<string[]> {
-  const fallback = ['@{upstream}'];
-  const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
-  if (head.exitCode !== 0) {
-    return fallback;
-  }
-  const name = head.stdout.trim().replace(/^refs\/heads\//, '');
-  const config = async (key: string) => {
-    const result = await runner.run(context, ['config', '--get-all', key], { signal });
-    return result.exitCode === 0 ? result.stdout.split('\n').filter((line) => line !== '') : [];
-  };
-  const values = await config(`branch.${name}.merge`);
-  if (values.length <= 1) {
-    return fallback;
-  }
-  // Git uses the last `branch.<name>.remote`; with none it merges nothing and fails.
-  const remote = (await config(`branch.${name}.remote`)).at(-1);
-  if (remote === undefined) {
-    return fallback;
-  }
-  // As Git's `set_merge`: each value maps through the remote's fetch refspecs (the first
-  // non-negative match, none when a negative one matches); for `.`, a value without a mapping
-  // names the local ref itself.
-  const refspecs = (await config(`remote.${remote}.fetch`)).map((spec) => spec.replace(/^\+/, ''));
-  const negative = refspecs.filter((spec) => spec.startsWith('^')).map((spec) => spec.slice(1));
-  const positive = refspecs.filter((spec) => !spec.startsWith('^') && spec.includes(':'));
-  return values.flatMap((value) => {
-    const tracking = negative.some((src) => matchRefspec(src, value) !== undefined)
-      ? undefined
-      : positive
-          .map((spec) => {
-            const colon = spec.indexOf(':');
-            const middle = matchRefspec(spec.slice(0, colon), value);
-            const dst = spec.slice(colon + 1);
-            return middle === undefined || dst === '' ? undefined : dst.replace('*', () => middle);
-          })
-          .find((dst) => dst !== undefined);
-    if (tracking !== undefined) {
-      return [tracking];
-    }
-    return remote === '.' ? [value] : [];
-  });
-}
-
-/**
- * What the `*` of a refspec source matches in `ref` ('' for an exact match without one), or
- * undefined when the source does not match.
- */
-function matchRefspec(src: string, ref: string): string | undefined {
-  const star = src.indexOf('*');
-  if (star < 0) {
-    return src === ref ? '' : undefined;
-  }
-  const prefix = src.slice(0, star);
-  const suffix = src.slice(star + 1);
-  return ref.length >= prefix.length + suffix.length &&
-    ref.startsWith(prefix) &&
-    ref.endsWith(suffix)
-    ? ref.slice(prefix.length, ref.length - suffix.length)
-    : undefined;
 }
 
 /** Unmerged paths, relative to the top of the working tree (read-only: takes no index lock). */

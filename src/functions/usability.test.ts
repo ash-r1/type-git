@@ -132,6 +132,13 @@ describe('usability fixes', () => {
     await run(repo, ['config', 'branch.main.remote', 'elsewhere']);
     await run(repo, ['config', '--add', 'branch.main.remote', '.']);
     expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    // A merge commit is no fast-forward, with several upstreams too.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await writeFile(join(repo.workdir, 'g'), 'main\n');
+    await run(repo, ['add', 'g']);
+    await run(repo, ['commit', '-q', '-m', 'main change']);
+    const made = await merge(repo, { message: 'merge upstreams' });
+    expect(made).toMatchObject({ success: true, fastForward: false });
     await run(repo, ['config', '--unset-all', 'branch.main.remote']);
     await run(repo, ['config', 'branch.main.remote', '.']);
     await run(repo, ['config', '--unset', 'remote...fetch']);
