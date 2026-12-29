@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import type { RuntimeAdapters, SpawnOptions } from '../core/adapters.js';
-import { createWorktreeRepo } from '../internal/repo-state.js';
+import { createBareRepo, createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
 type Spawn = { argv: string[]; marker: string | undefined };
@@ -132,5 +132,47 @@ describe('the *Ex functions read their options once', () => {
     });
     expect(reads).toBe(1);
     expect(spawned.map(({ marker }) => marker)).toEqual(spawned.map(() => 'read 1'));
+  });
+
+  it('branchDeleteEx', async () => {
+    const spawned: Spawn[] = [];
+    const env = { MARKER: 'before' };
+    const opts = { env, force: false };
+    // HEAD points to main; the branch deleted is another one, so every probe runs.
+    const answers: Record<string, string> = {
+      'symbolic-ref': 'refs/heads/main\n',
+      'check-ref-format': 'other\n',
+      'for-each-ref': 'refs/heads/other\n',
+    };
+    const repo = createBareRepo(
+      new CliRunner({
+        exec: {
+          getCapabilities: () => ({}),
+          spawn: async (options: SpawnOptions) => {
+            spawned.push({ argv: [...options.argv], marker: options.env?.MARKER });
+            if (spawned.length === 1) {
+              env.MARKER = 'after';
+              opts.force = true;
+            }
+            const command = options.argv.find((word) => answers[word] !== undefined);
+            const exitCode = options.argv.includes('--no-recurse') && spawned.length > 3 ? 1 : 0;
+            return {
+              stdout: command === undefined ? '' : (answers[command] as string),
+              stderr: '',
+              exitCode,
+              aborted: false,
+            };
+          },
+        },
+        fs: { createTempFile: async () => '/tmp/t', deleteFile: async () => undefined },
+      } as unknown as RuntimeAdapters),
+      '/repo.git',
+    );
+    await tg.branchDeleteEx(repo, 'other', opts);
+    expect(spawned.length).toBeGreaterThan(2);
+    expect(spawned.map(({ marker }) => marker)).toEqual(spawned.map(() => 'before'));
+    const last = spawned[spawned.length - 1]?.argv ?? [];
+    expect(last).toEqual(expect.arrayContaining(['branch', '-d', 'other']));
+    expect(last).not.toContain('-D');
   });
 });

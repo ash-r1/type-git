@@ -53,6 +53,7 @@ export {
 export { describe } from './functions/describe.js';
 export { diff, hasDiff } from './functions/diff.js';
 export {
+  branchDeleteEx,
   commitEx,
   type DiffExEntry,
   type DiffExOpts,

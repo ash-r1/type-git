@@ -3,6 +3,7 @@ import {
   branchCreate,
   branchCurrent,
   branchDelete,
+  branchDeleteEx,
   branchList,
   branchRename,
   diff,
@@ -51,6 +52,7 @@ void branchCurrent(bare);
 void branchCreate(bare, 'topic');
 void branchRename(bare, 'topic', 'other');
 void branchDelete(bare, 'other');
+void branchDeleteEx(bare, 'other');
 void tagList(bare);
 void tagCreate(bare, 'v1', { message: 'm' });
 void tagShow(bare, 'v1');
