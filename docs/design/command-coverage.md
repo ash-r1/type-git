@@ -8,6 +8,8 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
+In command-coverage.json, `auditedScopes` counts the rows of this ledger (every typed operation scope plus the sourced shell libraries), whatever their state; the completed audits are `completeConstraintAudits`.
+
 Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 433. Completed constraint audits: 184.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |

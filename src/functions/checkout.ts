@@ -1,4 +1,10 @@
-import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedNewBranchName,
+  checkedOperand,
+  checkedOptionValue,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CheckoutBranchOpts, CheckoutPathOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -7,7 +13,7 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 /**
  * Checkout a branch, tag, or commit (branch switching mode)
  *
- * Wraps: `git checkout <branch>`
+ * Wraps: `git checkout <branch> --`
  *
  * @example
  * ```typescript
@@ -119,7 +125,10 @@ export async function checkout(
       args.push('--force');
     }
 
-    if (branchOpts?.track) {
+    checkedBooleanOrNo('checkout', 'track', branchOpts?.track);
+    if (branchOpts?.track === 'no') {
+      args.push('--no-track');
+    } else if (branchOpts?.track) {
       args.push('--track');
     }
 
@@ -143,8 +152,8 @@ export async function checkout(
       args.push('--merge');
     }
 
-    if (branchOpts?.conflict) {
-      args.push(`--conflict=${branchOpts.conflict}`);
+    if (branchOpts?.conflict !== undefined) {
+      args.push(`--conflict=${checkedOptionValue('checkout', 'conflict', branchOpts.conflict)}`);
     }
 
     if (branchOpts?.detach) {
@@ -177,6 +186,9 @@ export async function checkout(
     if (branchOpts?.startPoint !== undefined) {
       args.push(checkedRevision('checkout', 'startPoint', branchOpts.startPoint));
     }
+    // Without the separator Git checks out a file of the target's name from the index, dropping
+    // its local changes, when no branch or commit has that name.
+    args.push('--');
   }
 
   await runner.runOrThrow(context, args, {

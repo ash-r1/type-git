@@ -1,4 +1,4 @@
-import { checkedRevision } from '../core/operands.js';
+import { checkedBooleanOrNo, checkedOptionChoice, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Repo, ShowOpts } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -56,7 +56,10 @@ export async function show(
     args.push('--source');
   }
 
-  if (opts?.useMailmap) {
+  checkedBooleanOrNo('show', 'useMailmap', opts?.useMailmap);
+  if (opts?.useMailmap === 'no') {
+    args.push('--no-use-mailmap');
+  } else if (opts?.useMailmap) {
     args.push('--use-mailmap');
   }
 
@@ -68,12 +71,21 @@ export async function show(
     args.push('--decorate-refs-exclude', opts.decorateRefsExclude);
   }
 
-  if (opts?.decorate) {
+  checkedOptionChoice(
+    'show',
+    'decorate',
+    opts?.decorate,
+    ['short', 'full', 'auto', 'no'].includes(opts?.decorate as string),
+    "'short', 'full', 'auto' or 'no'",
+  );
+  if (opts?.decorate !== undefined) {
     args.push(`--decorate=${opts.decorate}`);
   }
 
   // Git reads an empty object as neither a revision nor a path, in every repository.
-  args.push(checkedRevision('show', 'object', object));
+  // The separator makes Git read the object as a revision even when a file of the same name
+  // exists; without it Git would show HEAD limited to that file.
+  args.push(checkedRevision('show', 'object', object), '--');
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,

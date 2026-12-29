@@ -22,7 +22,7 @@ const plain = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies Git
 
 Context functions take it as their first argument:
 
-```typescript
+```text
 git.openRepo(ctx, path, opts?): Promise<WorktreeRepo>;
 git.openBareRepo(ctx, path, opts?): Promise<BareRepo>;
 git.openAnyRepo(ctx, path, opts?): Promise<WorktreeRepo | BareRepo>;
@@ -39,7 +39,7 @@ git.raw(ctx, argv, opts?): Promise<RawResult>;
 A handle for a standard repository with a working directory: `{ kind: 'worktree', workdir }`.
 Every repository function accepts it:
 
-```typescript
+```text
 git.status(repo, opts?): Promise<StatusPorcelain>;
 git.log(repo, opts?): Promise<Commit[]>;
 git.add(repo, paths, opts?): Promise<void>;
@@ -75,10 +75,13 @@ class GitError extends Error {
   };
   isRetryable(): boolean;
   needsAuthentication(): boolean;
+  isLockConflict(): boolean;
+  // ...
 }
 ```
 
-Invalid arguments are rejected before Git runs, with a `GitArgumentError`.
+Invalid arguments are rejected before Git runs, with a `GitArgumentError`: a `GitError` of kind
+`'InvalidArgument'`.
 
 ## Grouped Operations
 
@@ -115,7 +118,7 @@ await git.tagCreate(repo, 'v1.0.0', {
   message: 'Release 1.0',
 });
 await git.tagDelete(repo, 'old-tag'); // Delete tag
-await git.tagShow(repo, 'v1.0.0'); // Get tag info
+await git.tagShow(repo, 'v1.0.0'); // Get tag info (undefined when missing)
 ```
 
 ### LFS
@@ -151,8 +154,83 @@ await git.worktreeUnlock(repo, './wt'); // Unlock worktree
 await git.worktreeRemove(repo, './wt'); // Remove worktree
 ```
 
-## Other Entries
+## Function Index
 
-- `type-git/plumbing`: plumbing commands such as `revParse` and `lsTree`
-- `type-git/legacy`: commands kept for compatibility, such as `checkout`
+Every runtime export (functions, classes and values; types are in the API reference), grouped
+by what it does. The API reference in the sidebar has each one's
+options, results and errors: the main entry under "API Reference", the other entries under
+"API Reference: other entries".
+
+### Main entry (`type-git`)
+
+- **Contexts and repositories:** `openRepo`, `openBareRepo`, `openAnyRepo`, `clone`, `init`,
+  `version`, `checkVersion`, `raw`, `lsRemote` (a URL from a context, or a repository's remote),
+  `diffNoIndex` (two paths, no repository), `isWorktree`, `isBare` (ask Git what a handle is now)
+- **Working tree and index:** `status`, `add`, `rm`, `mv`, `restore`, `reset`, `clean`, `switch`
+- **Commits and history:** `commit`, `commitEx`, `log`, `show`, `diff`, `diffEx`, `hasDiff`,
+  `blame`, `grep`, `grepFiles`, `describe`, `shortlog`, `nameRev`, `cherry`
+- **Merging and rewriting:** `merge`, `mergeEx`, `rebase`, `cherryPick`, `revert`
+- **Remote exchange:** `fetch`, `pull`, `push`
+- **branch:** `branchList`, `branchCurrent`, `branchCreate`, `branchDelete`, `branchRename`,
+  `branchSetUpstream`
+- **tag:** `tagList`, `tagCreate`, `tagDelete`, `tagShow`
+- **stash:** `stashList`, `stashPush`, `stashPop`, `stashApply`, `stashDrop`, `stashClear`,
+  `stashShow`, `stashCreate`, `stashStore`, `stashBranch`
+- **remote:** `remoteList`, `remoteAdd`, `remoteRemove`, `remoteRename`, `remoteGetUrl`,
+  `remoteSetUrl`, `remoteSetHead`, `remoteSetBranches`, `remoteShow`, `remotePrune`,
+  `remoteUpdate`
+- **worktree:** `worktreeList`, `worktreeAdd`, `worktreeLock`, `worktreeUnlock`, `worktreeMove`,
+  `worktreeRemove`, `worktreePrune`, `worktreeRepair`
+- **submodule:** `submoduleList`, `submoduleStatus`, `submoduleAdd`, `submoduleInit`,
+  `submoduleUpdate`, `submoduleDeinit`, `submoduleSync`, `submoduleSummary`, `submoduleForeach`,
+  `submoduleSetBranch`, `submoduleSetUrl`, `submoduleAbsorbGitDirs`
+- **Repository configuration:** `configGet`, `configGetAll`, `configGetRaw`, `configList`,
+  `configSet`, `configSetRaw`, `configAdd`, `configUnset`, `configUnsetRaw`,
+  `configRenameSection`, `configRemoveSection`
+- **Global configuration (from a context):** `globalConfigGet`, `globalConfigGetAll`,
+  `globalConfigGetRaw`, `globalConfigList`, `globalConfigSet`, `globalConfigSetRaw`,
+  `globalConfigAdd`, `globalConfigUnset`, `globalConfigUnsetRaw`
+- **LFS mode:** `setLfsMode`
+- **Errors:** `GitError`, `GitArgumentError`, `detectErrorCategory`
+- **Versions and environment:** `MIN_GIT_VERSION`, `LEGACY_GIT_VERSION`,
+  `DEFAULT_ENV_ALLOWLIST`, `resolveInheritedEnv`
+- **Helpers:** `nonEmpty`, `isNonEmpty` (non-empty strings), `cloneConfigArgs`,
+  `isCloneConfigKey` (the configuration `clone` accepts), `CliRunner` (the low-level runner:
+  `new CliRunner(adapters, opts)`)
+- **Parsers for `raw()` output:** `parseGitLog` (with `GIT_LOG_FORMAT`), `parsePorcelainV2`,
+  `parseLsRemote`, `parseLsTree`, `parseWorktreeList`, `parseGitProgress`, `parseLfsProgress`,
+  `parseKeyValue`, `parseLines`, `parseRecords`, `parseJson`
+
+### `type-git/lfs`
+
+- **Transfer:** `lfsPull`, `lfsPush`, `lfsFetch`, `lfsCheckout`, `lfsPreUpload`, `lfsPreDownload`
+- **State:** `lfsStatus`, `lfsLsFiles`, `lfsEnv`, `lfsVersion` (also from a context)
+- **Tracking:** `lfsTrack`, `lfsTrackList`, `lfsUntrack`
+- **Locks:** `lfsLock`, `lfsUnlock`, `lfsLocks`
+- **Maintenance:** `lfsPrune`, `lfsMigrateInfo`, `lfsMigrateImport`, `lfsMigrateExport`
+- **Hooks and filters:** `lfsInstall`, `lfsUninstall`, `globalLfsInstall`, `globalLfsUninstall`
+  (the last two from a context)
+
+### `type-git/plumbing`
+
+`revParse`, `lsTree`, `checkIgnore`, `showRef`, `refExists`, `symbolicRef`,
+`symbolicRefDelete`, `revListCount`, `isAncestor`, `mergeBase`, `mergeBaseForkPoint`,
+`mergeBaseIndependent`, `mergeBaseOctopus`
+
+### Runtime entries
+
+Each runtime entry has the same set for its runtime: `createContext`, the runtime adapters, the
+function that creates them, the exec and file system adapter classes, the function that returns
+the current runtime, and `SocketCredentialBridge`.
+
+- `type-git/node`: `createContext`, `node`, `createNodeAdapters`, `NodeExecAdapter`,
+  `NodeFsAdapter`, `currentNodeRuntime`, `SocketCredentialBridge`
+- `type-git/bun`: `createContext`, `bun`, `createBunAdapters`, `BunExecAdapter`, `BunFsAdapter`,
+  `currentBunRuntime`, `SocketCredentialBridge`
+- `type-git/deno`: `createContext`, `deno`, `createDenoAdapters`, `DenoExecAdapter`,
+  `DenoFsAdapter`, `currentDenoRuntime`, `SocketCredentialBridge`
+
+### `type-git/legacy` and `type-git/strict`
+
+- `type-git/legacy`: `checkout`, kept for compatibility
 - `type-git/strict`: `command(target, name, args)`, checked against Git's option grammar

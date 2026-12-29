@@ -1,7 +1,13 @@
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import {
+  checkedBooleanOrNo,
+  checkedOperand,
+  checkedOperands,
+  checkedOptionChoice,
+  checkedOptionValue,
+} from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import type { ExecOpts } from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { negotiationTipArgs, serverOptionArgs } from '../internal/transport.js';
 
@@ -28,20 +34,31 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   }
 
   // Existing options
+  checkedOptionChoice(
+    'pull',
+    'rebase',
+    opts?.rebase,
+    [true, false, 'merges', 'interactive', 'no'].includes(opts?.rebase as never),
+    "true, false, 'merges', 'interactive' or 'no'",
+  );
   if (opts?.rebase === true) {
     args.push('--rebase');
   } else if (opts?.rebase === 'merges') {
     args.push('--rebase=merges');
   } else if (opts?.rebase === 'interactive') {
     args.push('--rebase=interactive');
+  } else if (opts?.rebase === 'no') {
+    args.push('--no-rebase');
   }
 
   // A value outside the type would otherwise be dropped, leaving Git's configured behavior.
-  if (opts?.ff !== undefined && !['only', 'no', true, false].includes(opts.ff)) {
-    throw new GitArgumentError(
-      `pull: ff must be 'only', 'no', true or false (got ${JSON.stringify(opts.ff)})`,
-    );
-  }
+  checkedOptionChoice(
+    'pull',
+    'ff',
+    opts?.ff,
+    (['only', 'no', true, false] as unknown[]).includes(opts?.ff),
+    "'only', 'no', true or false",
+  );
   if (opts?.ff === 'only') {
     args.push('--ff-only');
   } else if (opts?.ff === 'no' || opts?.ff === false) {
@@ -52,7 +69,10 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--tags');
   }
 
-  if (opts?.prune) {
+  checkedBooleanOrNo('pull', 'prune', opts?.prune);
+  if (opts?.prune === 'no') {
+    args.push('--no-prune');
+  } else if (opts?.prune) {
     args.push('--prune');
   }
 
@@ -65,6 +85,13 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--quiet');
   }
 
+  checkedOptionChoice(
+    'pull',
+    'recurseSubmodules',
+    opts?.recurseSubmodules,
+    [true, false, 'yes', 'on-demand', 'no'].includes(opts?.recurseSubmodules as never),
+    "true, false, 'yes', 'on-demand' or 'no'",
+  );
   if (opts?.recurseSubmodules !== undefined) {
     if (opts.recurseSubmodules === true || opts.recurseSubmodules === 'yes') {
       args.push('--recurse-submodules=yes');
@@ -85,8 +112,17 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push('--compact-summary');
   }
 
+  checkedOptionChoice(
+    'pull',
+    'log',
+    opts?.log,
+    typeof opts?.log === 'boolean' || typeof opts?.log === 'number' || opts?.log === 'no',
+    "a boolean, a number or 'no'",
+  );
   if (opts?.log !== undefined) {
-    if (opts.log === true) {
+    if (opts.log === 'no') {
+      args.push('--no-log');
+    } else if (opts.log === true) {
       args.push('--log');
     } else if (typeof opts.log === 'number') {
       args.push(`--log=${opts.log}`);
@@ -105,19 +141,25 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(opts.commit ? '--commit' : '--no-commit');
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('pull', 'cleanup', opts.cleanup)}`);
   }
 
   if (opts?.verify !== undefined) {
     args.push(opts.verify ? '--verify' : '--no-verify');
   }
 
-  if (opts?.verifySignatures) {
+  checkedBooleanOrNo('pull', 'verifySignatures', opts?.verifySignatures);
+  if (opts?.verifySignatures === 'no') {
+    args.push('--no-verify-signatures');
+  } else if (opts?.verifySignatures) {
     args.push('--verify-signatures');
   }
 
-  if (opts?.autostash) {
+  checkedBooleanOrNo('pull', 'autostash', opts?.autostash);
+  if (opts?.autostash === 'no') {
+    args.push('--no-autostash');
+  } else if (opts?.autostash) {
     args.push('--autostash');
   }
 
@@ -134,8 +176,18 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     }
   }
 
+  checkedOptionChoice(
+    'pull',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
+  );
   if (opts?.gpgSign !== undefined) {
-    if (opts.gpgSign === true) {
+    if (opts.gpgSign === 'no') {
+      args.push('--no-gpg-sign');
+    } else if (opts.gpgSign === true) {
       args.push('-S');
     } else if (typeof opts.gpgSign === 'string') {
       args.push(`-S${opts.gpgSign}`);
@@ -180,12 +232,12 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(`--shallow-since=${since}`);
   }
 
-  if (opts?.shallowExclude) {
+  if (opts?.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push(`--shallow-exclude=${exclude}`);
+      args.push(`--shallow-exclude=${checkedOptionValue('pull', 'shallowExclude', exclude)}`);
     }
   }
 

@@ -148,8 +148,8 @@ await git.clone(ctx, url, './repo', {
 ## Error Handling
 
 type-git provides structured error information through the `GitError` class. Invalid arguments
-are rejected before Git runs, with a `GitArgumentError`. `GitArgumentError` does not extend
-`GitError`, so a `catch` that should handle both must check for both:
+are rejected before Git runs, with a `GitArgumentError`. `GitArgumentError` extends `GitError`
+(kind `'InvalidArgument'`), so check for it first when the two need different handling:
 
 ```typescript
 import { GitArgumentError, GitError } from 'type-git';
@@ -168,9 +168,11 @@ try {
 }
 ```
 
-When Git writes nothing to standard error, `error.message` is only `Git exited with code <n>`;
-some commands, such as `stash pop` on a conflict, report the reason on standard output, so look
-at `error.context.stdout` as well.
+When Git writes nothing to standard error, `error.message` is the first line of standard output
+that starts with `CONFLICT (` if there is one (as for `stash pop` on a conflict), otherwise
+`Git was stopped by <signal>` when a signal ended Git, and otherwise only
+`Git exited with code <n>`. Such commands report the rest on standard output, so look at
+`error.context.stdout` as well.
 
 ### GitError Structure
 
@@ -216,7 +218,7 @@ try {
 }
 ```
 
-`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort).
+`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort). `error.isUnresolvedConflict()` tells that Git refused because unmerged paths from an earlier conflict remain, `error.wouldOverwriteLocalChanges()` that the command would overwrite local changes, and `error.isNotRepository()` that Git found no repository. These checks read Git's English messages, so they are `false` for messages Git translated with `localizedMessages: true`.
 
 ### Available Categories
 

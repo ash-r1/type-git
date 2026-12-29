@@ -1,5 +1,6 @@
 import type { NewBranchName, RefSortKey } from '../core/literal-values.js';
 import {
+  checkedBooleanOrNo,
   checkedBranchOperand,
   checkedNewBranchName,
   checkedOperand,
@@ -238,7 +239,10 @@ export async function branchCreate(
     args.push('--force');
   }
 
-  if (opts?.track) {
+  checkedBooleanOrNo('branchCreate', 'track', opts?.track);
+  if (opts?.track === 'no') {
+    args.push('--no-track');
+  } else if (opts?.track) {
     args.push('--track');
   }
 

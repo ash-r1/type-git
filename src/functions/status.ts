@@ -1,3 +1,4 @@
+import { checkedBooleanOrNo, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -46,7 +47,10 @@ export async function status(
   args.push('--branch');
 
   // Show stash information
-  if (opts?.showStash) {
+  checkedBooleanOrNo('status', 'showStash', opts?.showStash);
+  if (opts?.showStash === 'no') {
+    args.push('--no-show-stash');
+  } else if (opts?.showStash) {
     args.push('--show-stash');
   }
 
@@ -71,8 +75,10 @@ export async function status(
   }
 
   // Submodule handling
-  if (opts?.ignoreSubmodules) {
-    args.push(`--ignore-submodules=${opts.ignoreSubmodules}`);
+  if (opts?.ignoreSubmodules !== undefined) {
+    args.push(
+      `--ignore-submodules=${checkedOptionValue('status', 'ignoreSubmodules', opts.ignoreSubmodules)}`,
+    );
   }
 
   // Rename detection
@@ -131,6 +137,9 @@ function parseStatus(stdout: string): StatusPorcelain {
     if (ab) {
       result.ahead = Number(ab[1]);
       result.behind = Number(ab[2]);
+    }
+    if (line === '# branch.ab +? -?') {
+      result.aheadBehindUnknown = true;
     }
     if (line.startsWith('# stash ')) {
       result.stash = Number(line.slice(8));

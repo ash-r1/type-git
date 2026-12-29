@@ -32,6 +32,31 @@ function describeType(value: unknown): string {
 }
 
 /**
+ * Throw unless `value` is undefined or one of the values its option type allows (`allowed` says
+ * so). The builders pick an argv word per known value, so a value outside the type, as an untyped
+ * caller can pass it, would otherwise be dropped without a word and leave Git's default.
+ */
+export function checkedOptionChoice(
+  command: string,
+  name: string,
+  value: unknown,
+  allowed: boolean,
+  expected: string,
+): void {
+  if (value !== undefined && !allowed) {
+    const got =
+      typeof value === 'string'
+        ? JSON.stringify(value)
+        : typeof value === 'number' || typeof value === 'boolean'
+          ? String(value)
+          : typeof value === 'bigint'
+            ? `${value}n`
+            : describeType(value);
+    throw new GitArgumentError(`${command}: ${name} must be ${expected} (got ${got}).`);
+  }
+}
+
+/**
  * Throw unless `value` is a primitive string.
  *
  * The checks below read a string, and the process spawn converts any other argv word to one. An
@@ -246,6 +271,34 @@ export function checkedOptionValue(command: string, name: string, value: string)
   if (value === '') {
     throw new GitArgumentError(
       `${command}: ${name} must not be empty; Git rejects an empty value here.`,
+    );
+  }
+  return value;
+}
+
+/**
+ * Throw unless `value` is undefined, a boolean or `'no'`: the forms of an option whose `'no'`
+ * passes its `--no-` form. Another string (such as `'false'`) would otherwise turn the option on.
+ */
+export function checkedBooleanOrNo(command: string, name: string, value: unknown): void {
+  checkedOptionChoice(
+    command,
+    name,
+    value,
+    typeof value === 'boolean' || value === 'no',
+    "a boolean or 'no'",
+  );
+}
+
+/**
+ * Return a git-lfs remote option unchanged, or throw when it is empty. git-lfs reads an empty
+ * remote as no remote and uses the default one, so the call would not reach the remote it names.
+ */
+export function checkedLfsRemote(command: string, value: string): string {
+  requireString(command, 'remote', value);
+  if (value === '') {
+    throw new GitArgumentError(
+      `${command}: remote must not be empty; leave it out to use the default remote.`,
     );
   }
   return value;

@@ -114,15 +114,15 @@ export async function tagCreate(
     args.push('--file', opts.file);
   }
 
-  if (opts?.trailer) {
+  if (opts?.trailer !== undefined) {
     const trailers = Array.isArray(opts.trailer) ? opts.trailer : [opts.trailer];
     for (const trailer of trailers) {
-      args.push('--trailer', trailer);
+      args.push('--trailer', checkedOptionValue('tagCreate', 'trailer', trailer));
     }
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('tagCreate', 'cleanup', opts.cleanup)}`);
   }
 
   // An empty localUser is forwarded: `-u ''` still asks Git to sign the tag.

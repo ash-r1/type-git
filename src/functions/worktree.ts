@@ -1,4 +1,5 @@
 import {
+  checkedBooleanOrNo,
   checkedExpiryDate,
   checkedNewBranchName,
   checkedOperand,
@@ -94,7 +95,10 @@ export async function worktreeAdd(
     args.push('--detach');
   }
 
-  if (opts?.track) {
+  checkedBooleanOrNo('worktreeAdd', 'track', opts?.track);
+  if (opts?.track === 'no') {
+    args.push('--no-track');
+  } else if (opts?.track) {
     args.push('--track');
   }
 

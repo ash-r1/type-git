@@ -98,8 +98,8 @@ export async function restore(
     args.push('--merge');
   }
 
-  if (opts?.conflict) {
-    args.push('--conflict', opts.conflict);
+  if (opts?.conflict !== undefined) {
+    args.push('--conflict', checkedOptionValue('restore', 'conflict', opts.conflict));
   }
 
   if (opts?.ignoreSkipWorktreeBits) {

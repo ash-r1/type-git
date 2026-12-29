@@ -1,4 +1,4 @@
-import { checkedRevision } from '../core/operands.js';
+import { checkedOptionChoice, checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
   BareDiffRange,
@@ -249,6 +249,13 @@ export async function diff(
     args.push('-R');
   }
 
+  checkedOptionChoice(
+    'diff',
+    'detectRewrites',
+    opts?.detectRewrites,
+    typeof opts?.detectRewrites === 'boolean' || typeof opts?.detectRewrites === 'string',
+    "a boolean or a similarity such as '50%'",
+  );
   if (opts?.detectRewrites !== undefined) {
     if (opts.detectRewrites === true) {
       args.push('-B');
@@ -257,6 +264,13 @@ export async function diff(
     }
   }
 
+  checkedOptionChoice(
+    'diff',
+    'detectRenames',
+    opts?.detectRenames,
+    typeof opts?.detectRenames === 'boolean' || typeof opts?.detectRenames === 'string',
+    "a boolean or a similarity such as '50%'",
+  );
   if (opts?.detectRenames !== undefined) {
     if (opts.detectRenames === true) {
       args.push('-M');
@@ -265,6 +279,13 @@ export async function diff(
     }
   }
 
+  checkedOptionChoice(
+    'diff',
+    'detectCopies',
+    opts?.detectCopies,
+    typeof opts?.detectCopies === 'boolean' || typeof opts?.detectCopies === 'string',
+    "a boolean or a similarity such as '50%'",
+  );
   if (opts?.detectCopies !== undefined) {
     if (opts.detectCopies === true) {
       args.push('-C');
@@ -300,8 +321,8 @@ export async function diff(
     args.push('--merge-base');
   }
 
-  if (opts?.wordDiff) {
-    args.push(`--word-diff=${opts.wordDiff}`);
+  if (opts?.wordDiff !== undefined) {
+    args.push(`--word-diff=${checkedOptionValue('diff', 'wordDiff', opts.wordDiff)}`);
   }
 
   if (target !== undefined) {
@@ -309,7 +330,9 @@ export async function diff(
   }
 
   const paths = opts?.paths === undefined ? [] : checkedPathList('diff', 'paths', opts.paths);
-  if (paths.length > 0) {
+  // The separator also comes after a target with no paths, so Git reads the target as a
+  // revision even when a file of the same name exists, instead of diffing that file.
+  if (paths.length > 0 || target !== undefined) {
     args.push('--', ...paths);
   }
 
@@ -347,6 +370,7 @@ export async function diff(
         status: code[0] as DiffEntry['status'],
         path,
         ...(renamed ? { oldPath, similarity: Number(code.slice(1)) } : {}),
+        ...(!renamed && code.length > 1 ? { dissimilarity: Number(code.slice(1)) } : {}),
       });
     }
     return { files };

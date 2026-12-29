@@ -1,3 +1,4 @@
+import { checkedBooleanOrNo } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { AddOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -77,7 +78,10 @@ export async function add(
     args.push('--refresh');
   }
 
-  if (opts?.ignoreErrors) {
+  checkedBooleanOrNo('add', 'ignoreErrors', opts?.ignoreErrors);
+  if (opts?.ignoreErrors === 'no') {
+    args.push('--no-ignore-errors');
+  } else if (opts?.ignoreErrors) {
     args.push('--ignore-errors');
   }
 
