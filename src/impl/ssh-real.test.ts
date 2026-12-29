@@ -134,7 +134,9 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
   function bareRepository(name: string, files: Record<string, Uint8Array | string>): string {
     const work = join(tempDir, `${name}-work`);
     const bare = join(tempDir, `${name}.git`);
-    execFileSync('git', ['init', '-q', '-b', 'main', work]);
+    // `init -b` arrived in Git 2.28; the legacy job runs Git 2.25.
+    execFileSync('git', ['init', '-q', work]);
+    execFileSync('git', ['-C', work, 'symbolic-ref', 'HEAD', 'refs/heads/main']);
     for (const [file, content] of Object.entries(files)) {
       writeFileSync(join(work, file), content);
     }

@@ -89,6 +89,9 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     await mkdir(home);
     git = { runtime: createNodeAdapters(), home, env: { GIT_TERMINAL_PROMPT: '0' } };
     await tg.globalLfsInstall(git, { skipRepo: true });
+    // In the global file rather than GIT_CONFIG_COUNT, which Git before 2.31 ignores (git-lfs then
+    // retries a failed smudge in clone 8 times); clone has no repository to set it in beforehand.
+    await tg.globalConfigSetRaw(git, 'lfs.transfer.maxretries', '1');
 
     const originPath = join(tempDir, 'origin.git');
     await tg.init(git, originPath, { bare: true, initialBranch: 'main' });
@@ -156,15 +159,6 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
   });
 
   it('classifies a failed smudge in clone like the same failure in lfsPull', async () => {
-    const smudging: GitContext = {
-      ...git,
-      env: {
-        ...git.env,
-        GIT_CONFIG_COUNT: '1',
-        GIT_CONFIG_KEY_0: 'lfs.transfer.maxretries',
-        GIT_CONFIG_VALUE_0: '1',
-      },
-    };
     const origin = pathToFileURL(join(tempDir, 'origin.git')).href;
     const cases: [LfsTestServer['fault'], GitErrorCategory, boolean][] = [
       ['cut-download', 'network', true],
@@ -172,9 +166,7 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     ];
     for (const [fault, category, retryable] of cases) {
       server.fault = fault;
-      const error = await failure(() =>
-        tg.clone(smudging, origin, join(tempDir, `smudge-${fault}`)),
-      );
+      const error = await failure(() => tg.clone(git, origin, join(tempDir, `smudge-${fault}`)));
       expect(error.context.stderr).toMatch(/Smudge error: /);
       expectCategory(error, category, retryable);
     }
