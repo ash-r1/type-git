@@ -88,7 +88,8 @@ export async function restore(
     args.push('--no-recurse-submodules');
   }
 
-  if (opts?.progress === true) {
+  // Git reports progress only to a terminal, or with --progress; `progress: false` still wins.
+  if (opts?.progress === true || (opts?.progress === undefined && opts?.onProgress)) {
     args.push('--progress');
   } else if (opts?.progress === false) {
     args.push('--no-progress');
@@ -118,6 +119,7 @@ export async function restore(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress: opts?.onProgress,
     env: lfsModeEnv(state),
   });
 }

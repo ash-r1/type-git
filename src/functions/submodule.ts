@@ -212,8 +212,15 @@ export async function submoduleUpdate(
     args.push(`--ref-format=${checkedOptionValue('submoduleUpdate', 'refFormat', opts.refFormat)}`);
   }
 
+  // Git reports the progress of cloning and fetching submodules only to a terminal, or with
+  // --progress.
+  if (opts?.onProgress) {
+    args.push('--progress');
+  }
+
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress: opts?.onProgress,
   });
 }
 
@@ -265,6 +272,11 @@ export async function submoduleAdd(
     args.push(`--ref-format=${opts.refFormat}`);
   }
 
+  // Git reports the progress of cloning the submodule only to a terminal, or with --progress.
+  if (opts?.onProgress) {
+    args.push('--progress');
+  }
+
   args.push(
     checkedOperand('submoduleAdd', 'url', url),
     checkedOperand('submoduleAdd', 'path', path),
@@ -272,6 +284,7 @@ export async function submoduleAdd(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress: opts?.onProgress,
   });
 }
 
