@@ -90,10 +90,10 @@ export async function restore(
 
   // Git reports a delayed filter's progress only to a terminal, or with --progress;
   // `progress: false` still wins.
-  if (
-    opts?.progress === true ||
-    (opts?.progress === undefined && (opts?.onProgress || opts?.onLfsProgress))
-  ) {
+  // Read each callback once, so a getter gives the argv and the runner the same one.
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (opts?.progress === true || (opts?.progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
   } else if (opts?.progress === false) {
     args.push('--no-progress');
@@ -123,8 +123,8 @@ export async function restore(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    onProgress: opts?.onProgress,
-    onLfsProgress: opts?.onLfsProgress,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

@@ -273,7 +273,9 @@ export async function submoduleAdd(
   }
 
   // Git reports the progress of cloning the submodule only to a terminal, or with --progress.
-  if (opts?.onProgress) {
+  // Read once, so a getter gives the argv and the runner the same callback.
+  const onProgress = opts?.onProgress;
+  if (onProgress) {
     args.push('--progress');
   }
 
@@ -284,7 +286,7 @@ export async function submoduleAdd(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    onProgress: opts?.onProgress,
+    onProgress,
   });
 }
 
