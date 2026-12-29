@@ -1,5 +1,66 @@
 # type-git
 
+## 0.12.15
+
+### Patch Changes
+
+- [#631](https://github.com/ash-r1/type-git/pull/631) [`c99744d`](https://github.com/ash-r1/type-git/commit/c99744dbbb8c339d66f8a47163d623a1139290d1) Thanks [@ash-r1](https://github.com/ash-r1)! - Add three checks to `GitError`, in the form of `isLockConflict()`, for refusals that keep
+  `category` `unknown`:
+
+  - `isUnresolvedConflict()`: Git refused because unmerged paths from an earlier conflict remain
+    (`error: Committing is not possible because you have unmerged files.`, the same for merging,
+    pulling, cherry-picking, reverting and rebasing, `fatal: Exiting because of an unresolved
+conflict.`, and checkout's `error: you need to resolve your current index first`).
+  - `wouldOverwriteLocalChanges()`: the command would overwrite or remove local changes or
+    untracked files (`error: Your local changes to the following files would be overwritten by
+...:`, `The following untracked working tree files would be overwritten by ...:` and the
+    per-entry and sequencer forms, also when the path in a per-entry form holds a line feed).
+  - `isNotRepository()`: Git found no repository (`fatal: not a git repository ...`), as for
+    `openRepo()` on a directory outside any repository.
+
+  They read Git's own English lines of `stderr` (checked with Git 2.30, 2.33, 2.34, 2.37, 2.38, 2.41, 2.42, 2.56.1 and 2.98.0), so
+  they are `false` for messages Git translated with `localizedMessages: true`. `rebase`, `pull
+--rebase` and `stash`, which refuse with `<path>: needs merge` or `cannot rebase: You have
+unstaged changes.`, and `openRepo()` on a path that does not exist are not recognized. `category`
+  is unchanged.
+
+- [#631](https://github.com/ash-r1/type-git/pull/631) [`c99744d`](https://github.com/ash-r1/type-git/commit/c99744dbbb8c339d66f8a47163d623a1139290d1) Thanks [@ash-r1](https://github.com/ash-r1)! - `GitError.category` of a failure caused by a lock file that already exists no longer depends on
+  the command or the Git release. Every error for which `isLockConflict()` is `true` (a left-over
+  `index.lock`, a ref, `packed-refs`, config or sequencer lock, or the reftable `cannot lock
+references`) now has category `permission`, as the `GitErrorCategory` documentation describes for
+  file locks, unless `stderr` also holds a message of a category that is checked first (such as a
+  `CONFLICT (content)` line, which stays `conflict`). Before, only lines that began with `error: cannot lock ref` were `permission`, so
+  `branchDelete()` on a locked ref was `permission` with Git before 2.44 and `unknown` from it
+  (`error: could not delete reference ...`), and `branchCreate()`, `commit()` and the index lock were
+  `unknown`. Other `cannot lock ref` failures (such as `is at <oid> but expected <oid>`) keep their
+  category as before.
+
+  A failure to write a file because of `Permission denied` is `permission` on Git's own `error:`
+  lines as well as `fatal:` lines, in Git's lowercase wording too (`unable to create '<path>'`), and
+  for `could not lock config file <file>: Permission denied` and `could not lock '<file>':
+Permission denied`. Lines that Git relays from the remote (`remote: error: cannot lock ref ...`,
+  `remote: error: unable to unlink ...`) are no longer `permission`: they are the remote's messages,
+  and the remote's `color.ui` setting could already color them out of the pattern.
+  `isRetryable()` stays `false` for all of these.
+
+- [#631](https://github.com/ash-r1/type-git/pull/631) [`c99744d`](https://github.com/ash-r1/type-git/commit/c99744dbbb8c339d66f8a47163d623a1139290d1) Thanks [@ash-r1](https://github.com/ash-r1)! - `remoteList()` now lists a remote that has no `url`, with empty URLs, as `git remote -v` does, and
+  leaves `fetchUrl` empty for a remote that has only a `pushurl` instead of reporting the push URL as
+  its fetch URL. The descriptions of the returned fields now say what Git returns in the other
+  states:
+
+  - `commitEx()` returns `'HEAD'` as the branch on a detached HEAD.
+  - `status()` returns `'(detached)'` as the branch on a detached HEAD, and leaves out
+    `ahead`/`behind` when the upstream is gone, or with `aheadBehind: false` when the branch
+    differs from its upstream.
+  - A stash entry made on a detached HEAD has the branch `'(no branch)'`.
+  - `tagShow()` returns the object the tag points to without peeling it.
+  - `branchList()` returns abbreviated commit names.
+
+  `diff()` with `nameStatus` (and `diffEx()`) now returns the score Git prints for a rewritten file
+  (`M100`, `T100` with `detectRewrites`) as `dissimilarity`, and `status()` sets
+  `aheadBehindUnknown: true` when, with `aheadBehind: false`, Git prints `# branch.ab +? -?`
+  because the branch differs from its upstream.
+
 ## 0.12.14
 
 ### Patch Changes
