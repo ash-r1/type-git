@@ -76,4 +76,25 @@ export const lsFilesConstraints = [
       'Git prints killed files without the mode, object and stage of an index entry, so a path that looks like that information could not be told apart from it; list them in separate calls.',
     source: contract,
   },
+
+  {
+    id: 'lsFiles.directory-others-or-killed',
+    kind: 'requiresAny',
+    when: active('directory'),
+    choices: [active('others'), active('killed')],
+    origin: 'type-git',
+    reason:
+      'directory changes only how untracked (others) and killed files are listed; Git ignores it without them.',
+    source: contract,
+  },
+  {
+    id: 'lsFiles.noEmptyDirectory-directory',
+    kind: 'requiresAny',
+    when: active('noEmptyDirectory'),
+    choices: [active('directory')],
+    origin: 'type-git',
+    reason:
+      'noEmptyDirectory changes only the directories that directory lists; Git ignores it without directory.',
+    source: contract,
+  },
 ] as const satisfies readonly Constraint[];

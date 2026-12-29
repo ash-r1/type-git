@@ -675,15 +675,17 @@
       ]
     },
     "total": "18596183472",
-    "accepted": "6277004928",
-    "nodes": 189,
+    "accepted": "3664020096",
+    "nodes": 247,
     "isolatedRuleWitnesses": {
       "lsFiles.ignored-others-or-cached": "{\"excludeStandard\":true,\"ignored\":true}",
       "lsFiles.ignored-exclude-pattern": "{\"ignored\":true,\"others\":true}",
       "lsFiles.withTree-stage": "{\"unmerged\":true,\"withTree\":\"value\"}",
       "lsFiles.recurseSubmodules-mode": "{\"recurseSubmodules\":true,\"withTree\":\"value\"}",
       "lsFiles.stage-untracked": "{\"others\":true,\"unmerged\":true}",
-      "lsFiles.stage-killed": "{\"killed\":true,\"unmerged\":true}"
+      "lsFiles.stage-killed": "{\"killed\":true,\"unmerged\":true}",
+      "lsFiles.directory-others-or-killed": "{\"directory\":true}",
+      "lsFiles.noEmptyDirectory-directory": "{\"noEmptyDirectory\":true}"
     }
   },
   {

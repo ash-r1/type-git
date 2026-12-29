@@ -425,6 +425,15 @@ describe('lsFiles', () => {
         GitArgumentError,
       );
     }
+    // The types refuse these two as well; Git ignores them there.
+    await expect(
+      // @ts-expect-error -- directory needs others or killed
+      lsFiles(repo, { directory: true }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      // @ts-expect-error -- noEmptyDirectory needs directory
+      lsFiles(repo, { others: true, noEmptyDirectory: true }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
     // Git lists the tracked file despite the pattern.
     expect((await run(repo, ['ls-files', '--exclude=a.txt'])).split('\n')).toContain('a.txt');
   });
