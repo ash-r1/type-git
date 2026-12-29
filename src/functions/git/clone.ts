@@ -108,7 +108,10 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   ];
 
   for (const [key, flag] of booleanFlags) {
-    if (opts[key]) {
+    // `local: 'no'` turns Git's local optimisation for a path off; `false` leaves Git's default.
+    if (key === 'local' && opts.local === 'no') {
+      args.push('--no-local');
+    } else if (opts[key]) {
       args.push(flag);
     }
   }

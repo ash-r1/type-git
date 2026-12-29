@@ -430,7 +430,7 @@ const NO_VALUES: Record<string, Record<string, unknown>> = {
     progress: false,
   },
   restore: { progress: false },
-  clone: { progress: false },
+  clone: { progress: false, local: 'no' },
   branchCreate: { track: 'no' },
   fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no', progress: false },
   pull: {

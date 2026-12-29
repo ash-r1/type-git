@@ -47,8 +47,15 @@ export type CloneOpts = CheckedOptions<
     progress?: boolean;
     /** Reject cloning a shallow repository. Needs Git 2.32 or later. */
     rejectShallow?: boolean;
-    /** Clone from a local repository (use hard links) */
-    local?: boolean;
+    /**
+     * How to clone a repository given as a local path. `true` passes `--local` (copy or hard-link
+     * the object directory, Git's default for a path). `'no'` passes `--no-local`: Git fetches
+     * the objects over the transport and writes them into packs, without hard links, as for a
+     * `file://` URL; `noHardlinks` and `shared` then have no effect, `depth` and the other shallow
+     * options apply, and `filter` is sent to the source (which needs `uploadpack.allowFilter`).
+     * `false` passes nothing and leaves Git's default.
+     */
+    local?: boolean | 'no';
     /** Don't use hard links for local clone */
     noHardlinks?: boolean;
     /**

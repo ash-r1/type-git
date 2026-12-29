@@ -155,7 +155,8 @@
       "local": [
         "undefined",
         "false",
-        "true"
+        "true",
+        "\"no\""
       ],
       "noHardlinks": [
         "undefined",
@@ -296,8 +297,8 @@
         "\"value\""
       ]
     },
-    "total": "130749104525385900960",
-    "accepted": "584315329919580000",
+    "total": "174332139367181201280",
+    "accepted": "779087106559440000",
     "nodes": 336,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",

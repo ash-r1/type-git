@@ -20,7 +20,7 @@ export const CLONE_DOMAINS = {
   quiet: [undefined, false, true],
   progress: [undefined, false, true],
   rejectShallow: [undefined, false, true],
-  local: [undefined, false, true],
+  local: [undefined, false, true, 'no'],
   noHardlinks: [undefined, false, true],
   shared: [undefined, false, true],
   jobs: [undefined, -1, 0, 1, 2, 1.5],
