@@ -16,8 +16,8 @@ import type {
   CommitOpts,
   DiffOpts,
   FetchOpts,
-  LsFilesOpts,
   LogOpts,
+  LsFilesOpts,
   MergeOpts,
   PullOpts,
   PushOpts,
@@ -520,7 +520,6 @@ export const STASH_APPLY_WITH_LABELS = {
   labelTheirs: 'theirs',
   labelBase: 'base',
 } satisfies Samples<StashApplyOpts & StashApplyLabelOpts>;
-
 
 export const LS_FILES = {
   cached: true,

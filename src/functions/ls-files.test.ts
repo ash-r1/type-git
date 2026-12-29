@@ -307,6 +307,33 @@ describe('lsFiles', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
+  it('refuses untracked entries in a listing with index fields', async () => {
+    const repo = await fixture();
+    // Git prints them without the fields, so they could not be told apart from the path.
+    for (const options of [
+      { others: true, stage: true },
+      { killed: true, unmerged: true },
+    ]) {
+      await expect(lsFiles(repo, options as never), JSON.stringify(options)).rejects.toThrow(
+        /lsFiles\.stage-/,
+      );
+    }
+  });
+
+  it('lists every index entry with stage, and only unmerged ones with unmerged', async () => {
+    const repo = await fixture();
+    const cached = paths(await lsFiles(repo));
+    await unlink(join(repo.workdir, cached[0] as string));
+    const listed = await lsFiles(repo, { deleted: true, stage: true, tags: true });
+    // The deleted file appears twice: as an index entry (H) and as deleted (R).
+    expect(paths(listed.filter((entry) => entry.tag === 'H'))).toEqual(cached);
+    expect(listed.filter((entry) => entry.tag === 'R').map((entry) => entry.path)).toEqual([
+      cached[0],
+    ]);
+    // No unmerged entries: unmerged narrows the cached listing to none.
+    expect(await lsFiles(repo, { cached: true, unmerged: true })).toEqual([]);
+  });
+
   it('refuses the combinations in which an option would change nothing', async () => {
     const repo = await fixture();
     const refused: object[] = [
@@ -314,9 +341,6 @@ describe('lsFiles', () => {
       { exclude: ['a.txt'] },
       { excludeStandard: true },
       { cached: true, excludeFrom: '.gitignore' },
-      // Untracked entries have no index fields to tell apart from the path.
-      { others: true, stage: true },
-      { killed: true, unmerged: true },
       { directory: true },
       { others: true, noEmptyDirectory: true },
       { errorUnmatch: true },

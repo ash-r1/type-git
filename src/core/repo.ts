@@ -144,8 +144,10 @@ export type LsTreeOpts = CheckedOptions<
 >;
 
 /**
- * Options for `lsFiles` (`git ls-files -z`). The selectors (`cached`, `deleted`, `modified`,
- * `others`, `ignored`, `killed`, `unmerged`) add up; with none, Git lists the cached files.
+ * Options for `lsFiles` (`git ls-files -z`). The selectors `cached`, `deleted`, `modified`,
+ * `others` and `killed` add up; with none, Git lists the cached files. `stage` also lists every
+ * index entry, `unmerged` limits the index listing to unmerged entries, and `ignored` keeps only
+ * the entries the exclude patterns match.
  *
  * The types refuse the combinations Git refuses and those that would mix entries without index
  * fields into a `stage` listing. Options that would change nothing in the combination given
@@ -170,9 +172,15 @@ export type LsFilesOpts = CheckedOptions<
     ignored?: boolean;
     /** List untracked files that block a checkout of the index, such as a file where a directory goes (`--killed`). Not with `stage` or `unmerged`. */
     killed?: boolean;
-    /** List unmerged entries, one per stage, with their mode, object and stage (`--unmerged`). */
+    /**
+     * List unmerged entries, one per stage, with their mode, object and stage (`--unmerged`). It
+     * limits the index listing (`cached`, `stage`) to unmerged entries instead of adding to it.
+     */
     unmerged?: boolean;
-    /** Return the mode, object name and stage of each index entry (`--stage`). */
+    /**
+     * Return the mode, object name and stage of each entry (`--stage`). Git then also lists every
+     * index entry, so with `deleted` or `modified` such a path appears twice.
+     */
     stage?: boolean;
     /** Return the status tag of each entry, such as `H` (cached) or `?` (untracked) (`-t`). */
     tags?: boolean;
@@ -187,7 +195,10 @@ export type LsFilesOpts = CheckedOptions<
      * An empty pattern is refused: Git ignores it.
      */
     exclude?: string[];
-    /** A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. */
+    /**
+     * A file of exclude patterns (`--exclude-from`), a relative path read from `repo.workdir`. With
+     * `others`, `ignored` or `killed`.
+     */
     excludeFrom?: string;
     /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others`, `ignored` or `killed`. */
     excludeStandard?: boolean;
@@ -196,7 +207,10 @@ export type LsFilesOpts = CheckedOptions<
      * Needs `paths`.
      */
     errorUnmatch?: boolean;
-    /** Also list the paths of this tree-ish that the index no longer has (`--with-tree`). Not with `stage` or `unmerged`. */
+    /**
+     * Also list the paths of this tree-ish that the index no longer has, and treat them as
+     * tracked, so `others` leaves them out (`--with-tree`). Not with `stage` or `unmerged`.
+     */
     withTree?: string;
     /**
      * List the files of active submodules too, with their path under the submodule's path
