@@ -219,11 +219,16 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
     );
     expect(result.aborted).toBe(true);
     expect(pid).toBeGreaterThan(0);
+    const t0 = Date.now();
     const gone = await waitUntil(() => !isAlive(pid), 20_000);
-    console.log(`DIAG grandchild=${pid} gone=${gone} at=${new Date().toISOString()}`);
+    const t1 = Date.now();
+    const late = gone || (await waitUntil(() => !isAlive(pid), 80_000));
+    console.log(
+      `DIAG grandchild=${pid} gone=${gone} ms=${t1 - t0} late=${late} total=${Date.now() - t0} at=${new Date().toISOString()}`,
+    );
     expect(gone).toBe(true);
     expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
-  }, 30_000);
+  }, 120_000);
 
   it.each([
     'kill',
