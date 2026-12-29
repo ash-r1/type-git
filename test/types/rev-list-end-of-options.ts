@@ -42,3 +42,15 @@ export type RevListRevisionBaseCases = readonly [
   Check<Refused<'rev-list', readonly [{ readonly operand: '~1' }, S]>>,
   Check<Refused<'rev-list', readonly [HEAD, { readonly operand: '^' }, S]>>,
 ];
+
+// Under --verify a ref selector after --default clears the default only when a ref matches, so
+// whether Git succeeds depends on the repository; strict leaves it to Git.
+export type RevParseSelectorAfterDefaultCases = readonly [
+  Check<
+    Accepted<
+      'rev-parse',
+      readonly [readonly ['--verify'], readonly ['--default', 'HEAD'], readonly ['--tags']]
+    >
+  >,
+  Check<Refused<'rev-parse', readonly [readonly ['--verify'], readonly ['--all']]>>,
+];

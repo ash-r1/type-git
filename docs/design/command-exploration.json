@@ -173014,62 +173014,6 @@
           }
         },
         {
-          "flag": "--all",
-          "rules": [
-            "cli.rev-parse.selector-after-default"
-          ],
-          "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ]
-          },
-          "total": "20",
-          "accepted": "16",
-          "isolatedRuleWitnesses": {
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
-          }
-        },
-        {
-          "flag": "--bisect",
-          "rules": [
-            "cli.rev-parse.selector-after-default"
-          ],
-          "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ]
-          },
-          "total": "20",
-          "accepted": "16",
-          "isolatedRuleWitnesses": {
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
-          }
-        },
-        {
           "flag": "-n",
           "rules": [
             "cli.rev-parse.repeat-after-dashdash-n"
@@ -173091,83 +173035,11 @@
           }
         },
         {
-          "flag": "--disambiguate",
-          "rules": [
-            "cli.rev-parse.selector-after-default"
-          ],
-          "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ]
-          },
-          "total": "20",
-          "accepted": "16",
-          "isolatedRuleWitnesses": {
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
-          }
-        },
-        {
-          "flag": "--glob",
-          "rules": [
-            "cli.rev-parse.selector-after-default"
-          ],
-          "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ]
-          },
-          "total": "20",
-          "accepted": "16",
-          "isolatedRuleWitnesses": {
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
-          }
-        },
-        {
           "flag": "--branches",
           "rules": [
-            "cli.rev-parse.exclude-hidden-branches",
-            "cli.rev-parse.selector-after-default"
+            "cli.rev-parse.exclude-hidden-branches"
           ],
           "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ],
             "exclude-hidden": [
               "undefined",
               "false",
@@ -173176,35 +173048,18 @@
               "\"uploadpack\""
             ]
           },
-          "total": "100",
-          "accepted": "32",
+          "total": "5",
+          "accepted": "2",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.exclude-hidden-branches": "{\"exclude-hidden\":\"fetch\"}",
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+            "cli.rev-parse.exclude-hidden-branches": "{\"exclude-hidden\":\"fetch\"}"
           }
         },
         {
           "flag": "--tags",
           "rules": [
-            "cli.rev-parse.exclude-hidden-tags",
-            "cli.rev-parse.selector-after-default"
+            "cli.rev-parse.exclude-hidden-tags"
           ],
           "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ],
             "exclude-hidden": [
               "undefined",
               "false",
@@ -173213,35 +173068,18 @@
               "\"uploadpack\""
             ]
           },
-          "total": "100",
-          "accepted": "32",
+          "total": "5",
+          "accepted": "2",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.exclude-hidden-tags": "{\"exclude-hidden\":\"fetch\"}",
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+            "cli.rev-parse.exclude-hidden-tags": "{\"exclude-hidden\":\"fetch\"}"
           }
         },
         {
           "flag": "--remotes",
           "rules": [
-            "cli.rev-parse.exclude-hidden-remotes",
-            "cli.rev-parse.selector-after-default"
+            "cli.rev-parse.exclude-hidden-remotes"
           ],
           "domains": {
-            "default": [
-              "undefined",
-              "\"\"",
-              "\"value\"",
-              "\"0b\"",
-              "\"1kb\""
-            ],
-            "no-revs": [
-              "undefined",
-              "true"
-            ],
-            "verify": [
-              "undefined",
-              "true"
-            ],
             "exclude-hidden": [
               "undefined",
               "false",
@@ -173250,11 +173088,10 @@
               "\"uploadpack\""
             ]
           },
-          "total": "100",
-          "accepted": "32",
+          "total": "5",
+          "accepted": "2",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.exclude-hidden-remotes": "{\"exclude-hidden\":\"fetch\"}",
-            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+            "cli.rev-parse.exclude-hidden-remotes": "{\"exclude-hidden\":\"fetch\"}"
           }
         },
         {

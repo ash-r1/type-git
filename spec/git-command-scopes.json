@@ -15745,57 +15745,11 @@
             "key": "exclude-hidden",
             "set": false
           }
-        ],
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
-          }
         ]
       },
       "--bisect": {
         "key": "bisect",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
-          }
-        ]
+        "value": "flag"
       },
       "--show-toplevel": {
         "key": "show-toplevel",
@@ -15875,30 +15829,7 @@
       },
       "--disambiguate": {
         "key": "disambiguate",
-        "value": "string",
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
-          }
-        ]
+        "value": "string"
       },
       "--glob": {
         "key": "glob",
@@ -15907,29 +15838,6 @@
           {
             "key": "exclude-hidden",
             "set": false
-          }
-        ],
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ]
       },
@@ -15969,27 +15877,6 @@
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
             "reason": "An --exclude-hidden still pending when --branches is reached is refused, because hidden-ref exclusions do not apply to --branches (exit 255)."
-          },
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ],
         "effects": [
@@ -16015,27 +15902,6 @@
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
             "reason": "An --exclude-hidden still pending when --tags is reached is refused, because hidden-ref exclusions do not apply to --tags (exit 255)."
-          },
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ],
         "effects": [
@@ -16061,27 +15927,6 @@
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
             "reason": "An --exclude-hidden still pending when --remotes is reached is refused, because hidden-ref exclusions do not apply to --remotes (exit 255)."
-          },
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ],
         "effects": [

@@ -42,7 +42,7 @@ command(git, 'rev-parse', [['--verify'], { operand: 'HEAD' }, { operand: 'side' 
 // @ts-expect-error A lone "^" is a bad revision when a value "--" is in argv.
 command(git, 'rev-parse', [['--revs-only'], { operand: '^' }, ['--default', '--']]);
 command(git, 'rev-parse', [['--verify'], ['--default', '--'], { operand: 'HEAD' }]);
-// @ts-expect-error Under --verify a ref selector after --default clears it.
+// A ref selector after --default clears it only when a ref matches, so this is left to Git.
 command(git, 'rev-parse', [['--verify'], ['--default', 'HEAD'], ['--all']]);
 command(git, 'rev-parse', [['--verify'], ['--all'], ['--default', 'HEAD']]);
 command(git, 'rev-parse', [['--verify'], ['--no-revs'], ['--default', 'HEAD'], ['--all']]);
