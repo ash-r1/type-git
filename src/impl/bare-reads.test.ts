@@ -326,7 +326,16 @@ describe('bare repository reads and ref updates', () => {
     }
     await tg.worktreeUnlock(bare, join(base, 'linked'));
     // An empty reason reaches Git, which records it as a lock without a reason.
-    await tg.worktreeLock(bare, join(base, 'linked'), { reason: '' });
+    const lockArgv: string[][] = [];
+    const audited = await tg.openBareRepo(
+      {
+        ...git,
+        audit: { onAudit: (event) => event.type === 'start' && lockArgv.push(event.argv) },
+      },
+      bare.gitDir,
+    );
+    await tg.worktreeLock(audited, join(base, 'linked'), { reason: '' });
+    expect(lockArgv.at(-1)?.slice(-3)).toEqual(['--reason', '', join(base, 'linked')]);
     if (atLeast('2.31.0')) {
       const [emptyReason] = await tg.worktreeList(bare);
       expect(emptyReason).toMatchObject({ locked: true });

@@ -5,6 +5,7 @@ import {
   checkedOperand,
   checkedOperands,
   checkedRevision,
+  checkedString,
   checkedWorktreeDefaultBranch,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
@@ -235,7 +236,7 @@ export async function worktreeLock(
   // An empty reason is passed too, as worktreeAdd passes an empty lockReason; Git then records
   // an empty reason, which is what a lock without --reason records.
   if (opts?.reason !== undefined) {
-    args.push('--reason', opts.reason);
+    args.push('--reason', checkedString('worktreeLock', 'reason', opts.reason));
   }
 
   args.push(checkedOperand('worktreeLock', 'path', path));

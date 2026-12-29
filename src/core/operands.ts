@@ -91,8 +91,9 @@ function stringsCopy(command: string, name: string, values: unknown): string[] {
 }
 
 /**
- * Return `value` unchanged, or throw when it is not a string. For option values joined to their
- * option (`--refs=<pattern>`), which Git cannot read as an option whatever they hold.
+ * Return `value` unchanged, or throw when it is not a string. For option values Git cannot read as
+ * an option whatever they hold: joined to their option (`--refs=<pattern>`), or the word after an
+ * option that takes the next word as its value (`--reason <text>`).
  */
 export function checkedString(command: string, name: string, value: unknown): string {
   requireString(command, name, value);
