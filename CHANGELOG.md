@@ -1,5 +1,55 @@
 # type-git
 
+## 0.12.14
+
+### Patch Changes
+
+- [#626](https://github.com/ash-r1/type-git/pull/626) [`97a2b0d`](https://github.com/ash-r1/type-git/commit/97a2b0dcd92015a2f9fbcdb30e4c7edaa58b4275) Thanks [@ash-r1](https://github.com/ash-r1)! - A value outside an option's type, as JavaScript callers or untyped input pass it, is now refused with a `GitArgumentError` instead of being dropped, which left Git's default or configured behavior in place. Calls that passed such values ran in the previous release and now throw:
+
+  - `pull()`: `rebase`, `recurseSubmodules`, `log`, `gpgSign`
+  - `merge()`: `log`, `gpgSign`
+  - `cherryPick()`, `revert()`, `rebase()`: `gpgSign` (a boolean, a key ID or `'no'`)
+  - `merge()`, `pull()`, `rebase()`, `revert()`, `cherryPick()`: an empty `gpgSign`, which used to become a bare `-S` and sign with the default key
+  - `fetch()`: `recurseSubmodules`
+  - `push()`: `recurseSubmodules` (an empty string included), `signed` (`'yes'` included; use `true`)
+  - `diff()`: `detectRenames`, `detectCopies`, `detectRewrites` (a boolean or a string such as `'50%'`)
+  - `lfsPull()`: an empty or `null` `remote`, which used to be dropped so that the default remote was used, and an `include` or `exclude` that is not an array (this used to fail with a `TypeError`)
+  - `lfsFetch()`, `lfsLock()`, `lfsUnlock()`, `lfsLocks()`: an empty `remote`, which used to be dropped so that the default remote was used; a `remote` that is not a string (such as `null`) is refused too
+  - An empty string where Git refuses one, or where no value of the type is empty, used to be dropped so that the command ran without the option. It is now refused in `status()` `ignoreSubmodules`, `diff()` `wordDiff`, `show()` `decorate`, `commit()` `trailer`, `cleanup` and `untrackedFiles`, `switch()` and `restore()` `conflict`, `merge()` and `pull()` `cleanup`, `fetch()` `filter`, `fetch()`, `pull()` and `clone()` `shallowExclude`, `cherryPick()`, `revert()` and `tagCreate()` `cleanup`, `tagCreate()` `trailer`, `checkout()` `conflict`, `rebase()` `whitespace`, and `configGetRaw()` and `globalConfigGetRaw()` `type`. `null` or another value that is not a string is refused in these options as well, except that `commit()` and `tagCreate()` `trailer` and `shallowExclude` also accept an array of strings. An empty `filter` used to fetch every object instead of failing, and an empty `shallowExclude` used to fetch the full history. An empty entry of an array (`commit()` and `tagCreate()` `trailer`, `shallowExclude`) was already passed to Git, which refused it; it is now refused before Git runs.
+  - `merge()` and `pull()` `ff`, and `remoteAdd()` `mirror`: a value outside the type whose text JSON cannot hold, such as a BigInt, is reported by its type in the `GitArgumentError`; it used to fail with a `TypeError` while the message was built.
+
+- [#626](https://github.com/ash-r1/type-git/pull/626) [`97a2b0d`](https://github.com/ash-r1/type-git/commit/97a2b0dcd92015a2f9fbcdb30e4c7edaa58b4275) Thanks [@ash-r1](https://github.com/ash-r1)! - Options whose default Git's configuration can turn on accept `'no'`, which passes their
+  `--no-<option>` form and overrides that configuration. `false` keeps its meaning: it passes nothing
+  (or, where it did before, the `--no-` form), so existing code behaves as before.
+
+  - `pull()`: `rebase: 'no'` (`--no-rebase`) merges whatever `pull.rebase` says; without a choice,
+    Git 2.33.1 and later refuse to reconcile divergent branches. Also `prune`, `autostash`,
+    `verifySignatures` and `log`.
+  - `fetch()`: `prune`, `pruneTags`, `writeCommitGraph`.
+  - `merge()`: `autostash`, `verifySignatures`, `log`. Unlike `rebase()`, where `autostash: false`
+    passes `--no-autostash`, `false` passes nothing here.
+  - `push()`: `followTags`, `forceIfIncludes`, `signed`.
+  - `branchCreate()`, `switch()`, `checkout()` and `worktreeAdd()`: `track` (`branch.autoSetupMerge`).
+  - `switch()` and `reset()`: `recurseSubmodules` (`submodule.recurse`).
+  - `rebase()`: `rebaseMerges` (`rebase.rebaseMerges`); `'no'` is accepted with `apply`, as Git does.
+  - `commit()`: `verbose` (`commit.verbose`); `status()`: `showStash` (`status.showStash`);
+    `show()`: `useMailmap` (`log.mailmap`); `add()`: `ignoreErrors` (`add.ignoreErrors`).
+  - `merge()`, `pull()`, `cherryPick()`, `revert()` and `rebase()`: `gpgSign: 'no'` (`--no-gpg-sign`,
+    overriding `commit.gpgSign`; `rebase()` before Git 2.27 still signs). The string `'no'` was passed as a key ID (`-Sno`) before.
+    `commit()` already has `noGpgSign`.
+  - The options that accept `'no'` now refuse a value outside their types, such as `'false'` (which used to turn the option on), with a `GitArgumentError` before running Git. The other values of each type are accepted as before, such as `pull()` `rebase: 'merges'`, a `log` count, or a `gpgSign` key ID. Before this release, a `'no'` from JavaScript was treated like any other string: it turned `prune`, `pruneTags`, `writeCommitGraph`, `autostash`, `verifySignatures`, `followTags`, `forceIfIncludes`, `track`, `recurseSubmodules`, `rebaseMerges`, `verbose`, `showStash`, `useMailmap` and `ignoreErrors` on, `gpgSign` passed it as the key ID `-Sno`, and `pull()` `rebase` and `log`, `merge()` `log` and `push()` `signed` dropped it. It now passes the `--no-` form.
+
+- [#627](https://github.com/ash-r1/type-git/pull/627) [`4a9a5ae`](https://github.com/ash-r1/type-git/commit/4a9a5aec42e5c060f042038823ffd47d2aec154b) Thanks [@ash-r1](https://github.com/ash-r1)! - **`checkout()` (`type-git/legacy`) no longer throws away local changes to a file whose name was passed as the branch.** Calling `checkout(repo, 'x')` to switch to a branch `x` used to restore the file `x` from the index instead, silently discarding its uncommitted changes, when no branch, tag or commit was named `x` (also with `guess: false` when only a remote-tracking branch had that name). The call now fails with Git's "invalid reference" error and leaves the file untouched.
+
+  A revision argument is now always read as a revision, even when a file or directory of the same name exists in the work tree. `log()` with `ref` and no `paths`, `diff()` with a target and no `paths`, `show()`, `revListCount()` (`type-git/plumbing`, also without a ref, for `HEAD`) and `checkout()` with a branch or commit (`type-git/legacy`) now end the revisions with `--`, and `revParse(repo, ref)` (`type-git/plumbing`) passes `--revs-only <ref> --`. Calls whose result changes:
+
+  - A name that only a tracked file or a directory has (no branch, tag or commit): `log()` listed the commits that changed it, `diff()` diffed it, `show()` showed `HEAD` limited to it, `revParse()` returned the name itself, and `checkout()` restored the file from the index, dropping its local changes. They now fail with Git's "bad revision" (`checkout()`: "invalid reference") error. For an untracked file, `log()`, `diff()` and `show()` returned empty output and `checkout()` failed with "pathspec did not match". `revListCount()` failed with Git's usage text and now fails with "bad revision".
+  - A name that is both a branch (or tag) and a file: `log()`, `diff()`, `show()` and `revListCount()` failed with "ambiguous argument … both revision and filename" and now use the revision. `revListCount()` without a ref did the same when a file is named `HEAD`.
+  - A name that is neither: the error is now "bad revision" instead of "ambiguous argument … unknown revision or path not in the working tree", and for `checkout()` "invalid reference" instead of "pathspec did not match".
+  - `checkout()` with `startPoint` that is not a commit: the error is now "invalid reference" instead of "is not a commit and a branch cannot be created from it".
+  - `checkout()` with a name that only a remote-tracking branch has and that is also a file: Git refused it as ambiguous and now switches to a new local tracking branch, as it does when no such file exists. With `guess: false` (or `checkout.guess=false`), `checkout()` restored the file from the index, dropping its local changes (or failed with "pathspec did not match" for an untracked file), and now fails with "invalid reference".
+  - `GitError.context.exitCode` of these refusals is now 128: `checkout()` exited 1 for "pathspec did not match", and `revListCount()` 129 for its usage text.
+
 ## 0.12.13
 
 ### Patch Changes
