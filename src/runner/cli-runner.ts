@@ -623,6 +623,8 @@ export class CliRunner {
   private credential: CredentialConfig | undefined;
   private readonly credentialBridge: CredentialBridgeAdapter | undefined;
   private credentialPlan: CredentialPlan;
+  /** A signal for every process this runner starts (see {@link CliRunner.withSignal}). */
+  private boundSignal: AbortSignal | undefined;
   private readonly audit: AuditConfig | undefined;
   private readonly configOverrides: readonly string[];
 
@@ -683,6 +685,23 @@ export class CliRunner {
     return this.derive({}, merged);
   }
 
+  /**
+   * A runner that hands `signal` to every process it starts, unless a call passes its own, and
+   * throws `GitError` with kind `Aborted` from any call the signal stopped. Runners derived from
+   * it keep the signal. For the probes of a single operation, such as opening a repository; a
+   * repository handle must not keep such a runner.
+   *
+   * @internal
+   */
+  public withSignal(signal: AbortSignal | undefined): CliRunner {
+    if (signal === undefined) {
+      return this;
+    }
+    const derived = this.derive({}, { ...this.baseEnv });
+    derived.boundSignal = signal;
+    return derived;
+  }
+
   private derive(options: CliRunnerOptions, mergedEnv: Record<string, string>): CliRunner {
     // A string would be spread into single characters, so the shapes are checked first.
     const mergedPathPrefix = [
@@ -734,6 +753,7 @@ export class CliRunner {
       derived.credential = this.credential;
       derived.credentialPlan = this.credentialPlan;
     }
+    derived.boundSignal = this.boundSignal;
     return derived;
   }
 
@@ -1227,6 +1247,35 @@ export class CliRunner {
 
   /** Validate per-call options, then spawn one Git or companion process and collect its result. */
   private async execute(
+    context: ExecutionContext,
+    args: string[],
+    opts: RunOptions | undefined,
+    binary: boolean,
+    executable?: CompanionExecutable,
+    internal = false,
+  ): Promise<RawResult<string | Uint8Array>> {
+    const bound = this.boundSignal;
+    if (bound === undefined || opts?.signal !== undefined) {
+      return await this.executeOnce(context, args, opts, binary, executable, internal);
+    }
+    const result = await this.executeOnce(
+      context,
+      args,
+      { ...opts, signal: bound },
+      binary,
+      executable,
+      internal,
+    );
+    if (result.aborted) {
+      const argv = executable
+        ? [this.companionBinaries[executable], ...args]
+        : this.buildArgv(context, args);
+      throw this.mapError(result as RawResult, context, argv);
+    }
+    return result;
+  }
+
+  private async executeOnce(
     context: ExecutionContext,
     args: string[],
     opts: RunOptions | undefined,

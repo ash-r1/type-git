@@ -44,6 +44,7 @@ const GIT_OPEN_OPTION_KEYS = optionKeys<GitOpenOptions>({
   lfs: true,
   untrusted: true,
   probeBare: true,
+  signal: true,
 });
 
 /**
@@ -1012,6 +1013,16 @@ export async function openAnyRepo(
 /** The public open functions, named in their argument errors. */
 type OpenFunctionName = 'openRepo' | 'openBareRepo' | 'openAnyRepo';
 
+/**
+ * Throw `GitError` kind `Aborted` when the open's signal is aborted: the filesystem steps of the
+ * open are not signal-aware, so the signal is checked again before a result or another error.
+ */
+function throwIfAborted(signal: AbortSignal | undefined, path: string): void {
+  if (signal?.aborted) {
+    throw new GitError('Aborted', 'Opening the repository was aborted', { workdir: path });
+  }
+}
+
 async function openRepository(
   fn: OpenFunctionName,
   ctx: GitContext,
@@ -1034,12 +1045,14 @@ async function openRepository(
   const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
+  // The open's own processes get the signal; the handle keeps repoRunner, without it.
+  const probeRunner = repoRunner.withSignal(opts?.signal);
   if (opts?.untrusted === true) {
     // Refused before any process starts.
-    assertNoRepositoryEnv(repoRunner, path);
+    assertNoRepositoryEnv(probeRunner, path);
     // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
     // Git than the context's.
-    const versionResult = await repoRunner.runOrThrow({ type: 'global' }, ['--version']);
+    const versionResult = await probeRunner.runOrThrow({ type: 'global' }, ['--version']);
     const gitVersion = gitVersionFromOutput(versionResult.stdout);
     if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
       throw new GitError(
@@ -1060,11 +1073,16 @@ async function openRepository(
   let result: RawResult;
   try {
     // Read in English, so a refusal for ownership is recognized below.
-    result = await repoRunner
+    result = await probeRunner
       .withOptions({ localizedMessages: false })
       .run({ type: 'worktree', workdir: path }, worktreeArgv);
   } catch (error) {
-    throw (await unopenablePath(error, path, ctx.runtime.fs, repoRunner, worktreeArgv)) ?? error;
+    if (error instanceof GitError && error.kind === 'Aborted') {
+      throw error;
+    }
+    const diagnosed = await unopenablePath(error, path, ctx.runtime.fs, probeRunner, worktreeArgv);
+    throwIfAborted(opts?.signal, path);
+    throw diagnosed ?? error;
   }
 
   if (result.exitCode !== 0) {
@@ -1076,14 +1094,14 @@ async function openRepository(
     }
     // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
     // without it, and only its success lets the `--git-dir` probe run.
-    const again = await repoRunner
+    const again = await probeRunner
       .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
       .run({ type: 'worktree', workdir: path }, worktreeArgv);
     if (again.exitCode !== 0) {
       throw notARepository(path, worktreeArgv, again, undefined);
     }
     // Try as git-dir directly
-    const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [
+    const bareResult = await probeRunner.run({ type: 'bare', gitDir: path }, [
       'rev-parse',
       '--is-bare-repository',
     ]);
@@ -1095,12 +1113,13 @@ async function openRepository(
     if (bareResult.stdout.trim() === 'true') {
       if (opts?.untrusted === true) {
         await assertDataOnlyRepoConfig(
-          repoRunner,
+          probeRunner,
           ctx.runtime.fs,
           { type: 'bare', gitDir: path },
           path,
         );
       }
+      throwIfAborted(opts?.signal, path);
       return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
     }
 
@@ -1124,7 +1143,7 @@ async function openRepository(
     // One allowance for the whole open, so each submodule does not start a new one.
     const budget = newModuleWalkBudget();
     await assertDataOnlyRepoConfig(
-      repoRunner,
+      probeRunner,
       ctx.runtime.fs,
       isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
       path,
@@ -1134,7 +1153,7 @@ async function openRepository(
     );
     if (!isBare) {
       await assertDataOnlySubmoduleConfigs(
-        repoRunner,
+        probeRunner,
         ctx.runtime.fs,
         path,
         path,
@@ -1147,8 +1166,10 @@ async function openRepository(
   if (isBare) {
     // For bare repositories, use the path directly as gitDir
     // (git-dir is typically '.' when queried from within a bare repo)
+    throwIfAborted(opts?.signal, path);
     return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
   }
 
+  throwIfAborted(opts?.signal, path);
   return createWorktreeRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
 }

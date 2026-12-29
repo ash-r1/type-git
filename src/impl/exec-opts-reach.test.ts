@@ -158,6 +158,11 @@ const CALLS: { [K in ExecNames]: Call } = {
   mergeEx: ({ repo, o }) => tg.mergeEx(repo, 'main', o),
   mv: ({ repo, o }) => tg.mv(repo, 'a', 'b', o),
   nameRev: ({ repo, o }) => tg.nameRev(repo, 'HEAD', o),
+  // `env` stays with the handle; `signal` applies only while opening (open-signal.test.ts).
+  openAnyRepo: ({ ctx, o, p }) => tg.openAnyRepo(ctx, p('repo'), { env: o.env, signal: o.signal }),
+  openBareRepo: ({ ctx, o, p }) =>
+    tg.openBareRepo(ctx, p('origin.git'), { env: o.env, signal: o.signal }),
+  openRepo: ({ ctx, o, p }) => tg.openRepo(ctx, p('repo'), { env: o.env, signal: o.signal }),
   pull: ({ repo, o }) => tg.pull(repo, o),
   push: ({ repo, o }) => tg.push(repo, o),
   raw: ({ repo, o }) => tg.raw(repo, ['status'], o),
@@ -233,10 +238,6 @@ const NO_EXEC_OPTS = [
   'isNonEmpty',
   'isWorktree',
   'nonEmpty',
-  // Their `env` is the handle's open-time env (kept for later calls), and they take no signal.
-  'openAnyRepo',
-  'openBareRepo',
-  'openRepo',
   'parseGitLog',
   'parseGitProgress',
   'parseJson',
@@ -314,7 +315,8 @@ const MULTI: Record<string, 'real' | 'old'> = {
 
 /**
  * The calls whose Git or Git LFS reports progress, with the callbacks each must call. Every
- * function takes `onProgress` and `onLfsProgress` with the other common options, but the others
+ * function but the open functions (which take `env` and `signal` only) takes `onProgress` and
+ * `onLfsProgress` with the other common options, but the others
  * start no Git that reports any. Git LFS reports none while it smudges files in a checkout.
  */
 const REPORTS_PROGRESS: Record<string, readonly Callback[]> = {
