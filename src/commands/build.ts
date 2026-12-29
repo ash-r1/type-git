@@ -646,10 +646,23 @@ function buildArguments(
       if (spec.conditionalCommand) {
         // The child command parses every retained word again, after the dropped marker. A typed
         // --end-of-options is retained for the child, whose revision parser consumes it and
-        // reads every later word but "--" as a revision.
-        const marker = pass.remaining.findIndex(
-          (word, index) => word === '--end-of-options' && remainingLiteral[index] !== true,
-        );
+        // reads every later word but "--" as a revision. A word that is the separate value of an
+        // option before it (--default --end-of-options) is that value, not the marker.
+        let marker = -1;
+        for (let index = 0; index < pass.remaining.length; index++) {
+          const word = pass.remaining[index]!;
+          if (remainingLiteral[index] === true) {
+            continue;
+          }
+          if (word === '--end-of-options') {
+            marker = index;
+            break;
+          }
+          const option = Object.hasOwn(spec.options, word) ? spec.options[word] : undefined;
+          if (option && option.value !== 'flag' && !option.value.startsWith('optional-')) {
+            index++;
+          }
+        }
         if (
           pass.literalOption ||
           remainingLiteral.some(

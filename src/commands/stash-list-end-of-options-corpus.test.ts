@@ -80,5 +80,24 @@ describe('stash list --end-of-options corpus', () => {
     expect(() => commandArguments('stash list', [{ operand: '-x' }] as never, true)).toThrow(
       GitArgumentError,
     );
+    // A marker word that is the separate value of an option before it is that value, so log
+    // still reads the later word as an option (--default --end-of-options -p prints patches).
+    expect(() =>
+      commandArguments(
+        'stash list',
+        [['--default', '--end-of-options'], { operand: '-p' }] as never,
+        true,
+      ),
+    ).toThrow(GitArgumentError);
+    expect(
+      commandArguments(
+        'stash list',
+        [['--default', '--end-of-options'], E, { operand: '-p' }] as never,
+        true,
+      ),
+    ).toEqual(['stash', 'list', '--default', '--end-of-options', '--end-of-options', '-p']);
+    expect(
+      commandArguments('stash list', [['--default', 'HEAD'], E, { operand: '-p' }] as never, true),
+    ).toEqual(['stash', 'list', '--default', 'HEAD', '--end-of-options', '-p']);
   });
 });
