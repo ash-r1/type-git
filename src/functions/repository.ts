@@ -31,6 +31,8 @@ export async function raw(
   if (isGitContext(target)) {
     return await rawInContext(target, argv, opts);
   }
+  // The call's env goes to the runner as a run option: raw() applies it over all of type-git's
+  // own settings.
   const { runner, context } = repoStateOf(target, 'repositoryOrContext');
   const { throwOnNonZero, runOpts } = splitRawOpts(opts);
   return throwOnNonZero

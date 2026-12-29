@@ -1,10 +1,44 @@
 import type { CommitLiterals } from '../../core/literal-values.js';
 import type { CommitOpts, CommitResult, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitError } from '../../core/types.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { repoStateOf } from '../../internal/repo-state.js';
 import { outputLine, parseRecords } from '../../parsers/index.js';
 import { branchCurrent } from '../branch.js';
 import { commit } from '../commit.js';
+
+/** The keys of commit()'s options, read once before commitEx awaits. */
+const COMMIT_OPTION_KEYS = [
+  ...optionKeys<CommitOpts>({
+    message: true,
+    allowEmpty: true,
+    amend: true,
+    all: true,
+    author: true,
+    date: true,
+    noVerify: true,
+    gpgSign: true,
+    noGpgSign: true,
+    quiet: true,
+    verbose: true,
+    file: true,
+    reuseMessage: true,
+    fixup: true,
+    squash: true,
+    resetAuthor: true,
+    trailer: true,
+    signoff: true,
+    cleanup: true,
+    include: true,
+    only: true,
+    noPostRewrite: true,
+    untrackedFiles: true,
+    pathspecFromFile: true,
+    pathspecFileNul: true,
+    allowEmptyMessage: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Create a commit and read it back
@@ -34,11 +68,15 @@ export function commitEx<
 ): Promise<CommitResult>;
 export async function commitEx(
   repo: WorktreeRepo,
-  opts?: CommitOpts & ExecOpts,
+  options?: CommitOpts & ExecOpts,
 ): Promise<CommitResult> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
-  await commit(repo, opts);
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  // Read once, before the first await: commit() and every later process get the same values.
+  const opts = snapshotOptions(options, COMMIT_OPTION_KEYS);
+  const runner = repoRunner.forCall(opts?.env);
+  const env = opts?.env;
   const signal = opts?.signal;
+  await commit(repo, opts);
 
   // HEAD^@ lists the parents (none for a root commit), in order.
   const [hash = '', firstParent] = (
@@ -47,7 +85,7 @@ export async function commitEx(
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '');
-  const branch = (await branchCurrent(repo, { signal })) ?? 'HEAD';
+  const branch = (await branchCurrent(repo, { signal, env })) ?? 'HEAD';
 
   const stats = await runner.runOrThrow(
     context,

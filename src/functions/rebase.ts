@@ -35,7 +35,8 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
  */
 export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('rebase', opts);
   // --continue commits the resolved step through an editor for its message; with no terminal
   // that fails. See CONTINUE_WITHOUT_EDITOR.

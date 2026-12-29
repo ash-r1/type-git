@@ -245,7 +245,8 @@ export async function grep(
     mode.push('-o');
   }
   const { args, revs } = grepArgs('grep', patterns, opts, mode);
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // The binary file report is a translated message, so it is read untranslated.
   const result = await runner.run(context, args, {
     signal: opts?.signal,
@@ -280,7 +281,8 @@ export async function grepFiles(
   opts?: GrepFilesOpts & ExecOpts,
 ): Promise<GrepFile[]> {
   const { args, revs } = grepArgs('grepFiles', patterns, opts, [opts?.withoutMatch ? '-L' : '-l']);
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // Error lines are recognised by their untranslated prefix.
   const result = await runner.run(context, args, {
     signal: opts?.signal,

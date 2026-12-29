@@ -23,7 +23,8 @@ import { negotiationTipArgs, serverOptionArgs } from '../internal/transport.js';
  */
 export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('pull', opts);
   const args = ['pull'];
 

@@ -38,6 +38,12 @@ A context is a plain object: the runtime adapters plus settings such as `env`, `
 clones or initializes a repository, or adds a worktree. Only handles that type-git created are accepted, because a
 handle also carries the context it was opened with.
 
+Every function also takes `env` in its options for that call only, such as
+`git.fetch(repo, { env: { GIT_SSH_COMMAND: 'ssh -i deploy_key' } })`. It is laid over the
+context's `env` and reaches every Git process the call starts; a handle that the call returns
+does not keep it. The [adapters guide](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#per-call-environment)
+lists what it can and cannot change.
+
 ## Type Safety Philosophy
 
 type-git provides strong type guarantees at every level:

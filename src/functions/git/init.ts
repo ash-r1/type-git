@@ -58,7 +58,8 @@ export async function init(
 ): Promise<WorktreeRepo | BareRepo> {
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, INIT_OPTION_KEYS);
-  const runner = contextRunner(ctx);
+  const baseRunner = contextRunner(ctx);
+  const runner = baseRunner.forCall(opts?.env);
   validateOptions('init', opts);
   if (path === '') {
     throw new GitArgumentError('init: path must not be empty; Git cannot create an empty path.');
@@ -163,10 +164,10 @@ export async function init(
   }
 
   if (opts?.bare) {
-    return createBareRepo(runner, path);
+    return createBareRepo(baseRunner, path);
   }
 
-  return createWorktreeRepo(runner, path);
+  return createWorktreeRepo(baseRunner, path);
 }
 
 /**

@@ -111,7 +111,8 @@ export async function revParse(
     | (ExclusiveQuery<{ localEnvVars: true }> & ExecOpts),
   opts?: RevParseAnyRefOpts & ExecOpts,
 ): Promise<string | boolean | string[] | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall((typeof refOrOpts === 'string' ? opts : refOrOpts)?.env);
   const args: string[] = ['rev-parse'];
 
   // Handle ref string case (first overload)

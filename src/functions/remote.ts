@@ -28,7 +28,8 @@ import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
  * Wraps: `git remote -v`
  */
 export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInfo[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.runOrThrow(context, ['remote', '-v'], {
     signal: opts?.signal,
   });
@@ -98,7 +99,8 @@ export async function remoteAdd(
   url: string,
   opts?: RemoteAddOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('remoteAdd', opts);
   validateInput('remoteAdd', { name, track: opts?.track, fetch: opts?.fetch }, 'remoteAdd');
   const args = ['remote', 'add'];
@@ -144,7 +146,8 @@ export async function remoteAdd(
  * Wraps: `git remote remove <name>`
  */
 export async function remoteRemove(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     ['remote', 'remove', checkedOperand('remoteRemove', 'name', name)],
@@ -165,7 +168,8 @@ export async function remoteRename(
   newName: string,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateInput('remoteRename', { operands: [oldName, newName] }, 'remoteRename');
   await runner.runOrThrow(
     context,
@@ -208,7 +212,8 @@ export async function remoteGetUrl(
   name: string,
   opts?: RemoteGetUrlOpts & ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'get-url'];
 
   if (opts?.push) {
@@ -254,7 +259,8 @@ export async function remoteSetUrl(
   url: string,
   opts?: RemoteUrlOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'set-url'];
 
   if (opts?.push) {
@@ -282,7 +288,8 @@ export async function remoteSetHead(
   branch?: string,
   opts?: RemoteSetHeadOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('remoteSetHead', opts);
   validateInput(
     'remoteSetHead',
@@ -329,7 +336,8 @@ export async function remoteShow(
   remote: string,
   opts?: RemoteShowOpts & ExecOpts,
 ): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'show'];
 
   if (opts?.noQuery) {
@@ -355,7 +363,8 @@ export async function remotePrune(
   remote: string,
   opts?: RemotePruneOpts & ExecOpts,
 ): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'prune'];
 
   if (opts?.dryRun) {
@@ -395,7 +404,8 @@ export async function remoteUpdate(
   remotes?: string[],
   opts?: RemoteUpdateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'update'];
 
   if (opts?.prune) {
@@ -429,7 +439,8 @@ export async function remoteSetBranches(
   branches: string[],
   opts?: RemoteSetBranchesOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'set-branches'];
 
   if (opts?.add) {

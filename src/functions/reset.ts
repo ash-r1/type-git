@@ -40,7 +40,8 @@ export async function reset(
   opts?: ResetOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('reset', opts);
   const args = ['reset'];
 

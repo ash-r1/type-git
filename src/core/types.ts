@@ -166,12 +166,32 @@ export type ExecOpts = {
   onProgress?: ((progress: GitProgress) => void) | undefined;
   /** LFS progress callback (for LFS transfer operations) */
   onLfsProgress?: ((progress: LfsProgress) => void) | undefined;
+  /**
+   * Extra environment variables for this call only. They are laid over the environment that the
+   * context and open options resolve (`env`, `inheritEnv`), as the context's own `env` is, and
+   * reach every Git process the call starts, internal probes included. They do not persist:
+   * a handle the call returns (`clone`, `init`, `worktreeAdd`) runs later commands without them.
+   *
+   * Settings type-git applies after the context's `env` still hold: untranslated messages
+   * (`GIT_TEXTDOMAINDIR`, unless the context sets `localizedMessages`), `home`, `pathPrefix`, and
+   * the variables a function sets for its own output (such as `GIT_LITERAL_PATHSPECS` or
+   * `GIT_LFS_SKIP_SMUDGE`). `raw()` and `command()` apply their `env` last instead, over all of
+   * these. Variables that redirect Git (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, ...) take
+   * effect as in Git itself; see the adapters guide. Names must be non-empty, not `__proto__`,
+   * and contain neither `=` nor NUL; values must be strings without NUL.
+   *
+   * @example
+   * ```ts
+   * await git.fetch(repo, { env: { GIT_SSH_COMMAND: 'ssh -i ~/.ssh/deploy_key' } });
+   * ```
+   */
+  env?: Record<string, string> | undefined;
 };
 
 /**
  * Options for `raw()` and `command()` from `type-git/strict` calls.
  *
- * Extends {@link ExecOpts} with standard input and a per-call environment overlay.
+ * Extends {@link ExecOpts} with standard input, and applies `env` last (see its description).
  */
 export type CommandExecOpts = ExecOpts & {
   /**
@@ -208,8 +228,10 @@ export type CommandExecOpts = ExecOpts & {
    * Extra environment variables for this call only, applied on top of the environment
    * resolved from context and open options (`env`, `inheritEnv`, `home`, `pathPrefix`).
    * Values here win over those settings, apply to any internal probe the call starts, and do
-   * not persist to later calls. Names must be non-empty, not `__proto__`, and contain neither `=` nor NUL;
-   * values must be strings without NUL.
+   * not persist to later calls. Unlike `ExecOpts.env` of the other functions, it is applied after
+   * type-git's own settings, so it also replaces `GIT_TEXTDOMAINDIR`, `HOME` and `PATH`. Names
+   * must be non-empty, not `__proto__`, and contain neither `=` nor NUL; values must be strings
+   * without NUL.
    *
    * @example
    * ```ts

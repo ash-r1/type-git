@@ -33,7 +33,8 @@ export async function restore(
   opts?: RestoreOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validatePathInput('restore', paths, opts);
   validateInput(
     'restorePaths',

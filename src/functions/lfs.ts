@@ -49,7 +49,12 @@ import {
   refusedKeys,
   snapshotOptions,
 } from '../internal/options-snapshot.js';
-import { checkedLfsMode, isGitContext, repoStateOf } from '../internal/repo-state.js';
+import {
+  checkedLfsMode,
+  isGitContext,
+  repoStateOf,
+  withoutCallEnv,
+} from '../internal/repo-state.js';
 import { outputLines } from '../parsers/index.js';
 import { lfsVersionInContext } from './git/lfs.js';
 import { checkedPathList } from './shared.js';
@@ -84,7 +89,8 @@ export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
  */
 export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPull', opts);
   if (state.lfsMode === 'disabled') {
     return;
@@ -122,7 +128,8 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
  */
 export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPush', opts);
   if (state.lfsMode === 'disabled') {
     return;
@@ -189,9 +196,14 @@ export async function lfsStatus(
   repo: WorktreeRepo,
   opts?: LfsStatusOpts & ExecOpts,
 ): Promise<LfsStatus> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('lfsStatus', opts);
-  const result = await runner.runOrThrow(context, ['lfs', 'status', '--json'], opts);
+  const result = await runner.runOrThrow(
+    context,
+    ['lfs', 'status', '--json'],
+    withoutCallEnv(opts),
+  );
   return parseLfsStatusJson(result.stdout);
 }
 
@@ -210,7 +222,8 @@ const WHEN_UNVERIFIED: ReadonlyMap<string, 'halt' | 'continue'> = new Map([
  */
 export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   if (state.lfsMode === 'disabled') {
     return;
   }
@@ -266,7 +279,8 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
  */
 export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsFetch', opts);
   if (state.lfsMode === 'disabled') {
     return;
@@ -350,7 +364,8 @@ export async function lfsInstall(
   repo: WorktreeRepo,
   opts?: RepoLfsInstallOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['lfs', 'install'];
 
   if (opts?.force) {
@@ -394,7 +409,8 @@ export async function lfsUninstall(
   repo: WorktreeRepo,
   opts?: RepoLfsUninstallOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['lfs', 'uninstall'];
 
   // Use --worktree if specified, otherwise default to --local
@@ -421,7 +437,8 @@ export async function lfsLsFiles(
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, LFS_LS_FILES_OPTION_KEYS);
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsLsFiles', opts);
   if (state.lfsMode === 'disabled') {
     return [];
@@ -499,7 +516,8 @@ export async function lfsTrack(
   patterns: string | string[],
   opts?: LfsTrackOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['lfs', 'track'];
 
   if (opts?.verbose) {
@@ -537,7 +555,8 @@ export async function lfsTrack(
  */
 export async function lfsTrackList(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsTrackEntry[]> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   if (state.lfsMode === 'disabled') {
     return [];
   }
@@ -567,7 +586,8 @@ export async function lfsUntrack(
   patterns: string | string[],
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['lfs', 'untrack'];
 
   const patternList = Array.isArray(patterns) ? patterns : [patterns];
@@ -589,7 +609,8 @@ export async function lfsLock(
   opts?: LfsLockOpts & ExecOpts,
 ): Promise<LfsLockEntry> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   if (state.lfsMode === 'disabled') {
     throw new Error('LFS is disabled');
   }
@@ -649,7 +670,8 @@ export async function lfsUnlock(
   opts?: LfsUnlockOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   if (state.lfsMode === 'disabled') {
     return;
   }
@@ -695,7 +717,8 @@ export async function lfsLocks(
   opts?: LfsLocksOpts & ExecOpts,
 ): Promise<LfsLockEntry[]> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   if (state.lfsMode === 'disabled') {
     return [];
   }
@@ -805,7 +828,8 @@ export async function lfsCheckout(
   opts?: LfsCheckoutOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   // Options are refused the same way whether or not Git LFS is enabled.
   validateOptions('lfsCheckout', opts);
   validateInput('lfsCheckout', { ...opts, patterns });
@@ -848,7 +872,8 @@ export async function lfsMigrateInfo(
   opts?: LfsMigrateInfoOpts & ExecOpts,
 ): Promise<string> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsMigrateInfo', opts);
   if (state.lfsMode === 'disabled') {
     return '';
@@ -880,7 +905,8 @@ export async function lfsMigrateImport(
   opts?: LfsMigrateImportOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsMigrateImport', opts);
   if (state.lfsMode === 'disabled') {
     return;
@@ -925,7 +951,8 @@ export async function lfsMigrateExport(
   opts: LfsMigrateExportOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsMigrateExport', opts);
   if (state.lfsMode === 'disabled') {
     return;
@@ -992,7 +1019,8 @@ function appendMigrateArgs(
  * Wraps: `git lfs env`
  */
 export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEnvInfo> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.runOrThrow(context, ['lfs', 'env'], {
     signal: opts?.signal,
   });
@@ -1090,7 +1118,8 @@ export async function lfsVersion(
   if (isGitContext(target)) {
     return await lfsVersionInContext(target, opts);
   }
-  const { runner, context } = repoStateOf(target, 'worktreeOrContext');
+  const { runner: repoRunner, context } = repoStateOf(target, 'worktreeOrContext');
+  const runner = repoRunner.forCall(opts?.env);
   const result = await runner.runOrThrow(context, ['lfs', 'version'], {
     signal: opts?.signal,
   });

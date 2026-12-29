@@ -17,7 +17,8 @@ import { checkedPathList } from './shared.js';
  * ```
  */
 export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('log', opts);
   const base = opts?.useMailmap
     ? GIT_LOG_FORMAT.replace('%an', '%aN')

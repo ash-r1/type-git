@@ -60,7 +60,8 @@ export async function showRef(
   repo: Repo,
   options?: ShowRefOpts & ExecOpts,
 ): Promise<ShowRefEntry[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(options?.env);
   // Read once: the stderr check after the run must judge the search that ran.
   const opts = options && {
     head: options.head,

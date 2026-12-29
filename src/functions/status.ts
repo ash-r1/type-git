@@ -21,7 +21,8 @@ export async function status(
   repo: WorktreeRepo,
   opts?: StatusOpts & ExecOpts,
 ): Promise<StatusPorcelain> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('status', opts);
   const args = ['status', '--porcelain=v2', '-z'];
 

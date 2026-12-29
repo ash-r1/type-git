@@ -50,7 +50,8 @@ export async function lsTree(
   treeish: string,
   opts?: LsTreeOpts & ExecOpts,
 ): Promise<LsTreeEntry[] | string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('lsTree', opts);
   const args: string[] = ['ls-tree', '-z'];
 
