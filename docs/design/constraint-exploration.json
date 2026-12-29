@@ -1148,16 +1148,16 @@
       ]
     },
     "total": "688719562932073881600",
-    "accepted": "3141279213647662080",
+    "accepted": "2231961546539128320",
     "nodes": 160,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
       "fetch.deepen-unshallow": "{\"deepen\":1,\"unshallow\":true}",
-      "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"value\",\"unshallow\":true}",
+      "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "fetch.all-remote": "{\"all\":true,\"remote\":\"\"}",
-      "fetch.all-refspec": "{\"all\":true,\"refspec\":\"\"}",
-      "fetch.refspec-remote": "{\"refspec\":\"value\"}",
+      "fetch.all-refspec": "{\"all\":true,\"refspec\":[]}",
+      "fetch.refspec-remote": "{\"refspec\":\"\"}",
       "fetch.tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
       "fetch.unsupported": null,
       "fetch.depth": "{\"depth\":1.5}",
@@ -1337,8 +1337,8 @@
       "push.delete-tags": "{\"deleteRefs\":true,\"refspec\":\"value\",\"remote\":\"value\",\"tags\":true}",
       "push.delete-refs": "{\"deleteRefs\":true}",
       "push.refspec-remote": "{\"refspec\":\"value\"}",
-      "push.tag-shorthand": "{\"refspec\":\"\"}",
-      "push.delete-names": "{\"deleteRefs\":true,\"refspec\":\"\"}",
+      "push.tag-shorthand": "{\"refspec\":\"\",\"remote\":\"value\"}",
+      "push.delete-names": "{\"deleteRefs\":true,\"refspec\":\"\",\"remote\":\"value\"}",
       "push.option-newline": "{\"pushOption\":\"a\\nb\"}"
     }
   },
@@ -2397,7 +2397,7 @@
       ]
     },
     "total": "602516344492800",
-    "accepted": "154720247076864",
+    "accepted": "154720246880256",
     "nodes": 467,
     "isolatedRuleWitnesses": {
       "merge.abort-continue-quit": "{\"continue\":true,\"quit\":true}",
@@ -2696,14 +2696,14 @@
       ]
     },
     "total": "468604790618983069040640000",
-    "accepted": "472264843153422090240000",
+    "accepted": "352012221054171095040000",
     "nodes": 267,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",
-      "pull.refspec-remote": "{\"refspec\":\"value\"}",
+      "pull.refspec-remote": "{\"refspec\":\"\"}",
       "pull.branch-refspec": "{\"branch\":\"\",\"refspec\":\"\",\"remote\":\"value\"}",
       "pull.refspec-tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
-      "pull.depth-shallow-since-exclude": "{\"shallowSince\":\"value\",\"unshallow\":true}",
+      "pull.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "pull.all-remote": "{\"all\":true,\"remote\":\"value\"}",
       "pull.tag-shorthand": "{\"branch\":\"tag\",\"remote\":\"value\"}",
       "pull.cleanup": "{\"cleanup\":\"value\"}",
@@ -3474,7 +3474,7 @@
       ]
     },
     "total": "98827743405431520",
-    "accepted": "5789622958571520",
+    "accepted": "5787800941424640",
     "nodes": 1033,
     "isolatedRuleWitnesses": {
       "rebase.action-alone": "{\"skip\":true,\"verbose\":true}",

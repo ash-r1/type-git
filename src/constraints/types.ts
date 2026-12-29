@@ -95,6 +95,8 @@ type Nonempty<V> = V extends readonly unknown[]
     : V extends Date
       ? V
       : never;
+/** Like Nonempty, but an empty string counts: the convenience API sends it to Git. */
+type Sent<V> = V extends readonly unknown[] ? Nonempty<V> : V extends string | Date ? V : never;
 type Elements<V> = V extends readonly (infer E)[] ? E : never;
 type Membership<
   T,
@@ -712,14 +714,16 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
                                                     ? Inactive<T, P['key']>
                                                     : P['test'] extends 'nonempty'
                                                       ? { [K in P['key']]-?: Nonempty<T[K]> }
-                                                      : P['test'] extends 'present'
-                                                        ? {
-                                                            [K in P['key']]-?: Exclude<
-                                                              T[K],
-                                                              undefined
-                                                            >;
-                                                          }
-                                                        : Active<T, P['key']>
+                                                      : P['test'] extends 'sent'
+                                                        ? { [K in P['key']]-?: Sent<T[K]> }
+                                                        : P['test'] extends 'present'
+                                                          ? {
+                                                              [K in P['key']]-?: Exclude<
+                                                                T[K],
+                                                                undefined
+                                                              >;
+                                                            }
+                                                          : Active<T, P['key']>
   : never;
 type Reject<T, P extends Predicate> = P['key'] extends keyof T
   ? P extends { test: 'timestampNotDefault' }
@@ -812,25 +816,34 @@ type Reject<T, P extends Predicate> = P['key'] extends keyof T
                                                             >
                                                           | undefined;
                                                       }
-                                                    : P['test'] extends 'positive'
+                                                    : P['test'] extends 'sent'
                                                       ? {
                                                           [K in P['key']]?:
-                                                            | PositiveNumberMatch<T[K], false>
+                                                            | Extract<
+                                                                [] | readonly [] | undefined,
+                                                                T[K]
+                                                              >
                                                             | undefined;
                                                         }
-                                                      : P['test'] extends 'bytesPositive'
+                                                      : P['test'] extends 'positive'
                                                         ? {
                                                             [K in P['key']]?:
-                                                              | BytesPositiveMatch<T[K], false>
+                                                              | PositiveNumberMatch<T[K], false>
                                                               | undefined;
                                                           }
-                                                        : P['test'] extends 'nonblank'
+                                                        : P['test'] extends 'bytesPositive'
                                                           ? {
                                                               [K in P['key']]?:
-                                                                | NonblankMatch<T[K], false>
+                                                                | BytesPositiveMatch<T[K], false>
                                                                 | undefined;
                                                             }
-                                                          : Inactive<T, P['key']>
+                                                          : P['test'] extends 'nonblank'
+                                                            ? {
+                                                                [K in P['key']]?:
+                                                                  | NonblankMatch<T[K], false>
+                                                                  | undefined;
+                                                              }
+                                                            : Inactive<T, P['key']>
   : unknown;
 type Every<T, P extends readonly Predicate[]> = P extends readonly [
   infer H extends Predicate,

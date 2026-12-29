@@ -16,7 +16,7 @@ export const pullConstraints = [
   {
     id: 'pull.refspec-remote',
     kind: 'requires',
-    when: { key: 'refspec', test: 'nonempty' },
+    when: { key: 'refspec', test: 'sent' },
     required: [{ key: 'remote', test: 'nonempty' }],
     origin: 'git',
     reason:
@@ -47,7 +47,7 @@ export const pullConstraints = [
     groups: [
       [present('depth'), { key: 'deepen', test: 'nonzero' }, active('unshallow')],
       [
-        { key: 'shallowSince', test: 'nonempty' },
+        { key: 'shallowSince', test: 'sent' },
         { key: 'shallowExclude', test: 'nonempty' },
       ],
     ],
@@ -169,7 +169,7 @@ export const pullConstraints = [
     id: 'pull.refmap-branch',
     kind: 'requiresAny',
     when: present('refmap'),
-    choices: [present('branch'), { key: 'refspec', test: 'nonempty' }],
+    choices: [present('branch'), { key: 'refspec', test: 'sent' }],
     origin: 'git',
     reason: 'Git refuses --refmap without command-line refspecs.',
     source: git('builtin/fetch.c'),

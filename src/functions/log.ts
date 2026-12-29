@@ -1,7 +1,7 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Commit, LogOpts, Repo } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
 import { checkedPathList } from './shared.js';
@@ -164,10 +164,6 @@ export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit
 
 function patterns(key: 'decorateRefs' | 'decorateRefsExclude', opts?: LogOpts): string[] {
   const value = opts?.[key];
-  const list = value === undefined ? [] : typeof value === 'string' ? [value] : value;
-  if (list.some((pattern) => pattern === '')) {
-    // Git reads an empty pattern as the prefix `refs`, which matches every ref but HEAD.
-    throw new GitArgumentError(`log: ${key} patterns must not be empty`);
-  }
-  return list;
+  // An empty pattern goes to Git, which reads it as the prefix `refs/`, as `git log` does.
+  return value === undefined ? [] : typeof value === 'string' ? [value] : value;
 }

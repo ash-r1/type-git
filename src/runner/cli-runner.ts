@@ -1,11 +1,4 @@
 import { validInitialDepth } from '../constraints/git-scalars.js';
-import {
-  OBJECT_FILTER_CHAR_PROBE,
-  OBJECT_FILTER_EMPTY_PROBE,
-  objectFilterCombineEmptyComponents,
-  objectFilterUnsignedChar,
-  objectFilterUsesEmptyComponent,
-} from '../constraints/object-filter.js';
 import { validateOptions as checkOptions } from '../core/option-rules.js';
 /**
  * CLI Runner - Core execution engine for Git commands
@@ -1094,51 +1087,14 @@ export class CliRunner {
       ...(opts?.env ? { env: opts.env } : {}),
       ...(opts?.signal ? { signal: opts.signal } : {}),
     };
-    const filter = (options as { filter?: unknown } | undefined)?.filter;
-    if (typeof filter === 'string' && objectFilterUsesEmptyComponent(filter)) {
-      const args = [...OBJECT_FILTER_EMPTY_PROBE];
-      const probe = await this.probe(context, args, probeOptions);
-      if (probe.aborted) {
-        throw this.mapError(probe, context, this.buildArgv(context, args));
-      }
-      if (objectFilterCombineEmptyComponents(probe) === false) {
-        // Older Git rejects every empty component independently of ABI dimensions.
-        checkOptions(name, options, { ...valid[0]!, depthAtoiBits, combineEmptyComponents: false });
-      }
-    }
+    // Filters whose validity depends on the Git build (empty combined components, which Git 2.54+
+    // skips, and raw high bytes, which a signed-char build refuses) are not probed: Git checks
+    // them while parsing its options, before any transfer, so it refuses them itself.
     if (valid.length === 8) {
       return;
     }
-    let unsignedChar = true;
-    const charDependent = [32, 64].some((candidateLongBits) =>
-      [false, true].some(
-        (negative) =>
-          valid.some(
-            (e) =>
-              e.longBits === candidateLongBits &&
-              e.negativeMagnitudes === negative &&
-              e.unsignedChar === false,
-          ) !==
-          valid.some(
-            (e) =>
-              e.longBits === candidateLongBits &&
-              e.negativeMagnitudes === negative &&
-              e.unsignedChar === true,
-          ),
-      ),
-    );
-    if (charDependent) {
-      const args = [...OBJECT_FILTER_CHAR_PROBE];
-      const probe = await this.probe(context, args, probeOptions);
-      if (probe.aborted) {
-        throw this.mapError(probe, context, this.buildArgv(context, args));
-      }
-      const observed = objectFilterUnsignedChar(probe);
-      if (observed === undefined) {
-        return;
-      }
-      unsignedChar = observed;
-    }
+    // Take the C char profile that accepts the value, if any; Git refuses it otherwise.
+    const unsignedChar = valid.some((e) => e.unsignedChar);
     const charValid = valid.filter((e) => e.unsignedChar === unsignedChar);
     let negativeMagnitudes = false;
     const signDependent = [32, 64].some(

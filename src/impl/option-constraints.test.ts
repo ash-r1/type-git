@@ -1726,9 +1726,15 @@ describe('option constraints against independent Git executions', () => {
     await expect(
       tg.fetch(shallow, { deepen: 0, shallowSince: '2000-01-01' }),
     ).resolves.toBeUndefined();
-    // type-git does not send an empty shallowSince, so the depth goes alone.
-    await expect(tg.fetch(shallow, { depth: 1, shallowSince: '' })).resolves.toBeUndefined();
-    await expect(tg.pull(shallow, { depth: 1, shallowSince: '' })).resolves.toBeUndefined();
+    // An empty shallowSince is sent like any other, so it cannot go with a depth either.
+    // @ts-expect-error -- an empty shallowSince is sent, so it conflicts with depth.
+    await expect(tg.fetch(shallow, { depth: 1, shallowSince: '' })).rejects.toThrow(
+      /fetch\.depth-shallow-since-exclude/,
+    );
+    // @ts-expect-error -- an empty shallowSince is sent, so it conflicts with depth.
+    await expect(tg.pull(shallow, { depth: 1, shallowSince: '' })).rejects.toThrow(
+      /pull\.depth-shallow-since-exclude/,
+    );
   });
 
   it('preserves Git precedence for diff output, status rename controls, date aliases, and signing', async () => {

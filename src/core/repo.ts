@@ -466,13 +466,14 @@ export type LogOpts = CheckedOptions<
      * Requires `decorate: true`. A pattern is a ref prefix or a glob, and Git prefixes a pattern
      * that does not start with `refs/` with `refs/` (`tags/` means `refs/tags/`). When any
      * pattern is given, `HEAD` and the `replaced` marker are kept only if a pattern matches them
-     * (`refs/replace/` for `replaced`); `grafted` is never filtered. Empty patterns are refused
-     * because Git reads them as `refs`, which matches every ref but HEAD.
+     * (`refs/replace/` for `replaced`); `grafted` is never filtered. An empty pattern is passed
+     * to Git, which reads it as `refs/`: every ref matches, but `HEAD` does not.
      */
     decorateRefs?: string | string[];
     /**
      * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
-     * repeatable). Requires `decorate: true`. Empty patterns are refused. Without `decorateRefs`,
+     * repeatable). Requires `decorate: true`. An empty pattern is passed to Git, which reads it as
+     * `refs/` and so excludes every ref (`HEAD` stays). Without `decorateRefs`,
      * any exclude pattern also turns off Git's default set (Git 2.38+), so every other ref under
      * `refs/` is decorated, including `refs/notes/`, `refs/bisect/` and refs a host adds (such as
      * `refs/pull/`). Pass `decorateRefs` as well to keep the set narrow.
@@ -516,7 +517,10 @@ export type LogOpts = CheckedOptions<
 export type FetchOpts = CheckedOptions<
   {
     // Existing options
-    /** Remote name to fetch from */
+    /**
+     * Remote name to fetch from. An empty name is refused: Git fetches nothing and still
+     * exits 0, so the call would look like a successful fetch.
+     */
     remote?: string;
     /** Refspec(s) to fetch */
     refspec?: string | string[];
@@ -1934,7 +1938,8 @@ export type StashBranchOpts = {
 export type StashCreateOpts = {
   /**
    * Message of the stash commit; Git writes `On <branch>: <message>` in place of
-   * `WIP on <branch>: ...`. An empty message is refused, because Git would treat it as none.
+   * `WIP on <branch>: ...`. An empty message is passed to Git, which then uses that default
+   * message.
    */
   message?: string | undefined;
 };

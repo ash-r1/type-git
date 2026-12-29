@@ -246,6 +246,7 @@ describe('reduced ordered decision diagrams', () => {
       'inactive',
       'nonzero',
       'nonempty',
+      'sent',
       'nonblank',
       'positive',
       'bytesPositive',

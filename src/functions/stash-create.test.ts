@@ -165,6 +165,17 @@ describe('stashCreate, stashStore and stashBranch', () => {
     await run(['checkout', '--', 'f']);
   });
 
+  it('passes an empty message to Git, which uses its default message', async () => {
+    await writeFile(join(repo.workdir, 'f'), 'two\n');
+    const empty = await stashCreate(repo, { message: '' });
+    const none = await stashCreate(repo);
+    const subject = (commit: string | undefined) =>
+      run(['log', '-1', '--format=%s', commit as string]);
+    expect(await subject(empty)).toMatch(/^WIP on main: /);
+    expect(await subject(empty)).toBe(await subject(none));
+    await run(['checkout', '--', 'f']);
+  });
+
   it('refuses a commit that is not a stash commit', async () => {
     // Git before 2.43 stores any commit.
     if (!refusesPlainCommits) {
@@ -202,7 +213,6 @@ describe('stashCreate, stashStore and stashBranch', () => {
     // @ts-expect-error -- the literal branch name is refused in the types too.
     await expect(stashBranch(repo, '-x')).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashBranch(repo, 'ok', { index: -1 })).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(stashCreate(repo, { message: '' })).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashStore(repo, '-x')).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashStore(repo, '')).rejects.toBeInstanceOf(GitArgumentError);
   });

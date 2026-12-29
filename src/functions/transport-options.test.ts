@@ -1,6 +1,7 @@
 /**
  * Transport options of fetch, pull and clone against real Git: server options, negotiation tips,
- * refmap, auto maintenance and clone's revision, ref format and bundle URI.
+ * refmap, auto maintenance and clone's revision, ref format and bundle URI, and empty values
+ * that reach Git as they would from the command line.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -13,10 +14,14 @@ import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { CloneOpts } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { fetch } from './fetch.js';
 import { clone as cloneRepo } from './git/clone.js';
 import { init } from './git/init.js';
+import { merge } from './merge.js';
 import { pull } from './pull.js';
+import { push } from './push.js';
+import { rebase } from './rebase.js';
 import { raw } from './repository.js';
 
 const [major = 0, minor = 0] = (
@@ -195,6 +200,96 @@ describe('transport options', () => {
     it('sends server options', async () => {
       const repo = await clone({ serverOption: ['a=1', 'b'] });
       expect(await revParse(repo, 'HEAD')).toBe(await revParse(upstream, 'main'));
+    });
+  });
+
+  describe('empty values reach Git', () => {
+    /** Git's own failure, not a refusal before Git runs. */
+    async function gitFails(promise: Promise<unknown>, message: RegExp): Promise<void> {
+      const error = await promise.then(
+        () => undefined,
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(GitError);
+      expect(error).not.toBeInstanceOf(GitArgumentError);
+      expect(String((error as GitError).context.stderr)).toMatch(message);
+    }
+
+    it('passes an empty shallowSince, which Git reads as now', async () => {
+      // Git reads an empty date as now, so with only older commits it selects none and fails.
+      const old = (await init(git, join(tempDir, 'old-upstream'), {
+        initialBranch: 'main',
+      })) as WorktreeRepo;
+      const date = '2001-01-01T00:00:00Z';
+      await raw(old, ['commit', '--allow-empty', '-m', 'old'], {
+        env: { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+      });
+      const oldUrl = pathToFileURL(old.workdir).href;
+      const shallow = /no commits selected for shallow requests/;
+      counter += 1;
+      await gitFails(
+        cloneRepo(git, oldUrl, join(tempDir, `clone-${counter}`), { shallowSince: '' }),
+        shallow,
+      );
+      counter += 1;
+      const repo = (await cloneRepo(
+        git,
+        oldUrl,
+        join(tempDir, `clone-${counter}`),
+      )) as WorktreeRepo;
+      await gitFails(fetch(repo, { shallowSince: '' }), shallow);
+      // Git before 2.26 has no pull --shallow-since and refuses the option itself.
+      await gitFails(pull(repo, { shallowSince: '' }), /no commits selected|shallow-since/);
+      expect((await raw(repo, ['rev-parse', '--is-shallow-repository'])).stdout.trim()).toBe(
+        'false',
+      );
+      // A value outside the type is refused rather than sent as the word "null".
+      await expect(fetch(repo, { shallowSince: null } as never)).rejects.toThrow(GitArgumentError);
+      await expect(pull(repo, { shallowSince: null } as never)).rejects.toThrow(GitArgumentError);
+    });
+
+    it('passes an empty fetch refspec, which fetches only the remote HEAD', async () => {
+      const repo = await clone();
+      const tracked = await revParse(repo, 'refs/remotes/origin/main');
+      const tip = await commit(upstream, 'empty-refspec');
+      await fetch(repo, { remote: 'origin', refspec: '' });
+      expect(await revParse(repo, 'FETCH_HEAD')).toBe(tip);
+      // Without a refspec Git would have updated the remote-tracking branch too.
+      expect(await revParse(repo, 'refs/remotes/origin/main')).toBe(tracked);
+      await pull(repo, { remote: 'origin', refspec: '' });
+      expect(await revParse(repo, 'HEAD')).toBe(tip);
+    });
+
+    it('passes an empty push option, which a remote without push options refuses', async () => {
+      const repo = await clone();
+      await gitFails(
+        push(repo, { remote: 'origin', refspec: 'HEAD:refs/heads/push-option', pushOption: '' }),
+        /push options/,
+      );
+      expect(await revParse(upstream, 'refs/heads/push-option')).toBeUndefined();
+    });
+
+    it('passes an empty strategy option, which merge and pull refuse', async () => {
+      const repo = await clone();
+      await commit(upstream, 'strategy-upstream');
+      // Not an empty commit: rebase drops those, and Git before 2.26 then has nothing to do.
+      await writeFile(join(repo.workdir, 'local.txt'), 'local\n');
+      await raw(repo, ['add', 'local.txt']);
+      await commit(repo, 'strategy-local');
+      await fetch(repo);
+      const head = await revParse(repo, 'HEAD');
+      await gitFails(
+        merge(repo, 'origin/main', { strategyOption: '' }),
+        /unknown strategy option|Unknown option for merge-recursive/,
+      );
+      await gitFails(
+        pull(repo, { remote: 'origin', branch: 'main', rebase: 'no', strategyOption: '' }),
+        /unknown strategy option|Unknown option for merge-recursive/,
+      );
+      expect(await revParse(repo, 'HEAD')).toBe(head);
+      // Rebase's merge backend accepts it.
+      await rebase(repo, { upstream: 'origin/main', strategyOption: '' });
+      expect(await revParse(repo, 'HEAD~1')).toBe(await revParse(repo, 'origin/main'));
     });
   });
 });

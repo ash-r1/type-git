@@ -66,33 +66,33 @@ export const witness31: FetchOpts = {"deepen":-1,"depth":-1};
 // @ts-expect-error fetch.deepen-unshallow
 export const witness32: FetchOpts = {"deepen":-1,"unshallow":true};
 // @ts-expect-error fetch.depth-shallow-since-exclude
-export const witness33: FetchOpts = {"shallowSince":"value","unshallow":true};
+export const witness33: FetchOpts = {"shallowSince":"","unshallow":true};
 // @ts-expect-error fetch.all-remote
 export const witness34: FetchOpts = {"all":true,"remote":""};
 // @ts-expect-error fetch.all-refspec
-export const witness35: FetchOpts = {"all":true,"refspec":""};
+export const witness35: FetchOpts = {"all":true,"refspec":[]};
 // @ts-expect-error fetch.refspec-remote
-export const witness36: FetchOpts = {"refspec":"value"};
+export const witness36: FetchOpts = {"refspec":""};
 // @ts-expect-error fetch.refmap-refspec
 export const witness37: FetchOpts = {"refmap":""};
 import type { PushOpts } from '../../src/core/repo.js';
 export const witness38: PushOpts = {};
 // @ts-expect-error push.all-mirror-refspec
-export const witness39: PushOpts = {"all":true,"refspec":""};
+export const witness39: PushOpts = {"all":true,"refspec":"","remote":"value"};
 // @ts-expect-error push.all-tags
 export const witness40: PushOpts = {"all":true,"tags":true};
 // @ts-expect-error push.branches-mirror-refspec
-export const witness41: PushOpts = {"branches":true,"refspec":""};
+export const witness41: PushOpts = {"branches":true,"refspec":"","remote":"value"};
 // @ts-expect-error push.branches-tags
 export const witness42: PushOpts = {"branches":true,"tags":true};
 // @ts-expect-error push.mirror-tags
 export const witness43: PushOpts = {"mirror":true,"tags":true};
 // @ts-expect-error push.delete-tags
-export const witness44: PushOpts = {"deleteRefs":true,"refspec":"","tags":true};
+export const witness44: PushOpts = {"deleteRefs":true,"refspec":"","remote":"value","tags":true};
 // @ts-expect-error push.delete-refs
 export const witness45: PushOpts = {"deleteRefs":true};
 // @ts-expect-error push.refspec-remote
-export const witness46: PushOpts = {"refspec":"value"};
+export const witness46: PushOpts = {"refspec":""};
 import type { AddOpts } from '../../src/core/repo.js';
 export const witness47: AddOpts = {};
 // @ts-expect-error add.all-update
@@ -202,11 +202,11 @@ export const witness99: PullOpts = {};
 // @ts-expect-error pull.branch-remote
 export const witness100: PullOpts = {"branch":""};
 // @ts-expect-error pull.refspec-remote
-export const witness101: PullOpts = {"refspec":"value"};
+export const witness101: PullOpts = {"refspec":""};
 // @ts-expect-error pull.branch-refspec
 export const witness102: PullOpts = {"branch":"","refspec":"","remote":"value"};
 // @ts-expect-error pull.depth-shallow-since-exclude
-export const witness103: PullOpts = {"shallowSince":"value","unshallow":true};
+export const witness103: PullOpts = {"shallowSince":"","unshallow":true};
 // @ts-expect-error pull.all-remote
 export const witness104: PullOpts = {"all":true,"remote":"value"};
 // @ts-expect-error pull.cleanup

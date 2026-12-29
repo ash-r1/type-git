@@ -95,6 +95,12 @@ function isOptionLike(value: string): boolean {
   return value.length > 1 && value.startsWith('-');
 }
 
+/** Return `value` unchanged (an empty string too), or throw when it is not a string. */
+export function checkedString(command: string, name: string, value: string): string {
+  requireString(command, name, value);
+  return value;
+}
+
 /** Return `value` unchanged, or throw when it is not a string or Git would parse it as an option. */
 export function checkedOperand(command: string, name: string, value: string): string {
   requireString(command, name, value);
