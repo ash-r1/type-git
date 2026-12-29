@@ -329,7 +329,9 @@ export async function diff(
   }
 
   const paths = opts?.paths === undefined ? [] : checkedPathList('diff', 'paths', opts.paths);
-  if (paths.length > 0) {
+  // The separator also comes after a target with no paths, so Git reads the target as a
+  // revision even when a file of the same name exists, instead of diffing that file.
+  if (paths.length > 0 || target !== undefined) {
     args.push('--', ...paths);
   }
 
