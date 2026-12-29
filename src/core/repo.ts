@@ -144,6 +144,154 @@ export type LsTreeOpts = CheckedOptions<
 >;
 
 /**
+ * Options for `lsFiles` (`git ls-files -z`). The selectors `cached`, `deleted`, `modified`,
+ * `others` and `killed` add up; with none, Git lists the cached files. `stage` also lists every
+ * index entry, `unmerged` limits the index listing to unmerged entries, and `ignored` keeps only
+ * the entries the exclude patterns match.
+ *
+ * The types refuse the combinations Git refuses and those that would mix entries without index
+ * fields into a `stage` listing. Options that would change nothing in the combination given
+ * (exclude patterns without `others`, `ignored` or `killed`, `directory` without `others` or `killed`,
+ * `noEmptyDirectory` without `directory`, `errorUnmatch` without `paths`, `deduplicate` with
+ * `tags`, `stage` or `unmerged`) are refused at runtime only, to keep the option type small.
+ */
+export type LsFilesOpts = CheckedOptions<
+  {
+    /** List the files in the index; the default when no other selector is given (`--cached`). */
+    cached?: boolean;
+    /** List the files deleted from the working tree (`--deleted`). */
+    deleted?: boolean;
+    /** List the files modified in the working tree, deleted ones included (`--modified`). */
+    modified?: boolean;
+    /** List untracked files (`--others`). Not with `stage` or `unmerged`. */
+    others?: boolean;
+    /**
+     * List only ignored files (`--ignored`), with `others` (untracked ones) or `cached` (tracked
+     * ones), and an exclude pattern such as `excludeStandard`.
+     */
+    ignored?: boolean;
+    /** List untracked files that block a checkout of the index, such as a file where a directory goes (`--killed`). Not with `stage` or `unmerged`. */
+    killed?: boolean;
+    /**
+     * List unmerged entries, one per stage, with their mode, object and stage (`--unmerged`). It
+     * limits the index listing (`cached`, `stage`) to unmerged entries instead of adding to it.
+     */
+    unmerged?: boolean;
+    /**
+     * Return the mode, object name and stage of each entry (`--stage`). Git then also lists every
+     * index entry, so with `deleted` or `modified` such a path appears twice.
+     */
+    stage?: boolean;
+    /** Return the status tag of each entry, such as `H` (cached) or `?` (untracked) (`-t`). */
+    tags?: boolean;
+    /** Return the line endings in the index and the working tree, and the `text`/`eol` attributes (`--eol`). */
+    eol?: boolean;
+    /** List an untracked directory once, by its name with a trailing `/` (`--directory`). With `others` or `killed`. */
+    directory?: boolean;
+    /** Leave out untracked directories that hold no files (`--no-empty-directory`). With `directory`. */
+    noEmptyDirectory?: boolean;
+    /**
+     * Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`.
+     * An empty pattern is passed on; it excludes nothing, as Git reads it.
+     */
+    exclude?: string[];
+    /**
+     * A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. Git reads
+     * a relative path from the top of the working tree, also when the handle was opened at a
+     * subdirectory (unlike `paths`).
+     */
+    excludeFrom?: string;
+    /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others`, `ignored` or `killed`. */
+    excludeStandard?: boolean;
+    /**
+     * Fail with a `GitError` when a path in `paths` matches no listed file (`--error-unmatch`).
+     * Needs `paths`.
+     */
+    errorUnmatch?: boolean;
+    /**
+     * Also list the paths of this tree-ish that the index no longer has, and treat them as
+     * tracked, so `others` leaves them out (`--with-tree`). Not with `stage` or `unmerged`.
+     */
+    withTree?: string;
+    /**
+     * List the files of active submodules too, with their path under the submodule's path
+     * (`--recurse-submodules`). Only for cached and staged files; with `stage`, Git 2.36 and
+     * later (earlier releases refuse the pair).
+     */
+    recurseSubmodules?: boolean;
+    /**
+     * List an index path once when several of `cached`, `modified` and `deleted` match it
+     * (`--deduplicate`, Git 2.31 and later). Git still lists a path once for `others` and once for
+     * `killed` when both match it. Not with `tags`, `stage` or `unmerged`.
+     */
+    deduplicate?: boolean;
+    /** List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`, Git 2.35 and later). */
+    sparse?: boolean;
+    /** Pathspecs that limit the listing, read from `repo.workdir`. Git refuses an empty one. */
+    paths?: string[];
+  },
+  'lsFiles'
+>;
+
+/** Status tag of an `lsFiles` entry (`-t`). */
+export type LsFilesTag =
+  /** Cached */
+  | 'H'
+  /** Skip-worktree */
+  | 'S'
+  /** Unmerged */
+  | 'M'
+  /** Removed (deleted) */
+  | 'R'
+  /** Modified */
+  | 'C'
+  /** To be killed */
+  | 'K'
+  /** Untracked */
+  | '?';
+
+/**
+ * Line endings of an `lsFiles` entry (`--eol`). `index` and `worktree` are what Git found in the
+ * content: `lf`, `crlf`, `mixed`, `none` (no line ending), `-text` (binary), or an empty string when
+ * there is no regular file there. `attr` is the `text`/`eol` attribute as Git prints it, such as
+ * `text=auto eol=lf`, or an empty string.
+ */
+export type LsFilesEol = { index: string; worktree: string; attr: string };
+
+/** Mode, object name and stage of an index entry (`--stage`). */
+export type LsFilesStage = {
+  /**
+   * File mode, such as `100644`, `100755`, `120000` (symbolic link), `160000` (submodule), or
+   * `040000` for a sparse directory of a sparse index (with `sparse`; its path ends with `/`)
+   */
+  mode: string;
+  /** Object name of the blob (a commit for a submodule, a tree for a sparse directory) */
+  object: string;
+  /** 0 for a merged entry; 1 (base), 2 (ours) and 3 (theirs) for an unmerged one */
+  stage: 0 | 1 | 2 | 3;
+};
+
+type LsFilesPart<Flag, Part> = [Flag] extends [true]
+  ? Part
+  : [Flag] extends [false | undefined]
+    ? unknown
+    : Partial<Part>;
+
+/**
+ * One entry of `lsFiles`. `path` is relative to `repo.workdir`. The other fields are there
+ * when the option that asks for them is given: `tag` with `tags`, `mode`/`object`/`stage` with
+ * `stage` or `unmerged`, `eol` with `eol`. The type parameters are those options' values; with a
+ * `boolean`, the fields are optional.
+ */
+export type LsFilesEntry<
+  Tags extends boolean | undefined = boolean,
+  Stage extends boolean | undefined = boolean,
+  Eol extends boolean | undefined = boolean,
+> = { path: string } & LsFilesPart<Tags, { tag: LsFilesTag }> &
+  LsFilesPart<Stage, LsFilesStage> &
+  LsFilesPart<Eol, { eol: LsFilesEol }>;
+
+/**
  * Status file entry. Paths are relative to the top of the working tree, while paths passed to
  * `add()` and the other functions are read from `repo.workdir`, which can be a subdirectory.
  * Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:

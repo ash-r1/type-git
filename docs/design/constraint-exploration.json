@@ -563,6 +563,130 @@
     }
   },
   {
+    "command": "lsFiles",
+    "type": "LsFilesOpts",
+    "domains": {
+      "cached": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "deleted": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "modified": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "others": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignored": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "killed": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "unmerged": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "stage": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "tags": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "eol": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "directory": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "noEmptyDirectory": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "exclude": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "excludeFrom": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "excludeStandard": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "errorUnmatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "withTree": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "recurseSubmodules": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "deduplicate": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "sparse": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ]
+    },
+    "total": "18596183472",
+    "accepted": "6277004928",
+    "nodes": 189,
+    "isolatedRuleWitnesses": {
+      "lsFiles.ignored-others-or-cached": "{\"excludeStandard\":true,\"ignored\":true}",
+      "lsFiles.ignored-exclude-pattern": "{\"ignored\":true,\"others\":true}",
+      "lsFiles.withTree-stage": "{\"unmerged\":true,\"withTree\":\"value\"}",
+      "lsFiles.recurseSubmodules-mode": "{\"recurseSubmodules\":true,\"withTree\":\"value\"}",
+      "lsFiles.stage-untracked": "{\"others\":true,\"unmerged\":true}",
+      "lsFiles.stage-killed": "{\"killed\":true,\"unmerged\":true}"
+    }
+  },
+  {
     "command": "status",
     "type": "StatusOpts",
     "domains": {
