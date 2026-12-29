@@ -512,19 +512,21 @@ export async function submoduleSetBranch<Branch extends string>(
       signal: opts?.signal,
     });
   } catch (error) {
-    // `set-branch --default` fails without a message when the submodule has no branch set: it
-    // removes the setting with `git config --unset`, whose "no such key" exit code (5 on Git 2.25,
-    // 1 on 2.56 and 2.98) it passes on silently. Name that cause instead of only the exit code.
+    // `set-branch --default` exits without a message when the submodule has no branch to remove
+    // (5 on Git 2.25, 1 on 2.56 and 2.98). Some Git versions also exit silently when the path is not
+    // a submodule, the working-tree .gitmodules is missing, or (2.25) the submodule's name differs
+    // from its path. Name those causes instead of reporting only the exit code.
     if (
       opts?.default &&
       error instanceof GitError &&
-      error.kind !== 'Aborted' &&
+      error.kind === 'NonZeroExit' &&
+      typeof error.context.exitCode === 'number' &&
       error.context.signal === undefined &&
       (error.context.stderr ?? '').trim() === ''
     ) {
       throw new GitError(
         error.kind,
-        `submoduleSetBranch: git submodule set-branch --default exited with code ${error.context.exitCode} and no message, which it does when the submodule at ${JSON.stringify(path)} has no branch set`,
+        `submoduleSetBranch: git submodule set-branch --default exited with code ${error.context.exitCode} and no message, which it does when the submodule at ${JSON.stringify(path)} has no branch set (or, on some Git versions, when the path is not a submodule, the working-tree .gitmodules is missing, or the submodule's name differs from its path)`,
         error.context,
         error.category,
       );

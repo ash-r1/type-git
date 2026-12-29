@@ -15,6 +15,7 @@ import type { SubmoduleSetBranchOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
+import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 import {
   submoduleAbsorbGitDirs,
@@ -343,6 +344,21 @@ describe('submodule options', () => {
     await expect(submoduleSetBranch(repo, 'nosuch', '', { default: true })).rejects.toThrow(
       /nosuch/,
     );
+    // So does a Git that cannot be started, which has no stderr either.
+    const runtime = createNodeAdapters();
+    const spawn = runtime.exec.spawn.bind(runtime.exec);
+    runtime.exec.spawn = async (options, handlers) => {
+      if (options.argv.includes('set-branch')) {
+        throw Object.assign(new Error('spawn git ENOENT'), { code: 'ENOENT' });
+      }
+      return spawn(options, handlers);
+    };
+    const unstartable = await openRepo({ ...git, runtime }, repo.workdir);
+    const spawnError = await submoduleSetBranch(unstartable, 'sub', '', { default: true }).catch(
+      (e) => e,
+    );
+    expect(spawnError).toMatchObject({ kind: 'SpawnFailed' });
+    expect(spawnError.message).not.toMatch(/no branch set/);
   });
 
   it('setBranch refuses an empty branch without default, which Git refuses', async () => {

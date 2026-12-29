@@ -123,7 +123,9 @@ group('describe', () => {
 
   it('passes empty patterns to Git, which accepts them', async () => {
     // An empty match pattern matches no tag; an empty exclude pattern excludes none.
-    await expect(describe(repo, undefined, { match: '' })).rejects.toBeInstanceOf(GitError);
+    await expect(describe(repo, undefined, { match: '' })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+    });
     expect(await describe(repo, undefined, { always: true, match: '' })).toEqual({
       description: head,
     });
@@ -133,9 +135,9 @@ group('describe', () => {
     expect(await describe(repo, undefined, { exclude: '' })).toEqual({
       description: gitDescribe([]),
     });
-    await expect(describe(repo, undefined, { exclude: ['', '*'] })).rejects.toBeInstanceOf(
-      GitError,
-    );
+    await expect(describe(repo, undefined, { exclude: ['', '*'] })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+    });
   });
 
   it('returns a name-rev expression with contains', async () => {

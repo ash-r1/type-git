@@ -991,7 +991,7 @@ export type DescribeOpts = CheckedOptions<
     long?: boolean | undefined;
     /**
      * Only use tags matching these shell globs (`--match`, repeated). An empty pattern is passed
-     * to Git and matches no tag.
+     * to Git and matches no tag (with `all`, no ref).
      */
     match?: string | readonly string[] | undefined;
     /**
