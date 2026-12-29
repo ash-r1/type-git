@@ -63,7 +63,9 @@ log_success "Package built"
 # Entry points must stay thin: shared code belongs in chunks emitted once per
 # format, not inlined into every entry bundle. The strict entry is the only
 # importer of the generated command tables, so it alone may carry them.
-OVERSIZED_ENTRIES="$(find "$ROOT_DIR/dist" -path "$ROOT_DIR/dist/strict" -prune -o \( -name 'index.js' -o -name 'index.cjs' \) -size +256k -print)"
+# With splitting the main entry holds only its own functions (about 270 KB as CJS); without it,
+# the shared chunk is inlined and the entry exceeds 500 KB. The limit sits between the two.
+OVERSIZED_ENTRIES="$(find "$ROOT_DIR/dist" -path "$ROOT_DIR/dist/strict" -prune -o \( -name 'index.js' -o -name 'index.cjs' \) -size +384k -print)"
 if [ -n "$OVERSIZED_ENTRIES" ]; then
   log_error "Entry bundles duplicate shared code (enable tsup splitting):"
   echo "$OVERSIZED_ENTRIES"

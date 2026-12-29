@@ -51,6 +51,8 @@ function expectLock(error: GitError, lockFile: string): void {
   expect(error.isLockConflict(), error.context.stderr).toBe(true);
   expect(error.isRetryable()).toBe(false);
   expect(error.needsAuthentication()).toBe(false);
+  // A file lock is a `permission` error, whichever line and release report it.
+  expect(error.category).toBe('permission');
   expect(error.context.stderr).toContain(lockFile);
 }
 
@@ -115,6 +117,11 @@ describe('GitError.isLockConflict()', () => {
       ),
       'other.lock',
     );
+    // `error: cannot lock ref ...` before Git 2.44, `error: could not delete reference ...:
+    // cannot lock ref ...` from it.
+    expectLock(await failure(tg.branchDelete(repo, 'other', { force: true })), 'other.lock');
+    // `fatal: cannot lock ref ...`.
+    expectLock(await failure(tg.branchCreate(repo, 'other', { force: true })), 'other.lock');
     await rm(gitPath('refs', 'heads', 'other.lock'));
 
     await writeFile(gitPath('packed-refs.lock'), '');
@@ -164,6 +171,7 @@ describe('GitError.isLockConflict()', () => {
       tg.raw(repo, ['update-ref', 'refs/heads/other', 'HEAD'], { throwOnNonZero: true }),
     );
     expect(error.isLockConflict(), error.context.stderr).toBe(true);
+    expect(error.category).toBe('permission');
     expect(error.context.stderr).toContain('cannot lock references');
   });
 

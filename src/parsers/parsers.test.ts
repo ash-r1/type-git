@@ -771,6 +771,10 @@ describe('detectErrorCategory', () => {
 
   it('should detect permission errors', () => {
     expect(detectErrorCategory("error: cannot lock ref 'refs/heads/main'")).toBe('permission');
+    // A line after a progress update ending in a bare \r: `^` with the m flag starts there too.
+    expect(
+      detectErrorCategory("Receiving objects:  50% (1/2)\rerror: cannot lock ref 'refs/heads/x'"),
+    ).toBe('permission');
     expect(
       detectErrorCategory('fatal: Unable to create /repo/.git/index.lock: Permission denied'),
     ).toBe('permission');

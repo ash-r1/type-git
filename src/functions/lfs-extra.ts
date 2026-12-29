@@ -107,7 +107,8 @@ export async function lfsPreUpload(
   opts?: LfsPreUploadOpts & ExecOpts,
 ): Promise<LfsPreUploadResult> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   if (state.lfsMode === 'disabled') {
     return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
   }
@@ -218,7 +219,8 @@ export async function lfsPreDownload(
   opts?: LfsPreDownloadOpts & ExecOpts,
 ): Promise<LfsPreDownloadResult> {
   const state = repoStateOf(repo, 'worktree');
-  const { runner, context } = state;
+  const { context } = state;
+  const runner = state.runner.forCall(opts?.env);
   const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
   // Arguments are checked before anything else, whatever the LFS mode or the oids list.
   const remote = checkedOperand('lfsPreDownload', 'remote', opts?.remote ?? 'origin');

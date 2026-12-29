@@ -146,7 +146,7 @@ await git.clone(ctx, url, './repo', {
 
 ## エラーハンドリング
 
-type-gitは `GitError` クラスで構造化されたエラー情報を提供します。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。`GitArgumentError` は `GitError` を継承していないので、両方を扱う `catch` では両方を確かめてください。
+type-gitは `GitError` クラスで構造化されたエラー情報を提供します。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。`GitArgumentError` は `GitError` を継承しています（kind は `'InvalidArgument'`）。両者を別々に扱うときは、先に `GitArgumentError` を確かめてください。
 
 ```typescript
 import { GitArgumentError, GitError } from 'type-git';
@@ -165,7 +165,7 @@ try {
 }
 ```
 
-Gitが標準エラーに何も書かないと、`error.message` は `Git exited with code <n>` だけになります。競合したときの `stash pop` のように理由を標準出力に書くコマンドもあるので、`error.context.stdout` も確かめてください。
+Gitが標準エラーに何も書かないとき、`error.message` は標準出力に `CONFLICT (` で始まる行があればその最初の行（競合したときの `stash pop` など）、なければ、シグナルでGitが止まったときは `Git was stopped by <signal>`、それ以外は `Git exited with code <n>` だけになります。こうしたコマンドは残りの説明も標準出力に書くので、`error.context.stdout` も確かめてください。
 
 ### GitErrorの構造
 
@@ -211,7 +211,7 @@ try {
 }
 ```
 
-よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`、リポジトリが見つからなかったかは `error.isNotRepository()` でわかります。これらは Git の英語のメッセージを読むため、`localizedMessages: true` で Git が翻訳したメッセージでは `false` になります。
 
 ### 利用可能なカテゴリ
 

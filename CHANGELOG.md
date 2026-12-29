@@ -1,5 +1,183 @@
 # type-git
 
+## 0.12.15
+
+### Patch Changes
+
+- [#631](https://github.com/ash-r1/type-git/pull/631) [`c99744d`](https://github.com/ash-r1/type-git/commit/c99744dbbb8c339d66f8a47163d623a1139290d1) Thanks [@ash-r1](https://github.com/ash-r1)! - Add three checks to `GitError`, in the form of `isLockConflict()`, for refusals that keep
+  `category` `unknown`:
+
+  - `isUnresolvedConflict()`: Git refused because unmerged paths from an earlier conflict remain
+    (`error: Committing is not possible because you have unmerged files.`, the same for merging,
+    pulling, cherry-picking, reverting and rebasing, `fatal: Exiting because of an unresolved
+conflict.`, and checkout's `error: you need to resolve your current index first`).
+  - `wouldOverwriteLocalChanges()`: the command would overwrite or remove local changes or
+    untracked files (`error: Your local changes to the following files would be overwritten by
+...:`, `The following untracked working tree files would be overwritten by ...:` and the
+    per-entry and sequencer forms, also when the path in a per-entry form holds a line feed).
+  - `isNotRepository()`: Git found no repository (`fatal: not a git repository ...`), as for
+    `openRepo()` on a directory outside any repository.
+
+  They read Git's own English lines of `stderr` (checked with Git 2.30, 2.33, 2.34, 2.37, 2.38, 2.41, 2.42, 2.56.1 and 2.98.0), so
+  they are `false` for messages Git translated with `localizedMessages: true`. `rebase`, `pull
+--rebase` and `stash`, which refuse with `<path>: needs merge` or `cannot rebase: You have
+unstaged changes.`, and `openRepo()` on a path that does not exist are not recognized. `category`
+  is unchanged.
+
+- [#631](https://github.com/ash-r1/type-git/pull/631) [`c99744d`](https://github.com/ash-r1/type-git/commit/c99744dbbb8c339d66f8a47163d623a1139290d1) Thanks [@ash-r1](https://github.com/ash-r1)! - `GitError.category` of a failure caused by a lock file that already exists no longer depends on
+  the command or the Git release. Every error for which `isLockConflict()` is `true` (a left-over
+  `index.lock`, a ref, `packed-refs`, config or sequencer lock, or the reftable `cannot lock
+references`) now has category `permission`, as the `GitErrorCategory` documentation describes for
+  file locks, unless `stderr` also holds a message of a category that is checked first (such as a
+  `CONFLICT (content)` line, which stays `conflict`). Before, only lines that began with `error: cannot lock ref` were `permission`, so
+  `branchDelete()` on a locked ref was `permission` with Git before 2.44 and `unknown` from it
+  (`error: could not delete reference ...`), and `branchCreate()`, `commit()` and the index lock were
+  `unknown`. Other `cannot lock ref` failures (such as `is at <oid> but expected <oid>`) keep their
+  category as before.
+
+  A failure to write a file because of `Permission denied` is `permission` on Git's own `error:`
+  lines as well as `fatal:` lines, in Git's lowercase wording too (`unable to create '<path>'`), and
+  for `could not lock config file <file>: Permission denied` and `could not lock '<file>':
+Permission denied`. Lines that Git relays from the remote (`remote: error: cannot lock ref ...`,
+  `remote: error: unable to unlink ...`) are no longer `permission`: they are the remote's messages,
+  and the remote's `color.ui` setting could already color them out of the pattern.
+  `isRetryable()` stays `false` for all of these.
+
+- [#631](https://github.com/ash-r1/type-git/pull/631) [`c99744d`](https://github.com/ash-r1/type-git/commit/c99744dbbb8c339d66f8a47163d623a1139290d1) Thanks [@ash-r1](https://github.com/ash-r1)! - `remoteList()` now lists a remote that has no `url`, with empty URLs, as `git remote -v` does, and
+  leaves `fetchUrl` empty for a remote that has only a `pushurl` instead of reporting the push URL as
+  its fetch URL. The descriptions of the returned fields now say what Git returns in the other
+  states:
+
+  - `commitEx()` returns `'HEAD'` as the branch on a detached HEAD.
+  - `status()` returns `'(detached)'` as the branch on a detached HEAD, and leaves out
+    `ahead`/`behind` when the upstream is gone, or with `aheadBehind: false` when the branch
+    differs from its upstream.
+  - A stash entry made on a detached HEAD has the branch `'(no branch)'`.
+  - `tagShow()` returns the object the tag points to without peeling it.
+  - `branchList()` returns abbreviated commit names.
+
+  `diff()` with `nameStatus` (and `diffEx()`) now returns the score Git prints for a rewritten file
+  (`M100`, `T100` with `detectRewrites`) as `dissimilarity`, and `status()` sets
+  `aheadBehindUnknown: true` when, with `aheadBehind: false`, Git prints `# branch.ab +? -?`
+  because the branch differs from its upstream.
+
+## 0.12.14
+
+### Patch Changes
+
+- [#626](https://github.com/ash-r1/type-git/pull/626) [`97a2b0d`](https://github.com/ash-r1/type-git/commit/97a2b0dcd92015a2f9fbcdb30e4c7edaa58b4275) Thanks [@ash-r1](https://github.com/ash-r1)! - A value outside an option's type, as JavaScript callers or untyped input pass it, is now refused with a `GitArgumentError` instead of being dropped, which left Git's default or configured behavior in place. Calls that passed such values ran in the previous release and now throw:
+
+  - `pull()`: `rebase`, `recurseSubmodules`, `log`, `gpgSign`
+  - `merge()`: `log`, `gpgSign`
+  - `cherryPick()`, `revert()`, `rebase()`: `gpgSign` (a boolean, a key ID or `'no'`)
+  - `merge()`, `pull()`, `rebase()`, `revert()`, `cherryPick()`: an empty `gpgSign`, which used to become a bare `-S` and sign with the default key
+  - `fetch()`: `recurseSubmodules`
+  - `push()`: `recurseSubmodules` (an empty string included), `signed` (`'yes'` included; use `true`)
+  - `diff()`: `detectRenames`, `detectCopies`, `detectRewrites` (a boolean or a string such as `'50%'`)
+  - `lfsPull()`: an empty or `null` `remote`, which used to be dropped so that the default remote was used, and an `include` or `exclude` that is not an array (this used to fail with a `TypeError`)
+  - `lfsFetch()`, `lfsLock()`, `lfsUnlock()`, `lfsLocks()`: an empty `remote`, which used to be dropped so that the default remote was used; a `remote` that is not a string (such as `null`) is refused too
+  - An empty string where Git refuses one, or where no value of the type is empty, used to be dropped so that the command ran without the option. It is now refused in `status()` `ignoreSubmodules`, `diff()` `wordDiff`, `show()` `decorate`, `commit()` `trailer`, `cleanup` and `untrackedFiles`, `switch()` and `restore()` `conflict`, `merge()` and `pull()` `cleanup`, `fetch()` `filter`, `fetch()`, `pull()` and `clone()` `shallowExclude`, `cherryPick()`, `revert()` and `tagCreate()` `cleanup`, `tagCreate()` `trailer`, `checkout()` `conflict`, `rebase()` `whitespace`, and `configGetRaw()` and `globalConfigGetRaw()` `type`. `null` or another value that is not a string is refused in these options as well, except that `commit()` and `tagCreate()` `trailer` and `shallowExclude` also accept an array of strings. An empty `filter` used to fetch every object instead of failing, and an empty `shallowExclude` used to fetch the full history. An empty entry of an array (`commit()` and `tagCreate()` `trailer`, `shallowExclude`) was already passed to Git, which refused it; it is now refused before Git runs.
+  - `merge()` and `pull()` `ff`, and `remoteAdd()` `mirror`: a value outside the type whose text JSON cannot hold, such as a BigInt, is reported by its type in the `GitArgumentError`; it used to fail with a `TypeError` while the message was built.
+
+- [#626](https://github.com/ash-r1/type-git/pull/626) [`97a2b0d`](https://github.com/ash-r1/type-git/commit/97a2b0dcd92015a2f9fbcdb30e4c7edaa58b4275) Thanks [@ash-r1](https://github.com/ash-r1)! - Options whose default Git's configuration can turn on accept `'no'`, which passes their
+  `--no-<option>` form and overrides that configuration. `false` keeps its meaning: it passes nothing
+  (or, where it did before, the `--no-` form), so existing code behaves as before.
+
+  - `pull()`: `rebase: 'no'` (`--no-rebase`) merges whatever `pull.rebase` says; without a choice,
+    Git 2.33.1 and later refuse to reconcile divergent branches. Also `prune`, `autostash`,
+    `verifySignatures` and `log`.
+  - `fetch()`: `prune`, `pruneTags`, `writeCommitGraph`.
+  - `merge()`: `autostash`, `verifySignatures`, `log`. Unlike `rebase()`, where `autostash: false`
+    passes `--no-autostash`, `false` passes nothing here.
+  - `push()`: `followTags`, `forceIfIncludes`, `signed`.
+  - `branchCreate()`, `switch()`, `checkout()` and `worktreeAdd()`: `track` (`branch.autoSetupMerge`).
+  - `switch()` and `reset()`: `recurseSubmodules` (`submodule.recurse`).
+  - `rebase()`: `rebaseMerges` (`rebase.rebaseMerges`); `'no'` is accepted with `apply`, as Git does.
+  - `commit()`: `verbose` (`commit.verbose`); `status()`: `showStash` (`status.showStash`);
+    `show()`: `useMailmap` (`log.mailmap`); `add()`: `ignoreErrors` (`add.ignoreErrors`).
+  - `merge()`, `pull()`, `cherryPick()`, `revert()` and `rebase()`: `gpgSign: 'no'` (`--no-gpg-sign`,
+    overriding `commit.gpgSign`; `rebase()` before Git 2.27 still signs). The string `'no'` was passed as a key ID (`-Sno`) before.
+    `commit()` already has `noGpgSign`.
+  - The options that accept `'no'` now refuse a value outside their types, such as `'false'` (which used to turn the option on), with a `GitArgumentError` before running Git. The other values of each type are accepted as before, such as `pull()` `rebase: 'merges'`, a `log` count, or a `gpgSign` key ID. Before this release, a `'no'` from JavaScript was treated like any other string: it turned `prune`, `pruneTags`, `writeCommitGraph`, `autostash`, `verifySignatures`, `followTags`, `forceIfIncludes`, `track`, `recurseSubmodules`, `rebaseMerges`, `verbose`, `showStash`, `useMailmap` and `ignoreErrors` on, `gpgSign` passed it as the key ID `-Sno`, and `pull()` `rebase` and `log`, `merge()` `log` and `push()` `signed` dropped it. It now passes the `--no-` form.
+
+- [#627](https://github.com/ash-r1/type-git/pull/627) [`4a9a5ae`](https://github.com/ash-r1/type-git/commit/4a9a5aec42e5c060f042038823ffd47d2aec154b) Thanks [@ash-r1](https://github.com/ash-r1)! - **`checkout()` (`type-git/legacy`) no longer throws away local changes to a file whose name was passed as the branch.** Calling `checkout(repo, 'x')` to switch to a branch `x` used to restore the file `x` from the index instead, silently discarding its uncommitted changes, when no branch, tag or commit was named `x` (also with `guess: false` when only a remote-tracking branch had that name). The call now fails with Git's "invalid reference" error and leaves the file untouched.
+
+  A revision argument is now always read as a revision, even when a file or directory of the same name exists in the work tree. `log()` with `ref` and no `paths`, `diff()` with a target and no `paths`, `show()`, `revListCount()` (`type-git/plumbing`, also without a ref, for `HEAD`) and `checkout()` with a branch or commit (`type-git/legacy`) now end the revisions with `--`, and `revParse(repo, ref)` (`type-git/plumbing`) passes `--revs-only <ref> --`. Calls whose result changes:
+
+  - A name that only a tracked file or a directory has (no branch, tag or commit): `log()` listed the commits that changed it, `diff()` diffed it, `show()` showed `HEAD` limited to it, `revParse()` returned the name itself, and `checkout()` restored the file from the index, dropping its local changes. They now fail with Git's "bad revision" (`checkout()`: "invalid reference") error. For an untracked file, `log()`, `diff()` and `show()` returned empty output and `checkout()` failed with "pathspec did not match". `revListCount()` failed with Git's usage text and now fails with "bad revision".
+  - A name that is both a branch (or tag) and a file: `log()`, `diff()`, `show()` and `revListCount()` failed with "ambiguous argument … both revision and filename" and now use the revision. `revListCount()` without a ref did the same when a file is named `HEAD`.
+  - A name that is neither: the error is now "bad revision" instead of "ambiguous argument … unknown revision or path not in the working tree", and for `checkout()` "invalid reference" instead of "pathspec did not match".
+  - `checkout()` with `startPoint` that is not a commit: the error is now "invalid reference" instead of "is not a commit and a branch cannot be created from it".
+  - `checkout()` with a name that only a remote-tracking branch has and that is also a file: Git refused it as ambiguous and now switches to a new local tracking branch, as it does when no such file exists. With `guess: false` (or `checkout.guess=false`), `checkout()` restored the file from the index, dropping its local changes (or failed with "pathspec did not match" for an untracked file), and now fails with "invalid reference".
+  - `GitError.context.exitCode` of these refusals is now 128: `checkout()` exited 1 for "pathspec did not match", and `revListCount()` 129 for its usage text.
+
+## 0.12.13
+
+### Patch Changes
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - An abort, `SpawnHandle.kill()` and disposing a handle leave Git's own background processes
+  running: `git fsmonitor--daemon` and `git credential-cache--daemon`, which can stay in Git's
+  process group on POSIX (the fsmonitor daemon before Git 2.55) and were signalled with it, as a
+  terminal's Ctrl-C would, and on Windows also the automatic `git maintenance run --detach`, which
+  Git for Windows runs under Git and which would leave its lock files if ended. They are recognized
+  also when Git is installed at a path with spaces.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - On Windows, aborting a command (and `SpawnHandle.kill()` or disposing a handle) also ends the
+  processes Git started that would keep running, such as the remote helper of an aborted `clone`,
+  `fetch` or `push` over HTTP, which kept its connection open. After ending Git as before, the
+  built-in Node, Bun and Deno adapters start Windows PowerShell without waiting for it; it ends
+  only the descendants created while the aborted process ran, checked by their creation times,
+  so a process that merely names a reused pid as its parent is left alone (within the 20 ms before
+  the spawn that Windows' coarser creation times need, only Git's own processes are taken). Deno does this only
+  with an unscoped `--allow-run` and access to the `SystemRoot` variable.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - An aborted `clone` or `init` rejects with the `Aborted` error even when the directory it created
+  cannot be removed right away. On Windows, aborting `clone` with `recurseSubmodules` failed with
+  `EBUSY` (Node and Bun) or a sharing violation (Deno) instead, and left the half-cloned directory
+  behind, because the submodules' `git clone` processes, which are ended a moment after Git itself,
+  still held files in it open. The removal is now retried for about three seconds, on every
+  platform, when it fails with an error that can pass (busy, permission denied, not empty or too
+  many open files); if it still fails, the destination is left in place and the call rejects with
+  `Aborted` all the same.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - The Node, Bun and Deno adapters now behave alike in three more places:
+
+  - Stopping the iteration of a `spawnStreaming` handle's `stdout` or `stderr` early closes that pipe under Bun and Deno too, as under Node, instead of collecting the rest of the output for `wait()`. Git is not signalled: its next write to that pipe fails (`SIGPIPE`; under Bun on macOS, which starts its children with `SIGPIPE` blocked, a write error, after which Git exits with code 141). A Git that does not write there again keeps running; call `kill()` to stop it.
+  - A process stopped by a signal reports `exitCode: -1` under Bun and Deno too, as the adapter contract says (they reported `128 + n`).
+  - Under Deno, `openRepo()` of a missing directory rejects with `NonZeroExit` and `Not a git repository: <path> (cannot change to '<path>': No such file or directory)`, as under Node and Bun, instead of `SpawnFailed`.
+
+  In every runtime, the error for a Git run that a signal stopped without a message on stderr now says `Git was stopped by SIGKILL` (for example) instead of `Git exited with code -1` (or `137` under Bun and Deno).
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone()` refuses `noTags` together with `mirror`, at compile time and at runtime (`clone.mirror-noTags`). Git accepts the pair but still copies every tag, because a mirror fetches `+refs/*:refs/*`, and later fetches of the mirror keep copying them. Since Git 2.49 every mirror already records `tagOpt=--no-tags`, so `noTags` changed nothing; before 2.49 it only stopped tag auto-following on later fetches with an explicit refspec.
+
+  A `boolean` variable for `noTags` or `mirror` (`{ mirror: flag, noTags: true }`) no longer compiles, because the types cannot tell whether it turns the option on; narrow it first. So does spreading a variable annotated with the option type (`const base: CloneOpts = ...`) and adding the other key, such as `{ ...base, noTags: true }`, since `mirror` may then be set.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `fetch()` and `pull()` refuse `depth`, a nonzero `deepen` or `unshallow` together with `shallowSince` or `shallowExclude`, at compile time and at runtime (`fetch.depth-shallow-since-exclude`, `pull.depth-shallow-since-exclude`). Git sends both to the server, and `git upload-pack` has refused the pair with "deepen and deepen-since (or deepen-not) cannot be used together" since Git 2.11, which added `--shallow-since`. `clone()` still accepts the pair: a clone from a local path ignores both with a warning, while a clone through a transport (including `file://`) is refused by `git upload-pack` as above. An empty `shallowSince`, which type-git does not send, does not count.
+
+  A variable of a wide type for one of these options, such as `boolean`, `number`, `string`, `string | Date` or `string[]` (`{ depth: n, shallowSince: since }` with `n: number | undefined`), no longer compiles, because the types cannot tell whether it sends the option; narrow it first.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - Option combinations that `grep()`, `grepFiles()`, `describe()`, `stashShow()` and `submoduleSummary()` refused only at runtime are now refused at compile time as well, by the same rules: `cached` with `untracked`, `revs` with `cached` or `untracked`, `recurseSubmodules` with `untracked`, `excludeStandard` without `untracked`, `onlyMatching` with `invertMatch` (grep); `contains` with `long`, `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` or `tags`, `contains` with `all` and `match` or `exclude` (describe); `includeUntracked` with `onlyUntracked` (stashShow); `cached` with `files` (submoduleSummary). The runtime errors now name the rule, such as `grep.cached-untracked`. `describe()` still refuses `dirty` or `broken` together with a commit only at runtime, because the commit is a separate argument, and `abbrev: 0` with `long` only at runtime, because a number type cannot leave out 0.
+
+  A variable of a wide type for one of these options, such as `boolean`, `string`, `string[]` or `number | undefined` (`{ cached: flag, untracked: true }`, `{ contains: true, abbrev: n }`), no longer compiles, because the types cannot tell whether it turns the option on; narrow it first.
+
+  The same holds for spreading a variable annotated with the option type (such as `const base: GrepOpts = ...`) and adding a key that a rule pairs with one of its options, such as `{ ...base, untracked: true }`: every option of `base` may then be set, so the call no longer compiles. This applies to `grep()`, `grepFiles()`, `describe()`, `stashShow()` and `submoduleSummary()`.
+
+- [#625](https://github.com/ash-r1/type-git/pull/625) [`cab0bb0`](https://github.com/ash-r1/type-git/commit/cab0bb07a5e8a8e60fb7b0db88a7ba8669392cb6) Thanks [@ash-r1](https://github.com/ash-r1)! - Corrected option descriptions that said something other than what the call does. `push()` `prune` deletes branches on the remote, not only remote-tracking refs. `rebase()` `noFf` replays every commit (Git's `--no-ff`, a synonym of `--force-rebase`) and does not create a merge commit. `clone()` `shared` borrows objects from the source repository, not from a reference repository. `status()` `porcelain` and `nullTerminated` change nothing, because `status()` always reads `--porcelain=v2 -z`; as before, a `porcelain` other than `2` and a `nullTerminated` other than `true` are refused. The descriptions of `push()` `forceWithLease: true`, `fetch()` `setUpstream`, `rebase()` `keepBase`, `reset()` `intentToAdd` and `branchCreate()` `recurseSubmodules` now say what Git does with them. `remoteAdd()` `fetch` fetches right after adding the remote, and `track` limits the fetch refspec to one branch; neither does what their descriptions said. `checkout()` `overlay`, `cherryPick()` `empty`, `lfsFetch()` `recent`, `lfsPrune()` `force` and `recent` (which also remove objects that the current checkout or the recent-files settings would keep), `lfsTrack()` `noExcluded`, `merge()` `noVerify`, `commit()` `verbose` and `restore()` `ours` and `theirs` are described as Git and Git LFS treat them. `status()` `porcelain` and `nullTerminated` are marked `@deprecated`.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `rebase()` now refuses at compile time, as it already did at runtime, an apply option (`apply` or `whitespace`) together with an option that makes Git choose the merge backend: `root` without `onto`, `reapplyCherryPicks` without `keepBase`, or `ignoreWhitespace` without `apply` next to `whitespace`. Git refuses these with "requires the merge backend" or "apply options and merge options cannot be used together". The runtime error now names the specific rule (for example `rebase.apply-root-without-onto`, formerly `rebase.apply-implied-merge`).
+
+  A variable of a wide type for one of these options, such as `boolean`, `string` or `boolean | undefined` (`{ apply: flag, root: true }`, `{ reapplyCherryPicks: r, apply: true }`), no longer compiles, because the types cannot tell whether it turns the option on; narrow it first. So does spreading a variable annotated with the option type (`const base: RebaseOpts = ...`) and adding a key that a rule pairs with one of its options, such as `{ ...base, apply: true }`, since every option of `base` may then be set.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `submoduleSetBranch()` refuses `default: true` with a non-empty branch, at compile time for a literal branch and at runtime otherwise. It used to drop the branch and run `--default`, which removes the branch setting the call asked to write; Git refuses `--default` with `--branch`. Pass an empty branch with `default: true`. The option type is stricter: with a non-empty literal branch, `default` accepts only `false` or `undefined`, so a `boolean` variable there no longer compiles. An empty branch without `default: true` is refused at runtime only, before running Git, which refuses an empty `--branch`.
+
+- [#622](https://github.com/ash-r1/type-git/pull/622) [`b72abd8`](https://github.com/ash-r1/type-git/commit/b72abd883f9d1487c0a8bddd4ca1f82060b387e1) Thanks [@ash-r1](https://github.com/ash-r1)! - Fix: a command whose text output grows past the longest string V8 can hold (about 536 million characters, for example `show` of a commit with very large files) no longer crashes the process with an uncaught "RangeError: Invalid string length" under Node.js, and no longer leaves Git blocked on a full pipe (keeping the process alive) under Deno, where the call failed as `SpawnFailed`. The adapter stops Git (with its descendants) and the call rejects with a `GitError` of the new kind `OutputTooLarge` that names the command. A `spawnStreaming()` handle keeps streaming the lines instead, and only its `wait()` rejects with `OutputTooLarge`; Git is not stopped then. Read such output as bytes with strict `command()` and `{ stdout: 'bytes' }`, or narrow the command.
+
+  `GitErrorKind` gains the member `'OutputTooLarge'`, so code that switches over every kind with an exhaustive `never` check needs a case for it.
+
+- [#623](https://github.com/ash-r1/type-git/pull/623) [`138ac2b`](https://github.com/ash-r1/type-git/commit/138ac2b674808be8024a60e74ada1fda227c05d5) Thanks [@ash-r1](https://github.com/ash-r1)! - `worktreeAdd()` refuses `guessRemote: true` together with `branch` or `forceBranch`, at compile time and at runtime (`worktreeAdd.guessRemote-branch`). Git reads `--guess-remote` only for the branch it names after the path; with `-b` or `-B` it ignores the option and starts the new branch at HEAD instead of at the same-named remote-tracking branch, without an upstream. To start a named branch there, leave `guessRemote` out and pass the remote-tracking branch as `commitish`. `guessRemote: false` is still accepted with them.
+
+  A variable typed `boolean` for `guessRemote`, such as `{ guessRemote: flag, branch: 'x' }`, no longer compiles with `branch` or `forceBranch`, because the types cannot tell whether it turns the option on; narrow it first.
+
 ## 0.12.12
 
 ### Patch Changes

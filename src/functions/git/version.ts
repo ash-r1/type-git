@@ -9,7 +9,7 @@ import { gitVersionFromOutput } from '../../internal/version.js';
  * Wraps: `git --version`
  */
 export async function version(ctx: GitContext, opts?: ExecOpts): Promise<string> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const result = await runner.runOrThrow({ type: 'global' }, ['--version'], {
     signal: opts?.signal,
   });

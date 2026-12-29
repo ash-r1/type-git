@@ -14,6 +14,7 @@ import { fetch as fetchRepository } from '../internal/transport.js';
  * ```
  */
 export async function fetch(repo: Repo, opts?: FetchOpts & ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   return fetchRepository(runner, context, opts);
 }

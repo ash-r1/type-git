@@ -28,7 +28,7 @@ export async function globalLfsInstall(
   ctx: GitContext,
   opts?: GlobalLfsInstallOpts & ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const args = ['lfs', 'install'];
 
   if (opts?.force) {
@@ -76,7 +76,7 @@ export async function globalLfsUninstall(
   ctx: GitContext,
   opts?: GlobalLfsUninstallOpts & ExecOpts,
 ): Promise<void> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const args = ['lfs', 'uninstall'];
 
   if (opts?.system) {
@@ -101,7 +101,7 @@ export async function globalLfsUninstall(
  *   as `lfs.lfsVersion(repo)` returns it
  */
 export async function lfsVersionInContext(ctx: GitContext, opts?: ExecOpts): Promise<string> {
-  const runner = contextRunner(ctx);
+  const runner = contextRunner(ctx).forCall(opts?.env);
   const result = await runner.runOrThrow({ type: 'global' }, ['lfs', 'version'], {
     signal: opts?.signal,
   });

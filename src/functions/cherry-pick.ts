@@ -1,4 +1,4 @@
-import { checkedOperands, checkedOptionValue } from '../core/operands.js';
+import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
 import type { CherryPickOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -52,9 +52,10 @@ export async function cherryPick(
   commits: string | string[],
   options?: CherryPickOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CHERRY_PICK_OPTION_KEYS);
+  const runner = repoRunner.forCall(opts?.env);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
   // Check operands before option probes can spawn Git.
   const commitList = control
@@ -109,8 +110,8 @@ export async function cherryPick(
   }
 
   // New options
-  if (opts?.cleanup) {
-    args.push('--cleanup', opts.cleanup);
+  if (opts?.cleanup !== undefined) {
+    args.push('--cleanup', checkedOptionValue('cherryPick', 'cleanup', opts.cleanup));
   }
 
   if (opts?.rerereAutoupdate === true) {
@@ -128,7 +129,17 @@ export async function cherryPick(
     }
   }
 
-  if (opts?.gpgSign === true) {
+  checkedOptionChoice(
+    'cherryPick',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
+  );
+  if (opts?.gpgSign === 'no') {
+    args.push('--no-gpg-sign');
+  } else if (opts?.gpgSign === true) {
     args.push('-S');
   } else if (typeof opts?.gpgSign === 'string') {
     args.push(`-S${opts.gpgSign}`);

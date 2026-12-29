@@ -2,9 +2,43 @@ import { validateOptions } from '../../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeResult, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { mergeContinueOptions } from '../../internal/continue-editor.js';
+import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { repoStateOf } from '../../internal/repo-state.js';
 import { parsePorcelainV2 } from '../../parsers/index.js';
 import { merge } from '../merge.js';
+
+/** The keys of merge()'s options, read once before mergeEx awaits. */
+const MERGE_OPTION_KEYS = [
+  ...optionKeys<MergeOpts>({
+    message: true,
+    abort: true,
+    verbose: true,
+    log: true,
+    stat: true,
+    quiet: true,
+    squash: true,
+    continue: true,
+    quit: true,
+    ff: true,
+    noCommit: true,
+    strategy: true,
+    strategyOption: true,
+    noVerify: true,
+    noDiffstat: true,
+    compactSummary: true,
+    cleanup: true,
+    rerereAutoupdate: true,
+    verifySignatures: true,
+    allowUnrelatedHistories: true,
+    gpgSign: true,
+    autostash: true,
+    overwriteIgnore: true,
+    signoff: true,
+    intoName: true,
+    file: true,
+  }),
+  ...EXEC_OPTION_KEYS,
+];
 
 /**
  * Merge branches and read the outcome back
@@ -42,18 +76,22 @@ export async function mergeEx(
   branchOrOpts: string | MergeControlOpts,
   maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
-  const { runner, context } = repoStateOf(repo, 'worktree');
+  const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
     throw new GitArgumentError('mergeEx: pass the options once, without a branch');
   }
+  const isControl = typeof branchOrOpts === 'object' && branchOrOpts !== null;
+  // Read once: merge() gets the options after awaits, and every process uses the same env.
+  const opts = isControl ? undefined : snapshotOptions(maybeOpts, MERGE_OPTION_KEYS);
   const control = (
-    typeof branchOrOpts === 'object' && branchOrOpts !== null ? branchOrOpts : maybeOpts
+    isControl ? snapshotOptions(branchOrOpts as MergeOpts & ExecOpts, MERGE_OPTION_KEYS) : opts
   ) as (ExecOpts & { abort?: boolean; continue?: boolean; quit?: boolean }) | undefined;
+  const runner = repoRunner.forCall(control?.env);
   if (control?.abort || control?.quit) {
     await (merge as (r: WorktreeRepo, b: unknown, o?: unknown) => Promise<unknown>)(
       repo,
-      branchOrOpts,
-      maybeOpts,
+      isControl ? control : branchOrOpts,
+      opts,
     );
     return { success: true };
   }
@@ -76,7 +114,7 @@ export async function mergeEx(
   }
 
   const branch = branchOrOpts;
-  const signal = maybeOpts?.signal;
+  const signal = opts?.signal;
   // HEAD before the merge; an unborn branch has none.
   const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {
     signal,
@@ -89,7 +127,7 @@ export async function mergeEx(
     { signal },
   );
   try {
-    await merge(repo, branch, maybeOpts);
+    await merge(repo, branch, opts);
   } catch (error) {
     // Only a merge that stopped on conflicts is represented as a result. Other failures, such as
     // a merge refused because the index already holds unresolved entries, throw.

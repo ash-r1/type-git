@@ -123,7 +123,8 @@ export async function symbolicRef(
   newRef?: string,
   opts?: SymbolicRefReadOpts & SymbolicRefSetOpts & ExecOpts,
 ): Promise<string | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   if (newRef !== undefined) {
     // Set the symbolic ref
     const args = ['symbolic-ref'];
@@ -180,7 +181,8 @@ export async function symbolicRef(
  * ```
  */
 export async function symbolicRefDelete(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     ['symbolic-ref', '--delete', checkedOperand('symbolicRefDelete', 'name', name)],

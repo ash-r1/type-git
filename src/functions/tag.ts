@@ -18,7 +18,8 @@ import { outputLines, parseLines } from '../parsers/index.js';
  * Wraps: `git tag --list`
  */
 export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promise<string[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   // --no-column: column.tag or column.ui would join the names into rows.
   const args = ['tag', '--list', '--no-column'];
 
@@ -82,7 +83,8 @@ export async function tagCreate(
   name: string,
   opts?: TagCreateOpts & ExecOpts,
 ): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   validateOptions('tagCreate', opts);
   const args = ['tag'];
 
@@ -112,15 +114,15 @@ export async function tagCreate(
     args.push('--file', opts.file);
   }
 
-  if (opts?.trailer) {
+  if (opts?.trailer !== undefined) {
     const trailers = Array.isArray(opts.trailer) ? opts.trailer : [opts.trailer];
     for (const trailer of trailers) {
-      args.push('--trailer', trailer);
+      args.push('--trailer', checkedOptionValue('tagCreate', 'trailer', trailer));
     }
   }
 
-  if (opts?.cleanup) {
-    args.push(`--cleanup=${opts.cleanup}`);
+  if (opts?.cleanup !== undefined) {
+    args.push(`--cleanup=${checkedOptionValue('tagCreate', 'cleanup', opts.cleanup)}`);
   }
 
   // An empty localUser is forwarded: `-u ''` still asks Git to sign the tag.
@@ -149,7 +151,8 @@ export async function tagCreate(
  * Wraps: `git tag -d <name>`
  */
 export async function tagDelete(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.runOrThrow(
     context,
     ['tag', '-d', checkedTagName('tagDelete', 'name', checkedOperand('tagDelete', 'name', name))],
@@ -186,7 +189,8 @@ export async function tagShow(
   name: string,
   opts?: ExecOpts,
 ): Promise<TagInfo | undefined> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const ref = `refs/tags/${checkedTagName('tagShow', 'name', checkedOperand('tagShow', 'name', name))}`;
   // Each field ends with NUL, which no ref name holds; Git cuts a message at a NUL itself (only a
   // hand-written tag object can hold one), so the fields stay aligned. Git adds a newline after

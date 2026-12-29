@@ -10,6 +10,8 @@ export function representatives(type, aliases, seen = new Set()) {
   if (type.kind === ts.SyntaxKind.NumberKeyword) return [-1, 0, 1, 2, 1.5, Number.MAX_SAFE_INTEGER + 1];
   if (type.kind === ts.SyntaxKind.BooleanKeyword) return [false, true];
   if (type.kind === ts.SyntaxKind.NeverKeyword) return [];
+  // `?: T | undefined`: an optional key already has undefined as a representative.
+  if (type.kind === ts.SyntaxKind.UndefinedKeyword) return [];
   if (ts.isFunctionTypeNode(type)) return [() => undefined];
   if (ts.isUnionTypeNode(type)) return type.types.flatMap((t) => representatives(t, aliases, seen));
   if (ts.isLiteralTypeNode(type)) {
@@ -21,6 +23,7 @@ export function representatives(type, aliases, seen = new Set()) {
     if (ts.isPrefixUnaryExpression(value) && ts.isNumericLiteral(value.operand)) return [-Number(value.operand.text)];
   }
   if (ts.isParenthesizedTypeNode(type)) return representatives(type.type, aliases, seen);
+  if (ts.isTypeOperatorNode(type) && type.operator === ts.SyntaxKind.ReadonlyKeyword) return representatives(type.type, aliases, seen);
   if (ts.isArrayTypeNode(type)) return [[], ...representatives(type.elementType, aliases, seen).map((value) => [value])];
   if (ts.isTupleTypeNode(type)) return [type.elements.filter((e) => !ts.isRestTypeNode(e) && !ts.isOptionalTypeNode(e)).map((e) => representatives(e, aliases, seen)[0])];
   if (ts.isTypeLiteralNode(type)) {

@@ -150,12 +150,12 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   }
 
   // Special: shallowExclude can be string or array
-  if (opts.shallowExclude) {
+  if (opts.shallowExclude !== undefined) {
     const excludes = Array.isArray(opts.shallowExclude)
       ? opts.shallowExclude
       : [opts.shallowExclude];
     for (const exclude of excludes) {
-      args.push('--shallow-exclude', exclude);
+      args.push('--shallow-exclude', checkedOptionValue('clone', 'shallowExclude', exclude));
     }
   }
 
@@ -212,9 +212,10 @@ export async function clone(
   path: string,
   options?: CloneOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
-  const runner = contextRunner(ctx);
+  const baseRunner = contextRunner(ctx);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CLONE_OPTION_KEYS);
+  const runner = baseRunner.forCall(opts?.env);
   // Check operands before option probes can spawn Git.
   const checkedUrl = checkedOperand('clone', 'url', url);
   const checkedPath = checkedOperand('clone', 'path', path);
@@ -256,8 +257,8 @@ export async function clone(
 
   // Return the appropriate repo type
   if (opts?.bare || opts?.mirror) {
-    return createBareRepo(runner, path);
+    return createBareRepo(baseRunner, path);
   }
 
-  return createWorktreeRepo(runner, path);
+  return createWorktreeRepo(baseRunner, path);
 }

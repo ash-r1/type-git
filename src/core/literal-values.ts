@@ -73,6 +73,18 @@ export type NewBranchName<T extends string> = Checked<
   'Git refuses this branch name (git check-ref-format --branch)'
 >;
 
+/**
+ * Whether `T` is exactly `'no'`. Without `strictNullChecks` `undefined` is assignable to `'no'`,
+ * so a flag left out is checked as `IsTrue` does.
+ */
+type IsNo<T> = [T] extends ['no']
+  ? 0 extends 1 & T
+    ? false
+    : ['no'] extends [T]
+      ? true
+      : false
+  : false;
+
 /** Whether `T` is known not to be `true` (only `false` or `undefined`). */
 type IsInactive<T> = [T] extends [false | undefined] ? true : false;
 
@@ -89,7 +101,10 @@ export type SwitchTarget<
   Track = undefined,
 > = true extends IsTrue<Create> | IsTrue<ForceCreate> | IsTrue<Orphan>
   ? NewBranchName<T>
-  : [IsTrue<Track>, IsInactive<Create | ForceCreate | Orphan>] extends [true, true]
+  : [
+        true extends IsTrue<Track> | IsNo<Track> ? true : false,
+        IsInactive<Create | ForceCreate | Orphan>,
+      ] extends [true, true]
     ? Checked<
         T,
         TrackStartPointLiteral<T>,

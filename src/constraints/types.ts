@@ -92,7 +92,9 @@ type Nonempty<V> = V extends readonly unknown[]
       : V
   : V extends string
     ? Exclude<V, ''>
-    : never;
+    : V extends Date
+      ? V
+      : never;
 type Elements<V> = V extends readonly (infer E)[] ? E : never;
 type Membership<
   T,

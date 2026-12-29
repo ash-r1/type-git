@@ -32,6 +32,8 @@ await git.push(repo);
 
 コンテキストは普通のオブジェクトで、ランタイムアダプターと `env`・`inheritEnv`・`home`・`audit`・`credential` などの設定を持ちます。ハンドルは `{ kind: 'worktree', workdir: '/path/to/my-repo' }` のような凍結されたオブジェクトで、type-gitがリポジトリを開く・クローンする・初期化する、またはワークツリーを追加するときに作ります。ハンドルは開いたときのコンテキストも保持しているため、type-gitが作ったハンドルだけを受け付けます。
 
+どの関数も、その呼び出しだけに使う `env` をオプションで受け付けます（例: `git.fetch(repo, { env: { GIT_SSH_COMMAND: 'ssh -i deploy_key' } })`）。コンテキストの `env` の上に重なり、その呼び出しが起動するすべてのGitに渡ります。呼び出しが返すハンドルには残りません。変えられることと変えられないことは[アダプターガイド](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#per-call-environment)にまとめています。
+
 ## 型安全性の哲学
 
 type-gitはあらゆるレベルで強力な型保証を提供します：
@@ -170,7 +172,7 @@ type-gitは信頼性の高いパースのために、gitの**porcelain**およ�
 
 ## エラーハンドリング
 
-Gitの失敗は型付きの `GitError` として投げられます。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
+Gitの失敗は型付きの `GitError` として投げられます。不正な引数は、Gitを起動する前に `GitArgumentError`（`GitError` のサブクラス）で拒否されます。
 
 ```typescript
 import { GitError } from 'type-git';
@@ -201,6 +203,7 @@ try {
 | `UnsupportedGitVersion` | インストールされているGitが必要なバージョンより古い |
 | `UnsafeRepoConfig` | 信頼できないリポジトリが、プログラムを実行しうる設定をしている |
 | `StdinWriteFailed` | Gitが標準入力をすべて読む前に閉じた（`failOnStdinError: true` のとき） |
+| `InvalidArgument` | コマンドを実行する前に引数が拒否された（`GitArgumentError`） |
 | `OutputTooLarge` | Gitのテキスト出力がJavaScriptの文字列に収まらない長さになったため、Gitを止めた（Node.js・Deno。`spawnStreaming` では行の受け渡しは続き、`wait()` だけが拒否される） |
 
 `category` プロパティはエラーを意味で分類するため、特定の種類のエラーを簡単に扱えます。

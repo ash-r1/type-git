@@ -22,7 +22,8 @@ export async function cherry(
   upstream: string,
   opts?: { head?: string | undefined; limit?: string | undefined } & ExecOpts,
 ): Promise<CherryEntry[]> {
-  const { runner, context } = repoStateOf(repo);
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['cherry', checkedRevision('cherry', 'upstream', upstream)];
   if (opts?.limit !== undefined && opts.head === undefined) {
     args.push('HEAD');

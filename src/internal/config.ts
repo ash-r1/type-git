@@ -1,4 +1,4 @@
-import { checkedConfigKey } from '../core/operands.js';
+import { checkedConfigKey, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type {
   ConfigEntry,
@@ -16,6 +16,7 @@ import {
   type RunOptions,
   untranslatedTextDomainDir,
 } from '../runner/cli-runner.js';
+import { withoutCallEnv } from './repo-state.js';
 
 const CONFIG_ENUMS = {
   'core.autocrlf': ['true', 'false', 'input'],
@@ -158,9 +159,9 @@ function readsOneSource(opts?: object): boolean {
  */
 function readRunOpts(opts?: ExecOpts): RunOptions | undefined {
   if (!readsOneSource(opts)) {
-    return opts;
+    return withoutCallEnv(opts);
   }
-  return { ...opts, env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() } };
+  return { ...withoutCallEnv(opts), env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() } };
 }
 
 /**
@@ -211,8 +212,8 @@ export async function readConfig(
 ): Promise<string | string[] | undefined> {
   validateOptions('configGet', opts);
   const args = ['config', ...configLocationArgs('configGet', context, opts, false), '--null'];
-  if (opts?.type) {
-    args.push(`--type=${opts.type}`);
+  if (opts?.type !== undefined) {
+    args.push(`--type=${checkedOptionValue('configGet', 'type', opts.type)}`);
   }
   if (opts?.default !== undefined) {
     args.push('--default', opts.default);
@@ -250,7 +251,7 @@ export async function listConfig(
   if (opts?.includes !== undefined) {
     args.push(opts.includes ? '--includes' : '--no-includes');
   }
-  const result = await runner.runOrThrow(context, args, opts);
+  const result = await runner.runOrThrow(context, args, withoutCallEnv(opts));
   const records = parseRecords(result.stdout);
   const entries: ConfigEntry[] = [];
   for (let i = 0; i < records.length; ) {
