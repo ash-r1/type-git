@@ -592,9 +592,11 @@ describe('common execution options reach Git', () => {
     sh(repo, 'commit', '-q', '-m', 'submodule');
   }, 60_000);
 
+  // Each case removes its copy when it ends, so this removes the template and any copy whose
+  // removal failed (Windows refuses a file a process still holds); removal is slow there.
   afterAll(async () => {
-    await rm(base, { recursive: true, force: true });
-  });
+    await rm(base, { recursive: true, force: true, maxRetries: 3 });
+  }, 120_000);
 
   async function realRun(name: string, call: Call): Promise<Run> {
     counter += 1;
@@ -617,6 +619,8 @@ describe('common execution options reach Git', () => {
         spawned.length = 0;
       },
     }).catch(() => undefined);
+    // Removed here rather than all at the end: afterAll would remove hundreds of copies at once.
+    await rm(dir, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined);
     return { spawned, controller, called };
   }
 
