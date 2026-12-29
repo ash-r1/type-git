@@ -6,12 +6,12 @@ jobs:
   shard2:
     name: diag ${{ matrix.node-version }} rep ${{ matrix.rep }}
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         node-version: [20, 22]
-        rep: [1, 2, 3, 4, 5]
+        rep: [1, 2, 3]
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
@@ -25,24 +25,11 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          D="$(cygpath -u "$RUNNER_TEMP")/clog"; mkdir -p "$D"
-          TG_CLEANER_LOG="$(cygpath -w "$D")" pnpm test:ci --shard=2/3 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep -E "DIAG|exec-descendants|Tests " || true
-      - name: alone, 15 times
-        continue-on-error: true
-        shell: bash
-        run: |
-          D="$(cygpath -u "$RUNNER_TEMP")/clog"
-          for i in $(seq 1 15); do TG_CLEANER_LOG="$(cygpath -w "$D")" pnpm exec vitest run src/adapters/node/exec-descendants.test.ts -t "aborted process" 2>&1 | grep DIAG; done | tee "$RUNNER_TEMP/alone.txt"
+          mkdir -p "$RUNNER_TEMP/clog"
+          TG_CLEANER_LOG="$(cygpath -w "$RUNNER_TEMP/clog")" pnpm test:ci --shard=2/3 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep -E "DIAG|exec-descendants|Tests " || true
       - name: diag logs
-        continue-on-error: true
         shell: bash
         run: |
-          D="$(cygpath -u "$RUNNER_TEMP")/clog"
-          cat "$RUNNER_TEMP/out.txt" "$RUNNER_TEMP/alone.txt" | grep -o "DIAG.*" || true
-          for g in $(cat "$RUNNER_TEMP/out.txt" "$RUNNER_TEMP/alone.txt" | grep -o "grandchild=[0-9]*" | cut -d= -f2); do echo "== logs naming $g"; grep -l "child $g " "$D"/*.log | while read -r f; do echo "-- $f"; cat "$f"; done; done
-          echo "cleaner logs: $(ls "$D" | wc -l)"
-          echo "cim failures:"; grep -h "cim failed" "$D"/*.log | head -20 || true
-          echo "cleaner latency (start minus to), seconds, sorted tail:"
-          for f in "$D"/*.log; do head -1 "$f"; done | sed -E 's/^([^ ]+) start to=([^ ]+).*/\1 \2/' | while read -r a b; do echo $(( $(date -d "$a" +%s%N)/1000000 - $(date -d "$b" +%s%N)/1000000 )); done | sort -n | tail -5
-          echo "listing duration (listed minus start), ms, tail:"
-          for f in "$D"/*.log; do s=$(sed -n 1p "$f" | cut -d' ' -f1); l=$(grep -m1 " listed " "$f" | cut -d' ' -f1); [ -n "$l" ] && echo $(( $(date -d "$l" +%s%N)/1000000 - $(date -d "$s" +%s%N)/1000000 )); done | sort -n | tail -5
+          grep -h "DIAG" "$RUNNER_TEMP/out.txt" || true
+          for g in $(grep -ho "grandchild=[0-9]*" "$RUNNER_TEMP/out.txt" | cut -d= -f2); do echo "== logs naming $g"; grep -l " $g " "$RUNNER_TEMP"/clog/*.log | while read f; do echo "-- $f"; cat "$f"; done; done
+          ls "$RUNNER_TEMP/clog" | wc -l
