@@ -213,9 +213,9 @@ export async function clone(
   options?: CloneOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
   const baseRunner = contextRunner(ctx);
-  const runner = baseRunner.forCall(options?.env);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CLONE_OPTION_KEYS);
+  const runner = baseRunner.forCall(opts?.env);
   // Check operands before option probes can spawn Git.
   const checkedUrl = checkedOperand('clone', 'url', url);
   const checkedPath = checkedOperand('clone', 'path', path);

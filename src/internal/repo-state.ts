@@ -1,6 +1,6 @@
 import type { GitContext } from '../core/context.js';
 import type { BareRepo, Repo, WorktreeRepo } from '../core/repo.js';
-import type { ExecutionContext, LfsMode } from '../core/types.js';
+import type { ExecOpts, ExecutionContext, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
@@ -211,17 +211,20 @@ export function isGitContext(target: Repo | GitContext): target is GitContext {
 }
 
 /**
- * Options passed on to the runner as they are, without the call's `env`: the runner the call got
- * from `forCall(opts.env)` already carries it, and a run option `env` would be applied over
- * type-git's own settings, as `raw()` applies its `env`. The result inherits from `opts` and only
- * hides `env`, so options read through a getter or from a prototype (`signal`, `onProgress`, ...)
- * still reach the runner.
+ * The run options of `opts` without the call's `env`: the runner the call got from
+ * `forCall(opts.env)` already carries it, and a run option `env` would be applied over type-git's
+ * own settings, as `raw()` applies its `env`. `signal`, `onProgress` and `onLfsProgress` are read
+ * from `opts` itself, so a getter (one that reads a private field too) or a prototype property
+ * still gives its value.
  */
-export function withoutCallEnv<T extends { env?: unknown }>(
-  opts: T | undefined,
-): Omit<T, 'env'> | undefined {
+export function withoutCallEnv(opts: ExecOpts | undefined): ExecOpts | undefined {
   if (opts === undefined) {
     return undefined;
   }
-  return Object.create(opts, { env: { value: undefined, enumerable: false } }) as Omit<T, 'env'>;
+  const { signal, onProgress, onLfsProgress } = opts;
+  return {
+    ...(signal === undefined ? {} : { signal }),
+    ...(onProgress === undefined ? {} : { onProgress }),
+    ...(onLfsProgress === undefined ? {} : { onLfsProgress }),
+  };
 }

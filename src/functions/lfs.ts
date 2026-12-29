@@ -438,7 +438,7 @@ export async function lfsLsFiles(
   const opts = snapshotOptions(options, LFS_LS_FILES_OPTION_KEYS);
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
-  const runner = state.runner.forCall(options?.env);
+  const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsLsFiles', opts);
   if (state.lfsMode === 'disabled') {
     return [];

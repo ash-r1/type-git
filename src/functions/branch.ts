@@ -223,7 +223,6 @@ export async function branchCreate(
   options?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo);
-  const runner = repoRunner.forCall(options?.env);
   if ((options as { setUpstreamTo?: unknown } | undefined)?.setUpstreamTo !== undefined) {
     // Removed in 0.12: it ran a second command. Untyped callers are told instead of ignored.
     throw new GitArgumentError(
@@ -232,6 +231,7 @@ export async function branchCreate(
   }
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, BRANCH_CREATE_OPTION_KEYS);
+  const runner = repoRunner.forCall(opts?.env);
   const args = ['branch'];
 
   // Existing options

@@ -48,9 +48,9 @@ export async function revert(
   options?: RevertOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
-  const runner = repoRunner.forCall(options?.env);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, REVERT_OPTION_KEYS);
+  const runner = repoRunner.forCall(opts?.env);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
   // Check operands before option probes can spawn Git.
   const commitList = control

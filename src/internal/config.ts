@@ -161,10 +161,7 @@ function readRunOpts(opts?: ExecOpts): RunOptions | undefined {
   if (!readsOneSource(opts)) {
     return withoutCallEnv(opts);
   }
-  // Inherit from opts, as withoutCallEnv() does, so getters and prototype options still apply.
-  return Object.create(opts ?? null, {
-    env: { value: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() }, enumerable: true },
-  }) as RunOptions;
+  return { ...withoutCallEnv(opts), env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() } };
 }
 
 /**

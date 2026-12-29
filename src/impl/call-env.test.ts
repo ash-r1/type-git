@@ -209,4 +209,19 @@ describe("a command function's env", () => {
       kind: 'Aborted',
     });
   });
+
+  it('reads run options with the options object as the getter receiver', async () => {
+    const repo = await tg.init(context(), join(tempDir, 'repo'));
+    await tg.commit(repo, { message: 'one', allowEmpty: true });
+    class Options {
+      readonly #controller = new AbortController();
+      get signal(): AbortSignal {
+        return this.#controller.signal;
+      }
+      readonly env = { GIT_TRACE: '0' };
+    }
+    expect(await tg.branchCurrent(repo, new Options())).not.toBeNull();
+    await tg.stashList(repo, new Options());
+    expect(await tg.configGet(repo, 'core.bare', new Options())).toBe('false');
+  });
 });

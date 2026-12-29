@@ -12,7 +12,11 @@ import { CliRunner } from '../runner/cli-runner.js';
 type Spawn = { argv: string[]; marker: string | undefined };
 
 /** A runtime that records each process and calls `afterFirst` once the first one has run. */
-function runtime(spawned: Spawn[], afterFirst: () => void, stdout = ''): RuntimeAdapters {
+function runtime(
+  spawned: Spawn[],
+  afterFirst: () => void,
+  stdout: string | ((argv: string[]) => string) = '',
+): RuntimeAdapters {
   return {
     exec: {
       getCapabilities: () => ({}),
@@ -21,7 +25,8 @@ function runtime(spawned: Spawn[], afterFirst: () => void, stdout = ''): Runtime
         if (spawned.length === 1) {
           afterFirst();
         }
-        return { stdout, stderr: '', exitCode: 0, aborted: false };
+        const out = typeof stdout === 'string' ? stdout : stdout(options.argv);
+        return { stdout: out, stderr: '', exitCode: 0, aborted: false };
       },
     },
     fs: { createTempFile: async () => '/tmp/t', deleteFile: async () => undefined },
@@ -86,13 +91,46 @@ describe('the *Ex functions read their options once', () => {
           () => {
             env.MARKER = 'after';
           },
-          'abc\n',
+          // Each process gets output it can be read from: a root commit with no file changes.
+          (argv) =>
+            argv.includes('diff-tree')
+              ? ''
+              : argv.includes('log')
+                ? 'm\n'
+                : argv.includes('symbolic-ref')
+                  ? 'main\n'
+                  : 'abc\n',
         ),
       ),
       '/repo',
     );
-    await tg.commitEx(repo, { message: 'm', env }).catch(() => undefined);
-    expect(spawned.length).toBeGreaterThan(1);
+    const result = await tg.commitEx(repo, { message: 'm', env });
+    expect(result).toMatchObject({ hash: 'abc', branch: 'main' });
+    expect(spawned.at(-1)?.argv).toContain('log');
     expect(spawned.map(({ marker }) => marker)).toEqual(spawned.map(() => 'before'));
+  });
+
+  it('commitEx reads an env getter once', async () => {
+    const spawned: Spawn[] = [];
+    let reads = 0;
+    const repo = createWorktreeRepo(
+      new CliRunner(
+        runtime(
+          spawned,
+          () => undefined,
+          (argv) => (argv.includes('diff-tree') ? '' : argv.includes('log') ? 'm\n' : 'abc\n'),
+        ),
+      ),
+      '/repo',
+    );
+    await tg.commitEx(repo, {
+      message: 'm',
+      get env() {
+        reads += 1;
+        return { MARKER: `read ${reads}` };
+      },
+    });
+    expect(reads).toBe(1);
+    expect(spawned.map(({ marker }) => marker)).toEqual(spawned.map(() => 'read 1'));
   });
 });

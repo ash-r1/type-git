@@ -83,14 +83,14 @@ export async function mergeEx(
   const isControl = typeof branchOrOpts === 'object' && branchOrOpts !== null;
   // Read once: merge() gets the options after awaits, and every process uses the same env.
   const opts = isControl ? undefined : snapshotOptions(maybeOpts, MERGE_OPTION_KEYS);
-  const control = (isControl ? branchOrOpts : opts) as
-    | (ExecOpts & { abort?: boolean; continue?: boolean; quit?: boolean })
-    | undefined;
+  const control = (
+    isControl ? snapshotOptions(branchOrOpts as MergeOpts & ExecOpts, MERGE_OPTION_KEYS) : opts
+  ) as (ExecOpts & { abort?: boolean; continue?: boolean; quit?: boolean }) | undefined;
   const runner = repoRunner.forCall(control?.env);
   if (control?.abort || control?.quit) {
     await (merge as (r: WorktreeRepo, b: unknown, o?: unknown) => Promise<unknown>)(
       repo,
-      branchOrOpts,
+      isControl ? control : branchOrOpts,
       opts,
     );
     return { success: true };

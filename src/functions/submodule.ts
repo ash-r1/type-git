@@ -134,9 +134,9 @@ export async function submoduleUpdate(
   options?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
-  const runner = repoRunner.forCall(options?.env);
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, SUBMODULE_UPDATE_KEYS);
+  const runner = repoRunner.forCall(opts?.env);
   await runner.validateFilterOptions(context, 'submoduleUpdate', opts, {
     signal: opts?.signal,
   });
