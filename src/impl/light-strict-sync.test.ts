@@ -23,6 +23,7 @@ import * as tg from '../../test/support/api.js';
 import {
   ADD,
   BRANCH,
+  BRANCH_COPY,
   BRANCH_CREATE,
   BRANCH_DELETE,
   BRANCH_RENAME,
@@ -32,6 +33,7 @@ import {
   FETCH,
   FORBIDDEN,
   LOG,
+  LOG_LINE_RANGE,
   LS_FILES,
   MERGE,
   PULL,
@@ -83,6 +85,12 @@ const CASES: Case[] = [
     call: ({ repo }, o) => tg.status(repo, o),
   },
   { method: 'log', command: 'log', samples: LOG, call: ({ repo }, o) => tg.log(repo, o) },
+  {
+    method: 'logLineRange',
+    command: 'log',
+    samples: LOG_LINE_RANGE,
+    call: ({ repo }, o) => tg.logLineRange(repo, '1,2:file.txt', o),
+  },
   {
     method: 'lsFiles',
     command: 'ls-files',
@@ -157,6 +165,12 @@ const CASES: Case[] = [
     command: 'branch',
     samples: BRANCH_RENAME,
     call: ({ repo }, o) => tg.branchRename(repo, 'topic', 'renamed', o),
+  },
+  {
+    method: 'branchCopy',
+    command: 'branch',
+    samples: BRANCH_COPY,
+    call: ({ repo }, o) => tg.branchCopy(repo, 'topic', 'copied', o),
   },
   {
     method: 'clone',

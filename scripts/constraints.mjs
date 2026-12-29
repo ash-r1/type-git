@@ -43,15 +43,35 @@ try {
       if (!ts.isTypeAliasDeclaration(declaration) || !ts.isTypeReferenceNode(declaration.type)) continue;
       if (declaration.type.typeName.getText(source) !== 'CheckedOptions') continue;
       const [declared, name] = declaration.type.typeArguments;
-      // The options are a type literal, or an intersection of type literals and aliases of them.
+      // The options are a type literal, or an intersection of type literals and aliases of them,
+      // or `Omit<options, 'key' | ...>` of those.
       const literals = (node) =>
         ts.isTypeLiteralNode(node)
           ? [node]
           : ts.isIntersectionTypeNode(node)
             ? node.types.flatMap(literals)
-            : ts.isTypeReferenceNode(node) && aliases.has(node.typeName.getText(source))
-              ? literals(aliases.get(node.typeName.getText(source)))
-              : [undefined];
+            : ts.isTypeReferenceNode(node) && node.typeName.getText(source) === 'Omit'
+              ? omitted(node)
+              : ts.isTypeReferenceNode(node) && aliases.has(node.typeName.getText(source))
+                ? literals(aliases.get(node.typeName.getText(source)))
+                : [undefined];
+      const omitted = (node) => {
+        const [base, keys] = node.typeArguments ?? [];
+        const names = keys && (ts.isUnionTypeNode(keys) ? keys.types : [keys]);
+        const removed = new Set(
+          names?.map((key) =>
+            ts.isLiteralTypeNode(key) && ts.isStringLiteral(key.literal) ? key.literal.text : undefined,
+          ),
+        );
+        if (!base || removed.has(undefined)) return [undefined];
+        return literals(base).map((part) =>
+          part &&
+          ts.factory.updateTypeLiteralNode(
+            part,
+            ts.factory.createNodeArray(part.members.filter((member) => !removed.has(member.name?.getText(source)))),
+          ),
+        );
+      };
       const parts = literals(declared);
       if (parts.includes(undefined) || !ts.isLiteralTypeNode(name) || !ts.isStringLiteral(name.literal)) {
         throw new Error(`Unrecognized CheckedOptions declaration: ${declaration.name.text}`);

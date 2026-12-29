@@ -9,6 +9,7 @@ import {
   checkedRevision,
 } from '../core/operands.js';
 import type {
+  BranchCopyOpts,
   BranchCreateOpts,
   BranchDeleteOpts,
   BranchInfo,
@@ -299,6 +300,40 @@ export async function branchSetUpstream(
 }
 
 /**
+ * Remove the upstream of a branch
+ *
+ * Wraps: `git branch --unset-upstream <branch>`
+ *
+ * Git fails when the branch has no upstream, including a branch that does not exist. `HEAD` names
+ * the current branch; `@{-N}` names the branch it resolves to, except in old Git such as 2.25,
+ * which looks for a branch of that name. An empty name is refused: Git would read it as the
+ * current branch.
+ *
+ * @example
+ * ```typescript
+ * await git.branchUnsetUpstream(repo, 'topic');
+ * ```
+ */
+export async function branchUnsetUpstream(
+  repo: Repo,
+  branch: string,
+  opts?: ExecOpts,
+): Promise<void> {
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
+  if (branch === '') {
+    throw new GitArgumentError(
+      'branchUnsetUpstream: branch must not be empty; Git would unset the upstream of the current branch.',
+    );
+  }
+  await runner.runOrThrow(
+    context,
+    ['branch', '--unset-upstream', checkedBranchOperand('branchUnsetUpstream', 'branch', branch)],
+    { signal: opts?.signal },
+  );
+}
+
+/**
  * Delete a branch
  *
  * Wraps: `git branch -d|-D <name>`
@@ -380,5 +415,51 @@ export async function branchRename(
     {
       signal: opts?.signal,
     },
+  );
+}
+
+/**
+ * Copy a branch
+ *
+ * Wraps: `git branch -c|-C <old> <new>`
+ *
+ * Git copies the branch with its configuration (such as its upstream) and its reflog, and leaves
+ * HEAD where it is. Copying a branch onto its own name does nothing.
+ *
+ * A literal `newName` that Git refuses as a branch name in every repository is a type error (see
+ * `NewBranchName`).
+ *
+ * @example
+ * ```typescript
+ * await git.branchCopy(repo, 'topic', 'topic-backup');
+ * ```
+ */
+export function branchCopy<T extends string>(
+  repo: Repo,
+  oldName: string,
+  newName: NewBranchName<T>,
+  opts?: BranchCopyOpts & ExecOpts,
+): Promise<void>;
+export async function branchCopy(
+  repo: Repo,
+  oldName: string,
+  newName: string,
+  opts?: BranchCopyOpts & ExecOpts,
+): Promise<void> {
+  const { runner: repoRunner, context } = repoStateOf(repo);
+  const runner = repoRunner.forCall(opts?.env);
+  await runner.runOrThrow(
+    context,
+    [
+      'branch',
+      opts?.force ? '-C' : '-c',
+      checkedBranchOperand('branchCopy', 'oldName', oldName),
+      checkedNewBranchName(
+        'branchCopy',
+        'newName',
+        checkedOperand('branchCopy', 'newName', newName),
+      ),
+    ],
+    { signal: opts?.signal },
   );
 }

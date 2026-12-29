@@ -65,7 +65,7 @@ type IsTrue<T> = [T] extends [true]
 /**
  * A new branch name: `T`, or `RefusedLiteral` when Git refuses the literal in every repository (`git
  * check-ref-format --branch`, `HEAD`, or a leading `-`), as `branchCreate`, `branchRename`,
- * `stashBranch` and `switch` with `create`, `forceCreate` or `orphan` do at runtime.
+ * `branchCopy`, `stashBranch` and `switch` with `create`, `forceCreate` or `orphan` do at runtime.
  */
 export type NewBranchName<T extends string> = Checked<
   T,

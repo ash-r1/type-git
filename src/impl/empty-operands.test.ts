@@ -120,6 +120,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
       (r) => tg.branchRename(r, '', 'renamed'),
       ['branch', '-m', '', 'renamed'],
     ],
+    ['branch copy old name', (r) => tg.branchCopy(r, '', 'copied'), ['branch', '-c', '', 'copied']],
     [
       'branch upstream',
       (r) => tg.branchSetUpstream(r, 'main', ''),
