@@ -3,7 +3,7 @@
  * asking for it: Git reports progress to a pipe only with --progress.
  */
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -59,11 +59,13 @@ describe('progress option of switch, checkout and merge', () => {
     await writeAll(repo, (i) => `side ${i}\n`);
     await run(repo, ['commit', '-q', '-a', '-m', 'side']);
     await run(repo, ['checkout', '-q', '-b', 'ren', 'main']);
+    // Renamed on disk and staged once: a `git mv` per file is slow where spawning is (Windows).
     for (let i = 1; i <= FILES; i++) {
-      await run(repo, ['mv', `f${i}`, `r${i}`]);
+      await unlink(join(repo.workdir, `f${i}`));
       await writeFile(join(repo.workdir, `r${i}`), `${lines(i)}renamed\n`);
     }
-    await run(repo, ['commit', '-q', '-a', '-m', 'ren']);
+    await run(repo, ['add', '-A']);
+    await run(repo, ['commit', '-q', '-m', 'ren']);
     await run(repo, ['checkout', '-q', 'edit']);
     await writeAll(repo, (i) => `edited\n${lines(i)}`);
     await run(repo, ['commit', '-q', '-a', '-m', 'edit']);

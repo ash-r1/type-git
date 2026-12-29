@@ -568,6 +568,9 @@ describe('common execution options reach Git', () => {
     sh(template, 'init', '-q', '--bare', 'origin.git');
     sh(template, 'init', '-q', 'repo');
     const repo = join(template, 'repo');
+    // Git before 2.28 ignores init.defaultBranch.
+    sh(join(template, 'origin.git'), 'symbolic-ref', 'HEAD', 'refs/heads/main');
+    sh(repo, 'symbolic-ref', 'HEAD', 'refs/heads/main');
     await writeFile(join(repo, 'a.txt'), '1\n2\n3\n4\n5\n');
     await writeFile(join(repo, 'a'), 'a\n');
     sh(repo, 'add', '.');
