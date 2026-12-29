@@ -22,6 +22,8 @@ Calls that Git accepts are no longer refused:
 - `merge(repo)` and `merge(repo, opts)` run `git merge` without a branch, which merges the
   current branch's upstream; `mergeEx` accepts the same calls. Options whose `abort`, `continue`
   and `quit` are all false or missing now start such a merge instead of being refused.
+  With several `branch.<name>.merge` values, which Git merges together, `mergeEx` reports
+  `fastForward` against all of them, not only the first.
 - `log` passes an empty `decorateRefs` or `decorateRefsExclude` pattern to Git (which reads it as
   `refs/`), as `show` already did.
 - `stashCreate` passes an empty `message`; Git then uses its default message.

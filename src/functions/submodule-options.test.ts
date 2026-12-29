@@ -341,9 +341,13 @@ describe('submodule options', () => {
     expect(error.message).toMatch(/exited with code \d+ and no message.*"sub" has no branch set/);
     expect(error.context.exitCode).toBe(silent.exitCode);
     // A failure Git explains keeps Git's message.
-    await expect(submoduleSetBranch(repo, 'nosuch', '', { default: true })).rejects.toThrow(
-      /nosuch/,
+    const explained = await submoduleSetBranch(repo, 'nosuch', '', { default: true }).catch(
+      (e) => e,
     );
+    expect(explained).toBeInstanceOf(GitError);
+    expect(explained.context.stderr.trim()).not.toBe('');
+    expect(explained.message).not.toMatch(/and no message/);
+    expect(explained.message).toMatch(/nosuch/);
     // So does a Git that cannot be started, which has no stderr either.
     const runtime = createNodeAdapters();
     const spawn = runtime.exec.spawn.bind(runtime.exec);

@@ -112,6 +112,15 @@ describe('usability fixes', () => {
     await run(repo, ['reset', '-q', '--hard', base]);
     await mergeOnce(repo, { abort: false, continue: false, quit: false });
     expect(await run(repo, ['rev-parse', 'HEAD'])).toBe(tip);
+    // With several branch.main.merge values Git merges them all; here it fast-forwards to the
+    // descendant, which @{upstream} (the first value) is not.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['branch', '-q', '-f', 'first', base]);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
+    await run(repo, ['config', '--add', 'branch.main.merge', 'refs/heads/topic']);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/topic']);
     // @ts-expect-error: no options after an options object
     await expect(merge(repo, { abort: true }, {})).rejects.toThrow(GitArgumentError);
     // @ts-expect-error: no options after an options object

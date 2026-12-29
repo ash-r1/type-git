@@ -127,16 +127,23 @@ export async function mergeEx(
   const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {
     signal,
   });
-  // The merged commit, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
+  // The merged commits, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
-  const target = branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch;
-  const merged = await runner.run(
-    context,
-    ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
-    {
-      signal,
-    },
-  );
+  const targets =
+    branch === undefined
+      ? await upstreamTargets(runner, context, signal)
+      : [branch === '-' ? '@{-1}' : branch];
+  const merged: string[] = [];
+  for (const target of targets) {
+    const resolved = await runner.run(
+      context,
+      ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
+      { signal },
+    );
+    if (resolved.exitCode === 0) {
+      merged.push(resolved.stdout.trim());
+    }
+  }
   try {
     await (branch === undefined ? merge(repo, mergeOpts) : merge(repo, branch, mergeOpts));
   } catch (error) {
@@ -165,11 +172,62 @@ export async function mergeEx(
   // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
-  const fastForward = hash !== previous && merged.exitCode === 0 && merged.stdout.trim() === hash;
+  const fastForward = hash !== previous && merged.includes(hash);
   const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0
     ? { success: true, hash, fastForward, autostashConflicts }
     : { success: true, hash, fastForward };
+}
+
+/**
+ * The refs `git merge` with no branch merges. `@{upstream}` names only the first
+ * `branch.<name>.merge` value, while Git merges all of them; with more than one, map each through
+ * the remote's fetch refspecs as Git does (a remote of `.` names local refs).
+ */
+async function upstreamTargets(
+  runner: ReturnType<typeof repoStateOf>['runner'],
+  context: ReturnType<typeof repoStateOf>['context'],
+  signal: AbortSignal | undefined,
+): Promise<string[]> {
+  const fallback = ['@{upstream}'];
+  const head = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
+  if (head.exitCode !== 0) {
+    return fallback;
+  }
+  const name = head.stdout.trim().replace(/^refs\/heads\//, '');
+  const config = async (key: string) => {
+    const result = await runner.run(context, ['config', '--get-all', key], { signal });
+    return result.exitCode === 0 ? result.stdout.split('\n').filter((line) => line !== '') : [];
+  };
+  const values = await config(`branch.${name}.merge`);
+  if (values.length <= 1) {
+    return fallback;
+  }
+  const [remote] = await config(`branch.${name}.remote`);
+  if (remote === undefined || remote === '.') {
+    return values;
+  }
+  const refspecs = (await config(`remote.${remote}.fetch`))
+    .map((spec) => spec.replace(/^\+/, ''))
+    .filter((spec) => !spec.startsWith('^') && spec.includes(':'));
+  return values.flatMap((value) => {
+    for (const spec of refspecs) {
+      const [src = '', dst = ''] = spec.split(':');
+      const star = src.indexOf('*');
+      if (star < 0) {
+        if (src === value) {
+          return [dst];
+        }
+        continue;
+      }
+      const prefix = src.slice(0, star);
+      const suffix = src.slice(star + 1);
+      if (value.startsWith(prefix) && value.endsWith(suffix) && value.length >= src.length - 1) {
+        return [dst.replace('*', value.slice(prefix.length, value.length - suffix.length))];
+      }
+    }
+    return [];
+  });
 }
 
 /** Unmerged paths, relative to the top of the working tree (read-only: takes no index lock). */
