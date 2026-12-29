@@ -416,16 +416,23 @@ describe('light option types stay in step with the strict grammar', () => {
 
 /**
  * `'no'` values: options whose default Git's configuration can turn on take `'no'` for their
- * `--no-` form. Each must build a `--no-` word that the strict grammar accepts.
+ * `--no-` form, and `progress: false` passes `--no-progress`. Each must build a `--no-` word that
+ * the strict grammar accepts.
  */
 const NO_VALUES: Record<string, Record<string, unknown>> = {
   status: { showStash: 'no' },
   show: { useMailmap: 'no' },
   add: { ignoreErrors: 'no' },
   commit: { verbose: 'no', gpgSign: 'no' },
-  switch: { track: { with: { create: true }, value: 'no' }, recurseSubmodules: 'no' },
+  switch: {
+    track: { with: { create: true }, value: 'no' },
+    recurseSubmodules: 'no',
+    progress: false,
+  },
+  restore: { progress: false },
+  clone: { progress: false },
   branchCreate: { track: 'no' },
-  fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no' },
+  fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no', progress: false },
   pull: {
     rebase: 'no',
     prune: 'no',
@@ -433,14 +440,18 @@ const NO_VALUES: Record<string, Record<string, unknown>> = {
     verifySignatures: 'no',
     log: 'no',
     gpgSign: 'no',
+    progress: false,
   },
-  push: { followTags: 'no', forceIfIncludes: 'no', signed: 'no' },
-  merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no' },
+  push: { followTags: 'no', forceIfIncludes: 'no', signed: 'no', progress: false },
+  merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no', progress: false },
   rebase: { rebaseMerges: 'no', gpgSign: 'no' },
   reset: { recurseSubmodules: 'no' },
   cherryPick: { gpgSign: 'no' },
   revert: { gpgSign: 'no' },
-  checkout: { track: { with: { createBranch: true, startPoint: 'main' }, value: 'no' } },
+  checkout: {
+    track: { with: { createBranch: true, startPoint: 'main' }, value: 'no' },
+    progress: false,
+  },
   worktreeAdd: { track: { with: { branch: 'tracked', commitish: 'main' }, value: 'no' } },
 };
 
