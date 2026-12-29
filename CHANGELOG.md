@@ -1,5 +1,29 @@
 # type-git
 
+## 0.12.17
+
+### Patch Changes
+
+- [#636](https://github.com/ash-r1/type-git/pull/636) [`fc19759`](https://github.com/ash-r1/type-git/commit/fc1975929c51ae28e8f47d0c60e4e391be1dad77) Thanks [@ash-r1](https://github.com/ash-r1)! - `command()` in `type-git/strict` refuses more argument lists that Git 2.56.1 refuses:
+
+  - `commit` and `tag` refuse a `--trailer` value that is empty or starts with `=`, unless a later
+    `--no-trailer` clears it, as Git 2.54 and later refuse it when they write the commit or the tag
+    object. `command()` refuses it whatever the Git release; older Git writes the object anyway. For `commit`, `--dry-run` and the status formats, which return before the
+    trailers are read, still accept it.
+  - The revision commands (`log`, `show`, `rev-list` and the others) refuse `--reflog` with
+    `--graph` while `--no-walk` holds (as in `show`) and no `--not` appears anywhere.
+  - They also refuse, at run time only, a `--exclude-hidden` given again before `--all` or `--glob`
+    consumes it, or followed by `--branches`, `--tags` or `--remotes`. Git refuses these only when it
+    reads at least one configuration entry, which every repository `git init` or `git clone` made
+    has; in a repository without any (no repository, global or system entry at all) Git accepts
+    them, and `command()` still refuses them.
+  - `pull` refuses a final `--no-ipv4` or `--no-ipv6`, which it passes to fetch, where Git 2.42 and
+    later have no negative form. `command()` refuses these whatever the Git release.
+
+- [#636](https://github.com/ash-r1/type-git/pull/636) [`fc19759`](https://github.com/ash-r1/type-git/commit/fc1975929c51ae28e8f47d0c60e4e391be1dad77) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` types now refuse an operand object that starts with a dash before `["--"]` in the priority and audited mid-frequency commands, which the runtime already refuses. The types refuse only the plainest lists: exactly one literal operand starts with a dash, it is not a short option cluster with `h`, no option value starts with a dash or is the next word, and no help or other parser exit appears. Every other list, including a non-literal or template word, is still left to the runtime check.
+
+- [#636](https://github.com/ash-r1/type-git/pull/636) [`fc19759`](https://github.com/ash-r1/type-git/commit/fc1975929c51ae28e8f47d0c60e4e391be1dad77) Thanks [@ash-r1](https://github.com/ash-r1)! - Accept `['--end-of-options']` in strict `command(repo, 'diff', ...)` and `'diff --no-index'`, as Git does. In `diff` a later `--` is the path separator, spelled `['--']`; in `diff --no-index` it is a path, spelled `{ operand: '--' }`. An operand `--no-index` before `--` after the marker is refused: Git's scan for `--no-index` reads past the marker, so the operand would switch to the no-index mode. Strict calls also type-check faster: a rule that needs an option no call state has set is no longer evaluated. `stash list` now accepts an operand starting with `-` after `['--end-of-options']`, which Git reads as a revision, as log does.
+
 ## 0.12.16
 
 ### Patch Changes
