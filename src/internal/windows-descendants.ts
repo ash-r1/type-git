@@ -22,9 +22,10 @@
  * creation times, selects the descendants as above and ends each one through a handle, after
  * checking that the handle still holds the listed process. The adapters start it without waiting
  * for it, so the abort is not delayed; when it cannot run, nothing more than before happens. The
- * script stays within Constrained Language Mode. The listing (WMI) can be slow or fail while WMI
- * starts up, as on a machine that has just booted: it is tried {@link LIST_ATTEMPTS} times, for up
- * to {@link LIST_TIMEOUT_SECONDS} seconds each, before the script gives up.
+ * script stays within Constrained Language Mode. The listing (WMI) can be slow or fail, for example
+ * while the WMI process provider starts or the machine is busy: it is tried {@link LIST_ATTEMPTS}
+ * times, for up to {@link LIST_TIMEOUT_SECONDS} seconds each and a second apart, before the script
+ * gives up.
  */
 
 /**
@@ -121,9 +122,10 @@ export const LIST_TIMEOUT_SECONDS = 20;
 
 /**
  * The PowerShell function `Get-ProcessList`, the `Win32_Process` objects of the running processes,
- * listed up to `$attempts` times, each for at most `$timeout` seconds: the first query after WMI
- * starts can take longer than one timeout or fail, and a later one then succeeds. Throws the last
- * error when every attempt fails. Exported for the tests that run it on Windows.
+ * listed up to `$attempts` times, each for at most `$timeout` seconds and a second after the
+ * previous one: a query can take longer than one timeout or fail while the WMI process provider
+ * starts or the machine is busy, and a later one then succeeds. Throws the last error when every
+ * attempt fails. Exported for the tests that run it on Windows.
  */
 export const WINDOWS_LIST_FUNCTION: readonly string[] = [
   'function Get-ProcessList($attempts, $timeout) {',
@@ -134,6 +136,7 @@ export const WINDOWS_LIST_FUNCTION: readonly string[] = [
     '-OperationTimeoutSec $timeout -ErrorAction Stop)',
   '    } catch {',
   '      if ($i -ge $attempts) { throw }',
+  '      Start-Sleep -Seconds 1',
   '    }',
   '  }',
   '}',

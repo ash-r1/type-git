@@ -196,9 +196,42 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
   // Processes the test started directly; ended through their handles, never by a bare pid that
   // may have been reused.
   const owned: ChildProcess[] = [];
-  // The cleaner lists the processes up to LIST_ATTEMPTS times, each for up to LIST_TIMEOUT_SECONDS:
-  // the first listing after WMI starts can take that long (it is what failed on fresh runners).
-  const cleanerBudget = LIST_ATTEMPTS * LIST_TIMEOUT_SECONDS * 1000 + 10_000;
+  // The cleaner lists the processes up to LIST_ATTEMPTS times, each for up to LIST_TIMEOUT_SECONDS
+  // and a second apart: a listing can be that slow while the WMI process provider starts.
+  const cleanerBudget = LIST_ATTEMPTS * (LIST_TIMEOUT_SECONDS + 1) * 1000 + 10_000;
+  /**
+   * Whether `pid` ended within the cleaner's budget; when it did not, what Windows reports about it
+   * (parent, creation time against the stop, and how long a listing takes now), to tell a listing
+   * that failed from a process the creation-time window left out.
+   */
+  async function ended(pid: number, stoppedAt: number): Promise<string> {
+    if (await waitUntil(() => !isAlive(pid), cleanerBudget)) {
+      return 'ended';
+    }
+    const powershell = `${process.env.SystemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+    const script = [
+      '$t = Get-Date',
+      `$p = Get-CimInstance -ClassName Win32_Process -Filter 'ProcessId=${pid}' -OperationTimeoutSec 20`,
+      "'parent ' + $p.ParentProcessId + ', created ' + $p.CreationDate.ToUniversalTime().ToString('o') + ', listed in ' + ((Get-Date) - $t).TotalMilliseconds + ' ms'",
+    ].join('\n');
+    let report: string;
+    try {
+      report = execFileSync(
+        powershell,
+        [
+          '-NoLogo',
+          '-NoProfile',
+          '-NonInteractive',
+          '-EncodedCommand',
+          Buffer.from(script, 'utf16le').toString('base64'),
+        ],
+        { encoding: 'utf8', windowsHide: true },
+      ).trim();
+    } catch (error) {
+      report = `listing failed: ${error}`;
+    }
+    return `still running: ${report}; stopped ${new Date(stoppedAt).toISOString()}`;
+  }
 
   afterEach(() => {
     for (const child of owned.splice(0)) {
@@ -214,18 +247,20 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
       owned.push(sibling);
       const controller = new AbortController();
       let pid = 0;
+      let stoppedAt = 0;
       const result = await adapter.spawn(
         { argv: [process.execPath, '-e', withGrandchild], signal: controller.signal },
         {
           onStdout: (chunk) => {
             pid = Number.parseInt(chunk, 10);
+            stoppedAt = Date.now();
             controller.abort();
           },
         },
       );
       expect(result.aborted).toBe(true);
       expect(pid).toBeGreaterThan(0);
-      expect(await waitUntil(() => !isAlive(pid), cleanerBudget)).toBe(true);
+      expect(await ended(pid, stoppedAt)).toBe('ended');
       expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
     },
     cleanerBudget + 10_000,
@@ -246,7 +281,7 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
       } else {
         await handle[Symbol.asyncDispose]();
       }
-      expect(await waitUntil(() => !isAlive(pid), cleanerBudget)).toBe(true);
+      expect(await ended(pid, Date.now())).toBe('ended');
     },
     cleanerBudget + 10_000,
   );

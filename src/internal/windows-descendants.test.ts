@@ -32,6 +32,7 @@ describe('windowsDescendantStopScript', () => {
     const script = windowsDescendantStopScript(4242, 1_000, 2_000);
     expect(script).toContain(`$all = @(Get-ProcessList ${LIST_ATTEMPTS} ${LIST_TIMEOUT_SECONDS})`);
     expect(script.match(/Get-CimInstance/g)).toHaveLength(1);
+    // The Windows adapter tests wait this long (plus margin) for the cleaner.
     expect(LIST_ATTEMPTS * LIST_TIMEOUT_SECONDS).toBeLessThanOrEqual(60);
   });
 
