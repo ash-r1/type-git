@@ -317,15 +317,12 @@ describe("light options with 'no'", () => {
     await writeFile(editor, `#!/bin/sh\ncp "$1" '${posix(template)}'\necho message > "$1"\n`);
     await chmod(editor, 0o755);
     await writeFile(join(dir, 'f'), 'changed\n');
-    // The editor comes from the context: commit() does not forward a per-call env.
-    const withEditor = (await tg.openRepo(
-      { ...git, env: { ...env, GIT_EDITOR: posix(editor) } },
-      dir,
-    )) as WorktreeRepo;
-    await tg.commit(withEditor, { all: true, verbose: 'no' });
+    // The editor comes from the per-call env.
+    const callEnv = { GIT_EDITOR: posix(editor) };
+    await tg.commit(repo, { all: true, verbose: 'no', env: callEnv });
     expect(await readFile(template, 'utf8')).not.toContain('diff --git');
     await writeFile(join(dir, 'f'), 'again\n');
-    await tg.commit(withEditor, { all: true, verbose: false });
+    await tg.commit(repo, { all: true, verbose: false, env: callEnv });
     expect(await readFile(template, 'utf8')).toContain('diff --git');
   });
 
