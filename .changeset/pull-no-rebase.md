@@ -21,4 +21,4 @@ Options whose default Git's configuration can turn on accept `'no'`, which passe
 - `merge()`, `pull()`, `cherryPick()`, `revert()` and `rebase()`: `gpgSign: 'no'` (`--no-gpg-sign`,
   overriding `commit.gpgSign`; `rebase()` before Git 2.27 still signs). The string `'no'` was passed as a key ID (`-Sno`) before.
   `commit()` already has `noGpgSign`.
-- The options that accept `'no'` now refuse any other value outside `boolean | 'no'` (such as `'false'`, which used to turn the option on), with a `GitArgumentError` before running Git.
+- The options that accept `'no'` now refuse a value outside their types, such as `'false'` (which used to turn the option on), with a `GitArgumentError` before running Git. The other values of each type are accepted as before, such as `pull()` `rebase: 'merges'`, a `log` count, or a `gpgSign` key ID.
