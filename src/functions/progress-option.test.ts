@@ -3,7 +3,7 @@
  * asking for it: Git reports progress to a pipe only with --progress.
  */
 
-import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -46,7 +46,14 @@ describe('progress option of switch, checkout and merge', () => {
    */
   async function fixture(): Promise<WorktreeRepo> {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+    const dir = join(tempDir, `repo-${counter}`);
+    await cp(join(tempDir, 'template'), dir, { recursive: true });
+    return (await openRepo(git, dir)) as WorktreeRepo;
+  }
+
+  /** Built once and copied per test: building it runs many processes, which is slow on Windows. */
+  async function template(): Promise<void> {
+    const repo = (await init(git, join(tempDir, 'template'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const lines = (i: number): string =>
@@ -70,7 +77,6 @@ describe('progress option of switch, checkout and merge', () => {
     await writeAll(repo, (i) => `edited\n${lines(i)}`);
     await run(repo, ['commit', '-q', '-a', '-m', 'edit']);
     await run(repo, ['checkout', '-q', 'main']);
-    return repo;
   }
 
   function phases(): { onProgress: (progress: GitProgress) => void; seen: Set<string> } {
@@ -92,7 +98,8 @@ describe('progress option of switch, checkout and merge', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-  });
+    await template();
+  }, 120_000);
 
   afterAll(async () => {
     await rm(tempDir, { recursive: true, force: true });
