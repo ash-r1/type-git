@@ -2256,9 +2256,15 @@ export type CherryEntry = {
 export type NameRevOpts = {
   /** Only use tags (`--tags`); the name is then the tag name without `tags/` */
   tags?: boolean | undefined;
-  /** Only use refs matching these shell globs (`--refs`, repeated) */
+  /**
+   * Only use refs matching these shell globs (`--refs`, repeated). An empty pattern is passed to
+   * Git, where it matches no ref, so the commit is not named and the result is `undefined`.
+   */
   refs?: string | readonly string[] | undefined;
-  /** Do not use refs matching these shell globs (`--exclude`, repeated) */
+  /**
+   * Do not use refs matching these shell globs (`--exclude`, repeated). An empty pattern is
+   * passed to Git, where it excludes no ref.
+   */
   exclude?: string | readonly string[] | undefined;
 };
 
@@ -3731,7 +3737,10 @@ export type WorktreeRepairOpts = {
  * Options for locking a worktree
  */
 export type WorktreeLockOpts = {
-  /** Reason for locking */
+  /**
+   * Reason for locking (`--reason`). An empty reason is passed to Git, which records an empty
+   * reason, as a lock without one does.
+   */
   reason?: string | undefined;
 };
 

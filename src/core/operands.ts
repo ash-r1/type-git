@@ -90,15 +90,18 @@ function stringsCopy(command: string, name: string, values: unknown): string[] {
   return copy as string[];
 }
 
+/**
+ * Return `value` unchanged, or throw when it is not a string. For option values joined to their
+ * option (`--refs=<pattern>`), which Git cannot read as an option whatever they hold.
+ */
+export function checkedString(command: string, name: string, value: unknown): string {
+  requireString(command, name, value);
+  return value;
+}
+
 /** Whether Git would read this argv word as an option. A lone `-` is an operand. */
 function isOptionLike(value: string): boolean {
   return value.length > 1 && value.startsWith('-');
-}
-
-/** Return `value` unchanged (an empty string too), or throw when it is not a string. */
-export function checkedString(command: string, name: string, value: string): string {
-  requireString(command, name, value);
-  return value;
 }
 
 /** Return `value` unchanged, or throw when it is not a string or Git would parse it as an option. */

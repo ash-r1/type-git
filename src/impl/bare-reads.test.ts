@@ -325,6 +325,14 @@ describe('bare repository reads and ref updates', () => {
       expect(await tg.worktreeList(bare)).toMatchObject([{ locked: true, lockReason: 'kept' }]);
     }
     await tg.worktreeUnlock(bare, join(base, 'linked'));
+    // An empty reason reaches Git, which records it as a lock without a reason.
+    await tg.worktreeLock(bare, join(base, 'linked'), { reason: '' });
+    if (atLeast('2.31.0')) {
+      const [emptyReason] = await tg.worktreeList(bare);
+      expect(emptyReason).toMatchObject({ locked: true });
+      expect(emptyReason).not.toHaveProperty('lockReason');
+    }
+    await tg.worktreeUnlock(bare, join(base, 'linked'));
     const moved = await tg.worktreeMove(bare, join(base, 'linked'), join(base, 'moved'));
     expect(await tg.branchCurrent(moved)).toBe('linked');
     // `git worktree repair` arrived in Git 2.29.
