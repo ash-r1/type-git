@@ -478,6 +478,9 @@ export async function submoduleAbsorbGitDirs(
  * `--branch`), or when `default: true` comes with a non-empty branch. Git refuses
  * `--default` together with `--branch`; dropping the branch would remove the setting the caller
  * asked to write.
+ * @throws GitError kind `NonZeroExit` whose message names the likely causes when
+ * `set-branch --default` fails without a message, which Git does when the submodule has no branch
+ * set (and, on some Git versions, in a few other cases).
  */
 export async function submoduleSetBranch<Branch extends string>(
   repo: WorktreeRepo,
