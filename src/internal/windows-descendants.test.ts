@@ -3,8 +3,11 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { isGitBackgroundProcess } from './process-tree.js';
 import {
+  LIST_ATTEMPTS,
+  LIST_TIMEOUT_SECONDS,
   spawnMark,
   WINDOWS_BACKGROUND_FUNCTION,
+  WINDOWS_LIST_FUNCTION,
   WINDOWS_SELECT_FUNCTION,
   windowsCleanerEnv,
   windowsDescendantStopArgs,
@@ -23,6 +26,13 @@ describe('windowsDescendantStopScript', () => {
     expect(script).toContain('Stop-Process -InputObject $pr -Force');
     expect(script).not.toContain('Stop-Process -Id');
     expect(script).not.toContain('taskkill');
+  });
+
+  it('lists the processes through Get-ProcessList, retrying a slow or failed listing', () => {
+    const script = windowsDescendantStopScript(4242, 1_000, 2_000);
+    expect(script).toContain(`$all = @(Get-ProcessList ${LIST_ATTEMPTS} ${LIST_TIMEOUT_SECONDS})`);
+    expect(script.match(/Get-CimInstance/g)).toHaveLength(1);
+    expect(LIST_ATTEMPTS * LIST_TIMEOUT_SECONDS).toBeLessThanOrEqual(60);
   });
 
   it('refuses a pid or a time that is not a number it can interpolate', () => {
@@ -213,6 +223,28 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
       ].join('\n'),
     );
     expect(output.trim()).toBe('1001,1003,1002');
+  });
+
+  it('retries a listing that fails, and fails only when every attempt does', () => {
+    // A function named Get-CimInstance takes the place of the cmdlet: it fails `$failures` times,
+    // then returns one process.
+    const fake = (failures: number): string =>
+      [
+        '$calls = 0',
+        'function Get-CimInstance {',
+        '  $script:calls += 1',
+        `  if ($script:calls -le ${failures}) { throw 'Timeout: WMI is starting' }`,
+        "  return [pscustomobject]@{ ProcessId = 7; ParentProcessId = 1; Name = 'x.exe' }",
+        '}',
+        ...WINDOWS_LIST_FUNCTION,
+        'try {',
+        '  $all = @(Get-ProcessList 3 1)',
+        "  Write-Output ('listed ' + $all.Count + ' after ' + $calls + ' ' + $all[0].ProcessId)",
+        "} catch { Write-Output ('failed after ' + $calls + ': ' + $_) }",
+      ].join('\n');
+    expect(run(fake(0)).trim()).toBe('listed 1 after 1 7');
+    expect(run(fake(2)).trim()).toBe('listed 1 after 3 7');
+    expect(run(fake(3)).trim()).toBe('failed after 3: Timeout: WMI is starting');
   });
 
   it('runs without an error when the process has no descendants', () => {

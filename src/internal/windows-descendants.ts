@@ -22,7 +22,9 @@
  * creation times, selects the descendants as above and ends each one through a handle, after
  * checking that the handle still holds the listed process. The adapters start it without waiting
  * for it, so the abort is not delayed; when it cannot run, nothing more than before happens. The
- * script stays within Constrained Language Mode, and the listing gives up after 10 seconds.
+ * script stays within Constrained Language Mode. The listing (WMI) can be slow or fail while WMI
+ * starts up, as on a machine that has just booted: it is tried {@link LIST_ATTEMPTS} times, for up
+ * to {@link LIST_TIMEOUT_SECONDS} seconds each, before the script gives up.
  */
 
 /**
@@ -111,6 +113,32 @@ export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
   '}',
 ];
 
+/** How many times the script lists the processes before it gives up. */
+export const LIST_ATTEMPTS = 3;
+
+/** How long one listing may take, in seconds (`-OperationTimeoutSec`). */
+export const LIST_TIMEOUT_SECONDS = 20;
+
+/**
+ * The PowerShell function `Get-ProcessList`, the `Win32_Process` objects of the running processes,
+ * listed up to `$attempts` times, each for at most `$timeout` seconds: the first query after WMI
+ * starts can take longer than one timeout or fail, and a later one then succeeds. Throws the last
+ * error when every attempt fails. Exported for the tests that run it on Windows.
+ */
+export const WINDOWS_LIST_FUNCTION: readonly string[] = [
+  'function Get-ProcessList($attempts, $timeout) {',
+  '  for ($i = 1; $i -le $attempts; $i += 1) {',
+  '    try {',
+  '      return @(Get-CimInstance -ClassName Win32_Process ' +
+    '-Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine ' +
+    '-OperationTimeoutSec $timeout -ErrorAction Stop)',
+  '    } catch {',
+  '      if ($i -ge $attempts) { throw }',
+  '    }',
+  '  }',
+  '}',
+];
+
 /** Windows FILETIME (100 ns units since 1601-01-01 UTC) of a time in milliseconds since 1970. */
 function fileTime(ms: number): string {
   return ((BigInt(Math.trunc(ms)) + 11_644_473_600_000n) * 10_000n).toString();
@@ -169,8 +197,8 @@ export function windowsDescendantStopScript(
     // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
     ...WINDOWS_BACKGROUND_FUNCTION,
     ...WINDOWS_SELECT_FUNCTION,
-    '$all = @(Get-CimInstance -ClassName Win32_Process ' +
-      '-Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine -OperationTimeoutSec 10)',
+    ...WINDOWS_LIST_FUNCTION,
+    `$all = @(Get-ProcessList ${LIST_ATTEMPTS} ${LIST_TIMEOUT_SECONDS})`,
     '$created = Get-CreationTimes $all',
     '$found = @(Select-Descendants $all $root $from $spawned $to)',
     // A listed process may exit and its pid be reused before it is ended: open it, and end it

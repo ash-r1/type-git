@@ -8,6 +8,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { LIST_ATTEMPTS, LIST_TIMEOUT_SECONDS } from '../../internal/windows-descendants.js';
 import { NodeExecAdapter } from './exec.js';
 
 /** Whether `pid` is a live process (a zombie that nobody reaps does not count). */
@@ -195,6 +196,9 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
   // Processes the test started directly; ended through their handles, never by a bare pid that
   // may have been reused.
   const owned: ChildProcess[] = [];
+  // The cleaner lists the processes up to LIST_ATTEMPTS times, each for up to LIST_TIMEOUT_SECONDS:
+  // the first listing after WMI starts can take that long (it is what failed on fresh runners).
+  const cleanerBudget = LIST_ATTEMPTS * LIST_TIMEOUT_SECONDS * 1000 + 10_000;
 
   afterEach(() => {
     for (const child of owned.splice(0)) {
@@ -202,43 +206,48 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
     }
   });
 
-  it('ends the descendants of an aborted process and leaves other processes running', async () => {
-    // A process of the test's own, not a descendant of the aborted one.
-    const sibling = spawn(process.execPath, ['-e', keepAlive], { stdio: 'ignore' });
-    owned.push(sibling);
-    const controller = new AbortController();
-    let pid = 0;
-    const result = await adapter.spawn(
-      { argv: [process.execPath, '-e', withGrandchild], signal: controller.signal },
-      {
-        onStdout: (chunk) => {
-          pid = Number.parseInt(chunk, 10);
-          controller.abort();
+  it(
+    'ends the descendants of an aborted process and leaves other processes running',
+    async () => {
+      // A process of the test's own, not a descendant of the aborted one.
+      const sibling = spawn(process.execPath, ['-e', keepAlive], { stdio: 'ignore' });
+      owned.push(sibling);
+      const controller = new AbortController();
+      let pid = 0;
+      const result = await adapter.spawn(
+        { argv: [process.execPath, '-e', withGrandchild], signal: controller.signal },
+        {
+          onStdout: (chunk) => {
+            pid = Number.parseInt(chunk, 10);
+            controller.abort();
+          },
         },
-      },
-    );
-    expect(result.aborted).toBe(true);
-    expect(pid).toBeGreaterThan(0);
-    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
-    expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
-  }, 30_000);
+      );
+      expect(result.aborted).toBe(true);
+      expect(pid).toBeGreaterThan(0);
+      expect(await waitUntil(() => !isAlive(pid), cleanerBudget)).toBe(true);
+      expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
+    },
+    cleanerBudget + 10_000,
+  );
 
-  it.each([
-    'kill',
-    'dispose',
-  ] as const)('ends the descendants of a streaming handle on %s', async (how) => {
-    const handle = adapter.spawnStreaming({ argv: [process.execPath, '-e', withGrandchild] });
-    let pid = 0;
-    for await (const line of handle.stdout) {
-      pid = Number.parseInt(line, 10);
-      break;
-    }
-    expect(pid).toBeGreaterThan(0);
-    if (how === 'kill') {
-      handle.kill();
-    } else {
-      await handle[Symbol.asyncDispose]();
-    }
-    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
-  }, 30_000);
+  it.each(['kill', 'dispose'] as const)(
+    'ends the descendants of a streaming handle on %s',
+    async (how) => {
+      const handle = adapter.spawnStreaming({ argv: [process.execPath, '-e', withGrandchild] });
+      let pid = 0;
+      for await (const line of handle.stdout) {
+        pid = Number.parseInt(line, 10);
+        break;
+      }
+      expect(pid).toBeGreaterThan(0);
+      if (how === 'kill') {
+        handle.kill();
+      } else {
+        await handle[Symbol.asyncDispose]();
+      }
+      expect(await waitUntil(() => !isAlive(pid), cleanerBudget)).toBe(true);
+    },
+    cleanerBudget + 10_000,
+  );
 });
