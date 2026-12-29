@@ -3215,17 +3215,17 @@
       ]
     },
     "total": "45457337376",
-    "accepted": "2998674432",
+    "accepted": "2995688448",
     "nodes": 221,
     "isolatedRuleWitnesses": {
       "cherryPick.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "cherryPick.unsupported": null,
       "cherryPick.mainline": null,
       "cherryPick.mainline-range": "{\"mainline\":-1}",
-      "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
-      "cherryPick.quit-options": "{\"quit\":true,\"strategyOption\":\"value\"}",
-      "cherryPick.continue-options": "{\"continue\":true,\"strategyOption\":\"value\"}",
-      "cherryPick.skip-options": "{\"skip\":true,\"strategyOption\":\"value\"}",
+      "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"\"}",
+      "cherryPick.quit-options": "{\"quit\":true,\"strategyOption\":\"\"}",
+      "cherryPick.continue-options": "{\"continue\":true,\"strategyOption\":\"\"}",
+      "cherryPick.skip-options": "{\"skip\":true,\"strategyOption\":\"\"}",
       "cherryPick.ff-signoff": "{\"ff\":true,\"signoff\":true}",
       "cherryPick.ff-noCommit": "{\"ff\":true,\"noCommit\":true}",
       "cherryPick.ff-appendCommitName": "{\"appendCommitName\":true,\"ff\":true}",
@@ -3684,17 +3684,17 @@
       ]
     },
     "total": "140300424",
-    "accepted": "12970368",
+    "accepted": "12845952",
     "nodes": 110,
     "isolatedRuleWitnesses": {
       "revert.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "revert.unsupported": null,
       "revert.mainline": null,
       "revert.mainline-range": "{\"mainline\":-1}",
-      "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"value\"}",
-      "revert.quit-options": "{\"quit\":true,\"strategyOption\":\"value\"}",
-      "revert.continue-options": "{\"continue\":true,\"strategyOption\":\"value\"}",
-      "revert.skip-options": "{\"skip\":true,\"strategyOption\":\"value\"}"
+      "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"\"}",
+      "revert.quit-options": "{\"quit\":true,\"strategyOption\":\"\"}",
+      "revert.continue-options": "{\"continue\":true,\"strategyOption\":\"\"}",
+      "revert.skip-options": "{\"skip\":true,\"strategyOption\":\"\"}"
     }
   },
   {

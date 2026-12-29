@@ -270,13 +270,13 @@ export const witness133: CherryPickOpts = {};
 // @ts-expect-error cherryPick.abort-continue-skip
 export const witness134: CherryPickOpts = {"quit":true,"skip":true};
 // @ts-expect-error cherryPick.abort-options
-export const witness135: CherryPickOpts = {"abort":true,"strategyOption":"value"};
+export const witness135: CherryPickOpts = {"abort":true,"strategyOption":""};
 // @ts-expect-error cherryPick.quit-options
-export const witness136: CherryPickOpts = {"quit":true,"strategyOption":"value"};
+export const witness136: CherryPickOpts = {"quit":true,"strategyOption":""};
 // @ts-expect-error cherryPick.continue-options
-export const witness137: CherryPickOpts = {"continue":true,"strategyOption":"value"};
+export const witness137: CherryPickOpts = {"continue":true,"strategyOption":""};
 // @ts-expect-error cherryPick.skip-options
-export const witness138: CherryPickOpts = {"skip":true,"strategyOption":"value"};
+export const witness138: CherryPickOpts = {"skip":true,"strategyOption":""};
 // @ts-expect-error cherryPick.ff-signoff
 export const witness139: CherryPickOpts = {"ff":true,"signoff":true};
 // @ts-expect-error cherryPick.ff-noCommit
@@ -332,13 +332,13 @@ export const witness164: RevertOpts = {};
 // @ts-expect-error revert.abort-continue-skip
 export const witness165: RevertOpts = {"quit":true,"skip":true};
 // @ts-expect-error revert.abort-options
-export const witness166: RevertOpts = {"abort":true,"strategyOption":"value"};
+export const witness166: RevertOpts = {"abort":true,"strategyOption":""};
 // @ts-expect-error revert.quit-options
-export const witness167: RevertOpts = {"quit":true,"strategyOption":"value"};
+export const witness167: RevertOpts = {"quit":true,"strategyOption":""};
 // @ts-expect-error revert.continue-options
-export const witness168: RevertOpts = {"continue":true,"strategyOption":"value"};
+export const witness168: RevertOpts = {"continue":true,"strategyOption":""};
 // @ts-expect-error revert.skip-options
-export const witness169: RevertOpts = {"skip":true,"strategyOption":"value"};
+export const witness169: RevertOpts = {"skip":true,"strategyOption":""};
 import type { ShowOpts } from '../../src/core/repo.js';
 export const witness170: ShowOpts = {};
 // @ts-expect-error show.nameOnly-nameStatus

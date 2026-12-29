@@ -120,7 +120,8 @@ export async function cherryPick(
     args.push('--no-rerere-autoupdate');
   }
 
-  if (opts?.strategyOption) {
+  // An empty strategy option is passed on, as merge does; `git cherry-pick -X ''` accepts it.
+  if (opts?.strategyOption !== undefined) {
     const strategyOptions = Array.isArray(opts.strategyOption)
       ? opts.strategyOption
       : [opts.strategyOption];

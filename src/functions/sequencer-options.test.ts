@@ -128,6 +128,24 @@ describe('sequencer options', () => {
     expect((await raw(repo, ['diff', '--quiet', 'HEAD~1', 'HEAD'])).exitCode).toBe(0);
   });
 
+  it('passes an empty strategy option to cherry-pick and revert, which accept it', async () => {
+    const repo = await conflicting();
+    await writeFile(join(repo.workdir, 'other.txt'), 'other\n');
+    await setup(repo, ['add', 'other.txt']);
+    await setup(repo, ['commit', '-m', 'other']);
+    await setup(repo, ['switch', '-q', 'main']);
+    const before = await head(repo);
+    await cherryPick(repo, 'topic', { strategyOption: '' });
+    expect((await raw(repo, ['rev-parse', 'HEAD~1'])).stdout.trim()).toBe(before);
+    await revert(repo, 'HEAD', { strategyOption: '' });
+    expect((await raw(repo, ['rev-parse', 'HEAD~2'])).stdout.trim()).toBe(before);
+    // Sent, so Git's refusal next to a control operation applies, in the types and at runtime.
+    await expect(
+      // @ts-expect-error -- an empty strategy option is sent, so it conflicts with abort
+      cherryPick(repo, [], { abort: true, strategyOption: '' }),
+    ).rejects.toThrow(GitArgumentError);
+  });
+
   it('revert quit forgets the sequence and keeps HEAD', async () => {
     const repo = await conflicting();
     await writeFile(join(repo.workdir, 'file.txt'), 'later\n');
