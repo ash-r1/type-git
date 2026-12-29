@@ -169,10 +169,18 @@ export function windowsDescendantStopScript(
     // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
     ...WINDOWS_BACKGROUND_FUNCTION,
     ...WINDOWS_SELECT_FUNCTION,
+    '$diag = $env:TG_CLEANER_LOG',
+    'function L($m) { if ($diag) { Add-Content -Path (Join-Path $diag ([string]$root + ".log")) -Value (((Get-Date).ToUniversalTime().ToString("o")) + " " + $m) } }',
+    'L ("start to=" + $to.ToString("o") + " from=" + $from.ToString("o"))',
+    'try {',
     '$all = @(Get-CimInstance -ClassName Win32_Process ' +
       '-Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine -OperationTimeoutSec 10)',
+    '} catch { L ("cim failed: " + $_); throw }',
+    'L ("listed " + $all.Count)',
+    'foreach ($p in $all) { if ([uint32]$p.ParentProcessId -eq $root) { L ("child " + $p.ProcessId + " " + $p.Name + " " + $p.CreationDate.ToUniversalTime().ToString("o")) } }',
     '$created = Get-CreationTimes $all',
     '$found = @(Select-Descendants $all $root $from $spawned $to)',
+    'L ("found " + ($found -join ","))',
     // A listed process may exit and its pid be reused before it is ended: open it, and end it
     // through that handle only when it is still the process listed (same creation time; CIM
     // times have microseconds, process start times 100 ns).
@@ -183,8 +191,9 @@ export function windowsDescendantStopScript(
     '    $started = $pr.StartTime.ToUniversalTime()',
     '    if ([Math]::Abs(($started - $created[$id]).TotalMilliseconds) -lt 1) {',
     '      Stop-Process -InputObject $pr -Force',
-    '    }',
-    '  } catch { }',
+    '      L ("stopped " + $id)',
+    '    } else { L ("start time differs " + $id + " " + $started.ToString("o")) }',
+    '  } catch { L ("stop failed " + $id + ": " + $_) }',
     '}',
   ].join('\n');
 }

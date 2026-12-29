@@ -1,0 +1,35 @@
+name: win-diag-tmp
+on:
+  push:
+    branches: [claude/project-thread-tk5gn8]
+jobs:
+  shard2:
+    name: diag ${{ matrix.node-version }} rep ${{ matrix.rep }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+        rep: [1, 2, 3]
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: shard 2
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/clog"
+          TG_CLEANER_LOG="$(cygpath -w "$RUNNER_TEMP/clog")" pnpm test:ci --shard=2/3 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep -E "DIAG|exec-descendants|Tests " || true
+      - name: diag logs
+        shell: bash
+        run: |
+          grep -h "DIAG" "$RUNNER_TEMP/out.txt" || true
+          for g in $(grep -ho "grandchild=[0-9]*" "$RUNNER_TEMP/out.txt" | cut -d= -f2); do echo "== logs naming $g"; grep -l " $g " "$RUNNER_TEMP"/clog/*.log | while read f; do echo "-- $f"; cat "$f"; done; done
+          ls "$RUNNER_TEMP/clog" | wc -l
