@@ -223,7 +223,7 @@ describe("a command function's env", () => {
     expect(spawned.find((argv) => argv.includes('restore'))).toContain('--progress');
   });
 
-  it('reads the progress option and callbacks once in switch, checkout, merge and restore', async () => {
+  it('reads the progress option and callbacks once in switch, checkout, merge, restore and transfers', async () => {
     const spawned: string[][] = [];
     const runtime = {
       exec: {
@@ -257,6 +257,9 @@ describe("a command function's env", () => {
       ['checkout', () => tg.checkout(repo, ['a'], calls)],
       ['merge', () => tg.merge(repo, 'topic', calls)],
       ['restore', () => tg.restore(repo, ['a'], calls)],
+      ['fetch', () => tg.fetch(repo, calls)],
+      ['pull', () => tg.pull(repo, calls)],
+      ['push', () => tg.push(repo, calls)],
     ];
     for (const [command, call] of run) {
       reads.progress = 0;

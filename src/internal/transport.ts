@@ -22,6 +22,7 @@ const FETCH_OPTION_KEYS = [
     depth: true,
     verbose: true,
     quiet: true,
+    progress: true,
     all: true,
     setUpstream: true,
     append: true,
@@ -84,9 +85,12 @@ export async function fetch(
   await runner.validateFetchOptions(context, opts, { signal: opts?.signal });
   const args = ['fetch'];
 
-  // Progress tracking
-  if (opts?.onProgress) {
+  // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
+  const progress = opts?.progress;
+  if (progress === true || (progress === undefined && opts?.onProgress)) {
     args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   // Verbosity options
@@ -331,9 +335,16 @@ export async function push(
   }
   const args = ['push'];
 
-  // Progress tracking (git and/or LFS progress are streamed over stderr)
-  if (opts?.onProgress || opts?.onLfsProgress) {
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same value. Git reports progress to a pipe only with --progress; an explicit `progress` wins
+  // (git and LFS progress are streamed over stderr).
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   // Verbosity options
@@ -496,8 +507,8 @@ export async function push(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    onProgress: opts?.onProgress,
-    onLfsProgress: opts?.onLfsProgress,
+    onProgress,
+    onLfsProgress,
   });
 }
 

@@ -18,6 +18,7 @@ export const CLONE_DOMAINS = {
   cleanupOnAbort: [undefined, false, true],
   verbose: [undefined, false, true],
   quiet: [undefined, false, true],
+  progress: [undefined, false, true],
   rejectShallow: [undefined, false, true],
   local: [undefined, false, true],
   noHardlinks: [undefined, false, true],

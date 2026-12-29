@@ -142,6 +142,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "rejectShallow": [
         "undefined",
         "false",
@@ -291,8 +296,8 @@
         "\"value\""
       ]
     },
-    "total": "43583034841795300320",
-    "accepted": "194771776639860000",
+    "total": "130749104525385900960",
+    "accepted": "584315329919580000",
     "nodes": 336,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",
@@ -1120,6 +1125,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "all": [
         "undefined",
         "false",
@@ -1292,8 +1302,8 @@
         "true"
       ]
     },
-    "total": "688719562932073881600",
-    "accepted": "2231961546539128320",
+    "total": "2066158688796221644800",
+    "accepted": "6695884639617384960",
     "nodes": 160,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
@@ -1377,6 +1387,11 @@
         "true"
       ],
       "quiet": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "progress": [
         "undefined",
         "false",
         "true"
@@ -1467,8 +1482,8 @@
         "true"
       ]
     },
-    "total": "72525115540800",
-    "accepted": "5095031155200",
+    "total": "217575346622400",
+    "accepted": "15285093465600",
     "nodes": 120,
     "isolatedRuleWitnesses": {
       "push.all-mirror-refspec": "{\"all\":true,\"refspec\":\"value\",\"remote\":\"value\"}",
@@ -2625,6 +2640,11 @@
         "false",
         "true"
       ],
+      "progress": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "recurseSubmodules": [
         "undefined",
         "false",
@@ -2844,8 +2864,8 @@
         "[\"value\"]"
       ]
     },
-    "total": "468604790618983069040640000",
-    "accepted": "352012221054171095040000",
+    "total": "1405814371856949207121920000",
+    "accepted": "1056036663162513285120000",
     "nodes": 267,
     "isolatedRuleWitnesses": {
       "pull.branch-remote": "{\"branch\":\"\"}",

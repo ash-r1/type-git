@@ -546,8 +546,17 @@ export type FetchOpts = CheckedOptions<
     // New options
     /** Be more verbose */
     verbose?: boolean;
-    /** Operate quietly (suppress progress reporting) */
+    /**
+     * Operate quietly (`--quiet`). With `progress: true` Git still reports the remote's progress
+     * ("remote: Counting objects"), but not receiving objects.
+     */
     quiet?: boolean;
+    /**
+     * Report transfer progress (`--progress`); `false` passes `--no-progress`. Git reports it to a
+     * pipe only with `--progress` (see `quiet`). Left out, `--progress` is passed when
+     * `onProgress` is given.
+     */
+    progress?: boolean;
     /** Fetch from all remotes */
     all?: boolean;
     /**
@@ -708,8 +717,15 @@ export type PushOpts = CheckedOptions<
     // New options
     /** Be more verbose */
     verbose?: boolean;
-    /** Operate quietly (suppress progress reporting) */
+    /** Operate quietly (`--quiet`); an explicit `progress: true` still reports progress */
     quiet?: boolean;
+    /**
+     * Report transfer progress (`--progress`); `false` passes `--no-progress`. Git reports it to a
+     * pipe only with `--progress`, which `quiet` does not suppress. Left out, `--progress` is
+     * passed when `onProgress` or `onLfsProgress` is given. Git LFS progress for `onLfsProgress`
+     * is asked for separately, whatever this says.
+     */
+    progress?: boolean;
     /** Override the default repository */
     repo?: string;
     /** Push all branches */
@@ -1793,6 +1809,14 @@ export type PullOpts = CheckedOptions<
     verbose?: boolean;
     /** Be quiet */
     quiet?: boolean;
+    /**
+     * Report the fetch's transfer progress (`--progress`, which Git also hands to the merge, not to
+     * a rebase); `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`.
+     * Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given. Updating
+     * files in a fast-forward is reported whatever this says; Git LFS progress for
+     * `onLfsProgress` is asked for separately.
+     */
+    progress?: boolean;
     /** Fetch submodules recursively */
     recurseSubmodules?: boolean | 'yes' | 'on-demand' | 'no';
     /** Do not show diffstat at end of merge */

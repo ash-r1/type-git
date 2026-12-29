@@ -31,8 +31,20 @@ export type CloneOpts = CheckedOptions<
     // New options
     /** Be more verbose */
     verbose?: boolean;
-    /** Operate quietly (suppress progress reporting) */
+    /**
+     * Operate quietly (`--quiet`). With `progress: true` Git still reports the remote's progress
+     * ("remote: Counting objects"), but not receiving objects.
+     */
     quiet?: boolean;
+    /**
+     * Report transfer progress (`--progress`); `false` passes `--no-progress`. Git reports it to a
+     * pipe only with `--progress` (see `quiet`). Left out, `--progress` is passed when
+     * `onProgress` or `onLfsProgress` is given. Updating files after the transfer is reported
+     * whatever this says (`quiet` suppresses it), and a clone of a local path copies the objects
+     * without a transfer to report (use a `file://` URL for one). Git LFS progress for
+     * `onLfsProgress` is asked for separately.
+     */
+    progress?: boolean;
     /** Reject cloning a shallow repository. Needs Git 2.32 or later. */
     rejectShallow?: boolean;
     /** Clone from a local repository (use hard links) */

@@ -22,6 +22,7 @@ const CLONE_OPTION_KEYS = [
     cleanupOnAbort: true,
     verbose: true,
     quiet: true,
+    progress: true,
     rejectShallow: true,
     local: true,
     noHardlinks: true,
@@ -233,10 +234,16 @@ export async function clone(
     signal: opts?.signal,
   });
 
-  // Add progress flag for progress tracking (from ExecOpts).
-  // LFS progress is delivered via stderr too, so enable it for onLfsProgress as well.
-  if (opts?.onProgress || opts?.onLfsProgress) {
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same value. Git reports progress to a pipe only with --progress; an explicit `progress` wins
+  // (LFS progress is delivered via stderr too, so onLfsProgress asks for it as well).
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   args.push(checkedUrl, checkedPath);
@@ -246,8 +253,8 @@ export async function clone(
   try {
     await runner.runOrThrow({ type: 'global' }, args, {
       signal: opts?.signal,
-      onProgress: opts?.onProgress,
-      onLfsProgress: opts?.onLfsProgress,
+      onProgress,
+      onLfsProgress,
     });
   } catch (error) {
     // Clean up on abort if cleanupOnAbort is true (default)
