@@ -63,11 +63,11 @@ export const WINDOWS_BACKGROUND_FUNCTION: readonly string[] = [
  * (`Win32_Process` objects, or objects with the same properties) that the script ends, parents
  * before children:
  * - a child of `$root` created between `$from` and `$to`, or between `$from2` and `$to2` (a
- *   second window when the wall clock was changed between the spawn and the stop, see
- *   {@link windowsDescendantStopArgs}); one created before `$spawned` (within the creation lag,
- *   see {@link CREATION_LAG_MS}) or after `$stopped` only when it is Git (`git.exe` or
- *   `git-<command>.exe`, as the `cmd\git.exe` wrapper starts): a process created then may also
- *   be a child of another holder of the pid;
+ *   second window when the wall clock was set forward between the spawn and the stop, see
+ *   {@link windowsDescendantStopScript}); one created before `$spawned` (within the creation lag,
+ *   see {@link CREATION_LAG_MS}) only when it is Git (`git.exe` or `git-<command>.exe`, as the
+ *   `cmd\git.exe` wrapper starts): a process created then may also be a child of the previous
+ *   holder of the pid;
  * - a deeper descendant created after the parent it names;
  * - not Git's background processes (`Test-Background`) nor anything below them, nor the root, this
  *   PowerShell, the idle process (0) or the system process (4).
@@ -81,7 +81,7 @@ export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
   '  }',
   '  return $created',
   '}',
-  'function Select-Descendants($all, $root, $from, $to, $from2, $to2, $spawned, $stopped) {',
+  'function Select-Descendants($all, $root, $from, $to, $from2, $to2, $spawned) {',
   '  $created = Get-CreationTimes $all',
   '  $found = @()',
   '  $seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
@@ -97,7 +97,7 @@ export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
   '      $t = $created[$id]',
   '      if ($parent -eq $root) {',
   '        $ok = (($t -ge $from) -and ($t -le $to)) -or (($t -ge $from2) -and ($t -le $to2))',
-  '        if ($ok -and (($t -lt $spawned) -or ($t -gt $stopped))) {',
+  '        if ($ok -and $t -lt $spawned) {',
   '          $name = ([string]$p.Name).ToLowerInvariant()',
   "          $ok = ($name -eq 'git.exe')",
   "          if ($name.StartsWith('git-') -and $name.EndsWith('.exe')) { $ok = $true }",
@@ -159,16 +159,9 @@ const CREATION_LAG_MS = 20;
 
 /**
  * How far the wall clock may drift from the monotonic clock between a spawn and its stop before it
- * is taken as changed (see {@link windowsDescendantStopArgs}).
+ * is taken as changed (see {@link windowsDescendantStopScript}).
  */
 const MAX_CLOCK_DRIFT_MS = 1000;
-
-/**
- * How far back the wall clock may have been set for Git's processes stamped outside the spawn and
- * stop times still to be taken (see {@link windowsDescendantStopScript}); beyond it only processes
- * stamped between them are.
- */
-const MAX_SET_BACK_MS = 60_000;
 
 /** When a process was spawned, by the wall clock and by the monotonic clock. */
 export type SpawnMark = { readonly wall: number; readonly monotonic: number };
@@ -186,15 +179,20 @@ export function spawnMark(): SpawnMark {
  * When the two clocks agree (within {@link MAX_CLOCK_DRIFT_MS}), Git's children are the ones
  * stamped between the spawn and the stop. When they do not, the wall clock (and with it the
  * creation stamps, which come from the same system time) was changed at an unknown moment while Git
- * ran: a child stamped before the change has a stamp up to `elapsed` after `spawnedAt`, one stamped
- * after it a stamp up to `elapsed` before `stoppedAt`, and both windows are taken. A process
- * created before the spawn (stamped before `spawnedAt`) or after the stop (stamped after
- * `stoppedAt`) can fall in them only when the clock was set back; its stamp then lies before
- * `spawnedAt` or after `stoppedAt`, where, as within the creation lag, only Git is taken, and
- * nothing when the clock was set back by more than {@link MAX_SET_BACK_MS}.
+ * ran: a child created before the change is stamped up to `elapsed` after `spawnedAt`, one created
+ * after it up to `elapsed` before `stoppedAt`.
+ * - Set forward: both windows are taken. Both lie between `spawnedAt` and `stoppedAt`, where a
+ *   process created before the spawn or after the stop cannot be stamped.
+ * - Set back: only the stamps between `spawnedAt` and `stoppedAt` (none when the stop is stamped
+ *   before the spawn). The rest of the two windows lies before the spawn's stamp or after the
+ *   stop's, where children of other holders of the pid are stamped too, so the children created
+ *   there are left running.
+ *
+ * This holds for a clock change while Git ran; one between the spawn mark and the spawn, or
+ * between the stop and the listing, is not covered.
  *
  * @throws TypeError if `rootPid` is not a positive integer, a time is not a finite number, or
- * `elapsed` is negative.
+ * `elapsed` is negative (by default, when `stoppedAt` is before `spawnedAt`).
  */
 export function windowsDescendantStopScript(
   rootPid: number,
@@ -209,20 +207,19 @@ export function windowsDescendantStopScript(
     throw new TypeError('spawnedAt, stoppedAt and elapsed must be finite numbers');
   }
   if (elapsed < 0) {
-    throw new TypeError('stoppedAt must not be before spawnedAt');
+    throw new TypeError('elapsed must not be negative');
   }
   const drift = stoppedAt - spawnedAt - elapsed;
   let windows: [number, number, number, number];
-  let stopped = stoppedAt;
   if (Math.abs(drift) <= MAX_CLOCK_DRIFT_MS) {
     // The clocks agree: one window, closing at the stop (never before the spawn).
-    stopped = Math.max(stoppedAt, spawnedAt);
+    const stopped = Math.max(stoppedAt, spawnedAt);
     windows = [spawnedAt - CREATION_LAG_MS, stopped, spawnedAt - CREATION_LAG_MS, stopped];
-  } else if (drift < -MAX_SET_BACK_MS) {
-    // Set back too far to take Git's processes outside the spawn and stop times: only those
-    // stamped between them (none when the stop is stamped before the spawn).
+  } else if (drift < 0) {
+    // Set back: only the stamps between the spawn and the stop.
     windows = [spawnedAt - CREATION_LAG_MS, stoppedAt, spawnedAt - CREATION_LAG_MS, stoppedAt];
   } else {
+    // Set forward: the stamps before the change, and those after it.
     windows = [
       spawnedAt - CREATION_LAG_MS,
       spawnedAt + elapsed,
@@ -232,7 +229,6 @@ export function windowsDescendantStopScript(
   }
   const [from, to, from2, to2] = windows.map(fileTime);
   const spawned = fileTime(spawnedAt);
-  const stop = fileTime(stopped);
   // Only integers are interpolated. Windows PowerShell 5.1 syntax (no ternary, no ??), and only
   // what Constrained Language Mode allows: cmdlets, core types and property access.
   return [
@@ -243,14 +239,13 @@ export function windowsDescendantStopScript(
     `$to = [DateTime]::FromFileTimeUtc([long]${to})`,
     `$from2 = [DateTime]::FromFileTimeUtc([long]${from2})`,
     `$to2 = [DateTime]::FromFileTimeUtc([long]${to2})`,
-    `$stopped = [DateTime]::FromFileTimeUtc([long]${stop})`,
     // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
     ...WINDOWS_BACKGROUND_FUNCTION,
     ...WINDOWS_SELECT_FUNCTION,
     ...WINDOWS_LIST_FUNCTION,
     `$all = @(Get-ProcessList ${LIST_ATTEMPTS} ${LIST_TIMEOUT_SECONDS})`,
     '$created = Get-CreationTimes $all',
-    '$found = @(Select-Descendants $all $root $from $to $from2 $to2 $spawned $stopped)',
+    '$found = @(Select-Descendants $all $root $from $to $from2 $to2 $spawned)',
     // A listed process may exit and its pid be reused before it is ended: open it, and end it
     // through that handle only when it is still the process listed (same creation time; CIM
     // times have microseconds, process start times 100 ns).
@@ -280,15 +275,20 @@ function encodeCommand(text: string): string {
 /**
  * The arguments for Windows PowerShell that run {@link windowsDescendantStopScript} for a process
  * spawned at `spawned` and stopped now. When the wall clock and the monotonic clock disagree on the
- * time since the spawn (the clock was changed, as a time sync can, or `Date` is faked as by test
- * fake timers), the script takes the windows {@link windowsDescendantStopScript} describes, rather
- * than nothing.
+ * time since the spawn (the clock was changed, as a time sync can), the script takes the windows
+ * {@link windowsDescendantStopScript} describes.
+ *
+ * @throws TypeError if `Date` is not the built-in one (as test fake timers replace it): its times
+ * are then not the system time the creation stamps come from.
  */
 export function windowsDescendantStopArgs(
   rootPid: number,
   spawned: SpawnMark,
   now: SpawnMark = spawnMark(),
 ): string[] {
+  if (!Function.prototype.toString.call(Date).includes('[native code]')) {
+    throw new TypeError('Date is not the built-in Date');
+  }
   const elapsed = Math.max(0, now.monotonic - spawned.monotonic);
   return [
     '-NoLogo',

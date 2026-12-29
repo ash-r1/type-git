@@ -366,11 +366,12 @@ command's output. Empty input is never written, so it is never reported.
   parent it names. It ends each one through a handle it opens first, and only when the process
   behind that handle still has the listed creation time, so a pid freed and reused in the
   meantime is left alone. When the wall clock and the monotonic clock disagree by more than a
-  second on the time since the spawn (the clock was changed, as a time sync can, or `Date` is
-  faked, as by test fake timers), it takes the processes stamped in either of the two windows
-  the change can have left: the run's length after the spawn and before the stop. A process
-  stamped before the spawn or after the stop is then taken only when it is Git, and not at all
-  when the clock was set back by more than a minute. Git's background processes and their descendants are left
+  second on the time since the spawn, the clock was changed while the command ran (as a time
+  sync can). Set forward, it takes the processes stamped in either of the two ranges the
+  change can have left (the run's length after the spawn and before the stop); set back, only
+  those stamped between the spawn and the stop, since the rest of those ranges holds the
+  stamps of other holders' children too. Nothing is started when `Date` is not the built-in
+  one (as test fake timers install). Git's background processes and their descendants are left
   running, as on POSIX, and so is `git maintenance run --detach` (the automatic maintenance after
   `fetch`, `commit`, `merge` and others): Git for Windows cannot detach it, so it runs under Git,
   and ending it would leave its lock files. They are recognized by the process name (`git.exe` or
