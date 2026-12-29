@@ -244,8 +244,8 @@ function classify(tokens, result) {
   return { help, refused, diagnostic, site, delegated };
 }
 /**
- * Under --verify without --no-revs, a ref selector after --default shows each matching ref, which
- * clears the default without being counted; whether any ref matches depends on the repository, so
+ * Under --verify, wherever it stands, a ref selector after --default and before --no-revs shows
+ * each matching ref, which clears the default without being counted; whether any ref matches depends on the repository, so
  * the refusal is left to Git.
  */
 function selectorClearsDefault(tokens) {
@@ -253,7 +253,6 @@ function selectorClearsDefault(tokens) {
     if (!Array.isArray(token) || !SELECTORS.includes(token[0])) return false;
     const earlier = tokens.slice(0, index).filter(Array.isArray).map((word) => word[0]);
     return (
-      earlier.some((word) => ['--verify', '--short'].includes(word)) &&
       earlier.includes('--default') &&
       !earlier.includes('--no-revs')
     );
