@@ -429,6 +429,7 @@ export function testWorktreeParserTypes(git: GitContext): void {
   command(git, 'add', [{ operand: '--dry-r' }, ['-h']]);
   command(git, 'rm', [{ operand: '-nh' }]);
   command(git, 'mv', [['--'], { operand: 'file' }, ['-h']]);
+  // @ts-expect-error A dash operand before ["--"] would reach clean as options.
   command(git, 'clean', [{ operand: '-nq' }]);
   // @ts-expect-error A consumed marker leaves one path, not help.
   command(git, 'mv', [['--'], ['-h']]);
