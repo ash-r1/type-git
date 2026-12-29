@@ -192,7 +192,7 @@ export type LsFilesOpts = CheckedOptions<
     noEmptyDirectory?: boolean;
     /**
      * Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`.
-     * An empty pattern is refused: Git ignores it.
+     * An empty pattern is passed on; it excludes nothing, as Git reads it.
      */
     exclude?: string[];
     /**

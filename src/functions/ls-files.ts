@@ -188,10 +188,6 @@ export async function lsFiles(
   }
   const exclude =
     opts?.exclude === undefined ? [] : checkedPathList('lsFiles', 'exclude', opts.exclude);
-  if (exclude.includes('')) {
-    // Git adds an empty pattern that matches nothing, so the call would filter nothing.
-    throw new GitArgumentError('lsFiles: exclude patterns must not be empty.');
-  }
 
   const args = ['ls-files', '-z'];
   const flags = opts as unknown as Record<string, unknown> | undefined;

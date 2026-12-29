@@ -439,7 +439,7 @@ describe('lsFiles', () => {
     );
   });
 
-  it('refuses an empty path and an empty exclude pattern', async () => {
+  it('refuses an empty path and passes an empty exclude pattern, as Git reads them', async () => {
     const repo = await fixture();
     // Git refuses an empty pathspec, and adds an empty exclude pattern that matches nothing.
     expect((await raw(repo, ['ls-files', '--', ''])).exitCode).not.toBe(0);
@@ -448,9 +448,11 @@ describe('lsFiles', () => {
       await run(repo, ['ls-files', '-o']),
     );
     await expect(lsFiles(repo, { paths: ['a.txt', ''] })).rejects.toThrow(GitArgumentError);
-    await expect(lsFiles(repo, { others: true, exclude: [''] })).rejects.toThrow(
-      'lsFiles: exclude patterns must not be empty.',
+    expect(paths(await lsFiles(repo, { others: true, exclude: [''] }))).toEqual(
+      paths(await lsFiles(repo, { others: true })),
     );
+    // An empty pattern is a pattern to Git, so ignored accepts it and lists nothing.
+    expect(await lsFiles(repo, { others: true, ignored: true, exclude: [''] })).toEqual([]);
   });
 
   it('rejects a record it cannot read instead of returning a wrong path', () => {
