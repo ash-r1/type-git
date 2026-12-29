@@ -64,6 +64,11 @@ export async function checkout(
     );
   }
   validateOptions(Array.isArray(targetOrPaths) ? 'checkoutPath' : 'checkoutBranch', opts);
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same values.
+  const progress = (opts as { progress?: boolean } | undefined)?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
   const args = ['checkout'];
 
   // Determine mode based on first argument type
@@ -91,12 +96,9 @@ export async function checkout(
     }
 
     // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
-    if (
-      pathOpts?.progress === true ||
-      (pathOpts?.progress === undefined && (pathOpts?.onProgress || pathOpts?.onLfsProgress))
-    ) {
+    if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
       args.push('--progress');
-    } else if (pathOpts?.progress === false) {
+    } else if (progress === false) {
       args.push('--no-progress');
     }
 
@@ -155,12 +157,9 @@ export async function checkout(
     }
 
     // Git reports progress to a pipe only with --progress; an explicit `progress` wins.
-    if (
-      branchOpts?.progress === true ||
-      (branchOpts?.progress === undefined && (branchOpts?.onProgress || branchOpts?.onLfsProgress))
-    ) {
+    if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
       args.push('--progress');
-    } else if (branchOpts?.progress === false) {
+    } else if (progress === false) {
       args.push('--no-progress');
     }
 
@@ -213,8 +212,8 @@ export async function checkout(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    onProgress: opts?.onProgress,
-    onLfsProgress: opts?.onLfsProgress,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

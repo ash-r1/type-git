@@ -90,12 +90,14 @@ export async function restore(
 
   // Git reports a delayed filter's progress only to a terminal, or with --progress;
   // `progress: false` still wins.
-  // Read each callback once, so a getter gives the argv and the runner the same one.
+  // Read the option and each callback once, so a getter gives the argv and the runner the same
+  // values.
+  const progress = opts?.progress;
   const onProgress = opts?.onProgress;
   const onLfsProgress = opts?.onLfsProgress;
-  if (opts?.progress === true || (opts?.progress === undefined && (onProgress || onLfsProgress))) {
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
-  } else if (opts?.progress === false) {
+  } else if (progress === false) {
     args.push('--no-progress');
   }
 
