@@ -219,7 +219,11 @@ export type LsFilesOpts = CheckedOptions<
      * later (earlier releases refuse the pair).
      */
     recurseSubmodules?: boolean;
-    /** List a path once when several selectors match it (`--deduplicate`, Git 2.31 and later). Not with `tags`, `stage` or `unmerged`. */
+    /**
+     * List an index path once when several of `cached`, `modified` and `deleted` match it
+     * (`--deduplicate`, Git 2.31 and later). Git still lists a path once for `others` and once for
+     * `killed` when both match it. Not with `tags`, `stage` or `unmerged`.
+     */
     deduplicate?: boolean;
     /** List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`, Git 2.35 and later). */
     sparse?: boolean;

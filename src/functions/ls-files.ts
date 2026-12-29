@@ -133,7 +133,8 @@ type StageFlag<S, U> = [S] extends [true]
  * paths and `paths` are relative to it; otherwise they are from the top of the working tree. Paths
  * are returned as Git stores them, with no
  * quoting. A path can appear more than once: once per stage of an unmerged entry, and once per
- * selector that matches it (pass `deduplicate` to list it once).
+ * selector that matches it (`deduplicate` lists an index path once across `cached`, `modified` and
+ * `deleted`, but not across `others` and `killed`).
  *
  * The fields of an entry follow the options: `tag` with `tags`, `mode`/`object`/`stage` with
  * `stage` or `unmerged`, and `eol` with `eol`.
