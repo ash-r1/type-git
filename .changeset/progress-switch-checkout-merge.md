@@ -1,5 +1,5 @@
 ---
-'type-git': minor
+'type-git': patch
 ---
 
 `switch()`, `checkout()` and `merge()` take a `progress` option (`--progress`, or `--no-progress`
