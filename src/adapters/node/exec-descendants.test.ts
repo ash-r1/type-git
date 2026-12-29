@@ -191,7 +191,7 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
   // Starts a grandchild that outlives its parent, prints its pid and waits. Detached, so that it
   // leaves the job object of its parent's libuv, which would end it with its parent anyway (Git
   // does not put its children in one).
-  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore', detached: true }); console.log(c.pid + ' ' + process.pid); ${keepAlive}`;
+  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore', detached: true }); console.log(c.pid); ${keepAlive}`;
   // Processes the test started directly; ended through their handles, never by a bare pid that
   // may have been reused.
   const owned: ChildProcess[] = [];
@@ -219,9 +219,7 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
     );
     expect(result.aborted).toBe(true);
     expect(pid).toBeGreaterThan(0);
-    const gone = await waitUntil(() => !isAlive(pid), 20_000);
-    console.log(`DIAG grandchild=${pid} gone=${gone} at=${new Date().toISOString()}`);
-    expect(gone).toBe(true);
+    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
     expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
   }, 30_000);
 
