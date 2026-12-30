@@ -697,7 +697,7 @@ export type Capabilities = {
  * - `'enabled'` (default): LFS behaves normally.
  * - `'disabled'`: the repository LFS functions that transfer or read LFS objects and files
  *   (`lfsPull()`, `lfsPush()`, `lfsFetch()`, `lfsPrune()`, `lfsCheckout()`, `lfsLsFiles()`,
- *   `lfsTrackList()`, `lfsMigrate*()`, `lfsPreUpload()`, `lfsPreDownload()`) return without running
+ *   `lfsTrackList()`, `lfsMigrate*()`, `lfsPreUploadEx()`, `lfsPreDownloadEx()`) return without running
  *   Git LFS (with an empty result where they return one). `lfsLock()`, `lfsUnlock()` and
  *   `lfsLocks()` still run: locks live on the LFS server. Git's own commands are not changed:
  *   `checkout` and the like still run the smudge filter that the repository configures.

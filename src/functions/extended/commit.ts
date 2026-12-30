@@ -85,7 +85,7 @@ export async function commitEx(
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '');
-  const branch = (await branchCurrent(repo, { signal, env })) ?? 'HEAD';
+  const branch = await branchCurrent(repo, { signal, env });
 
   const stats = await runner.runOrThrow(
     context,

@@ -209,7 +209,7 @@ describe('lfsPush', () => {
 });
 
 describe('LFS Extra Operations', () => {
-  describe('lfsExtra.preUpload', () => {
+  describe('lfsPreUploadEx', () => {
     it('should return zero counts when LFS is disabled', async () => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
@@ -495,7 +495,7 @@ describe('LFS Extra Operations', () => {
     });
   });
 
-  describe('lfsExtra.preDownload', () => {
+  describe('lfsPreDownloadEx', () => {
     const A = 'a'.repeat(64);
     const B = 'b'.repeat(64);
     const C = 'c'.repeat(64);

@@ -7,7 +7,7 @@ import {
   checkedTagName,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { Repo, TagCreateOpts, TagInfo, TagListOpts } from '../core/repo.js';
+import type { Repo, TagCreateOpts, TagInfo, TagListOpts, TagObjectType } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLines, parseLines } from '../parsers/index.js';
@@ -171,15 +171,21 @@ const TAG_FIELDS = [
   'taggeremail',
   'taggerdate:unix',
   'contents',
+  'contents:signature',
+  'type',
+  '*objecttype',
+  '*objectname',
 ] as const;
 
 /**
  * Get tag info
  *
- * Wraps: `git for-each-ref --format=... refs/tags/<name>` (one call). `commit` is the object the
- * tag names (for an annotated tag, the object its tag object points to). `message` is the tag
+ * Wraps: `git for-each-ref --format=... refs/tags/<name>` (one call). `object` is the object the
+ * tag names (for an annotated tag, the object its tag object points to), `objectType` its type and
+ * `peeled` the first object that is not a tag. `message` is the tag
  * object's message as `%(contents)` prints it (Git leaves out leading blank lines), without its
- * closing line ending and with the signature included; signatures are not verified.
+ * closing line ending and without the signature of a signed tag, which is `signature`
+ * (`%(contents:signature)`); signatures are not verified.
  *
  * Resolves to `undefined` when `refs/tags/<name>` does not exist. Git reads the refs below the
  * name too (`refs/tags/<name>/...`), so a broken one there makes the call throw.
@@ -200,22 +206,52 @@ export async function tagShow(
   const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
   const fields = result.stdout.split('\0');
   for (let i = 0; i + TAG_FIELDS.length <= fields.length; i += TAG_FIELDS.length) {
-    const [refname, type, object, target, tagger, email, date, contents] = fields
+    const [
+      refname,
+      type,
+      object,
+      target,
+      tagger,
+      email,
+      date,
+      contents,
+      signature,
+      targetType,
+      peeledType,
+      peeledName,
+    ] = fields
       .slice(i, i + TAG_FIELDS.length)
       .map((field, index) => (index === 0 ? field.replace(/^\n/, '') : field));
     if (refname !== ref) {
       continue;
     }
     if (type !== 'tag') {
-      return { name, commit: object ?? '', annotated: false };
+      return {
+        name,
+        object: object ?? '',
+        objectType: type as TagObjectType,
+        peeled: object ?? '',
+        commit: object ?? '',
+        annotated: false,
+      };
     }
     const seconds = Number.parseInt(date ?? '', 10);
+    // %(contents) is the message followed by the signature, which %(contents:signature) prints.
+    const message =
+      signature && contents?.endsWith(signature)
+        ? contents.slice(0, contents.length - signature.length)
+        : contents;
+    // Git 2.44+ peels %(*...) fully; older Git peels once, so a tag of a tag has no peeled value.
     return {
       name,
+      object: target ?? '',
+      objectType: targetType as TagObjectType,
+      ...(peeledType && peeledType !== 'tag' ? { peeled: peeledName ?? '' } : {}),
       commit: target ?? '',
       annotated: true,
       // Only the closing line ending is removed: the message can start or end with whitespace.
-      message: contents?.replace(/\r?\n$/, '') || undefined,
+      message: message?.replace(/\r?\n$/, '') || undefined,
+      ...(signature ? { signature } : {}),
       tagger:
         tagger && Number.isFinite(seconds)
           ? {

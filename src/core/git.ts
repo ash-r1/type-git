@@ -85,9 +85,9 @@ export type CloneOpts = CheckedOptions<
     /** Create a shallow clone excluding commits reachable from specified revision */
     shallowExclude?: string | string[];
     /**
-     * Don't clone any tags, and make later fetches not follow them. Refused with `mirror`, whose
-     * `+refs/*:refs/*` refspec copies the tags anyway (Git 2.49+ already records
-     * `tagOpt=--no-tags` for every mirror, so it is redundant there).
+     * Don't clone any tags, and make later fetches not follow them. With `mirror` the
+     * `+refs/*:refs/*` refspec copies the tags anyway, so Git gives it no effect there (Git 2.49+
+     * records `tagOpt=--no-tags` for every mirror; older Git only stops following tags).
      */
     noTags?: boolean;
     /** Also clone submodules shallowly */

@@ -1683,18 +1683,18 @@ describe('option constraints against independent Git executions', () => {
     ).resolves.toHaveProperty('kind', 'worktree');
   });
 
-  it('refuses noTags with mirror, whose refspec copies the tags anyway', async () => {
+  it('passes noTags with mirror, whose refspec copies the tags anyway', async () => {
     await tg.tagCreate(repo, 'v1');
     const url = pathToFileURL(repo.workdir).href;
     const mirror = join(root, 'raw-mirror');
     expect(raw(['clone', '--mirror', '--no-tags', url, mirror]).status).toBe(0);
     expect(raw(['-C', mirror, 'tag']).stdout.trim()).toBe('v1');
-    await expect(
-      tg.clone(git, url, join(root, 'typed-mirror'), { mirror: true, noTags: true } as never),
-    ).rejects.toThrow(/clone\.mirror-noTags/);
-    await expect(
-      tg.clone(git, url, join(root, 'typed-bare'), { bare: true, noTags: true }),
-    ).resolves.toHaveProperty('kind', 'bare');
+    const typed = join(root, 'typed-mirror');
+    await expect(tg.clone(git, url, typed, { mirror: true, noTags: true })).resolves.toHaveProperty(
+      'kind',
+      'bare',
+    );
+    expect(raw(['-C', typed, 'tag']).stdout.trim()).toBe('v1');
   });
 
   it('refuses a fetch or pull depth with shallowSince or shallowExclude, which upload-pack refuses', async () => {

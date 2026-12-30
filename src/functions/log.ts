@@ -212,12 +212,13 @@ async function readLog(
     // Full names keep `%D` unambiguous: every ref starts with `refs/`, so the markers `HEAD`,
     // `grafted` and `replaced` cannot be mistaken for a branch of the same name.
     args.push('--decorate=full');
-    for (const pattern of patterns('decorateRefs', opts)) {
-      args.push(`--decorate-refs=${pattern}`);
-    }
-    for (const pattern of patterns('decorateRefsExclude', opts)) {
-      args.push(`--decorate-refs-exclude=${pattern}`);
-    }
+  }
+  // Without decorate the filters reach Git too, where they change nothing in the result.
+  for (const pattern of patterns('decorateRefs', opts)) {
+    args.push(`--decorate-refs=${pattern}`);
+  }
+  for (const pattern of patterns('decorateRefsExclude', opts)) {
+    args.push(`--decorate-refs-exclude=${pattern}`);
   }
 
   if (source) {

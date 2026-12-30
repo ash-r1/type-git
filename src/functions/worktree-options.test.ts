@@ -102,16 +102,15 @@ describe('worktree and init options', () => {
     );
   });
 
-  it('refuses guessRemote with branch or forceBranch, where Git would start at HEAD', async () => {
+  it('passes guessRemote with branch or forceBranch, where Git starts at HEAD', async () => {
     const repo = await twoCommits();
-    await expect(
-      worktreeAdd(repo, path('x'), { guessRemote: true, branch: 'feature' } as never),
-    ).rejects.toThrow(/worktreeAdd\.guessRemote-branch/);
-    await expect(
-      worktreeAdd(repo, path('x'), { guessRemote: true, forceBranch: 'feature' } as never),
-    ).rejects.toThrow(GitArgumentError);
+    const head = await run(repo, ['rev-parse', 'HEAD']);
+    const guessed = await worktreeAdd(repo, path('x'), { guessRemote: true, branch: 'feature' });
+    expect(await run(guessed, ['rev-parse', 'HEAD'])).toBe(head);
+    const forced = await worktreeAdd(repo, path('y'), { guessRemote: true, forceBranch: 'f2' });
+    expect(await run(forced, ['rev-parse', 'HEAD'])).toBe(head);
     const off = await worktreeAdd(repo, path('off'), { guessRemote: false, branch: 'off' });
-    expect(await run(off, ['rev-parse', 'HEAD'])).toBe(await run(repo, ['rev-parse', 'HEAD']));
+    expect(await run(off, ['rev-parse', 'HEAD'])).toBe(head);
   });
 
   it('shows that Git starts a -b branch at HEAD even when --guess-remote finds a remote branch', async () => {

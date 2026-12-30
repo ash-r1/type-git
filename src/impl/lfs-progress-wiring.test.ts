@@ -1,7 +1,7 @@
 /**
  * Tests that `onLfsProgress` is forwarded from clone / push / pull and the LFS
- * transfer operations (lfs.pull, lfs.push, lfs.fetch, lfsExtra.preUpload,
- * lfsExtra.preDownload) down to the runner.
+ * transfer operations (lfs.pull, lfs.push, lfs.fetch, lfsPreUploadEx,
+ * lfsPreDownloadEx) down to the runner.
  *
  * These use mock adapters (rather than a real git binary) so that LFS transfer
  * progress lines can be simulated deterministically on stderr.
@@ -177,7 +177,7 @@ describe('onLfsProgress wiring', () => {
     );
   });
 
-  it('lfsExtra.preUpload forwards onLfsProgress to the runner', async () => {
+  it('lfsPreUploadEx forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
@@ -197,7 +197,7 @@ describe('onLfsProgress wiring', () => {
     );
   });
 
-  it('lfsExtra.preDownload forwards onLfsProgress to the runner', async () => {
+  it('lfsPreDownloadEx forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
     const progressSpawn = vi.mocked(adapters.exec.spawn).getMockImplementation();
     const listing = JSON.stringify({

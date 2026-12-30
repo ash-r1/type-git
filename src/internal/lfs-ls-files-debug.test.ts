@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { RuntimeAdapters, SpawnResult } from '../core/adapters.js';
+import { lfsPreDownloadEx as lfsPreDownload } from '../functions/extended/lfs.js';
 import { lfsLsFiles } from '../functions/lfs.js';
-import { lfsPreDownload } from '../functions/lfs-extra.js';
 import { CliRunner } from '../runner/cli-runner.js';
 import {
   lfsRejectedJsonFlag,

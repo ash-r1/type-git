@@ -165,7 +165,7 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
         commit,
         current: head === '*',
         upstream: upstream ? branchName(upstream) : undefined,
-        gone: trackInfo?.includes('gone'),
+        gone: trackInfo?.includes('gone') === true,
         ...(opts?.verbose ? { subject: subject ?? '' } : {}),
       });
     }

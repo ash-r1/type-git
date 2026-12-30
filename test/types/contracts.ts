@@ -81,9 +81,9 @@ export async function contracts(git: GitContext, repo: WorktreeRepo, bare: BareR
   // @ts-expect-error Exclusive tree modes, also when passed via a variable.
   const invalidTree: LsTreeOpts = { nameOnly: true, objectOnly: true };
   expectType<unknown>(invalidTree);
-  // @ts-expect-error Only porcelain v2 is parsed.
+  // @ts-expect-error status always reads porcelain v2; the option was removed.
   await tg.status(repo, { porcelain: 1 });
-  // @ts-expect-error Encoding belongs to the typed API.
+  // @ts-expect-error status always reads NUL-terminated output; the option was removed.
   await tg.status(repo, { nullTerminated: false });
   // @ts-expect-error Stats cannot be parsed as commits.
   await tg.log(repo, { stat: true });

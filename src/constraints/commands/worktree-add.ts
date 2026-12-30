@@ -53,16 +53,6 @@ export const worktreeAddConstraints = [
     source: git('builtin/worktree.c'),
   },
   {
-    id: 'worktreeAdd.guessRemote-branch',
-    kind: 'conflicts',
-    when: equal('guessRemote', true),
-    others: [present('branch'), present('forceBranch')],
-    origin: 'type-git',
-    reason:
-      'Git reads --guess-remote only for the branch it names after the path. With -b or -B it ignores it and starts the new branch at HEAD, not at the same-named remote-tracking branch; leave guessRemote out and pass the remote-tracking branch as commitish instead.',
-    source: git('builtin/worktree.c'),
-  },
-  {
     id: 'worktreeAdd.orphan-no-checkout',
     kind: 'forbid',
     when: [active('orphan'), equal('checkout', false)],

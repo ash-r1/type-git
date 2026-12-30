@@ -110,15 +110,6 @@ export const cloneConstraints = [
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
   },
   {
-    id: 'clone.mirror-noTags',
-    kind: 'forbid',
-    when: [active('mirror'), active('noTags')],
-    origin: 'type-git',
-    reason:
-      'A mirror fetches every ref with +refs/*:refs/*, so its tags are copied whatever --no-tags says, now and on later fetches. Git 2.49 and later set tagOpt=--no-tags for every mirror, so --no-tags changes nothing; before 2.49 it only stopped tag auto-following on fetches with an explicit refspec.',
-    source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
-  },
-  {
     id: 'clone.bundleUri-shallow',
     kind: 'conflicts',
     when: present('bundleUri'),

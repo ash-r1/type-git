@@ -59,7 +59,7 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
             existing.fetchUrl = url;
           } else if (type === 'push') {
             existing.pushUrl = url;
-            existing.pushUrls?.push(url);
+            existing.pushUrls.push(url);
           }
         } else {
           remotes.set(name, {
@@ -80,7 +80,7 @@ export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInf
     if (!remote.pushUrl && remote.fetchUrl) {
       remote.pushUrl = remote.fetchUrl;
     }
-    if (remote.pushUrls?.length === 0 && remote.pushUrl) {
+    if (remote.pushUrls.length === 0 && remote.pushUrl) {
       remote.pushUrls.push(remote.pushUrl);
     }
   }
