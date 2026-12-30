@@ -119,15 +119,20 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
 
   /**
    * Aborts `controller` once the server has started one more stalled command than `before`, so
-   * that the abort lands while the ssh connection is up and the server has not answered.
+   * that the abort lands while the ssh connection is up and the server has not answered (or after
+   * 20 seconds). Returns when it aborted and how many stalled commands had started by then.
    */
-  async function abortWhenStalled(controller: AbortController, before: number): Promise<number> {
+  async function abortWhenStalled(
+    controller: AbortController,
+    before: number,
+  ): Promise<{ at: number; stalled: number }> {
     const deadline = Date.now() + 20_000;
     while (stalled() <= before && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
+    const count = stalled();
     controller.abort();
-    return Date.now();
+    return { at: Date.now(), stalled: count };
   }
 
   /** `GIT_SSH_COMMAND` for the test's client key and known hosts, plus `extra` options. */
@@ -284,9 +289,10 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
       tg.clone(git, url(stall), dest, { signal: controller.signal }),
     );
     const settled = Date.now();
+    const abort = await waiting;
     expect(error.kind).toBe('Aborted');
-    expect(stalled()).toBeGreaterThan(before);
-    expect(settled - (await waiting)).toBeLessThan(10_000);
+    expect(abort.stalled).toBeGreaterThan(before);
+    expect(settled - abort.at).toBeLessThan(10_000);
     expect(existsSync(dest)).toBe(false);
   }, 60_000);
 
@@ -338,9 +344,9 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
         const error = await rejection(() =>
           tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
         );
-        await waiting;
+        const abort = await waiting;
         expect(error.kind).toBe('Aborted');
-        expect(stalled()).toBeGreaterThan(before);
+        expect(abort.stalled).toBeGreaterThan(before);
         const check = () =>
           execFileSync(
             SSH,
