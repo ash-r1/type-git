@@ -127,16 +127,22 @@ export async function mergeEx(
   const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {
     signal,
   });
-  // The merged commit, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
+  // The merged commits, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
-  const target = branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch;
-  const merged = await runner.run(
-    context,
-    ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
-    {
-      signal,
-    },
-  );
+  // Without a branch, `@{upstream}` names the first `branch.<name>.merge` value; Git merges every
+  // value, which the parent check below covers.
+  const targets = [branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch];
+  const merged: string[] = [];
+  for (const target of targets) {
+    const resolved = await runner.run(
+      context,
+      ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
+      { signal },
+    );
+    if (resolved.exitCode === 0) {
+      merged.push(resolved.stdout.trim());
+    }
+  }
   try {
     await (branch === undefined ? merge(repo, mergeOpts) : merge(repo, branch, mergeOpts));
   } catch (error) {
@@ -165,7 +171,40 @@ export async function mergeEx(
   // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
-  const fastForward = hash !== previous && merged.exitCode === 0 && merged.stdout.trim() === hash;
+  // With several upstreams Git may fast-forward to one that `@{upstream}` does not name. A
+  // fast-forward lands on the tip of the ref it merged, so another ref points at the new HEAD; the
+  // merge commit this merge made is pointed at by the current branch alone (and symbolic refs).
+  let fastForward = hash !== previous && merged.includes(hash);
+  if (hash !== previous && !fastForward && branch === undefined) {
+    const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
+    const self = current.exitCode === 0 ? current.stdout.trim() : undefined;
+    // With a single upstream, `@{upstream}` is the commit Git merged, so the check above is exact.
+    const values =
+      self === undefined
+        ? 0
+        : (
+            await runner.run(
+              context,
+              ['config', '--get-all', `branch.${self.replace(/^refs\/heads\//, '')}.merge`],
+              { signal },
+            )
+          ).stdout
+            .split('\n')
+            .filter((line) => line !== '').length;
+    const pointing = (
+      values < 2
+        ? { stdout: '' }
+        : await runner.runOrThrow(
+            context,
+            // `%(symref)` is set for a symbolic ref, which can point at the current branch.
+            ['for-each-ref', `--points-at=${hash}`, '--format=%(symref) %(refname)'],
+            { signal },
+          )
+    ).stdout
+      .split('\n')
+      .filter((line) => line.startsWith(' ') && line.slice(1) !== self);
+    fastForward = pointing.length > 0;
+  }
   const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0
     ? { success: true, hash, fastForward, autostashConflicts }
