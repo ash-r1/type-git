@@ -217,15 +217,16 @@ type CharacterSetLoop<
       ? CharacterSetLoop<Rest, Allowed, readonly [...N, 0]>
       : false
     : true;
-// Reject known forbidden ASCII even beyond the finite literal-analysis budget.
-type CharacterSetText<
-  S extends string,
-  Characters extends string,
-> = S extends `${string}${Exclude<AsciiByte, CharacterMembers<Characters>>}${string}`
-  ? false
-  : Dynamic<S> extends true
-    ? true
-    : CharacterSetLoop<S, CharacterMembers<Characters>>;
+// Reject known forbidden ASCII even beyond the finite literal-analysis budget. Plain `string`
+// is accepted first: matching it against the forbidden-character template costs one template
+// type per ASCII byte on every call.
+type CharacterSetText<S extends string, Characters extends string> = string extends S
+  ? true
+  : S extends `${string}${Exclude<AsciiByte, CharacterMembers<Characters>>}${string}`
+    ? false
+    : Dynamic<S> extends true
+      ? true
+      : CharacterSetLoop<S, CharacterMembers<Characters>>;
 /** Free text with a required non-blank character and forbidden first or inner characters. */
 type TextValue<
   S extends string,

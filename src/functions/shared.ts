@@ -53,3 +53,46 @@ export function checkedPathList(
   }
   return copy as string[];
 }
+
+/** The whitespace and algorithm options `diff()` and `show()` share. */
+type WhitespaceOpts = {
+  ignoreSpaceChange?: boolean;
+  ignoreBlankLines?: boolean;
+  ignoreSpaceAtEol?: boolean;
+  ignoreCrAtEol?: boolean;
+  diffAlgorithm?: string;
+};
+
+// Git reads the names in any letter case.
+const DIFF_ALGORITHMS = ['default', 'myers', 'minimal', 'patience', 'histogram'];
+
+/**
+ * The argv of the whitespace options (`-b`, `--ignore-blank-lines`, `--ignore-space-at-eol`,
+ * `--ignore-cr-at-eol`) and `--diff-algorithm`, which Git refuses for an unknown name.
+ */
+export function whitespaceArgs(command: string, opts: WhitespaceOpts | undefined): string[] {
+  const args: string[] = [];
+  if (opts?.ignoreSpaceChange) {
+    args.push('-b');
+  }
+  if (opts?.ignoreBlankLines) {
+    args.push('--ignore-blank-lines');
+  }
+  if (opts?.ignoreSpaceAtEol) {
+    args.push('--ignore-space-at-eol');
+  }
+  if (opts?.ignoreCrAtEol) {
+    args.push('--ignore-cr-at-eol');
+  }
+  const algorithm = opts?.diffAlgorithm;
+  if (algorithm !== undefined) {
+    if (typeof algorithm !== 'string' || !DIFF_ALGORITHMS.includes(algorithm.toLowerCase())) {
+      throw new GitArgumentError(
+        `${command}: diffAlgorithm must be 'default', 'myers', 'minimal', 'patience' or ` +
+          `'histogram' (got ${JSON.stringify(algorithm)})`,
+      );
+    }
+    args.push(`--diff-algorithm=${algorithm}`);
+  }
+  return args;
+}

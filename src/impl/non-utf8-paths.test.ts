@@ -159,6 +159,25 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
     expect(lines.map((line) => line.path)).toEqual([Q_CAFE, Q_CAFE, Q_CAFE]);
   });
 
+  it('logFiles lists such a name, also across a rename', async () => {
+    const other = (await tg.init(git, join(tempDir, 'log-files'))) as WorktreeRepo;
+    const file = (part: Buffer | string): Buffer =>
+      Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(part)]);
+    await writeFile(file(CAFE), 'line one\nline two\nline three\n');
+    await tg.add(other, '.');
+    await tg.commit(other, { message: `base ${String(CAFE)}` });
+    await rename(file(CAFE), file(SJIS));
+    await tg.add(other, '.');
+    await tg.commit(other, { message: 'rename' });
+    const commits = await tg.logFiles(other, { detectRenames: true });
+    expect(commits.map((commit) => commit.files)).toEqual([
+      [{ status: 'R', path: Q_SJIS, oldPath: Q_CAFE, similarity: 100 }],
+      [{ status: 'A', path: Q_CAFE }],
+    ]);
+    // The commit fields read as text, as log() reads them.
+    expect(commits[1]!.subject).toBe((await tg.log(other))[1]!.subject);
+  });
+
   it('diffEx pairs the line counts with such a name', async () => {
     const { files } = await tg.diffEx(repo, undefined, { staged: true });
     expect(files).toContainEqual(

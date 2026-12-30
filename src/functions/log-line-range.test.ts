@@ -120,6 +120,35 @@ describe('logLineRange', () => {
     expect(await subjects(repo, '1,3:b.c', inactive)).toEqual(['edit main', 'first']);
   });
 
+  it('refuses the ref selectors and follow, which Git refuses next to -L', async () => {
+    // Git digs from one commit ("More than one commit to dig from") and --follow needs a pathspec.
+    for (const opts of [
+      { branches: true },
+      { tags: 'v*' },
+      { remotes: true },
+      { glob: 'refs/heads/*' },
+      { exclude: 'x' },
+      { follow: true },
+    ]) {
+      const key = Object.keys(opts)[0]!;
+      await expect(logLineRange(repo, '1,3:b.c', opts as never)).rejects.toThrow(
+        new RegExp(`${key} is not accepted`),
+      );
+    }
+    // @ts-expect-error -- LogLineRangeOpts leaves out the ref selectors
+    await expect(logLineRange(repo, '1,3:b.c', { branches: true })).rejects.toThrow();
+    // @ts-expect-error -- and follow
+    await expect(logLineRange(repo, '1,3:b.c', { follow: true })).rejects.toThrow();
+    const inactive = { branches: false, follow: false, glob: [], exclude: [] } as never;
+    expect(await subjects(repo, '1,3:b.c', inactive)).toEqual(['edit main', 'first']);
+  });
+
+  it('passes the commit filters of log(), which Git applies next to -L', async () => {
+    expect(await subjects(repo, '1,3:b.c', { grep: 'edit', diffFilter: 'M' })).toEqual([
+      'edit main',
+    ]);
+  });
+
   it('keeps ancestryPath, which narrows a revision range', async () => {
     expect(
       await subjects(repo, '1,3:b.c', { ref: 'edited~2..edited', ancestryPath: true }),

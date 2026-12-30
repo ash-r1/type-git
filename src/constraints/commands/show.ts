@@ -1,7 +1,16 @@
 import type { Constraint } from '../model.js';
-import { active } from './helpers.js';
+import { active, git } from './helpers.js';
 
 export const showConstraints = [
+  {
+    id: 'show.diffFilter',
+    kind: 'scalar',
+    key: 'diffFilter',
+    parser: 'diff-filter-letters',
+    origin: 'git',
+    reason: 'Git refuses a --diff-filter letter outside its change classes.',
+    source: git('diff.c'),
+  },
   {
     id: 'show.nameOnly-nameStatus',
     kind: 'exclusive',

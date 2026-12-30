@@ -91,6 +91,7 @@ export { grep, grepFiles } from './functions/grep.js';
 export { setLfsMode } from './functions/lfs.js';
 export type { LineRange } from './functions/log.js';
 export { log, logLineRange } from './functions/log.js';
+export { logFiles } from './functions/log-files.js';
 export { lsRemote } from './functions/ls-remote.js';
 export { merge } from './functions/merge.js';
 export { mv } from './functions/mv.js';

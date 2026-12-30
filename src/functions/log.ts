@@ -6,7 +6,12 @@ import { validateOptions } from '../core/option-rules.js';
 import type { Commit, LogLineRangeOpts, LogOpts, Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
+import {
+  GIT_LOG_FORMAT,
+  type ParsedCommit,
+  parseFullDecorations,
+  parseGitLogWithExtras,
+} from '../parsers/index.js';
 import { checkedPathList } from './shared.js';
 
 /** The `ref` option: a literal `''` is a type error, as Git rejects an empty revision. */
@@ -94,9 +99,18 @@ export async function logLineRange(
     }
   }
   // Only reachable through a cast: LogLineRangeOpts leaves these keys out.
-  const loose = opts as { all?: unknown; paths?: unknown } | undefined;
-  if (loose?.all === true) {
-    throw new GitArgumentError('logLineRange: all is not accepted with line ranges');
+  const loose = opts as Record<string, unknown> | undefined;
+  for (const key of ['all', 'branches', 'tags', 'remotes', 'follow'] as const) {
+    const value = loose?.[key];
+    if (value === true || (key !== 'all' && key !== 'follow' && typeof value === 'string')) {
+      throw new GitArgumentError(`logLineRange: ${key} is not accepted with line ranges`);
+    }
+  }
+  for (const key of ['glob', 'exclude'] as const) {
+    const value = loose?.[key];
+    if (Array.isArray(value) ? value.length > 0 : value !== undefined) {
+      throw new GitArgumentError(`logLineRange: ${key} is not accepted with line ranges`);
+    }
   }
   const paths = loose?.paths;
   if (Array.isArray(paths) ? paths.length > 0 : paths !== undefined) {
@@ -121,6 +135,27 @@ async function readLog(
 ): Promise<Commit[]> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
+  const { args, decorate, source } = logInvocation(opts, ['--no-patch'], command, lineRanges);
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+  return parseGitLogWithExtras(result.stdout, Number(decorate) + Number(source)).map(
+    ({ commit, extras }) => commitOf(commit, extras, decorate, source),
+  );
+}
+
+/**
+ * The argv of `git log` for these options, with `output` (`--no-patch`, `--name-status`, ...)
+ * after the fixed options, and which extra fields follow the fixed format.
+ *
+ * @internal
+ */
+export function logInvocation(
+  opts: LogOpts | undefined,
+  output: readonly string[],
+  command: 'log' | 'logLineRange' | 'logFiles' = 'log',
+  lineRanges: readonly string[] = [],
+): { args: string[]; decorate: boolean; source: boolean } {
   validateOptions('log', opts);
   const base = opts?.useMailmap
     ? GIT_LOG_FORMAT.replace('%an', '%aN')
@@ -135,7 +170,7 @@ async function readLog(
   const args = [
     'log',
     '-z',
-    '--no-patch',
+    ...output,
     '--no-notes',
     '--no-show-signature',
     '--no-color',
@@ -170,16 +205,84 @@ async function readLog(
     args.push(`--before=${before}`);
   }
 
-  if (opts?.author) {
+  if (opts?.author !== undefined) {
     args.push(`--author=${opts.author}`);
   }
 
-  if (opts?.grep) {
-    args.push(`--grep=${opts.grep}`);
+  for (const pattern of patterns('grep', opts)) {
+    args.push(`--grep=${pattern}`);
   }
 
+  if (opts?.committer !== undefined) {
+    args.push(`--committer=${opts.committer}`);
+  }
+
+  if (opts?.ignoreCase) {
+    args.push('--regexp-ignore-case');
+  }
+
+  if (opts?.allMatch) {
+    args.push('--all-match');
+  }
+
+  if (opts?.invertGrep) {
+    args.push('--invert-grep');
+  }
+
+  // Git 2.25 returns no commits for an empty -S or -G, and newer Git refuses it.
+  for (const key of ['pickaxe', 'pickaxeGrep'] as const) {
+    if (opts?.[key] === '') {
+      throw new GitArgumentError(`${command}: ${key} must not be empty`);
+    }
+  }
+  if (opts?.pickaxe !== undefined) {
+    args.push(`-S${opts.pickaxe}`);
+  }
+
+  if (opts?.pickaxeGrep !== undefined) {
+    args.push(`-G${opts.pickaxeGrep}`);
+  }
+
+  if (opts?.pickaxeRegex) {
+    args.push('--pickaxe-regex');
+  }
+
+  if (opts?.pickaxeAll) {
+    args.push('--pickaxe-all');
+  }
+
+  if (opts?.diffFilter !== undefined) {
+    args.push(`--diff-filter=${opts.diffFilter}`);
+  }
+
+  if (opts?.follow) {
+    args.push('--follow');
+  }
+
+  // Git clears --exclude patterns after the next --all, --branches, --tags, --remotes or --glob,
+  // so they are repeated before each of those (several --glob, when exclude is given).
+  const exclude = patterns('exclude', opts).map((pattern) => `--exclude=${pattern}`);
+  const selectors: string[] = [];
   if (opts?.all) {
-    args.push('--all');
+    selectors.push('--all');
+  }
+  for (const key of ['branches', 'tags', 'remotes'] as const) {
+    const value = opts?.[key];
+    if (value === true) {
+      selectors.push(`--${key}`);
+    } else if (typeof value === 'string') {
+      selectors.push(`--${key}=${value}`);
+    }
+  }
+  for (const pattern of patterns('glob', opts)) {
+    selectors.push(`--glob=${pattern}`);
+  }
+  for (const selector of selectors) {
+    args.push(...exclude, selector);
+  }
+
+  if (opts?.order !== undefined) {
+    args.push(`--${opts.order}-order`);
   }
 
   if (opts?.firstParent) {
@@ -249,13 +352,21 @@ async function readLog(
     args.push('--');
   }
 
-  const result = await runner.runOrThrow(context, args, {
-    signal: opts?.signal,
-  });
+  return { args, decorate, source };
+}
 
-  const parsed = parseGitLogWithExtras(result.stdout, Number(decorate) + Number(source));
-
-  return parsed.map(({ commit: p, extras }) => ({
+/**
+ * One parsed `git log` record as a {@link Commit}.
+ *
+ * @internal
+ */
+export function commitOf(
+  p: ParsedCommit,
+  extras: string[],
+  decorate: boolean,
+  source: boolean,
+): Commit {
+  return {
     hash: p.hash,
     abbrevHash: p.abbrevHash,
     parents: p.parents,
@@ -273,11 +384,14 @@ async function readLog(
     body: p.body,
     ...(decorate ? { decorations: parseFullDecorations(extras[0]!) } : {}),
     ...(source ? { source: extras[decorate ? 1 : 0]! } : {}),
-  }));
+  };
 }
 
-function patterns(key: 'decorateRefs' | 'decorateRefsExclude', opts?: LogOpts): string[] {
+function patterns(
+  key: 'decorateRefs' | 'decorateRefsExclude' | 'grep' | 'glob' | 'exclude',
+  opts?: LogOpts,
+): string[] {
   const value = opts?.[key];
-  // An empty pattern goes to Git, which reads it as the prefix `refs/`, as `git log` does.
+  // An empty pattern goes to Git as `git log` would pass it.
   return value === undefined ? [] : typeof value === 'string' ? [value] : value;
 }

@@ -86,7 +86,23 @@ export const LOG = {
   ref: 'HEAD',
   since: '2020-01-01',
   until: '2020-01-01',
-  grep: 'fix',
+  grep: ['fix', 'feat'],
+  committer: 'C O Mitter <c@example.com>',
+  ignoreCase: withOptions(true, { grep: 'fix' }),
+  allMatch: withOptions(true, { grep: ['fix', 'feat'] }),
+  invertGrep: withOptions(true, { grep: 'fix' }),
+  pickaxe: 'needle',
+  pickaxeGrep: 'need.e',
+  pickaxeRegex: withOptions(true, { pickaxe: 'ne+dle' }),
+  pickaxeAll: withOptions(true, { pickaxe: 'needle', diffFilter: 'A' }),
+  diffFilter: 'AMd',
+  follow: withOptions(true, { paths: ['file.txt'] }),
+  branches: 'feat/*',
+  tags: true,
+  remotes: 'origin/*',
+  glob: ['refs/heads/*', 'heads/feat/*'],
+  exclude: withOptions('wip/*', { branches: true }),
+  order: 'topo',
   firstParent: true,
   useMailmap: true,
   noMerges: true,
@@ -98,7 +114,18 @@ export const LOG = {
 } satisfies Samples<LogOpts>;
 
 /** `log` without the options Git refuses next to `-L`. */
-const { all: _all, paths: _paths, ...LOG_LINE_RANGE_SAMPLES } = LOG;
+// logLineRange leaves out the ref selectors, follow and paths, which Git refuses next to -L.
+const {
+  all: _all,
+  paths: _paths,
+  branches: _branches,
+  tags: _tags,
+  remotes: _remotes,
+  glob: _glob,
+  exclude: _exclude,
+  follow: _follow,
+  ...LOG_LINE_RANGE_SAMPLES
+} = LOG;
 export const LOG_LINE_RANGE = LOG_LINE_RANGE_SAMPLES satisfies Samples<LogLineRangeOpts>;
 
 export const DIFF = {
@@ -125,8 +152,15 @@ export const DIFF = {
   findCopiesHarder: true,
   pickaxe: 'needle',
   pickaxeAll: true,
+  diffFilter: 'ACDMRTUXB*',
   mergeBase: true,
   wordDiff: 'plain',
+  ignoreSpaceChange: true,
+  ignoreBlankLines: true,
+  ignoreSpaceAtEol: true,
+  ignoreCrAtEol: true,
+  diffAlgorithm: 'histogram',
+  stage: 'ours',
 } satisfies Samples<DiffOpts>;
 
 export const SHOW = {
@@ -140,6 +174,16 @@ export const SHOW = {
   quiet: true,
   useMailmap: true,
   format: '%H',
+  diffFilter: 'm',
+  numstat: true,
+  ignoreWhitespace: true,
+  ignoreSpaceChange: true,
+  ignoreBlankLines: true,
+  ignoreSpaceAtEol: true,
+  ignoreCrAtEol: true,
+  diffAlgorithm: 'patience',
+  firstParent: true,
+  diffMerges: 'first-parent',
 } satisfies Samples<ShowOpts>;
 
 export const ADD = {
@@ -239,6 +283,7 @@ export const BRANCH = {
   sort: 'refname',
   pointsAt: 'HEAD',
   ignoreCase: true,
+  patterns: ['feat/*', '-x'],
 } satisfies Samples<BranchOpts>;
 
 export const BRANCH_CREATE = {

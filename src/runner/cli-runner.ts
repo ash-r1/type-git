@@ -1677,7 +1677,11 @@ export class CliRunner {
   /**
    * Run a command and throw on error
    */
-  public checkResult(context: ExecutionContext, args: string[], result: RawResult): void {
+  public checkResult(
+    context: ExecutionContext,
+    args: string[],
+    result: RawResult | RawResult<Uint8Array>,
+  ): void {
     const error = this.mapError(result, context, this.buildArgv(context, args));
     if (error) {
       throw error;

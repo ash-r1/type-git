@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { contract } from './helpers.js';
+import { active, contract, git } from './helpers.js';
 
 export const logConstraints = [
   {
@@ -27,6 +27,43 @@ export const logConstraints = [
     allowed: [true, false],
     origin: 'type-git',
     reason: 'source is a switch that adds Commit.source.',
+    source: contract,
+  },
+  {
+    id: 'log.follow-paths',
+    kind: 'arity',
+    key: 'paths',
+    min: 1,
+    max: 1,
+    when: active('follow'),
+    origin: 'git',
+    reason: 'Git dies with "--follow requires exactly one pathspec".',
+    source: git('revision.c'),
+  },
+  {
+    id: 'log.pickaxe-pickaxeGrep',
+    kind: 'exclusive',
+    keys: ['pickaxe', 'pickaxeGrep'],
+    origin: 'git',
+    reason: 'Git refuses -S together with -G.',
+    source: git('diff.c'),
+  },
+  {
+    id: 'log.diffFilter',
+    kind: 'scalar',
+    key: 'diffFilter',
+    parser: 'diff-filter-letters',
+    origin: 'git',
+    reason: 'Git refuses a --diff-filter letter outside its change classes.',
+    source: git('diff.c'),
+  },
+  {
+    id: 'log.order',
+    kind: 'value',
+    key: 'order',
+    allowed: ['topo', 'date', 'author-date'],
+    origin: 'type-git',
+    reason: 'order names one of the --topo-order, --date-order and --author-date-order switches.',
     source: contract,
   },
   {
