@@ -302,6 +302,20 @@ export async function branchSetUpstream(
  * Delete a branch
  *
  * Wraps: `git branch -d|-D <name>`
+ *
+ * Runs Git once and deletes what `git branch` deletes. In a work tree Git refuses to delete the
+ * branch checked out there. In a bare repository it deletes the branch HEAD points to, usually
+ * even without `force`: Git checks that a branch is merged into its upstream, or without one into
+ * HEAD, here that branch itself. HEAD is then left unborn: `log()` fails (Git reports that the
+ * branch has no commits yet) and a clone gets an empty work tree. `branchDeleteEx()` refuses to
+ * delete that branch.
+ *
+ * A bare repository keeps no reflog by default. To be able to restore a branch, read its commit
+ * first (`revParse(repo, 'refs/heads/<name>')`); afterwards, unless another ref reaches it,
+ * `git fsck` reports it as a dangling commit until `git gc` prunes unreachable objects older than
+ * `gc.pruneExpire` (two weeks by default, counted from when the object was written, so an old
+ * commit can go at the next gc). Restore the branch with
+ * `raw(repo, ['update-ref', 'refs/heads/<name>', <commit>])`, or push it again from a clone.
  */
 export async function branchDelete(
   repo: Repo,
@@ -323,21 +337,6 @@ export async function branchDelete(
   }
 
   args.push(checkedBranchOperand('branchDelete', 'name', name));
-
-  // In a work tree Git refuses to delete the checked-out branch; in a bare repository it deletes
-  // the branch HEAD points to, even with -d, and leaves HEAD unborn. Refuse that here.
-  if (context.type === 'bare' && !opts?.remote) {
-    const headArgs = ['symbolic-ref', '--quiet', 'HEAD'];
-    const head = await runner.run(context, headArgs, { signal: opts?.signal });
-    if (head.aborted) {
-      runner.checkResult(context, headArgs, head);
-    }
-    if (head.exitCode === 0 && (await namesHeadBranch(runner, context, name, head.stdout, opts))) {
-      throw new GitArgumentError(
-        `branchDelete: '${name}' may name the branch HEAD points to; deleting it would leave HEAD unborn`,
-      );
-    }
-  }
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -382,116 +381,4 @@ export async function branchRename(
       signal: opts?.signal,
     },
   );
-}
-
-/**
- * Whether deleting the branch `name` in a bare repository would leave HEAD unborn. The name is
- * expanded as `git branch` expands it (`check-ref-format --branch` handles `@{-N}` and
- * `@{upstream}`); a `@{...}` name that cannot be expanded is refused, as its expansion is unknown,
- * and another name it refuses (such as `HEAD`) is used as it is.
- * The expansion is compared with every link of HEAD's symbolic-ref chain, walked one link at a time
- * with `symbolic-ref --no-recurse` (Git 2.39+). Older Git cannot read one link, so there the name
- * is refused when its own chain ends where HEAD's does, which also refuses an alias of HEAD's
- * branch that HEAD does not go through. Case folds under `core.ignorecase` (a loose ref in another
- * case is the same file there) and Unicode is composed under `core.precomposeunicode`, as Git
- * composes arguments there; both apply also when the name resolves only through the file system
- * matching a loose ref under another spelling. A missing branch is left to Git, which reports it
- * (or, for a dangling symbolic branch, deletes it; HEAD through it is unborn already).
- */
-async function namesHeadBranch(
-  runner: ReturnType<typeof repoStateOf>['runner'],
-  context: ReturnType<typeof repoStateOf>['context'],
-  name: string,
-  headTarget: string,
-  opts: ExecOpts | undefined,
-): Promise<boolean> {
-  const signal = opts?.signal;
-  // An aborted run reports the abort, not a guard decision made on empty output.
-  const run = async (args: string[]) => {
-    const result = await runner.run(context, args, { signal });
-    if (result.aborted) {
-      runner.checkResult(context, args, result);
-    }
-    return result;
-  };
-  const expanded = await run(['check-ref-format', '--branch', name]);
-  if (expanded.exitCode !== 0 && name.includes('@{')) {
-    return true;
-  }
-  // check-ref-format refuses some names `git branch -d` still takes (such as "HEAD"): use them as
-  // they are.
-  const branch = expanded.exitCode === 0 ? outputLine(expanded.stdout) : name;
-  let candidates = [`refs/heads/${branch}`];
-  // A branch that does not resolve (HEAD unborn on it) is left to Git.
-  const exists = await run(['show-ref', '--verify', '--quiet', candidates[0] as string]);
-  if (exists.exitCode !== 0) {
-    return false;
-  }
-  // The end of HEAD's chain is always a link, even when walking it stops early.
-  let links: string[] = [outputLine(headTarget)];
-  let current = 'HEAD';
-  for (let depth = 0; depth < 10; depth++) {
-    const link = await run(['symbolic-ref', '--quiet', '--no-recurse', current]);
-    if (link.exitCode === 129) {
-      // No --no-recurse: compare the end of the name's chain with the end of HEAD's.
-      const end = await run([
-        'rev-parse',
-        '--quiet',
-        '--symbolic-full-name',
-        candidates[0] as string,
-      ]);
-      if (end.exitCode === 0 && outputLine(end.stdout) !== '') {
-        candidates.push(outputLine(end.stdout));
-      }
-      links = [outputLine(headTarget)];
-      break;
-    }
-    if (link.exitCode !== 0) {
-      break;
-    }
-    current = outputLine(link.stdout);
-    links.push(current);
-  }
-  const matches = (): boolean => candidates.some((candidate) => links.includes(candidate));
-  if (matches()) {
-    return true;
-  }
-  const config = await run([
-    'config',
-    '--type=bool',
-    '--get-regexp',
-    '^core\\.(ignorecase|precomposeunicode)$',
-  ]);
-  // One line per value from every scope, in order: the last one wins, as in Git.
-  const values = new Map<string, string>();
-  for (const line of config.stdout.split('\n')) {
-    const [key, value] = line.split(' ');
-    if (key && value) {
-      values.set(key, value);
-    }
-  }
-  // The name resolves although no ref has exactly that name: the file system matched a loose ref
-  // in another case or Unicode form, whatever core.ignorecase says, so the names share a file.
-  const listed = await run(['for-each-ref', '--format=%(refname)', candidates[0] as string]);
-  // A failed listing leaves the spelling unknown: report it rather than guess either way.
-  if (listed.exitCode !== 0) {
-    runner.checkResult(
-      context,
-      ['for-each-ref', '--format=%(refname)', candidates[0] as string],
-      listed,
-    );
-  }
-  const aliased = !listed.stdout.split('\n').includes(candidates[0] as string);
-  let fold = (ref: string): string => ref;
-  if (aliased || values.get('core.precomposeunicode') === 'true') {
-    const previous = fold;
-    fold = (ref) => previous(ref).normalize('NFC');
-  }
-  if (aliased || values.get('core.ignorecase') === 'true') {
-    const previous = fold;
-    fold = (ref) => previous(ref).toLowerCase();
-  }
-  candidates = candidates.map(fold);
-  links = links.map(fold);
-  return matches();
 }

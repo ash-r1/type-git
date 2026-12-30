@@ -27,6 +27,7 @@ const predicates = [
   "{ key: 'k'; test: 'nonzero' }",
   "{ key: 'k'; test: 'nonblank' }",
   "{ key: 'k'; test: 'nonempty' }",
+  "{ key: 'k'; test: 'sent' }",
   "{ key: 'k'; test: 'positive' }",
   "{ key: 'k'; test: 'bytesPositive' }",
   "{ key: 'k'; test: 'timestampNotDefault' }",

@@ -478,6 +478,9 @@ export async function submoduleAbsorbGitDirs(
  * `--branch`), or when `default: true` comes with a non-empty branch. Git refuses
  * `--default` together with `--branch`; dropping the branch would remove the setting the caller
  * asked to write.
+ * @throws GitError kind `NonZeroExit` whose message names the likely causes when
+ * `set-branch --default` fails without a message, which Git does when the submodule has no branch
+ * set (and, on some Git versions, in a few other cases).
  */
 export async function submoduleSetBranch<Branch extends string>(
   repo: WorktreeRepo,
@@ -507,9 +510,32 @@ export async function submoduleSetBranch<Branch extends string>(
 
   args.push('--', path);
 
-  await runner.runOrThrow(context, args, {
-    signal: opts?.signal,
-  });
+  try {
+    await runner.runOrThrow(context, args, {
+      signal: opts?.signal,
+    });
+  } catch (error) {
+    // `set-branch --default` exits without a message when the submodule has no branch to remove
+    // (5 on Git 2.25, 1 on 2.56 and 2.98). Some Git versions also exit silently when the path is not
+    // a submodule, the working-tree .gitmodules is missing, or (2.25) the submodule's name differs
+    // from its path. Name those causes instead of reporting only the exit code.
+    if (
+      opts?.default &&
+      error instanceof GitError &&
+      error.kind === 'NonZeroExit' &&
+      typeof error.context.exitCode === 'number' &&
+      error.context.signal === undefined &&
+      (error.context.stderr ?? '').trim() === ''
+    ) {
+      throw new GitError(
+        error.kind,
+        `submoduleSetBranch: git submodule set-branch --default exited with code ${error.context.exitCode} and no message, which it does when the submodule at ${JSON.stringify(path)} has no branch set (or, on some Git versions, when the path is not a submodule, the working-tree .gitmodules is missing, or the submodule's name differs from its path)`,
+        error.context,
+        error.category,
+      );
+    }
+    throw error;
+  }
 }
 
 /**

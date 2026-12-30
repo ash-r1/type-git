@@ -1,3 +1,4 @@
+export { branchDeleteEx } from './branch.js';
 export { commitEx } from './commit.js';
 export {
   type DiffExEntry,

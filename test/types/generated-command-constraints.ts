@@ -66,33 +66,33 @@ export const witness31: FetchOpts = {"deepen":-1,"depth":-1};
 // @ts-expect-error fetch.deepen-unshallow
 export const witness32: FetchOpts = {"deepen":-1,"unshallow":true};
 // @ts-expect-error fetch.depth-shallow-since-exclude
-export const witness33: FetchOpts = {"shallowSince":"value","unshallow":true};
+export const witness33: FetchOpts = {"shallowSince":"","unshallow":true};
 // @ts-expect-error fetch.all-remote
 export const witness34: FetchOpts = {"all":true,"remote":""};
 // @ts-expect-error fetch.all-refspec
-export const witness35: FetchOpts = {"all":true,"refspec":""};
+export const witness35: FetchOpts = {"all":true,"refspec":[]};
 // @ts-expect-error fetch.refspec-remote
-export const witness36: FetchOpts = {"refspec":"value"};
+export const witness36: FetchOpts = {"refspec":""};
 // @ts-expect-error fetch.refmap-refspec
 export const witness37: FetchOpts = {"refmap":""};
 import type { PushOpts } from '../../src/core/repo.js';
 export const witness38: PushOpts = {};
 // @ts-expect-error push.all-mirror-refspec
-export const witness39: PushOpts = {"all":true,"refspec":""};
+export const witness39: PushOpts = {"all":true,"refspec":"","remote":"value"};
 // @ts-expect-error push.all-tags
 export const witness40: PushOpts = {"all":true,"tags":true};
 // @ts-expect-error push.branches-mirror-refspec
-export const witness41: PushOpts = {"branches":true,"refspec":""};
+export const witness41: PushOpts = {"branches":true,"refspec":"","remote":"value"};
 // @ts-expect-error push.branches-tags
 export const witness42: PushOpts = {"branches":true,"tags":true};
 // @ts-expect-error push.mirror-tags
 export const witness43: PushOpts = {"mirror":true,"tags":true};
 // @ts-expect-error push.delete-tags
-export const witness44: PushOpts = {"deleteRefs":true,"refspec":"","tags":true};
+export const witness44: PushOpts = {"deleteRefs":true,"refspec":"","remote":"value","tags":true};
 // @ts-expect-error push.delete-refs
 export const witness45: PushOpts = {"deleteRefs":true};
 // @ts-expect-error push.refspec-remote
-export const witness46: PushOpts = {"refspec":"value"};
+export const witness46: PushOpts = {"refspec":""};
 import type { AddOpts } from '../../src/core/repo.js';
 export const witness47: AddOpts = {};
 // @ts-expect-error add.all-update
@@ -130,9 +130,9 @@ export const witness63: DescribeOpts = {};
 // @ts-expect-error describe.contains-describe-options
 export const witness64: DescribeOpts = {"contains":true,"tags":true};
 // @ts-expect-error describe.contains-all-match
-export const witness65: DescribeOpts = {"all":true,"contains":true,"match":"value"};
+export const witness65: DescribeOpts = {"all":true,"contains":true,"match":""};
 // @ts-expect-error describe.contains-all-exclude
-export const witness66: DescribeOpts = {"all":true,"contains":true,"exclude":"value"};
+export const witness66: DescribeOpts = {"all":true,"contains":true,"exclude":""};
 import type { CheckoutBranchOpts } from '../../src/core/repo.js';
 export const witness67: CheckoutBranchOpts = {};
 // @ts-expect-error checkoutBranch.createBranch-forceCreateBranch-detach-orphan
@@ -202,11 +202,11 @@ export const witness99: PullOpts = {};
 // @ts-expect-error pull.branch-remote
 export const witness100: PullOpts = {"branch":""};
 // @ts-expect-error pull.refspec-remote
-export const witness101: PullOpts = {"refspec":"value"};
+export const witness101: PullOpts = {"refspec":""};
 // @ts-expect-error pull.branch-refspec
 export const witness102: PullOpts = {"branch":"","refspec":"","remote":"value"};
 // @ts-expect-error pull.depth-shallow-since-exclude
-export const witness103: PullOpts = {"shallowSince":"value","unshallow":true};
+export const witness103: PullOpts = {"shallowSince":"","unshallow":true};
 // @ts-expect-error pull.all-remote
 export const witness104: PullOpts = {"all":true,"remote":"value"};
 // @ts-expect-error pull.cleanup
@@ -270,13 +270,13 @@ export const witness133: CherryPickOpts = {};
 // @ts-expect-error cherryPick.abort-continue-skip
 export const witness134: CherryPickOpts = {"quit":true,"skip":true};
 // @ts-expect-error cherryPick.abort-options
-export const witness135: CherryPickOpts = {"abort":true,"strategyOption":"value"};
+export const witness135: CherryPickOpts = {"abort":true,"strategyOption":""};
 // @ts-expect-error cherryPick.quit-options
-export const witness136: CherryPickOpts = {"quit":true,"strategyOption":"value"};
+export const witness136: CherryPickOpts = {"quit":true,"strategyOption":""};
 // @ts-expect-error cherryPick.continue-options
-export const witness137: CherryPickOpts = {"continue":true,"strategyOption":"value"};
+export const witness137: CherryPickOpts = {"continue":true,"strategyOption":""};
 // @ts-expect-error cherryPick.skip-options
-export const witness138: CherryPickOpts = {"skip":true,"strategyOption":"value"};
+export const witness138: CherryPickOpts = {"skip":true,"strategyOption":""};
 // @ts-expect-error cherryPick.ff-signoff
 export const witness139: CherryPickOpts = {"ff":true,"signoff":true};
 // @ts-expect-error cherryPick.ff-noCommit
@@ -332,13 +332,13 @@ export const witness164: RevertOpts = {};
 // @ts-expect-error revert.abort-continue-skip
 export const witness165: RevertOpts = {"quit":true,"skip":true};
 // @ts-expect-error revert.abort-options
-export const witness166: RevertOpts = {"abort":true,"strategyOption":"value"};
+export const witness166: RevertOpts = {"abort":true,"strategyOption":""};
 // @ts-expect-error revert.quit-options
-export const witness167: RevertOpts = {"quit":true,"strategyOption":"value"};
+export const witness167: RevertOpts = {"quit":true,"strategyOption":""};
 // @ts-expect-error revert.continue-options
-export const witness168: RevertOpts = {"continue":true,"strategyOption":"value"};
+export const witness168: RevertOpts = {"continue":true,"strategyOption":""};
 // @ts-expect-error revert.skip-options
-export const witness169: RevertOpts = {"skip":true,"strategyOption":"value"};
+export const witness169: RevertOpts = {"skip":true,"strategyOption":""};
 import type { ShowOpts } from '../../src/core/repo.js';
 export const witness170: ShowOpts = {};
 // @ts-expect-error show.nameOnly-nameStatus

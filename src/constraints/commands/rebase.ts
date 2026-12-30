@@ -35,7 +35,7 @@ export const rebaseConstraints = [
         { key: 'exec', test: 'nonempty' },
         present('forkPoint'),
         { key: 'strategy', test: 'nonempty' },
-        { key: 'strategyOption', test: 'nonempty' },
+        { key: 'strategyOption', test: 'sent' },
         active('root'),
         present('rescheduleFailedExec'),
         present('reapplyCherryPicks'),
@@ -53,7 +53,7 @@ export const rebaseConstraints = [
       [active('apply'), { key: 'whitespace', test: 'nonempty' }],
       [
         { key: 'strategy', test: 'nonempty' },
-        { key: 'strategyOption', test: 'nonempty' },
+        { key: 'strategyOption', test: 'sent' },
         { key: 'exec', test: 'nonempty' },
         // `--no-rebase-merges` (rebaseMerges: 'no') goes with --apply.
         equal('rebaseMerges', true),

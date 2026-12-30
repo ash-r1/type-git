@@ -57,6 +57,9 @@ const MERGE_OPTION_KEYS = [
  * `autostashConflicts`; the merge itself is done, so there is nothing to continue or abort.
  * Resolve the paths, then drop the stash entry.
  *
+ * Without a branch (`mergeEx(repo)` or `mergeEx(repo, opts)`), Git merges the current branch's
+ * upstream, as `merge()` does, and `fastForward` compares the new HEAD with `@{upstream}`.
+ *
  * `continue` reads `commit.cleanup` first: with `whitespace` or `verbatim`, Git would keep the
  * comment lines of the prepared message, so the commit is made with `strip`.
  *
@@ -67,6 +70,7 @@ const MERGE_OPTION_KEYS = [
  * ```
  */
 export function mergeEx(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeResult>;
+export function mergeEx(repo: WorktreeRepo, opts?: MergeOpts & ExecOpts): Promise<MergeResult>;
 export function mergeEx(
   repo: WorktreeRepo,
   branch: string,
@@ -74,14 +78,15 @@ export function mergeEx(
 ): Promise<MergeResult>;
 export async function mergeEx(
   repo: WorktreeRepo,
-  branchOrOpts: string | MergeControlOpts,
+  branchOrOpts?: string | MergeControlOpts | (MergeOpts & ExecOpts),
   maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
-  if (typeof branchOrOpts === 'object' && branchOrOpts !== null && maybeOpts !== undefined) {
+  const isControl =
+    branchOrOpts === undefined || (typeof branchOrOpts === 'object' && branchOrOpts !== null);
+  if (isControl && maybeOpts !== undefined) {
     throw new GitArgumentError('mergeEx: pass the options once, without a branch');
   }
-  const isControl = typeof branchOrOpts === 'object' && branchOrOpts !== null;
   // Read once: merge() gets the options after awaits, and every process uses the same env.
   const opts = isControl ? undefined : snapshotOptions(maybeOpts, MERGE_OPTION_KEYS);
   const control = (
@@ -110,25 +115,36 @@ export async function mergeEx(
       ? { success: true, hash, autostashConflicts }
       : { success: true, hash };
   }
-  if (typeof branchOrOpts !== 'string') {
-    throw new GitArgumentError('mergeEx: without a branch, pass abort, continue or quit');
+  if (!isControl && typeof branchOrOpts !== 'string') {
+    throw new GitArgumentError('mergeEx: branch must be a string');
   }
 
-  const branch = branchOrOpts;
-  const signal = opts?.signal;
+  // Without a branch Git merges the upstream, which rev-parse spells `@{upstream}`.
+  const branch = isControl ? undefined : (branchOrOpts as string);
+  const mergeOpts = (isControl ? control : opts) as (MergeOpts & ExecOpts) | undefined;
+  const signal = mergeOpts?.signal;
   // HEAD before the merge; an unborn branch has none.
   const before = await runner.run(context, ['rev-parse', '--verify', '--quiet', 'HEAD'], {
     signal,
   });
-  // The merged commit, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
+  // The merged commits, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
-  const merged = await runner.run(
-    context,
-    ['rev-parse', '--verify', '--quiet', `${branch === '-' ? '@{-1}' : branch}^{commit}`],
-    { signal },
-  );
+  // Without a branch, `@{upstream}` names the first `branch.<name>.merge` value; Git merges every
+  // value, which the parent check below covers.
+  const targets = [branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch];
+  const merged: string[] = [];
+  for (const target of targets) {
+    const resolved = await runner.run(
+      context,
+      ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
+      { signal },
+    );
+    if (resolved.exitCode === 0) {
+      merged.push(resolved.stdout.trim());
+    }
+  }
   try {
-    await merge(repo, branch, opts);
+    await (branch === undefined ? merge(repo, mergeOpts) : merge(repo, branch, mergeOpts));
   } catch (error) {
     // Only a merge that stopped on conflicts is represented as a result. Other failures, such as
     // a merge refused because the index already holds unresolved entries, throw.
@@ -155,7 +171,40 @@ export async function mergeEx(
   // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
   // `noCommit` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
-  const fastForward = hash !== previous && merged.exitCode === 0 && merged.stdout.trim() === hash;
+  // With several upstreams Git may fast-forward to one that `@{upstream}` does not name. A
+  // fast-forward lands on the tip of the ref it merged, so another ref points at the new HEAD; the
+  // merge commit this merge made is pointed at by the current branch alone (and symbolic refs).
+  let fastForward = hash !== previous && merged.includes(hash);
+  if (hash !== previous && !fastForward && branch === undefined) {
+    const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
+    const self = current.exitCode === 0 ? current.stdout.trim() : undefined;
+    // With a single upstream, `@{upstream}` is the commit Git merged, so the check above is exact.
+    const values =
+      self === undefined
+        ? 0
+        : (
+            await runner.run(
+              context,
+              ['config', '--get-all', `branch.${self.replace(/^refs\/heads\//, '')}.merge`],
+              { signal },
+            )
+          ).stdout
+            .split('\n')
+            .filter((line) => line !== '').length;
+    const pointing = (
+      values < 2
+        ? { stdout: '' }
+        : await runner.runOrThrow(
+            context,
+            // `%(symref)` is set for a symbolic ref, which can point at the current branch.
+            ['for-each-ref', `--points-at=${hash}`, '--format=%(symref) %(refname)'],
+            { signal },
+          )
+    ).stdout
+      .split('\n')
+      .filter((line) => line.startsWith(' ') && line.slice(1) !== self);
+    fastForward = pointing.length > 0;
+  }
   const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0
     ? { success: true, hash, fastForward, autostashConflicts }

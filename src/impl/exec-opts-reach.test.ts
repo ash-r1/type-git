@@ -80,6 +80,7 @@ const CALLS: { [K in ExecNames]: Call } = {
   branchCreate: ({ repo, o }) => tg.branchCreate(repo, 'b', o),
   branchCurrent: ({ repo, o }) => tg.branchCurrent(repo, o),
   branchDelete: ({ repo, o }) => tg.branchDelete(repo, 'b', o),
+  branchDeleteEx: ({ repo, o }) => tg.branchDeleteEx(repo, 'b', o),
   branchList: ({ repo, o }) => tg.branchList(repo, o),
   branchRename: ({ repo, o }) => tg.branchRename(repo, 'a', 'b', o),
   branchSetUpstream: ({ repo, o }) => tg.branchSetUpstream(repo, 'a', 'origin/a', o),
@@ -265,6 +266,8 @@ void AllOthers;
  * their own argv and so can drop an option the main form passes.
  */
 const VARIANTS: Record<string, Call> = {
+  'merge upstream': ({ repo, o }) => tg.merge(repo, o),
+  'mergeEx upstream': ({ repo, o }) => tg.mergeEx(repo, o),
   'merge abort': ({ repo, o }) => tg.merge(repo, { ...o, abort: true }),
   'merge continue': ({ repo, o }) => tg.merge(repo, { ...o, continue: true }),
   'merge quit': ({ repo, o }) => tg.merge(repo, { ...o, quit: true }),
@@ -288,11 +291,16 @@ const VARIANTS: Record<string, Call> = {
     await rm(p('repo/.git/lfs/objects'), { recursive: true, force: true });
     return tg.lfsPreDownload(repo, { ...o, ref: 'main' });
   },
-  // Opening the bare repository starts its own Git; only branchDelete's processes are checked.
+  // Opening the bare repository starts its own Git; only the deletion's processes are checked.
   'branchDelete bare': async ({ ctx, o, p, reset }) => {
     const bare = await tg.openBareRepo(ctx, p('origin.git'));
     reset();
     return tg.branchDelete(bare, 'a', o);
+  },
+  'branchDeleteEx bare': async ({ ctx, o, p, reset }) => {
+    const bare = await tg.openBareRepo(ctx, p('origin.git'));
+    reset();
+    return tg.branchDeleteEx(bare, 'a', o);
   },
 };
 
@@ -307,7 +315,7 @@ const MULTI: Record<string, 'real' | 'old'> = {
   lfsPreDownload: 'real',
   lfsPreUpload: 'real',
   'commitEx allowEmpty': 'real',
-  'branchDelete bare': 'real',
+  'branchDeleteEx bare': 'real',
   'init initialBranch': 'old',
   lfsLsFiles: 'old',
   lfsTrackList: 'old',
