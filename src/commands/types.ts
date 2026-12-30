@@ -3410,14 +3410,32 @@ export type CheckedCommandArguments<
   : CheckedOriginalCommandGrammar<C, A, Ctx>;
 
 /** Ordinary dynamic argument arrays keep their original value vocabulary. */
+/**
+ * Commands whose parser exits at a reached usage or help word (usageExit, or a parserExit with
+ * -h, --help or --help-all): parse_options never reads a later word, so the tail is not checked.
+ */
 export type UsageCommand = {
-  [C in GitCommandName]: Spec<C> extends { usageExit: { flags: readonly string[] } } ? C : never;
+  [C in GitCommandName]: Spec<C> extends { usageExit: { flags: readonly string[] } }
+    ? C
+    : [HelpExitFlag<Spec<C>>] extends [never]
+      ? never
+      : C;
 }[GitCommandName];
-type UsageExitToken<C extends UsageCommand, First extends boolean> = Spec<C> extends {
-  usageExit: { flags: readonly (infer F extends string)[] };
+type HelpExitFlag<S> = S extends { parserExit: { flags: readonly (infer F extends string)[] } }
+  ? F & ('-h' | '--help' | '--help-all')
+  : never;
+type UsageExitSpec<S> = S extends { usageExit: infer U }
+  ? U
+  : S extends { parserExit: infer P }
+    ? P
+    : never;
+type UsageExitToken<C extends UsageCommand, First extends boolean> = UsageExitSpec<
+  Spec<C>
+> extends {
+  flags: readonly (infer F extends string)[];
 }
   ? First extends true
-    ? Spec<C> extends { usageExit: { exceptFirst: readonly (infer Excluded)[] } }
+    ? UsageExitSpec<Spec<C>> extends { exceptFirst: readonly (infer Excluded)[] }
       ? readonly [Exclude<F, Excluded>]
       : readonly [F]
     : readonly [F]

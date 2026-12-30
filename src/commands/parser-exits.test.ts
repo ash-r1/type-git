@@ -60,10 +60,15 @@ describe('ordered exits in audited single-pass parsers', () => {
       [['-h'], { operand: 'a\0b' }],
       [['-h'], ['--color', 7]],
       [['-h'], ['--color', 'auto', 'extra']],
-      [['-h'], ['--unknown']],
     ]) {
       expect(() => commandArguments('branch', tokens)).toThrow(GitArgumentError);
     }
+    // Git never reads an unknown option after a reached help exit, so it is passed through.
+    expect(commandArguments('branch', [['-h'], ['--unknown']])).toEqual([
+      'branch',
+      '-h',
+      '--unknown',
+    ]);
   });
 
   it('does not treat a value, a literal operand or another command parser as an exit', () => {

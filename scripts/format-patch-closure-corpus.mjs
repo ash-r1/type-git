@@ -179,10 +179,12 @@ try {
     }
     // type-git restriction (wrapper.format-patch.unreached-noneg-negation): the negations of the
     // NONEG options -k, -o and --inline are kept for setup_revisions, which refuses them only when
-    // no help or completion exit comes first; the typed API refuses them always.
+    // no help or completion exit comes first; the typed API refuses them unless a reached help exit
+    // comes first, after which Git reads no word.
+    const negationAt = tokens.findIndex((token) => Array.isArray(token) && ['--no-keep-subject', '--no-output-directory', '--no-inline'].includes(token[0]));
+    const helpAt = tokens.findIndex((token) => Array.isArray(token) && ['-h', '--help', '--help-all'].includes(token[0]));
     const restriction =
-      !failed &&
-      tokens.some((token) => Array.isArray(token) && ['--no-keep-subject', '--no-output-directory', '--no-inline'].includes(token[0]))
+      !failed && negationAt !== -1 && (helpAt === -1 || negationAt < helpAt)
         ? 'unreached-noneg-negation'
         : undefined;
     cases.push({ state, command, tokens, argv, valid: !failed, delegated, ...(restriction ? { restriction } : {}), status: result.status, ...(aborted ? { signal: result.signal } : {}), diagnostic, ...(help ? { help } : {}), ...(completion ? { completion } : {}), ...(site ? { site } : {}) });

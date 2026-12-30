@@ -147,6 +147,22 @@ function ignoredUsageOption(
   return undefined;
 }
 
+/**
+ * Git's parse_options exits at a reached -h or --help before it reads a later word
+ * (parse-options.c:parse_options_step), so an unknown option there never reaches Git's option
+ * check and is serialized as given. A known option keeps its public tuple shape.
+ */
+function helpTailOption(flag: string, argument: readonly unknown[]): OptionSpec | undefined {
+  if (flag.startsWith('-') && (argument.length === 1 || argument.length === 2)) {
+    return {
+      key: 'ignored-usage-word',
+      value: argument.length === 1 ? 'flag' : 'string',
+      separateValue: true,
+    };
+  }
+  return undefined;
+}
+
 /** Select a registered child grammar after the dispatcher's permitted global options. */
 function dispatchArguments(
   spec: CommandSpec,
@@ -1016,6 +1032,9 @@ function buildArguments(
                     : Number(flag.slice(1)),
               }
             : undefined;
+    if (!option && helpExited && !documentationDispatch) {
+      option = helpTailOption(flag, arg);
+    }
     if (!option) {
       throw new GitArgumentError(`${command}: unknown option ${flag}`);
     }

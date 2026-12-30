@@ -934,7 +934,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -957,7 +956,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -980,7 +978,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -1928,7 +1925,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -1951,7 +1947,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -1974,7 +1969,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -45118,7 +45112,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -45145,7 +45138,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -45172,7 +45164,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -46288,7 +46279,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -46315,7 +46305,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -46342,7 +46331,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -96879,7 +96867,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -96906,7 +96893,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -96933,7 +96919,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -98049,7 +98034,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -98076,7 +98060,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -98103,7 +98086,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -148640,7 +148622,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -148667,7 +148648,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -148694,7 +148674,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -149810,7 +149789,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -149837,7 +149815,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
@@ -149864,7 +149841,6 @@
       ],
       "valid": true,
       "delegated": false,
-      "restriction": "unreached-noneg-negation",
       "status": 0,
       "diagnostic": "",
       "help": true
