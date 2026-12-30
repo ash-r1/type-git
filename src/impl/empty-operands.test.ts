@@ -353,6 +353,27 @@ describe('convenience APIs keep empty revisions and option values', () => {
     expect(native(['remote']).stdout).toBe('');
   });
 
+  it('forwards empty values that Git itself refuses or reads as now', async () => {
+    const git = createContext({ home: root, inheritEnv: false, env });
+    // `git log --until=` means "until now", the same as leaving it out for past commits.
+    expect(native(['log', '--until=', '--format=%H']).stdout).toBe(
+      native(['log', '--format=%H']).stdout,
+    );
+    expect((await tg.log(repo, { until: '' })).map((c) => c.hash)).toEqual(
+      (await tg.log(repo)).map((c) => c.hash),
+    );
+    // `git clone '' <dir>` and `git clone <url> ''` fail before writing anything (the wording of
+    // the first message differs between Git releases).
+    const target = join(root, 'clone-empty-url');
+    const error = await tg.clone(git, '', target).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).not.toBeInstanceOf(GitArgumentError);
+    expect(existsSync(target)).toBe(false);
+    await expect(tg.clone(git, repo.workdir, '')).rejects.toThrow(
+      /could not create work tree dir ''/,
+    );
+  });
+
   it('forwards an empty merge message, which Git refuses for a merge commit', async () => {
     const head = native(['rev-parse', 'HEAD']).stdout;
     native(['stash', 'push', '-q']);
