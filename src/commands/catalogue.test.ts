@@ -9,9 +9,26 @@ import { COMMAND_SPECS_DATA } from './generated-data.js';
 // Value imports of generated.js would bundle the multi-megabyte literal again.
 const VALUE_IMPORT = /^import\s+\{[^}]*\}\s+from\s+'[./]*(commands\/)?generated\.js';/m;
 
+/** The typed catalogue without the `source` of its constraints, which the runtime copy leaves out. */
+function withoutConstraintSources(node: unknown): unknown {
+  if (!node || typeof node !== 'object') {
+    return node;
+  }
+  if (Array.isArray(node)) {
+    return node.map(withoutConstraintSources);
+  }
+  const constraint = Object.hasOwn(node, 'source') && Object.hasOwn(node, 'reason');
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([key]) => !(constraint && key === 'source'))
+      .map(([key, child]) => [key, withoutConstraintSources(child)]),
+  );
+}
+
 describe('compact command catalogue', () => {
-  it('decodes to the same values as the typed literal catalogue', () => {
-    expect(decodeCommandSpecs(COMMAND_SPECS_DATA)).toStrictEqual(COMMAND_SPECS);
+  it('decodes to the typed literal catalogue without the sources of its constraints', () => {
+    const decoded = decodeCommandSpecs(COMMAND_SPECS_DATA);
+    expect(decoded).toStrictEqual(withoutConstraintSources(COMMAND_SPECS));
   });
 
   it('decodes once and reuses the result', () => {

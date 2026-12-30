@@ -33,7 +33,7 @@ export type CloneOpts = CheckedOptions<
     verbose?: boolean;
     /** Operate quietly (suppress progress reporting) */
     quiet?: boolean;
-    /** Reject cloning a shallow repository */
+    /** Reject cloning a shallow repository. Needs Git 2.32 or later. */
     rejectShallow?: boolean;
     /** Clone from a local repository (use hard links) */
     local?: boolean;
@@ -88,7 +88,7 @@ export type CloneOpts = CheckedOptions<
     ipv6?: boolean;
     /** A partial clone filter specification (e.g., 'blob:none') */
     filter?: string;
-    /** Also apply the partial clone filter to submodules */
+    /** Also apply the partial clone filter to submodules. Needs Git 2.36 or later. */
     alsoFilterSubmodules?: boolean;
     /** Clone submodules from their remote tracking branch */
     remoteSubmodules?: boolean;
@@ -100,7 +100,7 @@ export type CloneOpts = CheckedOptions<
      * An empty value is refused: Git would detach HEAD at the remote's default branch instead.
      */
     revision?: string;
-    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.44+; `reftable` 2.45+) */
     refFormat?: 'files' | 'reftable';
     /**
      * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
@@ -126,6 +126,7 @@ export type InitOpts = CheckedOptions<
   {
     // Existing options
     bare?: boolean;
+    /** Name of the initial branch (`--initial-branch`). Needs Git 2.28 or later. */
     initialBranch?: string;
     /** Store .git directory at specified path instead of inside the repository */
     separateGitDir?: string;
@@ -152,9 +153,12 @@ export type InitOpts = CheckedOptions<
     shared?: boolean | 'umask' | 'group' | 'all' | 'world' | 'everybody' | number;
     /** Operate quietly (suppress output) */
     quiet?: boolean;
-    /** Specify the hash algorithm to use (sha1 or sha256) */
+    /**
+     * Specify the hash algorithm to use (sha1 or sha256). Needs Git 2.27 or later; `sha256` needs
+     * Git 2.29 or later (Git 2.27 and 2.28 refuse it unless built with SHA-256 enabled).
+     */
     objectFormat?: 'sha1' | 'sha256';
-    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.44+; `reftable` 2.45+) */
     refFormat?: 'files' | 'reftable';
   },
   'init'
