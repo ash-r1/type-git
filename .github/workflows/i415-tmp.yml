@@ -1,0 +1,33 @@
+name: i415-tmp
+on:
+  push:
+    branches: [claude/project-thread-tk5gn8]
+jobs:
+  focused:
+    name: focused node ${{ matrix.node-version }} run ${{ matrix.run }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22, 24]
+        run: [1, 2]
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Configure Windows' sshd for the real ssh tests
+        shell: pwsh
+        run: |
+          New-Item -Path HKLM:\SOFTWARE\OpenSSH -Force | Out-Null
+          New-ItemProperty -Path HKLM:\SOFTWARE\OpenSSH -Name DefaultShell -Value 'C:\Program Files\Git\bin\sh.exe' -PropertyType String -Force | Out-Null
+          New-ItemProperty -Path HKLM:\SOFTWARE\OpenSSH -Name DefaultShellCommandOption -Value '-c' -PropertyType String -Force | Out-Null
+      - run: pnpm exec vitest run src/impl/lfs-error-category.test.ts src/impl/ssh-real.test.ts src/impl/credential-options.test.ts
+        env:
+          TYPE_GIT_REQUIRE_LFS: 'true'
+          TYPE_GIT_SSHD: 'C:/Windows/System32/OpenSSH/sshd.exe'
