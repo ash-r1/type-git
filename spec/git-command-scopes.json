@@ -9195,7 +9195,7 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "operand"
+        "laterDashDash": "separator"
       }
     },
     "parserExit": {
@@ -13038,7 +13038,7 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "operand"
+        "laterDashDash": "separator"
       }
     }
   },
@@ -13937,7 +13937,7 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "operand"
+        "laterDashDash": "separator"
       }
     },
     "usageExit": {
@@ -14543,7 +14543,7 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "operand"
+        "laterDashDash": "separator"
       }
     },
     "usageExit": {
@@ -14590,7 +14590,7 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "operand"
+        "laterDashDash": "separator"
       }
     },
     "usageExit": {
@@ -14646,7 +14646,7 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "operand"
+        "laterDashDash": "separator"
       }
     },
     "parserExit": {
@@ -20543,6 +20543,12 @@
         "key": "start-timeout",
         "value": "flag",
         "set": 0
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     }
   },
@@ -20586,6 +20592,12 @@
         "key": "start-timeout",
         "value": "flag",
         "set": 0
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     }
   },
@@ -20629,6 +20641,12 @@
         "key": "start-timeout",
         "value": "flag",
         "set": 0
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     }
   },
@@ -20672,6 +20690,12 @@
         "key": "start-timeout",
         "value": "flag",
         "set": 0
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     }
   },

@@ -12,7 +12,9 @@ import { commandArguments } from './build.js';
 // with a dash. Commands with their own argument loop, such as the submodule script, mailsplit or
 // stash store, read the marker as an ordinary word, so strict still refuses it there.
 const E = ['--end-of-options'];
-// Before Git 2.38, remote remove counted its raw words without parse_options.
+// Before Git 2.38, remote remove counted its raw words without parse_options. Before Git 2.44,
+// parse_options kept the marker as a word in a PARSE_OPT_KEEP_DASHDASH command (check-attr,
+// hook run), which then read it as an operand.
 const CASES: {
   command: string;
   tokens: unknown[];
@@ -29,6 +31,18 @@ const CASES: {
   { command: 'merge-base', tokens: [E, { operand: 'HEAD' }, { operand: 'HEAD' }], valid: true },
   { command: 'cat-file', tokens: [['-t'], E, { operand: 'HEAD' }], valid: true },
   { command: 'symbolic-ref', tokens: [E, { operand: 'HEAD' }], valid: true },
+  {
+    command: 'check-attr',
+    tokens: [E, { operand: 'diff' }, ['--'], { operand: 'f' }],
+    valid: true,
+    since: [2, 44],
+  },
+  {
+    command: 'hook run',
+    tokens: [['--ignore-missing'], E, { operand: 'pre-commit' }, ['--'], { operand: 'a' }],
+    valid: true,
+    since: [2, 44],
+  },
   { command: 'mailsplit', tokens: [E], valid: false },
   { command: 'submodule status', tokens: [E], valid: false },
 ];
