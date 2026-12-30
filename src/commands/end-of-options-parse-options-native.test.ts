@@ -1,0 +1,107 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { GitArgumentError } from '../core/types.js';
+import { commandArguments } from './build.js';
+
+// parse_options stops at --end-of-options in every command that uses it
+// (parse-options.c:parse_options_step), and the later words are operands even when they start
+// with a dash. Commands with their own argument loop, such as the submodule script, mailsplit or
+// stash store, read the marker as an ordinary word, so strict still refuses it there.
+const E = ['--end-of-options'];
+// Before Git 2.38, remote remove counted its raw words without parse_options.
+const CASES: {
+  command: string;
+  tokens: unknown[];
+  valid: boolean;
+  since?: readonly [number, number];
+}[] = [
+  { command: 'show-ref', tokens: [E], valid: true },
+  { command: 'show-ref', tokens: [E, { operand: '-x' }], valid: true },
+  { command: 'remote remove', tokens: [E, { operand: '-x' }], valid: true, since: [2, 38] },
+  { command: 'ls-tree', tokens: [E, { operand: 'HEAD' }], valid: true },
+  { command: 'for-each-ref', tokens: [E], valid: true },
+  { command: 'check-ignore', tokens: [E, { operand: '-x' }], valid: true },
+  { command: 'name-rev', tokens: [E, { operand: 'HEAD' }], valid: true },
+  { command: 'merge-base', tokens: [E, { operand: 'HEAD' }, { operand: 'HEAD' }], valid: true },
+  { command: 'cat-file', tokens: [['-t'], E, { operand: 'HEAD' }], valid: true },
+  { command: 'symbolic-ref', tokens: [E, { operand: 'HEAD' }], valid: true },
+  { command: 'mailsplit', tokens: [E], valid: false },
+  { command: 'submodule status', tokens: [E], valid: false },
+];
+
+describe('--end-of-options in parse-options commands', () => {
+  let root: string;
+  let work: string;
+  let env: Record<string, string>;
+
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'type-git-eoo-parse-options-'));
+    work = join(root, 'work');
+    env = {
+      ...Object.fromEntries(
+        Object.entries(process.env).filter(
+          (entry): entry is [string, string] =>
+            entry[1] !== undefined && !entry[0].toUpperCase().startsWith('GIT_'),
+        ),
+      ),
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+      GIT_CONFIG_NOSYSTEM: '1',
+      LC_ALL: 'C',
+    };
+    expect(spawnSync('git', ['init', '-q', work], { env }).status).toBe(0);
+    const commit = ['-C', work, '-c', 'user.name=t', '-c', 'user.email=t@example.com'];
+    expect(
+      spawnSync('git', [...commit, 'commit', '-q', '--allow-empty', '-m', 'x'], { env }).status,
+    ).toBe(0);
+  });
+
+  afterAll(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+
+  const words = (command: string, tokens: unknown[]) => [
+    ...command.split(' '),
+    ...tokens.flatMap((token) =>
+      Array.isArray(token) ? (token as string[]) : [(token as { operand: string }).operand],
+    ),
+  ];
+
+  it('accepts the marker where parse_options reads it', () => {
+    for (const { command, tokens, valid } of CASES) {
+      let accepted = true;
+      try {
+        expect(commandArguments(command as never, tokens as never, true)).toEqual(
+          words(command, tokens),
+        );
+      } catch (error) {
+        if (!(error instanceof GitArgumentError)) {
+          throw error;
+        }
+        accepted = false;
+      }
+      expect({ command, tokens, accepted }).toEqual({ command, tokens, accepted: valid });
+    }
+  });
+
+  it('matches Git', () => {
+    for (const { command, tokens, valid, since } of CASES) {
+      if (since && !gitAtLeast(...since)) {
+        continue;
+      }
+      const result = spawnSync('git', ['-C', work, ...words(command, tokens)], {
+        env,
+        input: '',
+        encoding: 'utf8',
+      });
+      expect(result.error).toBeUndefined();
+      // Git reports a marker it does not read as an unknown option or with the command's usage.
+      const refused = /unknown (option|switch)|^usage:/m.test(result.stderr);
+      expect({ command, tokens, accepted: !refused }).toEqual({ command, tokens, accepted: valid });
+    }
+  });
+});
