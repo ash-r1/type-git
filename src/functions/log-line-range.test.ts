@@ -12,6 +12,7 @@ import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { logLineRange } from './log.js';
 
+const onWindows: boolean = process.platform === 'win32';
 let tempDir: string;
 let repo: WorktreeRepo;
 
@@ -41,9 +42,13 @@ beforeAll(async () => {
   );
   await tg.add(repo, 'b.c');
   await tg.commit(repo, { message: 'edit main' });
-  await writeFile(join(repo.workdir, 'c:d'), 'x\n');
-  await tg.add(repo, 'c:d');
-  await tg.commit(repo, { message: 'colon' });
+  await tg.raw(repo, ['tag', 'edited']);
+  // Windows refuses a colon in a file name, so the path with a colon exists only elsewhere.
+  if (!onWindows) {
+    await writeFile(join(repo.workdir, 'c:d'), 'x\n');
+    await tg.add(repo, 'c:d');
+    await tg.commit(repo, { message: 'colon' });
+  }
 });
 
 afterAll(async () => {
@@ -65,18 +70,21 @@ describe('logLineRange', () => {
     expect(await subjects(repo, ':other:b.c')).toEqual(['first']);
   });
 
-  it('takes several ranges and a path with a colon', async () => {
+  it('takes several ranges', async () => {
     expect(await subjects(repo, ['5,7:b.c', '1,1:b.c'])).toEqual(['first']);
+  });
+
+  it.skipIf(onWindows)('takes a path with a colon', async () => {
     expect(await subjects(repo, '1,1:c:d')).toEqual(['colon']);
   });
 
   it('starts from ref and passes the log options', async () => {
-    expect(await subjects(repo, '1,3:a.c', { ref: 'HEAD~3' })).toEqual(['first']);
-    expect(await subjects(repo, '1,3:b.c', { ref: 'HEAD~2..HEAD' })).toEqual(['edit main']);
+    expect(await subjects(repo, '1,3:a.c', { ref: 'edited~2' })).toEqual(['first']);
+    expect(await subjects(repo, '1,3:b.c', { ref: 'edited~1..edited' })).toEqual(['edit main']);
     expect(await subjects(repo, '1,3:b.c', { reverse: true })).toEqual(['first', 'edit main']);
     expect(await subjects(repo, '1,3:b.c', { maxCount: 1 })).toEqual(['edit main']);
-    const [decorated] = await logLineRange(repo, '1,1:c:d', { decorate: true });
-    expect(decorated?.decorations).toContainEqual({ kind: 'ref', ref: 'refs/heads/main' });
+    const [decorated] = await logLineRange(repo, '1,3:b.c', { decorate: true });
+    expect(decorated?.decorations).toContainEqual({ kind: 'ref', ref: 'refs/tags/edited' });
   });
 
   it('leaves the file, regular expressions and line counts to Git', async () => {
@@ -113,9 +121,9 @@ describe('logLineRange', () => {
   });
 
   it('keeps ancestryPath, which narrows a revision range', async () => {
-    expect(await subjects(repo, '1,3:b.c', { ref: 'HEAD~3..HEAD', ancestryPath: true })).toEqual([
-      'edit main',
-    ]);
+    expect(
+      await subjects(repo, '1,3:b.c', { ref: 'edited~2..edited', ancestryPath: true }),
+    ).toEqual(['edit main']);
   });
 
   it('follows renames when diff.renames is false', async () => {
