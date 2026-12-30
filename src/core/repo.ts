@@ -2352,15 +2352,17 @@ export type CherryPickOpts = CheckedOptions<
     /**
      * Continue cherry-pick. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign`,
      * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come, except
-     * those the starting call set: Git saved those, and the saved values win. Git commits the
-     * resolved pick itself without them; to commit it with other options, call `commit()` before
-     * continuing.
+     * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
+     * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`. Git
+     * commits the resolved pick itself without them; to commit it with other options, call
+     * `commit()` before continuing.
      */
     continue?: boolean;
     /**
      * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign`,
      * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come, except
-     * those the starting call set: Git saved those, and the saved values win.
+     * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
+     * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`.
      */
     skip?: boolean;
     /**
@@ -2642,15 +2644,17 @@ export type RevertOpts = CheckedOptions<
     abort?: boolean;
     /**
      * Continue revert. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
-     * `reference` given here apply to the reverts still to come, except those the starting call
-     * set: Git saved those, and the saved values win. Git commits the resolved revert itself
-     * without them; to commit it with other options, call `commit()` before continuing.
+     * `reference` given here apply to the reverts still to come, except where the starting call
+     * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
+     * given (not `reference`). Git commits the resolved revert itself without them; to commit it
+     * with other options, call `commit()` before continuing.
      */
     continue?: boolean;
     /**
      * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
-     * `reference` given here apply to the reverts still to come, except those the starting call
-     * set: Git saved those, and the saved values win.
+     * `reference` given here apply to the reverts still to come, except where the starting call
+     * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
+     * given (not `reference`).
      */
     skip?: boolean;
     /**
