@@ -15,6 +15,7 @@ export type NativeRevParseParseoptClosureCases = readonly [
   Check<Accepted<"rev-parse --parseopt", [["--no-stop-at-non-option"]]> extends false ? true : false>,
   Check<Accepted<"rev-parse --parseopt", [["--stuck-long"]]> extends false ? true : false>,
   Check<Accepted<"rev-parse --parseopt", [["--no-stuck-long"]]> extends false ? true : false>,
+  Check<Accepted<"rev-parse --parseopt", [["--end-of-options"]]> extends false ? true : false>,
   Check<Accepted<"rev-parse --parseopt", [["--"]]> extends true ? true : false>,
   Check<Accepted<"rev-parse --parseopt", [["-h"],["--"]]> extends true ? true : false>,
   Check<Accepted<"rev-parse --parseopt", [["--help"],["--"]]> extends true ? true : false>,
