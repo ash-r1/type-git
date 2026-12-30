@@ -59,7 +59,10 @@ const MERGE_OPTION_KEYS = [
  * Resolve the paths, then drop the stash entry.
  *
  * Without a branch (`mergeEx(repo)` or `mergeEx(repo, opts)`), Git merges the current branch's
- * upstream, as `merge()` does, and `fastForward` compares the new HEAD with `@{upstream}`.
+ * upstream, as `merge()` does, and `fastForward` compares the new HEAD with `@{upstream}`. With
+ * several `branch.<name>.merge` values Git merges them all; `fastForward` is then `true` when the
+ * new HEAD is a commit that a ref or one of the values named before the merge (the merge commit a
+ * merge makes is new), which costs one ref listing before such a merge.
  *
  * `continue` reads `commit.cleanup` first: with `whitespace` or `verbatim`, Git would keep the
  * comment lines of the prepared message, so the commit is made with `strip`.
@@ -131,17 +134,25 @@ export async function mergeEx(
   // The merged commits, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
   // Without a branch, `@{upstream}` names the first `branch.<name>.merge` value; Git merges every
-  // value, which the parent check below covers.
-  const targets = [branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch];
-  const merged: string[] = [];
-  for (const target of targets) {
-    const resolved = await runner.run(
-      context,
-      ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
-      { signal },
-    );
-    if (resolved.exitCode === 0) {
-      merged.push(resolved.stdout.trim());
+  // value (see `known` below).
+  const target = branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch;
+  const merged = new Set<string>();
+  const resolved = await runner.run(
+    context,
+    ['rev-parse', '--verify', '--quiet', `${target}^{commit}`],
+    { signal },
+  );
+  if (resolved.exitCode === 0) {
+    merged.add(resolved.stdout.trim());
+  }
+  if (branch === undefined) {
+    // With several upstreams Git may fast-forward to one that `@{upstream}` does not name, through
+    // the remote's fetch refspecs or to a value that is a commit ID. A fast-forward lands on a
+    // commit that existed before the merge, while the merge commit a merge makes is new: so every
+    // commit a ref names, and every value that names a commit, is read now. A ref made after the
+    // merge (by a `post-merge` hook, say) is then no sign of a fast-forward.
+    for (const commit of await knownCommits(runner, context, signal)) {
+      merged.add(commit);
     }
   }
   try {
@@ -169,47 +180,56 @@ export async function mergeEx(
   }
 
   const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
-  // A fast-forward moves HEAD to the merged commit itself; a merge commit, `squash`,
-  // `noCommit` and "already up to date" do not.
+  // A fast-forward moves HEAD to a merged commit itself; a merge commit, `squash`, `noCommit` and
+  // "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
-  // With several upstreams Git may fast-forward to one that `@{upstream}` does not name. A
-  // fast-forward lands on the tip of the ref it merged, so another ref points at the new HEAD; the
-  // merge commit this merge made is pointed at by the current branch alone (and symbolic refs).
-  let fastForward = hash !== previous && merged.includes(hash);
-  if (hash !== previous && !fastForward && branch === undefined) {
-    const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
-    const self = current.exitCode === 0 ? current.stdout.trim() : undefined;
-    // With a single upstream, `@{upstream}` is the commit Git merged, so the check above is exact.
-    const values =
-      self === undefined
-        ? 0
-        : (
-            await runner.run(
-              context,
-              ['config', '--get-all', `branch.${self.replace(/^refs\/heads\//, '')}.merge`],
-              { signal },
-            )
-          ).stdout
-            .split('\n')
-            .filter((line) => line !== '').length;
-    const pointing = (
-      values < 2
-        ? { stdout: '' }
-        : await runner.runOrThrow(
-            context,
-            // `%(symref)` is set for a symbolic ref, which can point at the current branch.
-            ['for-each-ref', `--points-at=${hash}`, '--format=%(symref) %(refname)'],
-            { signal },
-          )
-    ).stdout
-      .split('\n')
-      .filter((line) => line.startsWith(' ') && line.slice(1) !== self);
-    fastForward = pointing.length > 0;
-  }
+  const fastForward = hash !== previous && merged.has(hash);
   const autostashConflicts = await unmergedPaths(runner, context, signal);
   return autostashConflicts.length > 0
     ? { success: true, hash, fastForward, autostashConflicts }
     : { success: true, hash, fastForward };
+}
+
+/**
+ * The commits a merge without a branch may fast-forward to, beyond `@{upstream}`: with more than
+ * one `branch.<name>.merge` value, the commit of every ref and of every value that names a commit.
+ * Empty with one value (or none, or a detached HEAD), where `@{upstream}` is the commit Git merges.
+ */
+async function knownCommits(
+  runner: ReturnType<typeof repoStateOf>['runner'],
+  context: ReturnType<typeof repoStateOf>['context'],
+  signal: AbortSignal | undefined,
+): Promise<string[]> {
+  const current = await runner.run(context, ['symbolic-ref', '--quiet', 'HEAD'], { signal });
+  if (current.exitCode !== 0) {
+    return [];
+  }
+  const name = current.stdout.trim().replace(/^refs\/heads\//, '');
+  const values = (
+    await runner.run(context, ['config', '--get-all', `branch.${name}.merge`], { signal })
+  ).stdout
+    .split('\n')
+    .filter((line) => line !== '');
+  if (values.length < 2) {
+    return [];
+  }
+  const commits = (
+    await runner.runOrThrow(context, ['for-each-ref', '--format=%(objectname)'], { signal })
+  ).stdout
+    .split('\n')
+    .filter((line) => line !== '');
+  // A value that starts with `-` would be read as an option; Git does not merge one either.
+  for (const value of values.filter((line) => !line.startsWith('-'))) {
+    const named = await runner.run(
+      context,
+      ['rev-parse', '--verify', '--quiet', `${value}^{commit}`],
+      { signal },
+    );
+    if (named.exitCode === 0) {
+      commits.push(named.stdout.trim());
+    }
+  }
+  return commits;
 }
 
 /** Unmerged paths, relative to the top of the working tree (read-only: takes no index lock). */

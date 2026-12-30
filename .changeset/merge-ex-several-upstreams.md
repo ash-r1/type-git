@@ -1,0 +1,5 @@
+---
+"type-git": patch
+---
+
+Fix `mergeEx()`'s `fastForward` without a branch when the current branch has several `branch.<name>.merge` values. A `post-merge` hook that pointed a ref at the new merge commit made it `true` for a merge commit, and a value that is a commit ID rather than a ref made it `false` after Git fast-forwarded to that commit. With several values, `mergeEx()` now reads, before the merge, the commits that the refs and the values name, and reports a fast-forward when the new HEAD is one of them; the merge commit a merge makes is never among them. With a single value nothing changes: the new HEAD is compared with `@{upstream}`.

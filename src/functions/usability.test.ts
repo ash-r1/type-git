@@ -176,7 +176,30 @@ describe('usability fixes', () => {
     expect(await run(repo, ['rev-parse', 'refs/heads/hooked'])).toBe(
       await run(repo, ['rev-parse', 'HEAD']),
     );
+    // With several upstreams too: a ref the hook made after the merge is no sign of a
+    // fast-forward.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await writeFile(join(repo.workdir, 'g'), 'main once more\n');
+    await run(repo, ['add', 'g']);
+    await run(repo, ['commit', '-q', '-m', 'main change once more']);
+    await run(repo, ['config', '--add', 'branch.main.merge', 'refs/heads/first']);
+    expect(await merge(repo, { message: 'merge upstreams with a hook' })).toMatchObject({
+      success: true,
+      fastForward: false,
+    });
     await rm(hook);
+    // A value that is a commit ID rather than a ref: Git merges that commit, and fast-forwards.
+    // No ref names the commit here.
+    const loose = (
+      await raw(repo, ['commit-tree', `${tip}^{tree}`, '-p', base, '-m', 'no ref'])
+    ).stdout.trim();
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
+    await run(repo, ['config', '--add', 'branch.main.merge', loose]);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: loose, fastForward: true });
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/topic']);
     // @ts-expect-error: no options after an options object
     await expect(merge(repo, { abort: true }, {})).rejects.toThrow(GitArgumentError);
     // @ts-expect-error: no options after an options object
