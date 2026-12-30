@@ -602,6 +602,9 @@ export async function lfsUntrack(
  * Lock a file
  *
  * Wraps: `git lfs lock <path>`
+ *
+ * Runs with any {@link LfsMode}, `'disabled'` included: locks live on the LFS server and do not
+ * depend on LFS objects or the smudge filter.
  */
 export async function lfsLock(
   repo: WorktreeRepo,
@@ -611,9 +614,6 @@ export async function lfsLock(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    throw new Error('LFS is disabled');
-  }
 
   const args = ['lfs', 'lock', '--json'];
 
@@ -663,6 +663,8 @@ export async function lfsLock(
  * Unlock a file
  *
  * Wraps: `git lfs unlock <path>`
+ *
+ * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
  */
 export async function lfsUnlock(
   repo: WorktreeRepo,
@@ -672,9 +674,6 @@ export async function lfsUnlock(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
 
   const args = ['lfs', 'unlock'];
 
@@ -711,6 +710,8 @@ export async function lfsUnlock(
  * List locked files
  *
  * Wraps: `git lfs locks`
+ *
+ * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
  */
 export async function lfsLocks(
   repo: WorktreeRepo,
@@ -719,9 +720,6 @@ export async function lfsLocks(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    return [];
-  }
 
   // Read each option once so the rules and the argv see the same values (getters included), and
   // the rules see the --json this method always sends.

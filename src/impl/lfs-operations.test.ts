@@ -833,6 +833,21 @@ describe('lfs lock commands', () => {
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
 
+  it("runs the lock functions with the 'disabled' LFS mode too", async () => {
+    const adapters = createMockAdapters([{ stdout: lockJson }, { stdout: '' }, { stdout: '[]' }]);
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo', 'disabled');
+    expect((await tg.lfsLock(repo, 'a.bin')).id).toBe('7');
+    await tg.lfsUnlock(repo, 'a.bin');
+    expect(await tg.lfsLocks(repo)).toEqual([]);
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'lock', '--json', 'a.bin'],
+      ['lfs', 'unlock', 'a.bin'],
+      ['lfs', 'locks', '--json'],
+    ]);
+    // The options are checked as with any other mode.
+    await expect(tg.lfsLocks(repo, { limit: -1 })).rejects.toThrow(GitArgumentError);
+  });
+
   it('refuses a negative locks limit unless the search is local or cached', async () => {
     const adapters = createMockAdapters([{ stdout: '[]' }, { stdout: '[]' }]);
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
