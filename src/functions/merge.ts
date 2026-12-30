@@ -1,3 +1,4 @@
+import type { NonEmptyRevision } from '../core/literal-values.js';
 import {
   checkedBooleanOrNo,
   checkedOptionChoice,
@@ -39,9 +40,9 @@ import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.
  */
 export function merge(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeOutput>;
 export function merge(repo: WorktreeRepo, opts?: MergeOpts & ExecOpts): Promise<MergeOutput>;
-export function merge(
+export function merge<B extends string>(
   repo: WorktreeRepo,
-  branch: string,
+  branch: NonEmptyRevision<B>,
   opts?: MergeOpts & ExecOpts,
 ): Promise<MergeOutput>;
 export async function merge(

@@ -1056,60 +1056,65 @@ export const case685: CloneOpts = {"jobs":1.5};
 export const case686: CloneOpts = {};
 export const case687: CloneOpts = {"local":false};
 export const case688: CloneOpts = {"local":true};
+export const case689: CloneOpts = {"local":"no"};
 // Component: noCheckout
-export const case689: CloneOpts = {};
-export const case690: CloneOpts = {"noCheckout":false};
-export const case691: CloneOpts = {"noCheckout":true};
+export const case690: CloneOpts = {};
+export const case691: CloneOpts = {"noCheckout":false};
+export const case692: CloneOpts = {"noCheckout":true};
 // Component: noHardlinks
-export const case692: CloneOpts = {};
-export const case693: CloneOpts = {"noHardlinks":false};
-export const case694: CloneOpts = {"noHardlinks":true};
+export const case693: CloneOpts = {};
+export const case694: CloneOpts = {"noHardlinks":false};
+export const case695: CloneOpts = {"noHardlinks":true};
 // Component: origin
-export const case695: CloneOpts = {};
-export const case696: CloneOpts = {"origin":"origin"};
-export const case697: CloneOpts = {"origin":"up stream"};
+export const case696: CloneOpts = {};
+export const case697: CloneOpts = {"origin":"origin"};
+export const case698: CloneOpts = {"origin":"up stream"};
+// Component: progress
+export const case699: CloneOpts = {};
+export const case700: CloneOpts = {"progress":false};
+export const case701: CloneOpts = {"progress":true};
 // Component: quiet
-export const case698: CloneOpts = {};
-export const case699: CloneOpts = {"quiet":false};
-export const case700: CloneOpts = {"quiet":true};
+export const case702: CloneOpts = {};
+export const case703: CloneOpts = {"quiet":false};
+export const case704: CloneOpts = {"quiet":true};
 // Component: refFormat
-export const case701: CloneOpts = {};
-export const case702: CloneOpts = {"refFormat":"files"};
-export const case703: CloneOpts = {"refFormat":"reftable"};
-// @ts-expect-error clone.refFormat
-export const case704: CloneOpts = {"refFormat":"bogus"};
-// Component: rejectShallow
 export const case705: CloneOpts = {};
-export const case706: CloneOpts = {"rejectShallow":false};
-export const case707: CloneOpts = {"rejectShallow":true};
+export const case706: CloneOpts = {"refFormat":"files"};
+export const case707: CloneOpts = {"refFormat":"reftable"};
+// @ts-expect-error clone.refFormat
+export const case708: CloneOpts = {"refFormat":"bogus"};
+// Component: rejectShallow
+export const case709: CloneOpts = {};
+export const case710: CloneOpts = {"rejectShallow":false};
+export const case711: CloneOpts = {"rejectShallow":true};
 // Component: remoteSubmodules
-export const case708: CloneOpts = {};
-export const case709: CloneOpts = {"remoteSubmodules":false};
-export const case710: CloneOpts = {"remoteSubmodules":true};
+export const case712: CloneOpts = {};
+export const case713: CloneOpts = {"remoteSubmodules":false};
+export const case714: CloneOpts = {"remoteSubmodules":true};
 // Component: serverOption
-export const case711: CloneOpts = {};
-export const case712: CloneOpts = {"serverOption":"a=1"};
-export const case713: CloneOpts = {"serverOption":["a\nb"]};
+export const case715: CloneOpts = {};
+export const case716: CloneOpts = {"serverOption":"a=1"};
+export const case717: CloneOpts = {"serverOption":["a\nb"]};
 // Component: shallowSubmodules
-export const case714: CloneOpts = {};
-export const case715: CloneOpts = {"shallowSubmodules":false};
-export const case716: CloneOpts = {"shallowSubmodules":true};
+export const case718: CloneOpts = {};
+export const case719: CloneOpts = {"shallowSubmodules":false};
+export const case720: CloneOpts = {"shallowSubmodules":true};
 // Component: shared
-export const case717: CloneOpts = {};
-export const case718: CloneOpts = {"shared":false};
-export const case719: CloneOpts = {"shared":true};
+export const case721: CloneOpts = {};
+export const case722: CloneOpts = {"shared":false};
+export const case723: CloneOpts = {"shared":true};
 // Component: singleBranch
-export const case720: CloneOpts = {};
-export const case721: CloneOpts = {"singleBranch":false};
-export const case722: CloneOpts = {"singleBranch":true};
+export const case724: CloneOpts = {};
+export const case725: CloneOpts = {"singleBranch":false};
+export const case726: CloneOpts = {"singleBranch":true};
 // Component: sparse
-export const case723: CloneOpts = {};
-export const case724: CloneOpts = {"sparse":false};
-export const case725: CloneOpts = {"sparse":true};
+export const case727: CloneOpts = {};
+export const case728: CloneOpts = {"sparse":false};
+export const case729: CloneOpts = {"sparse":true};
 // Component: template
-export const case726: CloneOpts = {};
-export const case727: CloneOpts = {"template":"template"};
+export const case730: CloneOpts = {};
+export const case731: CloneOpts = {"template":"template"};
 // Component: verbose
-export const case728: CloneOpts = {};
-export const case729: CloneOpts = {"verbose":false};
-export const case730: CloneOpts = {"verbose":true};
+export const case732: CloneOpts = {};
+export const case733: CloneOpts = {"verbose":false};
+export const case734: CloneOpts = {"verbose":true};

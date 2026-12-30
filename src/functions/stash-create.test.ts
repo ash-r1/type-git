@@ -214,6 +214,7 @@ describe('stashCreate, stashStore and stashBranch', () => {
     await expect(stashBranch(repo, '-x')).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashBranch(repo, 'ok', { index: -1 })).rejects.toBeInstanceOf(GitArgumentError);
     await expect(stashStore(repo, '-x')).rejects.toBeInstanceOf(GitArgumentError);
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     await expect(stashStore(repo, '')).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

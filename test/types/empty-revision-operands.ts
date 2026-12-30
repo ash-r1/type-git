@@ -37,11 +37,11 @@ export async function emptyRevisionOperands(): Promise<void> {
   await tg.diff(repo, maybeEmpty, { nameOnly: true });
 }
 
-// An open type parameter cannot be proven nonempty; such a caller names the type argument and
-// relies on the runtime check instead.
+// A caller generic over the operand compiles like a plain string and relies on the runtime check;
+// naming the type argument still works.
 export async function genericCaller<S extends string>(target: S): Promise<void> {
-  // @ts-expect-error an open type parameter may be ''
   await tg.reset(repo, target);
+  await tg.diff(repo, target, { nameOnly: true });
   await tg.reset<string>(repo, target);
   await tg.diff<string>(repo, target, { nameOnly: true });
 }

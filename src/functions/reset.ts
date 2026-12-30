@@ -27,7 +27,7 @@ const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
  * Leaving `target` out runs `git reset` (HEAD). An empty `target` is refused, as Git refuses
  * `git reset ''`: the literal `''` is a type error and an empty string value throws
  * `GitArgumentError` before Git runs. A caller generic over the target type (`<S extends
- * string>`) passes it as `git.reset<string>(repo, target)`.
+ * string>`) compiles like a plain `string`.
  */
 export function reset<T extends string>(
   repo: WorktreeRepo,

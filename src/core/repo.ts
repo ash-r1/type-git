@@ -151,9 +151,9 @@ export type LsTreeOpts = CheckedOptions<
  *
  * The types refuse the combinations Git refuses and those that would mix entries without index
  * fields into a `stage` listing. Options that would change nothing in the combination given
- * (exclude patterns without `others`, `ignored` or `killed`, `directory` without `others` or `killed`,
- * `noEmptyDirectory` without `directory`, `errorUnmatch` without `paths`, `deduplicate` with
- * `tags`, `stage` or `unmerged`) are refused at runtime only, to keep the option type small.
+ * (exclude patterns without `others`, `ignored` or `killed`, `directory` without `others` or
+ * `killed`, `noEmptyDirectory` without `directory`, `errorUnmatch` without `paths`, `deduplicate`
+ * with `tags`, `stage` or `unmerged`) are refused at runtime only, to keep the option type small.
  */
 export type LsFilesOpts = CheckedOptions<
   {
@@ -170,7 +170,10 @@ export type LsFilesOpts = CheckedOptions<
      * ones), and an exclude pattern such as `excludeStandard`.
      */
     ignored?: boolean;
-    /** List untracked files that block a checkout of the index, such as a file where a directory goes (`--killed`). Not with `stage` or `unmerged`. */
+    /**
+     * List untracked files that block a checkout of the index, such as a file where a directory
+     * goes (`--killed`). Not with `stage` or `unmerged`.
+     */
     killed?: boolean;
     /**
      * List unmerged entries, one per stage, with their mode, object and stage (`--unmerged`). It
@@ -184,11 +187,20 @@ export type LsFilesOpts = CheckedOptions<
     stage?: boolean;
     /** Return the status tag of each entry, such as `H` (cached) or `?` (untracked) (`-t`). */
     tags?: boolean;
-    /** Return the line endings in the index and the working tree, and the `text`/`eol` attributes (`--eol`). */
+    /**
+     * Return the line endings in the index and the working tree, and the `text`/`eol` attributes
+     * (`--eol`).
+     */
     eol?: boolean;
-    /** List an untracked directory once, by its name with a trailing `/` (`--directory`). With `others` or `killed`. */
+    /**
+     * List an untracked directory once, by its name with a trailing `/` (`--directory`). With
+     * `others` or `killed`.
+     */
     directory?: boolean;
-    /** Leave out untracked directories that hold no files (`--no-empty-directory`). With `directory`. */
+    /**
+     * Leave out untracked directories that hold no files (`--no-empty-directory`). With
+     * `directory`.
+     */
     noEmptyDirectory?: boolean;
     /**
      * Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`.
@@ -196,12 +208,15 @@ export type LsFilesOpts = CheckedOptions<
      */
     exclude?: string[];
     /**
-     * A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. Git reads
-     * a relative path from the top of the working tree, also when the handle was opened at a
-     * subdirectory (unlike `paths`).
+     * A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. Git
+     * reads a relative path from the top of the working tree, also when the handle was opened at
+     * a subdirectory (unlike `paths`).
      */
     excludeFrom?: string;
-    /** Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With `others`, `ignored` or `killed`. */
+    /**
+     * Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With
+     * `others`, `ignored` or `killed`.
+     */
     excludeStandard?: boolean;
     /**
      * Fail with a `GitError` when a path in `paths` matches no listed file (`--error-unmatch`).
@@ -215,17 +230,20 @@ export type LsFilesOpts = CheckedOptions<
     withTree?: string;
     /**
      * List the files of active submodules too, with their path under the submodule's path
-     * (`--recurse-submodules`). Only for cached and staged files; with `stage`, Git 2.36 and
-     * later (earlier releases refuse the pair).
+     * (`--recurse-submodules`). Only for cached and staged files. With `stage`, needs Git 2.36
+     * or later (earlier releases refuse the pair).
      */
     recurseSubmodules?: boolean;
     /**
      * List an index path once when several of `cached`, `modified` and `deleted` match it
-     * (`--deduplicate`, Git 2.31 and later). Git still lists a path once for `others` and once for
-     * `killed` when both match it. Not with `tags`, `stage` or `unmerged`.
+     * (`--deduplicate`). Git still lists a path once for `others` and once for `killed` when both
+     * match it. Not with `tags`, `stage` or `unmerged`. Needs Git 2.31 or later.
      */
     deduplicate?: boolean;
-    /** List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`, Git 2.35 and later). */
+    /**
+     * List a sparse directory of a sparse index as one entry instead of expanding it (`--sparse`).
+     * Needs Git 2.35 or later.
+     */
     sparse?: boolean;
     /** Pathspecs that limit the listing, read from `repo.workdir`. Git refuses an empty one. */
     paths?: string[];
@@ -252,8 +270,8 @@ export type LsFilesTag =
 
 /**
  * Line endings of an `lsFiles` entry (`--eol`). `index` and `worktree` are what Git found in the
- * content: `lf`, `crlf`, `mixed`, `none` (no line ending), `-text` (binary), or an empty string when
- * there is no regular file there. `attr` is the `text`/`eol` attribute as Git prints it, such as
+ * content: `lf`, `crlf`, `mixed`, `none` (no line ending), `-text` (binary), or an empty string
+ * when there is no regular file there. `attr` is the `text`/`eol` attribute as Git prints it, such as
  * `text=auto eol=lf`, or an empty string.
  */
 export type LsFilesEol = { index: string; worktree: string; attr: string };
@@ -430,86 +448,94 @@ export type CommitDecoration =
   | { kind: 'grafted' }
   | { kind: 'replaced' };
 
+/** The option fields of `log` and `logLineRange`. */
+type LogOptionFields = {
+  // Existing options
+  /** Limit the number of commits to output */
+  maxCount?: number;
+  /** Skip number of commits before starting to show the output */
+  skip?: number;
+  /** Show commits more recent than a specific date */
+  since?: string | Date;
+  /** Show commits older than a specific date */
+  until?: string | Date;
+  /** Limit commits to those by a specific author */
+  author?: string;
+  /** Limit commits to those with log message matching the pattern */
+  grep?: string;
+  /** Pretend as if all refs are listed on the command line */
+  all?: boolean;
+  /** Follow only the first parent commit upon seeing a merge commit */
+  firstParent?: boolean;
+
+  // New options
+  /**
+   * Fill `Commit.source` with the ref given on the command line by which each commit was
+   * reached (`--source`, `%S`). Without `ref` or `all` this is `HEAD`.
+   */
+  source?: boolean;
+  /** Use mailmap file to map author names */
+  useMailmap?: boolean;
+  /**
+   * Only decorate with refs matching these patterns (`--decorate-refs=<pattern>`, repeatable).
+   * Requires `decorate: true`. A pattern is a ref prefix or a glob, and Git prefixes a pattern
+   * that does not start with `refs/` with `refs/` (`tags/` means `refs/tags/`). When any
+   * pattern is given, `HEAD` and the `replaced` marker are kept only if a pattern matches them
+   * (`refs/replace/` for `replaced`); `grafted` is never filtered. An empty pattern is passed
+   * to Git, which reads it as `refs/`: every ref matches, but `HEAD` does not.
+   */
+  decorateRefs?: string | string[];
+  /**
+   * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
+   * repeatable). Requires `decorate: true`. An empty pattern is passed to Git, which reads it as
+   * `refs/` and so excludes every ref (`HEAD` stays). Without `decorateRefs`,
+   * any exclude pattern also turns off Git's default set (Git 2.38+), so every other ref under
+   * `refs/` is decorated, including `refs/notes/`, `refs/bisect/` and refs a host adds (such as
+   * `refs/pull/`). Pass `decorateRefs` as well to keep the set narrow.
+   */
+  decorateRefsExclude?: string | string[];
+  /**
+   * Fill `Commit.decorations` with the refs that point at each commit. type-git always asks Git
+   * for full ref names (`--decorate=full`) so a branch named like `grafted` cannot be confused
+   * with a decoration marker. Git 2.38+ decorates with `HEAD`, `refs/heads/`, `refs/remotes/`,
+   * `refs/tags/` and `refs/stash` by default (`log.initialDecorationSet=all` widens that). The
+   * `log.excludeDecoration` config also turns that default off, and Git ignores it when
+   * `decorateRefs` is given.
+   */
+  decorate?: boolean;
+  /** Show only merge commits */
+  merges?: boolean;
+  /** Do not show merge commits */
+  noMerges?: boolean;
+  /** Only display commits that are ancestors of the specified commit */
+  ancestryPath?: boolean;
+  /** Output commits in reverse order */
+  reverse?: boolean;
+  /** Alias for since */
+  after?: string | Date;
+  /** Alias for until */
+  before?: string | Date;
+  /** Revision or revision range to show (e.g., 'main', 'HEAD~5..HEAD', 'v1.0.0') */
+  ref?: string;
+  /**
+   * Show only commits that change these paths (pathspecs after `--`). Git reads a relative
+   * pathspec from `repo.workdir`, the directory the repository was opened at.
+   */
+  paths?: string[];
+};
+
 /**
  * Options for git log
  */
-export type LogOpts = CheckedOptions<
-  {
-    // Existing options
-    /** Limit the number of commits to output */
-    maxCount?: number;
-    /** Skip number of commits before starting to show the output */
-    skip?: number;
-    /** Show commits more recent than a specific date */
-    since?: string | Date;
-    /** Show commits older than a specific date */
-    until?: string | Date;
-    /** Limit commits to those by a specific author */
-    author?: string;
-    /** Limit commits to those with log message matching the pattern */
-    grep?: string;
-    /** Pretend as if all refs are listed on the command line */
-    all?: boolean;
-    /** Follow only the first parent commit upon seeing a merge commit */
-    firstParent?: boolean;
+export type LogOpts = CheckedOptions<LogOptionFields, 'log'>;
 
-    // New options
-    /**
-     * Fill `Commit.source` with the ref given on the command line by which each commit was
-     * reached (`--source`, `%S`). Without `ref` or `all` this is `HEAD`.
-     */
-    source?: boolean;
-    /** Use mailmap file to map author names */
-    useMailmap?: boolean;
-    /**
-     * Only decorate with refs matching these patterns (`--decorate-refs=<pattern>`, repeatable).
-     * Requires `decorate: true`. A pattern is a ref prefix or a glob, and Git prefixes a pattern
-     * that does not start with `refs/` with `refs/` (`tags/` means `refs/tags/`). When any
-     * pattern is given, `HEAD` and the `replaced` marker are kept only if a pattern matches them
-     * (`refs/replace/` for `replaced`); `grafted` is never filtered. An empty pattern is passed
-     * to Git, which reads it as `refs/`: every ref matches, but `HEAD` does not.
-     */
-    decorateRefs?: string | string[];
-    /**
-     * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
-     * repeatable). Requires `decorate: true`. An empty pattern is passed to Git, which reads it as
-     * `refs/` and so excludes every ref (`HEAD` stays). Without `decorateRefs`,
-     * any exclude pattern also turns off Git's default set (Git 2.38+), so every other ref under
-     * `refs/` is decorated, including `refs/notes/`, `refs/bisect/` and refs a host adds (such as
-     * `refs/pull/`). Pass `decorateRefs` as well to keep the set narrow.
-     */
-    decorateRefsExclude?: string | string[];
-    /**
-     * Fill `Commit.decorations` with the refs that point at each commit. type-git always asks Git
-     * for full ref names (`--decorate=full`) so a branch named like `grafted` cannot be confused
-     * with a decoration marker. Git 2.38+ decorates with `HEAD`, `refs/heads/`, `refs/remotes/`,
-     * `refs/tags/` and `refs/stash` by default (`log.initialDecorationSet=all` widens that). The
-     * `log.excludeDecoration` config also turns that default off, and Git ignores it when
-     * `decorateRefs` is given.
-     */
-    decorate?: boolean;
-    /** Show only merge commits */
-    merges?: boolean;
-    /** Do not show merge commits */
-    noMerges?: boolean;
-    /** Only display commits that are ancestors of the specified commit */
-    ancestryPath?: boolean;
-    /** Output commits in reverse order */
-    reverse?: boolean;
-    /** Alias for since */
-    after?: string | Date;
-    /** Alias for until */
-    before?: string | Date;
-    /** Revision or revision range to show (e.g., 'main', 'HEAD~5..HEAD', 'v1.0.0') */
-    ref?: string;
-    /**
-     * Show only commits that change these paths (pathspecs after `--`). Git reads a relative
-     * pathspec from `repo.workdir`, the directory the repository was opened at.
-     */
-    paths?: string[];
-  },
-  'log'
->;
+/**
+ * Options for git log -L (`logLineRange`). Git digs the line ranges from one commit, so `all`,
+ * which adds every ref, is left out, and so is `paths`: Git 2.30 and later refuse a pathspec next
+ * to -L (older Git limits the output to it). `ref` is that commit, or a range whose one positive
+ * end is it.
+ */
+export type LogLineRangeOpts = CheckedOptions<Omit<LogOptionFields, 'all' | 'paths'>, 'log'>;
 
 /**
  * Options for git fetch
@@ -538,8 +564,17 @@ export type FetchOpts = CheckedOptions<
     // New options
     /** Be more verbose */
     verbose?: boolean;
-    /** Operate quietly (suppress progress reporting) */
+    /**
+     * Operate quietly (`--quiet`). With `progress: true` Git still reports the remote's progress
+     * ("remote: Counting objects"), but not receiving objects.
+     */
     quiet?: boolean;
+    /**
+     * Report transfer progress (`--progress`); `false` passes `--no-progress`. Git reports it to a
+     * pipe only with `--progress` (see `quiet`). Left out, `--progress` is passed when
+     * `onProgress` is given.
+     */
+    progress?: boolean;
     /** Fetch from all remotes */
     all?: boolean;
     /**
@@ -700,8 +735,15 @@ export type PushOpts = CheckedOptions<
     // New options
     /** Be more verbose */
     verbose?: boolean;
-    /** Operate quietly (suppress progress reporting) */
+    /** Operate quietly (`--quiet`); an explicit `progress: true` still reports progress */
     quiet?: boolean;
+    /**
+     * Report transfer progress (`--progress`); `false` passes `--no-progress`. Git reports it to a
+     * pipe only with `--progress`, which `quiet` does not suppress. Left out, `--progress` is
+     * passed when `onProgress` or `onLfsProgress` is given. Git LFS progress for `onLfsProgress`
+     * is asked for separately, whatever this says.
+     */
+    progress?: boolean;
     /** Override the default repository */
     repo?: string;
     /** Push all branches */
@@ -1215,8 +1257,24 @@ export type BranchDeleteOpts = {
 export type BranchRenameOpts = {
   /**
    * Rename even if `newName` already exists, replacing that branch (`-M`). The replaced branch
-   * and its reflog are deleted, so commits only it reached become unreachable. Git still refuses
-   * to replace a branch checked out in any worktree.
+   * and its reflog are deleted, so commits only it reached become unreachable. Git refuses to
+   * replace the branch checked out in this worktree; current Git also refuses one checked out in
+   * another worktree, while Git 2.25 replaces it. In a bare repository it replaces the branch HEAD
+   * points to.
+   */
+  force?: boolean | undefined;
+};
+
+/**
+ * Options for git branch -c / -C
+ */
+export type BranchCopyOpts = {
+  /**
+   * Copy even if `newName` already exists, replacing that branch (`-C`). The replaced branch and
+   * its reflog are overwritten, so commits only it reached become unreachable. Git refuses to
+   * replace the branch checked out in this worktree; current Git also refuses one checked out in
+   * another worktree, while Git 2.25 replaces it. In a bare repository it replaces the branch HEAD
+   * points to.
    */
   force?: boolean | undefined;
 };
@@ -1769,6 +1827,14 @@ export type PullOpts = CheckedOptions<
     verbose?: boolean;
     /** Be quiet */
     quiet?: boolean;
+    /**
+     * Report the fetch's transfer progress (`--progress`, which Git also hands to the merge, not to
+     * a rebase); `false` passes `--no-progress`. Git reports it to a pipe only with `--progress`.
+     * Left out, `--progress` is passed when `onProgress` or `onLfsProgress` is given. Updating
+     * files in a fast-forward is reported whatever this says; Git LFS progress for
+     * `onLfsProgress` is asked for separately.
+     */
+    progress?: boolean;
     /** Fetch submodules recursively */
     recurseSubmodules?: boolean | 'yes' | 'on-demand' | 'no';
     /** Do not show diffstat at end of merge */

@@ -23,6 +23,7 @@ import * as tg from '../../test/support/api.js';
 import {
   ADD,
   BRANCH,
+  BRANCH_COPY,
   BRANCH_CREATE,
   BRANCH_DELETE,
   BRANCH_RENAME,
@@ -32,6 +33,7 @@ import {
   FETCH,
   FORBIDDEN,
   LOG,
+  LOG_LINE_RANGE,
   LS_FILES,
   MERGE,
   PULL,
@@ -83,6 +85,12 @@ const CASES: Case[] = [
     call: ({ repo }, o) => tg.status(repo, o),
   },
   { method: 'log', command: 'log', samples: LOG, call: ({ repo }, o) => tg.log(repo, o) },
+  {
+    method: 'logLineRange',
+    command: 'log',
+    samples: LOG_LINE_RANGE,
+    call: ({ repo }, o) => tg.logLineRange(repo, '1,2:file.txt', o),
+  },
   {
     method: 'lsFiles',
     command: 'ls-files',
@@ -157,6 +165,12 @@ const CASES: Case[] = [
     command: 'branch',
     samples: BRANCH_RENAME,
     call: ({ repo }, o) => tg.branchRename(repo, 'topic', 'renamed', o),
+  },
+  {
+    method: 'branchCopy',
+    command: 'branch',
+    samples: BRANCH_COPY,
+    call: ({ repo }, o) => tg.branchCopy(repo, 'topic', 'copied', o),
   },
   {
     method: 'clone',
@@ -402,16 +416,23 @@ describe('light option types stay in step with the strict grammar', () => {
 
 /**
  * `'no'` values: options whose default Git's configuration can turn on take `'no'` for their
- * `--no-` form. Each must build a `--no-` word that the strict grammar accepts.
+ * `--no-` form, and `progress: false` passes `--no-progress`. Each must build a `--no-` word that
+ * the strict grammar accepts.
  */
 const NO_VALUES: Record<string, Record<string, unknown>> = {
   status: { showStash: 'no' },
   show: { useMailmap: 'no' },
   add: { ignoreErrors: 'no' },
   commit: { verbose: 'no', gpgSign: 'no' },
-  switch: { track: { with: { create: true }, value: 'no' }, recurseSubmodules: 'no' },
+  switch: {
+    track: { with: { create: true }, value: 'no' },
+    recurseSubmodules: 'no',
+    progress: false,
+  },
+  restore: { progress: false },
+  clone: { progress: false, local: 'no' },
   branchCreate: { track: 'no' },
-  fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no' },
+  fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no', progress: false },
   pull: {
     rebase: 'no',
     prune: 'no',
@@ -419,14 +440,18 @@ const NO_VALUES: Record<string, Record<string, unknown>> = {
     verifySignatures: 'no',
     log: 'no',
     gpgSign: 'no',
+    progress: false,
   },
-  push: { followTags: 'no', forceIfIncludes: 'no', signed: 'no' },
-  merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no' },
+  push: { followTags: 'no', forceIfIncludes: 'no', signed: 'no', progress: false },
+  merge: { autostash: 'no', verifySignatures: 'no', log: 'no', gpgSign: 'no', progress: false },
   rebase: { rebaseMerges: 'no', gpgSign: 'no' },
   reset: { recurseSubmodules: 'no' },
   cherryPick: { gpgSign: 'no' },
   revert: { gpgSign: 'no' },
-  checkout: { track: { with: { createBranch: true, startPoint: 'main' }, value: 'no' } },
+  checkout: {
+    track: { with: { createBranch: true, startPoint: 'main' }, value: 'no' },
+    progress: false,
+  },
   worktreeAdd: { track: { with: { branch: 'tracked', commitish: 'main' }, value: 'no' } },
 };
 

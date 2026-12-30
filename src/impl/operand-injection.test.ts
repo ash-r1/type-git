@@ -163,6 +163,9 @@ describe('convenience APIs reject option-like operands', () => {
     it.each([
       // @ts-expect-error -- the literal branch name is refused in the types too.
       ['branchRename', (r: WorktreeRepo) => tg.branchRename(r, 'main', '--force')],
+      // @ts-expect-error -- the literal branch name is refused in the types too.
+      ['branchCopy', (r: WorktreeRepo) => tg.branchCopy(r, 'main', '--force')],
+      ['branchUnsetUpstream', (r: WorktreeRepo) => tg.branchUnsetUpstream(r, '--track')],
       [
         'checkout startPoint',
         (r: WorktreeRepo) => tg.checkout(r, 'x', { createBranch: true, startPoint: '--orphan=y' }),

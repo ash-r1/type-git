@@ -29,9 +29,16 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   validateOptions('pull', opts);
   const args = ['pull'];
 
-  // Progress tracking (git and/or LFS progress are streamed over stderr)
-  if (opts?.onProgress || opts?.onLfsProgress) {
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same value. Git reports progress to a pipe only with --progress; an explicit `progress` wins
+  // (git and LFS progress are streamed over stderr).
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   // Existing options
@@ -305,8 +312,8 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    onProgress: opts?.onProgress,
-    onLfsProgress: opts?.onLfsProgress,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

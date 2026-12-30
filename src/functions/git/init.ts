@@ -1,5 +1,6 @@
 import type { GitContext } from '../../core/context.js';
 import type { InitOpts } from '../../core/git.js';
+import type { NonEmptyLiteral } from '../../core/literal-values.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
 import { messageLines } from '../../core/redact.js';
@@ -24,6 +25,9 @@ const INIT_OPTION_KEYS = [
   ...EXEC_OPTION_KEYS,
 ];
 
+/** The directory to create: Git cannot create an empty path. */
+type InitPath<P> = NonEmptyLiteral<P, 'Git cannot create an empty path'>;
+
 /**
  * Initialize a new repository
  *
@@ -33,21 +37,21 @@ const INIT_OPTION_KEYS = [
  * - `{ bare: true }` → `BareRepo`
  * - Otherwise → `WorktreeRepo`
  */
-export function init(
+export function init<P extends string>(
   ctx: GitContext,
-  path: string,
+  path: InitPath<P>,
   opts: InitOpts & { bare: true } & ExecOpts,
 ): Promise<BareRepo>;
 
-export function init(
+export function init<P extends string>(
   ctx: GitContext,
-  path: string,
+  path: InitPath<P>,
   opts?: InitOpts & { bare?: false | undefined } & ExecOpts,
 ): Promise<WorktreeRepo>;
 
-export function init(
+export function init<P extends string>(
   ctx: GitContext,
-  path: string,
+  path: InitPath<P>,
   opts?: InitOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo>;
 

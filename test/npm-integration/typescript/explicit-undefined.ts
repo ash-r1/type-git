@@ -12,6 +12,7 @@
 import type {
   AddOpts,
   BlameOpts,
+  BranchCopyOpts,
   BranchCreateOpts,
   BranchDeleteOpts,
   BranchOpts,
@@ -64,6 +65,7 @@ import type {
   LfsStatusOpts,
   LfsTrackOpts,
   LfsUnlockOpts,
+  LogLineRangeOpts,
   LogOpts,
   LsRemoteOpts,
   LsFilesOpts,
@@ -172,6 +174,7 @@ expectType<true>(true as NoneRefuse<DenoContextOptions>);
 expectType<true>(true as NoneRefuse<WorktreeListOpts>);
 expectType<true>(true as NoneRefuse<AddOpts>);
 expectType<true>(true as NoneRefuse<BlameOpts>);
+expectType<true>(true as NoneRefuse<BranchCopyOpts>);
 expectType<true>(true as NoneRefuse<BranchCreateOpts>);
 expectType<true>(true as NoneRefuse<BranchDeleteOpts>);
 expectType<true>(true as NoneRefuse<BranchOpts>);
@@ -224,6 +227,7 @@ expectType<true>(true as NoneRefuse<LfsPushOpts>);
 expectType<true>(true as NoneRefuse<LfsStatusOpts>);
 expectType<true>(true as NoneRefuse<LfsTrackOpts>);
 expectType<true>(true as NoneRefuse<LfsUnlockOpts>);
+expectType<true>(true as NoneRefuse<LogLineRangeOpts>);
 expectType<true>(true as NoneRefuse<LogOpts>);
 expectType<true>(true as NoneRefuse<LsRemoteOpts>);
 expectType<true>(true as NoneRefuse<LsFilesOpts>);
