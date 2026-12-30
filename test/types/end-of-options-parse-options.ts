@@ -16,3 +16,42 @@ command(git, 'show-ref', [['--end-of-options'], ['--heads']]);
 command(git, 'show-ref', [['--end-of-options'], ['--']]);
 // @ts-expect-error mailsplit has its own argument loop and refuses the marker.
 command(git, 'mailsplit', [['--end-of-options']]);
+
+// bundle create hands the words after its file to the revision parser, which reads one more marker.
+command(git, 'bundle create', [{ operand: 'f.bundle' }, ['--end-of-options'], { operand: 'HEAD' }]);
+command(git, 'bundle create', [
+  ['--end-of-options'],
+  { operand: 'f.bundle' },
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+]);
+command(git, 'bundle create', [
+  { operand: 'f.bundle' },
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+  ['--'],
+  { operand: 'path' },
+]);
+command(git, 'bundle create', [{ operand: 'f.bundle' }, { operand: 'HEAD' }, ['--end-of-options']]);
+// @ts-expect-error The revision parser reads a second marker as a revision, which Git refuses.
+command(git, 'bundle create', [
+  { operand: 'f.bundle' },
+  ['--end-of-options'],
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+]);
+// @ts-expect-error After the separator the marker is a path; spell it as an operand.
+command(git, 'bundle create', [
+  { operand: 'f.bundle' },
+  ['--'],
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+]);
+// @ts-expect-error Other options after the file are still revision words; spell them as operands.
+command(git, 'bundle create', [{ operand: 'f.bundle' }, ['--all']]);
+// submodule absorbgitdirs reads its options with parse_options.
+command(git, 'submodule absorbgitdirs', [['--end-of-options']]);
+command(git, 'submodule absorbgitdirs', [['--end-of-options'], { operand: '-x' }]);
+command(git, 'submodule absorbgitdirs', [['--end-of-options'], { operand: '--' }, { operand: 'x' }]);
+// @ts-expect-error A later -- is a pathspec word there, spelled { operand: '--' }.
+command(git, 'submodule absorbgitdirs', [['--end-of-options'], ['--'], { operand: 'x' }]);

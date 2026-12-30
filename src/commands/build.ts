@@ -809,6 +809,8 @@ function buildArguments(
   // Words that a callback reads raw from argv (the three-word --cacheinfo form), as operands.
   let rawOperands = 0;
   let typedEndOfOptions = false;
+  // The revision parser's own marker after the first operand (bundle create)
+  let operandEndOfOptions = false;
   const soleFlag =
     args.length === 1 && Array.isArray(args[0]) && args[0].length === 1 ? args[0][0] : undefined;
   const first = args[0];
@@ -952,6 +954,24 @@ function buildArguments(
       throw new GitArgumentError(
         `${command}: Git reads this -- after --end-of-options as an operand word, not as a separator; spell a literal word as { operand: '--' }`,
       );
+    }
+    if (
+      arg[0] === '--end-of-options' &&
+      arg.length === 1 &&
+      spec.options['--end-of-options']?.afterOperand === true &&
+      operands.length > 0 &&
+      !ended &&
+      !operandEndOfOptions &&
+      !parserExited &&
+      !helpExited
+    ) {
+      // bundle create hands the words after its file to setup_revisions, which stops at one more
+      // marker of its own; the later words are revisions, and the first ["--"] still separates.
+      operandEndOfOptions = true;
+      typedEndOfOptions = true;
+      literalOperands = true;
+      argv.push('--end-of-options');
+      continue;
     }
     if (
       !(

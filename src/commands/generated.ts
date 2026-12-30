@@ -75051,7 +75051,13 @@ const commandSpec189 = {
       ],
       effects: sharedEffects61 as typeof sharedEffects61,
     },
-    '--end-of-options': sharedOption1203 as typeof sharedOption1203,
+    '--end-of-options': {
+      key: 'end-of-options',
+      value: 'flag',
+      consumesRest: true,
+      laterDashDash: 'separator',
+      afterOperand: true,
+    },
   },
   rules: [
     {
@@ -90076,6 +90082,7 @@ const commandSpec244 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '-q': sharedOption1421 as typeof sharedOption1421,
     '--quiet': sharedOption1421 as typeof sharedOption1421,
+    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {

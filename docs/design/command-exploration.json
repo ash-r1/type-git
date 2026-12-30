@@ -176130,6 +176130,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -176149,8 +176153,8 @@
           "true"
         ]
       },
-      "total": "1680",
-      "accepted": "1440",
+      "total": "3360",
+      "accepted": "2880",
       "nodes": 4,
       "isolatedRuleWitnesses": {
         "cli.submodule-absorbgitdirs.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"

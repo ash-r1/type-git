@@ -9,6 +9,9 @@ reading options there and takes the later words as operands, even when they star
 so strict does the same. Before, strict refused the marker in these commands as an unknown
 option. A later `--` is an operand word in most of them and is spelled `{ operand: '--' }`; where
 the command reads it as its separator (`hook run`, `check-attr`, `range-diff`, `bundle create`,
-`fast-export` and other revision walkers), it is spelled `['--']`. Commands with
-their own argument loop, such as `submodule`, `bisect`, `mailsplit` and `stash store`, still
-refuse the marker, as Git does.
+`fast-export` and other revision walkers), it is spelled `['--']`. `bundle create` also takes
+one more marker after its file (`bundle create <file> --end-of-options <rev>`), which Git's
+revision parser reads there. `submodule absorbgitdirs` accepts the marker too, since Git hands
+its words to `parse_options`. Commands with their own argument loop, such as the other
+`submodule` subcommands, `bisect`, `mailsplit` and `stash store`, still refuse the marker, as Git
+does.

@@ -97,6 +97,11 @@ export type OptionSpec = {
    * word, spelled { operand: '--' } only) or `separator` (its boundary, spelled ["--"] only).
    */
   laterDashDash?: 'operand' | 'separator';
+  /**
+   * The command hands the words after its first operand to a revision parser that reads one more
+   * --end-of-options of its own (`bundle create <file> --end-of-options <rev>`).
+   */
+  afterOperand?: boolean;
   /** Before-token constraints: $value is incoming; $remaining contains subsequent API tokens; $tail is $value followed by them. */
   checks?: readonly Constraint[];
   /** Ordered callback side effects after assigning the option. `all` tests the current state. */

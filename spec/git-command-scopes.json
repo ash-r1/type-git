@@ -13937,7 +13937,8 @@
         "key": "end-of-options",
         "value": "flag",
         "consumesRest": true,
-        "laterDashDash": "separator"
+        "laterDashDash": "separator",
+        "afterOperand": true
       }
     },
     "usageExit": {
@@ -17436,6 +17437,12 @@
         "key": "quiet",
         "value": "flag",
         "before": 1
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true,
+        "laterDashDash": "operand"
       }
     },
     "initial": {

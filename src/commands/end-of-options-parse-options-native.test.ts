@@ -43,6 +43,25 @@ const CASES: {
     valid: true,
     since: [2, 44],
   },
+  // bundle create hands the words after its file to setup_revisions, which reads one more marker
+  {
+    command: 'bundle create',
+    tokens: [{ operand: 'a.bundle' }, E, { operand: 'HEAD' }],
+    valid: true,
+  },
+  {
+    command: 'bundle create',
+    tokens: [E, { operand: 'b.bundle' }, E, { operand: 'HEAD' }],
+    valid: true,
+  },
+  {
+    command: 'bundle create',
+    tokens: [{ operand: 'c.bundle' }, { operand: 'HEAD' }, E, ['--']],
+    valid: true,
+  },
+  // submodule absorbgitdirs reads its options with parse_options (git-submodule.sh passes them on)
+  { command: 'submodule absorbgitdirs', tokens: [E], valid: true },
+  { command: 'submodule absorbgitdirs', tokens: [E, { operand: '-x' }], valid: true },
   { command: 'mailsplit', tokens: [E], valid: false },
   { command: 'submodule status', tokens: [E], valid: false },
 ];
@@ -100,6 +119,43 @@ describe('--end-of-options in parse-options commands', () => {
       }
       expect({ command, tokens, accepted }).toEqual({ command, tokens, accepted: valid });
     }
+  });
+
+  it('refuses the words Git refuses after the revision marker of bundle create', () => {
+    for (const tokens of [
+      [{ operand: 'd.bundle' }, E, E, { operand: 'HEAD' }],
+      [{ operand: 'e.bundle' }, ['--'], E, { operand: 'HEAD' }],
+    ]) {
+      expect(() => commandArguments('bundle create', tokens as never, true)).toThrow(
+        GitArgumentError,
+      );
+    }
+    // Git reads the second marker as a revision word and refuses it
+    const result = spawnSync(
+      'git',
+      ['-C', work, ...words('bundle create', [{ operand: 'd.bundle' }, E, E, { operand: 'HEAD' }])],
+      {
+        env,
+        encoding: 'utf8',
+      },
+    );
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(
+      "option '--end-of-options' must come before non-option arguments",
+    );
+    // After the marker a -- word is a pathspec word of absorbgitdirs, spelled as an operand
+    expect(() =>
+      commandArguments('submodule absorbgitdirs', [E, ['--'], { operand: 'x' }] as never, true),
+    ).toThrow(GitArgumentError);
+    const absorb = spawnSync(
+      'git',
+      ['-C', work, 'submodule', 'absorbgitdirs', '--end-of-options', '--', 'x'],
+      {
+        env,
+        encoding: 'utf8',
+      },
+    );
+    expect(absorb.stderr).toContain("pathspec '--' did not match");
   });
 
   it('matches Git', () => {
