@@ -1,5 +1,41 @@
 # type-git
 
+## 0.12.20
+
+### Patch Changes
+
+- [#645](https://github.com/ash-r1/type-git/pull/645) [`0dcded8`](https://github.com/ash-r1/type-git/commit/0dcded870afd345d1e60332d814ffb4c355c2d82) Thanks [@ash-r1](https://github.com/ash-r1)! - The descriptions of `branchList()`, `branchCreate()` and `branchDelete()` options say where Git ignores them: `quiet` changes nothing in a listing, `createReflog` changes nothing where `core.logAllRefUpdates` already creates the reflog (the default in a repository with a working tree), and `force` changes nothing with `remote`. They also say that Git before 2.29 refuses `noMerged` with `merged`, and that Git before 2.36 does not know `recurseSubmodules`.
+
+- [#645](https://github.com/ash-r1/type-git/pull/645) [`0dcded8`](https://github.com/ash-r1/type-git/commit/0dcded870afd345d1e60332d814ffb4c355c2d82) Thanks [@ash-r1](https://github.com/ash-r1)! - Ship the declaration files without indentation. The unpacked package is about 10% smaller (the
+  `type-git/strict` declarations shrink by about a fifth, to about 3.8 MB); types, error messages and
+  hover documentation are unchanged.
+
+- [#643](https://github.com/ash-r1/type-git/pull/643) [`c97ebf6`](https://github.com/ash-r1/type-git/commit/c97ebf640ee0038ee13626c96a09e79aa1fd4e13) Thanks [@ash-r1](https://github.com/ash-r1)! - A convenience function that refuses options which cannot be used together now names the options
+  it found in its error message (for example `(given: message, file)`), so the caller can see which
+  of the listed modes clashed.
+
+- [#645](https://github.com/ash-r1/type-git/pull/645) [`0dcded8`](https://github.com/ash-r1/type-git/commit/0dcded870afd345d1e60332d814ffb4c355c2d82) Thanks [@ash-r1](https://github.com/ash-r1)! - Document the option combinations Git accepts but ignores without an error: `checkout`'s `createReflog` when no branch is created, `guess` with branch creation or `track` in `checkout` and `switch`, options that `cherryPick`/`revert` ignore with `abort`/`quit` (and apply to the remaining commits with `continue`/`skip` except where the starting call saved a value (`edit`, `cleanup`, `strategy`, a `gpgSign` key, and `allowEmpty`/`allowEmptyMessage` when `true`), which wins; Git before 2.48 refuses `strategy` with all four), `revert`'s `edit` with `noCommit`, `tagCreate`'s `cleanup` on a lightweight tag, and `push`'s `setUpstream` when no branch is pushed or with deletions (an up-to-date branch still gets its upstream).
+
+- [#643](https://github.com/ash-r1/type-git/pull/643) [`c97ebf6`](https://github.com/ash-r1/type-git/commit/c97ebf640ee0038ee13626c96a09e79aa1fd4e13) Thanks [@ash-r1](https://github.com/ash-r1)! - Refuse LFS filters and diff detection values that Git or Git LFS read differently from what was written, and check the LFS options with Git LFS disabled too.
+
+  - The `include` / `exclude` options of `lfsPull`, `lfsFetch`, `lfsLsFiles` and the `lfsMigrate*` functions refuse an empty list, an empty or blank string, a string with an empty pattern between commas, a blank list item or one of `/` or `\` alone (Git LFS strips one trailing separator, leaving an empty pattern that matches nothing), a list item with a comma and a list item that starts or ends with whitespace. Git LFS reads a blank filter as no filter (for pull and fetch it also overrides `lfs.fetchinclude` / `lfs.fetchexclude`; for `migrate import` it converts every file), so an empty list selected every object; it splits values at commas and trims each pattern. Whitespace here is what Go's `strings.TrimSpace` trims, so U+0085 counts and U+FEFF does not. `lfsFetch` and `lfsLsFiles` used to drop an empty string silently. Other strings are still passed as written, commas included; `lfsPull` still takes a list only.
+  - `diff` accepts `detectRenames: 'no'`, which passes `--no-renames` and turns off the rename detection that `diff.renames` enables by default (`false` passes nothing). `'no'` is refused with `detectCopies` and `findCopiesHarder`, which turn the detection back on. An empty `detectRenames`, `detectCopies` or `detectRewrites` string, which sent a bare `-M`, `-C` or `-B`, is refused.
+  - The LFS functions refuse invalid option values before they return without running Git when Git LFS is disabled, as they do when it is enabled. `lfsLocks` used to return an empty list without checking its options, and `lfsPreUpload` an empty result. Likewise `lfsPush` with `stdin` and neither `objectId` nor `ref` now throws, and `lfsLock` refuses an invalid path before it reports that Git LFS is disabled.
+  - The `worktreeAdd` `track` documentation says when Git reads it: only when the command creates a branch. Otherwise Git fails with "--[no-]track can only be used if a new branch is created" and adds no worktree; in a repository without commits Git 2.42 and later refuse it with the orphan branch they make.
+  - `commit` `gpgSign` takes a key ID and `'no'`, as `merge`, `pull`, `rebase`, `cherryPick` and `revert` do: a key ID passes `-S<keyid>` and `'no'` passes `--no-gpg-sign`, the same as `noGpgSign`. It took a boolean only, and any other truthy value, such as `'no'` or `'false'` from JavaScript, signed with the default key, while `''`, `null` and `0` were dropped. Values outside the type are now refused, an empty key ID included (Git would sign with the default key); a string is read as a key ID, so `'false'` now names a key. With `noGpgSign` as well, `noGpgSign` still wins.
+
+- [#643](https://github.com/ash-r1/type-git/pull/643) [`c97ebf6`](https://github.com/ash-r1/type-git/commit/c97ebf640ee0038ee13626c96a09e79aa1fd4e13) Thanks [@ash-r1](https://github.com/ash-r1)! - `lsFiles()` refuses `directory` without `others` or `killed`, and `noEmptyDirectory` without `directory`, in the types too, as it already did at runtime: Git ignores them there.
+
+- [#645](https://github.com/ash-r1/type-git/pull/645) [`0dcded8`](https://github.com/ash-r1/type-git/commit/0dcded870afd345d1e60332d814ffb4c355c2d82) Thanks [@ash-r1](https://github.com/ash-r1)! - Note the Git release each lightweight option needs when it is newer than Git 2.25, the oldest supported release (for example `fetch`'s `atomic` needs Git 2.31, `push`'s `branches` Git 2.41, `revert`'s `reference` Git 2.37 and `cherryPick`'s `empty` Git 2.45), and correct `clone`/`init`'s `refFormat` to Git 2.44 (`reftable` from 2.45). Also note that the `zdiff3` conflict style needs Git 2.35, the `ort` strategy Git 2.31 (Git 2.30 knows the name but cannot merge with it), `init`'s `sha256` object format Git 2.29, and `rebase`'s `empty: 'stop'` Git 2.45.
+
+- [#643](https://github.com/ash-r1/type-git/pull/643) [`c97ebf6`](https://github.com/ash-r1/type-git/commit/c97ebf640ee0038ee13626c96a09e79aa1fd4e13) Thanks [@ash-r1](https://github.com/ash-r1)! - `revParse()` list queries with an empty pattern now run and return the list, as Git reads them. An empty `branches`, `tags` or `remotes` pattern was dropped together with the query, so the call ran a bare `git rev-parse` and returned `''` instead of the refs; Git reads `--branches=` (and the same for tags and remotes) as the option without a pattern. An empty `glob` was passed to Git, which reads it as every ref, but the result came back as one string instead of a list. An empty `exclude` is now passed as `--exclude=` instead of being dropped; Git excludes nothing with it, so the result is the same.
+
+- [#645](https://github.com/ash-r1/type-git/pull/645) [`0dcded8`](https://github.com/ash-r1/type-git/commit/0dcded870afd345d1e60332d814ffb4c355c2d82) Thanks [@ash-r1](https://github.com/ash-r1)! - The published `type-git/strict` directory is about 8% smaller (about 6.2 MB to 5.6 MB unpacked).
+  Its declarations type the Git source references of the catalogue, and the reasons and ids outside
+  a command's final rules and parser exit, as `string` instead of string literals; no type reads
+  them, so every check and error message is unchanged. The runtime copy of the catalogue leaves the
+  source references of its constraints out.
+
 ## 0.12.19
 
 ### Patch Changes
