@@ -1,5 +1,79 @@
 # type-git
 
+## 0.12.18
+
+### Patch Changes
+
+- [#640](https://github.com/ash-r1/type-git/pull/640) [`08342e5`](https://github.com/ash-r1/type-git/commit/08342e5e64f313abd67c4c762e3d03b06d280e61) Thanks [@ash-r1](https://github.com/ash-r1)! - **Behavior change: `branchDelete()` now deletes the branch HEAD points to in a bare repository, as `git branch -d` does.** It runs `git branch -d|-D` once and no longer reads HEAD first in a bare repository, where it used to throw a `GitArgumentError` instead of deleting that branch. Git deletes it there, usually even without `force` (unless the branch has an upstream it is not merged into), and leaves HEAD unborn: `log()` then fails because the branch has no commits, and a clone gets an empty work tree. A bare repository keeps no reflog by default; read the branch's commit first if you may want it back, and restore the branch with `git update-ref refs/heads/<name> <commit>` before `git gc` prunes the commit (see the `branchDelete()` description).
+
+  To keep the previous protection, call the new `branchDeleteEx()` instead: it takes the same arguments, refuses to delete the branch HEAD points to in a bare repository with the same checks as before, and otherwise runs `branchDelete()`.
+
+- [#640](https://github.com/ash-r1/type-git/pull/640) [`08342e5`](https://github.com/ash-r1/type-git/commit/08342e5e64f313abd67c4c762e3d03b06d280e61) Thanks [@ash-r1](https://github.com/ash-r1)! - **Behavior change: some empty strings that were silently dropped now reach Git.** An empty
+  `shallowSince` (`fetch`, `pull`, `clone`), an empty `refspec` string (`fetch`, `pull`), an empty
+  `pushOption` string (`push`) and an empty `strategyOption` string (`merge`, `pull`, `rebase`,
+  `cherryPick`, `revert`) are now passed to Git as `git` would receive them from the command line.
+  Git reads an empty `--shallow-since=` as now (so it usually fails with "no commits selected for
+  shallow requests"), `git fetch <remote> ''` fetches only the remote's HEAD into `FETCH_HEAD`, an
+  empty push option is sent (a remote without push options refuses it), and `merge` and `pull` fail
+  on `-X ''` when they run a merge strategy (a fast-forward still succeeds); `rebase`, `cherryPick`
+  and `revert` accept it. These values also count in option combination checks now, in the types
+  and at runtime: in `fetch` and `pull` an empty `shallowSince` cannot go with `depth` and an empty
+  `refspec` needs `remote`, and an empty `strategyOption` is refused with a control operation
+  (`abort`, `continue`, `quit`, and `skip` where it exists, of `merge`, `cherryPick`, `revert` and
+  `rebase`) and with `rebase`'s `apply`, as Git refuses it. Leave an option out instead of passing
+  `''` to keep the previous behavior.
+
+  Calls that Git accepts are no longer refused:
+
+  - `merge(repo)` and `merge(repo, opts)` run `git merge` without a branch, which merges the
+    current branch's upstream; `mergeEx` accepts the same calls. Options whose `abort`, `continue`
+    and `quit` are all false or missing now start such a merge instead of being refused.
+    With several `branch.<name>.merge` values, which Git merges together, `mergeEx` reports
+    `fastForward` when HEAD moved to the tip of another ref rather than to the merge commit it
+    made, not only when it moved to the first value.
+  - `log` passes an empty `decorateRefs` or `decorateRefsExclude` pattern to Git (which reads it as
+    `refs/`), as `show` already did.
+  - `stashCreate` passes an empty `message`; Git then uses its default message.
+
+  `clone` with an empty `revision` or `bundleUri`, and `fetch` with an empty `remote`, are still
+  refused, with messages that say what Git would do instead (detach HEAD at the remote's default
+  branch, ignore the value, and, from Git 2.56, fetch nothing while exiting 0). `clone`, `fetch` and
+  `submoduleUpdate` no longer run extra Git commands to check an object filter with an empty
+  combined component or a raw non-ASCII byte: Git refuses such a filter itself while parsing its
+  options, before any transfer, so the call now fails with Git's `NonZeroExit` error instead of a
+  `GitArgumentError`.
+
+- [#640](https://github.com/ash-r1/type-git/pull/640) [`08342e5`](https://github.com/ash-r1/type-git/commit/08342e5e64f313abd67c4c762e3d03b06d280e61) Thanks [@ash-r1](https://github.com/ash-r1)! - `nameRev()` and `describe()` pass an empty pattern to Git instead of refusing it with a message that said Git rejects it. Git accepts them: an empty `refs` pattern (nameRev) matches no ref, so the commit is not named and `nameRev()` returns `undefined`; an empty `match` pattern (describe) matches no tag (with `all`, no ref); an empty `exclude` pattern excludes nothing in either. An empty `match` or `exclude` also counts in `describe()`'s check that refuses them with `contains` and `all` (in the types and at runtime), since Git before 2.55 ignores them there. `worktreeLock()` passes an empty `reason` to Git (`--reason ''`) instead of dropping it, as `worktreeAdd()` passes an empty `lockReason`; Git records an empty reason, as for a lock without one. `submoduleSetBranch()` with `default` names the likely causes when Git fails without a message, which `git submodule set-branch --default` does when the submodule has no branch set (and, on some Git versions, in a few other cases), instead of reporting only the exit code.
+
+- [#637](https://github.com/ash-r1/type-git/pull/637) [`5cf62be`](https://github.com/ash-r1/type-git/commit/5cf62be13f9423c3e426396221a9e1fbaa639944) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo`, `openBareRepo` and `openAnyRepo` take a `signal` option. It applies only while the
+  repository is opened: every Git process the open starts gets it, and an aborted signal stops the
+  open with `GitError` kind `Aborted` (before any process starts when it is already aborted). The
+  handle does not keep it, unlike `env`; pass `signal` to each later call to stop that call.
+
+- [#639](https://github.com/ash-r1/type-git/pull/639) [`20e4e21`](https://github.com/ash-r1/type-git/commit/20e4e2141cdd245662ade8acbaf051b17bd1ad21) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `lsFiles()` to `type-git/plumbing`. It runs `git ls-files -z` once and returns one entry per record, with the path relative to the handle's directory. `tags`, `stage`/`unmerged` and `eol` add the status tag, the mode, object name and stage, and the line endings; the return type follows those options. The selectors, exclude patterns, `directory`, `errorUnmatch`, `withTree`, `recurseSubmodules`, `deduplicate`, `sparse` and `paths` map to Git's options. Combinations Git refuses are refused by the types and at runtime (except `recurseSubmodules` with `stage`, which Git refuses before 2.36), as is `stage` with `others` or `killed`, whose entries Git prints without index fields. Options that would change nothing in the combination given, such as exclude patterns without `others`, `ignored` or `killed`, are refused at runtime. An empty path is refused too (Git refuses it), an empty exclude pattern is passed on (Git reads it as excluding nothing), and `env` reaches Git like the other functions' common options.
+
+- [#637](https://github.com/ash-r1/type-git/pull/637) [`5cf62be`](https://github.com/ash-r1/type-git/commit/5cf62be13f9423c3e426396221a9e1fbaa639944) Thanks [@ash-r1](https://github.com/ash-r1)! - `submoduleUpdate`, `submoduleAdd` and `restore` call the progress callbacks they dropped. Git
+  reports the progress of cloning and fetching submodules, and that of files a filter such as Git
+  LFS delays while `restore` writes them ("Filtering content"), to a pipe only with `--progress`;
+  with `onProgress` (and for `restore` also `onLfsProgress`) they now pass it, as `clone`, `fetch`,
+  `pull` and `push` do. `restore` keeps `progress: false` when it is given, and its `progress`
+  option now says which progress Git reports: none for files no filter delays.
+
+- [#637](https://github.com/ash-r1/type-git/pull/637) [`5cf62be`](https://github.com/ash-r1/type-git/commit/5cf62be13f9423c3e426396221a9e1fbaa639944) Thanks [@ash-r1](https://github.com/ash-r1)! - `switch()`, `checkout()` and `merge()` take a `progress` option (`--progress`, or `--no-progress`
+  with `false`), and call `onProgress` and `onLfsProgress`. They accepted the callbacks with the other
+  execution options but never called them: Git reports this progress to a pipe only with
+  `--progress`, which is now passed when a callback is given and `progress` is left out.
+
+  - `switch()` and `checkout()` report updating files, and files a filter such as Git LFS delays
+    (`checkout` by path reports only the latter). `quiet` does not suppress an explicit
+    `--progress`. A delayed filter's progress goes to `onLfsProgress` when it is given, otherwise
+    to `onProgress`.
+  - `merge()` reports rename detection with `--progress`. A fast-forward reports updating files
+    whatever it says, and a true merge reports none. `progress` is refused with `abort`,
+    `continue` and `quit`, as Git refuses any other option with them.
+
+  Git reports progress only once an operation has run for two seconds (`GIT_PROGRESS_DELAY`).
+
 ## 0.12.17
 
 ### Patch Changes
