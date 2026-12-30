@@ -14,6 +14,7 @@ export function scalarRepresentatives(parser) {
   }
   if (parser === 'object-filter' || parser === 'object-filter-auto') return ['', 'invalid', 'blob:none', 'auto', 'tree:0', 'tree:-1', 'combine:+'];
   if (parser === 'revision-exclude-parent' || parser === 'revision-exclude-parent-separated') return ['HEAD', '', '^', '^HEAD', 'HEAD^-', 'HEAD^-1', 'HEAD^-0', '^HEAD^-0', 'HEAD^-1x', 'HEAD^- 1', 'HEAD^-+1', 'HEAD^-1..HEAD', ':f^-0', 'x-1-gabcd^-0..HEAD', 'HEAD^@'];
+  if (parser === 'revision-default') return ['HEAD', '', '^', '^HEAD', 'HEAD^!', 'HEAD^@', 'HEAD^-', 'HEAD^-1', 'HEAD..HEAD', 'HEAD...HEAD', '..', '...', 'HEAD:a..b', 'HEAD:a^!', 'HEAD^{/x^!}', 'HEAD@{u}..', 'HEAD^', 'HEAD~1', '.x', ':'];
   if (parser === 'revision-base' || parser === 'revision-base-separated') return ['HEAD', '', '^', '^HEAD', '^^', '^^HEAD', '~', '~1', '^~', ':', '^:', ':f', '^@', '^!', '@', '..', '...', '^..', '..^', 'HEAD..', 'HEAD^..', '^..HEAD', 'HEAD..~1', 'HEAD...^', '~1..HEAD', '^HEAD..x', ':..HEAD', ':/a..b', 'HEAD..^{tree}', 'a..b', '.x', './', '^./', '.x:f', 'HEAD:a..b', '~1..HEAD:f', '~x-1-gabcd', 'HEAD..~x-1-gabcd'];
   if (parser === 'track-start-point') return ['origin/feat', 'refs/remotes/origin/feat', 'remotes/origin/feat', 'origin/', 'origin', '', 'refs/x', 'remotes/', 'origin/HEAD', 'origin/a..b', 'origin/feat@{0}', 'origin/-x', 'origin/@{-1}', 'a/b/c'];
   if (parser === 'tag-refname') return ['v1', 'a/b', '-x', 'HEAD', '', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@'];

@@ -111,9 +111,10 @@ const WORDS: ReadonlySet<string> = new Set([
  * touches when it is a month prefix of at least three letters, a special word, one to ten or
  * "last". Units, weekdays, "months" and "years" touch only after a number, which has already
  * touched. date_never ("never", a special word) overwrites every field with the epoch and
- * clears the pending number, and a word that does not touch changes nothing, so when no word
- * after the last "never" touches, the value yields seconds below 100000000, which ident.c
- * refuses in every clock and time zone. Any touching word after it can move the date, and
+ * clears the pending number, a word that does not touch changes nothing and a month name only
+ * sets tm_mon (update_tm keeps the 1970 year), so when no word after the last "never" touches
+ * other than a month name, the value yields seconds below 100000000, which ident.c refuses in
+ * every clock and time zone. Any other touching word after it can move the date, and
  * repeated moves can wrap tm_year past 1973 depending on the clock (eight "ten years", or with
  * the clock at 2026-11-01 seventy-one "jan yesterday"), which is left to Git like the digit
  * case.
@@ -126,10 +127,13 @@ export function validCommitDate(value: unknown): boolean {
     return true;
   }
   const words = (value.match(ASCII_WORDS) ?? []).map((word) => word.toLowerCase());
-  const touches = (lower: string): boolean =>
-    WORDS.has(lower) || (lower.length >= 3 && MONTHS.some((month) => month.startsWith(lower)));
+  const month = (lower: string): boolean =>
+    lower.length >= 3 && MONTHS.some((name) => name.startsWith(lower));
+  const touches = (lower: string): boolean => WORDS.has(lower) || month(lower);
   const never = words.lastIndexOf('never');
-  return never < 0 ? words.some(touches) : words.slice(never + 1).some(touches);
+  return never < 0
+    ? words.some(touches)
+    : words.slice(never + 1).some((word) => touches(word) && !month(word));
 }
 
 /**

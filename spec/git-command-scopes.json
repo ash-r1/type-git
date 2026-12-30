@@ -12788,6 +12788,7 @@
     "initial": {
       "missing": "error",
       "empty-operand": "",
+      "separator-operand": "--",
       "raw-nul-word": "-z",
       "raw-promisor-word": "--exclude-promisor-objects",
       "raw-missing-error-word": "--missing=error",
@@ -12795,9 +12796,16 @@
       "raw-missing-print-word": "--missing=print",
       "raw-missing-print-info-word": "--missing=print-info",
       "raw-missing-allow-promisor-word": "--missing=allow-promisor",
-      "raw-missing-only-word": "--missing-only"
+      "raw-missing-only-word": "--missing-only",
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
     },
     "options": {
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
+      },
       "--header": {
         "key": "header",
         "value": "flag"
@@ -13009,6 +13017,29 @@
             "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
             "reason": "setup_revisions handles words in order, so an empty word before the first --ignore-missing was already refused as an ambiguous argument when it was reached; a repeated --ignore-missing changes nothing."
           }
+        ],
+        "effects": [
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
         ]
       }
     },
@@ -13105,7 +13136,69 @@
           "set": false
         }
       ]
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-exclude-parent-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "bundle create": {
     "tables": [
@@ -15442,9 +15535,15 @@
     "source": "builtin/rev-parse.c",
     "initial": {
       "empty-operand": "",
-      "caret-operand": "^"
+      "caret-operand": "^",
+      "separator-operand": "--"
     },
     "options": {
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
+      },
       "--local-env-vars": {
         "key": "local-env-vars",
         "value": "flag"
@@ -15646,57 +15745,11 @@
             "key": "exclude-hidden",
             "set": false
           }
-        ],
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
-          }
         ]
       },
       "--bisect": {
         "key": "bisect",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
-          }
-        ]
+        "value": "flag"
       },
       "--show-toplevel": {
         "key": "show-toplevel",
@@ -15776,30 +15829,7 @@
       },
       "--disambiguate": {
         "key": "disambiguate",
-        "value": "string",
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
-          }
-        ]
+        "value": "string"
       },
       "--glob": {
         "key": "glob",
@@ -15808,29 +15838,6 @@
           {
             "key": "exclude-hidden",
             "set": false
-          }
-        ],
-        "checks": [
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ]
       },
@@ -15870,27 +15877,6 @@
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
             "reason": "An --exclude-hidden still pending when --branches is reached is refused, because hidden-ref exclusions do not apply to --branches (exit 255)."
-          },
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ],
         "effects": [
@@ -15916,27 +15902,6 @@
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
             "reason": "An --exclude-hidden still pending when --tags is reached is refused, because hidden-ref exclusions do not apply to --tags (exit 255)."
-          },
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ],
         "effects": [
@@ -15962,27 +15927,6 @@
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
             "reason": "An --exclude-hidden still pending when --remotes is reached is refused, because hidden-ref exclusions do not apply to --remotes (exit 255)."
-          },
-          {
-            "id": "cli.rev-parse.selector-after-default",
-            "kind": "forbid",
-            "when": [
-              {
-                "key": "verify",
-                "test": "active"
-              },
-              {
-                "key": "default",
-                "test": "active"
-              },
-              {
-                "key": "no-revs",
-                "test": "inactive"
-              }
-            ],
-            "origin": "type-git",
-            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
           }
         ],
         "effects": [
@@ -19289,6 +19233,11 @@
         "key": "format",
         "value": "flag",
         "set": false
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     }
   },

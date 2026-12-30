@@ -229,21 +229,39 @@ function classify(tokens, result) {
     site === 'verify' &&
     words.some((word) => shorthand(word) && (whole(word) || (defaulted && parentsOnly(word))));
   if (wholeShorthand) site = undefined;
+  const refs = site === 'verify' && selectorClearsDefault(tokens);
+  if (refs) site = undefined;
   const delegated =
     refused && site === undefined
       ? wholeShorthand
         ? 'shorthand'
+        : refs
+        ? 'refs'
         : resolving && /^fatal: Needed a single revision$/.test(diagnostic)
         ? 'revisions'
         : DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1]
       : undefined;
   return { help, refused, diagnostic, site, delegated };
 }
+/**
+ * Under --verify, wherever it stands, a ref selector after --default and before --no-revs shows
+ * each matching ref, which clears the default without being counted; whether any ref matches depends on the repository, so
+ * the refusal is left to Git.
+ */
+function selectorClearsDefault(tokens) {
+  return tokens.some((token, index) => {
+    if (!Array.isArray(token) || !SELECTORS.includes(token[0])) return false;
+    const earlier = tokens.slice(0, index).filter(Array.isArray).map((word) => word[0]);
+    return (
+      earlier.includes('--default') &&
+      !earlier.includes('--no-revs')
+    );
+  });
+}
 const SELECTORS = ['--all', '--branches', '--tags', '--remotes', '--glob', '--disambiguate', '--bisect'];
 /**
  * type-git restrictions: the first --verify or --short after a revision; repeating a separate-value
- * option after a "--" value; under --verify without --no-revs, a ref selector after --default;
- * --prefix, --revs-only or --flags after an empty word, which Git takes as a file argument; an
+ * option after a "--" value; --prefix, --revs-only or --flags after an empty word, which Git takes as a file argument; an
  * empty file argument, which only a subdirectory's working-tree prefix can name; --verify with
  * --default and a "--" separator, which shows the default unverified; --verify with --default,
  * --no-revs and a file after "--", which clears the default unshown; and under --verify a shorthand
@@ -315,16 +333,6 @@ function restricted(tokens) {
     if (SEPARATE.includes(token[0])) {
       if (last.get(token[0]) === '--') return 'repeat-after-dashdash';
       last.set(token[0], String(token[1]));
-    }
-    if (SELECTORS.includes(token[0])) {
-      const earlier = tokens.slice(0, index).filter(Array.isArray).map((word) => word[0]);
-      if (
-        earlier.some((word) => ['--verify', '--short'].includes(word)) &&
-        earlier.includes('--default') &&
-        !earlier.includes('--no-revs')
-      ) {
-        return 'selector-after-default';
-      }
     }
   }
   return undefined;

@@ -213164,8 +213164,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify",
-      "restricted": "selector-after-default"
+      "delegated": "refs"
     },
     {
       "command": "rev-parse",
@@ -213191,8 +213190,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify",
-      "restricted": "selector-after-default"
+      "delegated": "refs"
     },
     {
       "command": "rev-parse",
@@ -213218,8 +213216,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify",
-      "restricted": "selector-after-default"
+      "delegated": "refs"
     },
     {
       "command": "rev-parse",
@@ -213246,8 +213243,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify",
-      "restricted": "selector-after-default"
+      "delegated": "refs"
     },
     {
       "command": "rev-parse",
@@ -213273,8 +213269,7 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": "",
-      "restricted": "selector-after-default"
+      "diagnostic": ""
     },
     {
       "command": "rev-parse",
@@ -213299,8 +213294,7 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": "",
-      "restricted": "selector-after-default"
+      "diagnostic": ""
     },
     {
       "command": "rev-parse",
@@ -213380,8 +213374,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify",
-      "restricted": "selector-after-default"
+      "delegated": "refs"
     },
     {
       "command": "rev-parse",

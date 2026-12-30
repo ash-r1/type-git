@@ -44,12 +44,12 @@ describe('rev-parse completion closure corpus', () => {
     }
   });
 
-  it('leaves object resolution, the object format and the file system to Git', () => {
+  it('leaves object resolution, the object format, the file system and the refs to Git', () => {
     const rows = corpus.cases.filter(
       (candidate) => 'delegated' in candidate && !('restricted' in candidate),
     );
     expect(new Set(rows.map((row) => row.delegated))).toEqual(
-      new Set(['revisions', 'object-format', 'filesystem', 'shorthand']),
+      new Set(['revisions', 'object-format', 'filesystem', 'shorthand', 'refs']),
     );
     // An argv-decided refusal that the failed resolution masks is still the builder's to report.
     for (const row of rows.filter((candidate) => 'masked' in candidate)) {

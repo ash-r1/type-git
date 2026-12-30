@@ -28,8 +28,12 @@ export type CommitDateCases = readonly [
   Check<Accepted<'commit', [['--date', 'now']]>>,
   Check<Accepted<'commit', [['--date', '2 days ago']]>>,
   Check<Accepted<'commit', [['--date', 'yesterday noon']]>>,
-  // A touching word after "never" can move the date, so the outcome is left to Git, as at runtime.
-  Check<Accepted<'commit', [['--date', 'never jan']]>>,
+  // A month name after "never" only sets the month, so the date stays in 1970 and is refused.
+  Check<Refused<'commit', [['--date', 'never jan']]>>,
+  Check<Refused<'commit', [['--date', 'never Jan. dec']]>>,
+  // Another touching word after "never" can move the date, so the outcome is left to Git.
+  Check<Accepted<'commit', [['--date', 'never jan yesterday']]>>,
+  Check<Accepted<'commit', [['--date', 'never jan two days']]>>,
   Check<Accepted<'commit', [['--date', 'SEPT']]>>,
   Check<Accepted<'commit', [['--date', string]]>>,
   Check<Accepted<'commit', [['--date', `${string}x`]]>>,

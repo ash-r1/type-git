@@ -153,25 +153,41 @@ export type ExpiryDateLiteral<V> = V extends string
  * epoch instead (see validCommitDate in commit-ident.ts).
  */
 type CommitDateWordTouches<W extends string> = W extends 'never' ? false : ExpiryWordTouches<W>;
-/** Whether a word after the last "never" touches, or any digit appears. */
+/** A month name word, which only sets the month and so keeps a "never" date in 1970. */
+type CommitDateMonthWord<W extends string> = W extends `${infer _A}${infer _B}${infer _C}${string}`
+  ? [Extract<ExpiryMonth, `${W}${string}`>] extends [never]
+    ? false
+    : true
+  : false;
+/**
+ * Scan state: "none" (nothing touched), "never" (a "never" with only month words or words that
+ * do not touch after it) or "touched"; a digit decides at once.
+ */
+type CommitDateState = 'none' | 'never' | 'touched';
 type CommitDateScan<
   S extends string,
   W extends string = '',
-  Touched extends boolean = false,
+  State extends CommitDateState = 'none',
 > = S extends `${infer C}${infer R}`
   ? C extends ExpiryDigit
     ? true
     : C extends ExpiryLetter
-      ? CommitDateScan<R, `${W}${Lowercase<C>}`, Touched>
-      : CommitDateScan<R, '', CommitDateWord<W, Touched>>
-  : CommitDateWord<W, Touched>;
-type CommitDateWord<W extends string, Touched extends boolean> = W extends ''
-  ? Touched
+      ? CommitDateScan<R, `${W}${Lowercase<C>}`, State>
+      : CommitDateScan<R, '', CommitDateWord<W, State>>
+  : CommitDateWord<W, State> extends 'touched'
+    ? true
+    : false;
+type CommitDateWord<W extends string, State extends CommitDateState> = W extends ''
+  ? State
   : W extends 'never'
-    ? false
+    ? 'never'
     : CommitDateWordTouches<W> extends true
-      ? true
-      : Touched;
+      ? State extends 'never'
+        ? CommitDateMonthWord<W> extends true
+          ? 'never'
+          : 'touched'
+        : 'touched'
+      : State;
 /** builtin/commit.c:parse_force_date for a literal value; see validCommitDate in commit-ident.ts. */
 export type CommitDateLiteral<V> = V extends string
   ? {} extends Record<V, unknown>
