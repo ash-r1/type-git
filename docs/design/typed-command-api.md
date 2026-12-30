@@ -1683,13 +1683,14 @@ the builder; the type mirror is `test/types/diff-end-of-options.ts`.
 `rev-list` and `rev-parse` accept the marker in the same way. setup_revisions (rev-list) and
 cmd_rev_parse consume it, every later word but `--` is a revision, and a later `--` is the
 separator, spelled `['--']` (`{ operand: '--' }` there is refused). An option tuple after the
-marker is refused: Git reads that word as a revision and, unless rev-parse `--revs-only` or
-`--flags` hides it, stops with "option must come before non-option arguments". As in `log`, a
+marker is refused: Git reads that word as a revision, so it no longer acts as the option, and
+whether Git then succeeds depends on whether a ref of that name (such as `refs/heads/--count`)
+exists. As in `log`, a
 dash word after the marker that could name a ref (`refs/heads/-x`) is left to Git, but rev-list
 refuses a word spelled `-z`, `--exclude-promisor-objects`, `--missing=<action>` or
 `--missing-only`: cmd_rev_list scans every word for these before setup_revisions, past the marker,
 so the word would change the output or object handling. rev-parse prints the marker, as it prints
-`--`, unless `--verify`, `--short` or `--revs-only` hides it.
+`--`, unless `--verify`, `--short`, `--revs-only` or `--flags` hides it.
 `src/commands/rev-list-end-of-options-native.test.ts` compares the builder with the Git on
 `PATH` (checked with 2.30.0, 2.56.1 and 2.98.0); the type mirror is
 `test/types/rev-list-end-of-options.ts`.

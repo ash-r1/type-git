@@ -94,6 +94,8 @@ const CASES: {
   { tokens: [['--default', 'nope']], valid: true, git: false },
   { tokens: [['--default', 'HEAD:a..b']], valid: true, git: false },
   { tokens: [['--default', 'HEAD:file^-0']], valid: true, git: false },
+  { tokens: [['--default', ':/^-0']], valid: true, git: false },
+  { tokens: [['--default', 'HEAD^{/^-0}']], valid: true, git: false },
   { tokens: [['--default', 'foo^!@{upstream}']], valid: true, git: false },
   { tokens: [...W('~1')], valid: true, git: false },
   { tokens: [...W('^HEAD~9'), S], valid: true, git: false },
