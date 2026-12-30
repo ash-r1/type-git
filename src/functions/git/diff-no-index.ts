@@ -2,6 +2,7 @@ import type { GitContext } from '../../core/context.js';
 import type { DiffNoIndexEntry, DiffNoIndexOpts, DiffNoIndexResult } from '../../core/git.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { reportsGitError, withoutStaleAlternates } from '../../internal/git-stderr.js';
+import { pathText, plainText } from '../../internal/path-bytes.js';
 import { contextRunner } from '../../internal/repo-state.js';
 import { isRootedPath, untranslatedTextDomainDir } from '../../runner/cli-runner.js';
 
@@ -72,11 +73,11 @@ export function parseNoIndexRaw(
     // An added file is printed below the second root, everything else below the first.
     const entry: DiffNoIndexEntry = {
       status: status as DiffNoIndexEntry['status'],
-      path: relative(first, status === 'A' ? newRoot : oldRoot),
+      path: pathText(relative(first, status === 'A' ? newRoot : oldRoot)),
     };
     if (status === 'R') {
       entry.oldPath = entry.path;
-      entry.path = relative(field(), newRoot);
+      entry.path = pathText(relative(field(), newRoot));
       entry.similarity = Number(score);
     }
     if (oldMode !== ZERO_MODE) {
@@ -168,10 +169,12 @@ export async function diffNoIndex(
   args.push('--', first, second);
 
   // Error lines are recognised by their untranslated prefix.
-  const result = await runner.run({ type: 'global' }, args, {
+  const named = await runner.runNames({ type: 'global' }, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
+  // File names keep their bytes through parseNoIndexRaw; everything else reads as text.
+  const result = { ...named, stdout: plainText(named.stdout) };
   if (
     !(result.exitCode === 0 || result.exitCode === 1) ||
     result.aborted ||
@@ -188,7 +191,7 @@ export async function diffNoIndex(
   }
   let parsed: { files: DiffNoIndexEntry[]; end: number };
   try {
-    parsed = parseNoIndexRaw(result.stdout, [first, second]);
+    parsed = parseNoIndexRaw(named.stdout, [first, second]);
   } catch (error) {
     if (error instanceof GitError) {
       throw new GitError(error.kind, error.message, {
@@ -206,6 +209,6 @@ export async function diffNoIndex(
   return {
     different,
     files: parsed.files,
-    patch: result.stdout.slice(parsed.end).replace(/^\0/, ''),
+    patch: plainText(named.stdout.slice(parsed.end).replace(/^\0/, '')),
   };
 }

@@ -96,7 +96,7 @@ export async function lsTree(
     args.push('--', ...opts.paths);
   }
 
-  const result = await runner.runOrThrow(context, args, {
+  const result = await runner.runNamesOrThrow(context, args, {
     signal: opts?.signal,
   });
 

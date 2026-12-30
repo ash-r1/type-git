@@ -14,7 +14,7 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
 | Method | Called by the runner | Notes |
 | --- | --- | --- |
 | `spawn(options, handlers?)` | Yes, for every text-output command and every internal probe | Required. |
-| `spawnBytes(options, handlers?)` | Only for `command(..., { stdout: 'bytes' })` from `type-git/strict` | Optional. See [Without `spawnBytes`](#without-spawnbytes). |
+| `spawnBytes(options, handlers?)` | For `command(..., { stdout: 'bytes' })` from `type-git/strict`, and for the functions that return file names (`status`, `diff` with `nameOnly`/`nameStatus`, `lsFiles`, `lsTree`, `grep`, `stashShow`, ...) | Optional. See [Without `spawnBytes`](#without-spawnbytes). |
 | `spawnStreaming(options)` | No | Optional; offered to callers of the adapter only. |
 | `getCapabilities()` | No | Required by the interface; informational. |
 
@@ -551,6 +551,10 @@ same repository succeeded (`git fsck` reported no errors afterwards).
 ("The selected execution adapter does not support binary stdout") instead of starting the
 command. Text-mode probes may still run before that error, and a call whose `AbortSignal` is
 already aborted returns `aborted: true` first. Text-output calls are unaffected.
+
+The functions that return file names read Git's output as bytes so that a name that is not valid
+UTF-8 comes back in Git's quoted form (`"caf\351.txt"`). Without `spawnBytes` they read it with
+`spawn`, as text, and such a name comes back with U+FFFD for each byte that does not decode.
 
 ## `FsAdapter`
 

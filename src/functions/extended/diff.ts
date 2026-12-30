@@ -6,6 +6,7 @@ import {
   refusedKeys,
   snapshotOptions,
 } from '../../internal/options-snapshot.js';
+import { lossyPath } from '../../parsers/index.js';
 import { diff } from '../diff.js';
 
 /** Output-format options `diffEx()` sets itself. */
@@ -153,7 +154,10 @@ export async function diffEx(
   const files = named.files.map((entry): DiffExEntry => {
     const at = counts[next];
     let count: [number, number] | 'binary' = [0, 0];
-    if (at !== undefined && at.key === keyOf(entry.oldPath, entry.path)) {
+    // diff() returns a name that is not valid UTF-8 in Git's quoted form; the numstat text reads
+    // it with U+FFFD.
+    const oldPath = entry.oldPath === undefined ? undefined : lossyPath(entry.oldPath);
+    if (at !== undefined && at.key === keyOf(oldPath, lossyPath(entry.path))) {
       count = at.count;
       next++;
     }

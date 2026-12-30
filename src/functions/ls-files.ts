@@ -10,6 +10,7 @@ import type {
 import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
+import { pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { checkedPathList } from './shared.js';
 
@@ -218,7 +219,7 @@ export async function lsFiles(
     args.push('--', ...paths);
   }
 
-  const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
+  const result = await runner.runNamesOrThrow(context, args, { signal: opts?.signal });
   return parseLsFiles(result.stdout, {
     tags: opts?.tags === true,
     stage: opts?.stage === true || opts?.unmerged === true,
@@ -283,7 +284,7 @@ function parseRecord(record: string, fields: Fields): Entry | undefined {
   if (rest === undefined || rest === '') {
     return undefined;
   }
-  entry.path = rest;
+  entry.path = pathText(rest);
   return entry;
 }
 
@@ -297,7 +298,7 @@ export function parseLsFiles(stdout: string, fields: Fields): LsFilesEntry[] {
     if (!entry) {
       throw new GitError(
         'ParseError',
-        `git ls-files printed an unknown record: ${JSON.stringify(record)}`,
+        `git ls-files printed an unknown record: ${JSON.stringify(plainText(record))}`,
         { stdout },
       );
     }

@@ -5,6 +5,7 @@ import {
 } from '../core/lfs-permanent.js';
 import type { CommitDecoration } from '../core/repo.js';
 import { GitError } from '../core/types.js';
+import { pathText } from '../internal/path-bytes.js';
 
 /**
  * stdout parsing utilities for Git output
@@ -195,13 +196,60 @@ export type PorcelainV2Entry =
     };
 
 /**
- * Decode Git's C-quoted paths for callers parsing non-NUL output. With `fatal`, bytes that are not
- * valid UTF-8 throw a TypeError instead of decoding to U+FFFD.
+ * Decode Git's C-quoted paths for callers parsing non-NUL output. A name whose bytes are not valid
+ * UTF-8 keeps Git's quoted form, as the functions return such a name from `-z` output too (see
+ * `internal/path-bytes.ts`); with `fatal`, it throws a TypeError instead.
  */
 export function decodePath(path: string, fatal = false): string {
   if (!path.startsWith('"')) {
     return path;
   }
+  const bytes = quotedBytes(path);
+  try {
+    // ignoreBOM: a name may begin with U+FEFF.
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch (error) {
+    if (fatal) {
+      throw error;
+    }
+    return path;
+  }
+}
+
+/**
+ * A file name the functions return (see {@link decodePath}) as a text decoder reads it: Git's
+ * quoted text of a name that is not valid UTF-8 becomes that name with U+FFFD for each byte that
+ * does not decode, so it can be matched against text output; any other name is returned as it is.
+ */
+export function lossyPath(path: string): string {
+  if (!(path.startsWith('"') && path.endsWith('"'))) {
+    return path;
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = quotedBytes(path);
+  } catch {
+    return path;
+  }
+  try {
+    new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    // A valid quoted name is returned decoded, so this is a name that is itself such text.
+    return path;
+  } catch {
+    return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
+  }
+}
+
+/** Decode Git's C-quoted text that is not a file name, reading bytes that are not UTF-8 as U+FFFD. */
+function decodeQuotedText(text: string): string {
+  if (!text.startsWith('"')) {
+    return text;
+  }
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(quotedBytes(text));
+}
+
+/** The bytes of Git's C-quoted text (which starts with `"`). */
+function quotedBytes(path: string): Uint8Array {
   if (!path.endsWith('"')) {
     throw new GitError('ParseError', 'Unterminated quoted path');
   }
@@ -239,8 +287,7 @@ export function decodePath(path: string, fatal = false): string {
       i += char.length;
     }
   }
-  // ignoreBOM: a name may begin with U+FEFF.
-  return new TextDecoder('utf-8', { fatal, ignoreBOM: true }).decode(new Uint8Array(bytes));
+  return new Uint8Array(bytes);
 }
 
 export function parsePorcelainV2(stdout: string): PorcelainV2Entry[] {
@@ -261,7 +308,7 @@ export function parsePorcelainV2(stdout: string): PorcelainV2Entry[] {
       }
       entries.push({
         type: kind === '?' ? 'untracked' : 'ignored',
-        path: nul ? line.slice(2) : decodePath(line.slice(2)),
+        path: nul ? pathText(line.slice(2)) : decodePath(line.slice(2)),
       });
       continue;
     }
@@ -277,7 +324,8 @@ export function parsePorcelainV2(stdout: string): PorcelainV2Entry[] {
     let origPath: string | undefined;
     if (kind === '2') {
       if (nul) {
-        origPath = records[++i];
+        const source = records[++i];
+        origPath = source === undefined ? undefined : pathText(source);
       } else {
         const tab = path.indexOf('\t');
         if (tab < 0) {
@@ -290,9 +338,7 @@ export function parsePorcelainV2(stdout: string): PorcelainV2Entry[] {
         throw new GitError('ParseError', 'Missing rename source');
       }
     }
-    if (!nul) {
-      path = decodePath(path);
-    }
+    path = nul ? pathText(path) : decodePath(path);
     if (kind === 'u') {
       entries.push({
         type: 'unmerged',
@@ -666,7 +712,7 @@ export function parseLsTree(
   const nul = stdout.includes('\0');
   const records = nul ? parseRecords(stdout) : parseLines(stdout, { trim: false });
   if (opts?.nameOnly) {
-    return records.map((path) => (nul ? path : decodePath(path)));
+    return records.map((path) => (nul ? pathText(path) : decodePath(path)));
   }
   if (opts?.objectOnly) {
     return records;
@@ -685,7 +731,7 @@ export function parseLsTree(
       mode: match[1]!,
       type: match[2] as LsTreeObjectType,
       hash: match[3]!,
-      path: nul ? path : decodePath(path),
+      path: nul ? pathText(path) : decodePath(path),
       ...(size !== undefined ? { size } : {}),
     };
   });
@@ -903,7 +949,7 @@ export function parseWorktreeEntries(
       current.locked = true;
       if (line.length > 'locked '.length) {
         // The reason is text the user gave `worktree lock --reason`; Git quotes it like a path.
-        current.lockReason = decodePath(line.slice('locked '.length));
+        current.lockReason = decodeQuotedText(line.slice('locked '.length));
       }
     } else if (line === 'prunable' || line.startsWith('prunable ')) {
       current.prunable = true;

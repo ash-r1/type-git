@@ -3,6 +3,7 @@ import type { MergeControlOpts, MergeOpts, MergeResult, WorktreeRepo } from '../
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { mergeContinueOptions } from '../../internal/continue-editor.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
+import { pathText } from '../../internal/path-bytes.js';
 import { repoStateOf } from '../../internal/repo-state.js';
 import { parsePorcelainV2 } from '../../parsers/index.js';
 import { merge } from '../merge.js';
@@ -155,7 +156,7 @@ export async function mergeEx(
     ) {
       throw error;
     }
-    const status = await runner.runOrThrow(context, ['status', '--porcelain=v2', '-z'], {
+    const status = await runner.runNamesOrThrow(context, ['status', '--porcelain=v2', '-z'], {
       signal,
     });
     const conflicts = parsePorcelainV2(status.stdout)
@@ -217,11 +218,14 @@ async function unmergedPaths(
   context: ReturnType<typeof repoStateOf>['context'],
   signal: AbortSignal | undefined,
 ): Promise<string[]> {
-  const result = await runner.runOrThrow(
+  const result = await runner.runNamesOrThrow(
     context,
     // diff.relative would drop the paths outside a subdirectory handle and shorten the rest.
     ['-c', 'diff.relative=false', 'diff', '--name-only', '--diff-filter=U', '-z'],
     { signal },
   );
-  return result.stdout.split('\0').filter((path) => path !== '');
+  return result.stdout
+    .split('\0')
+    .filter((path) => path !== '')
+    .map(pathText);
 }

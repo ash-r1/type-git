@@ -1,0 +1,5 @@
+---
+"type-git": patch
+---
+
+**Behavior change: a file name that is not valid UTF-8 now comes back in Git's C-quoted form instead of with U+FFFD.** `status()`, `diff()` with `nameOnly` or `nameStatus`, `diffEx()`, `lsFiles()`, `lsTree()`, `grep()`, `grepFiles()`, `stashShow()`, `blame()`, `diffNoIndex()` and the conflicted paths of `mergeEx()` used to replace each byte of such a name that did not decode with U+FFFD, so the name matched no file and two names that differ in such a byte came back the same. They now return it as `git status` prints it without `-z` (`"caf\351.txt"` for Latin-1 `café.txt`), as `clean()` already did. Names that are valid UTF-8, including names with spaces, tabs, newlines or quotes, come back as before. The functions read Git's output as bytes for this (`ExecAdapter.spawnBytes`); with a custom adapter that has no `spawnBytes` they read it as text, as before. Other text, such as the lines `grep()` finds and branch names in `status()`, still reads such bytes as U+FFFD.

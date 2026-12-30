@@ -43,6 +43,7 @@ import {
   planCredential,
 } from '../internal/credential-plan.js';
 import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
+import { decodeEscaped, plainText } from '../internal/path-bytes.js';
 import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
 
 /**
@@ -1681,6 +1682,44 @@ export class CliRunner {
       throw error;
     }
 
+    return result;
+  }
+
+  /**
+   * {@link run} for a command whose stdout holds file names: see {@link runNamesOrThrow}.
+   */
+  public async runNames(
+    context: ExecutionContext,
+    args: string[],
+    opts?: RunOptions,
+  ): Promise<RawResult> {
+    if (this.exec.spawnBytes === undefined) {
+      return await this.run(context, args, opts);
+    }
+    const bytes = await this.runBytes(context, args, opts);
+    return { ...bytes, stdout: decodeEscaped(bytes.stdout) };
+  }
+
+  /**
+   * {@link runOrThrow} for a command whose stdout holds file names: stdout is read as bytes and
+   * decoded by `decodeEscaped()`, so a byte of a name that is not valid UTF-8 stays apart (see
+   * `internal/path-bytes.ts`). Pass each file name it holds through `pathText()` and any other
+   * text through `plainText()`. An execution adapter without `spawnBytes` reads stdout as text.
+   */
+  public async runNamesOrThrow(
+    context: ExecutionContext,
+    args: string[],
+    opts?: RunOptions,
+  ): Promise<RawResult> {
+    const result = await this.runNames(context, args, opts);
+    const error = this.mapError(
+      { ...result, stdout: plainText(result.stdout) },
+      context,
+      this.buildArgv(context, args),
+    );
+    if (error) {
+      throw error;
+    }
     return result;
   }
 }
