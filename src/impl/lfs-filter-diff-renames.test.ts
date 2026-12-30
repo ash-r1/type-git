@@ -168,9 +168,9 @@ describe('Git LFS include and exclude filters', () => {
     await expect(
       argvOf((r) => tg.lfsPreUpload(r, { oids: ['not-an-oid'] }), 'disabled'),
     ).rejects.toThrow(GitArgumentError);
-    // Valid values still run nothing with Git LFS disabled.
+    // Valid values still run nothing with Git LFS disabled (the lock functions run Git LFS in any
+    // mode; lfs-operations.test.ts covers them).
     expect(await argvOf((r) => tg.lfsPreUpload(r), 'disabled')).toEqual([]);
-    expect(await argvOf((r) => tg.lfsLocks(r, { remote: 'origin' }), 'disabled')).toEqual([]);
     expect(await argvOf((r) => tg.lfsPull(r, { include: ['*.bin'] }), 'disabled')).toEqual([]);
   });
 });

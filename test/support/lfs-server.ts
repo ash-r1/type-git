@@ -27,9 +27,20 @@ export type LfsTestServer = {
    * A failure to simulate, read on each request: `cut-upload` and `cut-download` drop the
    * connection of an object transfer (a download after its first 64 KiB), `corrupt-download`
    * changes one byte of every object sent, and `store-full` answers every uploaded object with a
-   * 507 error in the batch response.
+   * 507 error in the batch response. `stall-upload` drops an uploaded object and never answers,
+   * and `stall-download` sends the first 64 KiB of an object and then nothing more, both until
+   * the client closes the connection (see `stalled`).
    */
-  fault: 'cut-upload' | 'cut-download' | 'corrupt-download' | 'store-full' | undefined;
+  fault:
+    | 'cut-upload'
+    | 'cut-download'
+    | 'corrupt-download'
+    | 'store-full'
+    | 'stall-upload'
+    | 'stall-download'
+    | undefined;
+  /** How many object transfers a `stall-*` fault holds whose connection is still open. */
+  readonly stalled: number;
   close: () => Promise<void>;
 };
 
@@ -49,6 +60,14 @@ export async function startLfsServer(): Promise<LfsTestServer> {
   const requests: string[] = [];
   let base = '';
   const state: { fault: LfsTestServer['fault'] } = { fault: undefined };
+  let stalled = 0;
+  /** Counts a held transfer until its connection closes. */
+  const hold = (req: IncomingMessage): void => {
+    stalled += 1;
+    req.socket.once('close', () => {
+      stalled -= 1;
+    });
+  };
 
   const server: Server = createServer((req, res) => {
     void (async () => {
@@ -56,6 +75,12 @@ export async function startLfsServer(): Promise<LfsTestServer> {
       requests.push(`${req.method} ${path}`);
       if (state.fault === 'cut-upload' && req.method === 'PUT') {
         req.socket.destroy();
+        return;
+      }
+      if (state.fault === 'stall-upload' && req.method === 'PUT') {
+        hold(req);
+        // Read and drop the object, so that the client's close is noticed; never answer.
+        req.resume();
         return;
       }
       const body = await readBody(req);
@@ -98,6 +123,11 @@ export async function startLfsServer(): Promise<LfsTestServer> {
           res.write(stored.subarray(0, 65536), () => res.socket?.destroy());
           return;
         }
+        if (state.fault === 'stall-download') {
+          hold(req);
+          res.write(stored.subarray(0, 65536));
+          return;
+        }
         if (state.fault === 'corrupt-download') {
           const changed = Uint8Array.from(stored);
           changed[0] = (changed[0] ?? 0) ^ 0xff;
@@ -129,6 +159,9 @@ export async function startLfsServer(): Promise<LfsTestServer> {
     },
     set fault(value) {
       state.fault = value;
+    },
+    get stalled() {
+      return stalled;
     },
     close: () =>
       new Promise<void>((resolve, reject) => {

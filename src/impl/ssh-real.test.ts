@@ -395,5 +395,13 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
       tg.lsRemote(git, `ssh://${userInfo().username}@127.0.0.1:${closed}${posixPath(bare)}`),
     );
     expectCategory(noServer, 'network');
+    // A repository the server does not have: Git's own message, then "Could not read from remote
+    // repository", which alone would read as a network failure.
+    const missing = await rejection(() =>
+      tg.lsRemote(git, url(join(tempDir, 'no-such-repository.git'))),
+    );
+    expect(missing.context.stderr).toMatch(/does not appear to be a git repository/);
+    expectCategory(missing, 'unknown');
+    expect(missing.isRetryable()).toBe(false);
   }, 60_000);
 });
