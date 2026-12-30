@@ -6,11 +6,16 @@
 // that is parsed on the first typed-command call instead of at module load, so
 // importing the package without using typed commands does not pay for it.
 
-import type { COMMAND_SPECS } from './generated.js';
 import { COMMAND_SPECS_DATA } from './generated-data.js';
+import type { CommandSpec } from './spec.js';
+import type { GitCommandName } from './types.js';
 
-/** Runtime shape of the generated command catalogue. */
-export type CommandSpecs = typeof COMMAND_SPECS;
+/**
+ * Runtime shape of the generated command catalogue. Its constraints carry no `source` (see
+ * scripts/command-data.mjs), so this is the wide `CommandSpec`, not the literal type of
+ * generated.ts.
+ */
+export type CommandSpecs = { readonly [C in GitCommandName]: CommandSpec };
 
 const REFERENCE = '@';
 let decoded: CommandSpecs | undefined;

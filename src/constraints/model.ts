@@ -18,8 +18,11 @@ export type Evidence = {
   /** Git restrictions and wrapper exceptions must remain distinguishable. */
   origin: 'git' | 'type-git';
   reason: string;
-  /** Version-pinned upstream source, or a documented wrapper contract. */
-  source: string;
+  /**
+   * Version-pinned upstream source, or a documented wrapper contract. Every constraint states it;
+   * the runtime copy of the strict command catalogue leaves it out (see commandSpecs()).
+   */
+  source?: string;
 };
 export type Predicate =
   | {
