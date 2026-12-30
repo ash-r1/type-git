@@ -123,6 +123,16 @@ describe('parseGitLog', () => {
 });
 
 describe('parseWorktreeList', () => {
+  it('reads the lines before HEAD or bare as the path, which Git prints unquoted', () => {
+    const stdout =
+      'worktree /w/new\n\nline\nbranch x\nHEAD 0123abcd\nbranch refs/heads/a\n\n' +
+      'worktree /w/b\nHEAD 4567ef01\ndetached\n';
+    expect(parseWorktreeList(stdout).map((worktree) => worktree.path)).toEqual([
+      '/w/new\n\nline\nbranch x',
+      '/w/b',
+    ]);
+  });
+
   it('should parse worktree list --porcelain output', () => {
     const stdout = `worktree /path/to/main
 HEAD abc123

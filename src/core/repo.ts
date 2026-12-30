@@ -3122,7 +3122,13 @@ export type SubmoduleState = 'current' | 'modified' | 'uninitialized' | 'conflic
  */
 export type LfsStatus = {
   files: Array<{
+    /**
+     * The path from the top of the working tree. A name that is not valid UTF-8 comes back in Git's
+     * quoted form (`"caf\351.bin"`), as in `status()`.
+     */
     name: string;
+    /** The path before a rename or copy (status `R` or `C`), in the same form as `name`. */
+    from?: string;
     /** Present only when Git LFS supplies a size. */
     size?: number;
     /** Status code supplied by git lfs status (for example A or M). */

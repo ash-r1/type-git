@@ -1,5 +1,6 @@
 import type { LfsFileEntry, LfsStatus, LfsTrackEntry } from '../core/repo.js';
 import { GitError } from '../core/types.js';
+import { decodePath } from '../parsers/index.js';
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -28,11 +29,17 @@ export function parseLfsStatusJson(stdout: string): LfsStatus {
       if (
         !record(value) ||
         typeof value.status !== 'string' ||
-        (value.size !== undefined && !validSize(value.size))
+        (value.size !== undefined && !validSize(value.size)) ||
+        (value.from !== undefined && typeof value.from !== 'string')
       ) {
         throw new GitError('ParseError', 'Invalid Git LFS status entry');
       }
-      return { name, status: value.status, ...(validSize(value.size) ? { size: value.size } : {}) };
+      return {
+        name: decodePath(name),
+        status: value.status,
+        ...(validSize(value.size) ? { size: value.size } : {}),
+        ...(typeof value.from === 'string' ? { from: decodePath(value.from) } : {}),
+      };
     }),
   };
 }

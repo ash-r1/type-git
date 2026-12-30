@@ -6,6 +6,7 @@
  * Linux only: APFS refuses such names, and Windows stores names as UTF-16.
  */
 
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -217,7 +218,95 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
     expect(listed).toContain(`"${tempDir}/wt-caf\\351"`);
   });
 
+  it('worktreeList with a newline in the path', async () => {
+    // Git 2.36 and later have -z; without it every Git prints the path's bytes as they are.
+    const dir = `${tempDir}/wt-new\nline`;
+    await tg.raw(repo, ['worktree', 'add', '-q', '--detach', dir], { throwOnNonZero: true });
+    await tg.raw(repo, ['worktree', 'lock', '--reason', 'why\nnot', dir], { throwOnNonZero: true });
+    // Git 2.31 and later also print the lock, with the reason quoted.
+    const paths = (await tg.worktreeList(repo)).map((worktree) => worktree.path);
+    expect(paths).toContain(dir);
+    expect(paths.filter((path) => path.startsWith(`${tempDir}/wt-new`))).toEqual([dir]);
+    await tg.raw(repo, ['worktree', 'remove', '--force', '--force', dir], { throwOnNonZero: true });
+  });
+
+  it('submoduleList', async () => {
+    const top = (await tg.init(git, join(tempDir, 'top'))) as WorktreeRepo;
+    await tg.commit(top, { message: 'top', allowEmpty: true });
+    const head = (await tg.raw(top, ['rev-parse', 'HEAD'], { throwOnNonZero: true })).stdout.trim();
+    // Arguments reach Git as UTF-8, so the gitlink with a name that is not goes in through stdin.
+    execFileSync('git', ['-C', top.workdir, 'update-index', '--index-info'], {
+      input: Buffer.concat([Buffer.from(`160000 ${head}\t`), CAFE, Buffer.from('\n')]),
+    });
+    await writeFile(
+      join(top.workdir, '.gitmodules'),
+      Buffer.concat([
+        Buffer.from('[submodule "s"]\n\tpath = '),
+        CAFE,
+        Buffer.from('\n\turl = ./s\n'),
+      ]),
+    );
+    expect(await tg.submoduleList(top)).toEqual([
+      { state: 'uninitialized', commit: head, pathAndDescribe: Q_CAFE },
+    ]);
+  });
+
   it('clean, as before', async () => {
     expect(await tg.clean(repo, { dryRun: true })).toEqual([Q_UNTRACKED]);
+  });
+});
+
+const HAS_GIT_LFS = (() => {
+  try {
+    execFileSync('git', ['lfs', 'version'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+describe.skipIf(process.platform !== 'linux' || !HAS_GIT_LFS)('lfsStatus names', () => {
+  let tempDir: string;
+
+  afterAll(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('decodes the quoted names Git LFS reports and keeps a name that is not UTF-8 quoted', async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-lfs-names-'));
+    const git: GitContext = {
+      runtime: createNodeAdapters(),
+      // core.quotePath=false would leave the names unquoted for Git LFS, which then drops the
+      // bytes that are not UTF-8; lfsStatus turns it back on.
+      env: {
+        ...IDENTITY,
+        GIT_CONFIG_COUNT: '1',
+        GIT_CONFIG_KEY_0: 'core.quotePath',
+        GIT_CONFIG_VALUE_0: 'false',
+      },
+    };
+    const repo = (await tg.init(git, join(tempDir, 'work'))) as WorktreeRepo;
+    await tg.raw(repo, ['lfs', 'install', '--local'], { throwOnNonZero: true });
+    await writeFile(
+      join(repo.workdir, '.gitattributes'),
+      '*.bin filter=lfs diff=lfs merge=lfs -text\n',
+    );
+    await writeFile(join(repo.workdir, 'café.bin'), 'a');
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'base' });
+    await tg.raw(repo, ['mv', 'café.bin', 'mo vé.bin'], { throwOnNonZero: true });
+    await writeFile(Buffer.from(`${repo.workdir}/new\xe9.bin`, 'latin1'), 'b');
+    await tg.add(repo, '.');
+    const files = (await tg.lfsStatus(repo)).files.map((file) => ({
+      name: file.name,
+      from: file.from,
+      status: file.status,
+    }));
+    expect(files).toEqual(
+      expect.arrayContaining([
+        { name: 'mo vé.bin', from: 'café.bin', status: 'R' },
+        { name: '"new\\351.bin"', from: undefined, status: 'A' },
+      ]),
+    );
   });
 });

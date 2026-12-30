@@ -899,6 +899,9 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
   );
 }
 
+/** The line Git prints after a worktree's path, unless the entry is `bare`. */
+const WORKTREE_HEAD_LINE = /^HEAD \S+$/;
+
 /**
  * Parse `git worktree list --porcelain` output, keeping the `bare` entry of a bare repository as
  * `{ path, bare: true }`.
@@ -912,6 +915,10 @@ export function parseWorktreeEntries(
   const lines = parseLines(stdout, { keepEmpty: true, trim: false });
 
   let current: (Partial<ParsedWorktree> & { bare?: true }) | null = null;
+  // Without -z (Git 2.36 and later only), Git prints the path's bytes as they are, newlines
+  // included. Git always follows the path with `HEAD <object name>` or `bare`, so the lines before
+  // that one belong to the path.
+  let rawPath: string | null = null;
   const finish = (): void => {
     if (current?.path && current.bare && !current.head) {
       worktrees.push({ path: current.path, bare: true });
@@ -930,14 +937,20 @@ export function parseWorktreeEntries(
   };
 
   for (const line of lines) {
+    if (rawPath !== null && current) {
+      if (line === 'bare' || WORKTREE_HEAD_LINE.test(line)) {
+        // Git 2.25 to 2.98 print the path's bytes as they are; one that is not UTF-8 is quoted here.
+        current.path = pathText(rawPath);
+        rawPath = null;
+      } else {
+        rawPath += `\n${line}`;
+        continue;
+      }
+    }
     if (line.startsWith('worktree ')) {
       finish();
-      current = {
-        // Git 2.25 to 2.98 print the path's bytes as they are; one that is not UTF-8 is quoted here.
-        path: pathText(decodePath(line.slice('worktree '.length))),
-        locked: false,
-        prunable: false,
-      };
+      rawPath = line.slice('worktree '.length);
+      current = { locked: false, prunable: false };
     } else if (!current) {
       // Nothing outside an entry.
     } else if (line === 'bare') {
