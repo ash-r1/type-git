@@ -690,6 +690,9 @@ export async function lfsUntrack(
  * Lock a file
  *
  * Wraps: `git lfs lock <path>`
+ *
+ * Runs with any {@link LfsMode}, `'disabled'` included: locks live on the LFS server and do not
+ * depend on LFS objects or the smudge filter.
  */
 export async function lfsLock(
   repo: WorktreeRepo,
@@ -707,10 +710,6 @@ export async function lfsLock(
   }
 
   args.push(checkedOperand('lfsLock', 'path', path));
-
-  if (state.lfsMode === 'disabled') {
-    throw new Error('LFS is disabled');
-  }
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -752,6 +751,8 @@ export async function lfsLock(
  * Unlock a file
  *
  * Wraps: `git lfs unlock <path>`
+ *
+ * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
  */
 export async function lfsUnlock(
   repo: WorktreeRepo,
@@ -788,10 +789,6 @@ export async function lfsUnlock(
     args.push(checkedOperand('lfsUnlock', 'pathOrId', pathOrId));
   }
 
-  if (state.lfsMode === 'disabled') {
-    return;
-  }
-
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
@@ -801,6 +798,8 @@ export async function lfsUnlock(
  * List locked files
  *
  * Wraps: `git lfs locks`
+ *
+ * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
  */
 export async function lfsLocks(
   repo: WorktreeRepo,
@@ -857,10 +856,6 @@ export async function lfsLocks(
 
   if (limit !== undefined) {
     args.push('--limit', String(limit));
-  }
-
-  if (state.lfsMode === 'disabled') {
-    return [];
   }
 
   const result = await runner.runOrThrow(context, args, {
