@@ -290,7 +290,9 @@ export async function lfsStatus(
   validateOptions('lfsStatus', opts);
   const result = await runner.runOrThrow(
     context,
-    ['lfs', 'status', '--json'],
+    // Git LFS keys the files by Git's quoted names; quotePath keeps a name that is not valid UTF-8
+    // quoted, so its bytes survive the JSON, whatever core.quotePath says.
+    ['-c', 'core.quotePath=true', 'lfs', 'status', '--json'],
     withoutCallEnv(opts),
   );
   return parseLfsStatusJson(result.stdout);
@@ -518,6 +520,10 @@ export async function lfsUninstall(
  * List LFS files in the repository
  *
  * Wraps: `git lfs ls-files`
+ *
+ * Git LFS writes the listing as JSON, which holds text only: a byte of a file name that is not
+ * valid UTF-8 arrives as U+FFFD, so such a `path` does not name the file. List the files with
+ * `lsFiles()` when names may not be UTF-8.
  */
 export async function lfsLsFiles(
   repo: WorktreeRepo,

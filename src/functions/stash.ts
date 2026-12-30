@@ -15,6 +15,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { withoutStaleAlternates } from '../internal/git-stderr.js';
+import { pathText, plainText } from '../internal/path-bytes.js';
 import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
@@ -255,7 +256,9 @@ const NUMSTAT = /^(\d+|-)\t(\d+|-)\t/;
 /** Parse `git stash show --raw --numstat -z` output: every raw record, then every numstat one. */
 export function parseStashShow(stdout: string): StashShowEntry[] {
   const fail = (message: string): never => {
-    throw new GitError('ParseError', `stashShow: ${message}`, { stdout });
+    throw new GitError('ParseError', `stashShow: ${plainText(message)}`, {
+      stdout: plainText(stdout),
+    });
   };
   const words = stdout.split('\0');
   if (words.pop() !== '') {
@@ -304,6 +307,12 @@ export function parseStashShow(stdout: string): StashShowEntry[] {
   }
   if (i !== words.length) {
     fail('unexpected trailing output');
+  }
+  for (const entry of entries) {
+    entry.path = pathText(entry.path);
+    if (entry.oldPath !== undefined) {
+      entry.oldPath = pathText(entry.oldPath);
+    }
   }
   return entries;
 }
@@ -374,14 +383,14 @@ export async function stashShow(
   if (opts?.index !== undefined) {
     args.push(stashEntry(opts.index, 'stashShow'));
   }
-  const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
+  const result = await runner.runNamesOrThrow(context, args, { signal: opts?.signal });
   try {
     return parseStashShow(result.stdout);
   } catch (error) {
     if (error instanceof GitError) {
       throw new GitError(error.kind, error.message, {
         argv: ['git', ...args],
-        stdout: result.stdout,
+        stdout: plainText(result.stdout),
         stderr: result.stderr,
       });
     }

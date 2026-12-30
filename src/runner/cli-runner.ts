@@ -43,6 +43,7 @@ import {
   planCredential,
 } from '../internal/credential-plan.js';
 import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
+import { decodeEscaped, plainText } from '../internal/path-bytes.js';
 import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
 
 /**
@@ -531,7 +532,11 @@ export type CliRunnerInternals = {
     args: string[],
     executable?: CompanionExecutable,
   ): string[];
-  mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null;
+  mapError(
+    result: RawResult | RawResult<Uint8Array>,
+    context: ExecutionContext,
+    argv: string[],
+  ): GitError | null;
   /** The environment a Git command starts with, before per-call overrides. */
   gitEnv(): Record<string, string>;
 };
@@ -1227,7 +1232,7 @@ export class CliRunner {
       const argv = executable
         ? [this.companionBinaries[executable], ...args]
         : this.buildArgv(context, args);
-      throw this.mapError(result as RawResult, context, argv);
+      throw this.mapError(result as RawResult | RawResult<Uint8Array>, context, argv);
     }
     return result;
   }
@@ -1565,7 +1570,17 @@ export class CliRunner {
   /**
    * Map Git result to GitError if needed
    */
-  public mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null {
+  public mapError(
+    given: RawResult | RawResult<Uint8Array>,
+    context: ExecutionContext,
+    argv: string[],
+  ): GitError | null {
+    // A call that read stdout as bytes (runBytes, runNames, strict `stdout: 'bytes'`) can end
+    // here, for example when a bound signal aborts it: the error's stdout is text either way.
+    const result: RawResult =
+      typeof given.stdout === 'string'
+        ? (given as RawResult)
+        : { ...given, stdout: plainText(decodeEscaped(given.stdout)) };
     if (result.aborted) {
       return new GitError('Aborted', 'Command was aborted', {
         argv,
@@ -1681,6 +1696,47 @@ export class CliRunner {
       throw error;
     }
 
+    return result;
+  }
+
+  /**
+   * {@link run} for a command whose stdout holds file names: see {@link runNamesOrThrow}.
+   */
+  public async runNames(
+    context: ExecutionContext,
+    args: string[],
+    opts?: RunOptions,
+  ): Promise<RawResult> {
+    if (this.exec.spawnBytes === undefined) {
+      return await this.run(context, args, opts);
+    }
+    const bytes = await this.runBytes(context, args, opts);
+    return { ...bytes, stdout: decodeEscaped(bytes.stdout) };
+  }
+
+  /**
+   * {@link runOrThrow} for a command whose stdout holds file names: stdout is read as bytes and
+   * decoded by `decodeEscaped()`, so a byte of a name that is not valid UTF-8 stays apart (see
+   * `internal/path-bytes.ts`). Pass each file name it holds through `pathText()` and any other
+   * text through `plainText()`. An execution adapter without `spawnBytes` reads stdout as text.
+   */
+  public async runNamesOrThrow(
+    context: ExecutionContext,
+    args: string[],
+    opts?: RunOptions,
+  ): Promise<RawResult> {
+    const result = await this.runNames(context, args, opts);
+    if (result.exitCode === 0 && !result.aborted) {
+      return result;
+    }
+    const error = this.mapError(
+      { ...result, stdout: plainText(result.stdout) },
+      context,
+      this.buildArgv(context, args),
+    );
+    if (error) {
+      throw error;
+    }
     return result;
   }
 }

@@ -22,6 +22,9 @@ function blameArgs(path: string, opts: BlameOpts | undefined): string[] {
     'blame.markIgnoredLines=true',
     '-c',
     'blame.markUnblamableLines=true',
+    // A file name that is not valid UTF-8 then arrives quoted, and keeps that form.
+    '-c',
+    'core.quotePath=true',
     'blame',
     '--porcelain',
     // Names and summaries come in UTF-8 whatever i18n.logOutputEncoding says.

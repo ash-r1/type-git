@@ -11,6 +11,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError, type RawResult } from '../core/types.js';
 import { reportsGitError, withoutStaleAlternates } from '../internal/git-stderr.js';
+import { pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 
@@ -98,16 +99,22 @@ function fileOf(name: string, revs: readonly string[], label = 'grep'): GrepFile
   if (revs.includes(name)) {
     return { path: '', rev: name };
   }
+  if (revs.length === 0) {
+    return { path: pathText(name) };
+  }
   let rev: string | undefined;
   for (const candidate of revs) {
     if (name.startsWith(`${candidate}:`) && (rev === undefined || candidate.length > rev.length)) {
       rev = candidate;
     }
   }
-  if (revs.length > 0 && rev === undefined) {
-    throw new GitError('ParseError', `${label}: ${name} does not start with a searched revision`);
+  if (rev === undefined) {
+    throw new GitError(
+      'ParseError',
+      `${label}: ${plainText(name)} does not start with a searched revision`,
+    );
   }
-  return rev === undefined ? { path: name } : { path: name.slice(rev.length + 1), rev };
+  return { path: pathText(name.slice(rev.length + 1)), rev };
 }
 
 const BINARY = /^Binary file (.*) matches$/s;
@@ -121,7 +128,7 @@ export function parseGrepOutput(
   const matches: GrepMatch[] = [];
   const binaryMatches: GrepFile[] = [];
   const fail = (message: string): never => {
-    throw new GitError('ParseError', `grep: ${message}`, { stdout });
+    throw new GitError('ParseError', `grep: ${plainText(message)}`, { stdout: plainText(stdout) });
   };
   let i = 0;
   let nul = stdout.indexOf('\0');
@@ -172,7 +179,7 @@ export function parseGrepOutput(
       ...fileOf(name, revs),
       line: Number(line),
       column: Number(column),
-      content: stdout.slice(columnEnd + 1, textEnd),
+      content: plainText(stdout.slice(columnEnd + 1, textEnd)),
     });
     i = textEnd + 1;
     afterBinaryReport = false;
@@ -248,19 +255,20 @@ export async function grep(
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   // The binary file report is a translated message, so it is read untranslated.
-  const result = await runner.run(context, args, {
+  const result = await runner.runNames(context, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
+  const plain = { ...result, stdout: plainText(result.stdout) };
   if (noMatch(result)) {
     return { matches: [], binaryMatches: [] };
   }
-  runner.checkResult(context, args, result);
-  throwOnReportedError(args, result);
+  runner.checkResult(context, args, plain);
+  throwOnReportedError(args, plain);
   try {
     return parseGrepOutput(result.stdout, revs, (opts?.binary ?? 'report') === 'report');
   } catch (error) {
-    throw withArgv(error, args, result.stdout, result.stderr);
+    throw withArgv(error, args, plain.stdout, plain.stderr);
   }
 }
 
@@ -284,26 +292,27 @@ export async function grepFiles(
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   // Error lines are recognised by their untranslated prefix.
-  const result = await runner.run(context, args, {
+  const result = await runner.runNames(context, args, {
     signal: opts?.signal,
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
+  const plain = { ...result, stdout: plainText(result.stdout) };
   if (noMatch(result)) {
     return [];
   }
-  runner.checkResult(context, args, result);
-  throwOnReportedError(args, result);
+  runner.checkResult(context, args, plain);
+  throwOnReportedError(args, plain);
   const names = result.stdout.split('\0');
   if (names.pop() !== '') {
     throw new GitError('ParseError', 'grepFiles: output does not end with NUL', {
       argv: ['git', ...args],
-      stdout: result.stdout,
+      stdout: plain.stdout,
       stderr: result.stderr,
     });
   }
   try {
     return names.map((name) => fileOf(name, revs, 'grepFiles'));
   } catch (error) {
-    throw withArgv(error, args, result.stdout, result.stderr);
+    throw withArgv(error, args, plain.stdout, plain.stderr);
   }
 }

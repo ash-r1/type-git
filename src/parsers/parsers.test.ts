@@ -123,18 +123,43 @@ describe('parseGitLog', () => {
 });
 
 describe('parseWorktreeList', () => {
+  it('reads a quoted lock reason with bytes that are not valid UTF-8 as one U+FFFD', () => {
+    // core.quotePath=false: the newline makes Git quote the reason, the bytes E2 82 stay raw
+    // (read with spawnBytes as U+DCE2 U+DC82).
+    const stdout = [
+      'worktree /r/l',
+      'HEAD 0000000000000000000000000000000000000000',
+      'detached',
+      'locked "a\uDCE2\uDC82\\nb"',
+      '',
+    ].join('\n');
+    expect(parseWorktreeList(stdout)[0]?.lockReason).toBe('a\uFFFD\nb');
+  });
+
+  it('reads the lines before HEAD or bare as the path, which Git prints unquoted', () => {
+    const oid = 'a'.repeat(40);
+    const stdout =
+      `worktree /w/new\n\nline\nbranch x\nHEAD 1234\nHEAD ${oid}\nbranch refs/heads/a\n\n` +
+      `worktree /w/b\nHEAD ${oid}\ndetached\n`;
+    expect(parseWorktreeList(stdout).map((worktree) => worktree.path)).toEqual([
+      '/w/new\n\nline\nbranch x\nHEAD 1234',
+      '/w/b',
+    ]);
+    expect(() => parseWorktreeList('worktree /w/cut\n')).toThrow(/no HEAD or bare line/);
+  });
+
   it('should parse worktree list --porcelain output', () => {
     const stdout = `worktree /path/to/main
-HEAD abc123
+HEAD abc1230000000000000000000000000000000000
 branch refs/heads/main
 
 worktree /path/to/feature
-HEAD def456
+HEAD def4560000000000000000000000000000000000
 branch refs/heads/feature
 locked
 
 worktree /path/to/detached
-HEAD 789ghi
+HEAD 7890000000000000000000000000000000000000
 detached
 `;
 
@@ -143,7 +168,7 @@ detached
 
     expect(worktrees[0]).toEqual({
       path: '/path/to/main',
-      head: 'abc123',
+      head: 'abc1230000000000000000000000000000000000',
       branch: 'refs/heads/main',
       locked: false,
       prunable: false,
@@ -151,7 +176,7 @@ detached
 
     expect(worktrees[1]).toEqual({
       path: '/path/to/feature',
-      head: 'def456',
+      head: 'def4560000000000000000000000000000000000',
       branch: 'refs/heads/feature',
       locked: true,
       prunable: false,
@@ -159,7 +184,7 @@ detached
 
     expect(worktrees[2]).toEqual({
       path: '/path/to/detached',
-      head: '789ghi',
+      head: '7890000000000000000000000000000000000000',
       branch: undefined,
       locked: false,
       prunable: false,
@@ -180,7 +205,7 @@ describe('parseWorktreeList reasons and the bare entry', () => {
       'locked "on usb\\ndrive \\"a\\""',
       '',
       'worktree /r/m',
-      'HEAD abc123',
+      'HEAD abc1230000000000000000000000000000000000',
       'detached',
       'locked',
       'prunable gitdir file points to non-existent location',
@@ -197,7 +222,7 @@ describe('parseWorktreeList reasons and the bare entry', () => {
       },
       {
         path: '/r/m',
-        head: 'abc123',
+        head: 'abc1230000000000000000000000000000000000',
         branch: undefined,
         locked: true,
         prunable: true,

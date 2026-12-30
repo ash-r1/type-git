@@ -380,6 +380,12 @@ from several calls: `commitEx()` (the new commit's hash, branch, subject and cou
 files with line counts, and the patch) and `branchDeleteEx()` (refuses to delete the branch a bare
 repository's HEAD points to).
 
+File names come back as Git stores them, decoded as UTF-8. A name whose bytes are not valid UTF-8
+(written in Latin-1 or Shift_JIS, for example) comes back in Git's C-quoted form, as
+`git status` prints it: `"caf\351.txt"`. Such a name cannot be passed back to another function,
+since arguments are sent to Git as UTF-8; a name that is itself such text (beginning with `"`)
+cannot be told apart from it.
+
 ### Errors
 
 Command functions reject with `GitError`. Its subclass `GitArgumentError` (kind

@@ -36,6 +36,11 @@ import { parseLines, parseWorktreeEntries, parseWorktreeList } from '../parsers/
  * HEAD; that entry is left out of the result, which has a `head` for every worktree. With
  * `includeBare`, it is returned too, as `{ path, bare: true }` (tell it apart with
  * `'bare' in entry`).
+ *
+ * A path that holds a newline is read whole on every Git release, also before Git 2.36 (which
+ * added `-z`): Git follows the path with its `HEAD` or `bare` line. Only a path holding a line
+ * that is `bare` or `HEAD` and a full object name is cut there. A path that is not valid
+ * UTF-8 comes back in Git's C-quoted form, as the functions that return file names give it.
  */
 export function worktreeList(
   repo: Repo,
@@ -61,7 +66,7 @@ export async function worktreeList(
 ): Promise<(Worktree | BareWorktree)[]> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
-  const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
+  const result = await runner.runNamesOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
   });
 

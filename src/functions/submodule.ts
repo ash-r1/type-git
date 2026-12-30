@@ -17,6 +17,7 @@ import type {
 import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
+import { pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { checkedPathList } from './shared.js';
 
@@ -36,14 +37,18 @@ import { checkedPathList } from './shared.js';
  * read them with `configGet`/`configList` on that file. A path that holds a newline (possible
  * only through a hand-edited `.gitmodules`) cannot be read from this output: its remainder
  * continues on lines of its own, which reject with a `ParseError`, are skipped when empty, or
- * read as further entries when they look like status lines.
+ * read as further entries when they look like status lines. When the rest of the line is not valid
+ * UTF-8, `pathAndDescribe` is that text in Git's C-quoted form (`"s\351 (v1.0)"`), as the
+ * functions that return file names give such a name, so its bytes can be read back. The whole field
+ * is quoted then, also when only the describe part (a tag name) is not UTF-8.
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
   const args = ['submodule', 'status'];
-  const result = await runner.run(context, args, { signal: opts?.signal });
-  runner.checkResult(context, args, result);
+  // Git prints the path's bytes as they are; read them so that a path that is not UTF-8 keeps them.
+  const result = await runner.runNames(context, args, { signal: opts?.signal });
+  runner.checkResult(context, args, { ...result, stdout: plainText(result.stdout) });
 
   const submodules: SubmoduleInfo[] = [];
   for (const line of result.stdout.split('\n')) {
@@ -52,12 +57,15 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     }
     // Format: <state><object ID> <path>[ (<describe>)]
     const head = /^([ +\-U])([a-f0-9]{40}(?:[a-f0-9]{24})?) /.exec(line);
-    const pathAndDescribe = head ? line.slice(head[0].length) : '';
+    // A field that is not valid UTF-8 comes back in Git's quoted form, as file names do.
+    const pathAndDescribe = head ? pathText(line.slice(head[0].length)) : '';
     if (!head || pathAndDescribe === '') {
       // A line that no state starts, such as the rest of a path that holds a newline.
-      throw new GitError('ParseError', `git submodule status printed an unknown line: ${line}`, {
-        stdout: result.stdout,
-      });
+      throw new GitError(
+        'ParseError',
+        `git submodule status printed an unknown line: ${plainText(line)}`,
+        { stdout: plainText(result.stdout) },
+      );
     }
     const state = SUBMODULE_STATES[head[1] as string] as SubmoduleState;
     // A conflicted gitlink is printed with the null object ID, which names no commit.

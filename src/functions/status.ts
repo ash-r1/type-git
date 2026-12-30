@@ -2,6 +2,7 @@ import { checkedBooleanOrNo, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines, parsePorcelainV2, parseRecords } from '../parsers/index.js';
 
@@ -94,7 +95,7 @@ export async function status(
     }
   }
 
-  const result = await runner.runOrThrow(context, args, {
+  const result = await runner.runNamesOrThrow(context, args, {
     signal: opts?.signal,
   });
 
@@ -128,10 +129,10 @@ function parseStatus(stdout: string): StatusPorcelain {
       continue;
     }
     if (line.startsWith('# branch.head ')) {
-      result.branch = line.slice(14);
+      result.branch = plainText(line.slice(14));
     }
     if (line.startsWith('# branch.upstream ')) {
-      result.upstream = line.slice(18);
+      result.upstream = plainText(line.slice(18));
     }
     const ab = line.match(/^# branch\.ab \+(\d+) -(\d+)$/);
     if (ab) {
