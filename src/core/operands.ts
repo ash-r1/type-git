@@ -256,8 +256,8 @@ export function checkedRevision(command: string, name: string, value: string): s
 /**
  * Return a branch-name operand unchanged, or throw when it is empty or option-like.
  *
- * For the existing branch that `branch -d`, `branch -m` and `--set-upstream-to` name: Git finds no
- * branch named '' in any repository.
+ * For the existing branch that `branch -d`, `branch -m` and `branch -c` name: Git finds no branch
+ * named '' in any repository. (`--set-upstream-to <upstream> ''` reads '' as the current branch.)
  */
 export function checkedBranchOperand(command: string, name: string, value: string): string {
   requireString(command, name, value);

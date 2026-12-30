@@ -174,6 +174,7 @@ describe('option constraints against independent Git executions', () => {
       }
     }
     expect(raw(['-C', root, 'init', '-q', '']).status).not.toBe(0);
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     await expect(tg.init(git, '')).rejects.toBeInstanceOf(GitArgumentError);
   });
 

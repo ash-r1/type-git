@@ -1,4 +1,9 @@
-import type { NewBranchName, RefSortKey } from '../core/literal-values.js';
+import type {
+  ExistingBranchName,
+  NewBranchName,
+  NonEmptyRevision,
+  RefSortKey,
+} from '../core/literal-values.js';
 import {
   checkedBooleanOrNo,
   checkedBranchOperand,
@@ -279,6 +284,12 @@ export async function branchCreate(
  * await git.branchSetUpstream(repo, 'topic', 'origin/main');
  * ```
  */
+export function branchSetUpstream<U extends string>(
+  repo: Repo,
+  branch: string,
+  upstream: NonEmptyRevision<U>,
+  opts?: ExecOpts,
+): Promise<void>;
 export async function branchSetUpstream(
   repo: Repo,
   branch: string,
@@ -314,6 +325,11 @@ export async function branchSetUpstream(
  * await git.branchUnsetUpstream(repo, 'topic');
  * ```
  */
+export function branchUnsetUpstream<B extends string>(
+  repo: Repo,
+  branch: ExistingBranchName<B>,
+  opts?: ExecOpts,
+): Promise<void>;
 export async function branchUnsetUpstream(
   repo: Repo,
   branch: string,
@@ -352,6 +368,11 @@ export async function branchUnsetUpstream(
  * commit can go at the next gc). Restore the branch with
  * `raw(repo, ['update-ref', 'refs/heads/<name>', <commit>])`, or push it again from a clone.
  */
+export function branchDelete<N extends string>(
+  repo: Repo,
+  name: ExistingBranchName<N>,
+  opts?: BranchDeleteOpts & ExecOpts,
+): Promise<void>;
 export async function branchDelete(
   repo: Repo,
   name: string,
@@ -386,9 +407,9 @@ export async function branchDelete(
  * A literal `newName` that Git refuses as a branch name in every repository is a type error (see
  * `NewBranchName`).
  */
-export function branchRename<T extends string>(
+export function branchRename<T extends string, O extends string = string>(
   repo: Repo,
-  oldName: string,
+  oldName: ExistingBranchName<O>,
   newName: NewBranchName<T>,
   opts?: BranchRenameOpts & ExecOpts,
 ): Promise<void>;
@@ -434,9 +455,9 @@ export async function branchRename(
  * await git.branchCopy(repo, 'topic', 'topic-backup');
  * ```
  */
-export function branchCopy<T extends string>(
+export function branchCopy<T extends string, O extends string = string>(
   repo: Repo,
-  oldName: string,
+  oldName: ExistingBranchName<O>,
   newName: NewBranchName<T>,
   opts?: BranchCopyOpts & ExecOpts,
 ): Promise<void>;

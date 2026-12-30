@@ -332,6 +332,7 @@ describe('status and commit path operands', () => {
     );
     // @ts-expect-error -- the literal fixup suboption is refused in the types too.
     await expect(tg.commit(repo, { fixup: 'x:HEAD' })).rejects.toThrow(GitArgumentError);
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     await expect(tg.commit(repo, { fixup: '', amend: true, resetAuthor: true })).rejects.toThrow(
       GitArgumentError,
     );

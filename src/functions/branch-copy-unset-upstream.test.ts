@@ -74,6 +74,7 @@ describe('branchUnsetUpstream', () => {
 
   it('refuses an empty name, which Git reads as the current branch, before running Git', async () => {
     await branchSetUpstream(repo, 'main', 'topic');
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     await expect(branchUnsetUpstream(repo, '')).rejects.toBeInstanceOf(GitArgumentError);
     await expect(branchUnsetUpstream(repo, '-d')).rejects.toBeInstanceOf(GitArgumentError);
     expect(await config('branch.main.merge')).toBe('refs/heads/topic');
@@ -131,6 +132,7 @@ describe('branchCopy', () => {
   });
 
   it('refuses names Git would read as options or refuse as branch names', async () => {
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     await expect(branchCopy(repo, '', 'copy')).rejects.toBeInstanceOf(GitArgumentError);
     await expect(branchCopy(repo, '-f', 'copy')).rejects.toBeInstanceOf(GitArgumentError);
     // @ts-expect-error -- a literal that is never a branch name is a type error

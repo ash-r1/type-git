@@ -1,3 +1,4 @@
+import type { ExistingBranchName } from '../../core/literal-values.js';
 import { checkedBranchOperand } from '../../core/operands.js';
 import type { BranchDeleteOpts, Repo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../../core/types.js';
@@ -32,6 +33,11 @@ const BRANCH_DELETE_OPTION_KEYS = [
  *
  * @throws GitArgumentError when `name` may name the branch HEAD points to in a bare repository.
  */
+export function branchDeleteEx<N extends string>(
+  repo: Repo,
+  name: ExistingBranchName<N>,
+  options?: BranchDeleteOpts & ExecOpts,
+): Promise<void>;
 export async function branchDeleteEx(
   repo: Repo,
   name: string,

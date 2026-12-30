@@ -47,6 +47,22 @@ type Checked<T, Valid, Reason extends string> = IsLiteral<T> extends true
   : T;
 
 /**
+ * `T`, or `RefusedLiteral<Reason>` when `T` is the literal `''` (or a union of literals holding it):
+ * for an argument Git refuses when it is empty. A `string` variable is not checked.
+ */
+export type NonEmptyLiteral<T, Reason extends string> = Checked<
+  T,
+  '' extends T ? false : true,
+  Reason
+>;
+
+/** A revision argument: Git rejects an empty revision in every repository. */
+export type NonEmptyRevision<T> = NonEmptyLiteral<T, 'Git rejects an empty revision'>;
+
+/** An existing branch name: Git finds no branch with an empty name. */
+export type ExistingBranchName<T> = NonEmptyLiteral<T, 'Git finds no branch with an empty name'>;
+
+/**
  * Whether `T` is `true` itself (not `boolean` and not possibly undefined). Without
  * `strictNullChecks`, `undefined` (a flag left out) is assignable to `true` and an explicit
  * `undefined` is inferred as `any`, so there the flag must also be neither wider than `true` nor
@@ -123,13 +139,15 @@ export type CommitAuthor<T> = Checked<
 >;
 
 /**
- * A `commit` fixup: `T`, or `RefusedLiteral` when the literal starts with letters and a colon that are not
- * `amend:` or `reword:`, which Git refuses as an unknown option.
+ * A `commit` fixup: `T`, or `RefusedLiteral` when the literal is empty or starts with letters and a
+ * colon that are not `amend:` or `reword:`, which Git refuses as an unknown option.
  */
 export type CommitFixup<T> = Checked<
   Exclude<T, undefined>,
-  StringCallbackLiteral<Exclude<T, undefined>, 'commit-fixup'>,
-  'the only fixup suboptions are amend: and reword:'
+  '' extends Exclude<T, undefined>
+    ? false
+    : StringCallbackLiteral<Exclude<T, undefined>, 'commit-fixup'>,
+  'Git rejects an empty fixup commit; the only fixup suboptions are amend: and reword:'
 >;
 
 /**

@@ -1,5 +1,6 @@
 import type { LogLineRangeLiteral } from '../constraints/log-line-range.js';
 import { validLogLineRange } from '../constraints/log-line-range.js';
+import type { NonEmptyRevision } from '../core/literal-values.js';
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Commit, LogLineRangeOpts, LogOpts, Repo } from '../core/repo.js';
@@ -7,6 +8,9 @@ import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
 import { checkedPathList } from './shared.js';
+
+/** The `ref` option: a literal `''` is a type error, as Git rejects an empty revision. */
+type RefLiteral<Ref> = { ref?: NonEmptyRevision<Ref> | undefined };
 
 /**
  * Get commit log
@@ -18,6 +22,10 @@ import { checkedPathList } from './shared.js';
  * const commits = await git.log(repo, { maxCount: 10 });
  * ```
  */
+export function log<Ref extends string = string>(
+  repo: Repo,
+  opts?: LogOpts & ExecOpts & RefLiteral<Ref>,
+): Promise<Commit[]>;
 export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
   return readLog(repo, 'log', opts, []);
 }
@@ -59,10 +67,13 @@ type LineRanges<R> = R extends string
  * const commits = await git.logLineRange(repo, '10,20:src/index.ts', { maxCount: 5 });
  * ```
  */
-export function logLineRange<const R extends string | readonly string[]>(
+export function logLineRange<
+  const R extends string | readonly string[],
+  Ref extends string = string,
+>(
   repo: Repo,
   ranges: R & LineRanges<R>,
-  opts?: LogLineRangeOpts & ExecOpts,
+  opts?: LogLineRangeOpts & ExecOpts & RefLiteral<Ref>,
 ): Promise<Commit[]>;
 export async function logLineRange(
   repo: Repo,

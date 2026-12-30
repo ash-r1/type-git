@@ -90,39 +90,51 @@ describe('convenience APIs keep empty revisions and option values', () => {
       ['reset', '--hard', '', '--'],
     ],
     ['diff target', (r) => tg.diff(r, empty), ['diff', '']],
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     ['log ref', (r) => tg.log(r, { ref: '' }), ['log', '']],
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     ['show object', (r) => tg.show(r, ''), ['show', '--no-color', '']],
     [
       'show object with a format',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.show(r, '', { format: '%H' }),
       ['show', '--format=%H', ''],
     ],
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     ['merge branch', (r) => tg.merge(r, ''), ['merge', '']],
     [
       'merge branch with squash',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.merge(r, '', { squash: true }),
       ['merge', '--squash', ''],
     ],
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     ['branch delete name', (r) => tg.branchDelete(r, ''), ['branch', '-d', '']],
     [
       'branch force delete name',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.branchDelete(r, '', { force: true }),
       ['branch', '-D', ''],
     ],
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     ['branchDeleteEx name', (r) => tg.branchDeleteEx(r, ''), ['branch', '-d', '']],
     [
       'remote-tracking branch delete name',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.branchDelete(r, '', { remote: true }),
       ['branch', '-r', '-d', ''],
     ],
     [
       'branch rename old name',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.branchRename(r, '', 'renamed'),
       ['branch', '-m', '', 'renamed'],
     ],
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     ['branch copy old name', (r) => tg.branchCopy(r, '', 'copied'), ['branch', '-c', '', 'copied']],
     [
       'branch upstream',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.branchSetUpstream(r, 'main', ''),
       ['branch', '--set-upstream-to=', 'main'],
     ],
@@ -159,6 +171,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
     ],
     [
       'commit fixup',
+      // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
       (r) => tg.commit(r, { fixup: '', allowEmpty: true }),
       ['commit', '--allow-empty', '--fixup', ''],
     ],
@@ -267,6 +280,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
   it('keeps the legacy merge control call with an empty branch', async () => {
     // merge(repo, '', { abort: true }) runs `git merge --abort` before the branch is checked, so
     // Git (not the empty-branch check) reports that no merge is in progress.
+    // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
     const error = await tg.merge(repo, '', { abort: true }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GitError);
     expect(error).not.toBeInstanceOf(GitArgumentError);

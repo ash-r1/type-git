@@ -1,4 +1,4 @@
-import type { NewBranchName } from '../core/literal-values.js';
+import type { NewBranchName, NonEmptyRevision } from '../core/literal-values.js';
 import { checkedNewBranchName, checkedRevision } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type {
@@ -502,6 +502,11 @@ export async function stashCreate(
  * Git 2.43 and later refuse a commit that is not shaped like a stash commit; older Git stores any
  * commit. Storing the commit that is already the newest entry adds nothing.
  */
+export function stashStore<C extends string>(
+  repo: WorktreeRepo,
+  commit: NonEmptyRevision<C>,
+  opts?: StashStoreOpts & ExecOpts,
+): Promise<void>;
 export async function stashStore(
   repo: WorktreeRepo,
   commit: string,
