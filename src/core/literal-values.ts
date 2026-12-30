@@ -6,8 +6,9 @@
  * of literals (`string`, a branded string, a template literal type with a hole) is returned
  * unchanged: the runtime check refuses it before Git runs.
  *
- * A caller generic over the value (`<S extends string>(s: S)`) cannot be checked, so it passes
- * the type argument explicitly, as in `branchCreate<string>(repo, name)`.
+ * A caller generic over the value (`<S extends string>(s: S)`) cannot be checked. The empty-value
+ * checks (`NonEmptyLiteral` and the types built on it) accept it like a plain `string`; the others
+ * need the type argument named, as in `branchCreate<string>(repo, name)`.
  */
 import type { CommitAuthorLiteral, CommitDateLiteral } from '../constraints/commit-ident-types.js';
 import type { RefSortKeyLiteral } from '../constraints/ref-format-types.js';

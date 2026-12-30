@@ -13,6 +13,7 @@
 import type { EnvInheritance } from './env.js';
 import { hasLocalChangesRefusal, hasNotRepository, hasUnresolvedConflict } from './error-states.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
+import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
 import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
 import { redactArgv, redactMessageUrls, redactText } from './redact.js';
@@ -52,8 +53,8 @@ export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
  * omitting the word runs a different command, so APIs that take an optional revision use this
  * type to reject `''` written in the source. A value typed as plain `string` still compiles and is
  * refused at runtime with `GitArgumentError`; to leave the revision out, pass `undefined`.
- * A caller generic over the operand (`<S extends string>(s: S)`) cannot be proven nonempty, so it
- * passes the type argument explicitly, as in `reset<string>(repo, s)`.
+ * A union of literals holding `''` is refused too, and a caller generic over the operand
+ * (`<S extends string>(s: S)`) compiles like a plain `string`.
  *
  * @example
  * ```typescript
@@ -62,7 +63,7 @@ export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
  * await git.reset(repo, ''); // type error
  * ```
  */
-export type NonEmptyOperand<T extends string> = T extends '' ? never : T;
+export type NonEmptyOperand<T extends string> = NonEmptyRevision<T>;
 
 /**
  * Validates and converts a string to NonEmptyString.
