@@ -31,12 +31,31 @@ export type CloneOpts = CheckedOptions<
     // New options
     /** Be more verbose */
     verbose?: boolean;
-    /** Operate quietly (suppress progress reporting) */
+    /**
+     * Operate quietly (`--quiet`). With `progress: true` Git still reports the remote's progress
+     * ("remote: Counting objects"), but not receiving objects.
+     */
     quiet?: boolean;
-    /** Reject cloning a shallow repository */
+    /**
+     * Report transfer progress (`--progress`); `false` passes `--no-progress`. Git reports it to a
+     * pipe only with `--progress` (see `quiet`). Left out, `--progress` is passed when
+     * `onProgress` or `onLfsProgress` is given. Updating files after the transfer is reported
+     * whatever this says (`quiet` suppresses it), and a clone of a local path copies the objects
+     * without a transfer to report (use a `file://` URL for one). Git LFS progress for
+     * `onLfsProgress` is asked for separately.
+     */
+    progress?: boolean;
+    /** Reject cloning a shallow repository. Needs Git 2.32 or later. */
     rejectShallow?: boolean;
-    /** Clone from a local repository (use hard links) */
-    local?: boolean;
+    /**
+     * How to clone a repository given as a local path. `true` passes `--local` (copy or hard-link
+     * the object directory, Git's default for a path). `'no'` passes `--no-local`: Git fetches
+     * the objects over the transport and writes them into packs, without hard links, as for a
+     * `file://` URL; `noHardlinks` and `shared` then have no effect, `depth` and the other shallow
+     * options apply, and `filter` is sent to the source (which needs `uploadpack.allowFilter`).
+     * `false` passes nothing and leaves Git's default.
+     */
+    local?: boolean | 'no';
     /** Don't use hard links for local clone */
     noHardlinks?: boolean;
     /**
@@ -88,7 +107,7 @@ export type CloneOpts = CheckedOptions<
     ipv6?: boolean;
     /** A partial clone filter specification (e.g., 'blob:none') */
     filter?: string;
-    /** Also apply the partial clone filter to submodules */
+    /** Also apply the partial clone filter to submodules. Needs Git 2.36 or later. */
     alsoFilterSubmodules?: boolean;
     /** Clone submodules from their remote tracking branch */
     remoteSubmodules?: boolean;
@@ -97,9 +116,10 @@ export type CloneOpts = CheckedOptions<
     /**
      * Clone only this revision and detach HEAD at it (`--revision`, Git 2.49+). Git creates no
      * local branch, remote-tracking refs or tags. Cannot be combined with `branch` or `mirror`.
+     * An empty value is refused: Git would detach HEAD at the remote's default branch instead.
      */
     revision?: string;
-    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.44+; `reftable` 2.45+) */
     refFormat?: 'files' | 'reftable';
     /**
      * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
@@ -111,7 +131,7 @@ export type CloneOpts = CheckedOptions<
     /**
      * Download bundles from this URI before fetching from the origin (`--bundle-uri`, Git 2.38+).
      * A failed download only warns. Cannot be combined with `depth`, `shallowSince` or
-     * `shallowExclude`.
+     * `shallowExclude`. An empty value is refused, because Git ignores it.
      */
     bundleUri?: string;
   },
@@ -125,6 +145,7 @@ export type InitOpts = CheckedOptions<
   {
     // Existing options
     bare?: boolean;
+    /** Name of the initial branch (`--initial-branch`). Needs Git 2.28 or later. */
     initialBranch?: string;
     /** Store .git directory at specified path instead of inside the repository */
     separateGitDir?: string;
@@ -151,9 +172,12 @@ export type InitOpts = CheckedOptions<
     shared?: boolean | 'umask' | 'group' | 'all' | 'world' | 'everybody' | number;
     /** Operate quietly (suppress output) */
     quiet?: boolean;
-    /** Specify the hash algorithm to use (sha1 or sha256) */
+    /**
+     * Specify the hash algorithm to use (sha1 or sha256). Needs Git 2.27 or later; `sha256` needs
+     * Git 2.29 or later (Git 2.27 and 2.28 refuse it unless built with SHA-256 enabled).
+     */
     objectFormat?: 'sha1' | 'sha256';
-    /** Ref storage format of the new repository (`--ref-format`, Git 2.45+) */
+    /** Ref storage format of the new repository (`--ref-format`, Git 2.44+; `reftable` 2.45+) */
     refFormat?: 'files' | 'reftable';
   },
   'init'

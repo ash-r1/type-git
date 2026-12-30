@@ -74,8 +74,20 @@ export async function commit(
     args.push('--no-verify');
   }
 
-  if (opts?.gpgSign) {
+  checkedOptionChoice(
+    'commit',
+    'gpgSign',
+    opts?.gpgSign,
+    typeof opts?.gpgSign === 'boolean' ||
+      (typeof opts?.gpgSign === 'string' && opts.gpgSign !== ''),
+    "a boolean, a non-empty key ID or 'no'",
+  );
+  if (opts?.gpgSign === 'no') {
+    args.push('--no-gpg-sign');
+  } else if (opts?.gpgSign === true) {
     args.push('-S');
+  } else if (typeof opts?.gpgSign === 'string') {
+    args.push(`-S${opts.gpgSign}`);
   }
   if (opts?.noGpgSign) {
     args.push('--no-gpg-sign');

@@ -1,3 +1,4 @@
+import type { NonEmptyRevision } from '../core/literal-values.js';
 import {
   checkedBooleanOrNo,
   checkedOptionChoice,
@@ -20,6 +21,11 @@ import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.
  * error's context); read the conflicted paths with `status()`. Use `mergeEx()` for the
  * new HEAD, whether it was a fast-forward, and the conflicted paths as a result.
  *
+ * Without a branch, `git merge` merges the current branch's upstream (Git's
+ * `merge.defaultToUpstream`, on by default): `merge(repo)` or `merge(repo, opts)`. Git fails when
+ * the branch has no upstream or that setting is off. Options whose `abort`, `continue` and
+ * `quit` are all false or missing start such a merge too.
+ *
  * To conclude a merge in progress, pass only the options: `merge(repo, { continue: true })`.
  * `continue` runs `git -c core.editor=: merge --continue`, which commits the prepared message
  * as it is; with `commit.cleanup` set to `whitespace` or `verbatim`, its comment lines stay in
@@ -28,31 +34,31 @@ import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.
  * @example
  * ```typescript
  * await git.merge(repo, 'feature-branch');
+ * await git.merge(repo); // the upstream
  * await git.merge(repo, { abort: true });
  * ```
  */
 export function merge(repo: WorktreeRepo, opts: MergeControlOpts): Promise<MergeOutput>;
-export function merge(
+export function merge(repo: WorktreeRepo, opts?: MergeOpts & ExecOpts): Promise<MergeOutput>;
+export function merge<B extends string>(
   repo: WorktreeRepo,
-  branch: string,
+  branch: NonEmptyRevision<B>,
   opts?: MergeOpts & ExecOpts,
 ): Promise<MergeOutput>;
 export async function merge(
   repo: WorktreeRepo,
-  branchOrOpts: string | MergeControlOpts,
+  branchOrOpts?: string | MergeControlOpts | (MergeOpts & ExecOpts),
   maybeOpts?: MergeOpts & ExecOpts,
 ): Promise<MergeOutput> {
-  let branch: string;
+  // undefined: no branch, so Git merges the upstream.
+  let branch: string | undefined;
   let opts: (MergeOpts & ExecOpts) | undefined;
-  if (typeof branchOrOpts === 'object' && branchOrOpts !== null) {
+  if (branchOrOpts === undefined || (typeof branchOrOpts === 'object' && branchOrOpts !== null)) {
     if (maybeOpts !== undefined) {
       throw new GitArgumentError('merge: pass the options once, without a branch');
     }
     opts = branchOrOpts;
-    if (!(opts.abort || opts.continue || opts.quit)) {
-      throw new GitArgumentError('merge: without a branch, pass abort, continue or quit');
-    }
-    branch = '';
+    branch = undefined;
   } else {
     branch = branchOrOpts;
     opts = maybeOpts;
@@ -83,6 +89,11 @@ export async function merge(
     const result = await runner.runOrThrow(context, ['merge', '--quit'], withoutCallEnv(opts));
     return { raw: result.stdout };
   }
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same values.
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
   const args = ['merge'];
 
   // Existing options
@@ -122,7 +133,8 @@ export async function merge(
     args.push('-s', checkedOptionValue('merge', 'strategy', opts.strategy));
   }
 
-  if (opts?.strategyOption) {
+  // An empty strategy option is passed on; Git refuses `-X ''` once it runs a merge strategy.
+  if (opts?.strategyOption !== undefined) {
     const strategyOpts = Array.isArray(opts.strategyOption)
       ? opts.strategyOption
       : [opts.strategyOption];
@@ -186,6 +198,14 @@ export async function merge(
     args.push('--quiet');
   }
 
+  // Git reports rename detection to a pipe only with --progress (updating files it reports
+  // regardless); an explicit `progress` wins.
+  if (progress === true || (progress === undefined && onProgress)) {
+    args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
+  }
+
   if (opts?.allowUnrelatedHistories) {
     args.push('--allow-unrelated-histories');
   }
@@ -228,12 +248,16 @@ export async function merge(
   }
 
   // Git cannot merge an empty word ("not something we can merge").
-  args.push(checkedRevision('merge', 'branch', branch));
+  if (branch !== undefined) {
+    args.push(checkedRevision('merge', 'branch', branch));
+  }
 
   // A merge that stops on conflicts exits 1 with CONFLICT lines on stdout: the runner classifies
   // that as category 'conflict'.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
   return { raw: result.stdout };

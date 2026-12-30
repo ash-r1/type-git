@@ -1,3 +1,4 @@
+import type { NonEmptyRevision } from '../core/literal-values.js';
 import { checkedBooleanOrNo, checkedOptionChoice, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Repo, ShowOpts } from '../core/repo.js';
@@ -18,6 +19,11 @@ import { repoStateOf } from '../internal/repo-state.js';
  * const commitInfo = await git.show(repo, 'abc123');
  * ```
  */
+export function show<O extends string>(
+  repo: Repo,
+  object: NonEmptyRevision<O>,
+  opts?: ShowOpts & ExecOpts,
+): Promise<string>;
 export async function show(
   repo: Repo,
   object: string,

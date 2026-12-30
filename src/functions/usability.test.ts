@@ -1,5 +1,5 @@
 /**
- * Real-Git tests for usability fixes: merge control without a branch, status enum values,
+ * Real-Git tests for usability fixes: merge without a branch, status enum values,
  * log paths, the message of a stash pop conflict, and strict argument errors.
  */
 
@@ -18,6 +18,7 @@ import { clone } from './git/clone.js';
 import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { log } from './log.js';
+import { merge as mergeOnce } from './merge.js';
 import { pull } from './pull.js';
 import { push } from './push.js';
 import { raw } from './repository.js';
@@ -87,12 +88,99 @@ describe('usability fixes', () => {
     expect(await run(repo, ['rev-list', '--parents', '-n', '1', 'HEAD'])).toMatch(/^\S+ \S+ \S+$/);
   });
 
-  it('merge without a branch needs abort, continue or quit', async () => {
+  it('merge without a branch merges the upstream, as git merge does', async () => {
     const repo = await fresh();
-    // @ts-expect-error: a control option is required without a branch
-    await expect(merge(repo, {})).rejects.toThrow(GitArgumentError);
+    const base = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['checkout', '-q', '-b', 'topic']);
+    await writeFile(join(repo.workdir, 'f'), 'topic\n');
+    await run(repo, ['commit', '-q', '-am', 'topic change']);
+    const tip = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['checkout', '-q', 'main']);
+    // No upstream yet: Git refuses, and type-git leaves that to Git.
+    await expect(mergeOnce(repo)).rejects.toThrow(GitError);
+    await expect(merge(repo, {})).rejects.toThrow(GitError);
+    // A local branch can be the upstream (branch.main.remote is '.').
+    await run(repo, ['branch', '-q', '--set-upstream-to=topic']);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await mergeOnce(repo, { ff: 'only' });
+    expect(await run(repo, ['rev-parse', 'HEAD'])).toBe(tip);
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await mergeOnce(repo);
+    expect(await run(repo, ['rev-parse', 'HEAD'])).toBe(tip);
+    // Control flags that are all false start the merge too, as `git merge` with no flag does.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await mergeOnce(repo, { abort: false, continue: false, quit: false });
+    expect(await run(repo, ['rev-parse', 'HEAD'])).toBe(tip);
+    // With several branch.main.merge values Git merges them all; here it fast-forwards to the
+    // descendant, which @{upstream} (the first value) is not.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['branch', '-q', '-f', 'first', base]);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
+    await run(repo, ['config', '--add', 'branch.main.merge', 'refs/heads/topic']);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    // Git maps each value through the remote's fetch refspecs first, for `.` too, and uses the
+    // last branch.main.remote. A `$` in the branch name is kept as it is.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['branch', '-q', '-f', 'topic$&', base]);
+    await run(repo, ['update-ref', 'refs/remotes/local/first', base]);
+    await run(repo, ['update-ref', 'refs/remotes/local/topic$&', tip]);
+    await run(repo, ['config', 'remote...fetch', '+refs/heads/*:refs/remotes/local/*']);
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
+    await run(repo, ['config', '--add', 'branch.main.merge', 'refs/heads/topic$&']);
+    await run(repo, ['config', 'branch.main.remote', 'elsewhere']);
+    await run(repo, ['config', '--add', 'branch.main.remote', '.']);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: tip, fastForward: true });
+    // A fast-forward to an existing merge commit whose first parent is HEAD is still one.
+    const existing = (
+      await raw(repo, [
+        'commit-tree',
+        `${tip}^{tree}`,
+        '-p',
+        base,
+        '-p',
+        tip,
+        '-m',
+        'existing merge',
+      ])
+    ).stdout.trim();
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['update-ref', 'refs/remotes/local/topic$&', existing]);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: existing, fastForward: true });
+    // A merge commit is no fast-forward, with several upstreams too.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await writeFile(join(repo.workdir, 'g'), 'main\n');
+    await run(repo, ['add', 'g']);
+    await run(repo, ['commit', '-q', '-m', 'main change']);
+    // A symbolic ref to main also points at the new merge commit.
+    await run(repo, ['symbolic-ref', 'refs/heads/main-alias', 'refs/heads/main']);
+    const made = await merge(repo, { message: 'merge upstreams' });
+    expect(made).toMatchObject({ success: true, fastForward: false });
+    await run(repo, ['config', '--unset-all', 'branch.main.remote']);
+    await run(repo, ['config', 'branch.main.remote', '.']);
+    await run(repo, ['config', '--unset', 'remote...fetch']);
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/heads/topic']);
+    // With a single upstream, a ref a post-merge hook points at the merge commit does not count.
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await writeFile(join(repo.workdir, 'g'), 'main again\n');
+    await run(repo, ['add', 'g']);
+    await run(repo, ['commit', '-q', '-m', 'main change again']);
+    const hook = join(repo.workdir, '.git', 'hooks', 'post-merge');
+    await writeFile(hook, '#!/bin/sh\ngit update-ref refs/heads/hooked HEAD\n', { mode: 0o755 });
+    expect(await merge(repo, { message: 'merge topic' })).toMatchObject({
+      success: true,
+      fastForward: false,
+    });
+    expect(await run(repo, ['rev-parse', 'refs/heads/hooked'])).toBe(
+      await run(repo, ['rev-parse', 'HEAD']),
+    );
+    await rm(hook);
     // @ts-expect-error: no options after an options object
     await expect(merge(repo, { abort: true }, {})).rejects.toThrow(GitArgumentError);
+    // @ts-expect-error: no options after an options object
+    await expect(mergeOnce(repo, {}, {})).rejects.toThrow(GitArgumentError);
   });
 
   it('status refuses an unknown untracked or ignored mode', async () => {
@@ -247,7 +335,7 @@ describe('usability fixes', () => {
     expect(await run(repo, ['diff', '--cached', '--name-only', '--', 'f1'])).toBe('');
   });
 
-  it('pull with an empty refspec string adds none, as fetch does', async () => {
+  it('pull with an empty refspec string needs a remote, as a refspec does', async () => {
     const origin = await fresh();
     const copy = (await clone(
       git,
@@ -256,7 +344,10 @@ describe('usability fixes', () => {
     )) as WorktreeRepo;
     await writeFile(join(origin.workdir, 'f'), 'next\n');
     await run(origin, ['commit', '-q', '-am', 'next']);
-    await pull(copy, { refspec: '' });
+    // Git would read a lone '' as the repository.
+    await expect(pull(copy, { refspec: '' } as never)).rejects.toThrow(GitArgumentError);
+    // With the remote, Git pulls the remote's HEAD.
+    await pull(copy, { remote: 'origin', refspec: '' });
     expect(await run(copy, ['log', '-1', '--format=%s'])).toBe('next');
   });
 });

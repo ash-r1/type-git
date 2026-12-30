@@ -26,12 +26,14 @@ export * from './core/index.js';
 export { add } from './functions/add.js';
 export { blame } from './functions/blame.js';
 export {
+  branchCopy,
   branchCreate,
   branchCurrent,
   branchDelete,
   branchList,
   branchRename,
   branchSetUpstream,
+  branchUnsetUpstream,
 } from './functions/branch.js';
 export { cherry } from './functions/cherry.js';
 export { cherryPick } from './functions/cherry-pick.js';
@@ -53,6 +55,7 @@ export {
 export { describe } from './functions/describe.js';
 export { diff, hasDiff } from './functions/diff.js';
 export {
+  branchDeleteEx,
   commitEx,
   type DiffExEntry,
   type DiffExOpts,
@@ -86,7 +89,8 @@ export { openAnyRepo, openBareRepo, openRepo } from './functions/git/open.js';
 export { version } from './functions/git/version.js';
 export { grep, grepFiles } from './functions/grep.js';
 export { setLfsMode } from './functions/lfs.js';
-export { log } from './functions/log.js';
+export type { LineRange } from './functions/log.js';
+export { log, logLineRange } from './functions/log.js';
 export { lsRemote } from './functions/ls-remote.js';
 export { merge } from './functions/merge.js';
 export { mv } from './functions/mv.js';

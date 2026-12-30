@@ -1,6 +1,6 @@
 {
   "name": "type-git",
-  "version": "0.12.17",
+  "version": "0.12.20",
   "description": "Type-safe Git wrapper library with LFS support, progress tracking, and abort control for Node.js/Deno/Bun",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -97,6 +97,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "size:check": "node scripts/size-budget.mjs",
+    "type-cost:check": "node scripts/light-type-cost.mjs",
     "test": "vitest",
     "test:ci": "vitest run",
     "test:bun": "bun test --timeout 30000 test/bun/",

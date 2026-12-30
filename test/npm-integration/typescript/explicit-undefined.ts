@@ -12,6 +12,7 @@
 import type {
   AddOpts,
   BlameOpts,
+  BranchCopyOpts,
   BranchCreateOpts,
   BranchDeleteOpts,
   BranchOpts,
@@ -64,8 +65,10 @@ import type {
   LfsStatusOpts,
   LfsTrackOpts,
   LfsUnlockOpts,
+  LogLineRangeOpts,
   LogOpts,
   LsRemoteOpts,
+  LsFilesOpts,
   LsTreeOpts,
   MergeBaseOpts,
   MergeControlOpts,
@@ -158,7 +161,7 @@ function expectType<T>(_value: T): void {}
 /** The optional keys of `O` (of any union member) that refuse an explicit `undefined`. */
 type RefusesUndefined<O> = O extends unknown
   ? {
-      [K in keyof O]-?: Partial<Pick<O, K>> extends Pick<O, K>
+      [K in keyof O]-?: {} extends Pick<O, K>
         ? undefined extends Required<O>[K]
           ? never
           : K
@@ -171,6 +174,7 @@ expectType<true>(true as NoneRefuse<DenoContextOptions>);
 expectType<true>(true as NoneRefuse<WorktreeListOpts>);
 expectType<true>(true as NoneRefuse<AddOpts>);
 expectType<true>(true as NoneRefuse<BlameOpts>);
+expectType<true>(true as NoneRefuse<BranchCopyOpts>);
 expectType<true>(true as NoneRefuse<BranchCreateOpts>);
 expectType<true>(true as NoneRefuse<BranchDeleteOpts>);
 expectType<true>(true as NoneRefuse<BranchOpts>);
@@ -223,8 +227,10 @@ expectType<true>(true as NoneRefuse<LfsPushOpts>);
 expectType<true>(true as NoneRefuse<LfsStatusOpts>);
 expectType<true>(true as NoneRefuse<LfsTrackOpts>);
 expectType<true>(true as NoneRefuse<LfsUnlockOpts>);
+expectType<true>(true as NoneRefuse<LogLineRangeOpts>);
 expectType<true>(true as NoneRefuse<LogOpts>);
 expectType<true>(true as NoneRefuse<LsRemoteOpts>);
+expectType<true>(true as NoneRefuse<LsFilesOpts>);
 expectType<true>(true as NoneRefuse<LsTreeOpts>);
 expectType<true>(true as NoneRefuse<MergeBaseOpts>);
 expectType<true>(true as NoneRefuse<MergeControlOpts>);

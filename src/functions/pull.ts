@@ -4,6 +4,7 @@ import {
   checkedOperands,
   checkedOptionChoice,
   checkedOptionValue,
+  checkedString,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
@@ -28,9 +29,16 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
   validateOptions('pull', opts);
   const args = ['pull'];
 
-  // Progress tracking (git and/or LFS progress are streamed over stderr)
-  if (opts?.onProgress || opts?.onLfsProgress) {
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same value. Git reports progress to a pipe only with --progress; an explicit `progress` wins
+  // (git and LFS progress are streamed over stderr).
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   // Existing options
@@ -167,7 +175,8 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(`--strategy=${checkedOptionValue('pull', 'strategy', opts.strategy)}`);
   }
 
-  if (opts?.strategyOption) {
+  // An empty strategy option is passed on; Git refuses `-X ''` once it runs a merge strategy.
+  if (opts?.strategyOption !== undefined) {
     const strategyOpts = Array.isArray(opts.strategyOption)
       ? opts.strategyOption
       : [opts.strategyOption];
@@ -226,9 +235,12 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(`--depth=${opts.depth}`);
   }
 
-  if (opts?.shallowSince) {
+  // An empty date is passed on; Git then fails ("no commits selected for shallow requests").
+  if (opts?.shallowSince !== undefined) {
     const since =
-      opts.shallowSince instanceof Date ? opts.shallowSince.toISOString() : opts.shallowSince;
+      opts.shallowSince instanceof Date
+        ? opts.shallowSince.toISOString()
+        : checkedString('pull', 'shallowSince', opts.shallowSince);
     args.push(`--shallow-since=${since}`);
   }
 
@@ -287,8 +299,8 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     args.push(checkedOperand('pull', 'branch', opts.branch));
   }
 
-  // As for fetch, an empty string adds no refspec.
-  if (opts?.refspec) {
+  // As for fetch, an empty refspec is passed on (Git then fetches the remote's HEAD).
+  if (opts?.refspec !== undefined) {
     args.push(
       ...checkedOperands(
         'pull',
@@ -300,8 +312,8 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
-    onProgress: opts?.onProgress,
-    onLfsProgress: opts?.onLfsProgress,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

@@ -1,4 +1,4 @@
-import type { NewBranchName } from '../core/literal-values.js';
+import type { NewBranchName, NonEmptyRevision } from '../core/literal-values.js';
 import { checkedNewBranchName, checkedRevision } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type {
@@ -450,9 +450,7 @@ export async function stashCreate(
   const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'create'];
   if (opts?.message !== undefined) {
-    if (opts.message === '') {
-      throw new GitArgumentError('stashCreate: message must not be empty');
-    }
+    // An empty message is passed on; Git then uses its default `WIP on <branch>: ...` message.
     // Git joins every word after `create` into the message and (from 2.38) parses no options
     // there, so a message starting with '-' is still a message.
     args.push(opts.message);
@@ -504,6 +502,11 @@ export async function stashCreate(
  * Git 2.43 and later refuse a commit that is not shaped like a stash commit; older Git stores any
  * commit. Storing the commit that is already the newest entry adds nothing.
  */
+export function stashStore<C extends string>(
+  repo: WorktreeRepo,
+  commit: NonEmptyRevision<C>,
+  opts?: StashStoreOpts & ExecOpts,
+): Promise<void>;
 export async function stashStore(
   repo: WorktreeRepo,
   commit: string,

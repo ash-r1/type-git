@@ -9,9 +9,9 @@ description: 各ランタイムへのtype-gitのインストール方法
 - **Deno**: 2.0以上
 - **Bun**: 1.0以上
 - **Git**: 2.30.0以上（`checkVersion(ctx, { legacy: true })` では2.25.0以上）がインストール済みでPATHに追加されていること
-- **TypeScript**: type-gitを使うコードの型検査には5.9以上
+- **TypeScript**: type-gitを使うコードの型検査には5.9以上（CIでは5.9と7で検査）
 
-`tsconfig.json` で `skipLibCheck: true` にすることを勧めます。型宣言が大きく、これがないとコンパイラーがすべての宣言を検査します。TypeScript 5.9で4行のアプリケーションを測ったところ、型検査の時間はメインエントリーだけで約5.6秒から0.7秒に、`type-git/strict` も読み込むと約19秒から5秒に減りました。有効にしても、自分のコードは型宣言に照らして検査されます。
+`tsconfig.json` で `skipLibCheck: true` にすることを勧めます。型宣言が大きく、これがないとコンパイラーがすべての宣言を検査します。TypeScript 5.9で4行のアプリケーションを測ったところ、型検査の時間はメインエントリーだけで約5.6秒から0.7秒に、`type-git/strict` も読み込むと約19秒から5秒に減りました。有効にしても、自分のコードは型宣言に照らして検査されます。`skipLibCheck: false` にする場合、型宣言が `AbortSignal` と `AsyncDisposable` を使うため、`lib` に `DOM` と `ESNext.Disposable` を入れるか、両方を宣言している新しい `@types/node`（22で確認）をインストールしてください。
 
 `type-git/strict` には `strictNullChecks`（`strict: true` に含まれます）が必要です。`command()` が検査する状態では、指定しなかったオプションが `undefined` になるため、この設定がないとほとんどの `command()` 呼び出しが拒否されます。ほかのエントリーはどちらの設定でも型検査できます。
 

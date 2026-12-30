@@ -114,6 +114,14 @@ describe('shortlog and nameRev', () => {
     expect(await nameRev(traced, 'HEAD', { tags: true })).toBeUndefined();
   });
 
+  it('nameRev passes empty patterns to Git', async () => {
+    // Git accepts them: an empty refs pattern matches no ref, an empty exclude pattern none.
+    expect(await nameRev(repo, 'HEAD~1', { refs: '' })).toBeUndefined();
+    expect(await nameRev(repo, 'HEAD~1', { refs: ['', 'refs/heads/*'] })).toBe('main~1');
+    expect(await nameRev(repo, 'HEAD~1', { exclude: '' })).toBe('main~1');
+    expect(await nameRev(repo, 'HEAD~2', { tags: true, exclude: [''] })).toBe('v1');
+  });
+
   it('nameRev throws for an unknown revision, which Git skips with exit 0', async () => {
     await expect(nameRev(repo, 'nope')).rejects.toBeInstanceOf(GitError);
   });

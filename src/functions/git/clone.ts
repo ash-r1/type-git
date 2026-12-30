@@ -22,6 +22,7 @@ const CLONE_OPTION_KEYS = [
     cleanupOnAbort: true,
     verbose: true,
     quiet: true,
+    progress: true,
     rejectShallow: true,
     local: true,
     noHardlinks: true,
@@ -61,12 +62,19 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
     return args;
   }
 
-  // Git accepts an empty --revision or --bundle-uri without complaint; refuse both as likely
-  // mistakes. A plain string type cannot exclude '', so this check stays at runtime.
-  for (const key of ['revision', 'bundleUri'] as const) {
-    if (opts[key] === '') {
-      throw new GitArgumentError(`clone: ${key} must not be empty`);
-    }
+  // Git accepts both empty values without complaint, but neither does what the option says
+  // (checked with Git 2.56.1 and 2.98.0). A plain string type cannot exclude '', so these checks
+  // stay at runtime.
+  if (opts.revision === '') {
+    throw new GitArgumentError(
+      "clone: revision must not be empty; Git would detach HEAD at the remote's default branch " +
+        'and create no local branch. Leave revision out to clone normally.',
+    );
+  }
+  if (opts.bundleUri === '') {
+    throw new GitArgumentError(
+      'clone: bundleUri must not be empty; Git ignores an empty --bundle-uri. Leave it out instead.',
+    );
   }
   // Git can never resolve an empty reference or separate git directory path.
   for (const key of ['reference', 'separateGitDir'] as const) {
@@ -100,7 +108,10 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   ];
 
   for (const [key, flag] of booleanFlags) {
-    if (opts[key]) {
+    // `local: 'no'` turns Git's local optimisation for a path off; `false` leaves Git's default.
+    if (key === 'local' && opts.local === 'no') {
+      args.push('--no-local');
+    } else if (opts[key]) {
       args.push(flag);
     }
   }
@@ -143,7 +154,8 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
   }
 
   // Special: shallowSince can be Date or string
-  if (opts.shallowSince) {
+  // An empty date is passed on; Git then fails ("no commits selected for shallow requests").
+  if (opts.shallowSince !== undefined) {
     const since =
       opts.shallowSince instanceof Date ? opts.shallowSince.toISOString() : opts.shallowSince;
     args.push('--shallow-since', since);
@@ -225,10 +237,16 @@ export async function clone(
     signal: opts?.signal,
   });
 
-  // Add progress flag for progress tracking (from ExecOpts).
-  // LFS progress is delivered via stderr too, so enable it for onLfsProgress as well.
-  if (opts?.onProgress || opts?.onLfsProgress) {
+  // Read the progress option and callbacks once, so a getter gives the argv and the runner the
+  // same value. Git reports progress to a pipe only with --progress; an explicit `progress` wins
+  // (LFS progress is delivered via stderr too, so onLfsProgress asks for it as well).
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
+  } else if (progress === false) {
+    args.push('--no-progress');
   }
 
   args.push(checkedUrl, checkedPath);
@@ -238,8 +256,8 @@ export async function clone(
   try {
     await runner.runOrThrow({ type: 'global' }, args, {
       signal: opts?.signal,
-      onProgress: opts?.onProgress,
-      onLfsProgress: opts?.onLfsProgress,
+      onProgress,
+      onLfsProgress,
     });
   } catch (error) {
     // Clean up on abort if cleanupOnAbort is true (default)

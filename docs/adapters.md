@@ -186,6 +186,9 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
      `cwd: <path>`. Git trusts an explicit `--git-dir`, so this opens a bare repository that
      `safe.bareRepository=explicit` refused. Pass `probeBare: false` to skip steps 2 and 3.
 
+  Every step gets the open's `signal` (`GitOpenOptions.signal`), when one is given; the handle
+  does not keep it.
+
   Step 1 runs with untranslated messages even with `localizedMessages`, so the refusal is
   recognized. Any other failure of step 1 (for example `detected dubious ownership` when
   `safe.directory` does not allow the repository) or a failure of step 2 throws at once.
@@ -362,9 +365,17 @@ command's output. Empty input is never written, so it is never reported.
   previous holder), and, below those, every process created after the
   parent it names. It ends each one through a handle it opens first, and only when the process
   behind that handle still has the listed creation time, so a pid freed and reused in the
-  meantime is left alone. Nothing is started when the wall clock and the monotonic clock
-  disagree by more than a second on the time since the spawn (the clock was changed, or `Date`
-  is faked, as by test fake timers). Git's background processes and their descendants are left
+  meantime is left alone. When the wall clock and the monotonic clock disagree by more than a
+  second on the time since the spawn, the clock was changed while the command ran (as a time
+  sync can). Set forward, it takes the processes stamped in either of the two ranges the
+  change can have left (the run's length after the spawn and before the stop); set back, only
+  those stamped between the spawn and the stop, since the rest of those ranges holds the
+  stamps of other holders' children too. Either way it then takes only the command's own
+  children, since a clock set back (also as one of several changes) breaks the order of the
+  stamps, which then no longer tell a grandchild from a process of an earlier holder of its
+  parent's pid (a grandchild such as a remote helper's ssh is then left running). Nothing is
+  started when `Date` is not the built-in
+  one (as test fake timers install). Git's background processes and their descendants are left
   running, as on POSIX, and so is `git maintenance run --detach` (the automatic maintenance after
   `fetch`, `commit`, `merge` and others): Git for Windows cannot detach it, so it runs under Git,
   and ending it would leave its lock files. They are recognized by the process name (`git.exe` or
@@ -482,6 +493,16 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   `.git/lfs/incomplete/`. A later pull that succeeds does not remove them, nor does
   `git lfs prune`, and type-git leaves them too. They can be deleted when no git-lfs process is
   running in the repository.
+- Large LFS objects, checked on Linux only (git-lfs 3.8.1, a 4.6 GiB object, a local LFS server,
+  each of the three adapters): `lfsPush` and `lfsPull` complete, `onLfsProgress` reports byte
+  counts past 4 GiB, and an abort part way rejects with kind `Aborted` and
+  leaves no git-lfs process. An aborted download is not resumed: git-lfs leaves its part in
+  `.git/lfs/incomplete/` under a name the next `lfsPull` does not look for, and that call
+  starts the object again from its first byte. (When the server breaks a download off, git-lfs
+  keeps the part as `<oid>.part` and asks for the rest with a `Range` header next time, if the
+  server supports it.) A transfer the server breaks off is
+  retried by git-lfs itself (`lfs.transfer.maxretries`, eight by default, with growing delays)
+  before the call fails, so it can take a minute to fail.
 - The server is a separate matter. A smart HTTP server can keep its `git receive-pack` running
   after the client has gone, until it notices that the connection is closed.
 - On Windows, where Git is ended without a chance to clean up, the abort also leaves what an
@@ -500,8 +521,28 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   through an intermediate process that exits, so their parent process id names no running
   process and the abort cannot tell them from unrelated processes. The `sh` itself is ended. In
   the check, the `sleep` a helper script was waiting on kept running.
-- Not checked: a real ssh client (OpenSSH, including connection sharing with `ControlMaster`,
-  or PuTTY's `plink`) and transfers through a proxy.
+- With a real ssh client, checked on Linux (OpenSSH 9.6 client and `sshd` on localhost,
+  Git 2.43, each of the three adapters): `clone`, `fetch` and `push` aborted while the server had
+  not answered yet and while data was flowing rejected with kind `Aborted`, and no `ssh` or Git
+  process of the call was left. With connection sharing, both a master started beforehand
+  (`ssh -M -S <socket> -fN`) and one that the aborted call itself started
+  (`ControlMaster=auto` with `ControlPersist`) kept running, and the next `fetch` through it
+  succeeded: the master puts itself in a session of its own, which the abort leaves alone.
+  With `ControlMaster=auto` and no `ControlPersist`, the master is the call's own `ssh` and ends
+  with it, as without connection sharing.
+  On the server, `sshd` does not end the command when the client goes away: `git upload-pack`
+  and `git receive-pack` end when they next read or write, and an aborted `push` leaves
+  `objects/tmp_objdir-incoming-*` (`git receive-pack`'s quarantine) in the server repository.
+- PuTTY's `plink` (0.81, on Linux) was checked for its error output only (see the error
+  categories), not for aborts.
+- On macOS and Windows, only what `src/impl/ssh-real.test.ts` checks in CI with the Node adapter
+  (it also runs on Linux): `clone`, `fetch`, `push`, an aborted `clone` (waiting and while data
+  flows) and the error categories, plus, on macOS, a shared connection that survives an aborted
+  `fetch`; not the processes left or the other adapters. On Windows the client is Git for
+  Windows' `ssh` and the server is Windows' own OpenSSH `sshd.exe` (Git for Windows ships none),
+  run as the CI user with Git for Windows' `sh` as its `DefaultShell`. Connection sharing
+  (`ControlMaster`) is not checked there.
+- Not checked: aborts with `plink`, and transfers through a proxy.
 
 ## Without `spawnBytes`
 

@@ -124,36 +124,19 @@ describe('selected C char object-filter validation', () => {
     expect(objectFilterUsesHighBytes('sparse:oid=é')).toBe(false);
   });
 
-  for (const unsigned of [false, true]) {
-    it(`propagates C char ${unsigned ? 'unsigned' : 'signed'} to convenience validation`, async () => {
-      const adapters = createNodeAdapters();
-      adapters.exec.spawn = vi.fn().mockResolvedValue({
-        exitCode: unsigned ? 129 : 128,
-        stdout: unsigned ? 'usage: git clone\n' : '',
-        stderr: unsigned ? '' : "fatal: must escape char in sub-filter-spec: 'byte'\n",
-        aborted: false,
-      });
-      const runner = new CliRunner(adapters, { gitBinary: '/selected/git' });
-      const promise = runner.validateFilterOptions(
-        { type: 'worktree', workdir: '/repo' },
-        'clone',
-        { filter: high },
-      );
-      if (unsigned) {
-        await expect(promise).resolves.toBeUndefined();
-      } else {
-        await expect(promise).rejects.toBeInstanceOf(GitArgumentError);
-      }
-      expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-      expect(adapters.exec.spawn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          argv: ['/selected/git', '-C', '/repo', 'clone', '--filter=combine:sparse:oid=é', '-h'],
-          stdin: undefined,
-        }),
-        undefined,
-      );
-    });
-  }
+  it('leaves the C char profile to Git in convenience validation, without a probe', async () => {
+    // Git refuses a raw high byte on a signed-char build while parsing --filter, before any
+    // transfer, so the convenience API passes the filter on instead of probing for the profile.
+    const adapters = createNodeAdapters();
+    adapters.exec.spawn = vi.fn();
+    const runner = new CliRunner(adapters, { gitBinary: '/selected/git' });
+    await expect(
+      runner.validateFilterOptions({ type: 'worktree', workdir: '/repo' }, 'clone', {
+        filter: high,
+      }),
+    ).resolves.toBeUndefined();
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
 
   it('accepts the usage of Git 2.56, which exits 0 on -h', () => {
     expect(objectFilterUnsignedChar({ exitCode: 0, stdout: 'usage: git clone', stderr: '' })).toBe(

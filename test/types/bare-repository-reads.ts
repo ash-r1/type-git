@@ -1,10 +1,13 @@
 import type { BareRepo, Repo, WorktreeRepo } from '../../src/core/repo.js';
 import {
+  branchCopy,
   branchCreate,
   branchCurrent,
   branchDelete,
+  branchDeleteEx,
   branchList,
   branchRename,
+  branchUnsetUpstream,
   diff,
   hasDiff,
   log,
@@ -50,7 +53,10 @@ void branchList(bare);
 void branchCurrent(bare);
 void branchCreate(bare, 'topic');
 void branchRename(bare, 'topic', 'other');
+void branchCopy(bare, 'other', 'copy');
+void branchUnsetUpstream(bare, 'other');
 void branchDelete(bare, 'other');
+void branchDeleteEx(bare, 'other');
 void tagList(bare);
 void tagCreate(bare, 'v1', { message: 'm' });
 void tagShow(bare, 'v1');

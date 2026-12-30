@@ -95,6 +95,8 @@ await git.branchCurrent(repo); // Get current branch name (null when detached)
 await git.branchCreate(repo, 'feature-x'); // Create branch
 await git.branchDelete(repo, 'old-branch'); // Delete branch
 await git.branchRename(repo, 'old', 'new'); // Rename branch
+await git.branchCopy(repo, 'topic', 'topic-backup'); // Copy branch (with its config and reflog)
+await git.branchUnsetUpstream(repo, 'topic'); // Remove the upstream
 ```
 
 ### stash
@@ -154,6 +156,24 @@ await git.worktreeUnlock(repo, './wt'); // Unlock worktree
 await git.worktreeRemove(repo, './wt'); // Remove worktree
 ```
 
+### Line history
+
+`logLineRange` runs one `git log -L` and returns the commits that changed the given line ranges,
+following the file across renames (type-git passes `--find-renames`, so `diff.renames=false` does
+not turn that off). The file is relative to `repo.workdir`. A range is `<start>,<end>:<file>` as Git reads it: line
+numbers, `/regex/` (`^/regex/` searches from the top), `+N`/`-N` relative ends, or
+`:<funcname>:<file>`. The types refuse a literal Git would refuse (no file, line 0, an empty
+`+0` range); a regex that matches nothing, a file missing from the starting commit or a range
+that starts past the end of the file fails in Git.
+
+```typescript
+await git.logLineRange(repo, '10,20:src/app.ts');
+await git.logLineRange(repo, [':main:src/main.c', '/^export/,+5:src/index.ts'], { maxCount: 5 });
+```
+
+Git digs the ranges from one commit, so `ref` is that commit or a range with one positive end,
+and the options `all` and `paths` are not accepted.
+
 ## Function Index
 
 Every runtime export (functions, classes and values; types are in the API reference), grouped
@@ -167,12 +187,12 @@ options, results and errors: the main entry under "API Reference", the other ent
   `version`, `checkVersion`, `raw`, `lsRemote` (a URL from a context, or a repository's remote),
   `diffNoIndex` (two paths, no repository), `isWorktree`, `isBare` (ask Git what a handle is now)
 - **Working tree and index:** `status`, `add`, `rm`, `mv`, `restore`, `reset`, `clean`, `switch`
-- **Commits and history:** `commit`, `commitEx`, `log`, `show`, `diff`, `diffEx`, `hasDiff`,
-  `blame`, `grep`, `grepFiles`, `describe`, `shortlog`, `nameRev`, `cherry`
+- **Commits and history:** `commit`, `commitEx`, `log`, `logLineRange`, `show`, `diff`, `diffEx`,
+  `hasDiff`, `blame`, `grep`, `grepFiles`, `describe`, `shortlog`, `nameRev`, `cherry`
 - **Merging and rewriting:** `merge`, `mergeEx`, `rebase`, `cherryPick`, `revert`
 - **Remote exchange:** `fetch`, `pull`, `push`
-- **branch:** `branchList`, `branchCurrent`, `branchCreate`, `branchDelete`, `branchRename`,
-  `branchSetUpstream`
+- **branch:** `branchList`, `branchCurrent`, `branchCreate`, `branchDelete`, `branchDeleteEx`,
+  `branchRename`, `branchCopy`, `branchSetUpstream`, `branchUnsetUpstream`
 - **tag:** `tagList`, `tagCreate`, `tagDelete`, `tagShow`
 - **stash:** `stashList`, `stashPush`, `stashPop`, `stashApply`, `stashDrop`, `stashClear`,
   `stashShow`, `stashCreate`, `stashStore`, `stashBranch`
@@ -213,7 +233,7 @@ options, results and errors: the main entry under "API Reference", the other ent
 
 ### `type-git/plumbing`
 
-`revParse`, `lsTree`, `checkIgnore`, `showRef`, `refExists`, `symbolicRef`,
+`revParse`, `lsTree`, `lsFiles`, `checkIgnore`, `showRef`, `refExists`, `symbolicRef`,
 `symbolicRefDelete`, `revListCount`, `isAncestor`, `mergeBase`, `mergeBaseForkPoint`,
 `mergeBaseIndependent`, `mergeBaseOctopus`
 

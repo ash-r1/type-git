@@ -88,9 +88,16 @@ export async function restore(
     args.push('--no-recurse-submodules');
   }
 
-  if (opts?.progress === true) {
+  // Git reports a delayed filter's progress only to a terminal, or with --progress;
+  // `progress: false` still wins.
+  // Read the option and each callback once, so a getter gives the argv and the runner the same
+  // values.
+  const progress = opts?.progress;
+  const onProgress = opts?.onProgress;
+  const onLfsProgress = opts?.onLfsProgress;
+  if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
-  } else if (opts?.progress === false) {
+  } else if (progress === false) {
     args.push('--no-progress');
   }
 
@@ -118,6 +125,8 @@ export async function restore(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    onProgress,
+    onLfsProgress,
     env: lfsModeEnv(state),
   });
 }

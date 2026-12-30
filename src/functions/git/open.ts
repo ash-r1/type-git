@@ -44,6 +44,7 @@ const GIT_OPEN_OPTION_KEYS = optionKeys<GitOpenOptions>({
   lfs: true,
   untrusted: true,
   probeBare: true,
+  signal: true,
 });
 
 /**
@@ -1012,6 +1013,16 @@ export async function openAnyRepo(
 /** The public open functions, named in their argument errors. */
 type OpenFunctionName = 'openRepo' | 'openBareRepo' | 'openAnyRepo';
 
+/**
+ * Throw `GitError` kind `Aborted` when the open's signal is aborted: the filesystem steps of the
+ * open are not signal-aware, so the signal is checked again before a result or another error.
+ */
+function throwIfAborted(signal: AbortSignal | undefined, path: string): void {
+  if (signal?.aborted) {
+    throw new GitError('Aborted', 'Opening the repository was aborted', { workdir: path });
+  }
+}
+
 async function openRepository(
   fn: OpenFunctionName,
   ctx: GitContext,
@@ -1034,121 +1045,146 @@ async function openRepository(
   const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
-  if (opts?.untrusted === true) {
-    // Refused before any process starts.
-    assertNoRepositoryEnv(repoRunner, path);
-    // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
-    // Git than the context's.
-    const versionResult = await repoRunner.runOrThrow({ type: 'global' }, ['--version']);
-    const gitVersion = gitVersionFromOutput(versionResult.stdout);
-    if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
-      throw new GitError(
-        'UnsupportedGitVersion',
-        `untrusted: true needs Git ${UNTRUSTED_REPO_MIN_GIT_VERSION} or later (found ${gitVersion})`,
-      );
-    }
-  }
-
-  // Check if it's a bare repository
-  const untrusted = opts?.untrusted === true;
-  // Untrusted mode also asks whether `path` is inside a .git directory, which it refuses.
-  const worktreeArgv = [
-    'rev-parse',
-    '--is-bare-repository',
-    ...(untrusted ? ['--is-inside-git-dir'] : []),
-  ];
-  let result: RawResult;
+  // The open's own processes get the signal; the handle keeps repoRunner, without it.
+  const probeRunner = repoRunner.withSignal(opts?.signal);
   try {
-    // Read in English, so a refusal for ownership is recognized below.
-    result = await repoRunner
-      .withOptions({ localizedMessages: false })
-      .run({ type: 'worktree', workdir: path }, worktreeArgv);
-  } catch (error) {
-    throw (await unopenablePath(error, path, ctx.runtime.fs, repoRunner, worktreeArgv)) ?? error;
-  }
-
-  if (result.exitCode !== 0) {
-    // Only a refusal under `safe.bareRepository=explicit`, where Git asks for an explicit
-    // `--git-dir`, is opened that way. Any other refusal (a repository owned by another user, an
-    // unreadable `.git` file, ...) stands, since `--git-dir` would skip the checks Git made.
-    if (opts?.probeBare === false || !BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
-      throw notARepository(path, worktreeArgv, result, undefined);
-    }
-    // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
-    // without it, and only its success lets the `--git-dir` probe run.
-    const again = await repoRunner
-      .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
-      .run({ type: 'worktree', workdir: path }, worktreeArgv);
-    if (again.exitCode !== 0) {
-      throw notARepository(path, worktreeArgv, again, undefined);
-    }
-    // Try as git-dir directly
-    const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [
-      'rev-parse',
-      '--is-bare-repository',
-    ]);
-
-    if (bareResult.exitCode !== 0) {
-      throw notARepository(path, worktreeArgv, result, bareResult);
-    }
-
-    if (bareResult.stdout.trim() === 'true') {
-      if (opts?.untrusted === true) {
-        await assertDataOnlyRepoConfig(
-          repoRunner,
-          ctx.runtime.fs,
-          { type: 'bare', gitDir: path },
-          path,
+    if (opts?.untrusted === true) {
+      // Refused before any process starts.
+      assertNoRepositoryEnv(probeRunner, path);
+      // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
+      // Git than the context's.
+      const versionResult = await probeRunner.runOrThrow({ type: 'global' }, ['--version']);
+      const gitVersion = gitVersionFromOutput(versionResult.stdout);
+      if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
+        throw new GitError(
+          'UnsupportedGitVersion',
+          `untrusted: true needs Git ${UNTRUSTED_REPO_MIN_GIT_VERSION} or later (found ${gitVersion})`,
         );
       }
-      return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
+    }
+
+    // Check if it's a bare repository
+    const untrusted = opts?.untrusted === true;
+    // Untrusted mode also asks whether `path` is inside a .git directory, which it refuses.
+    const worktreeArgv = [
+      'rev-parse',
+      '--is-bare-repository',
+      ...(untrusted ? ['--is-inside-git-dir'] : []),
+    ];
+    let result: RawResult;
+    try {
+      // Read in English, so a refusal for ownership is recognized below.
+      result = await probeRunner
+        .withOptions({ localizedMessages: false })
+        .run({ type: 'worktree', workdir: path }, worktreeArgv);
+    } catch (error) {
+      if (error instanceof GitError && error.kind === 'Aborted') {
+        throw error;
+      }
+      const diagnosed = await unopenablePath(
+        error,
+        path,
+        ctx.runtime.fs,
+        probeRunner,
+        worktreeArgv,
+      );
+      throwIfAborted(opts?.signal, path);
+      throw diagnosed ?? error;
+    }
+
+    if (result.exitCode !== 0) {
+      // Only a refusal under `safe.bareRepository=explicit`, where Git asks for an explicit
+      // `--git-dir`, is opened that way. Any other refusal (a repository owned by another user, an
+      // unreadable `.git` file, ...) stands, since `--git-dir` would skip the checks Git made.
+      if (opts?.probeBare === false || !BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
+        throw notARepository(path, worktreeArgv, result, undefined);
+      }
+      // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
+      // without it, and only its success lets the `--git-dir` probe run.
+      const again = await probeRunner
+        .withOptions({ localizedMessages: false, configOverrides: ['safe.bareRepository=all'] })
+        .run({ type: 'worktree', workdir: path }, worktreeArgv);
+      if (again.exitCode !== 0) {
+        throw notARepository(path, worktreeArgv, again, undefined);
+      }
+      // Try as git-dir directly
+      const bareResult = await probeRunner.run({ type: 'bare', gitDir: path }, [
+        'rev-parse',
+        '--is-bare-repository',
+      ]);
+
+      if (bareResult.exitCode !== 0) {
+        throw notARepository(path, worktreeArgv, result, bareResult);
+      }
+
+      if (bareResult.stdout.trim() === 'true') {
+        if (opts?.untrusted === true) {
+          await assertDataOnlyRepoConfig(
+            probeRunner,
+            ctx.runtime.fs,
+            { type: 'bare', gitDir: path },
+            path,
+          );
+        }
+        throwIfAborted(opts?.signal, path);
+        return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
+      }
+
+      if (untrusted) {
+        // `safe.bareRepository=explicit` stops `-C <worktree>/.git` on some Git versions.
+        throw gitDirRefusal(path, result.exitCode, result.stderr);
+      }
+      // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
+      // refused under `safe.bareRepository=explicit`, as some Git versions do.
+      // Commands run with `-C <path>` would fail the same way, so do not return a repository.
+      throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
+    }
+
+    const [bareLine, insideGitDirLine] = result.stdout.trim().split(/\r?\n/);
+    const isBare = bareLine === 'true';
+    if (untrusted && !isBare && insideGitDirLine === 'true') {
+      throw gitDirRefusal(path, result.exitCode, result.stderr);
     }
 
     if (untrusted) {
-      // `safe.bareRepository=explicit` stops `-C <worktree>/.git` on some Git versions.
-      throw gitDirRefusal(path, result.exitCode, result.stderr);
-    }
-    // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
-    // refused under `safe.bareRepository=explicit`, as some Git versions do.
-    // Commands run with `-C <path>` would fail the same way, so do not return a repository.
-    throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
-  }
-
-  const [bareLine, insideGitDirLine] = result.stdout.trim().split(/\r?\n/);
-  const isBare = bareLine === 'true';
-  if (untrusted && !isBare && insideGitDirLine === 'true') {
-    throw gitDirRefusal(path, result.exitCode, result.stderr);
-  }
-
-  if (untrusted) {
-    // One allowance for the whole open, so each submodule does not start a new one.
-    const budget = newModuleWalkBudget();
-    await assertDataOnlyRepoConfig(
-      repoRunner,
-      ctx.runtime.fs,
-      isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
-      path,
-      false,
-      0,
-      budget,
-    );
-    if (!isBare) {
-      await assertDataOnlySubmoduleConfigs(
-        repoRunner,
+      // One allowance for the whole open, so each submodule does not start a new one.
+      const budget = newModuleWalkBudget();
+      await assertDataOnlyRepoConfig(
+        probeRunner,
         ctx.runtime.fs,
+        isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
         path,
-        path,
-        undefined,
+        false,
+        0,
         budget,
       );
+      if (!isBare) {
+        await assertDataOnlySubmoduleConfigs(
+          probeRunner,
+          ctx.runtime.fs,
+          path,
+          path,
+          undefined,
+          budget,
+        );
+      }
     }
-  }
 
-  if (isBare) {
-    // For bare repositories, use the path directly as gitDir
-    // (git-dir is typically '.' when queried from within a bare repo)
-    return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
-  }
+    if (isBare) {
+      // For bare repositories, use the path directly as gitDir
+      // (git-dir is typically '.' when queried from within a bare repo)
+      throwIfAborted(opts?.signal, path);
+      return createBareRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
+    }
 
-  return createWorktreeRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
+    throwIfAborted(opts?.signal, path);
+    return createWorktreeRepo(repoRunner, path, lfsMode, opts?.literalPathspecs === true);
+  } catch (error) {
+    // An abort while Git or a filesystem read was finishing can surface as that step's own error
+    // (a refusal, a diagnosis); once the signal is aborted, the open reports the abort.
+    if (!(error instanceof GitError && error.kind === 'Aborted')) {
+      throwIfAborted(opts?.signal, path);
+    }
+    throw error;
+  }
 }

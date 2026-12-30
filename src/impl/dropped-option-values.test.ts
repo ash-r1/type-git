@@ -74,6 +74,21 @@ describe('option values outside the type', () => {
     ['rebase gpgSign', (r) => tg.rebase(r, { gpgSign: 1 as never }), 'rebase: gpgSign must be'],
     // An empty key ID would become a bare -S, which signs with the default key.
     ['merge empty gpgSign', (r) => tg.merge(r, 'topic', { gpgSign: '' }), 'merge: gpgSign must'],
+    [
+      'commit empty gpgSign',
+      (r) => tg.commit(r, { message: 'm', gpgSign: '' }),
+      'commit: gpgSign must be',
+    ],
+    [
+      'commit gpgSign null',
+      (r) => tg.commit(r, { message: 'm', gpgSign: null as never }),
+      'commit: gpgSign must be',
+    ],
+    [
+      'commit gpgSign 0',
+      (r) => tg.commit(r, { message: 'm', gpgSign: 0 as never }),
+      'commit: gpgSign must be',
+    ],
     ['pull empty gpgSign', (r) => tg.pull(r, { gpgSign: '' }), 'pull: gpgSign must be'],
     ['rebase empty gpgSign', (r) => tg.rebase(r, { gpgSign: '' }), 'rebase: gpgSign must be'],
     ['revert empty gpgSign', (r) => tg.revert(r, 'HEAD', { gpgSign: '' }), 'revert: gpgSign'],
@@ -261,6 +276,14 @@ describe('option values outside the type', () => {
     );
     expect(await last((r) => tg.merge(r, 'topic', { log: 3 }))).toContain('--log=3');
     expect(await last((r) => tg.merge(r, 'topic', { gpgSign: 'ABC' }))).toContain('-SABC');
+    expect(await last((r) => tg.commit(r, { message: 'm', gpgSign: 'ABC' }))).toContain('-SABC');
+    expect(await last((r) => tg.commit(r, { message: 'm', gpgSign: true }))).toContain('-S');
+    expect(await last((r) => tg.commit(r, { message: 'm', gpgSign: 'no' }))).toContain(
+      '--no-gpg-sign',
+    );
+    const commitUnsigned = await last((r) => tg.commit(r, { message: 'm', gpgSign: false }));
+    expect(commitUnsigned).not.toContain('-S');
+    expect(commitUnsigned).not.toContain('--no-gpg-sign');
     const unsigned = await last((r) => tg.merge(r, 'topic', { gpgSign: false }));
     expect(unsigned).not.toContain('-S');
     expect(unsigned).not.toContain('--no-gpg-sign');

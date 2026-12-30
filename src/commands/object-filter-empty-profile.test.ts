@@ -135,36 +135,19 @@ describe('selected Git empty combined-filter components', () => {
     }
   });
 
-  for (const skips of [false, true]) {
-    it(`propagates ${skips ? 'skipped' : 'rejected'} empty components to convenience validation`, async () => {
-      const adapters = createNodeAdapters();
-      adapters.exec.spawn = vi.fn().mockResolvedValue({
-        exitCode: skips ? 129 : 128,
-        stdout: skips ? 'usage: git clone\n' : '',
-        stderr: skips ? '' : "fatal: invalid filter-spec 'blob:none+'\n",
-        aborted: false,
-      });
-      const runner = new CliRunner(adapters, { gitBinary: '/selected/git' });
-      const promise = runner.validateFilterOptions(
-        { type: 'worktree', workdir: '/repo' },
-        'clone',
-        { filter: 'combine:blob:none++tree:1' },
-      );
-      if (skips) {
-        await expect(promise).resolves.toBeUndefined();
-      } else {
-        await expect(promise).rejects.toBeInstanceOf(GitArgumentError);
-      }
-      expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-      expect(adapters.exec.spawn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          argv: ['/selected/git', '-C', '/repo', 'clone', '--filter=combine:blob:none+', '-h'],
-          stdin: undefined,
-        }),
-        undefined,
-      );
-    });
-  }
+  it('leaves empty components to Git in convenience validation, without a probe', async () => {
+    // Git before 2.54 refuses an empty component while parsing --filter, before any transfer,
+    // so the convenience API passes the filter on instead of probing for the profile.
+    const adapters = createNodeAdapters();
+    adapters.exec.spawn = vi.fn();
+    const runner = new CliRunner(adapters, { gitBinary: '/selected/git' });
+    await expect(
+      runner.validateFilterOptions({ type: 'worktree', workdir: '/repo' }, 'clone', {
+        filter: 'combine:blob:none++tree:1',
+      }),
+    ).resolves.toBeUndefined();
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
 
   it('does not probe filters without empty components', async () => {
     const adapters = createNodeAdapters();

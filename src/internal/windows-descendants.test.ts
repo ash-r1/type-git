@@ -3,8 +3,11 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { isGitBackgroundProcess } from './process-tree.js';
 import {
+  LIST_ATTEMPTS,
+  LIST_TIMEOUT_SECONDS,
   spawnMark,
   WINDOWS_BACKGROUND_FUNCTION,
+  WINDOWS_LIST_FUNCTION,
   WINDOWS_SELECT_FUNCTION,
   windowsCleanerEnv,
   windowsDescendantStopArgs,
@@ -23,6 +26,14 @@ describe('windowsDescendantStopScript', () => {
     expect(script).toContain('Stop-Process -InputObject $pr -Force');
     expect(script).not.toContain('Stop-Process -Id');
     expect(script).not.toContain('taskkill');
+  });
+
+  it('lists the processes through Get-ProcessList, retrying a slow or failed listing', () => {
+    const script = windowsDescendantStopScript(4242, 1_000, 2_000);
+    expect(script).toContain(`$all = @(Get-ProcessList ${LIST_ATTEMPTS} ${LIST_TIMEOUT_SECONDS})`);
+    expect(script.match(/Get-CimInstance/g)).toHaveLength(1);
+    // The Windows adapter tests wait this long (plus margin) for the cleaner.
+    expect(LIST_ATTEMPTS * LIST_TIMEOUT_SECONDS).toBeLessThanOrEqual(60);
   });
 
   it('refuses a pid or a time that is not a number it can interpolate', () => {
@@ -52,19 +63,74 @@ describe('windowsDescendantStopArgs', () => {
     expect(decoded).toBe(windowsDescendantStopScript(7, 10, 20));
   });
 
-  it('refuses when the wall clock moved apart from the monotonic clock since the spawn', () => {
+  it('takes both windows when the wall clock moved apart from the monotonic clock', () => {
     const spawned = { wall: 1_000_000, monotonic: 50 };
-    // Set back by a year (as fake timers can), or forward by two seconds.
-    expect(() =>
-      windowsDescendantStopArgs(7, spawned, { wall: 1_000_000 - 3.15e10, monotonic: 60 }),
-    ).toThrow(TypeError);
-    expect(() => windowsDescendantStopArgs(7, spawned, { wall: 1_002_010, monotonic: 60 })).toThrow(
-      TypeError,
-    );
-    // A small drift is accepted; the window never closes before it opens.
+    // The times the script holds, back in milliseconds since 1970.
+    const windows = (now: { wall: number; monotonic: number }): string[] => {
+      const lines = Buffer.from(windowsDescendantStopArgs(7, spawned, now)[4] ?? '', 'base64')
+        .toString('utf16le')
+        .split('\n');
+      return [
+        ...['from', 'to', 'from2', 'to2', 'spawned'].map((name) => {
+          const line = lines.find((l) => l.startsWith(`$${name} = [DateTime]`)) ?? '';
+          const ticks = BigInt(/\[long\](\d+)/.exec(line)?.[1] ?? '0');
+          return `${name} ${Number(ticks / 10_000n - 11_644_473_600_000n)}`;
+        }),
+        lines.find((l) => l.startsWith('$deep = ')) ?? '',
+      ];
+    };
+    // Set forward by two seconds during a 10 ms run: the window of the stamps before the change
+    // and the one of the stamps after it, and only the root's children (the change may have been
+    // a step back and a larger one forward).
+    expect(windows({ wall: 1_002_010, monotonic: 60 })).toEqual([
+      'from 999980',
+      'to 1000010',
+      'from2 1001980',
+      'to2 1002010',
+      'spawned 1000000',
+      '$deep = [bool]0',
+    ]);
+    // Set back by two seconds during a ten-second run: only the stamps between the spawn and the
+    // stop, which lie in both windows the change can leave, and only the root's children, as
+    // stamps no longer follow the order of creation.
+    expect(windows({ wall: 1_008_000, monotonic: 10_050 })).toEqual([
+      'from 999980',
+      'to 1008000',
+      'from2 999980',
+      'to2 1008000',
+      'spawned 1000000',
+      '$deep = [bool]0',
+    ]);
+    // Set back by ten seconds during a 10 ms run: the stop is stamped before the spawn, none.
+    expect(windows({ wall: 990_010, monotonic: 60 })).toEqual([
+      'from 999980',
+      'to 990010',
+      'from2 999980',
+      'to2 990010',
+      'spawned 1000000',
+      '$deep = [bool]0',
+    ]);
+    // A small drift is taken as none; the window never closes before it opens.
     const args = windowsDescendantStopArgs(7, spawned, { wall: 999_990, monotonic: 60 });
     const decoded = Buffer.from(args[4] ?? '', 'base64').toString('utf16le');
     expect(decoded).toBe(windowsDescendantStopScript(7, 1_000_000, 1_000_000));
+    expect(decoded).toContain('$deep = [bool]1');
+  });
+
+  it('refuses a Date that is not the built-in one, as fake timers install', () => {
+    const builtIn = globalThis.Date;
+    globalThis.Date = class extends builtIn {} as DateConstructor;
+    try {
+      expect(() =>
+        windowsDescendantStopArgs(7, { wall: 10, monotonic: 100 }, { wall: 20, monotonic: 110 }),
+      ).toThrow(TypeError);
+    } finally {
+      globalThis.Date = builtIn;
+    }
+  });
+
+  it('refuses a negative elapsed time', () => {
+    expect(() => windowsDescendantStopScript(7, 10, 20, -1)).toThrow(TypeError);
   });
 
   it('reads both clocks when no time is given', () => {
@@ -207,12 +273,82 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
         ...WINDOWS_SELECT_FUNCTION,
         '$spawned = [DateTime]::FromFileTimeUtc([long]133000000000000000)',
         `$all = @(${objects.join(', ')})`,
-        '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) ' +
-          '$spawned ($spawned.AddMilliseconds(10000)))',
+        '$to = $spawned.AddMilliseconds(10000)',
+        '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) $to ' +
+          '($spawned.AddMilliseconds(-20)) $to $spawned $true)',
         "$found -join ','",
       ].join('\n'),
     );
     expect(output.trim()).toBe('1001,1003,1002');
+    // After the clock was set back, a process older by its stamp than the parent it names may be
+    // younger in fact, and one younger by its stamp a process of an earlier holder of that pid:
+    // only the root's children are taken.
+    const shallow = run(
+      [
+        ...WINDOWS_BACKGROUND_FUNCTION,
+        ...WINDOWS_SELECT_FUNCTION,
+        '$spawned = [DateTime]::FromFileTimeUtc([long]133000000000000000)',
+        `$all = @(${objects.join(', ')})`,
+        '$to = $spawned.AddMilliseconds(10000)',
+        '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) $to ' +
+          '($spawned.AddMilliseconds(-20)) $to $spawned $false)',
+        "$found -join ','",
+      ].join('\n'),
+    );
+    expect(shallow.trim()).toBe('1001,1003');
+  });
+
+  it('takes both windows after the clock was set forward, and nothing between them', () => {
+    // Set forward by 5 s during a 1 s run: stamps before the change lie in [0, 1 s], after it in
+    // [5 s, 6 s] (ms after the spawn); the stop is stamped at 6 s.
+    const processes: [number, string, number][] = [
+      [1001, 'helper.exe', 500],
+      [1002, 'helper.exe', 3000],
+      [1003, 'helper.exe', 5500],
+      [1004, 'git.exe', -10],
+      [1005, 'helper.exe', -10],
+      [1006, 'git.exe', 7000],
+    ];
+    const objects = processes.map(
+      ([pid, name, created]) =>
+        `[pscustomobject]@{ ProcessId = ${pid}; ParentProcessId = 1000; Name = '${name}'; ` +
+        `CommandLine = '${name}'; CreationDate = $spawned.AddMilliseconds(${created}) }`,
+    );
+    const output = run(
+      [
+        ...WINDOWS_BACKGROUND_FUNCTION,
+        ...WINDOWS_SELECT_FUNCTION,
+        '$spawned = [DateTime]::FromFileTimeUtc([long]133000000000000000)',
+        `$all = @(${objects.join(', ')})`,
+        '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) ' +
+          '($spawned.AddMilliseconds(1000)) ($spawned.AddMilliseconds(4980)) ' +
+          '($spawned.AddMilliseconds(6000)) $spawned $true)',
+        "$found -join ','",
+      ].join('\n'),
+    );
+    expect(output.trim()).toBe('1001,1003,1004');
+  });
+
+  it('retries a listing that fails, and fails only when every attempt does', () => {
+    // A function named Get-CimInstance takes the place of the cmdlet: it fails `$failures` times,
+    // then returns one process.
+    const fake = (failures: number): string =>
+      [
+        '$calls = 0',
+        'function Get-CimInstance {',
+        '  $script:calls += 1',
+        `  if ($script:calls -le ${failures}) { throw 'Timeout: WMI is starting' }`,
+        "  return [pscustomobject]@{ ProcessId = 7; ParentProcessId = 1; Name = 'x.exe' }",
+        '}',
+        ...WINDOWS_LIST_FUNCTION,
+        'try {',
+        '  $all = @(Get-ProcessList 3 1)',
+        "  Write-Output ('listed ' + $all.Count + ' after ' + $calls + ' ' + $all[0].ProcessId)",
+        "} catch { Write-Output ('failed after ' + $calls + ': ' + $_) }",
+      ].join('\n');
+    expect(run(fake(0)).trim()).toBe('listed 1 after 1 7');
+    expect(run(fake(2)).trim()).toBe('listed 1 after 3 7');
+    expect(run(fake(3)).trim()).toBe('failed after 3: Timeout: WMI is starting');
   });
 
   it('runs without an error when the process has no descendants', () => {

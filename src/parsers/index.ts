@@ -1,3 +1,8 @@
+import {
+  LFS_CONTENT_MISMATCH,
+  LFS_SMUDGE_PREFIX,
+  LFS_STORAGE_FULL,
+} from '../core/lfs-permanent.js';
 import type { CommitDecoration } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 
@@ -1002,6 +1007,29 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
   return false;
 }
 
+/** A full object ID: SHA-1 (40 hex digits) or SHA-256 (64). */
+const OBJECT_ID = '[0-9a-f]{40}(?:[0-9a-f]{24})?';
+
+/** Go's wordings, in git-lfs's output, for a connection that failed or broke off. */
+const LFS_NETWORK_ERRORS: readonly string[] = [
+  'dial tcp ',
+  'connection refused',
+  'connection reset by peer',
+  'broken pipe',
+  'i/o timeout',
+  'no such host',
+  'unexpected EOF',
+  ': EOF$',
+  'use of closed network connection',
+  'forcibly closed by the remote host',
+  'established connection was aborted',
+  'actively refused it',
+  'TLS handshake timeout',
+  'Client\\.Timeout exceeded',
+  'connection timed out',
+  'could not resolve hostname',
+];
+
 const ERROR_PATTERNS: Array<{
   pattern: { test(stderr: string): boolean };
   category: GitErrorCategory;
@@ -1018,7 +1046,14 @@ const ERROR_PATTERNS: Array<{
     pattern: /^fatal: could not read (?:Username|Password) for '.*': [^'\n]*$/m,
     category: 'auth',
   },
+  // The same refusal when Git may not ask at all (`credential.interactive` false or `never`,
+  // Git 2.47 and later) and no credential helper had an answer.
+  { pattern: /^fatal: unable to get password from user\r?$/m, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
+  // PuTTY's plink when the server accepts none of the keys or methods it offered.
+  { pattern: /^FATAL ERROR: No supported authentication methods available/m, category: 'auth' },
+  // plink in batch mode cannot ask for a password or a key's passphrase.
+  { pattern: /^FATAL ERROR: Cannot answer interactive prompts in batch mode/m, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
@@ -1069,6 +1104,19 @@ const ERROR_PATTERNS: Array<{
     category: 'unknown',
   },
   { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
+  // OpenSSH refuses a server whose host key it cannot verify: unknown with no terminal to ask (the
+  // default `StrictHostKeyChecking=ask`, `BatchMode` or `yes`) or changed. Someone has to check and
+  // record the key, so retrying cannot help, and new credentials cannot either.
+  { pattern: /^Host key verification failed\.\r?$/m, category: 'unknown' },
+  // PuTTY's plink in batch mode (`-batch`, which Git needs) refuses an unknown or changed host
+  // key, a weak cached host key or weak cryptography: `FATAL ERROR: Cannot confirm a ... in batch
+  // mode`, after `Connection abandoned.`, which also covers a release that words the last line
+  // differently.
+  { pattern: /^FATAL ERROR: Cannot confirm a .* in batch mode\r?$/m, category: 'unknown' },
+  { pattern: /^Connection abandoned\.\r?$/m, category: 'unknown' },
+  // An ssh configuration that cannot work: a ControlPath socket name over the system's limit
+  // (104 bytes on macOS).
+  { pattern: /^ControlPath too long /m, category: 'unknown' },
   // Bitbucket Cloud, Bitbucket Data Center and Azure DevOps, which do not say whether the
   // repository is missing or hidden from the user.
   {
@@ -1092,8 +1140,49 @@ const ERROR_PATTERNS: Array<{
     pattern: new RegExp(`${CURL_ERROR_LINE}.*(?:${CURL_NETWORK_ERRORS.join('|')})`, 'm'),
     category: 'network',
   },
+  // Any other HTTP status a smart HTTP server answered with (404, 413, 500, ...): a push prints
+  // the sideband disconnect line below after it, which must not make it a network error.
+  { pattern: /^error: RPC failed; HTTP \d+ curl 22 /m, category: 'unknown' },
   // git:// remotes: "fatal: unable to connect to <host>:" followed by the errno line.
   { pattern: /^fatal: unable to connect to /m, category: 'network' },
+  // An ssh connection that breaks off after Git started talking to the server: Git does not print
+  // "Could not read from remote repository" then. OpenSSH reports the server closing the
+  // connection, a failed read or write, or the server not answering its keepalives
+  // (ServerAliveInterval), and PuTTY's plink the server closing it; `packet_write_wait:` is the
+  // OpenSSH 7 form of a failed write. Git 2.30 and later report the stream ending inside a
+  // sideband packet.
+  { pattern: /^Connection to .* closed by remote host\.\r?$/m, category: 'network' },
+  {
+    pattern: /^FATAL ERROR: Remote side unexpectedly closed network connection/m,
+    category: 'network',
+  },
+  { pattern: /^Read from remote host .*: /m, category: 'network' },
+  { pattern: /^Timeout, server .* not responding\.\r?$/m, category: 'network' },
+  { pattern: /^(?:client_loop: send disconnect|packet_write_wait): /m, category: 'network' },
+  {
+    pattern:
+      /^(?:fetch-pack|send-pack|archive): unexpected disconnect while reading sideband packet$/m,
+    category: 'network',
+  },
+  // git-lfs: a server out of space and a downloaded object whose content does not match its ID
+  // (core/lfs-permanent.ts, where `isRetryable()` reads them too). Checked before git-lfs's
+  // network errors, which another object of the same transfer can print beside them.
+  ...LFS_STORAGE_FULL.map((pattern) => ({ pattern, category: 'lfs' as const })),
+  { pattern: LFS_CONTENT_MISMATCH, category: 'lfs' },
+  // git-lfs reports a transfer that broke off, or a server it cannot reach, with Go's network
+  // errors on its own lines: `LFS: Put "<url>": write tcp ...: connection reset by peer`,
+  // `cannot write data to temporary file "<path>": LFS: unexpected EOF` (`tempfile` before
+  // git-lfs 3.1) and `batch response: Post "<url>": dial tcp ...: connect: connection refused`.
+  // Windows words a reset or abort in its own way. The smudge filter of a clone or checkout
+  // puts the same error after its own prefix on one line (LFS_SMUDGE_PREFIX).
+  {
+    pattern: new RegExp(
+      `^(?:${LFS_SMUDGE_PREFIX})?(?:LFS: |batch (?:request|response): |` +
+        `cannot write data to temp(?:orary )?file ).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+      'im',
+    ),
+    category: 'network',
+  },
   // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 
@@ -1129,7 +1218,33 @@ const ERROR_PATTERNS: Array<{
   // Corruption errors
   { pattern: /fatal:\s*bad object/i, category: 'corruption' },
   { pattern: /fatal:\s*loose object.*is corrupt/i, category: 'corruption' },
+  // A pack the server sent as it is stored, with a damaged object in it.
+  { pattern: /^fatal: pack has bad object at offset \d+: /m, category: 'corruption' },
   { pattern: /error:\s*object file.*is empty/i, category: 'corruption' },
+  // A damaged loose object: Git names it in an `error:` line and may end with a message of the
+  // command that does not say why (`fatal: not a valid branch point: '<oid>'`, `fatal: Could not
+  // parse object '<oid>'.`). `unable to unpack <oid> header` before Git 2.38, `header for <oid>
+  // too long, exceeds 32 bytes` since.
+  {
+    pattern: new RegExp(
+      `^error: (?:unable to unpack ${OBJECT_ID} header|header for ${OBJECT_ID} too long, exceeds \\d+ bytes)\r?$`,
+      'm',
+    ),
+    category: 'corruption',
+  },
+  // An object that a tree, commit or ref of the repository names but that is not there:
+  // `fatal: unable to read <oid>` (show, diff), `error: unable to read sha1 file of <path> (<oid>)`
+  // (reset, checkout), `fatal: missing blob object '<oid>'` (rev-list --objects) and git fsck's
+  // `error: <ref>: invalid sha1 pointer <oid>`. A full object ID that was passed in and does not
+  // exist gives `fatal: bad object <oid>` and the like instead, which an object that a ref names
+  // but that is gone gives too (see the `bad object` pattern above).
+  {
+    pattern: new RegExp(
+      `^(?:fatal: unable to read ${OBJECT_ID}|error: unable to read sha1 file of .* \\(${OBJECT_ID}\\)|fatal: missing (?:blob|tree|commit|tag) object '${OBJECT_ID}'|error: .*: invalid sha1 pointer ${OBJECT_ID})\r?$`,
+      'm',
+    ),
+    category: 'corruption',
+  },
 ];
 
 /**

@@ -91,6 +91,8 @@ await git.branchCurrent(repo); // 現在のブランチ名を取得（detached H
 await git.branchCreate(repo, 'feature-x'); // ブランチ作成
 await git.branchDelete(repo, 'old-branch'); // ブランチ削除
 await git.branchRename(repo, 'old', 'new'); // ブランチ名変更
+await git.branchCopy(repo, 'topic', 'topic-backup'); // ブランチのコピー（設定と reflog も）
+await git.branchUnsetUpstream(repo, 'topic'); // upstream の解除
 ```
 
 ### stash
@@ -149,6 +151,17 @@ await git.worktreeUnlock(repo, './wt'); // ワークツリーのロックを解�
 await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 ```
 
+### 行の履歴
+
+`logLineRange` は `git log -L` を1回実行し、指定した行範囲を変えたコミットを、リネームをまたいで返します（type-git が `--find-renames` を渡すので、`diff.renames=false` でもリネームを追います）。ファイルは `repo.workdir` からの相対パスです。範囲は Git が読む `<開始>,<終了>:<ファイル>` の形で、行番号、`/正規表現/`（`^/正規表現/` は先頭から探す）、`+N`・`-N` の相対指定、`:<関数名>:<ファイル>` が使えます。Git が拒否するリテラル（ファイルがない、0行目、`+0` の空の範囲）は型で拒否します。何にも一致しない正規表現、起点のコミットにないファイル、ファイルの末尾より後ろから始まる範囲は Git が失敗させます。
+
+```typescript
+await git.logLineRange(repo, '10,20:src/app.ts');
+await git.logLineRange(repo, [':main:src/main.c', '/^export/,+5:src/index.ts'], { maxCount: 5 });
+```
+
+Git は1つのコミットから範囲をたどるので、`ref` はそのコミットか、正の端が1つの範囲です。`all`・`paths` は受け付けません。
+
 ## 関数の一覧
 
 実行時に使える公開要素（関数・クラス・値）をすべて、機能ごとに分類しています。型はここには載せていません。各要素のオプション・結果・エラーは、サイドバーの API リファレンスにあります（メインエントリーは「API Reference」、ほかのエントリーは「API Reference: other entries」）。
@@ -157,10 +170,10 @@ await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 
 - **コンテキストとリポジトリ：** `openRepo`、`openBareRepo`、`openAnyRepo`、`clone`、`init`、`version`、`checkVersion`、`raw`、`lsRemote`（コンテキストならURL、リポジトリならそのリモートを指定）、`diffNoIndex`（リポジトリなしで2つのパスを比べる）、`isWorktree`、`isBare`（ハンドルが今どちらかをGitに問い合わせる）
 - **作業ツリーとインデックス：** `status`、`add`、`rm`、`mv`、`restore`、`reset`、`clean`、`switch`
-- **コミットと履歴：** `commit`、`commitEx`、`log`、`show`、`diff`、`diffEx`、`hasDiff`、`blame`、`grep`、`grepFiles`、`describe`、`shortlog`、`nameRev`、`cherry`
+- **コミットと履歴：** `commit`、`commitEx`、`log`、`logLineRange`、`show`、`diff`、`diffEx`、`hasDiff`、`blame`、`grep`、`grepFiles`、`describe`、`shortlog`、`nameRev`、`cherry`
 - **マージと書き換え：** `merge`、`mergeEx`、`rebase`、`cherryPick`、`revert`
 - **リモートとのやり取り：** `fetch`、`pull`、`push`
-- **branch：** `branchList`、`branchCurrent`、`branchCreate`、`branchDelete`、`branchRename`、`branchSetUpstream`
+- **branch：** `branchList`、`branchCurrent`、`branchCreate`、`branchDelete`、`branchDeleteEx`、`branchRename`、`branchCopy`、`branchSetUpstream`、`branchUnsetUpstream`
 - **tag：** `tagList`、`tagCreate`、`tagDelete`、`tagShow`
 - **stash：** `stashList`、`stashPush`、`stashPop`、`stashApply`、`stashDrop`、`stashClear`、`stashShow`、`stashCreate`、`stashStore`、`stashBranch`
 - **remote：** `remoteList`、`remoteAdd`、`remoteRemove`、`remoteRename`、`remoteGetUrl`、`remoteSetUrl`、`remoteSetHead`、`remoteSetBranches`、`remoteShow`、`remotePrune`、`remoteUpdate`
@@ -185,7 +198,7 @@ await git.worktreeRemove(repo, './wt'); // ワークツリーを削除
 
 ### `type-git/plumbing`
 
-`revParse`、`lsTree`、`checkIgnore`、`showRef`、`refExists`、`symbolicRef`、`symbolicRefDelete`、`revListCount`、`isAncestor`、`mergeBase`、`mergeBaseForkPoint`、`mergeBaseIndependent`、`mergeBaseOctopus`
+`revParse`、`lsTree`、`lsFiles`、`checkIgnore`、`showRef`、`refExists`、`symbolicRef`、`symbolicRefDelete`、`revListCount`、`isAncestor`、`mergeBase`、`mergeBaseForkPoint`、`mergeBaseIndependent`、`mergeBaseOctopus`
 
 ### ランタイムのエントリー
 

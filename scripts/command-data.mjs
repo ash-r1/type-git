@@ -43,9 +43,25 @@ export function encodeCommandData(catalog) {
   return JSON.stringify([table, encode(catalog, true)]);
 }
 
+/**
+ * The catalogue without the `source` of its constraints (an object with both `source` and
+ * `reason`): where in Git's source a rule comes from is audit evidence that the runtime never
+ * reads, and about a tenth of the runtime catalogue. The typed catalogue keeps it.
+ */
+export function withoutConstraintSources(node) {
+  if (!node || typeof node !== 'object') return node;
+  if (Array.isArray(node)) return node.map(withoutConstraintSources);
+  const constraint = Object.hasOwn(node, 'source') && Object.hasOwn(node, 'reason');
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([key]) => !(constraint && key === 'source'))
+      .map(([key, child]) => [key, withoutConstraintSources(child)]),
+  );
+}
+
 /** Render encoded command data as a single-quoted TypeScript module. */
 export function renderCommandDataModule(catalog) {
-  const text = encodeCommandData(JSON.parse(JSON.stringify(catalog)))
+  const text = encodeCommandData(withoutConstraintSources(JSON.parse(JSON.stringify(catalog))))
     .replaceAll('\\', '\\\\')
     .replaceAll("'", "\\'")
     .replaceAll('\u2028', '\\u2028')

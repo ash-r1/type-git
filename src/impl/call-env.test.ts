@@ -3,7 +3,7 @@
  * and leaves the variables type-git fixes for reading Git's output in place.
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -194,6 +194,87 @@ describe("a command function's env", () => {
     ]);
   });
 
+  it('reads a progress callback getter once for the argv and the runner', async () => {
+    const spawned: string[][] = [];
+    const runtime = {
+      exec: {
+        getCapabilities: () => ({}),
+        spawn: async (options: SpawnOptions) => {
+          spawned.push([...options.argv]);
+          return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+        },
+      },
+      fs: {},
+    } as unknown as RuntimeAdapters;
+    const repo = createWorktreeRepo(new CliRunner(runtime), '/repo');
+    let reads = 0;
+    const callOptions = {
+      get onProgress() {
+        reads += 1;
+        return reads === 1 ? () => undefined : undefined;
+      },
+    };
+    await tg.restore(repo, ['a'], callOptions);
+    expect(reads).toBe(1);
+    await tg
+      .submoduleAdd(repo, 'https://example.test/s.git', 'sub', callOptions)
+      .catch(() => undefined);
+    expect(reads).toBe(2);
+    expect(spawned.find((argv) => argv.includes('restore'))).toContain('--progress');
+  });
+
+  it('reads the progress option and callbacks once in switch, checkout, merge, restore and transfers', async () => {
+    const spawned: string[][] = [];
+    const runtime = {
+      exec: {
+        getCapabilities: () => ({}),
+        spawn: async (spawnOptions: SpawnOptions) => {
+          spawned.push([...spawnOptions.argv]);
+          return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+        },
+      },
+      fs: {},
+    } as unknown as RuntimeAdapters;
+    const repo = createWorktreeRepo(new CliRunner(runtime), '/repo');
+    const reads = { progress: 0, onProgress: 0, onLfsProgress: 0 };
+    const calls = {
+      get progress() {
+        reads.progress += 1;
+        return reads.progress === 1 ? undefined : false;
+      },
+      get onProgress() {
+        reads.onProgress += 1;
+        return reads.onProgress === 1 ? () => undefined : undefined;
+      },
+      get onLfsProgress() {
+        reads.onLfsProgress += 1;
+        return undefined;
+      },
+    };
+    const run: [string, () => Promise<unknown>][] = [
+      ['switch', () => tg.switch(repo, 'main', calls)],
+      ['checkout', () => tg.checkout(repo, 'main', calls)],
+      ['checkout', () => tg.checkout(repo, ['a'], calls)],
+      ['merge', () => tg.merge(repo, 'topic', calls)],
+      ['restore', () => tg.restore(repo, ['a'], calls)],
+      ['fetch', () => tg.fetch(repo, calls)],
+      ['pull', () => tg.pull(repo, calls)],
+      ['push', () => tg.push(repo, calls)],
+    ];
+    for (const [command, call] of run) {
+      reads.progress = 0;
+      reads.onProgress = 0;
+      reads.onLfsProgress = 0;
+      spawned.length = 0;
+      await call();
+      expect(reads, command).toEqual({ progress: 1, onProgress: 1, onLfsProgress: 1 });
+      expect(
+        spawned.find((argv) => argv.includes(command)),
+        command,
+      ).toContain('--progress');
+    }
+  });
+
   it('keeps run options read through a getter when it hides the env', async () => {
     const repo = await tg.init(context(), join(tempDir, 'repo'));
     await tg.commit(repo, { message: 'one', allowEmpty: true });
@@ -223,5 +304,35 @@ describe("a command function's env", () => {
     expect(await tg.branchCurrent(repo, new Options())).not.toBeNull();
     await tg.stashList(repo, new Options());
     expect(await tg.configGet(repo, 'core.bare', new Options())).toBe('false');
+  });
+
+  it('reaches Git in branchCopy() and branchUnsetUpstream()', async () => {
+    const repo = await tg.init(context(), join(tempDir, 'repo'));
+    await tg.commit(repo, { message: 'one', allowEmpty: true });
+    const main = (await tg.branchCurrent(repo)) ?? 'main';
+    await tg.branchCreate(repo, 'feature');
+    await tg.branchCopy(repo, 'feature', 'copied', {
+      env: { GIT_COMMITTER_NAME: 'Call', GIT_COMMITTER_EMAIL: 'call@example.com' },
+    });
+    const reflog = await tg.raw(repo, ['reflog', 'show', '--format=%gn', 'refs/heads/copied']);
+    expect(reflog.stdout.trim().split('\n').at(0)).toBe('Call');
+
+    await tg.branchSetUpstream(repo, main, 'feature');
+    const trace = join(tempDir, 'trace');
+    await tg.branchUnsetUpstream(repo, main, { env: { GIT_TRACE: trace } });
+    expect(await readFile(trace, 'utf8')).toContain('--unset-upstream');
+    const merge = await tg.raw(repo, ['config', `branch.${main}.merge`]);
+    expect(merge.exitCode).toBe(1);
+  });
+
+  it('reaches Git in logLineRange()', async () => {
+    const repo = await tg.init(context(), join(tempDir, 'repo'));
+    await writeFile(join(repo.workdir, 'a.txt'), 'one\ntwo\n');
+    await tg.add(repo, 'a.txt');
+    await tg.commit(repo, { message: 'one' });
+    const trace = join(tempDir, 'trace');
+    const commits = await tg.logLineRange(repo, '1,2:a.txt', { env: { GIT_TRACE: trace } });
+    expect(commits).toHaveLength(1);
+    expect(await readFile(trace, 'utf8')).toContain('-L1,2:a.txt');
   });
 });

@@ -403,6 +403,176 @@ describe('detectErrorCategory', () => {
     ).toBe('network');
   });
 
+  it('should not classify an ssh host key OpenSSH refuses as a network or auth error', () => {
+    // OpenSSH 9.6 output (lines end in CRLF): unknown key with strict checking, changed key, and
+    // unknown key with the default `StrictHostKeyChecking=ask` and no terminal.
+    for (const stderr of [
+      'No ED25519 host key is known for [127.0.0.1]:2222 and you have requested strict checking.\r\n' +
+        'Host key verification failed.\r\n' +
+        'fatal: Could not read from remote repository.\n\n' +
+        'Please make sure you have the correct access rights\nand the repository exists.\n',
+      '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n' +
+        '@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\r\n' +
+        '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n' +
+        'Host key for [127.0.0.1]:2222 has changed and you have requested strict checking.\r\n' +
+        'Host key verification failed.\r\n' +
+        'fatal: Could not read from remote repository.\n',
+      'Host key verification failed.\nfatal: Could not read from remote repository.\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('unknown');
+    }
+    // The words alone in hook output are not ssh's refusal.
+    expect(
+      detectErrorCategory(
+        'remote: Host key verification failed.\nerror: failed to push some refs\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should classify an ssh connection that breaks off mid-transfer as a network error', () => {
+    for (const stderr of [
+      // The server closed the connection (OpenSSH 9.6, Git 2.43): clone/fetch and push.
+      "Cloning into 'c'...\nConnection to 127.0.0.1 closed by remote host.\r\n" +
+        'fetch-pack: unexpected disconnect while reading sideband packet\n' +
+        'fatal: early EOF\nfatal: fetch-pack: invalid index-pack output\n',
+      'Connection to 127.0.0.1 closed by remote host.\r\n' +
+        'send-pack: unexpected disconnect while reading sideband packet\n' +
+        'fatal: the remote end hung up unexpectedly\n',
+      // The server stopped answering keepalives (ServerAliveInterval).
+      'Timeout, server 127.0.0.1 not responding.\r\n' +
+        'fetch-pack: unexpected disconnect while reading sideband packet\n' +
+        'fatal: early EOF\n',
+      'client_loop: send disconnect: Broken pipe\r\nfatal: early EOF\n',
+      'Read from remote host example.com: Connection reset by peer\r\nfatal: early EOF\n',
+      'packet_write_wait: Connection to 192.0.2.1 port 22: Broken pipe\r\nfatal: early EOF\n',
+      // Git's own line, without the ssh line (a proxy command or another ssh client).
+      'fetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('network');
+    }
+    expect(
+      detectErrorCategory(
+        'remote: Connection to db closed by remote host.\nerror: hook declined\n',
+      ),
+    ).toBe('unknown');
+    // Git 2.43 prints the sideband line after an HTTP status on push too (here 413 and 500).
+    for (const status of ['413', '500']) {
+      expect(
+        detectErrorCategory(
+          `error: RPC failed; HTTP ${status} curl 22 The requested URL returned error: ${status}\n` +
+            'send-pack: unexpected disconnect while reading sideband packet\n' +
+            'fatal: the remote end hung up unexpectedly\n',
+        ),
+      ).toBe('unknown');
+    }
+  });
+
+  it('should classify git-lfs transfer failures by what broke', () => {
+    const oid = 'f3999ee7afd7381d2e04b55b6ca5436c0e296ac8ee341dcb8160b1f4eb2b6059';
+    // git-lfs 3.8.1 output against a local LFS server that drops the connection or is not there.
+    for (const stderr of [
+      `LFS: Put "http://127.0.0.1:43169/obj/${oid}": write tcp 127.0.0.1:34670->127.0.0.1:43169: write: connection reset by peer\n`,
+      `cannot write data to temporary file "/r/.git/lfs/incomplete/${oid}.part": LFS: unexpected EOF\n` +
+        "Failed to fetch some objects from 'http://127.0.0.1:43169/lfs'\n",
+      'batch response: Post "https://127.0.0.1/r.git/info/lfs/objects/batch": dial tcp 127.0.0.1:443: connect: connection refused\n' +
+        "Failed to fetch some objects from 'https://127.0.0.1/r.git/info/lfs'\n",
+      `LFS: Put "http://127.0.0.1:45849/objects/${oid}": set tcp 127.0.0.1:45716: use of closed network connection\n`,
+      `LFS: Put "http://127.0.0.1:45849/objects/${oid}": EOF\n`,
+      `cannot write data to tempfile "/r/.git/lfs/incomplete/${oid}": LFS: unexpected EOF\n`,
+      `LFS: Put "http://h/objects/${oid}": write tcp 10.0.0.2:50000->10.0.0.1:443: wsasend: An existing connection was forcibly closed by the remote host.\n`,
+      'batch request: ssh: connect to host example.com port 22: Connection refused: exit status 255\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('network');
+    }
+    // A full server (a 507 for an upload or for one object of a batch) and corrupted content.
+    for (const stderr of [
+      `LFS: Insufficient server storage: http://127.0.0.1:46277/obj/${oid}\n`,
+      `[${oid}] Insufficient Storage: [507] Insufficient Storage\n`,
+      `[${oid}] Repository quota exceeded: [507] Repository quota exceeded\n`,
+      `expected OID ${oid}, got 70ff3746fef0f655797a4b67519cd47128158c55341687737f86c86107b41a65 after 314572800 bytes written\n` +
+        "Failed to fetch some objects from 'http://127.0.0.1:43169/lfs'\n",
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('lfs');
+    }
+    // An ssh host key git-lfs could not verify stays out of network, as for Git itself.
+    expect(
+      detectErrorCategory(
+        'batch request: Host key for [127.0.0.1]:2222 has changed and you have requested strict checking.\n' +
+          'Host key verification failed.: exit status 255\n' +
+          "Failed to fetch some objects from 'https://127.0.0.1/r.git/info/lfs'\n",
+      ),
+    ).toBe('unknown');
+    // The same words in hook output do not count.
+    expect(
+      detectErrorCategory(
+        'remote: LFS: upstream connection refused\nerror: failed to push some refs\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should classify PuTTY plink failures like the OpenSSH ones', () => {
+    // plink 0.81 with -batch (Git's plink variant), against OpenSSH 9.6 sshd.
+    const tail =
+      'fatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n';
+    for (const stderr of [
+      'The host key is not cached for this server:\n  127.0.0.1 (port 2222)\n' +
+        'Connection abandoned.\nFATAL ERROR: Cannot confirm a host key in batch mode\n' +
+        tail,
+      'WARNING - POTENTIAL SECURITY BREACH!\nThe host key does not match the one Plink has cached for\n' +
+        'Connection abandoned.\nFATAL ERROR: Cannot confirm a host key in batch mode\n' +
+        tail,
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('unknown');
+    }
+    expect(
+      detectErrorCategory(
+        'Server refused our key\r\n' +
+          'FATAL ERROR: No supported authentication methods available (server sent: publickey)\n' +
+          tail,
+      ),
+    ).toBe('auth');
+    for (const refusal of [
+      'Cannot confirm a weak crypto primitive in batch mode',
+      'Cannot confirm a weak cached host key in batch mode',
+    ]) {
+      expect(detectErrorCategory(`Connection abandoned.\nFATAL ERROR: ${refusal}\n${tail}`)).toBe(
+        'unknown',
+      );
+    }
+    expect(detectErrorCategory(`Connection abandoned.\n${tail}`)).toBe('unknown');
+    expect(
+      detectErrorCategory(`FATAL ERROR: Cannot answer interactive prompts in batch mode\n${tail}`),
+    ).toBe('auth');
+    expect(detectErrorCategory(`FATAL ERROR: Connection refused\n${tail}`)).toBe('network');
+    expect(
+      detectErrorCategory(
+        "Cloning into 'c'...\nFATAL ERROR: Remote side unexpectedly closed network connection\n" +
+          'fatal: early EOF\nfatal: fetch-pack: invalid index-pack output\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should not classify an ssh ControlPath that is too long as a network error', () => {
+    // OpenSSH 10.5 on macOS.
+    expect(
+      detectErrorCategory(
+        "Cloning into '/tmp/c'...\n" +
+          "ControlPath too long ('/var/folders/td/x/T/type-git-ssh-real-zJuMkM/cm-07f1a27d33cb6288988ce574a95abb83ef1f0f72' >= 104 bytes)\r\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should classify a damaged object in a pack the server sent as corruption', () => {
+    expect(
+      detectErrorCategory(
+        "Cloning into 'cc'...\nerror: inflate: data stream error (incorrect header check)\n" +
+          'fatal: pack has bad object at offset 659723: inflate returned -3\n' +
+          'fatal: fetch-pack: invalid index-pack output\n',
+      ),
+    ).toBe('corruption');
+  });
+
   it('should classify TLS and HTTP/2 transport breaks as network errors', () => {
     for (const curlError of [
       'OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',
@@ -610,9 +780,79 @@ describe('detectErrorCategory', () => {
     ).toBe('permission');
   });
 
+  it('should classify a credential Git may not ask for as auth', () => {
+    // Git 2.56 with credential.interactive=false, for a server that answers 401: alone (ls-remote)
+    // and before the lazy fetch line of a partial clone.
+    for (const stderr of [
+      'fatal: unable to get password from user\n',
+      'fatal: unable to get password from user\n' +
+        'fatal: could not fetch 9f658bc95815cd52d9d6296309f0d8ca0d356bd2 from promisor remote\n',
+    ]) {
+      expect(detectErrorCategory(stderr)).toBe('auth');
+    }
+  });
+
+  it('should keep a failed lazy fetch of a partial clone in its transfer category', () => {
+    // Git 2.43 and 2.56 in a blob:none clone whose promisor remote refuses the connection, breaks
+    // off the transfer, or asks for credentials that cannot be prompted for.
+    const tail =
+      'fatal: could not fetch 9f658bc95815cd52d9d6296309f0d8ca0d356bd2 from promisor remote\n';
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://127.0.0.1:43059/repo.git/': Failed to connect to " +
+          `127.0.0.1 port 43059 after 0 ms: Couldn't connect to server\n${tail}`,
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 18 transfer closed with outstanding read data remaining\n' +
+          `fatal: protocol error: bad pack header\n${tail}`,
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        `fatal: could not read Username for 'http://127.0.0.1:43059': terminal prompts disabled\n${tail}`,
+      ),
+    ).toBe('auth');
+  });
+
   it('should detect corruption errors', () => {
     expect(detectErrorCategory('fatal: bad object abc123')).toBe('corruption');
     expect(detectErrorCategory('fatal: loose object abc123 is corrupt')).toBe('corruption');
+  });
+
+  it('should classify a damaged or missing object that the repository names as corruption', () => {
+    // Real output of Git 2.25, 2.43 and 2.56 in a repository with a truncated loose commit, or
+    // with a blob of HEAD's tree deleted.
+    const oid = 'ef6abf5ac433fb36401068b985e442130c0ee2e6';
+    for (const stderr of [
+      `error: header for ${oid} too long, exceeds 32 bytes\nfatal: not a valid branch point: '${oid}'\n`,
+      `error: header for ${oid} too long, exceeds 32 bytes\nfatal: Could not parse object '${oid}'.\n`,
+      `error: unable to unpack ${oid} header\nerror: unable to unpack ${oid} header\n`,
+      `fatal: unable to read ${oid}\n`,
+      `error: unable to read sha1 file of b (${oid})\nfatal: Could not reset index file to revision 'HEAD'.\n`,
+      `fatal: missing blob object '${oid}'\n`,
+      `error: refs/heads/main: invalid sha1 pointer ${oid}\nerror: HEAD: invalid sha1 pointer ${oid}\n`,
+    ]) {
+      expect(detectErrorCategory(stderr), stderr).toBe('corruption');
+    }
+  });
+
+  it('leaves the failures of a full object ID that does not exist as before', () => {
+    // Git prints the same for an object ID that was never in the repository and for one that a
+    // ref names but that is gone, so these keep their earlier categories (Git 2.25 to 2.56).
+    const oid = '1234567890abcdef1234567890abcdef12345678';
+    expect(detectErrorCategory(`fatal: bad object ${oid}\n`)).toBe('corruption');
+    for (const stderr of [
+      `fatal: Not a valid object name ${oid}\n`,
+      `fatal: not a valid branch point: '${oid}'\n`,
+      `fatal: Could not parse object '${oid}'.\n`,
+      `fatal: reference is not a tree: ${oid}\n`,
+      `fatal: unable to read tree (${oid})\n`,
+      `fatal: Not a valid commit name ${oid}\n`,
+    ]) {
+      expect(detectErrorCategory(stderr), stderr).toBe('unknown');
+    }
   });
 
   it('should return unknown for unrecognized errors', () => {

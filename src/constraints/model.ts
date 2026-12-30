@@ -18,8 +18,11 @@ export type Evidence = {
   /** Git restrictions and wrapper exceptions must remain distinguishable. */
   origin: 'git' | 'type-git';
   reason: string;
-  /** Version-pinned upstream source, or a documented wrapper contract. */
-  source: string;
+  /**
+   * Version-pinned upstream source, or a documented wrapper contract. Every constraint states it;
+   * the runtime copy of the strict command catalogue leaves it out (see commandSpecs()).
+   */
+  source?: string;
 };
 export type Predicate =
   | {
@@ -33,6 +36,11 @@ export type Predicate =
         | 'nonzero'
         | 'nonblank'
         | 'nonempty'
+        /**
+         * A value the convenience API puts on the command line: any string (an empty one too), a
+         * nonempty array or a Date.
+         */
+        | 'sent'
         | 'positive'
         | 'bytesPositive'
         | 'timestampNotDefault'
@@ -262,6 +270,12 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       // A Date (such as shallowSince) is always sent, so it counts as a nonempty value.
       return (
         ((typeof value === 'string' || Array.isArray(value)) && value.length > 0) ||
+        value instanceof Date
+      );
+    case 'sent':
+      return (
+        typeof value === 'string' ||
+        (Array.isArray(value) && value.length > 0) ||
         value instanceof Date
       );
     case 'bytesPositive':

@@ -12,6 +12,8 @@
 
 import type { EnvInheritance } from './env.js';
 import { hasLocalChangesRefusal, hasNotRepository, hasUnresolvedConflict } from './error-states.js';
+import { hasPermanentLfsFailure } from './lfs-permanent.js';
+import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
 import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
 import { redactArgv, redactMessageUrls, redactText } from './redact.js';
@@ -51,8 +53,8 @@ export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
  * omitting the word runs a different command, so APIs that take an optional revision use this
  * type to reject `''` written in the source. A value typed as plain `string` still compiles and is
  * refused at runtime with `GitArgumentError`; to leave the revision out, pass `undefined`.
- * A caller generic over the operand (`<S extends string>(s: S)`) cannot be proven nonempty, so it
- * passes the type argument explicitly, as in `reset<string>(repo, s)`.
+ * A union of literals holding `''` is refused too, and a caller generic over the operand
+ * (`<S extends string>(s: S)`) compiles like a plain `string`.
  *
  * @example
  * ```typescript
@@ -61,7 +63,7 @@ export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
  * await git.reset(repo, ''); // type error
  * ```
  */
-export type NonEmptyOperand<T extends string> = T extends '' ? never : T;
+export type NonEmptyOperand<T extends string> = NonEmptyRevision<T>;
 
 /**
  * Validates and converts a string to NonEmptyString.
@@ -329,9 +331,9 @@ export type GitErrorKind =
  * Categorizes errors by their nature to enable appropriate handling strategies.
  */
 export type GitErrorCategory =
-  /** Authentication errors (401, credential related) */
+  /** Authentication errors (401, credential related, an ssh key refused) */
   | 'auth'
-  /** Network errors (timeout, DNS resolution failure, etc.) */
+  /** Network errors (timeout, DNS resolution failure, a connection that broke off, etc.) */
   | 'network'
   /** Merge/rebase conflicts */
   | 'conflict'
@@ -426,10 +428,20 @@ export class GitError extends Error {
    * Check if the error is retryable (§13.2)
    *
    * Network errors and some LFS errors are typically retryable. Lock conflicts
-   * ({@link GitError.isLockConflict}) are not.
+   * ({@link GitError.isLockConflict}) are not, nor are the LFS errors that fail the same way on
+   * every attempt: a server out of space (HTTP 507, as git-lfs 2 and 3 word it for an upload or
+   * one object of a batch) and a downloaded object whose content does not match its ID, as
+   * `git lfs pull` reports it (`category` stays `lfs` for both).
    */
   public isRetryable(): boolean {
-    return this.category === 'network' || (this.category === 'lfs' && this.kind === 'NonZeroExit');
+    if (this.category === 'network') {
+      return true;
+    }
+    return (
+      this.category === 'lfs' &&
+      this.kind === 'NonZeroExit' &&
+      !hasPermanentLfsFailure(rawStderr(this))
+    );
   }
 
   /**
@@ -840,6 +852,17 @@ export type GitOpenOptions = {
    * @default true
    */
   probeBare?: boolean | undefined;
+  /**
+   * Stop opening the repository: every Git process the open starts (the `rev-parse` probes, and
+   * with `untrusted: true` the version, configuration and index checks) gets this signal, and
+   * once it is aborted the open throws `GitError` with kind `Aborted`. The open's filesystem
+   * reads are not interrupted; the signal is checked again after them. Opening changes nothing,
+   * so there is nothing to clean up.
+   *
+   * It applies only while the repository is opened: the handle does not keep it, unlike `env`.
+   * Pass `signal` to each later call (its `ExecOpts`) to stop that call.
+   */
+  signal?: AbortSignal | undefined;
 };
 
 // =============================================================================

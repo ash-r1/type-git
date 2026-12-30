@@ -121,6 +121,25 @@ group('describe', () => {
     expect(await describe(repo, 'HEAD~2', { exactMatch: true })).toEqual({ description: 'v1' });
   });
 
+  it('passes empty patterns to Git, which accepts them', async () => {
+    // An empty match pattern matches no tag; an empty exclude pattern excludes none.
+    await expect(describe(repo, undefined, { match: '' })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+    });
+    expect(await describe(repo, undefined, { always: true, match: '' })).toEqual({
+      description: head,
+    });
+    expect(await describe(repo, undefined, { match: ['', 'v*'] })).toEqual({
+      description: gitDescribe(['--match=v*']),
+    });
+    expect(await describe(repo, undefined, { exclude: '' })).toEqual({
+      description: gitDescribe([]),
+    });
+    await expect(describe(repo, undefined, { exclude: ['', '*'] })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+    });
+  });
+
   it('returns a name-rev expression with contains', async () => {
     const contains = await describe(repo, 'HEAD~2', { contains: true });
     expect(contains).toEqual({ description: gitDescribe(['--contains', 'HEAD~2']) });
@@ -255,6 +274,10 @@ group('describe', () => {
       [undefined, { contains: true, all: true, match: 'v*' }],
       // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, all: true, exclude: 'v*' }],
+      // @ts-expect-error -- an empty pattern is sent, so the same refusal applies
+      [undefined, { contains: true, all: true, match: '' }],
+      // @ts-expect-error -- an empty pattern is sent, so the same refusal applies
+      [undefined, { contains: true, all: true, exclude: '' }],
       [undefined, { dirty: ':wip' }],
       [undefined, { dirty: '-not-broken', broken: true, long: true }],
       [undefined, { dirty: true, broken: '-dirty', long: true }],
@@ -266,7 +289,6 @@ group('describe', () => {
       [undefined, { dirty: '-g1f', long: true }],
       [undefined, { dirty: '-3-ga9ef4dd', long: true }],
       [undefined, { dirty: 'a\nb' }],
-      [undefined, { match: '' }],
       ['-x', {}],
       ['', {}],
     ];

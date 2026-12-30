@@ -9,6 +9,7 @@
 import type { CloneOpts } from '../../src/core/git.js';
 import type {
   AddOpts,
+  BranchCopyOpts,
   BranchCreateOpts,
   BranchDeleteOpts,
   BranchRenameOpts,
@@ -16,7 +17,9 @@ import type {
   CommitOpts,
   DiffOpts,
   FetchOpts,
+  LogLineRangeOpts,
   LogOpts,
+  LsFilesOpts,
   MergeOpts,
   PullOpts,
   PushOpts,
@@ -95,6 +98,10 @@ export const LOG = {
   before: '2020-01-01',
   paths: ['file.txt'],
 } satisfies Samples<LogOpts>;
+
+/** `log` without the options Git refuses next to `-L`. */
+const { all: _all, paths: _paths, ...LOG_LINE_RANGE_SAMPLES } = LOG;
+export const LOG_LINE_RANGE = LOG_LINE_RANGE_SAMPLES satisfies Samples<LogLineRangeOpts>;
 
 export const DIFF = {
   staged: true,
@@ -189,6 +196,7 @@ export const SWITCH = {
   track: withOptions(true, { create: true }),
   recurseSubmodules: true,
   quiet: true,
+  progress: true,
   detach: true,
   orphan: true,
   overwriteIgnore: false,
@@ -252,6 +260,10 @@ export const BRANCH_RENAME = {
   force: true,
 } satisfies Samples<BranchRenameOpts>;
 
+export const BRANCH_COPY = {
+  force: true,
+} satisfies Samples<BranchCopyOpts>;
+
 export const CLONE = {
   local: true,
   filter: 'blob:none',
@@ -267,6 +279,7 @@ export const CLONE = {
   jobs: 1,
   verbose: true,
   quiet: true,
+  progress: true,
   branch: 'main',
   sparse: true,
   singleBranch: true,
@@ -300,6 +313,7 @@ export const FETCH = {
   jobs: 1,
   verbose: true,
   quiet: true,
+  progress: true,
   unshallow: true,
   deepen: 1,
   remote: 'origin',
@@ -341,6 +355,7 @@ export const PULL = {
   log: true,
   stat: true,
   quiet: true,
+  progress: true,
   unshallow: true,
   deepen: 1,
   remote: 'origin',
@@ -384,6 +399,7 @@ export const PUSH = {
   recurseSubmodules: 'on-demand',
   verbose: true,
   quiet: true,
+  progress: true,
   remote: 'origin',
   refspec: withOptions('main', { remote: 'origin' }),
   tags: true,
@@ -413,6 +429,7 @@ export const MERGE = {
   log: true,
   stat: true,
   quiet: true,
+  progress: true,
   squash: true,
   continue: true,
   quit: true,
@@ -518,3 +535,26 @@ export const STASH_APPLY_WITH_LABELS = {
   labelBase: 'base',
 } satisfies Samples<StashApplyOpts & StashApplyLabelOpts>;
 
+export const LS_FILES = {
+  cached: true,
+  deleted: true,
+  modified: true,
+  others: true,
+  ignored: withOptions(true, { others: true, excludeStandard: true }),
+  killed: true,
+  unmerged: true,
+  stage: true,
+  tags: true,
+  eol: true,
+  directory: withOptions(true, { others: true }),
+  noEmptyDirectory: withOptions(true, { others: true, directory: true }),
+  exclude: withOptions(['*.log'], { others: true }),
+  excludeFrom: withOptions('.gitignore', { others: true }),
+  excludeStandard: withOptions(true, { others: true }),
+  errorUnmatch: withOptions(true, { paths: ['file.txt'] }),
+  withTree: 'HEAD',
+  recurseSubmodules: true,
+  deduplicate: true,
+  sparse: true,
+  paths: ['file.txt'],
+} satisfies Samples<LsFilesOpts>;

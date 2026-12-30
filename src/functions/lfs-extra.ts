@@ -109,9 +109,6 @@ export async function lfsPreUpload(
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
-  if (state.lfsMode === 'disabled') {
-    return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
-  }
 
   const remote = checkedOperand('lfsPreUpload', 'remote', opts?.remote ?? 'origin');
   const batchSize = opts?.batchSize ?? PRE_UPLOAD_DEFAULT_BATCH_SIZE;
@@ -122,11 +119,19 @@ export async function lfsPreUpload(
   if (!Number.isInteger(concurrency) || concurrency < 1) {
     throw new RangeError(`concurrency must be a positive integer, got: ${concurrency}`);
   }
+  const requested =
+    opts?.oids && opts.oids.length > 0
+      ? checkedLfsObjectIds('lfsPreUpload', 'oids', opts.oids)
+      : undefined;
+  // The options are refused the same way whether or not Git LFS is enabled.
+  if (state.lfsMode === 'disabled') {
+    return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
+  }
 
   // Get OIDs to upload
   let oids: string[];
-  if (opts?.oids && opts.oids.length > 0) {
-    oids = checkedLfsObjectIds('lfsPreUpload', 'oids', opts.oids);
+  if (requested !== undefined) {
+    oids = requested;
   } else {
     // Get all LFS objects that need to be pushed
     const lsFilesResult = await runner.run(context, ['lfs', 'ls-files', '--all', '--long'], {

@@ -90,6 +90,16 @@ function stringsCopy(command: string, name: string, values: unknown): string[] {
   return copy as string[];
 }
 
+/**
+ * Return `value` unchanged, or throw when it is not a string. For option values Git cannot read as
+ * an option whatever they hold: joined to their option (`--refs=<pattern>`), or the word after an
+ * option that takes the next word as its value (`--reason <text>`).
+ */
+export function checkedString(command: string, name: string, value: unknown): string {
+  requireString(command, name, value);
+  return value;
+}
+
 /** Whether Git would read this argv word as an option. A lone `-` is an operand. */
 function isOptionLike(value: string): boolean {
   return value.length > 1 && value.startsWith('-');
@@ -246,8 +256,8 @@ export function checkedRevision(command: string, name: string, value: string): s
 /**
  * Return a branch-name operand unchanged, or throw when it is empty or option-like.
  *
- * For the existing branch that `branch -d`, `branch -m` and `--set-upstream-to` name: Git finds no
- * branch named '' in any repository.
+ * For the existing branch that `branch -d`, `branch -m` and `branch -c` name: Git finds no branch
+ * named '' in any repository. (`--set-upstream-to <upstream> ''` reads '' as the current branch.)
  */
 export function checkedBranchOperand(command: string, name: string, value: string): string {
   requireString(command, name, value);
