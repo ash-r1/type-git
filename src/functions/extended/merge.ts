@@ -62,7 +62,10 @@ const MERGE_OPTION_KEYS = [
  * upstream, as `merge()` does, and `fastForward` compares the new HEAD with `@{upstream}`. With
  * several `branch.<name>.merge` values Git merges them all; `fastForward` is then `true` when the
  * new HEAD is a commit that a ref or one of the values named before the merge (the merge commit a
- * merge makes is new), which costs one ref listing before such a merge.
+ * merge makes is new). Every merge without a branch reads the current branch and its
+ * `branch.<name>.merge` values first; with several values it also lists the refs and resolves each
+ * value. A merge commit identical to one a ref already names (the same parents, tree, message and
+ * dates, as with fixed `GIT_COMMITTER_DATE`) reads as a fast-forward.
  *
  * `continue` reads `commit.cleanup` first: with `whitespace` or `verbatim`, Git would keep the
  * comment lines of the prepared message, so the commit is made with `strip`.
@@ -134,7 +137,7 @@ export async function mergeEx(
   // The merged commits, read before the merge moves refs such as `HEAD@{1}` or `ORIG_HEAD`.
   // `git merge -` means the previously checked-out branch, which rev-parse spells `@{-1}`.
   // Without a branch, `@{upstream}` names the first `branch.<name>.merge` value; Git merges every
-  // value (see `known` below).
+  // value (see `knownCommits()` below).
   const target = branch === undefined ? '@{upstream}' : branch === '-' ? '@{-1}' : branch;
   const merged = new Set<string>();
   const resolved = await runner.run(
@@ -148,7 +151,8 @@ export async function mergeEx(
   if (branch === undefined) {
     // With several upstreams Git may fast-forward to one that `@{upstream}` does not name, through
     // the remote's fetch refspecs or to a value that is a commit ID. A fast-forward lands on a
-    // commit that existed before the merge, while the merge commit a merge makes is new: so every
+    // commit that existed before the merge, while the merge commit a merge makes is new (unless it
+    // is identical to an earlier one, as with fixed commit dates): so every
     // commit a ref names, and every value that names a commit, is read now. A ref made after the
     // merge (by a `post-merge` hook, say) is then no sign of a fast-forward.
     for (const commit of await knownCommits(runner, context, signal)) {
@@ -180,8 +184,8 @@ export async function mergeEx(
   }
 
   const hash = (await runner.runOrThrow(context, ['rev-parse', 'HEAD'], { signal })).stdout.trim();
-  // A fast-forward moves HEAD to a merged commit itself; a merge commit, `squash`, `noCommit` and
-  // "already up to date" do not.
+  // A fast-forward moves HEAD to a merged commit itself (with `noCommit` too, when Git can
+  // fast-forward); a merge commit, `squash` and "already up to date" do not.
   const previous = before.exitCode === 0 ? before.stdout.trim() : undefined;
   const fastForward = hash !== previous && merged.has(hash);
   const autostashConflicts = await unmergedPaths(runner, context, signal);
