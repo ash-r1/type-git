@@ -712,6 +712,10 @@ export async function lfsUnlock(
  * Wraps: `git lfs locks`
  *
  * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
+ *
+ * Git LFS answers `git lfs locks --json` with an empty list and exit code 0 when it cannot reach
+ * the lock server (an unknown or missing remote URL, among others), so `[]` does not prove that no
+ * file is locked.
  */
 export async function lfsLocks(
   repo: WorktreeRepo,
