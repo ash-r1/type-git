@@ -966,8 +966,7 @@ export type DescribeOpts = CheckedOptions<
     /**
      * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
      * as `v1.0~2` (`--contains`). Git ignores `long`,
-     * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags`
-     * (lightweight
+     * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
      * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
      * which Git before 2.55 ignores (refused on every release, so the result does not depend on
      * the Git version).
@@ -1652,8 +1651,7 @@ export type MergeOpts = CheckedOptions<
      * GPG-sign the merge commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
      * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
      * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
-     * Git does not keep `--no-gpg-sign` after a conflict stops the merge: `merge({ continue: true
-     * })`
+     * Git does not keep `--no-gpg-sign` after a conflict stops the merge: `merge({ continue: true })`
      * then signs, so conclude with `commit({ noGpgSign: true })` instead.
      */
     gpgSign?: boolean | string | 'no';
@@ -1989,8 +1987,7 @@ export type StashShowOpts = CheckedOptions<
     /** Show only the untracked files saved in the entry (`--only-untracked`, Git 2.32+) */
     onlyUntracked?: boolean | undefined;
     /**
-     * Detect renames (`-M`, or `-M<n>%` with a minimum similarity percentage from 1 to 100).
-     * `false`
+     * Detect renames (`-M`, or `-M<n>%` with a minimum similarity percentage from 1 to 100). `false`
      * sends `--no-renames`. Defaults to `true` (50%, Git's default), whatever `diff.renames` says;
      * copies are never reported.
      */
@@ -2329,10 +2326,8 @@ export type CherryPickOpts = CheckedOptions<
      * GPG-sign the commit (optionally with key id). `'no'` passes `--no-gpg-sign`, overriding
      * `commit.gpgSign`; `false` passes nothing and leaves the default to that configuration. A key
      * ID of `no` cannot be given here (`'no'` was passed as `-Sno` before).
-     * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved
-     * pick
-     * with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or
-     * `skip`.
+     * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved pick
+     * with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
      */
     gpgSign?: boolean | string | 'no';
     /** Append (cherry picked from ...) line to original message */
@@ -2352,8 +2347,7 @@ export type CherryPickOpts = CheckedOptions<
     /**
      * Keep commits that become empty (`--keep-redundant-commits`, Git's deprecated spelling of
      * `--empty=keep`, which also implies `allowEmpty`). Prefer `empty: 'keep'`. Refused with a
-     * control mode (`abort`, `continue`, `skip`, `quit`), as current Git does; older Git ignored
-     * it.
+     * control mode (`abort`, `continue`, `skip`, `quit`), as current Git does; older Git ignored it.
      */
     keepRedundantCommits?: boolean;
   },
@@ -2607,8 +2601,7 @@ export type RevertOpts = CheckedOptions<
      * passes nothing and leaves the default to that configuration. A key ID of `no` cannot be given
      * here (`'no'` was passed as `-Sno` before).
      * Git does not keep `--no-gpg-sign` after a conflict stops the sequence: commit the resolved
-     * revert with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or
-     * `skip`.
+     * revert with `commit({ noGpgSign: true })`, then pass `gpgSign: 'no'` again with `continue` or `skip`.
      */
     gpgSign?: boolean | string | 'no';
     /** Add reference to reverted commit */
@@ -3547,8 +3540,7 @@ export type LfsPreUploadResult = {
   uploadedCount: number;
   /**
    * Total size of the objects pushed, as Git LFS reports it on its progress meter: rounded to
-   * one decimal place in the displayed unit per `git lfs push` batch ("1.2 MB"), and counting
-   * objects that the remote
+   * one decimal place in the displayed unit per `git lfs push` batch ("1.2 MB"), and counting objects that the remote
    * already had (and so were not sent again).
    */
   uploadedBytes: number;
@@ -3570,8 +3562,7 @@ type LfsPreDownloadCommonOpts = {
   /**
    * Most objects per `git lfs fetch --include` invocation when `oids` is given (default: 50).
    * Each object adds one path pattern to the command line; a batch is also split when its
-   * patterns would pass 24,000 characters once quoted for a Windows command line, and a requested
-   * object whose path alone is longer
+   * patterns would pass 24,000 characters once quoted for a Windows command line, and a requested object whose path alone is longer
    * throws `GitArgumentError`.
    */
   batchSize?: number | undefined;
@@ -3743,8 +3734,7 @@ export type WorktreeAddOpts = CheckedOptions<
      * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
      * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
      * ignores it otherwise. `true` is refused with `branch` or `forceBranch`, where Git would start
-     * the new branch at HEAD instead; leave it out and pass the remote-tracking branch as
-     * `commitish`.
+     * the new branch at HEAD instead; leave it out and pass the remote-tracking branch as `commitish`.
      */
     guessRemote?: boolean;
     /**

@@ -102,6 +102,10 @@ describe('Git LFS include and exclude filters', () => {
     ['a pattern of a separator alone', ['*.bin', '/'], /pattern must not be empty \(got "\/"\)/],
     ['a backslash pattern alone', ['\\'], /pattern must not be empty/],
     ['a string with a separator pattern', '*.bin, /', /empty pattern between commas/],
+    // Go's strings.TrimSpace, which Git LFS uses, trims U+0085; JavaScript's trim() does not.
+    ['a string of U+0085 alone', '\u0085', /must not be empty; .*Leave it out instead\./],
+    ['a pattern of U+0085 alone', ['*.bin', '\u0085'], /pattern must not be empty/],
+    ['a pattern ending in U+0085', ['a.bin\u0085'], /must not start or end with whitespace/],
   ];
   for (const [what, value, message] of refused) {
     // An empty or blank string is only refused for the string-typed options; lfsPull takes a list.
@@ -121,6 +125,13 @@ describe('Git LFS include and exclude filters', () => {
       }
     }
   }
+
+  it('passes a pattern that starts with U+FEFF, which Git LFS keeps', async () => {
+    const [pull] = await argvOf((r) => tg.lfsPull(r, { include: ['\uFEFFa.bin'] }));
+    expect(pull?.slice(-3)).toEqual(['pull', '--include', '\uFEFFa.bin']);
+    const [fetch] = await argvOf((r) => tg.lfsFetch(r, { include: '\uFEFFa.bin' }));
+    expect(fetch?.slice(-3)).toEqual(['fetch', '--include', '\uFEFFa.bin']);
+  });
 
   it('passes the patterns of a list joined with commas, and a string as written', async () => {
     const [pull] = await argvOf((r) => tg.lfsPull(r, { include: ['*.bin', 'a/*'] }));

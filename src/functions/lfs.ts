@@ -82,16 +82,18 @@ export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
   state.lfsMode = checkedLfsMode('setLfsMode', mode);
 }
 
+/** Go's `unicode.IsSpace` set, at the start or the end of a value. */
+const LFS_OUTER_SPACE =
+  /^[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\t\n\v\f\r \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g;
+
 /**
- * The comma-separated value of one Git LFS `--include` / `--exclude` filter.
- *
- * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
- * `lfs.fetchinclude` / `lfs.fetchexclude`), splits the value at commas and trims each pattern; an
- * empty pattern (also `/` or `\` alone, whose trailing separator it strips) matches nothing. A
- * blank list or string, a string with an empty comma-separated pattern, a blank list item, a list item with a comma and a list item that starts or ends with
- * whitespace are refused, so that the filter Git LFS applies is the one the caller wrote. Other
- * strings are passed as written: their commas separate patterns. `lfsPull` takes a list only.
+ * Trim what Go's `strings.TrimSpace` trims, as Git LFS does to each pattern: its whitespace set
+ * has U+0085 and lacks U+FEFF, unlike JavaScript's `trim()`.
  */
+function lfsTrim(value: string): string {
+  return value.replace(LFS_OUTER_SPACE, '');
+}
+
 /**
  * Whether Git LFS reads a trimmed pattern as empty: it strips one trailing `/` or `\`, so `/`
  * and `\` become empty patterns, which match nothing.
@@ -100,6 +102,18 @@ function lfsEmptyPattern(pattern: string): boolean {
   return pattern === '' || pattern === '/' || pattern === '\\';
 }
 
+/**
+ * The comma-separated value of one Git LFS `--include` / `--exclude` filter.
+ *
+ * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
+ * `lfs.fetchinclude` / `lfs.fetchexclude`), splits the value at commas and trims each pattern; an
+ * empty pattern (also `/` or `\` alone, whose trailing separator it strips) matches nothing. A
+ * blank list or string, a string with an empty comma-separated pattern, a blank list item, a list
+ * item with a comma and a list item that starts or ends with whitespace are refused, so that the
+ * filter Git LFS applies is the one the caller wrote. Whitespace is what Go's `strings.TrimSpace`
+ * trims. Other strings are passed as written: their commas separate patterns. `lfsPull` takes a
+ * list only.
+ */
 function lfsFilter(
   method: string,
   name: string,
@@ -112,12 +126,12 @@ function lfsFilter(
         `${method}: ${name} must not contain a NUL character (got ${JSON.stringify(value)})`,
       );
     }
-    if (value.trim() === '') {
+    if (lfsTrim(value) === '') {
       throw new GitArgumentError(
         `${method}: ${name} must not be empty; Git LFS reads an empty filter as no filter. Leave it out instead.`,
       );
     }
-    if (value.split(',').some((pattern) => lfsEmptyPattern(pattern.trim()))) {
+    if (value.split(',').some((pattern) => lfsEmptyPattern(lfsTrim(pattern)))) {
       throw new GitArgumentError(
         `${method}: ${name} must not hold an empty pattern between commas (got ${JSON.stringify(value)})`,
       );
@@ -136,12 +150,12 @@ function lfsFilter(
     );
   }
   for (const pattern of patterns) {
-    if (lfsEmptyPattern(pattern.trim())) {
+    if (lfsEmptyPattern(lfsTrim(pattern))) {
       throw new GitArgumentError(
         `${method}: an ${name} pattern must not be empty (got ${JSON.stringify(pattern)})`,
       );
     }
-    if (pattern.trim() !== pattern) {
+    if (lfsTrim(pattern) !== pattern) {
       throw new GitArgumentError(
         `${method}: an ${name} pattern must not start or end with whitespace, which Git LFS trims (got ${JSON.stringify(pattern)})`,
       );
