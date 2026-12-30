@@ -970,7 +970,7 @@ export function parseWorktreeEntries(
       current.locked = true;
       if (line.length > 'locked '.length) {
         // The reason is text the user gave `worktree lock --reason`; Git quotes it like a path.
-        current.lockReason = plainText(decodeQuotedText(line.slice('locked '.length)));
+        current.lockReason = decodeQuotedText(plainText(line.slice('locked '.length)));
       }
     } else if (line === 'prunable' || line.startsWith('prunable ')) {
       current.prunable = true;

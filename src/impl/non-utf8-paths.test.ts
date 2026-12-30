@@ -177,18 +177,51 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
     }
     await tg.add(other, '.');
     await tg.commit(other, { message: 'base' });
-    for (const file of [literal, CAFE, 'z.txt']) {
+    const changes: [string | Buffer, string][] = [
+      [literal, 'b\nc\n'],
+      [CAFE, 'b\nc\nd\n'],
+      ['z.txt', 'b\n'],
+    ];
+    for (const [file, content] of changes) {
       await writeFile(
         Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(file)]),
-        'b\nc\n',
+        content,
       );
     }
     // The literal name and the Latin-1 one both come back as "caf\351.txt" (see the README).
     expect((await tg.diffEx(other)).files.map((file) => [file.path, file.additions])).toEqual([
       [literal, 2],
-      [Q_CAFE, 2],
-      ['z.txt', 2],
+      [Q_CAFE, 3],
+      ['z.txt', 1],
     ]);
+  });
+
+  it('diffEx pairs the counts by bytes when ignoreWhitespace drops a numstat record', async () => {
+    const other = (await tg.init(git, join(tempDir, 'looks-quoted-w'))) as WorktreeRepo;
+    const literal = '"caf\\351.txt"';
+    for (const file of [literal, CAFE]) {
+      await writeFile(Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(file)]), 'a\n');
+    }
+    await tg.add(other, '.');
+    await tg.commit(other, { message: 'base' });
+    // A whitespace-only change to the literal name, which some Git versions list in --name-status
+    // but not in --numstat with -w; the Latin-1 name, which quotes the same, gets real lines.
+    await writeFile(
+      Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(literal)]),
+      'a \n',
+    );
+    await writeFile(Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(CAFE)]), 'b\nc\n');
+    const files = (await tg.diffEx(other, undefined, { ignoreWhitespace: true })).files;
+    // Both names come back as "caf\351.txt"; the literal one sorts first.
+    const counts = files.map((file) => [file.path, file.additions, file.deletions]);
+    expect(counts).toEqual(
+      counts.length === 2
+        ? [
+            [Q_CAFE, 0, 0],
+            [Q_CAFE, 2, 1],
+          ]
+        : [[Q_CAFE, 2, 1]],
+    );
   });
 
   it('diffNoIndex', async () => {
@@ -322,7 +355,10 @@ describe.skipIf(process.platform !== 'linux' || !HAS_GIT_LFS)('lfsStatus names',
     await tg.add(repo, '.');
     await tg.commit(repo, { message: 'base' });
     await tg.raw(repo, ['mv', 'café.bin', 'mo vé.bin'], { throwOnNonZero: true });
-    await writeFile(Buffer.from(`${repo.workdir}/new\xe9.bin`, 'latin1'), 'b');
+    await writeFile(
+      Buffer.concat([Buffer.from(`${repo.workdir}/`), Buffer.from('new\xe9.bin', 'latin1')]),
+      'b',
+    );
     await tg.add(repo, '.');
     const files = (await tg.lfsStatus(repo)).files.map((file) => ({
       name: file.name,

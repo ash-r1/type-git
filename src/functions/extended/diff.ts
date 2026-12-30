@@ -6,7 +6,7 @@ import {
   refusedKeys,
   snapshotOptions,
 } from '../../internal/options-snapshot.js';
-import { lossyPath } from '../../parsers/index.js';
+import { KEEP_NAME_BYTES, pathText, plainText } from '../../internal/path-bytes.js';
 import { diff } from '../diff.js';
 
 /** Output-format options `diffEx()` sets itself. */
@@ -137,13 +137,20 @@ export async function diffEx(
     }
   }
   const run = diff as unknown as AnyDiff;
-  const named = (await run(repo, target, { ...selection, nameStatus: true })) as {
+  // Both lists are read with the bytes that are not valid UTF-8 kept, and paired by those bytes;
+  // the names are quoted for the caller only after that, so two names that quote alike stay apart.
+  const named = (await run(repo, target, {
+    ...selection,
+    nameStatus: true,
+    [KEEP_NAME_BYTES]: true,
+  })) as {
     files: DiffEntry[];
   };
   const counted = (await run(repo, target, {
     ...selection,
     numstat: true,
     nullTerminated: true,
+    [KEEP_NAME_BYTES]: true,
   })) as { raw: string };
   // Both lists come out in the same order, and an unmerged path has two records in each, so the
   // records are paired by position. `--numstat` leaves out a path whose change it does not count
@@ -154,20 +161,18 @@ export async function diffEx(
   const files = named.files.map((entry): DiffExEntry => {
     const at = counts[next];
     let count: [number, number] | 'binary' = [0, 0];
-    // diff() returns a name that is not valid UTF-8 in Git's quoted form; the numstat text reads
-    // it with U+FFFD. A valid name that looks quoted (`"\351"`) is in the numstat text as it is.
-    const lossyOld = entry.oldPath === undefined ? undefined : lossyPath(entry.oldPath);
-    if (
-      at !== undefined &&
-      (at.key === keyOf(entry.oldPath, entry.path) ||
-        at.key === keyOf(lossyOld, lossyPath(entry.path)))
-    ) {
+    if (at !== undefined && at.key === keyOf(entry.oldPath, entry.path)) {
       count = at.count;
       next++;
     }
+    const quoted: DiffEntry = {
+      ...entry,
+      path: pathText(entry.path),
+      ...(entry.oldPath === undefined ? {} : { oldPath: pathText(entry.oldPath) }),
+    };
     return count === 'binary'
-      ? { ...entry, binary: true }
-      : { ...entry, additions: count[0], deletions: count[1] };
+      ? { ...quoted, binary: true }
+      : { ...quoted, additions: count[0], deletions: count[1] };
   });
   if (next !== counts.length) {
     // A combined diff (a merge commit against all its parents) lists in --name-status only the
@@ -175,7 +180,7 @@ export async function diffEx(
     throw new GitError(
       'ParseError',
       'diffEx: --numstat lists paths --name-status does not, as in a combined diff of a merge commit against all its parents; compare two commits',
-      { stdout: counted.raw },
+      { stdout: plainText(counted.raw) },
     );
   }
   if (!withPatch) {
@@ -201,7 +206,9 @@ function parseNumstat(stdout: string): { key: string; count: [number, number] | 
     }
     const match = NUMSTAT_RECORD.exec(record);
     if (!match) {
-      throw new GitError('ParseError', 'diffEx: unexpected numstat record', { stdout });
+      throw new GitError('ParseError', 'diffEx: unexpected numstat record', {
+        stdout: plainText(stdout),
+      });
     }
     const [, added = '-', deleted = '-', rest = ''] = match;
     let key = rest;
@@ -209,7 +216,9 @@ function parseNumstat(stdout: string): { key: string; count: [number, number] | 
       const oldPath = records[i++];
       const path = records[i++];
       if (oldPath === undefined || path === undefined) {
-        throw new GitError('ParseError', 'diffEx: missing rename paths', { stdout });
+        throw new GitError('ParseError', 'diffEx: missing rename paths', {
+          stdout: plainText(stdout),
+        });
       }
       key = keyOf(oldPath, path);
     }

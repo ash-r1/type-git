@@ -176,6 +176,13 @@ const C_ESCAPES: Readonly<Record<number, string>> = {
 };
 
 /**
+ * An option key that only `diffEx()` passes to `diff()`: names stay as read (with the bytes that
+ * are not valid UTF-8 kept as U+DC80 to U+DCFF), and `numstat` output is read the same way, so
+ * that `diffEx()` pairs the two lists by the bytes Git printed before it quotes the names.
+ */
+export const KEEP_NAME_BYTES: unique symbol = Symbol('keepNameBytes');
+
+/**
  * A file name as returned to the caller: the name itself when it is valid UTF-8, otherwise its
  * bytes in Git's C-quoted form with `core.quotePath` (`"caf\351.txt"`), the way `git status`,
  * `git ls-files` and `git clean` print it without `-z`.

@@ -15,7 +15,7 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError, type NonEmptyOperand } from '../core/types.js';
-import { pathText, plainText } from '../internal/path-bytes.js';
+import { KEEP_NAME_BYTES, pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { checkedPathList, exitCodeAnswer } from './shared.js';
@@ -342,13 +342,16 @@ export async function diff(
     args.push('--', ...paths);
   }
 
-  const names = opts?.nameOnly || opts?.nameStatus;
+  const keepBytes =
+    (opts as { [KEEP_NAME_BYTES]?: boolean } | undefined)?.[KEEP_NAME_BYTES] === true;
+  const names = opts?.nameOnly || opts?.nameStatus || keepBytes;
   const result = await (names
     ? runner.runNamesOrThrow(context, args, { signal: opts?.signal })
     : runner.runOrThrow(context, args, { signal: opts?.signal }));
+  const nameOf = keepBytes ? (name: string) => name : pathText;
 
   if (opts?.nameOnly) {
-    return parseRecords(result.stdout).map(pathText);
+    return parseRecords(result.stdout).map(nameOf);
   }
   if (opts?.nameStatus) {
     const records = parseRecords(result.stdout);
@@ -368,10 +371,10 @@ export async function diff(
         throw new GitError('ParseError', 'Invalid diff status');
       }
       const source = records[i++];
-      const oldPath = source === undefined ? undefined : pathText(source);
+      const oldPath = source === undefined ? undefined : nameOf(source);
       const renamed = code[0] === 'R' || code[0] === 'C';
       const destination = renamed ? records[i++] : source;
-      const path = destination === undefined ? undefined : pathText(destination);
+      const path = destination === undefined ? undefined : nameOf(destination);
       if (oldPath === undefined || path === undefined) {
         throw new GitError('ParseError', 'Missing diff path');
       }

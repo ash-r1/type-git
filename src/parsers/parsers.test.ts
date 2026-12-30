@@ -123,6 +123,19 @@ describe('parseGitLog', () => {
 });
 
 describe('parseWorktreeList', () => {
+  it('reads a quoted lock reason with bytes that are not valid UTF-8 as one U+FFFD', () => {
+    // core.quotePath=false: the newline makes Git quote the reason, the bytes E2 82 stay raw
+    // (read with spawnBytes as U+DCE2 U+DC82).
+    const stdout = [
+      'worktree /r/l',
+      'HEAD 0000000000000000000000000000000000000000',
+      'detached',
+      'locked "a\uDCE2\uDC82\\nb"',
+      '',
+    ].join('\n');
+    expect(parseWorktreeList(stdout)[0]?.lockReason).toBe('a\uFFFD\nb');
+  });
+
   it('reads the lines before HEAD or bare as the path, which Git prints unquoted', () => {
     const oid = 'a'.repeat(40);
     const stdout =
