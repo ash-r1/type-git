@@ -1,5 +1,73 @@
 # type-git
 
+## 0.12.19
+
+### Patch Changes
+
+- [#642](https://github.com/ash-r1/type-git/pull/642) [`7bb473e`](https://github.com/ash-r1/type-git/commit/7bb473eb220ee37c8d85630cfc311745a4737a53) Thanks [@ash-r1](https://github.com/ash-r1)! - Classify `fatal: unable to get password from user` as `auth` instead of `unknown`: Git prints it
+  when a server asks for credentials, no credential helper has them and none can be read from the
+  user, for example when `credential.interactive` (Git 2.47 and later) is `false` or `never`, also
+  when a partial clone fetches a missing object later.
+
+- [#642](https://github.com/ash-r1/type-git/pull/642) [`7bb473e`](https://github.com/ash-r1/type-git/commit/7bb473eb220ee37c8d85630cfc311745a4737a53) Thanks [@ash-r1](https://github.com/ash-r1)! - Classify more of Git's messages for a damaged or missing object as `corruption` instead of
+  `unknown`, from real Git 2.25, 2.43 and 2.56 output:
+
+  - A damaged loose object (`error: unable to unpack <oid> header` before Git 2.38,
+    `error: header for <oid> too long, exceeds 32 bytes` since), also when the command then ends
+    with a message of its own such as `fatal: not a valid branch point` or
+    `fatal: Could not parse object`.
+  - An object that a tree or ref of the repository names but that is not there:
+    `fatal: unable to read <oid>`, `error: unable to read sha1 file of <path> (<oid>)`,
+    `fatal: missing blob object '<oid>'` (and tree, commit or tag), and `git fsck`'s
+    `error: <ref>: invalid sha1 pointer <oid>`.
+
+  The failures of a full object ID that does not exist are unchanged (`fatal: bad object <oid>`
+  stays `corruption`, `Not a valid object name` and the like stay `unknown`): Git prints the same
+  for an ID that was never in the repository and for one that a ref names but that was lost.
+
+- [#642](https://github.com/ash-r1/type-git/pull/642) [`7bb473e`](https://github.com/ash-r1/type-git/commit/7bb473eb220ee37c8d85630cfc311745a4737a53) Thanks [@ash-r1](https://github.com/ash-r1)! - Classify ssh and Git LFS failures that real OpenSSH, PuTTY plink, Git and git-lfs runs showed in the wrong
+  category.
+
+  - An ssh host key that OpenSSH cannot verify (`Host key verification failed.`: unknown with no
+    terminal to ask, which is the default, or changed) is now `unknown` instead of a retryable
+    `network` error, as retrying cannot help until someone checks the key.
+  - An ssh connection that breaks off after the transfer started is now `network` instead of
+    `unknown`, matching an HTTP transfer that breaks off: OpenSSH's `Connection to <host> closed by
+remote host.`, `Read from remote host <host>: ...`, keepalive timeout and failed-write lines, and
+    Git's `unexpected disconnect while reading sideband packet` (an HTTP push that the server
+    answers with a status such as 413 or 500 stays `unknown`, although Git prints that line too).
+  - An ssh `ControlPath` too long for a socket name (`ControlPath too long`, 104 bytes on macOS) is
+    now `unknown` instead of `network`, as retrying cannot help.
+  - PuTTY's plink: a host key or weak cryptography it refuses in batch mode is now `unknown`
+    instead of `network`, as for OpenSSH; a server that accepts none of its keys, or a password
+    prompt it cannot answer in batch mode, is now `auth` instead of `network`; and a connection the
+    server closes during a transfer is now `network`.
+  - Git LFS transfers: a transfer that git-lfs reports as broken off or a server it cannot reach
+    (`LFS: Put ...: connection reset by peer`, `LFS: unexpected EOF`,
+    `batch response: ... connection refused`, and Windows' wording of a reset) is now `network`
+    instead of `unknown`. A full server (`LFS: Insufficient server storage`, or a 507 error for one
+    object of a batch) and a downloaded object whose content does not match its ID are now `lfs`
+    instead of `unknown`; `isRetryable()` stays `false` for them, as a retry transfers the whole
+    object again and fails the same way.
+  - Git LFS's smudge filter, which downloads objects during `clone`, `checkout`, `switch` and
+    similar commands, now gets the same category as `lfsPull` and `lfsFetch` for the same failure.
+    Two results change from earlier releases:
+
+    - A downloaded object whose content does not match its ID is still `lfs`, but `isRetryable()`
+      is now `false` instead of `true`.
+    - A download that breaks off, or an LFS server that refuses the connection, is now `network`
+      instead of `lfs`. `isRetryable()` stays `true`.
+
+    Other smudge failures (`smudge filter lfs failed` with no recognized cause, or an error answer
+    from the batch API) stay `lfs` and retryable.
+
+  - A pack from the server with a damaged object in it (`fatal: pack has bad object at offset`) is
+    now `corruption` instead of `unknown`.
+
+- [#642](https://github.com/ash-r1/type-git/pull/642) [`7bb473e`](https://github.com/ash-r1/type-git/commit/7bb473eb220ee37c8d85630cfc311745a4737a53) Thanks [@ash-r1](https://github.com/ash-r1)! - On Windows, a change of the wall clock while a command ran (more than a second, as a time sync can make) no longer stops the adapters from ending the descendants of that command when it is aborted or killed; they used to start nothing then. Set forward, they take the processes created in either of the two time ranges the change can have left; set back, those created between the start and the stop by the clock, so that the children of another process that held the same pid are still left running. Either way they take only the command's own children, as a clock set back (also as one of several changes) breaks the order of the creation times, which then can no longer tell its grandchildren from processes of another holder of their parent's pid.
+
+- [#642](https://github.com/ash-r1/type-git/pull/642) [`7bb473e`](https://github.com/ash-r1/type-git/commit/7bb473eb220ee37c8d85630cfc311745a4737a53) Thanks [@ash-r1](https://github.com/ash-r1)! - On Windows, the adapters end the descendants of a stopped command (such as Git's remote helper after an aborted fetch) more reliably: the process listing they use now tries up to three times, for up to 20 seconds each, a second apart, instead of giving up after one 10-second attempt. The listing can be slow or fail, for example while the WMI process provider starts or the machine is busy, and the descendants were then left running.
+
 ## 0.12.18
 
 ### Patch Changes
