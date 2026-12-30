@@ -126458,7 +126458,8 @@
           "\"HEAD:a..b\"",
           "\"~1..HEAD:f\"",
           "\"~x-1-gabcd\"",
-          "\"HEAD..~x-1-gabcd\""
+          "\"HEAD..~x-1-gabcd\"",
+          "\"^value\""
         ],
         "dense": [
           "undefined",
@@ -127212,8 +127213,8 @@
           "true"
         ]
       },
-      "total": "48087659954468425790329383246544355189351357504555286821562900602933612869666146877440000000000000000000000000000000000",
-      "accepted": "1173260053872808018724741784311003259252368977904577682100640815741971606423381060091904000000000000000000000000000",
+      "total": "49232604239098626404384844752414458884335913635616126983981064903003460795134388469760000000000000000000000000000000000",
+      "accepted": "1201194810218192153184742892368864401811463550042719775766378521638649190471419039842304000000000000000000000000000",
       "nodes": 5225035,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -127304,7 +127305,7 @@
         "rev-list.separated-exclude-parent": "{\"hasSeparator\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value^-value\"],\"pathsAfterSeparator\":[]}",
         "rev-list.option-after-unresolvable-revision": "{\"operand0\":\"\",\"operands\":[],\"option-after-unresolvable-revision\":true,\"pathsAfterSeparator\":[]}",
         "rev-list.option-after-dotdot": "{\"operand0\":\"\",\"operands\":[],\"option-after-dotdot\":true,\"pathsAfterSeparator\":[]}",
-        "rev-list.unresolvable-default": "{\"default\":\"^^\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "rev-list.unresolvable-default": "{\"default\":\"~\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
         "rev-list.caret-default": "{\"default\":\"^\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}"
       }
     },

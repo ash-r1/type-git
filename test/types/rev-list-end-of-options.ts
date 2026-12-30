@@ -44,6 +44,7 @@ export type RevListRevisionBaseCases = readonly [
   // With no revision, ref selector or --stdin, a --default that never resolves is refused.
   Check<Refused<'rev-list', readonly [readonly ['--default', '~1']]>>,
   Check<Refused<'rev-list', readonly [readonly ['--default', '^']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', '^HEAD']]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--default', '~1'], HEAD]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--all'], readonly ['--default', '~1']]>>,
 ];

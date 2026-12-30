@@ -74816,7 +74816,7 @@ const commandSpec188 = {
         },
         {
           key: 'default',
-          test: 'equals',
+          test: 'startsWith',
           value: '^',
         },
         {
@@ -74868,7 +74868,7 @@ const commandSpec188 = {
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/revision.c',
       reason:
-        'A lone "^" --default names the empty object name, which never resolves, so with no revision operand, --merge, ref selector or --stdin input setup_revisions dies (diagnose_missing_default).',
+        'get_oid reads the --default name as one object name, and no ref or object name starts with "^" (check_refname_format forbids it, and the ":" and "@{" forms must come first), so a --default that starts with "^" never resolves; with no revision operand, --merge, ref selector or --stdin input setup_revisions dies (diagnose_missing_default).',
     },
   ],
   source: 'builtin/rev-list.c',

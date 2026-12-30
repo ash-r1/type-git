@@ -47,6 +47,8 @@ const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
   { tokens: [['--ignore-missing'], ['--default', ':'], S], valid: false },
   { tokens: [['--default', 'HEAD^-0'], ['--count']], valid: false },
   { tokens: [['--default', '^']], valid: false },
+  { tokens: [['--default', '^HEAD']], valid: false },
+  { tokens: [['--default', '^HEAD^!'], ['--count']], valid: false },
   { tokens: [['--default', 'HEAD']], valid: true },
   { tokens: [['--default', '~1'], ...W('HEAD')], valid: true },
   { tokens: [['--all'], ['--default', '~1']], valid: true },
