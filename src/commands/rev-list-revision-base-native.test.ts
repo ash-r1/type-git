@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
@@ -15,12 +16,19 @@ const W = (...words: string[]) => words.map((operand) => ({ operand }));
 // a lone "^", a range with such a side or a bad "^-" parent number never resolves. Words whose
 // outcome depends on the repository (a missing "^HEAD~9", a "a:b..c" that may name a blob, or
 // "~1" without "--", which Git then tries as a path) are left to Git.
-const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
+const CASES: {
+  tokens: unknown[];
+  valid: boolean;
+  git?: boolean;
+  since?: readonly [number, number];
+}[] = [
   { tokens: [...W('HEAD'), S], valid: true },
   { tokens: [...W('HEAD~0'), S], valid: true },
-  { tokens: [...W('HEAD^@'), S], valid: true },
+  // Git before 2.30 exits 129 when "HEAD^@" of a root commit leaves no revision.
+  { tokens: [...W('HEAD^@'), S], valid: true, since: [2, 30] },
   { tokens: [...W('HEAD'), S, ...W('~1')], valid: true },
-  { tokens: [IM, ...W('~1'), S], valid: true },
+  // Git before 2.30 exits 129 when --ignore-missing leaves no revision.
+  { tokens: [IM, ...W('~1'), S], valid: true, since: [2, 30] },
   { tokens: [...W('~1'), S], valid: false },
   { tokens: [...W(':'), S], valid: false },
   { tokens: [...W('^'), S], valid: false },
@@ -85,6 +93,8 @@ const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
   { tokens: [['--stdin'], ['--default', '~1']], valid: true, git: false },
   { tokens: [['--default', 'nope']], valid: true, git: false },
   { tokens: [['--default', 'HEAD:a..b']], valid: true, git: false },
+  { tokens: [['--default', 'HEAD:file^-0']], valid: true, git: false },
+  { tokens: [['--default', 'foo^!@{upstream}']], valid: true, git: false },
   { tokens: [...W('~1')], valid: true, git: false },
   { tokens: [...W('^HEAD~9'), S], valid: true, git: false },
 ];
@@ -149,7 +159,10 @@ describe('rev-list revision words before "--"', () => {
   });
 
   it('matches Git', () => {
-    for (const { tokens, valid, git } of CASES) {
+    for (const { tokens, valid, git, since } of CASES) {
+      if (since && !gitAtLeast(...since)) {
+        continue;
+      }
       const result = native(words(tokens));
       expect({ tokens, accepted: result.status === 0 }).toEqual({
         tokens,

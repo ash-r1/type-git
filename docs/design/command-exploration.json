@@ -127197,7 +127197,7 @@
       },
       "total": "28623607115755015351386537646752592374613903276521004060454107501746198136706039808000000000000000000000000000000000000",
       "accepted": "698369076561041646628368187661006057037988673741811909685704773084766165175232473595904000000000000000000000000000",
-      "nodes": 5225035,
+      "nodes": 5222564,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -127288,7 +127288,7 @@
         "rev-list.option-after-unresolvable-revision": "{\"operand0\":\"\",\"operands\":[],\"option-after-unresolvable-revision\":true,\"pathsAfterSeparator\":[]}",
         "rev-list.option-after-dotdot": "{\"operand0\":\"\",\"operands\":[],\"option-after-dotdot\":true,\"pathsAfterSeparator\":[]}",
         "rev-list.unresolvable-default": "{\"default\":\"HEAD^!\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
-        "rev-list.caret-default": "{\"default\":\"^\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}"
+        "rev-list.caret-default": null
       }
     },
     {

@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
@@ -13,7 +14,13 @@ const HEAD = { operand: 'HEAD' };
 // raw "--" is still the separator, and an option word after the marker is refused. `git` is Git's
 // answer where it differs from command(): an operand "--" would be read as the separator, and a
 // dash word that could name a ref (refs/heads/--count) is left to Git, which refuses it here.
-const CASES: { command: string; tokens: unknown[]; valid: boolean; git?: boolean }[] = [
+const CASES: {
+  command: string;
+  tokens: unknown[];
+  valid: boolean;
+  git?: boolean;
+  since?: readonly [number, number];
+}[] = [
   { command: 'rev-list', tokens: [E, HEAD], valid: true },
   { command: 'rev-list', tokens: [['--count'], E, HEAD], valid: true },
   { command: 'rev-list', tokens: [['--all'], E], valid: true },
@@ -51,8 +58,10 @@ const CASES: { command: string; tokens: unknown[]; valid: boolean; git?: boolean
   { command: 'rev-parse', tokens: [E, { operand: '-x' }], valid: true },
   { command: 'rev-parse', tokens: [E, HEAD, ['--'], { operand: 'f' }], valid: true },
   { command: 'rev-parse', tokens: [E, ['--verify']], valid: false },
-  { command: 'rev-parse', tokens: [E, E], valid: false },
-  { command: 'rev-parse', tokens: [E, ['-h']], valid: false },
+  // Git before 2.30 reads the second marker as an argument and exits 0.
+  { command: 'rev-parse', tokens: [E, E], valid: false, since: [2, 30] },
+  // Git before 2.30 reads "-h" after the marker as an argument.
+  { command: 'rev-parse', tokens: [E, ['-h']], valid: false, since: [2, 30] },
   { command: 'rev-parse', tokens: [E, HEAD, { operand: '--' }], valid: false, git: true },
   { command: 'rev-parse', tokens: [E, { operand: '--verify' }], valid: true, git: false },
 ];
@@ -123,7 +132,10 @@ describe('rev-list and rev-parse --end-of-options', () => {
   });
 
   it('matches Git', () => {
-    for (const { command, tokens, valid, git } of CASES) {
+    for (const { command, tokens, valid, git, since } of CASES) {
+      if (since && !gitAtLeast(...since)) {
+        continue;
+      }
       const result = native(words(command, tokens));
       expect({ command, tokens, accepted: result.status === 0 }).toEqual({
         command,

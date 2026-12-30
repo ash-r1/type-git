@@ -53,6 +53,10 @@ export type RevListRevisionBaseCases = readonly [
   Check<Refused<'rev-list', readonly [readonly ['--default', '..']]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--default', 'HEAD^{/o..}']]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--default', 'HEAD:a..b']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--default', 'HEAD:file^-0']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--default', 'foo^!@{upstream}']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', ':']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', '.x']]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--merge'], readonly ['--default', '~1']]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--stdin'], readonly ['--default', '~1']]>>,
   Check<

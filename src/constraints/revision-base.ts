@@ -186,15 +186,17 @@ export function validRevisionBase(value: unknown, separated: boolean): boolean {
 /**
  * A rev-list --default value is looked up as one object name (revision.c:setup_revisions calls
  * get_oid_with_context on it), not read by handle_revision_arg: no range, "^!", "^@" or "^-"
- * suffix resolves there. Only a ":" (a path or message search) or a "{" (a "^{...}" or "@{...}"
- * suffix) before the first such mark can hold it, so those words are left to Git.
+ * suffix resolves there, and neither does a name that no ref or object can have (":" alone, or
+ * one starting with "^", "~" or "."). Only a ":" (a path or message search) or a "{" (a "^{...}"
+ * suffix) before the first such mark can hold it, and a word with "@{" may name a branch's
+ * upstream whatever the branch name is, so those words are left to Git.
  */
 export function validRevisionDefault(value: unknown): boolean {
-  if (!validRevisionBase(value, true)) {
-    return false;
-  }
-  if (typeof value !== 'string') {
+  if (typeof value !== 'string' || value === '' || branchMark(value)) {
     return true;
+  }
+  if (unresolvableName(value)) {
+    return false;
   }
   const mark = /\.\.|\^[!@-]/.exec(value);
   return mark === null || /[:{]/.test(value.slice(0, mark.index));
@@ -396,7 +398,9 @@ type DefaultMarksShielded<S extends string> = S extends `${'..' | '^!' | '^@' | 
 export type RevisionDefaultLiteral<V> = [V] extends [string]
   ? string extends V
     ? true
-    : RevisionBaseLiteral<V, true> extends false
-      ? false
-      : DefaultMarksShielded<V>
+    : V extends '' | `${string}@{${string}`
+      ? true
+      : UnresolvableName<V> extends true
+        ? false
+        : DefaultMarksShielded<V>
   : true;
