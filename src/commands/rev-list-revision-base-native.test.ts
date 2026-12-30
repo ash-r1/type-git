@@ -41,6 +41,18 @@ const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
   { tokens: [['--stdin'], ...W('~1'), S], valid: false },
   { tokens: [...W('HEAD'), ['--count'], S], valid: true },
   { tokens: [['--objects'], ...W('HEAD'), S], valid: true },
+  // With no revision, ref selector or --stdin, setup_revisions looks up --default and dies when
+  // it never resolves, also after --ignore-missing.
+  { tokens: [['--default', '~1']], valid: false },
+  { tokens: [['--ignore-missing'], ['--default', ':'], S], valid: false },
+  { tokens: [['--default', 'HEAD^-0'], ['--count']], valid: false },
+  { tokens: [['--default', '^']], valid: false },
+  { tokens: [['--default', 'HEAD']], valid: true },
+  { tokens: [['--default', '~1'], ...W('HEAD')], valid: true },
+  { tokens: [['--all'], ['--default', '~1']], valid: true },
+  // --stdin may supply a revision, and a name may exist, so these are left to Git.
+  { tokens: [['--stdin'], ['--default', '~1']], valid: true, git: false },
+  { tokens: [['--default', 'nope']], valid: true, git: false },
   { tokens: [...W('~1')], valid: true, git: false },
   { tokens: [...W('^HEAD~9'), S], valid: true, git: false },
 ];

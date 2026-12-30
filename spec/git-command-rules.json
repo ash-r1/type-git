@@ -23795,6 +23795,125 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (a bare \"..\" is not a range without \"--\"); setup.c:verify_filename",
       "reason": "Without a \"--\" anywhere in the arguments Git does not read a bare \"..\" as a range, so it and every later word are paths, and an option word that setup_revisions reads after it dies as an option after a non-option argument. --ignore-missing does not change that. With a \"--\" the word means HEAD..HEAD."
+    },
+    {
+      "id": "rev-list.unresolvable-default",
+      "kind": "scalar",
+      "key": "default",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "default",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
+      "reason": "When no revision operand, ref selector or --stdin input is given, setup_revisions looks up the --default name and dies when it does not resolve (diagnose_missing_default), also after --ignore-missing. A name that is \":\" or starts with \"~\" or \".\", a lone \"^\", or a range with such a side never resolves, because no ref name may contain those characters (see log.revision-base)."
+    },
+    {
+      "id": "rev-list.caret-default",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "default",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
+      "reason": "A lone \"^\" --default names the empty object name, which never resolves, so with no revision operand, ref selector or --stdin input setup_revisions dies (diagnose_missing_default)."
     }
   ],
   "bundle create": [

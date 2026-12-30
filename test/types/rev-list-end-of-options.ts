@@ -41,6 +41,11 @@ export type RevListRevisionBaseCases = readonly [
   Check<Accepted<'rev-list', readonly [readonly ['--ignore-missing'], { readonly operand: '~1' }, S]>>,
   Check<Refused<'rev-list', readonly [{ readonly operand: '~1' }, S]>>,
   Check<Refused<'rev-list', readonly [HEAD, { readonly operand: '^' }, S]>>,
+  // With no revision, ref selector or --stdin, a --default that never resolves is refused.
+  Check<Refused<'rev-list', readonly [readonly ['--default', '~1']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', '^']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--default', '~1'], HEAD]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--all'], readonly ['--default', '~1']]>>,
 ];
 
 // Under --verify a ref selector after --default clears the default only when a ref matches, so
