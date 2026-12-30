@@ -299,7 +299,8 @@ export async function fetch(
     signal: opts?.signal,
     onProgress: opts?.onProgress,
   });
-  return opts?.porcelain ? parseFetchPorcelain(result.stdout) : undefined;
+  // A parallel fetch of several remotes writes each remote's ref lines to stderr
+  return opts?.porcelain ? parseFetchPorcelain(result.stdout, result.stderr) : undefined;
 }
 
 /** `--server-option=<option>` for each server option (protocol v2). */

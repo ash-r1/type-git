@@ -4,6 +4,7 @@
 export type GitPushRejection = {
   /**
    * The ref on the remote side as Git prints it, shortened: `main` for `refs/heads/main` and `v1`
+   * (in full, `refs/heads/main`, when read from the lines of `push(repo, { porcelain: true })`)
    * for `refs/tags/v1`, so a branch and a tag of the same name look alike.
    */
   ref: string;
@@ -129,13 +130,13 @@ const PORCELAIN_STATUS = /^\[(rejected|remote rejected|remote failure)\](?: \((.
 export function parsePorcelainPushRejections(stdout: string): GitPushRejection[] {
   const rejections: GitPushRejection[] = [];
   for (const line of stdout.split(LINE_BREAK)) {
-    const fields = line.split('\t');
-    if (fields.length !== 3 || fields[0] !== '!') {
+    // A remote's reason can hold a tab, so only the first two tabs separate fields.
+    const [flag, refs, ...tail] = line.split('\t');
+    if (flag !== '!' || refs === undefined || tail.length === 0) {
       continue;
     }
-    const refs = fields[1] as string;
     const colon = refs.lastIndexOf(':');
-    const status = PORCELAIN_STATUS.exec(fields[2] as string);
+    const status = PORCELAIN_STATUS.exec(tail.join('\t'));
     if (colon === -1 || !status) {
       continue;
     }

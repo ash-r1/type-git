@@ -1,6 +1,5 @@
 /** Parsers for `git fetch --porcelain` and `git push --porcelain` (stdout). */
 import type { FetchRefUpdate, PushRefUpdate } from '../core/repo.js';
-import { GitError } from '../core/types.js';
 
 const FETCH_STATUS: Record<string, FetchRefUpdate['status']> = {
   ' ': 'fast-forward',
@@ -28,56 +27,47 @@ function oidOrNull(oid: string): string | null {
   return ZERO_OID.test(oid) ? null : oid;
 }
 
-const OID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
-
-function malformed(command: string, line: string): GitError {
-  return new GitError(
-    'ParseError',
-    `${command}: unexpected line in --porcelain output: ${JSON.stringify(line)}`,
-    {},
-  );
-}
+// `<flag> <old-oid> <new-oid> <local-ref>` (builtin/fetch.c, display_ref_update with
+// DISPLAY_FORMAT_PORCELAIN); a ref name has no space, and the flag itself can be a space.
+const FETCH_LINE =
+  /^([ +*t=!-]) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) (\S+)$/;
 
 /**
- * `git fetch --porcelain` writes `<flag> <old-oid> <new-oid> <local-ref>` per ref
- * (builtin/fetch.c, DISPLAY_FORMAT_PORCELAIN). A ref name has no space, so the line splits on
- * the first three spaces; the flag itself can be a space (a fast-forward).
+ * The ref lines of `git fetch --porcelain`, in order. Other lines are skipped: Git also prints
+ * a `remote.<name>.followRemoteHEAD=warn` notice (`'HEAD' at 'origin' is ...`) on stdout, and a
+ * fetch of several remotes in parallel (`jobs`, `fetch.parallel`) sends the ref lines of each
+ * remote to stderr, so the caller passes both streams.
  */
-export function parseFetchPorcelain(stdout: string): FetchRefUpdate[] {
+export function parseFetchPorcelain(...outputs: string[]): FetchRefUpdate[] {
   const updates: FetchRefUpdate[] = [];
-  for (const raw of stdout.split('\n')) {
-    const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
-    if (line === '') {
-      continue;
+  for (const output of outputs) {
+    for (const raw of output.split('\n')) {
+      const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+      const match = FETCH_LINE.exec(line);
+      const status = match ? FETCH_STATUS[match[1] as string] : undefined;
+      if (!match || status === undefined) {
+        continue;
+      }
+      updates.push({
+        status,
+        oldOid: oidOrNull(match[2] as string),
+        newOid: oidOrNull(match[3] as string),
+        ref: match[4] as string,
+      });
     }
-    const status = FETCH_STATUS[line[0] ?? ''];
-    const [oldOid, newOid, ref, ...rest] = line.slice(2).split(' ');
-    if (
-      status === undefined ||
-      line[1] !== ' ' ||
-      oldOid === undefined ||
-      newOid === undefined ||
-      !OID.test(oldOid) ||
-      !OID.test(newOid) ||
-      ref === undefined ||
-      ref === '' ||
-      rest.length > 0
-    ) {
-      throw malformed('fetch', line);
-    }
-    updates.push({ status, oldOid: oidOrNull(oldOid), newOid: oidOrNull(newOid), ref });
   }
   return updates;
 }
 
 /** One `<flag>\t<from>:<to>\t<summary>[ (<reason>)]` line, or undefined. */
 function pushLine(line: string, url: string): PushRefUpdate | undefined {
-  const fields = line.split('\t');
-  if (fields.length !== 3) {
+  // A remote's reason can hold a tab, so only the first two tabs separate fields.
+  const [flag, refs, ...tail] = line.split('\t');
+  if (refs === undefined || tail.length === 0) {
     return undefined;
   }
-  const [flag, refs, rest] = fields as [string, string, string];
-  const status = PUSH_STATUS[flag];
+  const rest = tail.join('\t');
+  const status = PUSH_STATUS[flag as string];
   // The source is a ref name, `(delete)` or empty, so the last colon separates it.
   const colon = refs.lastIndexOf(':');
   if (status === undefined || colon === -1) {

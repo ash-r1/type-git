@@ -661,16 +661,15 @@ export type LogFilesEntry = Commit & {
 };
 
 /**
- * Options for git fetch
- */
-/**
  * One ref that `fetch(repo, { porcelain: true })` reports, from a line of `git fetch --porcelain`.
  */
 export type FetchRefUpdate = {
   /**
    * What Git did: `'fast-forward'`, `'forced'` (a forced update), `'new'` (a new ref),
    * `'tag-updated'`, `'pruned'` (deleted with `prune` or `pruneTags`), `'up-to-date'` (listed
-   * only with `verbose`) or `'rejected'` (Git then exits 1 and `fetch()` rejects).
+   * only with `verbose`) or `'rejected'`. A rejected ref makes Git exit 1, so `fetch()` rejects
+   * instead and this status is not returned; Git then prints the `!` line on stdout only, so the
+   * error's `stderr` does not hold the reason.
    */
   status: 'fast-forward' | 'forced' | 'new' | 'tag-updated' | 'pruned' | 'up-to-date' | 'rejected';
   /** Object ID before the update; `null` for a new ref. */
@@ -691,8 +690,9 @@ export type PushRefUpdate = {
    */
   status: 'fast-forward' | 'forced' | 'new' | 'deleted' | 'up-to-date' | 'rejected';
   /**
-   * The local side in full (`refs/heads/main`), or `null` for a deletion. A deletion with a lease
-   * prints `(delete)`, which is also `null`.
+   * The local side as Git prints it: a branch or tag in full (`refs/heads/main`), other
+   * revisions as given (`HEAD@{1 minute ago}`, `:/fix`); `null` for a deletion (a deletion with a
+   * lease prints `(delete)`, which is also `null`).
    */
   source: string | null;
   /** The remote ref in full (`refs/heads/main`, `refs/tags/v1`). */
@@ -706,6 +706,9 @@ export type PushRefUpdate = {
   reason?: string;
 };
 
+/**
+ * Options for git fetch
+ */
 export type FetchOpts = CheckedOptions<
   {
     // Existing options
@@ -932,7 +935,8 @@ export type PushOpts = CheckedOptions<
     dryRun?: boolean;
     /**
      * Return the ref updates as a list (`--porcelain`): `push()` then resolves with one
-     * {@link PushRefUpdate} per ref and push URL, in Git's order. Git lists nothing with `quiet`.
+     * {@link PushRefUpdate} per ref and push URL, in Git's order, up-to-date refs included. Git
+     * lists nothing with `quiet` unless the push fails.
      * When a ref is rejected Git still exits 1 and `push()` rejects with a `GitError` whose
      * `pushRejections()` reads the rejected refs from Git's porcelain lines.
      */

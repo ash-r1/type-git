@@ -164,7 +164,7 @@ Git は1つのコミットから範囲をたどるので、`ref` はそのコミ
 
 ### fetch・push で更新された参照
 
-`porcelain: true` を付けると、`fetch`・`push` は Git を `--porcelain` 付きで実行し、Git が報告した参照を1行1件で返します。`git fetch --porcelain` は Git 2.41 以降が必要で、それより古い Git はオプションを拒否し、呼び出しはその `GitError` を投げます。変わらなかった参照は `verbose` のときだけ載り、`quiet` では何も載りません。
+`porcelain: true` を付けると、`fetch`・`push` は Git を `--porcelain` 付きで実行し、Git が報告した参照を1行1件で返します。`git fetch --porcelain` は Git 2.41 以降が必要で、それより古い Git はオプションを拒否し、呼び出しはその `GitError` を投げます。変わらなかった参照は、`fetch` では `verbose` のときだけ載り、`push` では常に載ります。`quiet` では、push が失敗したとき以外は何も載りません。
 
 ```typescript
 const fetched = await git.fetch(repo, { remote: 'origin', porcelain: true });
@@ -174,7 +174,7 @@ const pushed = await git.push(repo, { remote: 'origin', refspec: 'main', porcela
 //    summary: '1a2b3c4..5d6e7f8' }]
 ```
 
-拒否された push はこれまでどおり例外になり、`pushRejections()` は porcelain の行から拒否された参照を読みます（参照名は完全な形）。Git は `fetch --porcelain` とサブモジュールの再帰を一緒に受け付けないので、`porcelain` と `recurseSubmodules: true`・`'yes'`・`'on-demand'` の組は型と実行時の両方で拒否します。
+拒否された push はこれまでどおり例外になり、`pushRejections()` は porcelain の行から拒否された参照を読みます（参照名は完全な形）。Git が参照の更新を拒否した fetch（早送りでない更新や、既存のタグを書き換える更新）も例外になり、理由はエラーの `stdout` の `!` の行にしか出ません。Git は `fetch --porcelain` とサブモジュールの再帰を一緒に受け付けないので、`porcelain` と `recurseSubmodules: true`・`'yes'`・`'on-demand'` の組は型と実行時の両方で拒否します。
 
 ## 関数の一覧
 

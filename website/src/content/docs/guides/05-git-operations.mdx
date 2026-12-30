@@ -178,8 +178,8 @@ and the options `all` and `paths` are not accepted.
 
 With `porcelain: true`, `fetch` and `push` run Git with `--porcelain` and return the refs Git
 reports, one entry per line. `git fetch --porcelain` needs Git 2.41 or later; an older Git refuses
-the option and the call throws its `GitError`. Git lists unchanged refs only with `verbose`, and
-nothing with `quiet`.
+the option and the call throws its `GitError`. `fetch` lists unchanged refs only with `verbose`;
+`push` always lists them. With `quiet` Git lists nothing unless the push fails.
 
 ```typescript
 const fetched = await git.fetch(repo, { remote: 'origin', porcelain: true });
@@ -190,7 +190,8 @@ const pushed = await git.push(repo, { remote: 'origin', refspec: 'main', porcela
 ```
 
 A rejected push still throws; `pushRejections()` reads the rejected refs from the porcelain lines
-(with full ref names). Git refuses `fetch --porcelain` with submodule recursion, so the types and
+(with full ref names). A fetch that Git rejects for a ref (a non-fast-forward or a tag it would
+clobber) throws too, and Git prints the reason only as the `!` line on the error's `stdout`. Git refuses `fetch --porcelain` with submodule recursion, so the types and
 the call refuse `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'`.
 
 ## Function Index

@@ -269,10 +269,88 @@ describe('fetch and push with porcelain', () => {
       expect(await fetch(b, { porcelain: true, recurseSubmodules: 'no' })).toEqual([]);
       expect(await fetch(b, { porcelain: true, recurseSubmodules: false })).toEqual([]);
     }
+    expect(await fetch(b, { porcelain: false, recurseSubmodules: true })).toBeUndefined();
   });
 
-  it('parsers refuse lines they do not know and keep reasons whole', () => {
-    expect(() => parseFetchPorcelain('? 1 2 refs/x\n')).toThrow(GitError);
+  it('push reports a lease deletion and the rejections of a quiet push', async () => {
+    const { bare, a, b } = await setup();
+    await run(a, ['branch', 'gone']);
+    await push(a, { remote: 'origin', refspec: 'gone' });
+    expect(
+      await push(a, {
+        remote: 'origin',
+        refspec: ':refs/heads/gone',
+        forceWithLease: true,
+        porcelain: true,
+      }),
+    ).toEqual([
+      { url: bare, status: 'deleted', source: null, ref: 'refs/heads/gone', summary: '[deleted]' },
+    ]);
+    await commit(a, 'a\n');
+    await push(a);
+    await commit(b, 'b\n');
+    const error = await push(b, {
+      remote: 'origin',
+      refspec: 'main',
+      quiet: true,
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect((error as GitError).pushRejections()).toMatchObject([
+      { ref: 'refs/heads/main', remote: false },
+    ]);
+  });
+
+  it('fetch skips the followRemoteHEAD notice Git prints on stdout', async (context) => {
+    const [major = 0, minor = 0] = (await version(git)).split('.').map(Number);
+    // remote.<name>.followRemoteHEAD came after fetch --porcelain; checked on 2.56 and 2.98
+    if (!(major > 2 || (major === 2 && minor >= 56))) {
+      context.skip();
+    }
+    const { bare, a, b } = await setup();
+    await run(a, ['branch', 'other']);
+    await push(a, { remote: 'origin', refspec: 'other' });
+    await run(a, ['--git-dir', bare, 'symbolic-ref', 'HEAD', 'refs/heads/other']);
+    await run(b, ['config', 'remote.origin.followRemoteHEAD', 'warn']);
+    const result = await raw(b, ['fetch', '--porcelain']);
+    expect(result.stdout).toContain("'HEAD' at 'origin'");
+    const next = await commit(a, 'next\n');
+    await push(a);
+    expect(await fetch(b, { porcelain: true })).toEqual(
+      expect.arrayContaining([expect.objectContaining({ status: 'fast-forward', newOid: next })]),
+    );
+  });
+
+  it('fetch reads the ref lines of a parallel fetch from stderr', async (context) => {
+    if (!fetchPorcelain) {
+      context.skip();
+    }
+    const { bare, a, b } = await setup();
+    await run(b, ['remote', 'add', 'second', bare]);
+    const next = await commit(a, 'next\n');
+    await push(a);
+    const updates = await fetch(b, { all: true, jobs: 2, porcelain: true });
+    expect(updates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ status: 'fast-forward', ref: 'refs/remotes/origin/main' }),
+        expect.objectContaining({ status: 'new', newOid: next, ref: 'refs/remotes/second/main' }),
+      ]),
+    );
+  });
+
+  it('parsers skip lines they do not know and keep reasons whole', () => {
+    expect(parseFetchPorcelain('? 1 2 refs/x\n', "'HEAD' at 'origin' is 'a'\n")).toEqual([]);
+    const oid = 'a'.repeat(64);
+    expect(parseFetchPorcelain(`* ${'0'.repeat(64)} ${oid} refs/tags/v1\r\n`)).toEqual([
+      { status: 'new', oldOid: null, newOid: oid, ref: 'refs/tags/v1' },
+    ]);
+    expect(
+      parsePushPorcelain(
+        'To /r\r\n!\trefs/heads/a:refs/heads/a\t[remote rejected] (a\tb)\r\nDone\r\n',
+      ),
+    ).toMatchObject([{ status: 'rejected', reason: 'a\tb' }]);
     expect(
       parsePushPorcelain(
         'To /r\n!\trefs/heads/a:refs/heads/a\t[remote rejected] (hook said: no (really))\nDone\n',

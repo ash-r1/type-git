@@ -9,3 +9,6 @@ resolve with `undefined`. `git fetch --porcelain` needs Git 2.41 or later, and G
 submodule recursion, so `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'` is
 refused in the types and at run time. `GitError.pushRejections()` also reads the rejected refs of
 a porcelain push from stdout (with full ref names).
+
+Because of the new result, the type of `fetch` and `push` as a value changes: assigning them to a
+function type that returns `Promise<void>` no longer type-checks (use `Promise<unknown>`).
