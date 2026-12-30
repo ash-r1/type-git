@@ -85,13 +85,17 @@ describe('names and paths read independently of short forms and the handle direc
     // An upstream that is a local branch, with a tag of the same name.
     sh(work, 'branch', '--track', 'local-up', 'main');
     sh(work, 'tag', 'main', 'origin/main');
-    expect((await tg.branchList(repo)).find((b) => b.name === 'local-up')?.upstream).toBe('main');
+    const localUp = (await tg.branchList(repo)).find((b) => b.name === 'local-up');
+    expect(localUp?.upstream).toBe('main');
+    expect(localUp?.gone).toBe(false);
 
     sh(work, 'switch', '-q', '--detach');
     expect(await tg.branchCurrent(repo)).toBeNull();
     const detached = (await tg.branchList(repo)).find((b) => b.current);
     expect(detached?.name).toMatch(DETACHED_RECORD);
     expect(detached && 'ref' in detached).toBe(false);
+    // commitEx() reports a detached HEAD as branchCurrent() does.
+    expect((await tg.commitEx(repo, { message: 'detached', allowEmpty: true })).branch).toBeNull();
   });
 
   it('returns the bare repository among the worktrees only with includeBare', async () => {

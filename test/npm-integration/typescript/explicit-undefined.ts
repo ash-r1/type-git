@@ -304,7 +304,7 @@ export async function calls(): Promise<void> {
   // Options whose literal values are checked, and options with constraint rules
   await git.commit(repo, { message: 'm', author: maybe, date: maybe, fixup: undefined });
   await git.branchList(repo, { sort: undefined });
-  await git.status(repo, { porcelain: undefined, untracked: undefined, signal: undefined });
+  await git.status(repo, { aheadBehind: undefined, untracked: undefined, signal: undefined });
   await git.log(repo, { decorate: undefined, source: undefined, maxCount: undefined });
   await git.fetch(repo, { refmap: undefined });
   await git.switch(repo, 'x', { create: undefined, guess: undefined });
@@ -349,6 +349,6 @@ export async function calls(): Promise<void> {
   await plumbing.revParse(repo, { gitDir: true, showToplevel: true });
   // @ts-expect-error a repository config call reads one location
   await git.configGetRaw(repo, 'user.name', { location: 'local', file: '/f' });
-  // @ts-expect-error a real value is still refused where the option is unsupported
+  // @ts-expect-error status no longer takes porcelain
   await git.status(repo, { porcelain: 3 });
 }

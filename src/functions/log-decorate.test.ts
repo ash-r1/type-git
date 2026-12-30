@@ -141,11 +141,9 @@ describe('log decorate and source', () => {
     }
   });
 
-  it('refuses decoration filters without decorate', async () => {
-    await expect(log(repo, { decorateRefs: 'refs/tags/' } as never)).rejects.toThrow(/decorate/);
-    await expect(log(repo, { decorateRefsExclude: ['refs/tags/'] } as never)).rejects.toThrow(
-      /decorate/,
-    );
+  it('passes decoration filters without decorate, where they change nothing', async () => {
+    expect(await log(repo, { decorateRefs: 'refs/tags/' })).toEqual(await log(repo));
+    expect(await log(repo, { decorateRefsExclude: ['refs/tags/'] })).toEqual(await log(repo));
   });
 
   it('passes empty patterns to Git, which reads them as refs/', async () => {

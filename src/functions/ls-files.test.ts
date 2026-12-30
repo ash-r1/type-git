@@ -406,34 +406,26 @@ describe('lsFiles', () => {
     expect(await lsFiles(repo, { cached: true, unmerged: true })).toEqual([]);
   });
 
-  it('refuses the combinations in which an option would change nothing', async () => {
+  it('passes options Git ignores in the combination given, and refuses empty values', async () => {
     const repo = await fixture();
-    const refused: object[] = [
-      // Exclude patterns do not filter tracked files.
+    // Exclude patterns do not filter tracked files, and the other options change nothing here.
+    const all = await lsFiles(repo);
+    for (const options of [
       { exclude: ['a.txt'] },
       { excludeStandard: true },
-      { cached: true, excludeFrom: '.gitignore' },
       { directory: true },
-      { others: true, noEmptyDirectory: true },
       { errorUnmatch: true },
-      { deduplicate: true, tags: true },
-      { withTree: '' },
-      { others: true, excludeFrom: '' },
-    ];
-    for (const options of refused) {
+    ]) {
+      expect(await lsFiles(repo, options), JSON.stringify(options)).toEqual(all);
+    }
+    expect(await lsFiles(repo, { others: true, noEmptyDirectory: true })).toEqual(
+      await lsFiles(repo, { others: true }),
+    );
+    for (const options of [{ withTree: '' }, { others: true, excludeFrom: '' }]) {
       await expect(lsFiles(repo, options as never), JSON.stringify(options)).rejects.toBeInstanceOf(
         GitArgumentError,
       );
     }
-    // The types refuse these two as well; Git ignores them there.
-    await expect(
-      // @ts-expect-error -- directory needs others or killed
-      lsFiles(repo, { directory: true }),
-    ).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(
-      // @ts-expect-error -- noEmptyDirectory needs directory
-      lsFiles(repo, { others: true, noEmptyDirectory: true }),
-    ).rejects.toBeInstanceOf(GitArgumentError);
     // Git lists the tracked file despite the pattern.
     expect((await run(repo, ['ls-files', '--exclude=a.txt'])).split('\n')).toContain('a.txt');
   });

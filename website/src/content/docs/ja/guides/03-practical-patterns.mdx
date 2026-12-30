@@ -241,7 +241,7 @@ await git.add(repo, ['large-file.psd']);
 await git.commit(repo, { message: 'Add large file' });
 
 // フェーズ2：先にLFSオブジェクトをアップロード
-const result = await lfs.lfsPreUpload(repo, {
+const result = await lfs.lfsPreUploadEx(repo, {
   onLfsProgress: (p) => {
     console.log(`アップロード中: ${p.percent}%`);
   },
@@ -261,7 +261,7 @@ await git.push(repo);
 await git.fetch(repo);
 
 // フェーズ2：対象ブランチのLFSオブジェクトを事前にダウンロード
-const result = await lfs.lfsPreDownload(repo, {
+const result = await lfs.lfsPreDownloadEx(repo, {
   ref: 'origin/feature-branch',
   onLfsProgress: (p) => {
     console.log(`ダウンロード中: ${p.filesCompleted}/${p.filesTotal}`);
@@ -278,7 +278,7 @@ await git.switch(repo, 'feature-branch');
 Windowsでの互換性やネットワークの最適化のために：
 
 ```typescript
-await lfs.lfsPreUpload(repo, {
+await lfs.lfsPreUploadEx(repo, {
   batchSize: 25, // Windowsのコマンドライン長の制限に合わせて小さなバッチにする
 });
 ```

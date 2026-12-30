@@ -1,6 +1,6 @@
 import { checkedBooleanOrNo, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
+import type { StatusCode, StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -103,16 +103,18 @@ export async function status(
 }
 
 function parseStatus(stdout: string): StatusPorcelain {
+  // `status()` always passes --branch, so Git always writes `# branch.head`.
   const result: StatusPorcelain = {
+    branch: '',
     entries: parsePorcelainV2(stdout).map((entry) => {
       if (entry.type === 'untracked' || entry.type === 'ignored') {
-        const code = entry.type === 'untracked' ? '?' : '!';
+        const code: StatusCode = entry.type === 'untracked' ? '?' : '!';
         return { path: entry.path, index: code, workdir: code };
       }
       return {
         path: entry.path,
-        index: entry.xy[0]!,
-        workdir: entry.xy[1]!,
+        index: entry.xy[0] as StatusCode,
+        workdir: entry.xy[1] as StatusCode,
         ...('origPath' in entry && entry.origPath !== undefined
           ? { originalPath: entry.origPath }
           : {}),

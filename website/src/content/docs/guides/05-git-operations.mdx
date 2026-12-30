@@ -136,8 +136,8 @@ await lfs.lfsPush(repo);
 await lfs.lfsStatus(repo);
 
 // Advanced LFS (2-phase patterns)
-await lfs.lfsPreUpload(repo);
-await lfs.lfsPreDownload(repo, { ref: 'main' });
+await lfs.lfsPreUploadEx(repo);
+await lfs.lfsPreDownloadEx(repo, { ref: 'main' });
 ```
 
 `git.setLfsMode(repo, mode)` stays in the main entry because it changes how `switch`, `restore`,
@@ -223,7 +223,8 @@ options, results and errors: the main entry under "API Reference", the other ent
 
 ### `type-git/lfs`
 
-- **Transfer:** `lfsPull`, `lfsPush`, `lfsFetch`, `lfsCheckout`, `lfsPreUpload`, `lfsPreDownload`
+- **Transfer:** `lfsPull`, `lfsPush`, `lfsFetch`, `lfsCheckout`, `lfsPreUploadEx`, `lfsPreDownloadEx`
+  (and their deprecated old names `lfsPreUpload`, `lfsPreDownload`)
 - **State:** `lfsStatus`, `lfsLsFiles`, `lfsEnv`, `lfsVersion` (also from a context)
 - **Tracking:** `lfsTrack`, `lfsTrackList`, `lfsUntrack`
 - **Locks:** `lfsLock`, `lfsUnlock`, `lfsLocks`

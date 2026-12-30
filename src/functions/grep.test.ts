@@ -279,6 +279,11 @@ describe('grep', () => {
     await expect(grep(broken, 'none', { revs: 'HEAD' })).rejects.toBeInstanceOf(GitError);
   });
 
+  it('passes onlyMatching with invertMatch, where Git reports whole lines', async () => {
+    const both = await grep(repo, 'foo', { onlyMatching: true, invertMatch: true });
+    expect(both).toEqual(await grep(repo, 'foo', { invertMatch: true }));
+  });
+
   it('refuses arguments before Git runs', async () => {
     const refused: GrepLinesOpts[] = [
       { revs: '-x' },
@@ -292,8 +297,6 @@ describe('grep', () => {
       { maxDepth: -2 },
       { maxCount: -1 },
       { maxCount: 1.5 },
-      // @ts-expect-error -- the types refuse this combination too
-      { onlyMatching: true, invertMatch: true },
       // @ts-expect-error -- the types refuse this combination too
       { recurseSubmodules: true, untracked: true },
       { patternType: 'pcre' as 'perl' },

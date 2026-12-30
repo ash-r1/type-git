@@ -64,8 +64,6 @@ type SampleFor<V> = V | WithOptions<V> | Skip | typeof FORBIDDEN;
 type Samples<T> = { [K in AllKeys<T>]-?: SampleFor<ValueOf<T, K>> };
 
 export const STATUS = {
-  porcelain: skip('status always reads porcelain v2; porcelain: 1 is refused because the parser needs v2'),
-  nullTerminated: skip('status always uses -z; false is refused because the parser needs NUL delimiters'),
   ignored: 'no',
   untracked: 'all',
   findRenames: true,

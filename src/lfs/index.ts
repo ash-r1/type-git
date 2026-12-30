@@ -13,6 +13,12 @@
  * `merge`, `pull` and `rebase` treat LFS files.
  */
 
+export {
+  lfsPreDownload,
+  lfsPreDownloadEx,
+  lfsPreUpload,
+  lfsPreUploadEx,
+} from '../functions/extended/lfs.js';
 export { globalLfsInstall, globalLfsUninstall } from '../functions/git/lfs.js';
 export {
   lfsCheckout,
@@ -36,4 +42,3 @@ export {
   lfsUntrack,
   lfsVersion,
 } from '../functions/lfs.js';
-export { lfsPreDownload, lfsPreUpload } from '../functions/lfs-extra.js';

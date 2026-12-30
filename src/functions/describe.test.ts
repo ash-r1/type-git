@@ -8,6 +8,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, describe as group, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { DescribeOpts, WorktreeRepo } from '../core/repo.js';
@@ -249,35 +250,48 @@ group('describe', () => {
     });
   });
 
-  it('refuses arguments Git rejects or ignores, or that could not be parsed', async () => {
+  it('passes the options Git ignores with contains', async () => {
+    const expected = { description: gitDescribe(['--contains', 'HEAD~2']) };
+    for (const opts of [
+      { contains: true, abbrev: 8 },
+      { contains: true, candidates: 3 },
+      { contains: true, exactMatch: true },
+      { contains: true, firstParent: true },
+      { contains: true, tags: true },
+      { contains: true, all: true, match: '*' },
+      { contains: true, all: true, exclude: 'no-such-ref' },
+    ] satisfies DescribeOpts[]) {
+      expect(await describe(repo, 'HEAD~2', opts), JSON.stringify(opts)).toEqual(
+        opts.all ? { description: gitDescribe(['--contains', '--all', 'HEAD~2']) } : expected,
+      );
+    }
+    // With contains Git ignores dirty and broken, so a commit is accepted with them.
+    expect(await describe(repo, 'HEAD~2', { contains: true, dirty: true })).toEqual(expected);
+    expect(await describe(repo, 'HEAD~2', { contains: true, broken: true })).toEqual(expected);
+    // The mark is never printed there, so the values that could not be read back pass too.
+    for (const dirty of [':wip', '', 'a\nb']) {
+      expect(await describe(repo, 'HEAD~2', { contains: true, dirty })).toEqual(expected);
+    }
+    expect(await describe(repo, 'HEAD~2', { contains: true, broken: ':x' })).toEqual(expected);
+    // With all, Git before 2.55 ignores exclude; later Git applies it.
+    const all = gitDescribe(['--contains', '--all', 'HEAD~2']);
+    const tag = all.replace(/^tags\//, '').replace(/[~^].*$/, '');
+    const excluded = await describe(repo, 'HEAD~2', { contains: true, all: true, exclude: tag });
+    expect(excluded).toEqual({
+      description: gitDescribe(['--contains', '--all', `--exclude=${tag}`, 'HEAD~2']),
+    });
+    if (!gitAtLeast(2, 55)) {
+      expect(excluded.description).toBe(all);
+    }
+  });
+
+  it('refuses arguments Git rejects, or that could not be parsed', async () => {
     const refused: [string | undefined, DescribeOpts][] = [
       ['HEAD', { dirty: true }],
       ['HEAD', { broken: true }],
       // @ts-expect-error -- the types refuse this combination too
       [undefined, { contains: true, long: true }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, dirty: true }],
       [undefined, { abbrev: 0, long: true }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, broken: true }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, abbrev: 8 }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, candidates: 3 }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, exactMatch: true }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, firstParent: true }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, tags: true }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, all: true, match: 'v*' }],
-      // @ts-expect-error -- the types refuse this combination too
-      [undefined, { contains: true, all: true, exclude: 'v*' }],
-      // @ts-expect-error -- an empty pattern is sent, so the same refusal applies
-      [undefined, { contains: true, all: true, match: '' }],
-      // @ts-expect-error -- an empty pattern is sent, so the same refusal applies
-      [undefined, { contains: true, all: true, exclude: '' }],
       [undefined, { dirty: ':wip' }],
       [undefined, { dirty: '-not-broken', broken: true, long: true }],
       [undefined, { dirty: true, broken: '-dirty', long: true }],

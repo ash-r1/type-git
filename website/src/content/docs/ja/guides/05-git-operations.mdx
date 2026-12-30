@@ -132,8 +132,8 @@ await lfs.lfsPush(repo);
 await lfs.lfsStatus(repo);
 
 // 高度なLFS（2フェーズパターン）
-await lfs.lfsPreUpload(repo);
-await lfs.lfsPreDownload(repo, { ref: 'main' });
+await lfs.lfsPreUploadEx(repo);
+await lfs.lfsPreDownloadEx(repo, { ref: 'main' });
 ```
 
 `git.setLfsMode(repo, mode)` は、`switch`・`restore`・`reset`・`merge`・`pull`・`rebase` などファイルをチェックアウトするコマンドがLFSファイルを扱う方法を変えるため、メインエントリーにあります。
@@ -189,7 +189,7 @@ Git は1つのコミットから範囲をたどるので、`ref` はそのコミ
 
 ### `type-git/lfs`
 
-- **転送：** `lfsPull`、`lfsPush`、`lfsFetch`、`lfsCheckout`、`lfsPreUpload`、`lfsPreDownload`
+- **転送：** `lfsPull`、`lfsPush`、`lfsFetch`、`lfsCheckout`、`lfsPreUploadEx`、`lfsPreDownloadEx`（旧名 `lfsPreUpload`・`lfsPreDownload` は非推奨）
 - **状態：** `lfsStatus`、`lfsLsFiles`、`lfsEnv`、`lfsVersion`（コンテキストからも）
 - **追跡：** `lfsTrack`、`lfsTrackList`、`lfsUntrack`
 - **ロック：** `lfsLock`、`lfsUnlock`、`lfsLocks`

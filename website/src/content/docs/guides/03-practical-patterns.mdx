@@ -249,7 +249,7 @@ await git.add(repo, ['large-file.psd']);
 await git.commit(repo, { message: 'Add large file' });
 
 // Phase 2: Upload LFS objects first
-const result = await lfs.lfsPreUpload(repo, {
+const result = await lfs.lfsPreUploadEx(repo, {
   onLfsProgress: (p) => {
     console.log(`Uploading: ${p.percent}%`);
   },
@@ -269,7 +269,7 @@ Download LFS objects before switching branches for controlled large file managem
 await git.fetch(repo);
 
 // Phase 2: Pre-download LFS objects for target branch
-const result = await lfs.lfsPreDownload(repo, {
+const result = await lfs.lfsPreDownloadEx(repo, {
   ref: 'origin/feature-branch',
   onLfsProgress: (p) => {
     console.log(`Downloading: ${p.filesCompleted}/${p.filesTotal}`);
@@ -286,7 +286,7 @@ await git.switch(repo, 'feature-branch');
 For Windows compatibility or network optimization:
 
 ```typescript
-await lfs.lfsPreUpload(repo, {
+await lfs.lfsPreUploadEx(repo, {
   batchSize: 25, // Smaller batches for Windows command line limits
 });
 ```

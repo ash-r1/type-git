@@ -65,54 +65,6 @@ const TAGS: ReadonlySet<string> = new Set(['H', 'S', 'M', 'R', 'C', 'K', '?']);
 const STAGE = /^([0-7]{6}) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-3])\t/;
 const EOL = /^i\/(\S*) +w\/(\S*) +attr\/(.*)$/;
 
-/**
- * Refuse options that would change nothing in the combination given: Git accepts them and ignores
- * them. Checked here rather than in the constraint table: each such rule multiplies the size of the
- * option type, and with them the type cost of a call grew several times over.
- */
-function refuseUnusedOptions(opts: (LsFilesOpts & ExecOpts) | undefined): void {
-  if (opts === undefined) {
-    return;
-  }
-  const unused = (message: string): never => {
-    throw new GitArgumentError(`lsFiles: ${message}`);
-  };
-  // The directory scan of others, ignored and killed applies exclude patterns and --directory.
-  if (opts.others !== true && opts.ignored !== true && opts.killed !== true) {
-    const given = [
-      opts.exclude !== undefined && opts.exclude.length > 0 ? 'exclude' : undefined,
-      opts.excludeFrom !== undefined && opts.excludeFrom !== '' ? 'excludeFrom' : undefined,
-      opts.excludeStandard === true ? 'excludeStandard' : undefined,
-    ].filter((key) => key !== undefined);
-    if (given.length > 0) {
-      unused(
-        `${given.join(', ')} filter only untracked, ignored and killed files; pass others, ignored or killed with them (without any, Git lists every matching tracked file).`,
-      );
-    }
-  }
-  if (opts.directory === true && opts.others !== true && opts.killed !== true) {
-    unused(
-      'directory changes only how untracked (others) and killed files are listed; pass others or killed with it.',
-    );
-  }
-  if (opts.noEmptyDirectory === true && opts.directory !== true) {
-    unused(
-      'noEmptyDirectory changes only the directories that directory lists; pass directory with it.',
-    );
-  }
-  if (opts.errorUnmatch === true && (opts.paths === undefined || opts.paths.length === 0)) {
-    unused('errorUnmatch checks the given paths; pass paths with it.');
-  }
-  if (
-    opts.deduplicate === true &&
-    (opts.tags === true || opts.stage === true || opts.unmerged === true)
-  ) {
-    unused(
-      'Git turns deduplicate off when it prints tags or stages; leave it out with tags, stage or unmerged.',
-    );
-  }
-}
-
 /** Whether `stage` or `unmerged` asks for the index entry fields. */
 type StageFlag<S, U> = [S] extends [true]
   ? true
@@ -182,7 +134,6 @@ export async function lsFiles(
   const opts = snapshotOptions(options as LsFilesOpts & ExecOpts, LS_FILES_OPTION_KEYS);
   const runner = repoRunner.forCall(opts?.env);
   validateOptions('lsFiles', opts);
-  refuseUnusedOptions(opts);
   const paths = opts?.paths === undefined ? [] : checkedPathList('lsFiles', 'paths', opts.paths);
   if (paths.length > 0) {
     // Git's parse_pathspec refuses an empty path.

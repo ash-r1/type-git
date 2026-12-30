@@ -5,28 +5,11 @@ export const statusConstraints = [
   {
     id: 'status.unsupported',
     kind: 'unsupported',
-    keys: ['verbose'],
+    keys: ['verbose', 'porcelain', 'nullTerminated'],
     removed: true,
     origin: 'type-git',
-    reason: 'The status result contains porcelain entries, not verbose patch output.',
-    source: contract,
-  },
-  {
-    id: 'status.porcelain',
-    kind: 'value',
-    key: 'porcelain',
-    allowed: [2],
-    origin: 'type-git',
-    reason: 'The typed status parser reads porcelain v2.',
-    source: contract,
-  },
-  {
-    id: 'status.nul',
-    kind: 'value',
-    key: 'nullTerminated',
-    allowed: [true],
-    origin: 'type-git',
-    reason: 'Structured paths use NUL delimiters to preserve all filenames.',
+    reason:
+      'The status result contains porcelain v2 entries read with -z; there is no verbose patch output or other format to choose.',
     source: contract,
   },
   {

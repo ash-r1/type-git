@@ -193,34 +193,35 @@ export type LsFilesOpts = CheckedOptions<
      */
     eol?: boolean;
     /**
-     * List an untracked directory once, by its name with a trailing `/` (`--directory`). With
-     * `others` or `killed`.
+     * List an untracked directory once, by its name with a trailing `/` (`--directory`). Git
+     * reads it only with `others` or `killed`.
      */
     directory?: boolean;
     /**
-     * Leave out untracked directories that hold no files (`--no-empty-directory`). With
-     * `directory`.
+     * Leave out untracked directories that hold no files (`--no-empty-directory`). Git reads it
+     * only with `directory`.
      */
     noEmptyDirectory?: boolean;
     /**
-     * Exclude patterns, each passed as `--exclude=<pattern>`. With `others`, `ignored` or `killed`.
+     * Exclude patterns, each passed as `--exclude=<pattern>`. They filter only `others`, `ignored`
+     * and `killed`; for tracked files they matter only with `ignored` and `cached`.
      * An empty pattern is passed on; it excludes nothing, as Git reads it.
      */
     exclude?: string[];
     /**
-     * A file of exclude patterns (`--exclude-from`). With `others`, `ignored` or `killed`. Git
-     * reads a relative path from the top of the working tree, also when the handle was opened at
-     * a subdirectory (unlike `paths`).
+     * A file of exclude patterns (`--exclude-from`). It filters only `others`, `ignored` and
+     * `killed`. Git reads a relative path from the top of the working tree, also when the handle
+     * was opened at a subdirectory (unlike `paths`).
      */
     excludeFrom?: string;
     /**
-     * Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). With
-     * `others`, `ignored` or `killed`.
+     * Apply `.gitignore`, `.git/info/exclude` and `core.excludesFile` (`--exclude-standard`). It
+     * filters only `others`, `ignored` and `killed`.
      */
     excludeStandard?: boolean;
     /**
      * Fail with a `GitError` when a path in `paths` matches no listed file (`--error-unmatch`).
-     * Needs `paths`.
+     * Without `paths` there is nothing to check.
      */
     errorUnmatch?: boolean;
     /**
@@ -237,7 +238,7 @@ export type LsFilesOpts = CheckedOptions<
     /**
      * List an index path once when several of `cached`, `modified` and `deleted` match it
      * (`--deduplicate`). Git still lists a path once for `others` and once for `killed` when both
-     * match it. Not with `tags`, `stage` or `unmerged`. Needs Git 2.31 or later.
+     * match it. Git turns it off with `tags`, `stage` or `unmerged`. Needs Git 2.31 or later.
      */
     deduplicate?: boolean;
     /**
@@ -310,6 +311,13 @@ export type LsFilesEntry<
   LsFilesPart<Eol, { eol: LsFilesEol }>;
 
 /**
+ * One side of a status entry, as Git's porcelain v2 writes it: `.` unchanged, `M` modified, `T`
+ * type changed, `A` added, `D` deleted, `R` renamed, `C` copied, `U` unmerged, `?` untracked
+ * and `!` ignored (both sides).
+ */
+export type StatusCode = '.' | 'M' | 'T' | 'A' | 'D' | 'R' | 'C' | 'U' | '?' | '!';
+
+/**
  * Status file entry. Paths are relative to the top of the working tree, while paths passed to
  * `add()` and the other functions are read from `repo.workdir`, which can be a subdirectory.
  * Prefix a path with Git's `:(top,literal)` pathspec magic to pass it as it is:
@@ -317,8 +325,10 @@ export type LsFilesEntry<
  */
 export type StatusEntry = {
   path: string;
-  index: string;
-  workdir: string;
+  /** State in the index (the X of Git's porcelain v2 XY); `?` untracked, `!` ignored */
+  index: StatusCode;
+  /** State in the working tree (the Y of Git's porcelain v2 XY); `?` untracked, `!` ignored */
+  workdir: StatusCode;
   originalPath?: string;
 };
 
@@ -331,7 +341,7 @@ export type StatusPorcelain = {
    * The branch HEAD is on, also before its first commit, or `'(detached)'` when HEAD is
    * detached (Git's `# branch.head` line)
    */
-  branch?: string;
+  branch: string;
   /** The upstream branch, such as `origin/main`, when one is configured */
   upstream?: string;
   /**
@@ -356,12 +366,6 @@ export type StatusPorcelain = {
  */
 export type StatusOpts = CheckedOptions<
   {
-    // Existing options
-    /**
-     * @deprecated Changes nothing: `status` always reads `--porcelain=v2 -z` and returns the parsed
-     * entries. Only `2` is accepted; other values are refused before Git runs.
-     */
-    porcelain?: 1 | 2;
     /** How to show untracked files */
     untracked?: 'no' | 'normal' | 'all';
 
@@ -373,11 +377,6 @@ export type StatusOpts = CheckedOptions<
     showStash?: boolean | 'no';
     /** Compute ahead/behind counts for the branch */
     aheadBehind?: boolean;
-    /**
-     * @deprecated Changes nothing: `status` always reads NUL-terminated output (`-z`). Only `true`
-     * is accepted; `false` is refused before Git runs.
-     */
-    nullTerminated?: boolean;
     /** How to show ignored files */
     ignored?: 'traditional' | 'no' | 'matching';
     /** How to handle submodules */
@@ -478,8 +477,9 @@ type LogOptionFields = {
   useMailmap?: boolean;
   /**
    * Only decorate with refs matching these patterns (`--decorate-refs=<pattern>`, repeatable).
-   * Requires `decorate: true`. A pattern is a ref prefix or a glob, and Git prefixes a pattern
-   * that does not start with `refs/` with `refs/` (`tags/` means `refs/tags/`). When any
+   * It changes `Commit.decorations`, so it does nothing without `decorate: true`. A pattern is a
+   * ref prefix or a glob, and Git prefixes a pattern that does not start with `refs/` with
+   * `refs/` (`tags/` means `refs/tags/`). When any
    * pattern is given, `HEAD` and the `replaced` marker are kept only if a pattern matches them
    * (`refs/replace/` for `replaced`); `grafted` is never filtered. An empty pattern is passed
    * to Git, which reads it as `refs/`: every ref matches, but `HEAD` does not.
@@ -487,8 +487,8 @@ type LogOptionFields = {
   decorateRefs?: string | string[];
   /**
    * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
-   * repeatable). Requires `decorate: true`. An empty pattern is passed to Git, which reads it as
-   * `refs/` and so excludes every ref (`HEAD` stays). Without `decorateRefs`,
+   * repeatable). It does nothing without `decorate: true`. An empty pattern is passed to Git,
+   * which reads it as `refs/` and so excludes every ref (`HEAD` stays). Without `decorateRefs`,
    * any exclude pattern also turns off Git's default set (Git 2.38+), so every other ref under
    * `refs/` is decorated, including `refs/notes/`, `refs/bisect/` and refs a host adds (such as
    * `refs/pull/`). Pass `decorateRefs` as well to keep the set narrow.
@@ -856,7 +856,8 @@ export type BranchInfo = {
   /** The tip commit, abbreviated unless `abbrev` is 0 (`abbrev` sets the length) */
   commit: string;
   upstream?: string;
-  gone?: boolean;
+  /** The upstream is configured but its branch no longer exists (`[gone]`) */
+  gone: boolean;
   /** Subject of the tip commit; present only when `branchList` is called with `verbose`. */
   subject?: string;
 };
@@ -953,7 +954,7 @@ export type GrepLinesOpts = CheckedOptions<
   GrepOpts & {
     /** Stop after this many matching lines in each file (`-m`, Git 2.38+) */
     maxCount?: number | undefined;
-    /** Report each match on its own instead of the whole line (`-o`); refused with `invertMatch` */
+    /** Report each match on its own instead of the whole line (`-o`). With `invertMatch` Git reports the whole non-matching lines. */
     onlyMatching?: boolean | undefined;
   },
   'grep'
@@ -1016,11 +1017,10 @@ export type DescribeOpts = CheckedOptions<
     tags?: boolean | undefined;
     /**
      * Name the commit by the nearest tag that comes after it, in the form of `git name-rev`, such
-     * as `v1.0~2` (`--contains`). Git ignores `long`,
-     * `dirty`, `broken`, `abbrev`, `candidates`, `exactMatch`, `firstParent` and `tags` (lightweight
-     * tags are always used) here, so they are refused, as are `match` and `exclude` with `all`,
-     * which Git before 2.55 ignores (refused on every release, so the result does not depend on
-     * the Git version).
+     * as `v1.0~2` (`--contains`). Git ignores `dirty`, `broken`, `abbrev`, `candidates`,
+     * `exactMatch`, `firstParent` and `tags` (lightweight tags are always used) here. `long` is
+     * refused: the name-rev name has no parts for it to read apart. With `all`, Git before 2.55
+     * ignores `match` and `exclude`, so the result depends on the Git version.
      */
     contains?: boolean | undefined;
     /**
@@ -1484,8 +1484,8 @@ export type CommitOutput = {
 export type CommitResult = {
   /** Commit hash */
   hash: string;
-  /** Branch name, or `'HEAD'` when HEAD is detached */
-  branch: string;
+  /** Branch name, or `null` when HEAD is detached, as `branchCurrent()` returns */
+  branch: string | null;
   /** Commit message summary */
   summary: string;
   /** Files changed */
@@ -1618,7 +1618,7 @@ export type BareStagedTarget<T extends string> = string extends T
  */
 export type DiffEntry = {
   path: string;
-  status: 'A' | 'D' | 'M' | 'R' | 'C' | 'T' | 'U' | 'X' | 'B';
+  status: 'A' | 'D' | 'M' | 'R' | 'C' | 'T' | 'U' | 'X';
   /** Rename/copy similarity percentage. */
   similarity?: number;
   /**
@@ -2240,6 +2240,9 @@ export type SwitchOpts = CheckedOptions<
   'switch'
 >;
 
+/** The type of a Git object. */
+export type TagObjectType = 'commit' | 'tree' | 'blob' | 'tag';
+
 /**
  * Tag information
  */
@@ -2249,13 +2252,36 @@ export type TagInfo = {
    * The object the tag points to, not peeled: usually a commit, but a tree, a blob or another
    * tag object when the tag was made on one
    */
+  object: string;
+  /** The type of `object` */
+  objectType: TagObjectType;
+  /**
+   * The first object that is not a tag, reached by peeling `object` (the commit of a release
+   * tag). It equals `object` unless `object` is a tag. Git before 2.44 peels only once, so for a
+   * tag of a tag it is absent there.
+   */
+  peeled?: string;
+  /**
+   * The object the tag points to; the same value as `object`.
+   *
+   * @deprecated Use `object` (and `peeled` for the commit); the name was misleading, since the
+   * object need not be a commit. It will be removed in a later release.
+   */
   commit: string;
   /**
-   * The tag message as Git stores it, with the closing line ending removed. For a signed tag it
-   * ends with the signature block (`-----BEGIN PGP SIGNATURE-----` ... `-----END PGP
-   * SIGNATURE-----`, or the SSH or X.509 equivalent).
+   * The tag message as Git stores it, without the signature of a signed tag and with the closing
+   * line ending removed
    */
   message?: string;
+  /**
+   * The signature block of a signed tag, as Git stores it after the message
+   * (`-----BEGIN PGP SIGNATURE-----` ... `-----END PGP SIGNATURE-----`, or the SSH or X.509
+   * equivalent; Git's `%(contents:signature)`). It is not verified. Git finds it itself: it is
+   * everything from the last line that starts a signature block, so an unsigned message holding
+   * such a line loses the rest to `signature`. Git recognises SSH signatures from 2.34; before
+   * that an SSH-signed tag has no `signature` and its message keeps the block.
+   */
+  signature?: string;
   tagger?: {
     name: string;
     email: string;
@@ -2396,7 +2422,7 @@ export type NameRevOpts = {
 export type CherryPickOpts = CheckedOptions<
   {
     // Existing options
-    /** Edit commit message */
+    /** Edit commit message. With `noCommit` Git makes no commit and ignores it. */
     edit?: boolean;
     /** No commit after cherry-pick */
     noCommit?: boolean;
@@ -3725,7 +3751,7 @@ type LfsPreDownloadCommonOpts = {
 };
 
 /**
- * Options for `lfsPreDownload()`.
+ * Options for `lfsPreDownloadEx()`.
  *
  * `git lfs fetch` selects objects by ref and path, not by object ID, so `oids` needs the `ref`
  * whose tree holds them. Without a `ref`, or with LFS disabled (`lfs: 'disabled'`), nothing is
@@ -3887,8 +3913,8 @@ export type WorktreeAddOpts = CheckedOptions<
      * Base the branch named after the path on a same-named remote-tracking branch
      * (`--guess-remote`), or turn off `worktree.guessRemote` (`false`, `--no-guess-remote`). Git
      * reads it only without `branch`, `forceBranch`, `detach`, `orphan` and `commitish`, and
-     * ignores it otherwise. `true` is refused with `branch` or `forceBranch`, where Git would start
-     * the new branch at HEAD instead; leave it out and pass the remote-tracking branch as `commitish`.
+     * ignores it otherwise: with `branch` or `forceBranch` Git starts the new branch at HEAD; pass
+     * the remote-tracking branch as `commitish` for that.
      */
     guessRemote?: boolean;
     /**
@@ -3979,9 +4005,9 @@ export type RemoteInfo = {
   pushUrl: string;
   /**
    * Every URL `git push` pushes to, in Git's order: the `pushurl` values, or every `url` when
-   * the remote has no `pushurl`. `remoteList()` always sets it.
+   * the remote has no `pushurl`. Empty for a remote with no URL.
    */
-  pushUrls?: string[];
+  pushUrls: string[];
 };
 
 /**

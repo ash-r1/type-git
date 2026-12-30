@@ -13,12 +13,17 @@ function markOf(
   name: 'dirty' | 'broken',
   value: boolean | string | undefined,
   long: boolean,
+  contains: boolean,
 ): string | undefined {
   if (value === undefined || value === false) {
     return undefined;
   }
   if (value === true) {
     return `-${name}`;
+  }
+  // With --contains Git ignores the mark, so it is never printed or read back.
+  if (contains) {
+    return value;
   }
   if (value === '' || value.includes('\n') || value.includes(':')) {
     throw new GitArgumentError(
@@ -65,7 +70,7 @@ function list(value: string | readonly string[] | undefined): readonly string[] 
  *   set and `commit` is that commit). Without it, `HEAD` (or the working tree with `dirty` or
  *   `broken`).
  * @throws GitError when no tag can describe the commit (and `always` is not set), or with
- *   `exactMatch` when no tag points at it
+ *   `exactMatch` (without `contains`, which ignores it) when no tag points at it
  *
  * @example
  * ```ts
@@ -99,10 +104,17 @@ export async function describe(
   const runner = repoRunner.forCall(opts?.env);
   validateOptions('describe', opts);
   const long = opts?.long === true;
-  const dirtyMark = markOf('dirty', opts?.dirty, long) ?? (opts?.broken ? '-dirty' : undefined);
-  const brokenMark = markOf('broken', opts?.broken, long);
+  const contains = opts?.contains === true;
+  const dirtyMark =
+    markOf('dirty', opts?.dirty, long, contains) ?? (opts?.broken ? '-dirty' : undefined);
+  const brokenMark = markOf('broken', opts?.broken, long, contains);
   const describesWorktree = opts?.dirty !== undefined && opts.dirty !== false;
-  if ((describesWorktree || brokenMark !== undefined) && commitish !== undefined) {
+  // With --contains Git ignores --dirty and --broken, so a commit is accepted there.
+  if (
+    (describesWorktree || brokenMark !== undefined) &&
+    commitish !== undefined &&
+    !opts?.contains
+  ) {
     throw new GitArgumentError(
       'describe: dirty and broken describe the working tree and cannot be combined with a commit',
     );

@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract } from './helpers.js';
+import { contract } from './helpers.js';
 
 export const logConstraints = [
   {
@@ -27,24 +27,6 @@ export const logConstraints = [
     allowed: [true, false],
     origin: 'type-git',
     reason: 'source is a switch that adds Commit.source.',
-    source: contract,
-  },
-  {
-    id: 'log.decorateRefs-decorate',
-    kind: 'requires',
-    when: active('decorateRefs'),
-    required: [active('decorate')],
-    origin: 'type-git',
-    reason: 'Decoration filters only change Commit.decorations, which needs decorate: true.',
-    source: contract,
-  },
-  {
-    id: 'log.decorateRefsExclude-decorate',
-    kind: 'requires',
-    when: active('decorateRefsExclude'),
-    required: [active('decorate')],
-    origin: 'type-git',
-    reason: 'Decoration filters only change Commit.decorations, which needs decorate: true.',
     source: contract,
   },
   {

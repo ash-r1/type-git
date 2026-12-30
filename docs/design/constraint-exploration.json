@@ -298,8 +298,8 @@
       ]
     },
     "total": "174332139367181201280",
-    "accepted": "779087106559440000",
-    "nodes": 336,
+    "accepted": "809840544976260000",
+    "nodes": 287,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",
       "clone.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
@@ -313,7 +313,6 @@
       "clone.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
       "clone.revision-branch": "{\"branch\":\"\",\"revision\":\"\"}",
       "clone.revision-mirror": "{\"mirror\":true,\"revision\":\"\"}",
-      "clone.mirror-noTags": "{\"mirror\":true,\"noTags\":true}",
       "clone.bundleUri-shallow": "{\"bundleUri\":\"\",\"shallowSince\":\"\"}",
       "clone.refFormat": null
     }
@@ -681,17 +680,15 @@
       ]
     },
     "total": "18596183472",
-    "accepted": "3664020096",
-    "nodes": 247,
+    "accepted": "6277004928",
+    "nodes": 189,
     "isolatedRuleWitnesses": {
       "lsFiles.ignored-others-or-cached": "{\"excludeStandard\":true,\"ignored\":true}",
       "lsFiles.ignored-exclude-pattern": "{\"ignored\":true,\"others\":true}",
       "lsFiles.withTree-stage": "{\"unmerged\":true,\"withTree\":\"value\"}",
       "lsFiles.recurseSubmodules-mode": "{\"recurseSubmodules\":true,\"withTree\":\"value\"}",
       "lsFiles.stage-untracked": "{\"others\":true,\"unmerged\":true}",
-      "lsFiles.stage-killed": "{\"killed\":true,\"unmerged\":true}",
-      "lsFiles.directory-others-or-killed": "{\"directory\":true}",
-      "lsFiles.noEmptyDirectory-directory": "{\"noEmptyDirectory\":true}"
+      "lsFiles.stage-killed": "{\"killed\":true,\"unmerged\":true}"
     }
   },
   {
@@ -702,9 +699,10 @@
         "undefined"
       ],
       "porcelain": [
-        "undefined",
-        "1",
-        "2"
+        "undefined"
+      ],
+      "nullTerminated": [
+        "undefined"
       ],
       "untracked": [
         "undefined",
@@ -719,11 +717,6 @@
         "\"no\""
       ],
       "aheadBehind": [
-        "undefined",
-        "false",
-        "true"
-      ],
-      "nullTerminated": [
         "undefined",
         "false",
         "true"
@@ -758,13 +751,11 @@
         "9007199254740992"
       ]
     },
-    "total": "233280",
-    "accepted": "54000",
-    "nodes": 14,
+    "total": "25920",
+    "accepted": "13500",
+    "nodes": 8,
     "isolatedRuleWitnesses": {
       "status.unsupported": null,
-      "status.porcelain": "{\"porcelain\":1}",
-      "status.nul": "{\"nullTerminated\":false}",
       "status.untracked-value": null,
       "status.ignored-value": null,
       "status.ignored-untracked": "{\"ignored\":\"matching\",\"untracked\":\"no\"}",
@@ -914,14 +905,12 @@
       ]
     },
     "total": "959961010176",
-    "accepted": "172328601600",
-    "nodes": 21,
+    "accepted": "489776025600",
+    "nodes": 3,
     "isolatedRuleWitnesses": {
       "log.unsupported": null,
       "log.decorate": null,
       "log.source": null,
-      "log.decorateRefs-decorate": "{\"decorateRefs\":\"\"}",
-      "log.decorateRefsExclude-decorate": "{\"decorateRefsExclude\":\"\"}",
       "log.maxCount": "{\"maxCount\":1.5}",
       "log.skip": "{\"skip\":1.5}"
     }
@@ -1057,14 +1046,12 @@
       ]
     },
     "total": "79996750848",
-    "accepted": "14360716800",
-    "nodes": 21,
+    "accepted": "40814668800",
+    "nodes": 3,
     "isolatedRuleWitnesses": {
       "log.unsupported": null,
       "log.decorate": null,
       "log.source": null,
-      "log.decorateRefs-decorate": "{\"decorateRefs\":\"\"}",
-      "log.decorateRefsExclude-decorate": "{\"decorateRefsExclude\":\"\"}",
       "log.maxCount": "{\"maxCount\":1.5}",
       "log.skip": "{\"skip\":1.5}"
     }
@@ -1700,14 +1687,13 @@
       ]
     },
     "total": "694416240",
-    "accepted": "160030080",
-    "nodes": 49,
+    "accepted": "180033840",
+    "nodes": 33,
     "isolatedRuleWitnesses": {
       "grep.cached-untracked": "{\"cached\":true,\"untracked\":true}",
       "grep.revs-cached-untracked": "{\"revs\":\"value\",\"untracked\":true}",
       "grep.recurseSubmodules-untracked": "{\"recurseSubmodules\":true,\"untracked\":true}",
-      "grep.excludeStandard-untracked": "{\"excludeStandard\":false}",
-      "grep.onlyMatching-invertMatch": "{\"invertMatch\":true,\"onlyMatching\":true}"
+      "grep.excludeStandard-untracked": "{\"excludeStandard\":false}"
     }
   },
   {
@@ -1897,12 +1883,10 @@
       ]
     },
     "total": "96446700",
-    "accepted": "64312392",
-    "nodes": 110,
+    "accepted": "85730400",
+    "nodes": 5,
     "isolatedRuleWitnesses": {
-      "describe.contains-describe-options": "{\"contains\":true,\"tags\":true}",
-      "describe.contains-all-match": "{\"all\":true,\"contains\":true,\"match\":\"\"}",
-      "describe.contains-all-exclude": "{\"all\":true,\"contains\":true,\"exclude\":\"\"}"
+      "describe.contains-long": "{\"contains\":true,\"long\":true}"
     }
   },
   {
@@ -4859,8 +4843,8 @@
       ]
     },
     "total": "708588",
-    "accepted": "80100",
-    "nodes": 96,
+    "accepted": "107460",
+    "nodes": 75,
     "isolatedRuleWitnesses": {
       "worktreeAdd.branch-forceBranch-detach": "{\"detach\":true,\"forceBranch\":\"\"}",
       "worktreeAdd.lockReason-lock": "{\"lockReason\":\"\"}",
@@ -4868,7 +4852,6 @@
       "worktreeAdd.orphan-detach": "{\"detach\":true,\"orphan\":true}",
       "worktreeAdd.orphan-track": "{\"orphan\":true,\"track\":true}",
       "worktreeAdd.orphan-commitish": "{\"commitish\":\"\",\"orphan\":true}",
-      "worktreeAdd.guessRemote-branch": "{\"forceBranch\":\"\",\"guessRemote\":true}",
       "worktreeAdd.orphan-no-checkout": "{\"checkout\":false,\"orphan\":true}"
     }
   },

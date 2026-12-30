@@ -1,23 +1,23 @@
-import { checkedLfsObjectIds, checkedOperand, checkedRevision } from '../core/operands.js';
+import { checkedLfsObjectIds, checkedOperand, checkedRevision } from '../../core/operands.js';
 import type {
   LfsPreDownloadOpts,
   LfsPreDownloadResult,
   LfsPreUploadOpts,
   LfsPreUploadResult,
   WorktreeRepo,
-} from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
-import { runWithConcurrency } from '../internal/concurrency.js';
-import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
+} from '../../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../../core/types.js';
+import { runWithConcurrency } from '../../internal/concurrency.js';
+import { lfsLsFilesDebug } from '../../internal/lfs-debug-listing.js';
 import {
   type LfsRefObject,
   lfsIncludePattern,
   lfsRejectedJsonFlag,
   parseLfsRefObjectsDebug,
   parseLfsRefObjectsJson,
-} from '../internal/lfs-output.js';
-import { repoStateOf } from '../internal/repo-state.js';
-import { parseLfsStderrProgress, parseLines } from '../parsers/index.js';
+} from '../../internal/lfs-output.js';
+import { repoStateOf } from '../../internal/repo-state.js';
+import { parseLfsStderrProgress, parseLines } from '../../parsers/index.js';
 
 /**
  * Bytes moved by one `git lfs push` / `git lfs fetch`, read from the last progress line it
@@ -64,7 +64,7 @@ function quotedLength(pattern: string): number {
 }
 
 /**
- * Longest `--include` value of one `git lfs fetch` in `lfsExtra.preDownload()`, in characters
+ * Longest `--include` value of one `git lfs fetch` in `lfsPreDownloadEx()`, in characters
  * once quoted for a Windows command line (see `quotedLength`).
  * It leaves room for the rest of the command line under the Windows limit of 32,767 characters.
  * A requested object whose path alone is longer throws `GitArgumentError` before any fetch.
@@ -93,7 +93,7 @@ const PRE_UPLOAD_DEFAULT_BATCH_SIZE = 200;
  * @example
  * ```typescript
  * // Phase 1: Upload LFS objects first
- * await lfs.lfsPreUpload(repo, { onProgress: handleProgress });
+ * await lfs.lfsPreUploadEx(repo, { onProgress: handleProgress });
  *
  * // Phase 2: Create commit
  * await git.commit(repo, { message: 'Add large files' });
@@ -102,7 +102,7 @@ const PRE_UPLOAD_DEFAULT_BATCH_SIZE = 200;
  * await git.push(repo);
  * ```
  */
-export async function lfsPreUpload(
+export async function lfsPreUploadEx(
   repo: WorktreeRepo,
   opts?: LfsPreUploadOpts & ExecOpts,
 ): Promise<LfsPreUploadResult> {
@@ -110,7 +110,7 @@ export async function lfsPreUpload(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
 
-  const remote = checkedOperand('lfsPreUpload', 'remote', opts?.remote ?? 'origin');
+  const remote = checkedOperand('lfsPreUploadEx', 'remote', opts?.remote ?? 'origin');
   const batchSize = opts?.batchSize ?? PRE_UPLOAD_DEFAULT_BATCH_SIZE;
   const concurrency = opts?.concurrency ?? PRE_UPLOAD_DEFAULT_CONCURRENCY;
   if (!Number.isInteger(batchSize) || batchSize < 1) {
@@ -121,7 +121,7 @@ export async function lfsPreUpload(
   }
   const requested =
     opts?.oids && opts.oids.length > 0
-      ? checkedLfsObjectIds('lfsPreUpload', 'oids', opts.oids)
+      ? checkedLfsObjectIds('lfsPreUploadEx', 'oids', opts.oids)
       : undefined;
   // The options are refused the same way whether or not Git LFS is enabled.
   if (state.lfsMode === 'disabled') {
@@ -219,7 +219,7 @@ export async function lfsPreUpload(
  * Enables controlled download of large files before checkout.
  * Useful when you need to verify available space or report progress separately.
  */
-export async function lfsPreDownload(
+export async function lfsPreDownloadEx(
   repo: WorktreeRepo,
   opts?: LfsPreDownloadOpts & ExecOpts,
 ): Promise<LfsPreDownloadResult> {
@@ -228,7 +228,7 @@ export async function lfsPreDownload(
   const runner = state.runner.forCall(opts?.env);
   const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
   // Arguments are checked before anything else, whatever the LFS mode or the oids list.
-  const remote = checkedOperand('lfsPreDownload', 'remote', opts?.remote ?? 'origin');
+  const remote = checkedOperand('lfsPreDownloadEx', 'remote', opts?.remote ?? 'origin');
   const batchSize = opts?.batchSize ?? 50;
   if (!Number.isInteger(batchSize) || batchSize < 1) {
     throw new RangeError(`batchSize must be a positive integer, got: ${batchSize}`);
@@ -236,11 +236,11 @@ export async function lfsPreDownload(
   const requested = opts?.oids === undefined ? undefined : [...new Set(opts.oids)];
   if (opts?.ref === undefined && requested !== undefined) {
     throw new GitArgumentError(
-      'lfsPreDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
+      'lfsPreDownloadEx: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
     );
   }
   const refName =
-    opts?.ref === undefined ? undefined : checkedRevision('lfsPreDownload', 'ref', opts.ref);
+    opts?.ref === undefined ? undefined : checkedRevision('lfsPreDownloadEx', 'ref', opts.ref);
   if (state.lfsMode === 'disabled' || refName === undefined || requested?.length === 0) {
     return none;
   }
@@ -319,7 +319,7 @@ export async function lfsPreDownload(
       const size = quotedLength(pattern);
       if (size > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH) {
         throw new GitArgumentError(
-          `lfsPreDownload: the path of object ${oid} is too long for a git lfs fetch command line (${size} characters in --include once quoted)`,
+          `lfsPreDownloadEx: the path of object ${oid} is too long for a git lfs fetch command line (${size} characters in --include once quoted)`,
         );
       }
       if (
@@ -356,3 +356,19 @@ export async function lfsPreDownload(
   }
   return { downloadedCount, downloadedBytes, skippedCount: wanted.length - downloadedCount };
 }
+
+/**
+ * The old name of {@link lfsPreUploadEx}.
+ *
+ * @deprecated Use `lfsPreUploadEx`: it runs more than one command, so it carries the `Ex` name of
+ * the extended functions. This name will be removed in a later release.
+ */
+export const lfsPreUpload: typeof lfsPreUploadEx = lfsPreUploadEx;
+
+/**
+ * The old name of {@link lfsPreDownloadEx}.
+ *
+ * @deprecated Use `lfsPreDownloadEx`: it runs more than one command, so it carries the `Ex` name
+ * of the extended functions. This name will be removed in a later release.
+ */
+export const lfsPreDownload: typeof lfsPreDownloadEx = lfsPreDownloadEx;
