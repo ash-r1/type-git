@@ -12,6 +12,7 @@
 
 import type { EnvInheritance } from './env.js';
 import { hasLocalChangesRefusal, hasNotRepository, hasUnresolvedConflict } from './error-states.js';
+import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import { hasLockConflict } from './lock-conflict.js';
 import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
 import { redactArgv, redactMessageUrls, redactText } from './redact.js';
@@ -329,9 +330,9 @@ export type GitErrorKind =
  * Categorizes errors by their nature to enable appropriate handling strategies.
  */
 export type GitErrorCategory =
-  /** Authentication errors (401, credential related) */
+  /** Authentication errors (401, credential related, an ssh key refused) */
   | 'auth'
-  /** Network errors (timeout, DNS resolution failure, etc.) */
+  /** Network errors (timeout, DNS resolution failure, a connection that broke off, etc.) */
   | 'network'
   /** Merge/rebase conflicts */
   | 'conflict'
@@ -426,10 +427,20 @@ export class GitError extends Error {
    * Check if the error is retryable (§13.2)
    *
    * Network errors and some LFS errors are typically retryable. Lock conflicts
-   * ({@link GitError.isLockConflict}) are not.
+   * ({@link GitError.isLockConflict}) are not, nor are the LFS errors that fail the same way on
+   * every attempt: a server out of space (HTTP 507, as git-lfs 2 and 3 word it for an upload or
+   * one object of a batch) and a downloaded object whose content does not match its ID, as
+   * `git lfs pull` reports it (`category` stays `lfs` for both).
    */
   public isRetryable(): boolean {
-    return this.category === 'network' || (this.category === 'lfs' && this.kind === 'NonZeroExit');
+    if (this.category === 'network') {
+      return true;
+    }
+    return (
+      this.category === 'lfs' &&
+      this.kind === 'NonZeroExit' &&
+      !hasPermanentLfsFailure(rawStderr(this))
+    );
   }
 
   /**

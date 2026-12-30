@@ -9,6 +9,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
 import {
@@ -364,6 +365,62 @@ describe('transport error categories against real Git', () => {
       'network',
     );
   });
+
+  it('does not classify an ssh host key that OpenSSH refuses as network or auth', async () => {
+    expectCategory(
+      await sshFailure(
+        'No ED25519 host key is known for example.invalid and you have requested strict checking.\r\n' +
+          'Host key verification failed.\r',
+      ),
+      'unknown',
+    );
+  });
+
+  // The URL below takes a POSIX path, and the stand-in for ssh runs Git's command with `sh -c`.
+  it.skipIf(process.platform === 'win32')(
+    'classifies an ssh connection that breaks off during a clone as network',
+    async () => {
+      // A repository whose pack is larger than what the stand-in for ssh lets through.
+      const big = join(tempDir, 'big.git');
+      execFileSync('git', ['init', '-q', '--bare', big]);
+      const blob = execFileSync('git', ['--git-dir', big, 'hash-object', '-w', '--stdin'], {
+        input: randomBytes(1 << 20),
+      })
+        .toString()
+        .trim();
+      const tree = execFileSync('git', ['--git-dir', big, 'mktree'], {
+        input: `100644 blob ${blob}\tdata\n`,
+      })
+        .toString()
+        .trim();
+      const commit = execFileSync('git', ['--git-dir', big, 'commit-tree', tree, '-m', 'big'], {
+        env: { ...process.env, ...IDENTITY },
+      })
+        .toString()
+        .trim();
+      execFileSync('git', ['--git-dir', big, 'update-ref', 'refs/heads/main', commit]);
+
+      const error = await tg
+        .raw(git, ['clone', `ssh://git@example.invalid${big}`, join(tempDir, 'cut-clone')], {
+          throwOnNonZero: true,
+          env: {
+            // Runs the command Git asks for, passes on the first 64 KiB of its output (inside the
+            // pack; dd does not buffer, unlike head) and reports the cut as OpenSSH does when the
+            // server closes the connection.
+            GIT_SSH_COMMAND:
+              'cut_ssh() { for a; do c=$a; done; sh -c "$c" | dd bs=1 count=65536 2>/dev/null; ' +
+              "printf 'Connection to example.invalid closed by remote host.\\r\\n' >&2; exit 255; }; cut_ssh",
+            GIT_SSH_VARIANT: 'ssh',
+          },
+        })
+        .then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+      expect(error).toBeInstanceOf(GitError);
+      expectCategory(error as GitError, 'network');
+    },
+  );
 
   it('does not classify a missing local repository as network', async () => {
     const missing = join(tempDir, 'missing.git');

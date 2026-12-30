@@ -8,6 +8,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { LIST_ATTEMPTS, LIST_TIMEOUT_SECONDS } from '../../internal/windows-descendants.js';
 import { NodeExecAdapter } from './exec.js';
 
 /** Whether `pid` is a live process (a zombie that nobody reaps does not count). */
@@ -89,7 +90,10 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
     // stays its child while that Git runs. A shell script named like it, run with `git` as argv[0],
     // stands for it; a `sleep` in the group stands for a helper.
     const dir = mkdtempSync(join(tmpdir(), 'tg-daemon-'));
-    writeFileSync(join(dir, 'fsmonitor--daemon'), 'while :; do sleep 1; done\n');
+    // It writes its pid once it runs as `git fsmonitor--daemon`: until the exec, the process still
+    // looks like the shell that forked it, which the abort would end as a helper (a slow machine
+    // can abort in between).
+    writeFileSync(join(dir, 'fsmonitor--daemon'), 'echo $$ > pid; while :; do sleep 1; done\n');
     try {
       const controller = new AbortController();
       let pids: number[] = [];
@@ -98,7 +102,9 @@ describe.skipIf(process.platform === 'win32')('NodeExecAdapter descendants', () 
           argv: [
             'bash',
             '-c',
-            `cd '${dir}' || exit 1; (exec -a git sh fsmonitor--daemon) & d=$!; sleep 30 & echo "$d $!"; wait`,
+            `cd '${dir}' || exit 1; (exec -a git sh fsmonitor--daemon) & sleep 30 & h=$!; ` +
+              `i=0; until [ -s pid ] || [ $i -ge 200 ]; do sleep 0.05; i=$((i+1)); done; ` +
+              `echo "$(cat pid) $h"; wait`,
           ],
           signal: controller.signal,
         },
@@ -182,14 +188,51 @@ function isAlive(pid: number): boolean {
 // while it ran (see `internal/windows-descendants.ts`), without waiting for it.
 describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Windows', () => {
   const adapter = new NodeExecAdapter();
-  const keepAlive = 'setTimeout(() => {}, 60000)';
+  // Processes the test started directly; ended through their handles, never by a bare pid that
+  // may have been reused.
+  const owned: ChildProcess[] = [];
+  // The cleaner lists the processes up to LIST_ATTEMPTS times, each for up to LIST_TIMEOUT_SECONDS
+  // and a second apart: a listing can be that slow while the WMI process provider starts.
+  const cleanerBudget = LIST_ATTEMPTS * (LIST_TIMEOUT_SECONDS + 1) * 1000 + 10_000;
+  // Outlives the wait for the cleaner, so that a process ends within it only when it was ended.
+  const keepAlive = `setTimeout(() => {}, ${cleanerBudget + 60_000})`;
   // Starts a grandchild that outlives its parent, prints its pid and waits. Detached, so that it
   // leaves the job object of its parent's libuv, which would end it with its parent anyway (Git
   // does not put its children in one).
   const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore', detached: true }); console.log(c.pid); ${keepAlive}`;
-  // Processes the test started directly; ended through their handles, never by a bare pid that
-  // may have been reused.
-  const owned: ChildProcess[] = [];
+  /**
+   * Whether `pid` ended within the cleaner's budget; when it did not, what Windows reports about it
+   * (parent, creation time against the stop, and how long a listing takes now), to tell a listing
+   * that failed from a process the creation-time window left out.
+   */
+  async function ended(pid: number, stoppedAt: number): Promise<string> {
+    if (await waitUntil(() => !isAlive(pid), cleanerBudget)) {
+      return 'ended';
+    }
+    const powershell = `${process.env.SystemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+    const script = [
+      '$t = Get-Date',
+      `$p = Get-CimInstance -ClassName Win32_Process -Filter 'ProcessId=${pid}' -OperationTimeoutSec 20`,
+      "'parent ' + $p.ParentProcessId + ', created ' + $p.CreationDate.ToUniversalTime().ToString('o') + ', listed in ' + ((Get-Date) - $t).TotalMilliseconds + ' ms'",
+    ].join('\n');
+    let report: string;
+    try {
+      report = execFileSync(
+        powershell,
+        [
+          '-NoLogo',
+          '-NoProfile',
+          '-NonInteractive',
+          '-EncodedCommand',
+          Buffer.from(script, 'utf16le').toString('base64'),
+        ],
+        { encoding: 'utf8', windowsHide: true },
+      ).trim();
+    } catch (error) {
+      report = `listing failed: ${error}`;
+    }
+    return `still running: ${report}; stopped ${new Date(stoppedAt).toISOString()}`;
+  }
 
   afterEach(() => {
     for (const child of owned.splice(0)) {
@@ -197,43 +240,50 @@ describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Win
     }
   });
 
-  it('ends the descendants of an aborted process and leaves other processes running', async () => {
-    // A process of the test's own, not a descendant of the aborted one.
-    const sibling = spawn(process.execPath, ['-e', keepAlive], { stdio: 'ignore' });
-    owned.push(sibling);
-    const controller = new AbortController();
-    let pid = 0;
-    const result = await adapter.spawn(
-      { argv: [process.execPath, '-e', withGrandchild], signal: controller.signal },
-      {
-        onStdout: (chunk) => {
-          pid = Number.parseInt(chunk, 10);
-          controller.abort();
+  it(
+    'ends the descendants of an aborted process and leaves other processes running',
+    async () => {
+      // A process of the test's own, not a descendant of the aborted one.
+      const sibling = spawn(process.execPath, ['-e', keepAlive], { stdio: 'ignore' });
+      owned.push(sibling);
+      const controller = new AbortController();
+      let pid = 0;
+      let stoppedAt = 0;
+      const result = await adapter.spawn(
+        { argv: [process.execPath, '-e', withGrandchild], signal: controller.signal },
+        {
+          onStdout: (chunk) => {
+            pid = Number.parseInt(chunk, 10);
+            stoppedAt = Date.now();
+            controller.abort();
+          },
         },
-      },
-    );
-    expect(result.aborted).toBe(true);
-    expect(pid).toBeGreaterThan(0);
-    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
-    expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
-  }, 30_000);
+      );
+      expect(result.aborted).toBe(true);
+      expect(pid).toBeGreaterThan(0);
+      expect(await ended(pid, stoppedAt)).toBe('ended');
+      expect(sibling.pid !== undefined && isAlive(sibling.pid)).toBe(true);
+    },
+    cleanerBudget + 10_000,
+  );
 
-  it.each([
-    'kill',
-    'dispose',
-  ] as const)('ends the descendants of a streaming handle on %s', async (how) => {
-    const handle = adapter.spawnStreaming({ argv: [process.execPath, '-e', withGrandchild] });
-    let pid = 0;
-    for await (const line of handle.stdout) {
-      pid = Number.parseInt(line, 10);
-      break;
-    }
-    expect(pid).toBeGreaterThan(0);
-    if (how === 'kill') {
-      handle.kill();
-    } else {
-      await handle[Symbol.asyncDispose]();
-    }
-    expect(await waitUntil(() => !isAlive(pid), 20_000)).toBe(true);
-  }, 30_000);
+  it.each(['kill', 'dispose'] as const)(
+    'ends the descendants of a streaming handle on %s',
+    async (how) => {
+      const handle = adapter.spawnStreaming({ argv: [process.execPath, '-e', withGrandchild] });
+      let pid = 0;
+      for await (const line of handle.stdout) {
+        pid = Number.parseInt(line, 10);
+        break;
+      }
+      expect(pid).toBeGreaterThan(0);
+      if (how === 'kill') {
+        handle.kill();
+      } else {
+        await handle[Symbol.asyncDispose]();
+      }
+      expect(await ended(pid, Date.now())).toBe('ended');
+    },
+    cleanerBudget + 10_000,
+  );
 });
