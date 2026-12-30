@@ -47,6 +47,22 @@ export type RevListRevisionBaseCases = readonly [
   Check<Refused<'rev-list', readonly [readonly ['--default', '^HEAD']]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--default', '~1'], HEAD]>>,
   Check<Accepted<'rev-list', readonly [readonly ['--all'], readonly ['--default', '~1']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', 'HEAD^!']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', 'HEAD^-']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', 'HEAD..HEAD']]>>,
+  Check<Refused<'rev-list', readonly [readonly ['--default', '..']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--default', 'HEAD^{/o..}']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--default', 'HEAD:a..b']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--merge'], readonly ['--default', '~1']]>>,
+  Check<Accepted<'rev-list', readonly [readonly ['--stdin'], readonly ['--default', '~1']]>>,
+  Check<
+    Accepted<'rev-list', readonly [readonly ['--default', '~1'], readonly ['--default', 'HEAD']]>
+  >,
+  Check<
+    Refused<'rev-list', readonly [readonly ['--default', 'HEAD'], readonly ['--default', '~1']]>
+  >,
+  Check<Refused<'rev-list', readonly [{ readonly operand: '~1' }, readonly ['--all']]>>,
+  Check<Refused<'rev-list', readonly [{ readonly operand: '^' }, readonly ['--ignore-missing']]>>,
 ];
 
 // Under --verify a ref selector after --default clears the default only when a ref matches, so

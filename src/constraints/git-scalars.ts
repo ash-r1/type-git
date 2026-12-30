@@ -17,7 +17,7 @@ import {
   parseBooleanCallback,
 } from './git-boolean.js';
 import { validLogLineRange } from './log-line-range.js';
-import { validExcludeParent, validRevisionBase } from './revision-base.js';
+import { validExcludeParent, validRevisionBase, validRevisionDefault } from './revision-base.js';
 import { sparseConeDirectoryWord } from './sparse-checkout.js';
 import {
   isStringCallback,
@@ -166,6 +166,7 @@ export type GitScalarParser =
   | 'log-line-range'
   | 'revision-base'
   | 'revision-base-separated'
+  | 'revision-default'
   | 'revision-exclude-parent'
   | 'revision-exclude-parent-separated'
   | 'track-start-point'
@@ -628,6 +629,9 @@ export function parseGitScalar(
   }
   if (parser === 'revision-base' || parser === 'revision-base-separated') {
     return { valid: validRevisionBase(value, parser === 'revision-base-separated'), value };
+  }
+  if (parser === 'revision-default') {
+    return { valid: validRevisionDefault(value), value };
   }
   if (parser === 'revision-exclude-parent' || parser === 'revision-exclude-parent-separated') {
     return {

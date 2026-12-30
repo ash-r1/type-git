@@ -184,6 +184,23 @@ export function validRevisionBase(value: unknown, separated: boolean): boolean {
 }
 
 /**
+ * A rev-list --default value is looked up as one object name (revision.c:setup_revisions calls
+ * get_oid_with_context on it), not read by handle_revision_arg: no range, "^!", "^@" or "^-"
+ * suffix resolves there. Only a ":" (a path or message search) or a "{" (a "^{...}" or "@{...}"
+ * suffix) before the first such mark can hold it, so those words are left to Git.
+ */
+export function validRevisionDefault(value: unknown): boolean {
+  if (!validRevisionBase(value, true)) {
+    return false;
+  }
+  if (typeof value !== 'string') {
+    return true;
+  }
+  const mark = /\.\.|\^[!@-]/.exec(value);
+  return mark === null || /[:{]/.test(value.slice(0, mark.index));
+}
+
+/**
  * Git checks the "^-" parent number before it looks the name up, so --ignore-missing does not skip
  * a word that fails it ('revision-exclude-parent' for words that start with "^",
  * 'revision-exclude-parent-separated' for revisions followed by "--").
@@ -364,4 +381,22 @@ export type ExcludeParentLiteral<V, Separated extends boolean> = [V] extends [st
           ? false
           : true
         : true
+  : true;
+
+/** Literal form of the mark check in validRevisionDefault. */
+type DefaultMarksShielded<S extends string> = S extends `${'..' | '^!' | '^@' | '^-'}${string}`
+  ? false
+  : S extends `${infer C}${infer R}`
+    ? C extends ':' | '{'
+      ? true
+      : DefaultMarksShielded<R>
+    : true;
+
+/** Literal form of validRevisionDefault; a wide string stays a runtime check. */
+export type RevisionDefaultLiteral<V> = [V] extends [string]
+  ? string extends V
+    ? true
+    : RevisionBaseLiteral<V, true> extends false
+      ? false
+      : DefaultMarksShielded<V>
   : true;

@@ -74745,7 +74745,7 @@ const commandSpec188 = {
       id: 'rev-list.unresolvable-default',
       kind: 'scalar',
       key: 'default',
-      parser: 'revision-base-separated',
+      parser: 'revision-default',
       guard: [
         {
           key: 'merge',

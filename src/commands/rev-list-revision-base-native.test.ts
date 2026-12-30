@@ -50,6 +50,32 @@ const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
   { tokens: [['--default', '^HEAD']], valid: false },
   { tokens: [['--default', '^HEAD^!'], ['--count']], valid: false },
   { tokens: [['--default', 'HEAD']], valid: true },
+  // Git looks --default up as one object name: no range, "^!", "^@" or "^-" suffix resolves, unless
+  // a ":" or "{" before it can hold the mark.
+  { tokens: [['--default', 'HEAD^!']], valid: false },
+  { tokens: [['--default', 'HEAD^@']], valid: false },
+  { tokens: [['--default', 'HEAD^-']], valid: false },
+  { tokens: [['--default', 'HEAD^-1']], valid: false },
+  { tokens: [['--default', 'HEAD..HEAD']], valid: false },
+  { tokens: [['--default', 'HEAD...HEAD']], valid: false },
+  { tokens: [['--default', '..']], valid: false },
+  { tokens: [['--default', 'HEAD^{/o..}']], valid: true },
+  { tokens: [['--default', ':/o..']], valid: true },
+  { tokens: [['--default', 'HEAD^!'], ...W('HEAD')], valid: true },
+  {
+    tokens: [
+      ['--default', '~1'],
+      ['--default', 'HEAD'],
+    ],
+    valid: true,
+  },
+  {
+    tokens: [
+      ['--default', 'HEAD'],
+      ['--default', '~1'],
+    ],
+    valid: false,
+  },
   { tokens: [['--default', '~1'], ...W('HEAD')], valid: true },
   { tokens: [['--all'], ['--default', '~1']], valid: true },
   // --merge adds the merge heads before the default is looked up; without a merge it dies.
@@ -58,6 +84,7 @@ const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
   // --stdin may supply a revision, and a name may exist, so these are left to Git.
   { tokens: [['--stdin'], ['--default', '~1']], valid: true, git: false },
   { tokens: [['--default', 'nope']], valid: true, git: false },
+  { tokens: [['--default', 'HEAD:a..b']], valid: true, git: false },
   { tokens: [...W('~1')], valid: true, git: false },
   { tokens: [...W('^HEAD~9'), S], valid: true, git: false },
 ];
