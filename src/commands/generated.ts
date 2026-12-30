@@ -96349,6 +96349,7 @@ const commandSpec299 = {
     '--no-verbose': sharedOption30 as typeof sharedOption30,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--end-of-options': sharedOption49 as typeof sharedOption49,
   },
   rules: [
     {

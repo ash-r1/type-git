@@ -19233,6 +19233,11 @@
         "key": "format",
         "value": "flag",
         "set": false
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     }
   },

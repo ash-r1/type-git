@@ -186667,6 +186667,10 @@
           "undefined",
           "true"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -186684,8 +186688,8 @@
           "true"
         ]
       },
-      "total": "8294400",
-      "accepted": "371952",
+      "total": "16588800",
+      "accepted": "743904",
       "nodes": 131,
       "isolatedRuleWitnesses": {
         "cli.help.external-commands": "{\"external-commands\":true,\"operands\":[]}",
