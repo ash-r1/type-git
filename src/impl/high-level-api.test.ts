@@ -359,6 +359,7 @@ describe('High-level API', () => {
           { author: ' <a@example.test>' },
           { date: 'friday' },
           { date: 'never' },
+          { date: 'never jan' },
           { date: new Date(Number.NaN) },
         ]) {
           await expect(
