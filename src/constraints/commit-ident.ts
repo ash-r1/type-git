@@ -127,10 +127,9 @@ export function validCommitDate(value: unknown): boolean {
     return true;
   }
   const words = (value.match(ASCII_WORDS) ?? []).map((word) => word.toLowerCase());
-  const touches = (lower: string): boolean =>
-    WORDS.has(lower) || (lower.length >= 3 && MONTHS.some((month) => month.startsWith(lower)));
   const month = (lower: string): boolean =>
     lower.length >= 3 && MONTHS.some((name) => name.startsWith(lower));
+  const touches = (lower: string): boolean => WORDS.has(lower) || month(lower);
   const never = words.lastIndexOf('never');
   return never < 0
     ? words.some(touches)
