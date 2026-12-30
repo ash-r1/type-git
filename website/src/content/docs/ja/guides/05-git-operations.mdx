@@ -73,6 +73,9 @@ class GitError extends Error {
   isRetryable(): boolean;
   needsAuthentication(): boolean;
   isLockConflict(): boolean;
+  pushRejections(): GitPushRejection[];
+  pushRefUpdates(): PushRefUpdate[]; // a failed push with porcelain: true
+  fetchRefUpdates(): FetchRefUpdate[]; // a failed fetch with porcelain: true
   // ...
 }
 ```
@@ -174,7 +177,19 @@ const pushed = await git.push(repo, { remote: 'origin', refspec: 'main', porcela
 //    summary: '1a2b3c4..5d6e7f8' }]
 ```
 
-拒否された push はこれまでどおり例外になり、`pushRejections()` は porcelain の行から拒否された参照を読みます（参照名は完全な形）。Git が参照の更新を拒否した fetch（早送りでない更新や、既存のタグを書き換える更新）も例外になり、理由はエラーの `stdout` の `!` の行にしか出ません。Git は `fetch --porcelain` とサブモジュールの再帰を一緒に受け付けないので、`porcelain` と `recurseSubmodules: true`・`'yes'`・`'on-demand'` の組は型と実行時の両方で拒否します。
+拒否された push はこれまでどおり例外になり、`pushRejections()` は porcelain の行から拒否された参照を読みます（参照名は完全な形）。Git が参照の更新を拒否した fetch（早送りでない更新や、既存のタグを書き換える更新）も例外になります。Git はその理由を出しません。一部の参照だけが失敗したときは、エラーの `pushRefUpdates()`・`fetchRefUpdates()` が、更新された参照と拒否された参照の行をすべて返します。Git は実行せず、エラーに残った出力を読むだけです。
+
+```typescript
+try {
+  const refspec = ['main:refs/remotes/origin/main', 'side:side'];
+  await git.fetch(repo, { remote: 'origin', refspec, porcelain: true });
+} catch (error) {
+  if (!(error instanceof git.GitError)) throw error;
+  const rejected = error.fetchRefUpdates().filter((u) => u.status === 'rejected');
+}
+```
+
+Git は `fetch --porcelain` とサブモジュールの再帰を一緒に受け付けないので、`porcelain` と `recurseSubmodules: true`・`'yes'`・`'on-demand'` の組は型と実行時の両方で拒否します。
 
 ## 関数の一覧
 

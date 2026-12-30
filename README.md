@@ -420,6 +420,22 @@ usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earli
 refusals apart. `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 
+A push that Git rejects for some refs still rejects as a whole. `error.pushRejections()` lists
+the rejected refs with Git's reason. With `porcelain: true`, `error.pushRefUpdates()` and
+`error.fetchRefUpdates()` also list the refs Git did update before it failed. They read the
+error's output and run no Git:
+
+```typescript
+try {
+  await git.push(repo, { remote: 'origin', refspec: ['main', 'topic'], porcelain: true });
+} catch (error) {
+  if (!(error instanceof GitError)) throw error;
+  for (const update of error.pushRefUpdates()) {
+    console.log(update.ref, update.status, update.reason); // 'refs/heads/main' 'rejected' 'fetch first'
+  }
+}
+```
+
 Many invalid literal values are refused before that, at compile time. The type in the error then
 says why, such as `RefusedLiteral<"Git refuses this branch name (git check-ref-format --branch)">`
 for `branchCreate(repo, 'bad name')`. Change the value; a value that is only known at runtime is

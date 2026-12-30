@@ -9,10 +9,10 @@ import {
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, FetchRefUpdate, PushOpts, PushRefUpdate } from '../core/repo.js';
+import { parseFetchPorcelain, parsePushPorcelain } from '../core/transfer-porcelain.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 import { EXEC_OPTION_KEYS, optionKeys, refusedKeys, snapshotOptions } from './options-snapshot.js';
-import { parseFetchPorcelain, parsePushPorcelain } from './transfer-porcelain.js';
 
 const FETCH_OPTION_KEYS = [
   ...optionKeys<FetchOpts>({

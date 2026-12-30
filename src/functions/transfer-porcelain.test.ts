@@ -10,8 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
+import { parseFetchPorcelain, parsePushPorcelain } from '../core/transfer-porcelain.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { parseFetchPorcelain, parsePushPorcelain } from '../internal/transfer-porcelain.js';
 import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
@@ -20,6 +20,9 @@ import { push } from './push.js';
 import { raw } from './repository.js';
 
 const OID = /^[0-9a-f]{40}$/;
+const NON_FAST_FORWARD = /^(fetch first|non-fast-forward)$/;
+const UNKNOWN_PORCELAIN = /unknown option .porcelain/;
+const ABBREVIATED_FORCED = /^[0-9a-f]{7,}\.\.\.[0-9a-f]{7,}$/;
 
 describe('fetch and push with porcelain', () => {
   let tempDir: string;
@@ -114,7 +117,7 @@ describe('fetch and push with porcelain', () => {
       porcelain: true,
     });
     expect(forced).toMatchObject({ status: 'forced', ref: 'refs/heads/main' });
-    expect(forced?.summary).toMatch(/^[0-9a-f]{7,}\.\.\.[0-9a-f]{7,}$/);
+    expect(forced?.summary).toMatch(ABBREVIATED_FORCED);
     expect(forced?.reason).toBe('forced update');
     expect(await push(a, { remote: 'origin', refspec: ':side', porcelain: true })).toEqual([
       { url: bare, status: 'deleted', source: null, ref: 'refs/heads/side', summary: '[deleted]' },
@@ -156,7 +159,7 @@ describe('fetch and push with porcelain', () => {
       {
         ref: 'refs/heads/main',
         source: 'refs/heads/main',
-        reason: expect.stringMatching(/^(fetch first|non-fast-forward)$/),
+        reason: expect.stringMatching(NON_FAST_FORWARD),
         remote: false,
       },
     ]);
@@ -254,7 +257,7 @@ describe('fetch and push with porcelain', () => {
       context.skip();
     }
     const { b } = await setup();
-    await expect(fetch(b, { porcelain: true })).rejects.toThrow(/porcelain/);
+    await expect(fetch(b, { porcelain: true })).rejects.toThrow(UNKNOWN_PORCELAIN);
   });
 
   it('fetch with porcelain refuses submodule recursion that Git refuses', async () => {
@@ -270,6 +273,89 @@ describe('fetch and push with porcelain', () => {
       expect(await fetch(b, { porcelain: true, recurseSubmodules: false })).toEqual([]);
     }
     expect(await fetch(b, { porcelain: false, recurseSubmodules: true })).toBeUndefined();
+  });
+
+  it('a partly rejected push keeps the pushed and rejected refs on the error', async () => {
+    const { bare, a, b } = await setup();
+    await commit(a, 'a\n');
+    await push(a);
+    const theirs = await commit(b, 'b\n');
+    await run(b, ['branch', 'topic']);
+    const error = await push(b, {
+      remote: 'origin',
+      refspec: ['main', 'topic'],
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    const updates = (error as GitError).pushRefUpdates();
+    expect(updates).toEqual(
+      expect.arrayContaining([
+        {
+          url: bare,
+          status: 'new',
+          source: 'refs/heads/topic',
+          ref: 'refs/heads/topic',
+          summary: '[new branch]',
+        },
+        {
+          url: bare,
+          status: 'rejected',
+          source: 'refs/heads/main',
+          ref: 'refs/heads/main',
+          summary: '[rejected]',
+          reason: expect.stringMatching(NON_FAST_FORWARD),
+        },
+      ]),
+    );
+    expect(updates).toHaveLength(2);
+    expect(await run(b, ['ls-remote', bare, 'refs/heads/topic'])).toContain(theirs);
+    expect((error as GitError).fetchRefUpdates()).toEqual([]);
+    // Without porcelain Git prints the status on stderr, and the error holds no ref lines
+    const plain = await push(b, { remote: 'origin', refspec: 'main' }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect((plain as GitError).pushRejections()).toHaveLength(1);
+    expect((plain as GitError).pushRefUpdates()).toEqual([]);
+  });
+
+  it('a partly rejected fetch keeps the updated and rejected refs on the error', async (context) => {
+    if (!fetchPorcelain) {
+      context.skip();
+    }
+    const { a, b } = await setup();
+    await run(a, ['branch', 'side']);
+    await push(a, { remote: 'origin', refspec: 'side' });
+    await run(b, ['checkout', '-q', '-b', 'side', 'origin/main']);
+    const local = await commit(b, 'local\n');
+    await run(b, ['checkout', '-q', '--detach']);
+    await run(a, ['checkout', '-q', 'side']);
+    const side = await commit(a, 'side\n');
+    await run(a, ['checkout', '-q', 'main']);
+    const next = await commit(a, 'next\n');
+    await push(a, { remote: 'origin', refspec: ['main', 'side'] });
+    const error = await fetch(b, {
+      remote: 'origin',
+      refspec: ['main:refs/remotes/origin/main', 'side:refs/heads/side'],
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).fetchRefUpdates()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          status: 'fast-forward',
+          newOid: next,
+          ref: 'refs/remotes/origin/main',
+        }),
+        { status: 'rejected', oldOid: local, newOid: side, ref: 'refs/heads/side' },
+      ]),
+    );
+    expect((error as GitError).pushRefUpdates()).toEqual([]);
   });
 
   it('push reports a lease deletion and the rejections of a quiet push', async () => {

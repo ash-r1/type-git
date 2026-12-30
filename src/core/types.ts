@@ -26,6 +26,8 @@ import {
   parsePushRejections,
 } from './push-rejection.js';
 import { redactArgv, redactMessageUrls, redactText } from './redact.js';
+import type { FetchRefUpdate, PushRefUpdate } from './repo.js';
+import { parseFetchPorcelain, parsePushPorcelain } from './transfer-porcelain.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -616,7 +618,7 @@ export class GitError extends Error {
       fromStderr.length > 0
         ? fromStderr
         : parsePorcelainPushRejections(
-            this.context.argv?.includes('--porcelain') ? (this.context.stdout ?? '') : '',
+            porcelainRun(this.context.argv, 'push') ? (this.context.stdout ?? '') : '',
           );
     return rejections.map((rejection) => ({
       ...rejection,
@@ -632,6 +634,71 @@ export class GitError extends Error {
   public isPushRejected(): boolean {
     return this.pushRejections().length > 0;
   }
+
+  /**
+   * The ref lines of a failed `fetch(repo, { porcelain: true })`, read from the error's output
+   * without running Git: the refs Git updated before it failed, and the ones it rejected
+   * (`status: 'rejected'`; Git prints no reason for them). Empty for any other error.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await fetch(repo, { remote: 'origin', porcelain: true });
+   * } catch (e) {
+   *   const updates = e instanceof GitError ? e.fetchRefUpdates() : [];
+   *   const rejected = updates.filter((u) => u.status === 'rejected').map((u) => u.ref);
+   * }
+   * ```
+   */
+  public fetchRefUpdates(): FetchRefUpdate[] {
+    if (!porcelainRun(this.context.argv, 'fetch')) {
+      return [];
+    }
+    // A parallel fetch of several remotes sends each remote's ref lines to stderr
+    return parseFetchPorcelain(this.context.stdout ?? '', this.context.stderr ?? '');
+  }
+
+  /**
+   * The ref lines of a failed `push(repo, { porcelain: true })`, read from the error's output
+   * without running Git: the refs Git updated and the rejected ones with their reason, for each
+   * push URL. Empty for any other error.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await push(repo, { remote: 'origin', refspec: ['main', 'topic'], porcelain: true });
+   * } catch (e) {
+   *   const updates = e instanceof GitError ? e.pushRefUpdates() : [];
+   *   const pushed = updates.filter((u) => u.status !== 'rejected').map((u) => u.ref);
+   * }
+   * ```
+   */
+  public pushRefUpdates(): PushRefUpdate[] {
+    if (!porcelainRun(this.context.argv, 'push')) {
+      return [];
+    }
+    return parsePushPorcelain(this.context.stdout ?? '').map((update) => ({
+      ...update,
+      url: redactText(update.url),
+      ...(update.reason !== undefined ? { reason: redactText(update.reason) } : {}),
+    }));
+  }
+}
+
+/**
+ * Whether `argv` (`git [-C <dir>] [-c <k=v>]... <command> ...`) runs `command` with
+ * `--porcelain`. Only the command word is compared, so a refspec named `push` does not count.
+ */
+function porcelainRun(argv: readonly string[] | undefined, command: string): boolean {
+  if (!argv) {
+    return false;
+  }
+  let index = argv[0] === 'git' ? 1 : 0;
+  while (index < argv.length && (argv[index] as string).startsWith('-')) {
+    const option = argv[index] as string;
+    index += option === '-C' || option === '-c' ? 2 : 1;
+  }
+  return argv[index] === command && argv.includes('--porcelain', index + 1);
 }
 
 /**

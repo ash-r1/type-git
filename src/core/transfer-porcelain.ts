@@ -1,5 +1,5 @@
 /** Parsers for `git fetch --porcelain` and `git push --porcelain` (stdout). */
-import type { FetchRefUpdate, PushRefUpdate } from '../core/repo.js';
+import type { FetchRefUpdate, PushRefUpdate } from './repo.js';
 
 const FETCH_STATUS: Record<string, FetchRefUpdate['status']> = {
   ' ': 'fast-forward',
