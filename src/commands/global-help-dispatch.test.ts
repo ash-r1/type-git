@@ -145,6 +145,12 @@ describe('global first-word documentation dispatch', () => {
       [['--help'], { operand: '-h' }, ['-m', 'message']],
       ['--help', '-h', '-m', 'message'],
     ],
+    // help's parse_options consumes --end-of-options; a later dash word is a topic.
+    [
+      'stash',
+      [['--help'], ['--end-of-options'], { operand: '-h' }],
+      ['--help', '--end-of-options', '-h'],
+    ],
   ] as const)('preserves ignored local shapes after documentation parsing ends for %s', async (command, args, words) => {
     const native = spawnSync('git', ['-C', repo.workdir, command, ...words], {
       env,
@@ -156,7 +162,9 @@ describe('global first-word documentation dispatch', () => {
     expect(native.signal).toBeNull();
     expect([0, 129]).toContain(native.status);
     expect(native.stdout + native.stderr).toContain(
-      words.some((word) => word === '--') ? 'native-doc-viewer' : 'usage: git help',
+      words.some((word) => word === '--' || word === '--end-of-options')
+        ? 'native-doc-viewer'
+        : 'usage: git help',
     );
     const actual = await strictCommand(repo, command, args as never);
     expect(actual.exitCode).toBe(native.status);
