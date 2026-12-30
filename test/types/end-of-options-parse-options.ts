@@ -55,3 +55,17 @@ command(git, 'submodule absorbgitdirs', [['--end-of-options'], { operand: '-x' }
 command(git, 'submodule absorbgitdirs', [['--end-of-options'], { operand: '--' }, { operand: 'x' }]);
 // @ts-expect-error A later -- is a pathspec word there, spelled { operand: '--' }.
 command(git, 'submodule absorbgitdirs', [['--end-of-options'], ['--'], { operand: 'x' }]);
+command(git, 'bundle create', [
+  { operand: 'f.bundle' },
+  { operand: 'HEAD' },
+  { operand: 'main' },
+  ['--end-of-options'],
+  { operand: 'next' },
+]);
+// @ts-expect-error The revision parser takes this -- as its separator; spell it ["--"].
+command(git, 'bundle create', [
+  { operand: 'f.bundle' },
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+  { operand: '--' },
+]);

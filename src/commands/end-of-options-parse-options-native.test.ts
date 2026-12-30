@@ -59,6 +59,17 @@ const CASES: {
     tokens: [{ operand: 'c.bundle' }, { operand: 'HEAD' }, E, ['--']],
     valid: true,
   },
+  {
+    command: 'bundle create',
+    tokens: [
+      { operand: 'f.bundle' },
+      { operand: 'HEAD' },
+      { operand: 'HEAD~0' },
+      E,
+      { operand: 'HEAD^{}' },
+    ],
+    valid: true,
+  },
   // submodule absorbgitdirs reads its options with parse_options (git-submodule.sh passes them on)
   { command: 'submodule absorbgitdirs', tokens: [E], valid: true },
   { command: 'submodule absorbgitdirs', tokens: [E, { operand: '-x' }], valid: true },
@@ -125,6 +136,10 @@ describe('--end-of-options in parse-options commands', () => {
     for (const tokens of [
       [{ operand: 'd.bundle' }, E, E, { operand: 'HEAD' }],
       [{ operand: 'e.bundle' }, ['--'], E, { operand: 'HEAD' }],
+      // The revision parser still takes the first -- as its separator, spelled ["--"]
+      [{ operand: 'g.bundle' }, E, { operand: 'HEAD' }, { operand: '--' }],
+      // A marker without the file is bundle create's own, and the file is then missing
+      [E],
     ]) {
       expect(() => commandArguments('bundle create', tokens as never, true)).toThrow(
         GitArgumentError,
@@ -172,6 +187,10 @@ describe('--end-of-options in parse-options commands', () => {
       // Git reports a marker it does not read as an unknown option or with the command's usage.
       const refused = /unknown (option|switch)|^usage:/m.test(result.stderr);
       expect({ command, tokens, accepted: !refused }).toEqual({ command, tokens, accepted: valid });
+      if (valid && command === 'bundle create') {
+        // A revision word Git refuses fails without a usage message, so check the exit too
+        expect({ command, tokens, status: result.status }).toEqual({ command, tokens, status: 0 });
+      }
     }
   });
 });

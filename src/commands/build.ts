@@ -962,14 +962,16 @@ function buildArguments(
       operands.length > 0 &&
       !ended &&
       !operandEndOfOptions &&
-      !parserExited &&
-      !helpExited
+      !(helpExited || (evaluationMode === 'shape' ? guard && guardExited : parserExited))
     ) {
       // bundle create hands the words after its file to setup_revisions, which stops at one more
       // marker of its own; the later words are revisions, and the first ["--"] still separates.
       operandEndOfOptions = true;
       typedEndOfOptions = true;
       literalOperands = true;
+      if (guard && !guardExited) {
+        guardLiteral = true;
+      }
       argv.push('--end-of-options');
       continue;
     }
