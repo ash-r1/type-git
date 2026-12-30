@@ -153,7 +153,10 @@ export type InitOpts = CheckedOptions<
     shared?: boolean | 'umask' | 'group' | 'all' | 'world' | 'everybody' | number;
     /** Operate quietly (suppress output) */
     quiet?: boolean;
-    /** Specify the hash algorithm to use (sha1 or sha256). Needs Git 2.27 or later. */
+    /**
+     * Specify the hash algorithm to use (sha1 or sha256). Needs Git 2.27 or later; `sha256` needs
+     * Git 2.29 or later (Git 2.27 and 2.28 refuse it unless built with SHA-256 enabled).
+     */
     objectFormat?: 'sha1' | 'sha256';
     /** Ref storage format of the new repository (`--ref-format`, Git 2.44+; `reftable` 2.45+) */
     refFormat?: 'files' | 'reftable';

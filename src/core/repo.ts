@@ -681,9 +681,9 @@ export type PushOpts = CheckedOptions<
     /** Push all tags */
     tags?: boolean;
     /**
-     * Set upstream tracking for the pushed branches. Git sets it only for branches this push
-     * creates or updates: with `tags` and no branch refspec only tags are pushed, and a deletion
-     * sets nothing, so Git then ignores this option without an error.
+     * Set upstream tracking for the pushed branches. Git sets it for each branch this push
+     * creates or updates, or finds up to date: with `tags` and no branch refspec only tags are
+     * pushed, and a deletion sets nothing, so Git then ignores this option without an error.
      */
     setUpstream?: boolean;
     /** Bypass pre-push hook */
@@ -1614,7 +1614,7 @@ export type MergeOpts = CheckedOptions<
     squash?: boolean;
     /** No commit after merge */
     noCommit?: boolean;
-    /** Strategy to use. `ort` needs Git 2.30 or later. */
+    /** Strategy to use. `ort` needs Git 2.31 or later. */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -1806,7 +1806,7 @@ export type PullOpts = CheckedOptions<
      * Without `rebase`, needs Git 2.27 or later (older Git accepts it only with `--rebase`).
      */
     autostash?: boolean | 'no';
-    /** Merge strategy to use. `ort` needs Git 2.30 or later. */
+    /** Merge strategy to use. `ort` needs Git 2.31 or later. */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -2340,7 +2340,7 @@ export type CherryPickOpts = CheckedOptions<
     mainline?: number;
     /**
      * Strategy to use. Git 2.47 and earlier refuse it with `abort`, `continue`, `skip` or `quit`;
-     * Git 2.48 and later accept it there. `ort` needs Git 2.30 or later.
+     * Git 2.48 and later accept it there. `ort` needs Git 2.31 or later.
      */
     strategy?: string;
     /**
@@ -2351,13 +2351,16 @@ export type CherryPickOpts = CheckedOptions<
     abort?: boolean;
     /**
      * Continue cherry-pick. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign`,
-     * `allowEmpty` and `allowEmptyMessage` given here apply to the resolved pick and the picks
-     * still to come.
+     * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come, except
+     * those the starting call set: Git saved those, and the saved values win. Git commits the
+     * resolved pick itself without them; to commit it with other options, call `commit()` before
+     * continuing.
      */
     continue?: boolean;
     /**
      * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign`,
-     * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come.
+     * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come, except
+     * those the starting call set: Git saved those, and the saved values win.
      */
     skip?: boolean;
     /**
@@ -2525,7 +2528,7 @@ export type RebaseOpts = CheckedOptions<
     rerereAutoupdate?: boolean;
     /**
      * How to handle commits that become empty ('ask' is Git's deprecated synonym of 'stop'). Needs
-     * Git 2.26 or later.
+     * Git 2.26 or later; `stop` needs Git 2.45 or later (earlier releases take `ask`).
      */
     empty?: 'drop' | 'keep' | 'stop' | 'ask';
     /** Automatically squash fixup commits */
@@ -2544,7 +2547,7 @@ export type RebaseOpts = CheckedOptions<
     exec?: string;
     /** Use fork point for base */
     forkPoint?: boolean;
-    /** Merge strategy. `ort` needs Git 2.30 or later. */
+    /** Merge strategy. `ort` needs Git 2.31 or later. */
     strategy?: string;
     /** Strategy options */
     strategyOption?: string | string[];
@@ -2639,12 +2642,15 @@ export type RevertOpts = CheckedOptions<
     abort?: boolean;
     /**
      * Continue revert. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
-     * `reference` given here apply to the resolved revert and the reverts still to come.
+     * `reference` given here apply to the reverts still to come, except those the starting call
+     * set: Git saved those, and the saved values win. Git commits the resolved revert itself
+     * without them; to commit it with other options, call `commit()` before continuing.
      */
     continue?: boolean;
     /**
      * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
-     * `reference` given here apply to the reverts still to come.
+     * `reference` given here apply to the reverts still to come, except those the starting call
+     * set: Git saved those, and the saved values win.
      */
     skip?: boolean;
     /**
@@ -2663,7 +2669,7 @@ export type RevertOpts = CheckedOptions<
     rerereAutoupdate?: boolean;
     /**
      * Merge strategy. Git 2.47 and earlier refuse it with `abort`, `continue`, `skip` or `quit`;
-     * Git 2.48 and later accept it there. `ort` needs Git 2.30 or later.
+     * Git 2.48 and later accept it there. `ort` needs Git 2.31 or later.
      */
     strategy?: string;
     /** Strategy options */
