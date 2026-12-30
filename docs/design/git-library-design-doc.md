@@ -692,6 +692,8 @@ class GitError extends Error {
   wouldOverwriteLocalChanges(): boolean;
   /** Git がリポジトリを見つけられなかったか（`fatal: not a git repository ...`） */
   isNotRepository(): boolean;
+  /** 存在しないリビジョン・オブジェクト・ブランチ・ref を指定したか（`fatal: ambiguous argument '<x>': unknown revision ...` など） */
+  isRevisionNotFound(): boolean;
 }
 ```
 

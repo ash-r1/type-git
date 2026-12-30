@@ -11,7 +11,12 @@
  */
 
 import type { EnvInheritance } from './env.js';
-import { hasLocalChangesRefusal, hasNotRepository, hasUnresolvedConflict } from './error-states.js';
+import {
+  hasLocalChangesRefusal,
+  hasNotRepository,
+  hasRevisionNotFound,
+  hasUnresolvedConflict,
+} from './error-states.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
@@ -534,6 +539,48 @@ export class GitError extends Error {
    */
   public isNotRepository(): boolean {
     return hasNotRepository(rawStderr(this));
+  }
+
+  /**
+   * Whether the command named a revision, object, branch, remote ref or stash entry that does not
+   * exist, on one of Git's own lines of `stderr`: an unknown name or commit ID (`ambiguous
+   * argument '<x>': unknown revision or path not in the working tree.`, `bad revision`,
+   * `bad object`, `invalid object name`, switch's `invalid reference: <x>`, merge's `<x> - not
+   * something we can merge`, rebase's `invalid upstream '<x>'`, branch's `not a valid object
+   * name` and `not a valid branch point`, reset's and tag's own wording), `@{<n>}` past the end of
+   * a reflog, a branch to delete, rename, copy or track that does not exist, a stash entry that
+   * does not exist, a ref that `fetch` cannot find on the remote (`couldn't find remote ref`), and
+   * a source that `push` cannot find (`src refspec <x> does not match any`) or a remote branch it
+   * cannot delete because it does not exist.
+   *
+   * `false` for a path that a revision does not contain (`path '<p>' does not exist in '<rev>'`,
+   * and `bad revision '<rev>:<p>'`, which Git also prints for a missing `<rev>` there),
+   * a pathspec that matches no file (`pathspec '<p>' did not match any file(s)`, which `checkout
+   * <x>` also prints for an unknown branch: use `switch`), a remote or repository that does not
+   * exist (see `category` `'unknown'`), a branch without an upstream (`no upstream configured`),
+   * an empty stash (`No stash entries found.`), and an argument that is both a revision and a
+   * file. `ambiguous argument ... unknown revision or path` also stands for a path when the command
+   * reads paths without `--`; the functions of type-git that take paths pass them after `--`.
+   * A full commit ID that a ref names but whose object was lost (`bad object <id>`) counts too, as
+   * Git words it the same way; its `category` is `'corruption'`. `category` is otherwise unchanged
+   * by this check (`unknown`). Git's English messages are read, so the check is `false` for errors
+   * of a context with `localizedMessages: true` whose messages Git translated.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await switchBranch(repo, name);
+   * } catch (e) {
+   *   if (e instanceof GitError && e.isRevisionNotFound()) {
+   *     await fetch(repo, { remote: 'origin' }); // then try again, or report the unknown name
+   *   } else {
+   *     throw e;
+   *   }
+   * }
+   * ```
+   */
+  public isRevisionNotFound(): boolean {
+    return hasRevisionNotFound(rawStderr(this));
   }
 
   /**

@@ -1,4 +1,4 @@
-/** The refusal checks of `GitError` against the messages of Git 2.30 to 2.98. */
+/** The refusal checks of `GitError` against the messages of Git 2.25 to 2.98. */
 
 import { describe, expect, it } from 'vitest';
 import { GitError } from './types.js';
@@ -61,6 +61,75 @@ describe('GitError refusal checks', () => {
   });
 
   it.each([
+    "fatal: ambiguous argument 'nosuch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n",
+    "fatal: bad revision 'nosuch'\n",
+    'fatal: bad object 1234567890abcdef1234567890abcdef12345678\n',
+    "fatal: invalid object name 'nosuch'.\n",
+    // Git before 2.43 starts some messages with a capital letter and ends them with a period.
+    "fatal: Invalid object name 'nosuch'.\n",
+    'fatal: invalid reference: nosuch\n',
+    "fatal: 'nosuch' is not a commit and a branch 'new' cannot be created from it\n",
+    'fatal: reference is not a tree: 1234567890abcdef1234567890abcdef12345678\n',
+    'merge: nosuch - not something we can merge\n',
+    "fatal: invalid upstream 'nosuch'\n",
+    "fatal: Does not point to a valid commit 'nosuch'\n",
+    "fatal: Could not parse object '1234567890abcdef1234567890abcdef12345678'.\n",
+    "fatal: not a valid object name: 'nosuch'\n",
+    "fatal: Not a valid object name: 'nosuch'.\n",
+    "fatal: not a valid branch point: '1234567890abcdef1234567890abcdef12345678'\n",
+    "error: branch 'nosuch' not found\n",
+    "error: branch 'nosuch' not found.\n",
+    "fatal: no branch named 'nosuch'\n",
+    'error: refname refs/heads/nosuch not found\nfatal: Branch rename failed\n',
+    "fatal: the requested upstream branch 'origin/nosuch' does not exist\nhint: \n",
+    "error: the requested upstream branch 'origin/nosuch' does not exist\nhint: \n",
+    'fatal: Not a valid object name nosuch\n',
+    'fatal: Not a valid commit name 1234567890abcdef1234567890abcdef12345678\n',
+    "fatal: cannot update ref 'refs/tags/t': trying to write ref 'refs/tags/t' with nonexistent object 1234567890abcdef1234567890abcdef12345678\n",
+    "fatal: Failed to resolve 'nosuch' as a valid ref.\n",
+    "fatal: Failed to resolve 'nosuch' as a valid revision.\n",
+    "fatal: could not resolve 'nosuch'\n",
+    'fatal: could not resolve nosuch\n',
+    'error: stash@{5} is not a valid reference\n',
+    "fatal: log for 'HEAD' only has 2 entries\n",
+    "fatal: Log for 'HEAD' only has 2 entries.\n",
+    "fatal: couldn't find remote ref nosuch\n",
+    "error: src refspec nosuch does not match any\nerror: failed to push some refs to '../o.git'\n",
+    "error: unable to delete 'nosuch': remote ref does not exist\nerror: failed to push some refs to '../o.git'\n",
+    "Fetching origin\rfatal: couldn't find remote ref nosuch\r\n",
+  ])('isRevisionNotFound() recognizes %j', (stderr) => {
+    const e = error(stderr);
+    expect(e.isRevisionNotFound()).toBe(true);
+    expect(e.isNotRepository()).toBe(false);
+  });
+
+  it.each([
+    "fatal: path 'nofile' does not exist in 'HEAD'\n",
+    "fatal: bad revision 'HEAD:nofile'\n",
+    "error: pathspec 'nofile' did not match any file(s) known to git\n",
+    "fatal: pathspec 'nofile' did not match any files\n",
+    "fatal: 'nosuchremote' does not appear to be a git repository\n",
+    "fatal: ambiguous argument 'f': both revision and filename\n",
+    "fatal: no upstream configured for branch 'main'\n",
+    "fatal: branch 'nosuch' has no upstream information\n",
+    'fatal: Needed a single revision\n',
+    'No stash entries found.\n',
+    'fatal: unable to read tree (1234567890abcdef1234567890abcdef12345678)\n',
+    // An object that a ref names but that is gone, or that is damaged.
+    'fatal: bad object HEAD\n',
+    "error: object file .git/objects/12/34567890abcdef1234567890abcdef12345678 is empty\nfatal: not a valid branch point: '1234567890abcdef1234567890abcdef12345678'\n",
+    "error: header for 1234567890abcdef1234567890abcdef12345678 too long, exceeds 32 bytes\nfatal: Could not parse object '1234567890abcdef1234567890abcdef12345678'.\n",
+    'error: unable to unpack 1234567890abcdef1234567890abcdef12345678 header\nfatal: Not a valid object name 1234567890abcdef1234567890abcdef12345678\n',
+    // Not Git's own line, and translated.
+    "remote: fatal: bad revision 'nosuch'\n",
+    "hint: error: branch 'nosuch' not found\n",
+    "fatal: 引数 'nosuch' が曖昧です: 作業ツリーにないリビジョンまたはパスです。\n",
+    '',
+  ])('isRevisionNotFound() recognizes none of %j', (stderr) => {
+    expect(error(stderr).isRevisionNotFound()).toBe(false);
+  });
+
+  it.each([
     // A command that stops on its own conflict.
     'CONFLICT (content): Merge conflict in f\nAutomatic merge failed; fix conflicts and then commit the result.\n',
     'error: could not apply 1234567... side\n',
@@ -86,6 +155,7 @@ describe('GitError refusal checks', () => {
     expect(e.isUnresolvedConflict()).toBe(false);
     expect(e.wouldOverwriteLocalChanges()).toBe(false);
     expect(e.isNotRepository()).toBe(false);
+    expect(e.isRevisionNotFound()).toBe(false);
   });
 
   it('reads many unfinished per-entry lines in linear time', { timeout: 2000 }, () => {
@@ -99,8 +169,11 @@ describe('GitError refusal checks', () => {
 
   it('needs stderr', () => {
     const e = new GitError('Aborted', 'aborted');
-    expect(e.isUnresolvedConflict() || e.wouldOverwriteLocalChanges() || e.isNotRepository()).toBe(
-      false,
-    );
+    expect(
+      e.isUnresolvedConflict() ||
+        e.wouldOverwriteLocalChanges() ||
+        e.isNotRepository() ||
+        e.isRevisionNotFound(),
+    ).toBe(false);
   });
 });
