@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { withoutRepositoryEnv } from '../../test/support/git-env.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -88,7 +89,11 @@ describe.skipIf(!HAS_GIT_LFS)('Git LFS filters against real git-lfs', () => {
     const out = execFileSync('git', ['lfs', 'ls-files', '--name-only', option, filter], {
       cwd: repo.workdir,
       encoding: 'utf8',
-      env: { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, '.config') },
+      env: {
+        ...withoutRepositoryEnv(process.env),
+        HOME: home,
+        XDG_CONFIG_HOME: join(home, '.config'),
+      },
     });
     return out
       .split('\n')

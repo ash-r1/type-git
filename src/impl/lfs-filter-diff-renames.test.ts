@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { withoutRepositoryEnv } from '../../test/support/git-env.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -58,9 +59,15 @@ async function argvOf(
 ): Promise<string[][]> {
   const calls: string[][] = [];
   const repo = createWorktreeRepo(new CliRunner(recording(calls)), '/repo', lfs);
-  // Parsers may reject the empty recorded output; only the argv matters here.
   await call(repo).catch((error: unknown) => {
     if (error instanceof GitArgumentError || error instanceof RangeError) {
+      // A refusal must come before Git runs.
+      expect(calls).toEqual([]);
+      throw error;
+    }
+    // A parser may reject the empty recorded output once Git has run; only the argv matters
+    // here. Any other error, or one thrown before Git runs, is a failure.
+    if (calls.length === 0) {
       throw error;
     }
   });
@@ -211,7 +218,7 @@ describe('diff rename, copy and rewrite detection values', () => {
       const sh = (...argv: string[]): string =>
         execFileSync('git', ['-C', workdir, ...argv], {
           encoding: 'utf8',
-          env: { ...process.env, ...git.env },
+          env: { ...withoutRepositoryEnv(process.env), ...git.env },
         });
       sh('config', 'user.name', 'Test');
       sh('config', 'user.email', 'test@example.com');
