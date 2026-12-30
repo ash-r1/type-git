@@ -426,7 +426,7 @@ const RECOGNIZED_COMMAND = new Set(['config', 'submodule', 'bisect', 'for-each-r
  * `--config-env` and `--shallow-file`) are skipped, and so is a first word that names the program
  * (any first word other than `config`, `submodule`, `bisect` or `for-each-repo`).
  */
-function commandIndex(argv: readonly string[]): number {
+export function commandIndex(argv: readonly string[]): number {
   let index = 0;
   let program = true;
   while (index < argv.length) {

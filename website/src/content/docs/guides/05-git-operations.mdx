@@ -206,7 +206,9 @@ try {
   if (!(error instanceof git.GitError)) throw error;
   const rejected = error.fetchRefUpdates().filter((u) => u.status === 'rejected');
 }
-``` Git refuses `fetch --porcelain` with submodule recursion, so the types and
+```
+
+Git refuses `fetch --porcelain` with submodule recursion, so the types and
 the call refuse `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'`.
 
 ## Function Index

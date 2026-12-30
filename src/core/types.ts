@@ -25,9 +25,13 @@ import {
   parsePorcelainPushRejections,
   parsePushRejections,
 } from './push-rejection.js';
-import { redactArgv, redactMessageUrls, redactText } from './redact.js';
-import type { FetchRefUpdate, PushRefUpdate } from './repo.js';
-import { parseFetchPorcelain, parsePushPorcelain } from './transfer-porcelain.js';
+import { commandIndex, redactArgv, redactMessageUrls, redactText } from './redact.js';
+import {
+  type FetchRefUpdate,
+  type PushRefUpdate,
+  parseFetchPorcelain,
+  parsePushPorcelain,
+} from './transfer-porcelain.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -677,28 +681,17 @@ export class GitError extends Error {
     if (!porcelainRun(this.context.argv, 'push')) {
       return [];
     }
-    return parsePushPorcelain(this.context.stdout ?? '').map((update) => ({
-      ...update,
-      url: redactText(update.url),
-      ...(update.reason !== undefined ? { reason: redactText(update.reason) } : {}),
-    }));
+    return parsePushPorcelain(this.context.stdout ?? '');
   }
 }
 
 /**
- * Whether `argv` (`git [-C <dir>] [-c <k=v>]... <command> ...`) runs `command` with
- * `--porcelain`. Only the command word is compared, so a refspec named `push` does not count.
+ * Whether `argv` (`git [<global options>] <command> ...`, with any Git binary name) runs `command`
+ * with `--porcelain`. Only the command word is compared, so a refspec named `push` does not count.
  */
 function porcelainRun(argv: readonly string[] | undefined, command: string): boolean {
-  if (!argv) {
-    return false;
-  }
-  let index = argv[0] === 'git' ? 1 : 0;
-  while (index < argv.length && (argv[index] as string).startsWith('-')) {
-    const option = argv[index] as string;
-    index += option === '-C' || option === '-c' ? 2 : 1;
-  }
-  return argv[index] === command && argv.includes('--porcelain', index + 1);
+  const index = argv ? commandIndex(argv) : -1;
+  return index !== -1 && argv?.[index] === command && argv.includes('--porcelain', index + 1);
 }
 
 /**

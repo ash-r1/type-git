@@ -15,6 +15,7 @@ import { GitArgumentError, GitError } from '../core/types.js';
 import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
+import { openBareRepo } from './git/open.js';
 import { version } from './git/version.js';
 import { push } from './push.js';
 import { raw } from './repository.js';
@@ -319,6 +320,40 @@ describe('fetch and push with porcelain', () => {
     );
     expect((plain as GitError).pushRejections()).toHaveLength(1);
     expect((plain as GitError).pushRefUpdates()).toEqual([]);
+  });
+
+  it('reads the porcelain lines of a bare repository and another Git binary name', async () => {
+    const { bare, a, b } = await setup();
+    await commit(a, 'a\n');
+    await push(a);
+    await commit(b, 'b\n');
+    await run(b, ['branch', 'topic']);
+    const mirror = join(tempDir, `mirror-${counter}.git`);
+    await run(b, ['clone', '-q', '--bare', b.workdir, mirror]);
+    // The absolute path of the selected Git, so argv[0] is not `git`
+    const binary = join(await run(b, ['--exec-path']), 'git');
+    const other: GitContext = { ...git, gitBinary: binary };
+    const repo = await openBareRepo(other, mirror);
+    const error = await push(repo, {
+      remote: bare,
+      refspec: ['main', 'topic'],
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect((error as GitError).context.argv).toEqual(
+      expect.arrayContaining([binary, '--git-dir', 'push', '--porcelain']),
+    );
+    expect((error as GitError).pushRejections()).toMatchObject([{ ref: 'refs/heads/main' }]);
+    expect(
+      (error as GitError).pushRefUpdates().map((update) => [update.ref, update.status]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['refs/heads/topic', 'new'],
+        ['refs/heads/main', 'rejected'],
+      ]),
+    );
   });
 
   it('a partly rejected fetch keeps the updated and rejected refs on the error', async (context) => {

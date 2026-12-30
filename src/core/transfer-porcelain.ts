@@ -1,5 +1,51 @@
 /** Parsers for `git fetch --porcelain` and `git push --porcelain` (stdout). */
-import type { FetchRefUpdate, PushRefUpdate } from './repo.js';
+import { redactText } from './redact.js';
+
+/**
+ * One ref that `fetch(repo, { porcelain: true })` reports, from a line of `git fetch --porcelain`.
+ */
+export type FetchRefUpdate = {
+  /**
+   * What Git did: `'fast-forward'`, `'forced'` (a forced update), `'new'` (a new ref),
+   * `'tag-updated'`, `'pruned'` (deleted with `prune` or `pruneTags`), `'up-to-date'` (listed
+   * only with `verbose`) or `'rejected'`. A rejected ref makes Git exit 1, so `fetch()` rejects
+   * instead and this status is not returned; Git then prints the `!` line on stdout only, so the
+   * error's `stderr` does not hold the reason.
+   */
+  status: 'fast-forward' | 'forced' | 'new' | 'tag-updated' | 'pruned' | 'up-to-date' | 'rejected';
+  /** Object ID before the update; `null` for a new ref. */
+  oldOid: string | null;
+  /** Object ID after the update; `null` for a pruned ref. */
+  newOid: string | null;
+  /** The local ref, in full (`refs/remotes/origin/main`, `refs/tags/v1`), or `FETCH_HEAD`. */
+  ref: string;
+};
+
+/** One ref that `push(repo, { porcelain: true })` reports, from a line of `git push --porcelain`. */
+export type PushRefUpdate = {
+  /** The push URL the line belongs to, as Git prints it after `To `. */
+  url: string;
+  /**
+   * What happened: `'fast-forward'`, `'forced'` (a forced update), `'new'` (a new ref),
+   * `'deleted'`, `'up-to-date'` or `'rejected'` (Git then exits 1 and `push()` rejects).
+   */
+  status: 'fast-forward' | 'forced' | 'new' | 'deleted' | 'up-to-date' | 'rejected';
+  /**
+   * The local side as Git prints it: a branch or tag in full (`refs/heads/main`), other
+   * revisions as given (`HEAD@{1 minute ago}`, `:/fix`); `null` for a deletion (a deletion with a
+   * lease prints `(delete)`, which is also `null`).
+   */
+  source: string | null;
+  /** The remote ref in full (`refs/heads/main`, `refs/tags/v1`). */
+  ref: string;
+  /**
+   * Git's summary: `[new branch]`, `[new tag]`, `[deleted]`, `[up to date]`, `[rejected]`,
+   * `[remote rejected]`, or the abbreviated range (`1a2b3c4..5d6e7f8`, `...` when forced).
+   */
+  summary: string;
+  /** Git's reason in parentheses (`non-fast-forward`, `forced update`, ...), when it gives one. */
+  reason?: string;
+};
 
 const FETCH_STATUS: Record<string, FetchRefUpdate['status']> = {
   ' ': 'fast-forward',
@@ -81,12 +127,13 @@ function pushLine(line: string, url: string): PushRefUpdate | undefined {
   const summary = open === -1 ? rest : rest.slice(0, open);
   const reason = open !== -1 && rest.endsWith(')') ? rest.slice(open + 2, -1) : undefined;
   return {
-    url,
+    // Git hides user information in the `To` line already; redacted like a GitError's text too
+    url: redactText(url),
     status,
     source: from === '' || from === '(delete)' ? null : from,
     ref,
     summary,
-    ...(reason !== undefined ? { reason } : {}),
+    ...(reason !== undefined ? { reason: redactText(reason) } : {}),
   };
 }
 
