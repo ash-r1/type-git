@@ -74748,6 +74748,10 @@ const commandSpec188 = {
       parser: 'revision-base-separated',
       guard: [
         {
+          key: 'merge',
+          test: 'inactive',
+        },
+        {
           key: 'default',
           test: 'active',
         },
@@ -74800,12 +74804,16 @@ const commandSpec188 = {
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/revision.c',
       reason:
-        'When no revision operand, ref selector or --stdin input is given, setup_revisions looks up the --default name and dies when it does not resolve (diagnose_missing_default), also after --ignore-missing. A name that is ":" or starts with "~" or ".", a lone "^", or a range with such a side never resolves, because no ref name may contain those characters (see log.revision-base).',
+        'When no revision operand, --merge, ref selector or --stdin input is given, setup_revisions looks up the --default name and dies when it does not resolve (diagnose_missing_default), also after --ignore-missing. A name that is ":" or starts with "~" or ".", a lone "^", or a range with such a side never resolves, because no ref name may contain those characters (see log.revision-base).',
     },
     {
       id: 'rev-list.caret-default',
       kind: 'forbid',
       when: [
+        {
+          key: 'merge',
+          test: 'inactive',
+        },
         {
           key: 'default',
           test: 'equals',
@@ -74860,7 +74868,7 @@ const commandSpec188 = {
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/revision.c',
       reason:
-        'A lone "^" --default names the empty object name, which never resolves, so with no revision operand, ref selector or --stdin input setup_revisions dies (diagnose_missing_default).',
+        'A lone "^" --default names the empty object name, which never resolves, so with no revision operand, --merge, ref selector or --stdin input setup_revisions dies (diagnose_missing_default).',
     },
   ],
   source: 'builtin/rev-list.c',

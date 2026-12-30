@@ -50,6 +50,9 @@ const CASES: { tokens: unknown[]; valid: boolean; git?: boolean }[] = [
   { tokens: [['--default', 'HEAD']], valid: true },
   { tokens: [['--default', '~1'], ...W('HEAD')], valid: true },
   { tokens: [['--all'], ['--default', '~1']], valid: true },
+  // --merge adds the merge heads before the default is looked up; without a merge it dies.
+  { tokens: [['--merge'], ['--default', '~1']], valid: true, git: false },
+  { tokens: [['--default', '^'], ['--merge']], valid: true, git: false },
   // --stdin may supply a revision, and a name may exist, so these are left to Git.
   { tokens: [['--stdin'], ['--default', '~1']], valid: true, git: false },
   { tokens: [['--default', 'nope']], valid: true, git: false },
