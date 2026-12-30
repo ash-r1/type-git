@@ -334,8 +334,9 @@ describe('openRepo() credential options against real Git', () => {
     expect(error.needsAuthentication(), error.context.stderr).toBe(true);
   });
 
-  // GIT_ASKPASS names a program; a shell script runs only where Git can execute it directly.
-  it.skipIf(process.platform === 'win32')('authenticates through GIT_ASKPASS in env', async () => {
+  // GIT_ASKPASS names a program. Git for Windows runs a script through the interpreter its `#!`
+  // line names, as it does for hooks.
+  it('authenticates through GIT_ASKPASS in env', async () => {
     const askpass = join(tempDir, 'askpass.sh');
     await writeFile(
       askpass,

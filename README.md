@@ -809,7 +809,8 @@ and typed API exceptions separately.
   and TypeScript consumers. Repository API type assertions are also compiled in CI.
 - **LFS**: Automated tests cover command construction, progress callback wiring and
   smudge-mode handling, and run real git-lfs against a local remote and a local LFS server
-  (including authentication through a credential helper). Aborted transfers were checked by hand
+  (including authentication through a credential helper), and abort an `lfsPull` and an `lfsPush`
+  while the server holds the transfer. Other aborted transfers were checked by hand
   (see [Aborting a transfer](docs/adapters.md#aborting-a-transfer)), and so were large
   transfers on Linux (a 4.6 GiB object pushed, pulled, aborted and retried with each adapter,
   against a local LFS server). Hosted LFS services need further validation.

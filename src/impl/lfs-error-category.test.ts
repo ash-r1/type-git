@@ -2,12 +2,16 @@
  * Error categories of Git LFS transfers that fail, against real `git-lfs` and the in-process LFS
  * server of `test/support/lfs-server.ts` told to drop connections, corrupt content or refuse
  * uploads. The messages are git-lfs's own, so only a real git-lfs shows whether they are read.
+ * Also aborts a transfer the server holds: git-lfs must end with Git (its connection closes) and
+ * the same command succeed afterwards. On Windows, where Windows PowerShell ends git-lfs after Git,
+ * the wait allows a minute (see abort-remote-helper.test.ts).
  *
  * Skipped without `git-lfs`, unless `TYPE_GIT_REQUIRE_LFS=true` (set in CI).
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -33,6 +37,34 @@ const HAS_GIT_LFS: boolean = detectGitLfs();
 const UPLOAD_LINE = /^LFS: Put "/m;
 const CORRUPT_LINE = /^expected OID [0-9a-f]{64}, got /m;
 const BATCH_LINE = /^batch response: /m;
+const LFS_STOP_MS = process.platform === 'win32' ? 60_000 : 5000;
+
+async function waitUntil(condition: () => boolean, ms: number): Promise<boolean> {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (condition()) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  return condition();
+}
+
+/** Start Windows PowerShell once, so that the first abort does not pay for its cold start. */
+function warmWindowsPowerShell(): void {
+  if (process.platform === 'win32') {
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
+    execFileSync(
+      join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      [
+        '-NoProfile',
+        '-Command',
+        '$null = Get-CimInstance -ClassName Win32_Process -Property ProcessId',
+      ],
+      { stdio: 'ignore' },
+    );
+  }
+}
 
 if (process.env.TYPE_GIT_REQUIRE_LFS === 'true' && !HAS_GIT_LFS) {
   throw new Error('TYPE_GIT_REQUIRE_LFS=true but `git lfs version` failed: install git-lfs');
@@ -157,6 +189,50 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     server.fault = undefined;
     await tg.lfsPull(target);
   });
+
+  /**
+   * Runs `run` with a signal, aborts it once the server holds an object transfer, and checks that
+   * the call rejects as aborted and that git-lfs closes the held connection (it has ended).
+   */
+  async function abortWhileHeld(run: (signal: AbortSignal) => Promise<unknown>): Promise<void> {
+    const controller = new AbortController();
+    const pending = run(controller.signal);
+    expect(await waitUntil(() => server.stalled > 0, 30_000)).toBe(true);
+    controller.abort();
+    const error = await pending.then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).kind).toBe('Aborted');
+    expect(await waitUntil(() => server.stalled === 0, LFS_STOP_MS)).toBe(true);
+  }
+
+  it('aborts a download in progress, and pulls again afterwards', async () => {
+    warmWindowsPowerShell();
+    await rm(join(target.workdir, '.git', 'lfs', 'objects'), {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+    });
+    server.fault = 'stall-download';
+    await abortWhileHeld((signal) => tg.lfsPull(target, { signal }));
+    server.fault = undefined;
+    await tg.lfsPull(target);
+    expect(new Uint8Array(await readFile(join(target.workdir, 'data.bin')))).toEqual(CONTENT);
+  }, 120_000);
+
+  it('aborts an upload in progress, and pushes again afterwards', async () => {
+    const more = CONTENT.map((byte) => byte ^ 0x5a);
+    await writeFile(join(source.workdir, 'more.bin'), more);
+    await tg.add(source, ['more.bin']);
+    await tg.commit(source, { message: 'Add another LFS file' });
+    server.fault = 'stall-upload';
+    await abortWhileHeld((signal) => tg.lfsPush(source, { remote: 'origin', ref: 'main', signal }));
+    server.fault = undefined;
+    await tg.lfsPush(source, { remote: 'origin', ref: 'main' });
+    expect(server.objects.has(createHash('sha256').update(more).digest('hex'))).toBe(true);
+  }, 120_000);
 
   it('classifies a failed smudge in clone like the same failure in lfsPull', async () => {
     const origin = pathToFileURL(join(tempDir, 'origin.git')).href;
