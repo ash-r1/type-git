@@ -70,11 +70,14 @@ describe('windowsDescendantStopArgs', () => {
       const lines = Buffer.from(windowsDescendantStopArgs(7, spawned, now)[4] ?? '', 'base64')
         .toString('utf16le')
         .split('\n');
-      return ['from', 'to', 'from2', 'to2', 'spawned'].map((name) => {
-        const line = lines.find((l) => l.startsWith(`$${name} = [DateTime]`)) ?? '';
-        const ticks = BigInt(/\[long\](\d+)/.exec(line)?.[1] ?? '0');
-        return `${name} ${Number(ticks / 10_000n - 11_644_473_600_000n)}`;
-      });
+      return [
+        ...['from', 'to', 'from2', 'to2', 'spawned'].map((name) => {
+          const line = lines.find((l) => l.startsWith(`$${name} = [DateTime]`)) ?? '';
+          const ticks = BigInt(/\[long\](\d+)/.exec(line)?.[1] ?? '0');
+          return `${name} ${Number(ticks / 10_000n - 11_644_473_600_000n)}`;
+        }),
+        lines.find((l) => l.startsWith('$deep = ')) ?? '',
+      ];
     };
     // Set forward by two seconds during a 10 ms run: the window of the stamps before the change
     // and the one of the stamps after it.
@@ -84,15 +87,18 @@ describe('windowsDescendantStopArgs', () => {
       'from2 1001980',
       'to2 1002010',
       'spawned 1000000',
+      '$deep = [bool]1',
     ]);
     // Set back by two seconds during a ten-second run: only the stamps between the spawn and the
-    // stop, which lie in both windows the change can leave.
+    // stop, which lie in both windows the change can leave, and only the root's children, as
+    // stamps no longer follow the order of creation.
     expect(windows({ wall: 1_008_000, monotonic: 10_050 })).toEqual([
       'from 999980',
       'to 1008000',
       'from2 999980',
       'to2 1008000',
       'spawned 1000000',
+      '$deep = [bool]0',
     ]);
     // Set back by ten seconds during a 10 ms run: the stop is stamped before the spawn, none.
     expect(windows({ wall: 990_010, monotonic: 60 })).toEqual([
@@ -101,6 +107,7 @@ describe('windowsDescendantStopArgs', () => {
       'from2 999980',
       'to2 990010',
       'spawned 1000000',
+      '$deep = [bool]0',
     ]);
     // A small drift is taken as none; the window never closes before it opens.
     const args = windowsDescendantStopArgs(7, spawned, { wall: 999_990, monotonic: 60 });
@@ -266,11 +273,27 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
         `$all = @(${objects.join(', ')})`,
         '$to = $spawned.AddMilliseconds(10000)',
         '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) $to ' +
-          '($spawned.AddMilliseconds(-20)) $to $spawned)',
+          '($spawned.AddMilliseconds(-20)) $to $spawned $true)',
         "$found -join ','",
       ].join('\n'),
     );
     expect(output.trim()).toBe('1001,1003,1002');
+    // After the clock was set back, a process older by its stamp than the parent it names may be
+    // younger in fact, and one younger by its stamp a process of an earlier holder of that pid:
+    // only the root's children are taken.
+    const shallow = run(
+      [
+        ...WINDOWS_BACKGROUND_FUNCTION,
+        ...WINDOWS_SELECT_FUNCTION,
+        '$spawned = [DateTime]::FromFileTimeUtc([long]133000000000000000)',
+        `$all = @(${objects.join(', ')})`,
+        '$to = $spawned.AddMilliseconds(10000)',
+        '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) $to ' +
+          '($spawned.AddMilliseconds(-20)) $to $spawned $false)',
+        "$found -join ','",
+      ].join('\n'),
+    );
+    expect(shallow.trim()).toBe('1001,1003');
   });
 
   it('takes both windows after the clock was set forward, and nothing between them', () => {
@@ -297,7 +320,7 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
         `$all = @(${objects.join(', ')})`,
         '$found = @(Select-Descendants $all ([uint32]1000) ($spawned.AddMilliseconds(-20)) ' +
           '($spawned.AddMilliseconds(1000)) ($spawned.AddMilliseconds(4980)) ' +
-          '($spawned.AddMilliseconds(6000)) $spawned)',
+          '($spawned.AddMilliseconds(6000)) $spawned $true)',
         "$found -join ','",
       ].join('\n'),
     );

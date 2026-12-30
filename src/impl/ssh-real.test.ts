@@ -110,6 +110,26 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
   let git: GitContext;
   let stallPids: string;
 
+  /** How many stalled server commands have started so far (see `dispatch.sh`). */
+  function stalled(): number {
+    return existsSync(stallPids)
+      ? readFileSync(stallPids, 'utf8').split('\n').filter(Boolean).length
+      : 0;
+  }
+
+  /**
+   * Aborts `controller` once the server has started one more stalled command than `before`, so
+   * that the abort lands while the ssh connection is up and the server has not answered.
+   */
+  async function abortWhenStalled(controller: AbortController, before: number): Promise<number> {
+    const deadline = Date.now() + 20_000;
+    while (stalled() <= before && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    controller.abort();
+    return Date.now();
+  }
+
   /** `GIT_SSH_COMMAND` for the test's client key and known hosts, plus `extra` options. */
   function sshCommand(extra: string[] = [], key = clientKey, hosts = knownHosts): string {
     return [
@@ -258,13 +278,15 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
     const stall = bareRepository('stall', { 'a.txt': 'x\n' });
     const dest = join(tempDir, 'stall-clone');
     const controller = new AbortController();
-    const started = Date.now();
-    setTimeout(() => controller.abort(), 1500);
+    const before = stalled();
+    const waiting = abortWhenStalled(controller, before);
     const error = await rejection(() =>
       tg.clone(git, url(stall), dest, { signal: controller.signal }),
     );
+    const settled = Date.now();
     expect(error.kind).toBe('Aborted');
-    expect(Date.now() - started).toBeLessThan(10_000);
+    expect(stalled()).toBeGreaterThan(before);
+    expect(settled - (await waiting)).toBeLessThan(10_000);
     expect(existsSync(dest)).toBe(false);
   }, 60_000);
 
@@ -311,11 +333,14 @@ describe.skipIf(SSHD === undefined).sequential('transfers over a real OpenSSH se
         const clone = await tg.clone(shared, url(small), join(tempDir, 'shared-clone'));
         await tg.remoteAdd(clone, 'stall', url(stall));
         const controller = new AbortController();
-        setTimeout(() => controller.abort(), 1500);
+        const before = stalled();
+        const waiting = abortWhenStalled(controller, before);
         const error = await rejection(() =>
           tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
         );
+        await waiting;
         expect(error.kind).toBe('Aborted');
+        expect(stalled()).toBeGreaterThan(before);
         const check = () =>
           execFileSync(
             SSH,

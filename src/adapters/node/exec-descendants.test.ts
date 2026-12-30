@@ -188,17 +188,18 @@ function isAlive(pid: number): boolean {
 // while it ran (see `internal/windows-descendants.ts`), without waiting for it.
 describe.runIf(process.platform === 'win32')('NodeExecAdapter descendants on Windows', () => {
   const adapter = new NodeExecAdapter();
-  const keepAlive = 'setTimeout(() => {}, 60000)';
-  // Starts a grandchild that outlives its parent, prints its pid and waits. Detached, so that it
-  // leaves the job object of its parent's libuv, which would end it with its parent anyway (Git
-  // does not put its children in one).
-  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore', detached: true }); console.log(c.pid); ${keepAlive}`;
   // Processes the test started directly; ended through their handles, never by a bare pid that
   // may have been reused.
   const owned: ChildProcess[] = [];
   // The cleaner lists the processes up to LIST_ATTEMPTS times, each for up to LIST_TIMEOUT_SECONDS
   // and a second apart: a listing can be that slow while the WMI process provider starts.
   const cleanerBudget = LIST_ATTEMPTS * (LIST_TIMEOUT_SECONDS + 1) * 1000 + 10_000;
+  // Outlives the wait for the cleaner, so that a process ends within it only when it was ended.
+  const keepAlive = `setTimeout(() => {}, ${cleanerBudget + 60_000})`;
+  // Starts a grandchild that outlives its parent, prints its pid and waits. Detached, so that it
+  // leaves the job object of its parent's libuv, which would end it with its parent anyway (Git
+  // does not put its children in one).
+  const withGrandchild = `const c = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(keepAlive)}], { stdio: 'ignore', detached: true }); console.log(c.pid); ${keepAlive}`;
   /**
    * Whether `pid` ended within the cleaner's budget; when it did not, what Windows reports about it
    * (parent, creation time against the stop, and how long a listing takes now), to tell a listing

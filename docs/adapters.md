@@ -370,7 +370,9 @@ command's output. Empty input is never written, so it is never reported.
   sync can). Set forward, it takes the processes stamped in either of the two ranges the
   change can have left (the run's length after the spawn and before the stop); set back, only
   those stamped between the spawn and the stop, since the rest of those ranges holds the
-  stamps of other holders' children too. Nothing is started when `Date` is not the built-in
+  stamps of other holders' children too, and only the command's own children, since the
+  stamps no longer tell a grandchild from a process of an earlier holder of its parent's pid
+  (a grandchild such as a remote helper's ssh is then left running). Nothing is started when `Date` is not the built-in
   one (as test fake timers install). Git's background processes and their descendants are left
   running, as on POSIX, and so is `git maintenance run --detach` (the automatic maintenance after
   `fetch`, `commit`, `merge` and others): Git for Windows cannot detach it, so it runs under Git,

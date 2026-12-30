@@ -6,7 +6,7 @@
  * Error downloading <path> (<oid>): <error>`. `git lfs fetch` and `pull` print `<error>` alone.
  */
 export const LFS_SMUDGE_PREFIX: string =
-  'Error downloading object: .*Smudge error: Error downloading .* \\([0-9a-f]{64}\\): ';
+  'Error downloading object: [\\s\\S]*?Smudge error: Error downloading [\\s\\S]*? \\([0-9a-f]{64}\\): ';
 
 /**
  * git-lfs's messages for a server that is out of space (a 507 answer to an upload without a
@@ -17,7 +17,7 @@ export const LFS_SMUDGE_PREFIX: string =
  */
 export const LFS_STORAGE_FULL: readonly RegExp[] = [
   /^LFS: Insufficient server storage: /m,
-  /^\[[0-9a-f]{64}\] .*: \[507\] /m,
+  new RegExp(`^(?:${LFS_SMUDGE_PREFIX})?\\[[0-9a-f]{64}\\] .*: \\[507\\] `, 'm'),
 ];
 export const LFS_CONTENT_MISMATCH: RegExp = new RegExp(
   `^(?:${LFS_SMUDGE_PREFIX})?expected OID [0-9a-f]{64}, got [0-9a-f]{64} after \\d+ bytes written$`,

@@ -68,7 +68,8 @@ export const WINDOWS_BACKGROUND_FUNCTION: readonly string[] = [
  *   see {@link CREATION_LAG_MS}) only when it is Git (`git.exe` or `git-<command>.exe`, as the
  *   `cmd\git.exe` wrapper starts): a process created then may also be a child of the previous
  *   holder of the pid;
- * - a deeper descendant created after the parent it names;
+ * - when `$deep` is true, a deeper descendant created after the parent it names (false after the
+ *   wall clock was set back, when stamps no longer follow the order of creation);
  * - not Git's background processes (`Test-Background`) nor anything below them, nor the root, this
  *   PowerShell, the idle process (0) or the system process (4).
  * Exported for the tests that run it on Windows.
@@ -81,7 +82,7 @@ export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
   '  }',
   '  return $created',
   '}',
-  'function Select-Descendants($all, $root, $from, $to, $from2, $to2, $spawned) {',
+  'function Select-Descendants($all, $root, $from, $to, $from2, $to2, $spawned, $deep) {',
   '  $created = Get-CreationTimes $all',
   '  $found = @()',
   '  $seen = @{ $root = $true; [uint32]$PID = $true; [uint32]0 = $true; [uint32]4 = $true }',
@@ -102,8 +103,10 @@ export const WINDOWS_SELECT_FUNCTION: readonly string[] = [
   "          $ok = ($name -eq 'git.exe')",
   "          if ($name.StartsWith('git-') -and $name.EndsWith('.exe')) { $ok = $true }",
   '        }',
-  '      } else {',
+  '      } elseif ($deep) {',
   '        $ok = $created.ContainsKey($parent) -and ($t -ge $created[$parent])',
+  '      } else {',
+  '        $ok = $false',
   '      }',
   '      if (-not $ok) { continue }',
   '      $seen[$id] = $true',
@@ -186,7 +189,9 @@ export function spawnMark(): SpawnMark {
  * - Set back: only the stamps between `spawnedAt` and `stoppedAt` (none when the stop is stamped
  *   before the spawn). The rest of the two windows lies before the spawn's stamp or after the
  *   stop's, where children of other holders of the pid are stamped too, so the children created
- *   there are left running.
+ *   there are left running. Only the children of the root are taken: stamps no longer follow
+ *   the order of creation, so a process left by an earlier holder of a child's pid can look
+ *   younger than that child. Their own children (such as the ssh of a remote helper) stay.
  *
  * This holds for a clock change while Git ran; one between the spawn mark and the spawn, or
  * between the stop and the listing, is not covered.
@@ -211,6 +216,9 @@ export function windowsDescendantStopScript(
   }
   const drift = stoppedAt - spawnedAt - elapsed;
   let windows: [number, number, number, number];
+  // Whether creation times keep the order of creation, so that a deeper descendant can be told
+  // from a process of an earlier holder of its parent's pid.
+  let deep = true;
   if (Math.abs(drift) <= MAX_CLOCK_DRIFT_MS) {
     // The clocks agree: one window, closing at the stop (never before the spawn).
     const stopped = Math.max(stoppedAt, spawnedAt);
@@ -218,6 +226,9 @@ export function windowsDescendantStopScript(
   } else if (drift < 0) {
     // Set back: only the stamps between the spawn and the stop.
     windows = [spawnedAt - CREATION_LAG_MS, stoppedAt, spawnedAt - CREATION_LAG_MS, stoppedAt];
+    // Stamps no longer follow the order of creation: a process left by an earlier holder of a
+    // child's pid can look younger than that child. Only the children of the root are taken.
+    deep = false;
   } else {
     // Set forward: the stamps before the change, and those after it.
     windows = [
@@ -239,13 +250,14 @@ export function windowsDescendantStopScript(
     `$to = [DateTime]::FromFileTimeUtc([long]${to})`,
     `$from2 = [DateTime]::FromFileTimeUtc([long]${from2})`,
     `$to2 = [DateTime]::FromFileTimeUtc([long]${to2})`,
+    `$deep = [bool]${deep ? 1 : 0}`,
     // Git's background processes stay (see isGitBackgroundProcess in process-tree.ts).
     ...WINDOWS_BACKGROUND_FUNCTION,
     ...WINDOWS_SELECT_FUNCTION,
     ...WINDOWS_LIST_FUNCTION,
     `$all = @(Get-ProcessList ${LIST_ATTEMPTS} ${LIST_TIMEOUT_SECONDS})`,
     '$created = Get-CreationTimes $all',
-    '$found = @(Select-Descendants $all $root $from $to $from2 $to2 $spawned)',
+    '$found = @(Select-Descendants $all $root $from $to $from2 $to2 $spawned $deep)',
     // A listed process may exit and its pid be reused before it is ended: open it, and end it
     // through that handle only when it is still the process listed (same creation time; CIM
     // times have microseconds, process start times 100 ns).

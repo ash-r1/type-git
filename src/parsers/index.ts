@@ -1164,6 +1164,11 @@ const ERROR_PATTERNS: Array<{
       /^(?:fetch-pack|send-pack|archive): unexpected disconnect while reading sideband packet$/m,
     category: 'network',
   },
+  // git-lfs: a server out of space and a downloaded object whose content does not match its ID
+  // (core/lfs-permanent.ts, where `isRetryable()` reads them too). Checked before git-lfs's
+  // network errors, which another object of the same transfer can print beside them.
+  ...LFS_STORAGE_FULL.map((pattern) => ({ pattern, category: 'lfs' as const })),
+  { pattern: LFS_CONTENT_MISMATCH, category: 'lfs' },
   // git-lfs reports a transfer that broke off, or a server it cannot reach, with Go's network
   // errors on its own lines: `LFS: Put "<url>": write tcp ...: connection reset by peer`,
   // `cannot write data to temporary file "<path>": LFS: unexpected EOF` (`tempfile` before
@@ -1188,10 +1193,6 @@ const ERROR_PATTERNS: Array<{
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
-  // git-lfs: a server out of space and a downloaded object whose content does not match its ID
-  // (core/lfs-permanent.ts, where `isRetryable()` reads them too).
-  ...LFS_STORAGE_FULL.map((pattern) => ({ pattern, category: 'lfs' as const })),
-  { pattern: LFS_CONTENT_MISMATCH, category: 'lfs' },
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
 
