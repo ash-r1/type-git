@@ -19,6 +19,14 @@ import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine } from '../parsers/index.js';
 
 /**
+ * Whether a list query asks for the refs: `true`, or a pattern. An empty pattern is a pattern:
+ * Git reads `--branches=` as `--branches` (and likewise for tags and remotes).
+ */
+function isListed(value: unknown): boolean {
+  return value === true || typeof value === 'string';
+}
+
+/**
  * Parse revision specification and return information about the repository
  *
  * Wraps: `git rev-parse`
@@ -204,15 +212,15 @@ export async function revParse(
   }
   // List queries
   else if ('all' in queryOpts && queryOpts.all) {
-    if ('exclude' in queryOpts && queryOpts.exclude) {
+    if ('exclude' in queryOpts && queryOpts.exclude !== undefined) {
       args.push(`--exclude=${queryOpts.exclude}`);
     }
     if ('excludeHidden' in queryOpts && queryOpts.excludeHidden) {
       args.push(`--exclude-hidden=${queryOpts.excludeHidden}`);
     }
     args.push('--all');
-  } else if ('branches' in queryOpts && queryOpts.branches) {
-    if ('exclude' in queryOpts && queryOpts.exclude) {
+  } else if ('branches' in queryOpts && isListed(queryOpts.branches)) {
+    if ('exclude' in queryOpts && queryOpts.exclude !== undefined) {
       args.push(`--exclude=${queryOpts.exclude}`);
     }
     if ('excludeHidden' in queryOpts && queryOpts.excludeHidden) {
@@ -223,8 +231,8 @@ export async function revParse(
     } else {
       args.push('--branches');
     }
-  } else if ('tags' in queryOpts && queryOpts.tags) {
-    if ('exclude' in queryOpts && queryOpts.exclude) {
+  } else if ('tags' in queryOpts && isListed(queryOpts.tags)) {
+    if ('exclude' in queryOpts && queryOpts.exclude !== undefined) {
       args.push(`--exclude=${queryOpts.exclude}`);
     }
     if ('excludeHidden' in queryOpts && queryOpts.excludeHidden) {
@@ -235,8 +243,8 @@ export async function revParse(
     } else {
       args.push('--tags');
     }
-  } else if ('remotes' in queryOpts && queryOpts.remotes) {
-    if ('exclude' in queryOpts && queryOpts.exclude) {
+  } else if ('remotes' in queryOpts && isListed(queryOpts.remotes)) {
+    if ('exclude' in queryOpts && queryOpts.exclude !== undefined) {
       args.push(`--exclude=${queryOpts.exclude}`);
     }
     if ('excludeHidden' in queryOpts && queryOpts.excludeHidden) {
@@ -248,7 +256,7 @@ export async function revParse(
       args.push('--remotes');
     }
   } else if ('glob' in queryOpts && typeof queryOpts.glob === 'string') {
-    if ('exclude' in queryOpts && queryOpts.exclude) {
+    if ('exclude' in queryOpts && queryOpts.exclude !== undefined) {
       args.push(`--exclude=${queryOpts.exclude}`);
     }
     if ('excludeHidden' in queryOpts && queryOpts.excludeHidden) {
@@ -291,11 +299,11 @@ export async function revParse(
   // List queries
   if (
     ('all' in queryOpts && queryOpts.all) ||
-    ('branches' in queryOpts && queryOpts.branches) ||
-    ('tags' in queryOpts && queryOpts.tags) ||
-    ('remotes' in queryOpts && queryOpts.remotes) ||
-    ('glob' in queryOpts && queryOpts.glob) ||
-    ('disambiguate' in queryOpts && queryOpts.disambiguate) ||
+    ('branches' in queryOpts && isListed(queryOpts.branches)) ||
+    ('tags' in queryOpts && isListed(queryOpts.tags)) ||
+    ('remotes' in queryOpts && isListed(queryOpts.remotes)) ||
+    ('glob' in queryOpts && typeof queryOpts.glob === 'string') ||
+    ('disambiguate' in queryOpts && typeof queryOpts.disambiguate === 'string') ||
     ('localEnvVars' in queryOpts && queryOpts.localEnvVars)
   ) {
     return output ? output.split(/\r?\n/).filter((line) => line.length > 0) : [];

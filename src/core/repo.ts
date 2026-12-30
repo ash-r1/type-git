@@ -1331,9 +1331,17 @@ export type CommitOpts = CheckedOptions<
     date?: string | Date;
     /** Bypass pre-commit and commit-msg hooks */
     noVerify?: boolean;
-    /** GPG-sign the commit with the default key */
-    gpgSign?: boolean;
-    /** Do not GPG-sign the commit (override commit.gpgSign config) */
+    /**
+     * GPG-sign the commit: `true` with the default key (`-S`), a key ID with that key
+     * (`-S<keyid>`). `'no'` passes `--no-gpg-sign`, overriding `commit.gpgSign`; `false` passes
+     * nothing and leaves the default to that configuration. A key ID of `no` cannot be given here.
+     * An empty key ID is refused: Git would sign with the default key.
+     */
+    gpgSign?: boolean | string | 'no';
+    /**
+     * Do not GPG-sign the commit (`--no-gpg-sign`, overriding `commit.gpgSign`); the same as
+     * `gpgSign: 'no'`. With `gpgSign`, this wins: it is passed after `-S`, and Git keeps the later.
+     */
     noGpgSign?: boolean;
 
     // New options
@@ -1445,11 +1453,16 @@ export type DiffOpts = CheckedOptions<
     abbrev?: number;
     /** Swap two inputs (show reverse diff) */
     reverse?: boolean;
-    /** Detect rewrites (optionally with threshold like '50%') */
+    /** Detect rewrites (optionally with threshold like '50%'). An empty string is refused. */
     detectRewrites?: boolean | string;
-    /** Detect renames (optionally with threshold like '50%') */
+    /**
+     * Detect renames (`-M`, optionally with a threshold like '50%'). `'no'` passes `--no-renames`,
+     * turning off the detection that `diff.renames` enables by default; `false` passes nothing and
+     * leaves it to that configuration. `'no'` is refused with `detectCopies` and
+     * `findCopiesHarder`, which turn the detection back on. An empty string is refused.
+     */
     detectRenames?: boolean | string;
-    /** Detect copies (optionally with threshold like '50%') */
+    /** Detect copies (optionally with threshold like '50%'). An empty string is refused. */
     detectCopies?: boolean | string;
     /** Find copies harder (inspects unmodified files as source) */
     findCopiesHarder?: boolean;
@@ -2976,7 +2989,13 @@ export type LfsPullOpts = CheckedOptions<
   {
     remote?: string;
     ref?: string;
+    /**
+     * Include patterns (`--include`, joined with commas). An empty list or string, an empty
+     * pattern, and a list item with a comma or outer whitespace are refused: Git LFS would read
+     * them as no filter, an empty pattern, two patterns or a trimmed one.
+     */
     include?: string[];
+    /** Exclude patterns (`--exclude`), checked like `include`. */
     exclude?: string[];
   },
   'lfsPull'
@@ -3065,9 +3084,14 @@ export type LfsFetchOpts = CheckedOptions<
   {
     /** Fetch all LFS objects for all refs */
     all?: boolean;
-    /** Include patterns */
+    /**
+     * Include patterns (`--include`; a list is joined with commas, a string is passed as written).
+     * An empty list or string, an empty pattern, and a list item with a comma or outer whitespace
+     * are refused: Git LFS would read them as no filter, an empty pattern, two patterns or a
+     * trimmed one.
+     */
     include?: string | string[];
-    /** Exclude patterns */
+    /** Exclude patterns (`--exclude`), checked like `include`. */
     exclude?: string | string[];
     /**
      * Also fetch the objects of recent branches and commits (`--recent`), in addition to the
@@ -3170,9 +3194,14 @@ export type LfsLsFilesOpts = CheckedOptions<
     all?: boolean;
     /** Show deleted files */
     deleted?: boolean;
-    /** Include patterns */
+    /**
+     * Include patterns (`--include`; a list is joined with commas, a string is passed as written).
+     * An empty list or string, an empty pattern, and a list item with a comma or outer whitespace
+     * are refused: Git LFS would read them as no filter, an empty pattern, two patterns or a
+     * trimmed one.
+     */
     include?: string | string[];
-    /** Exclude patterns */
+    /** Exclude patterns (`--exclude`), checked like `include`. */
     exclude?: string | string[];
     /** Output in JSON format */
     json?: boolean;
@@ -3311,8 +3340,13 @@ export type LfsCheckoutOpts = CheckedOptions<
  */
 export type LfsMigrateInfoOpts = CheckedOptions<
   {
-    /** Include patterns (combined as a comma-separated LFS filter). */
+    /**
+     * Include patterns (combined as a comma-separated LFS filter). An empty list or string, an
+     * empty pattern, and a list item with a comma or outer whitespace are refused: Git LFS would
+     * read them as no filter, an empty pattern, two patterns or a trimmed one.
+     */
     include?: string | string[];
+    /** Exclude patterns, checked like `include`. */
     exclude?: string | string[];
     /**
      * References to include, each sent as its own --include-ref. git-lfs reads every value as
@@ -3339,8 +3373,13 @@ export type LfsMigrateInfoOpts = CheckedOptions<
 /** Options for git lfs migrate import. */
 export type LfsMigrateImportOpts = CheckedOptions<
   {
-    /** Include patterns (combined as a comma-separated LFS filter). */
+    /**
+     * Include patterns (combined as a comma-separated LFS filter). An empty list or string, an
+     * empty pattern, and a list item with a comma or outer whitespace are refused: Git LFS would
+     * read them as no filter, an empty pattern, two patterns or a trimmed one.
+     */
     include?: string | string[];
+    /** Exclude patterns, checked like `include`. */
     exclude?: string | string[];
     /**
      * References to include, each sent as its own --include-ref. git-lfs reads every value as
@@ -3369,8 +3408,13 @@ export type LfsMigrateImportOpts = CheckedOptions<
 /** Options for git lfs migrate export. */
 export type LfsMigrateExportOpts = CheckedOptions<
   {
-    /** Include patterns (combined as a comma-separated LFS filter). */
+    /**
+     * Include patterns (combined as a comma-separated LFS filter). An empty list or string, an
+     * empty pattern, and a list item with a comma or outer whitespace are refused: Git LFS would
+     * read them as no filter, an empty pattern, two patterns or a trimmed one.
+     */
     include?: string | string[];
+    /** Exclude patterns, checked like `include`. */
     exclude?: string | string[];
     /**
      * References to include, each sent as its own --include-ref. git-lfs reads every value as
@@ -3656,6 +3700,15 @@ export type WorktreeAddOpts = CheckedOptions<
     /**
      * Track remote branch. `'no'` passes `--no-track`, overriding `branch.autoSetupMerge`; `false`
      * passes nothing and leaves the default to that configuration.
+     *
+     * Git reads it only when the command creates a branch: with `branch` or `forceBranch`; with
+     * a `commitish` that names no commit but one remote-tracking branch (the only match, or the
+     * one `checkout.defaultRemote` picks), which Git copies into a new local branch; and without
+     * `commitish`, unless a branch named after the path's last component already exists.
+     * Otherwise Git fails with "--[no-]track can only be used if a new branch is created" and adds
+     * no worktree. In a repository without commits Git 2.42 and later make an orphan branch
+     * instead and refuse `--track` with it. Which case applies depends on the repository, so it is
+     * not checked before Git runs.
      */
     track?: boolean | 'no';
 

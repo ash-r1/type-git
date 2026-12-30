@@ -253,7 +253,8 @@ export async function diff(
     'diff',
     'detectRewrites',
     opts?.detectRewrites,
-    typeof opts?.detectRewrites === 'boolean' || typeof opts?.detectRewrites === 'string',
+    typeof opts?.detectRewrites === 'boolean' ||
+      (typeof opts?.detectRewrites === 'string' && opts.detectRewrites !== ''),
     "a boolean or a similarity such as '50%'",
   );
   if (opts?.detectRewrites !== undefined) {
@@ -268,12 +269,15 @@ export async function diff(
     'diff',
     'detectRenames',
     opts?.detectRenames,
-    typeof opts?.detectRenames === 'boolean' || typeof opts?.detectRenames === 'string',
-    "a boolean or a similarity such as '50%'",
+    typeof opts?.detectRenames === 'boolean' ||
+      (typeof opts?.detectRenames === 'string' && opts.detectRenames !== ''),
+    "a boolean, 'no' or a similarity such as '50%'",
   );
   if (opts?.detectRenames !== undefined) {
     if (opts.detectRenames === true) {
       args.push('-M');
+    } else if (opts.detectRenames === 'no') {
+      args.push('--no-renames');
     } else if (typeof opts.detectRenames === 'string') {
       args.push(`-M${opts.detectRenames}`);
     }
@@ -283,7 +287,8 @@ export async function diff(
     'diff',
     'detectCopies',
     opts?.detectCopies,
-    typeof opts?.detectCopies === 'boolean' || typeof opts?.detectCopies === 'string',
+    typeof opts?.detectCopies === 'boolean' ||
+      (typeof opts?.detectCopies === 'string' && opts.detectCopies !== ''),
     "a boolean or a similarity such as '50%'",
   );
   if (opts?.detectCopies !== undefined) {

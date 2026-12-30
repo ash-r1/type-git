@@ -345,7 +345,7 @@ describe("light options with 'no'", () => {
     expect(await tg.show(repo, 'HEAD', { useMailmap: 'no' })).toContain('Author: Test');
   });
 
-  it('merge, pull, cherryPick, revert and rebase: gpgSign', async () => {
+  it('commit, merge, pull, cherryPick, revert and rebase: gpgSign', async () => {
     // commit.gpgSign=true with a signing program that always fails: a signed commit fails.
     const signing = (repo: WorktreeRepo): void => {
       sh(repo.workdir, 'config', 'commit.gpgSign', 'true');
@@ -367,6 +367,12 @@ describe("light options with 'no'", () => {
     sh(a.workdir, 'merge', '--abort');
     await tg.pull(a, { remote: '.', branch: 'side', rebase: 'no', gpgSign: 'no' });
     expect(sh(a.workdir, 'log', '-1', '--format=%P').split(' ')).toHaveLength(2);
+
+    const d = await diverged();
+    signing(d);
+    await failure(tg.commit(d, { message: 'signed', allowEmpty: true, gpgSign: false }));
+    await tg.commit(d, { message: 'unsigned', allowEmpty: true, gpgSign: 'no' });
+    expect(head(d)).toBe('unsigned');
 
     const b = await diverged();
     signing(b);

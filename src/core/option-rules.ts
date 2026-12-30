@@ -1,7 +1,12 @@
 /** Public option types and runtime validation are derived from the constraint model. */
 import { COMMAND_CONSTRAINTS, type CommandName } from '../constraints/commands.js';
 import { INPUT_CONSTRAINTS } from '../constraints/inputs.js';
-import { type ScalarContext, violationsWith } from '../constraints/model.js';
+import {
+  type Constraint,
+  matches,
+  type ScalarContext,
+  violationsWith,
+} from '../constraints/model.js';
 import { checkTypedScalar } from '../constraints/typed-scalars.js';
 import type { Constrained } from '../constraints/types.js';
 import { GitArgumentError } from './types.js';
@@ -36,8 +41,22 @@ export function validateOptions(
     scalarContext,
   );
   if (errors.length > 0) {
-    throw new GitArgumentError(`${name}: ${errors.map((r) => `[${r.id}] ${r.reason}`).join('; ')}`);
+    const given = (options ?? {}) as Record<string, unknown>;
+    throw new GitArgumentError(
+      `${name}: ${errors.map((r) => `[${r.id}] ${r.reason}${givenKeys(r, given)}`).join('; ')}`,
+    );
   }
+}
+
+/** The keys an exclusive rule found together, so that its message names what was passed. */
+function givenKeys(rule: Constraint, options: Readonly<Record<string, unknown>>): string {
+  const keys =
+    rule.kind === 'exclusive'
+      ? rule.keys.filter((key) => matches({ key, test: 'active' }, options))
+      : rule.kind === 'exclusiveGroups'
+        ? rule.groups.flatMap((group) => group.filter((p) => matches(p, options)).map((p) => p.key))
+        : [];
+  return keys.length > 1 ? ` (given: ${[...new Set(keys)].join(', ')})` : '';
 }
 
 export const REV_PARSE_QUERY_KEYS = [

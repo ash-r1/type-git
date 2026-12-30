@@ -408,7 +408,7 @@ const NO_VALUES: Record<string, Record<string, unknown>> = {
   status: { showStash: 'no' },
   show: { useMailmap: 'no' },
   add: { ignoreErrors: 'no' },
-  commit: { verbose: 'no' },
+  commit: { verbose: 'no', gpgSign: 'no' },
   switch: { track: { with: { create: true }, value: 'no' }, recurseSubmodules: 'no' },
   branchCreate: { track: 'no' },
   fetch: { prune: 'no', pruneTags: 'no', writeCommitGraph: 'no' },
