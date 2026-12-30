@@ -63,13 +63,10 @@ async function argvOf(
     if (error instanceof GitArgumentError || error instanceof RangeError) {
       // A refusal must come before Git runs.
       expect(calls).toEqual([]);
-      throw error;
     }
-    // A parser may reject the empty recorded output once Git has run; only the argv matters
-    // here. Any other error, or one thrown before Git runs, is a failure.
-    if (calls.length === 0) {
-      throw error;
-    }
+    // The recorded runs succeed with empty output, which every call here accepts, so any
+    // other error is a failure.
+    throw error;
   });
   return calls;
 }
