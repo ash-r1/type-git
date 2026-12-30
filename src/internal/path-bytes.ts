@@ -16,7 +16,6 @@
  */
 
 const LONE_ESCAPE = /(?<![\uD800-\uDBFF])[\uDC80-\uDCFF]/;
-const LONE_ESCAPE_ALL = /(?<![\uD800-\uDBFF])[\uDC80-\uDCFF]/g;
 
 const STRICT = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
@@ -117,9 +116,50 @@ export function hasEscapedBytes(text: string): boolean {
   return LONE_ESCAPE.test(text);
 }
 
-/** `text` with each kept byte read as U+FFFD, as a text decoder reads it. */
+/**
+ * `text` as a text decoder reads Git's bytes: each sequence of kept bytes that is not UTF-8 becomes
+ * one U+FFFD, as `TextDecoder` (and so the text-read output) gives it.
+ */
 export function plainText(text: string): string {
-  return hasEscapedBytes(text) ? text.replace(LONE_ESCAPE_ALL, '\uFFFD') : text;
+  return hasEscapedBytes(text) ? LOSSY.decode(escapedBytes(text)) : text;
+}
+
+const LOSSY = new TextDecoder('utf-8', { ignoreBOM: true });
+
+/** The bytes Git printed, from text {@link decodeEscaped} made (the inverse of it). */
+function escapedBytes(text: string): Uint8Array {
+  const bytes = new Uint8Array(text.length * 3);
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    let code = text.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+      const low = text.charCodeAt(i + 1);
+      if (low >= 0xdc00 && low <= 0xdfff) {
+        code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
+        i += 1;
+      }
+    } else if (code >= 0xdc80 && code <= 0xdcff) {
+      // A byte decodeEscaped kept (a lone low surrogate: the pair case is handled above).
+      bytes[n++] = code - 0xdc00;
+      continue;
+    }
+    if (code < 0x80) {
+      bytes[n++] = code;
+    } else if (code < 0x800) {
+      bytes[n++] = 0xc0 | (code >> 6);
+      bytes[n++] = 0x80 | (code & 0x3f);
+    } else if (code < 0x10000) {
+      bytes[n++] = 0xe0 | (code >> 12);
+      bytes[n++] = 0x80 | ((code >> 6) & 0x3f);
+      bytes[n++] = 0x80 | (code & 0x3f);
+    } else {
+      bytes[n++] = 0xf0 | (code >> 18);
+      bytes[n++] = 0x80 | ((code >> 12) & 0x3f);
+      bytes[n++] = 0x80 | ((code >> 6) & 0x3f);
+      bytes[n++] = 0x80 | (code & 0x3f);
+    }
+  }
+  return bytes.subarray(0, n);
 }
 
 /** Git's C escapes (quote.c `cq_lookup`); other control bytes, DEL and bytes >= 0x80 are octal. */
@@ -144,35 +184,7 @@ export function pathText(name: string): string {
   if (!hasEscapedBytes(name)) {
     return name;
   }
-  const bytes: number[] = [];
-  for (let i = 0; i < name.length; i++) {
-    let code = name.charCodeAt(i);
-    if (code >= 0xd800 && code <= 0xdbff && i + 1 < name.length) {
-      const low = name.charCodeAt(i + 1);
-      if (low >= 0xdc00 && low <= 0xdfff) {
-        code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
-        i += 1;
-      }
-    } else if (code >= 0xdc80 && code <= 0xdcff) {
-      // A byte decodeEscaped kept (a lone low surrogate: the pair case is handled above).
-      bytes.push(code - 0xdc00);
-      continue;
-    }
-    if (code < 0x80) {
-      bytes.push(code);
-    } else if (code < 0x800) {
-      bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-    } else if (code < 0x10000) {
-      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-    } else {
-      bytes.push(
-        0xf0 | (code >> 18),
-        0x80 | ((code >> 12) & 0x3f),
-        0x80 | ((code >> 6) & 0x3f),
-        0x80 | (code & 0x3f),
-      );
-    }
-  }
+  const bytes = escapedBytes(name);
   let quoted = '"';
   for (const byte of bytes) {
     const escaped = C_ESCAPES[byte];

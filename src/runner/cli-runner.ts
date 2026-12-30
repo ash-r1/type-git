@@ -1726,6 +1726,9 @@ export class CliRunner {
     opts?: RunOptions,
   ): Promise<RawResult> {
     const result = await this.runNames(context, args, opts);
+    if (result.exitCode === 0 && !result.aborted) {
+      return result;
+    }
     const error = this.mapError(
       { ...result, stdout: plainText(result.stdout) },
       context,

@@ -900,7 +900,7 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
 }
 
 /** The line Git prints after a worktree's path, unless the entry is `bare`. */
-const WORKTREE_HEAD_LINE = /^HEAD \S+$/;
+const WORKTREE_HEAD_LINE = /^HEAD [0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 
 /**
  * Parse `git worktree list --porcelain` output, keeping the `bare` entry of a bare repository as
@@ -920,6 +920,13 @@ export function parseWorktreeEntries(
   // that one belong to the path.
   let rawPath: string | null = null;
   const finish = (): void => {
+    if (rawPath !== null) {
+      throw new GitError(
+        'ParseError',
+        'git worktree list printed a worktree path with no HEAD or bare line after it',
+        { stdout },
+      );
+    }
     if (current?.path && current.bare && !current.head) {
       worktrees.push({ path: current.path, bare: true });
     } else if (current?.path && current.head) {

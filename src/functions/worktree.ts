@@ -38,7 +38,8 @@ import { parseLines, parseWorktreeEntries, parseWorktreeList } from '../parsers/
  * `'bare' in entry`).
  *
  * A path that holds a newline is read whole on every Git release, also before Git 2.36 (which
- * added `-z`): Git follows the path with its `HEAD` or `bare` line. A path that is not valid
+ * added `-z`): Git follows the path with its `HEAD` or `bare` line. Only a path holding a line
+ * that is `bare` or `HEAD` and a full object name is cut there. A path that is not valid
  * UTF-8 comes back in Git's C-quoted form, as the functions that return file names give it.
  */
 export function worktreeList(

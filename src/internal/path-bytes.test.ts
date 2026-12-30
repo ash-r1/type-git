@@ -58,6 +58,20 @@ describe('path-bytes', () => {
     expect(a).not.toBe(b);
     // plainText reads both as U+FFFD, as a text decoder does.
     expect(plainText(decodeEscaped(bytes(0x61, 0xe9)))).toBe('a\uFFFD');
+    // One U+FFFD for each sequence that is not UTF-8, as TextDecoder reads it.
+    for (const sample of [
+      [0x61, 0xe2, 0x82, 0x78],
+      [0xf0, 0x9f, 0x98],
+      [0xed, 0xa0, 0x80],
+      [0xc0, 0xaf, 0x61],
+      [0xef, 0xbb, 0xbf, 0xe9],
+      [0xf0, 0x9f, 0x98, 0x80, 0xff],
+    ]) {
+      const raw = bytes(...sample);
+      expect(plainText(decodeEscaped(raw))).toBe(
+        new TextDecoder('utf-8', { ignoreBOM: true }).decode(raw),
+      );
+    }
   });
 
   it('keeps the valid parts of a record and its separators', () => {

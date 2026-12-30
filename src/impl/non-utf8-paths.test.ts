@@ -169,6 +169,28 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
     });
   });
 
+  it('diffEx with a valid name that looks quoted', async () => {
+    const other = (await tg.init(git, join(tempDir, 'looks-quoted'))) as WorktreeRepo;
+    const literal = '"caf\\351.txt"';
+    for (const file of [literal, CAFE, 'z.txt']) {
+      await writeFile(Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(file)]), 'a\n');
+    }
+    await tg.add(other, '.');
+    await tg.commit(other, { message: 'base' });
+    for (const file of [literal, CAFE, 'z.txt']) {
+      await writeFile(
+        Buffer.concat([Buffer.from(`${other.workdir}/`), Buffer.from(file)]),
+        'b\nc\n',
+      );
+    }
+    // The literal name and the Latin-1 one both come back as "caf\351.txt" (see the README).
+    expect((await tg.diffEx(other)).files.map((file) => [file.path, file.additions])).toEqual([
+      [literal, 2],
+      [Q_CAFE, 2],
+      ['z.txt', 2],
+    ]);
+  });
+
   it('diffNoIndex', async () => {
     const left = join(tempDir, 'left');
     const right = join(tempDir, 'right');
@@ -223,6 +245,11 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
     const dir = `${tempDir}/wt-new\nline`;
     await tg.raw(repo, ['worktree', 'add', '-q', '--detach', dir], { throwOnNonZero: true });
     await tg.raw(repo, ['worktree', 'lock', '--reason', 'why\nnot', dir], { throwOnNonZero: true });
+    // A line in the path that looks like Git's own HEAD line, but with no object name.
+    const tricky = `${tempDir}/wt-head\nHEAD 1234`;
+    await tg.raw(repo, ['worktree', 'add', '-q', '--detach', tricky], { throwOnNonZero: true });
+    expect((await tg.worktreeList(repo)).map((worktree) => worktree.path)).toContain(tricky);
+    await tg.raw(repo, ['worktree', 'remove', '--force', tricky], { throwOnNonZero: true });
     // Git 2.31 and later also print the lock, with the reason quoted.
     const paths = (await tg.worktreeList(repo)).map((worktree) => worktree.path);
     expect(paths).toContain(dir);

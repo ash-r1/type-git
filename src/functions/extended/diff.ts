@@ -155,9 +155,13 @@ export async function diffEx(
     const at = counts[next];
     let count: [number, number] | 'binary' = [0, 0];
     // diff() returns a name that is not valid UTF-8 in Git's quoted form; the numstat text reads
-    // it with U+FFFD.
-    const oldPath = entry.oldPath === undefined ? undefined : lossyPath(entry.oldPath);
-    if (at !== undefined && at.key === keyOf(oldPath, lossyPath(entry.path))) {
+    // it with U+FFFD. A valid name that looks quoted (`"\351"`) is in the numstat text as it is.
+    const lossyOld = entry.oldPath === undefined ? undefined : lossyPath(entry.oldPath);
+    if (
+      at !== undefined &&
+      (at.key === keyOf(entry.oldPath, entry.path) ||
+        at.key === keyOf(lossyOld, lossyPath(entry.path)))
+    ) {
       count = at.count;
       next++;
     }

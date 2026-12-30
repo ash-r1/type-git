@@ -39,7 +39,8 @@ import { checkedPathList } from './shared.js';
  * continues on lines of its own, which reject with a `ParseError`, are skipped when empty, or
  * read as further entries when they look like status lines. When the rest of the line is not valid
  * UTF-8, `pathAndDescribe` is that text in Git's C-quoted form (`"s\351 (v1.0)"`), as the
- * functions that return file names give such a name, so its bytes can be read back.
+ * functions that return file names give such a name, so its bytes can be read back. The whole field
+ * is quoted then, also when only the describe part (a tag name) is not UTF-8.
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
