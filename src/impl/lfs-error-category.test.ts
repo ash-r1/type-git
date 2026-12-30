@@ -196,13 +196,19 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
    */
   async function abortWhileHeld(run: (signal: AbortSignal) => Promise<unknown>): Promise<void> {
     const controller = new AbortController();
-    const pending = run(controller.signal);
-    expect(await waitUntil(() => server.stalled > 0, 30_000)).toBe(true);
-    controller.abort();
-    const error = await pending.then(
+    const settled = run(controller.signal).then(
       () => undefined,
       (caught: unknown) => caught,
     );
+    try {
+      expect(await waitUntil(() => server.stalled > 0, 30_000)).toBe(true);
+    } finally {
+      // Abort and wait for the call also when the transfer never reached the server, so no
+      // command outlives the test.
+      controller.abort();
+      await settled;
+    }
+    const error = await settled;
     expect(error).toBeInstanceOf(GitError);
     expect((error as GitError).kind).toBe('Aborted');
     expect(await waitUntil(() => server.stalled === 0, LFS_STOP_MS)).toBe(true);
@@ -219,6 +225,18 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     await abortWhileHeld((signal) => tg.lfsPull(target, { signal }));
     server.fault = undefined;
     await tg.lfsPull(target);
+    // The object is fetched again, not only left in the working tree by the earlier pull.
+    const oid = createHash('sha256').update(CONTENT).digest('hex');
+    const object = join(
+      target.workdir,
+      '.git',
+      'lfs',
+      'objects',
+      oid.slice(0, 2),
+      oid.slice(2, 4),
+      oid,
+    );
+    expect(new Uint8Array(await readFile(object))).toEqual(CONTENT);
     expect(new Uint8Array(await readFile(join(target.workdir, 'data.bin')))).toEqual(CONTENT);
   }, 120_000);
 
