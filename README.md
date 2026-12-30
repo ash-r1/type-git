@@ -409,8 +409,9 @@ try {
 
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
 usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict),
-`error.wouldOverwriteLocalChanges()` and `error.isNotRepository()` tell the common refusals
-apart. `category` is read from Git's English messages and is `'unknown'` when none
+`error.wouldOverwriteLocalChanges()`, `error.isNotRepository()` and
+`error.isRevisionNotFound()` (a revision, branch or ref that does not exist) tell the common
+refusals apart. `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 
 Many invalid literal values are refused before that, at compile time. The type in the error then

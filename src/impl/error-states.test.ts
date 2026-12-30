@@ -1,6 +1,6 @@
 /**
- * `GitError.isUnresolvedConflict()`, `wouldOverwriteLocalChanges()` and `isNotRepository()`,
- * against real Git: each test makes Git refuse the way a user's repository can and checks which
+ * `GitError.isUnresolvedConflict()`, `wouldOverwriteLocalChanges()`, `isNotRepository()` and
+ * `isRevisionNotFound()`, against real Git: each test makes Git refuse the way a user's repository can and checks which
  * of the checks recognize the error.
  */
 
@@ -21,7 +21,7 @@ const IDENTITY: Record<string, string> = {
   GIT_COMMITTER_EMAIL: 'test@example.com',
 };
 
-type Check = 'unresolved' | 'overwrite' | 'notRepository' | 'none';
+type Check = 'unresolved' | 'overwrite' | 'notRepository' | 'notFound' | 'none';
 
 async function failure(promise: Promise<unknown>): Promise<GitError> {
   const error = await promise.then(
@@ -38,6 +38,7 @@ function expectOnly(error: GitError, check: Check): void {
   expect(error.isUnresolvedConflict(), why).toBe(check === 'unresolved');
   expect(error.wouldOverwriteLocalChanges(), why).toBe(check === 'overwrite');
   expect(error.isNotRepository(), why).toBe(check === 'notRepository');
+  expect(error.isRevisionNotFound(), why).toBe(check === 'notFound');
   expect(error.isLockConflict(), why).toBe(false);
 }
 
@@ -131,5 +132,71 @@ describe('GitError refusal checks', () => {
     expectOnly(gitDir, 'notRepository');
     // A missing directory is reported by openRepo without Git's message.
     expectOnly(await failure(tg.openRepo(isolated, join(tempDir, 'missing'))), 'none');
+  });
+
+  it('recognizes a revision, branch or ref that does not exist', async () => {
+    const missing = '1234567890abcdef1234567890abcdef12345678';
+    const notFound = async (promise: Promise<unknown>): Promise<void> => {
+      const error = await failure(promise);
+      expectOnly(error, 'notFound');
+      expect(error.category, error.context.stderr).toBe('unknown');
+    };
+    await notFound(tg.log(repo, { ref: 'nosuch' }));
+    await notFound(tg.log(repo, { ref: 'main~10' }));
+    await notFound(tg.log(repo, { ref: 'main..nosuch' }));
+    await notFound(tg.log(repo, { ref: 'HEAD@{10}' }));
+    await notFound(tg.show(repo, 'nosuch'));
+    await notFound(tg.diff(repo, 'nosuch'));
+    await notFound(tg.switch(repo, 'nosuch'));
+    await notFound(tg.merge(repo, 'nosuch'));
+    await notFound(tg.rebase(repo, { upstream: 'nosuch' }));
+    await notFound(tg.rebase(repo, { upstream: 'side', onto: 'nosuch' }));
+    await notFound(tg.reset(repo, 'nosuch'));
+    await notFound(tg.branchCreate(repo, 'new', { startPoint: 'nosuch' }));
+    await notFound(tg.branchDelete(repo, 'nosuch'));
+    await notFound(tg.branchRename(repo, 'nosuch', 'other'));
+    await notFound(tg.restore(repo, 'f', { source: 'nosuch' }));
+
+    // A full object ID that is not in the repository: `bad object <id>` (its category is
+    // 'corruption', as for an object that a ref names but that is gone).
+    const unknownId = await failure(tg.show(repo, missing));
+    expectOnly(unknownId, 'notFound');
+    expect(unknownId.category).toBe('corruption');
+    await notFound(tg.merge(repo, missing));
+    await notFound(tg.reset(repo, missing, { mode: 'hard' }));
+
+    // A remote ref that fetch cannot find, and a source that push cannot find.
+    const remote = join(tempDir, 'remote.git');
+    await tg.raw(git, ['init', '-q', '--bare', remote], { throwOnNonZero: true });
+    await tg.raw(repo, ['remote', 'add', 'origin', remote], { throwOnNonZero: true });
+    await tg.push(repo, { remote: 'origin', refspec: 'main' });
+    await notFound(tg.fetch(repo, { remote: 'origin', refspec: 'nosuch' }));
+    await notFound(tg.push(repo, { remote: 'origin', refspec: 'nosuch' }));
+    await notFound(tg.push(repo, { remote: 'origin', refspec: ':nosuch' }));
+
+    // A path that the revision does not contain, a pathspec that matches no file, a remote that
+    // does not exist, and a branch without an upstream are other failures.
+    expectOnly(await failure(tg.show(repo, 'HEAD:nofile')), 'none');
+    // show passes `--`, after which Git words both a missing revision and a missing path of
+    // `<rev>:<path>` as `bad revision '<rev>:<path>'`.
+    expectOnly(await failure(tg.show(repo, 'nosuch:f')), 'none');
+    expectOnly(await failure(tg.restore(repo, 'nofile')), 'none');
+    expectOnly(await failure(tg.fetch(repo, { remote: 'nosuchremote' })), 'none');
+    expectOnly(await failure(tg.log(repo, { ref: 'main@{upstream}' })), 'none');
+    expectOnly(await failure(tg.stashApply(repo)), 'none');
+  });
+
+  it('keeps an object that a ref names but that is gone apart', async () => {
+    // Remove the loose object of the commit `side` names.
+    const id = (await tg.raw(repo, ['rev-parse', 'side'], { throwOnNonZero: true })).stdout.trim();
+    await rm(join(repo.workdir, '.git', 'objects', id.slice(0, 2), id.slice(2)));
+    const named = await failure(tg.log(repo, { ref: 'side' }));
+    expect(named.category, named.context.stderr).toBe('corruption');
+    expectOnly(named, 'none');
+    // An empty object file.
+    await writeFile(join(repo.workdir, '.git', 'objects', id.slice(0, 2), id.slice(2)), '');
+    const empty = await failure(tg.branchCreate(repo, 'new', { startPoint: id }));
+    expect(empty.category, empty.context.stderr).toBe('corruption');
+    expectOnly(empty, 'none');
   });
 });

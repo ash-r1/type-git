@@ -1,6 +1,7 @@
 /**
  * Recognition of the Git messages behind `GitError.isUnresolvedConflict()`,
- * `GitError.wouldOverwriteLocalChanges()` and `GitError.isNotRepository()`.
+ * `GitError.wouldOverwriteLocalChanges()`, `GitError.isNotRepository()` and
+ * `GitError.isRevisionNotFound()`.
  *
  * Each check reads only Git's own lines of `stderr` (a remote's `remote: ...` lines and `hint:`
  * lines do not count), in the English wording that Git 2.30 to 2.98 use. A line may follow a
@@ -94,4 +95,80 @@ const NOT_REPOSITORY: readonly RegExp[] = [
 /** Whether Git found no repository to run in. */
 export function hasNotRepository(stderr: string): boolean {
   return someLine(stderr, NOT_REPOSITORY);
+}
+
+/**
+ * A revision, object, branch, remote ref or stash entry that a command names and that does not
+ * exist, as Git 2.25 to 2.98 word it (Git before 2.43 starts some with a capital letter and ends
+ * them with a period):
+ * - revision.c and setup.c: `ambiguous argument '<x>': unknown revision or path not in the working
+ *   tree.` (log, diff, show, reset and others without `--`), `bad revision '<x>'` (with `--`, and
+ *   cherry-pick and revert; not for `<rev>:<path>`, which a missing path gives too), `bad object <full id>`, `invalid object name '<x>'` (`<x>:<path>`);
+ * - checkout.c: `invalid reference: <x>` (switch), `'<x>' is not a commit and a branch '<y>'
+ *   cannot be created from it`, `reference is not a tree: <x>`;
+ * - merge.c `<x> - not something we can merge`; rebase.c `invalid upstream '<x>'` and
+ *   `Does not point to a valid commit '<x>'` (`--onto`); reset.c `Could not parse object '<x>'.`;
+ * - branch.c / builtin/branch.c: `not a valid object name: '<x>'`, `not a valid branch point:
+ *   '<x>'`, `branch '<x>' not found` (delete), `no branch named '<x>'` (rename and copy; Git
+ *   before 2.38 `refname refs/heads/<x> not found`), `the requested upstream branch '<x>' does
+ *   not exist`;
+ * - `Not a valid object name <x>` (merge-base, describe, cat-file), `Not a valid commit name <x>`
+ *   (merge-base with a full ID), refs.c `trying to write ref '<ref>' with nonexistent object <x>`
+ *   (tag with a full ID), reset.c and tag.c `Failed to resolve
+ *   '<x>' as a valid revision.` / `... ref.`, restore's `could not resolve <x>`, stash's `<x> is not a valid
+ *   reference`, refs.c `log for '<x>' only has <n> entries` (`@{<n>}`);
+ * - transport: fetch's `couldn't find remote ref <x>`, push's `src refspec <x> does not match
+ *   any` and `unable to delete '<x>': remote ref does not exist`.
+ */
+const REVISION_NOT_FOUND: readonly RegExp[] = [
+  /^fatal: ambiguous argument '.*': unknown revision or path not in the working tree\.$/,
+  // `<rev>:<path>` after which `--` follows gives this for a missing path as well.
+  /^fatal: bad revision '[^:]*'$/,
+  /^fatal: bad object (?:[0-9a-f]{40}|[0-9a-f]{64})$/,
+  /^fatal: [Ii]nvalid object name '/,
+  /^fatal: invalid reference: /,
+  /^fatal: '.*' is not a commit and a branch '.*' cannot be created from it$/,
+  /^fatal: reference is not a tree: /,
+  /^merge: .* - not something we can merge$/,
+  /^fatal: invalid upstream '/,
+  /^fatal: Does not point to a valid commit '/,
+  /^fatal: Could not parse object '/,
+  /^fatal: [Nn]ot a valid object name: '/,
+  /^fatal: [Nn]ot a valid branch point: '/,
+  /^error: branch '.*' not found\.?$/,
+  /^fatal: no branch named '/,
+  /^error: refname refs\/heads\/.* not found$/,
+  /^(?:fatal|error): the requested upstream branch '.*' does not exist$/,
+  /^fatal: Not a valid object name /,
+  /^fatal: Not a valid commit name /,
+  /^fatal: (?:cannot update ref '.*': )?trying to write ref '.*' with nonexistent object /,
+  /^fatal: Failed to resolve '.*' as a valid (?:ref|revision)\.$/,
+  /^fatal: could not resolve /,
+  /^error: .* is not a valid reference$/,
+  /^fatal: [Ll]og for '.*' only has \d+ entries\.?$/,
+  /^fatal: couldn't find remote ref /,
+  /^error: src refspec .* does not match any$/,
+  /^error: unable to delete '.*': remote ref does not exist$/,
+];
+
+/**
+ * An object that Git found damaged or that a ref, tree or commit of the repository names but that
+ * is gone: Git may then end with one of the messages above, about the name it was given.
+ */
+const DAMAGED_OBJECT: readonly RegExp[] = [
+  /^error: object file .* is empty$/,
+  /^(?:error|fatal): loose object .* is corrupt$/,
+  /^error: (?:unable to unpack [0-9a-f]+ header|header for [0-9a-f]+ too long, exceeds \d+ bytes)$/,
+  /^error: (?:inflate|unable to unpack contents of|corrupt loose object|hash mismatch) /,
+  /^(?:fatal|error): unable to read (?:[0-9a-f]+$|sha1 file of )/,
+  /^fatal: missing (?:blob|tree|commit|tag) object '/,
+  /^error: .*: invalid sha1 pointer /,
+];
+
+/**
+ * Whether a command named a revision, object, branch or ref that does not exist (and Git did not
+ * report a damaged object).
+ */
+export function hasRevisionNotFound(stderr: string): boolean {
+  return someLine(stderr, REVISION_NOT_FOUND) && !someLine(stderr, DAMAGED_OBJECT);
 }
