@@ -30,10 +30,12 @@ export function fetch(
   repo: Repo,
   opts?: FetchOpts & ExecOpts,
 ): Promise<FetchRefUpdate[] | undefined>;
-export async function fetch(
-  repo: Repo,
-  opts?: FetchOpts & ExecOpts,
-): Promise<FetchRefUpdate[] | undefined> {
+// Last, so that `fetch` as a value still fits a function type that returns `Promise<void>` (a type
+// that ignores the result) and `ReturnType<typeof fetch>` stays `Promise<void>`; a call never
+// reaches it, since the overload above takes the same options.
+export function fetch(repo: Repo, opts?: FetchOpts & ExecOpts): Promise<void>;
+// The overloads above give callers the result type
+export async function fetch(repo: Repo, opts?: FetchOpts & ExecOpts): Promise<unknown> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   return await fetchRepository(runner, context, opts);

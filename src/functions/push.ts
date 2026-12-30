@@ -28,10 +28,12 @@ export function push(
   opts?: PushOpts & { porcelain?: false | undefined } & ExecOpts,
 ): Promise<undefined>;
 export function push(repo: Repo, opts?: PushOpts & ExecOpts): Promise<PushRefUpdate[] | undefined>;
-export async function push(
-  repo: Repo,
-  opts?: PushOpts & ExecOpts,
-): Promise<PushRefUpdate[] | undefined> {
+// Last, so that `push` as a value still fits a function type that returns `Promise<void>` (a type
+// that ignores the result) and `ReturnType<typeof push>` stays `Promise<void>`; a call never
+// reaches it, since the overload above takes the same options.
+export function push(repo: Repo, opts?: PushOpts & ExecOpts): Promise<void>;
+// The overloads above give callers the result type
+export async function push(repo: Repo, opts?: PushOpts & ExecOpts): Promise<unknown> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   return await pushRepository(runner, context, opts);

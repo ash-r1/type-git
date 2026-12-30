@@ -401,6 +401,9 @@ function rawStderr(error: GitError): string {
   return RAW_STDERR.get(error) ?? error.context.stderr ?? '';
 }
 
+/** The command a {@link GitError} ran with `--porcelain`, read from its argv before redaction. */
+const PORCELAIN_COMMAND = new WeakMap<object, string | undefined>();
+
 /**
  * Git error with detailed context
  */
@@ -421,6 +424,8 @@ export class GitError extends Error {
     super(redactText(message));
     this.name = 'GitError';
     RAW_STDERR.set(this, context.stderr ?? '');
+    // Read before redaction, which hides every word after a bare `-c http.extraHeader`
+    PORCELAIN_COMMAND.set(this, porcelainCommand(context.argv));
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
@@ -622,7 +627,7 @@ export class GitError extends Error {
       fromStderr.length > 0
         ? fromStderr
         : parsePorcelainPushRejections(
-            porcelainRun(this.context.argv, 'push') ? (this.context.stdout ?? '') : '',
+            porcelainRun(this, 'push') ? (this.context.stdout ?? '') : '',
           );
     return rejections.map((rejection) => ({
       ...rejection,
@@ -655,7 +660,7 @@ export class GitError extends Error {
    * ```
    */
   public fetchRefUpdates(): FetchRefUpdate[] {
-    if (!porcelainRun(this.context.argv, 'fetch')) {
+    if (!porcelainRun(this, 'fetch')) {
       return [];
     }
     // A parallel fetch of several remotes sends each remote's ref lines to stderr
@@ -678,7 +683,7 @@ export class GitError extends Error {
    * ```
    */
   public pushRefUpdates(): PushRefUpdate[] {
-    if (!porcelainRun(this.context.argv, 'push')) {
+    if (!porcelainRun(this, 'push')) {
       return [];
     }
     return parsePushPorcelain(this.context.stdout ?? '');
@@ -686,12 +691,24 @@ export class GitError extends Error {
 }
 
 /**
- * Whether `argv` (`git [<global options>] <command> ...`, with any Git binary name) runs `command`
- * with `--porcelain`. Only the command word is compared, so a refspec named `push` does not count.
+ * The command word of `argv` (`git [<global options>] <command> ...`, with any Git binary name)
+ * when `--porcelain` follows it, else `undefined`. Only the command word counts, so a refspec
+ * named `push` does not.
  */
-function porcelainRun(argv: readonly string[] | undefined, command: string): boolean {
+function porcelainCommand(argv: readonly string[] | undefined): string | undefined {
   const index = argv ? commandIndex(argv) : -1;
-  return index !== -1 && argv?.[index] === command && argv.includes('--porcelain', index + 1);
+  return index !== -1 && argv?.includes('--porcelain', index + 1) ? argv[index] : undefined;
+}
+
+/**
+ * Whether `error` ran `command` with `--porcelain`; an object that is not the error itself (a
+ * `Proxy` around it) is read from its redacted argv.
+ */
+function porcelainRun(error: GitError, command: string): boolean {
+  const known = PORCELAIN_COMMAND.has(error)
+    ? PORCELAIN_COMMAND.get(error)
+    : porcelainCommand(error.context.argv);
+  return known === command;
 }
 
 /**

@@ -13,5 +13,6 @@ When only some refs fail, the new `GitError.pushRefUpdates()` and `GitError.fetc
 list every ref line of the failed porcelain run (updated and rejected refs, with the reason Git
 gives for a push) from the error's output, without running Git.
 
-Because of the new result, the type of `fetch` and `push` as a value changes: assigning them to a
-function type that returns `Promise<void>` no longer type-checks (use `Promise<unknown>`).
+`fetch` and `push` as values still fit a function type that returns `Promise<void>`, and
+`ReturnType<typeof push>` is still `Promise<void>`; the result type comes from a call, so a call
+with a `PushOpts` value whose `porcelain` is not known gives `Promise<PushRefUpdate[] | undefined>`.

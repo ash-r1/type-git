@@ -1,6 +1,11 @@
 // Ways callers use option types that must keep type-checking when the rule expansion
 // behind CheckedOptions changes (annotated values, wrappers, Parameters, function values).
-import type { LfsMigrateImportOpts, PushOpts, WorktreeRepo } from '../../src/core/repo.js';
+import type {
+  FetchOpts,
+  LfsMigrateImportOpts,
+  PushOpts,
+  WorktreeRepo,
+} from '../../src/core/repo.js';
 import * as main from '../../src/index.js';
 import * as lfs from '../../src/lfs/index.js';
 
@@ -33,11 +38,13 @@ void git.push(repo, fromParameters);
 // The function used as a value and through a higher-order function.
 const pushFn = git.push;
 void pushFn(repo, { remote: 'origin' });
-// push resolves with the ref updates for `porcelain: true`, so its last overload's result is not
-// `Promise<void>`.
-const pushFns: Array<(r: WorktreeRepo, o?: PushOpts) => Promise<unknown>> = [git.push];
+const pushFns: Array<(r: WorktreeRepo, o?: PushOpts) => Promise<void>> = [git.push];
 void pushFns;
-async function run<A extends unknown[]>(f: (...a: A) => Promise<unknown>, ...args: A) {
+const fetchFns: Array<(r: WorktreeRepo, o?: FetchOpts) => Promise<void>> = [git.fetch];
+void fetchFns;
+const pushResult: ReturnType<typeof git.push> = Promise.resolve();
+void pushResult;
+async function run<A extends unknown[]>(f: (...a: A) => Promise<void>, ...args: A) {
   await f(...args);
 }
 void run(git.push, repo, { remote: 'origin' });

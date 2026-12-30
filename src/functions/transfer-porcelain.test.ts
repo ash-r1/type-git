@@ -15,7 +15,7 @@ import { GitArgumentError, GitError } from '../core/types.js';
 import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
 import { init } from './git/init.js';
-import { openBareRepo } from './git/open.js';
+import { openBareRepo, openRepo } from './git/open.js';
 import { version } from './git/version.js';
 import { push } from './push.js';
 import { raw } from './repository.js';
@@ -354,6 +354,29 @@ describe('fetch and push with porcelain', () => {
         ['refs/heads/main', 'rejected'],
       ]),
     );
+  });
+
+  it('reads the porcelain lines when a bare -c http.extraHeader hides the rest of argv', async () => {
+    const { a, b } = await setup();
+    await commit(a, 'a\n');
+    await push(a);
+    await commit(b, 'b\n');
+    await run(b, ['branch', 'topic']);
+    const other = await openRepo({ ...git, configOverrides: ['http.extraHeader'] }, b.workdir);
+    const error = await push(other as WorktreeRepo, {
+      remote: 'origin',
+      refspec: ['main', 'topic'],
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    // Redaction hides every word after the bare key, the command word included
+    expect((error as GitError).context.argv).not.toContain('push');
+    expect((error as GitError).pushRejections()).toMatchObject([{ ref: 'refs/heads/main' }]);
+    expect((error as GitError).pushRefUpdates()).toHaveLength(2);
+    // A Proxy around the error reads the redacted argv, as the other checks do
+    expect(new Proxy(error as GitError, {}).pushRefUpdates()).toEqual([]);
   });
 
   it('a partly rejected fetch keeps the updated and rejected refs on the error', async (context) => {
