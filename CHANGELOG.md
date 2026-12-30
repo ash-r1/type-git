@@ -1,5 +1,85 @@
 # type-git
 
+## 0.12.21
+
+### Patch Changes
+
+- [#647](https://github.com/ash-r1/type-git/pull/647) [`fe3d757`](https://github.com/ash-r1/type-git/commit/fe3d75762d9f8cd2cf5b9a40a2381c71a2f1a8f6) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `branchCopy(repo, oldName, newName, { force })` (`git branch -c|-C`) and
+  `branchUnsetUpstream(repo, branch)` (`git branch --unset-upstream`). `branchCopy` copies the branch
+  with its configuration and reflog and leaves HEAD where it is; with `force` it replaces an existing
+  branch, except the one checked out in this worktree (current Git also refuses one checked out in
+  another worktree; Git 2.25 replaces it). `branchUnsetUpstream` refuses an empty name, which Git
+  would read as the current branch; Git fails for a branch without an upstream.
+
+  The documentation of `branchRename`'s `force` now says the same: Git 2.25 replaces a branch
+  checked out in another worktree with `-M`, and in a bare repository `-M` replaces the branch HEAD
+  points to.
+
+- [#647](https://github.com/ash-r1/type-git/pull/647) [`fe3d757`](https://github.com/ash-r1/type-git/commit/fe3d75762d9f8cd2cf5b9a40a2381c71a2f1a8f6) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone` accepts `local: 'no'`, which passes `--no-local`, as `prune: 'no'` and the other `'no'`
+  values do. Git then fetches the objects of a local path over the transport and writes them into a
+  pack, without hard links, as for a `file://` URL: `depth` and the other shallow options apply,
+  `filter` is sent to the source (which needs `uploadpack.allowFilter`), and `noHardlinks` and
+  `shared` have no effect (Git accepts them and ignores them). `local: false`
+  and leaving `local` out still pass nothing and keep Git's default copy of the object directory.
+
+- [#649](https://github.com/ash-r1/type-git/pull/649) [`bc8b185`](https://github.com/ash-r1/type-git/commit/bc8b18525f888c51aa6dd2a0b5c41d1a57d3535e) Thanks [@ash-r1](https://github.com/ash-r1)! - `commit` now refuses a `--date` whose last `never` is followed only by month names (for example `never jan`), before running Git. A month name only sets the month, so the date stays in 1970 and Git always refuses it.
+
+- [#647](https://github.com/ash-r1/type-git/pull/647) [`fe3d757`](https://github.com/ash-r1/type-git/commit/fe3d75762d9f8cd2cf5b9a40a2381c71a2f1a8f6) Thanks [@ash-r1](https://github.com/ash-r1)! - A literal `''` is now a type error for arguments that Git refuses when they are empty. These
+  calls already threw `GitArgumentError` at runtime:
+
+  - the revision of `show`, the branch of `merge(repo, branch)`, the commit of `stashStore`, and the
+    `ref` option of `log` and `logLineRange`;
+  - the branch of `branchDelete`, `branchDeleteEx` and `branchUnsetUpstream`, the upstream of
+    `branchSetUpstream` (its branch may stay `''`, which Git reads as the current branch), and the
+    old name of `branchRename` and `branchCopy`;
+  - the `fixup` option of `commit`, and the path of `init`.
+
+  A union that includes `''` is refused too. A plain `string` variable, or a type parameter, still
+  compiles and is checked when the function runs.
+
+- [#649](https://github.com/ash-r1/type-git/pull/649) [`bc8b185`](https://github.com/ash-r1/type-git/commit/bc8b18525f888c51aa6dd2a0b5c41d1a57d3535e) Thanks [@ash-r1](https://github.com/ash-r1)! - strict `command()` now accepts `--end-of-options` for `help` and after a first `--help` of a single-word command that Git dispatches to `git help` (for example `command(repo, 'stash', [['--help'], ['--end-of-options']])`), as Git's help parser does; later words are taken as topics.
+
+- [#647](https://github.com/ash-r1/type-git/pull/647) [`fe3d757`](https://github.com/ash-r1/type-git/commit/fe3d75762d9f8cd2cf5b9a40a2381c71a2f1a8f6) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `logLineRange(repo, ranges, opts)`, which runs one `git log -L` and returns the commits that changed the given line ranges, following the file across renames (with `--find-renames`, so `diff.renames=false` does not turn that off). A range is in Git's form (`10,20:file`, `/regex/,+5:file`, `^/regex/,+5:file`, `:funcname:file`), and several ranges can be passed as an array. A literal range Git refuses before reading the repository (no file name, line 0, a zero relative length, an unterminated regular expression) is a type error, and the same check runs at runtime for other strings. The options are those of `log()` except `all` and `paths`: Git refuses `--all` next to `-L` whenever it lists more than one ref, and Git 2.30 and later refuse a pathspec (older Git limits the output to it). `log()` itself is unchanged.
+
+- [#647](https://github.com/ash-r1/type-git/pull/647) [`fe3d757`](https://github.com/ash-r1/type-git/commit/fe3d75762d9f8cd2cf5b9a40a2381c71a2f1a8f6) Thanks [@ash-r1](https://github.com/ash-r1)! - `NonEmptyOperand<T>` (the `diff` and `reset` target) now uses the same check as the other
+  arguments that refuse a literal `''`. A literal `''`, or a union of literals holding it, is still a
+  type error; `reset` and `diff` with options now name the reason ("Git rejects an empty revision").
+  A caller generic over the target (`<S extends string>(s: S) => reset(repo, s)`) compiles without
+  naming the type argument for `reset`, `hasDiff` and a worktree `diff`, and relies on the runtime
+  check, as a plain `string` does.
+
+  As a type, `NonEmptyOperand<''>` is now `RefusedLiteral<...>` instead of `never`, and
+  `NonEmptyOperand<'a' | ''>` no longer narrows to `'a'`.
+
+- [#647](https://github.com/ash-r1/type-git/pull/647) [`fe3d757`](https://github.com/ash-r1/type-git/commit/fe3d75762d9f8cd2cf5b9a40a2381c71a2f1a8f6) Thanks [@ash-r1](https://github.com/ash-r1)! - Add a `progress` option to `clone`, `fetch`, `pull` and `push`, as `switch()` and `merge` have.
+  `true` passes `--progress` and `false` passes `--no-progress`; left out, `--progress` is still
+  passed when `onProgress` is given (or `onLfsProgress`, except for `fetch`), so existing calls
+  build the same arguments. Git 2.25, 2.30, 2.56 and 2.98 accept `--no-progress` for all four. It
+  turns off transfer progress only: updating files after a clone or a fast-forward pull is reported
+  either way, and Git LFS progress for `onLfsProgress` is asked for separately. The `quiet` JSDoc of
+  `clone`, `fetch` and `push` no longer says it suppresses progress: with `progress: true`, Git still
+  reports the remote's progress under `quiet` (and, for `push`, all of it).
+
+- [#649](https://github.com/ash-r1/type-git/pull/649) [`bc8b185`](https://github.com/ash-r1/type-git/commit/bc8b18525f888c51aa6dd2a0b5c41d1a57d3535e) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` accepts `['--end-of-options']` in `rev-list` and `rev-parse`, as Git does
+  (for example `git rev-list --end-of-options HEAD`), at compile time and at runtime. Later words are
+  revisions, as in `log`:
+
+  - An operand that starts with `-` is accepted there unless no ref can have that name.
+  - A later path separator is spelled `['--']`; `{ operand: '--' }` after the marker is refused.
+  - An option after the marker is refused, because Git reads it as a revision word.
+  - In `rev-list`, a word spelled `-z`, `--exclude-promisor-objects`, `--missing=<action>` or
+    `--missing-only` is refused after the marker, because rev-list scans every word for these
+    options before it reads the revisions.
+
+  `rev-parse` prints the marker, as it prints `--`, unless `--verify`, `--short` or `--revs-only`
+  hides it.
+
+- [#649](https://github.com/ash-r1/type-git/pull/649) [`bc8b185`](https://github.com/ash-r1/type-git/commit/bc8b18525f888c51aa6dd2a0b5c41d1a57d3535e) Thanks [@ash-r1](https://github.com/ash-r1)! - strict `command()` now refuses the `rev-list` revision words that Git always refuses, as it already did for `log`. With a `--`, every earlier word is a revision, so a word starting with `~` or `.`, a lone `:` or `^`, a range with such a side, or a bad `^-<n>` parent number is refused; `--ignore-missing` before the word allows all of these except the bad parent number. Without `--`, only the first word is checked this way, because Git may try a later one as a path. An option word after a word that never resolves, or after a bare `..`, is refused too (for example `rev-list ~1 --all`).
+
+- [#649](https://github.com/ash-r1/type-git/pull/649) [`bc8b185`](https://github.com/ash-r1/type-git/commit/bc8b18525f888c51aa6dd2a0b5c41d1a57d3535e) Thanks [@ash-r1](https://github.com/ash-r1)! - strict `command()` now refuses a `rev-list` `--default` that never resolves (such as `~1`, `:`, any name starting with `^`, a range such as `HEAD..HEAD`, or a `^!`, `^@` or `^-` suffix, which Git does not read in `--default`) when no revision operand, `--merge`, ref selector or `--stdin` is given, because Git then falls back to it and dies.
+
+- [#649](https://github.com/ash-r1/type-git/pull/649) [`bc8b185`](https://github.com/ash-r1/type-git/commit/bc8b18525f888c51aa6dd2a0b5c41d1a57d3535e) Thanks [@ash-r1](https://github.com/ash-r1)! - strict `command()` now accepts a `rev-parse` ref selector (`--all`, `--tags`, `--branches`, `--remotes`, `--glob`, `--disambiguate`, `--bisect`) after `--default` under `--verify`, as Git does. Whether Git then succeeds depends on which refs exist (for example `--verify --default HEAD --tags` succeeds in a repository without tags), so the outcome is left to Git.
+
 ## 0.12.20
 
 ### Patch Changes
