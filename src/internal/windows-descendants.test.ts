@@ -80,14 +80,15 @@ describe('windowsDescendantStopArgs', () => {
       ];
     };
     // Set forward by two seconds during a 10 ms run: the window of the stamps before the change
-    // and the one of the stamps after it.
+    // and the one of the stamps after it, and only the root's children (the change may have been
+    // a step back and a larger one forward).
     expect(windows({ wall: 1_002_010, monotonic: 60 })).toEqual([
       'from 999980',
       'to 1000010',
       'from2 1001980',
       'to2 1002010',
       'spawned 1000000',
-      '$deep = [bool]1',
+      '$deep = [bool]0',
     ]);
     // Set back by two seconds during a ten-second run: only the stamps between the spawn and the
     // stop, which lie in both windows the change can leave, and only the root's children, as
@@ -113,6 +114,7 @@ describe('windowsDescendantStopArgs', () => {
     const args = windowsDescendantStopArgs(7, spawned, { wall: 999_990, monotonic: 60 });
     const decoded = Buffer.from(args[4] ?? '', 'base64').toString('utf16le');
     expect(decoded).toBe(windowsDescendantStopScript(7, 1_000_000, 1_000_000));
+    expect(decoded).toContain('$deep = [bool]1');
   });
 
   it('refuses a Date that is not the built-in one, as fake timers install', () => {

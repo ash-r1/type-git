@@ -68,8 +68,8 @@ export const WINDOWS_BACKGROUND_FUNCTION: readonly string[] = [
  *   see {@link CREATION_LAG_MS}) only when it is Git (`git.exe` or `git-<command>.exe`, as the
  *   `cmd\git.exe` wrapper starts): a process created then may also be a child of the previous
  *   holder of the pid;
- * - when `$deep` is true, a deeper descendant created after the parent it names (false after the
- *   wall clock was set back, when stamps no longer follow the order of creation);
+ * - when `$deep` is true, a deeper descendant created after the parent it names (false after a
+ *   change of the wall clock, which may break the order of the stamps);
  * - not Git's background processes (`Test-Background`) nor anything below them, nor the root, this
  *   PowerShell, the idle process (0) or the system process (4).
  * Exported for the tests that run it on Windows.
@@ -189,9 +189,13 @@ export function spawnMark(): SpawnMark {
  * - Set back: only the stamps between `spawnedAt` and `stoppedAt` (none when the stop is stamped
  *   before the spawn). The rest of the two windows lies before the spawn's stamp or after the
  *   stop's, where children of other holders of the pid are stamped too, so the children created
- *   there are left running. Only the children of the root are taken: stamps no longer follow
- *   the order of creation, so a process left by an earlier holder of a child's pid can look
- *   younger than that child. Their own children (such as the ssh of a remote helper) stay.
+ *   there are left running.
+ *
+ * After either, only the children of the root are taken: a clock set back (also once of
+ * several changes, as back, then forward) breaks the order of the stamps, so that a process left
+ * by an earlier holder of a child's pid can look younger than that child. Their own children
+ * (such as the ssh of a remote helper) stay. Changes that cancel out within a second do not show
+ * and are not covered.
  *
  * This holds for a clock change while Git ran; one between the spawn mark and the spawn, or
  * between the stop and the listing, is not covered.
@@ -216,8 +220,10 @@ export function windowsDescendantStopScript(
   }
   const drift = stoppedAt - spawnedAt - elapsed;
   let windows: [number, number, number, number];
-  // Whether creation times keep the order of creation, so that a deeper descendant can be told
-  // from a process of an earlier holder of its parent's pid.
+  // Whether creation times can be taken to keep the order of creation, so that a deeper
+  // descendant can be told from a process of an earlier holder of its parent's pid: only when no
+  // change of the clock shows. A change that shows may have been more than one (set back, then
+  // forward), so the children of the root alone are taken after any.
   let deep = true;
   if (Math.abs(drift) <= MAX_CLOCK_DRIFT_MS) {
     // The clocks agree: one window, closing at the stop (never before the spawn).
@@ -226,8 +232,6 @@ export function windowsDescendantStopScript(
   } else if (drift < 0) {
     // Set back: only the stamps between the spawn and the stop.
     windows = [spawnedAt - CREATION_LAG_MS, stoppedAt, spawnedAt - CREATION_LAG_MS, stoppedAt];
-    // Stamps no longer follow the order of creation: a process left by an earlier holder of a
-    // child's pid can look younger than that child. Only the children of the root are taken.
     deep = false;
   } else {
     // Set forward: the stamps before the change, and those after it.
@@ -237,6 +241,7 @@ export function windowsDescendantStopScript(
       stoppedAt - elapsed - CREATION_LAG_MS,
       stoppedAt,
     ];
+    deep = false;
   }
   const [from, to, from2, to2] = windows.map(fileTime);
   const spawned = fileTime(spawnedAt);
