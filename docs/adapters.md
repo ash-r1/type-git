@@ -14,7 +14,7 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
 | Method | Called by the runner | Notes |
 | --- | --- | --- |
 | `spawn(options, handlers?)` | Yes, for every text-output command and every internal probe | Required. |
-| `spawnBytes(options, handlers?)` | For `command(..., { stdout: 'bytes' })` from `type-git/strict`, and for the functions that return file names (`status`, `diff` with `nameOnly`/`nameStatus`, `lsFiles`, `lsTree`, `grep`, `stashShow`, ...) | Optional. See [Without `spawnBytes`](#without-spawnbytes). |
+| `spawnBytes(options, handlers?)` | For `command(..., { stdout: 'bytes' })` from `type-git/strict`, and for the functions that return file names (`status`, `diff` with `nameOnly`/`nameStatus`, `lsFiles`, `lsTree`, `grep`, `stashShow`, `worktreeList`, ...) | Optional. See [Without `spawnBytes`](#without-spawnbytes). |
 | `spawnStreaming(options)` | No | Optional; offered to callers of the adapter only. |
 | `getCapabilities()` | No | Required by the interface; informational. |
 

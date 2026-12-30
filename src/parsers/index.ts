@@ -5,7 +5,7 @@ import {
 } from '../core/lfs-permanent.js';
 import type { CommitDecoration } from '../core/repo.js';
 import { GitError } from '../core/types.js';
-import { pathText } from '../internal/path-bytes.js';
+import { pathText, plainText } from '../internal/path-bytes.js';
 
 /**
  * stdout parsing utilities for Git output
@@ -933,7 +933,8 @@ export function parseWorktreeEntries(
     if (line.startsWith('worktree ')) {
       finish();
       current = {
-        path: decodePath(line.slice('worktree '.length)),
+        // Git 2.25 to 2.98 print the path's bytes as they are; one that is not UTF-8 is quoted here.
+        path: pathText(decodePath(line.slice('worktree '.length))),
         locked: false,
         prunable: false,
       };
@@ -944,17 +945,17 @@ export function parseWorktreeEntries(
     } else if (line.startsWith('HEAD ')) {
       current.head = line.slice('HEAD '.length);
     } else if (line.startsWith('branch ')) {
-      current.branch = line.slice('branch '.length);
+      current.branch = plainText(line.slice('branch '.length));
     } else if (line === 'locked' || line.startsWith('locked ')) {
       current.locked = true;
       if (line.length > 'locked '.length) {
         // The reason is text the user gave `worktree lock --reason`; Git quotes it like a path.
-        current.lockReason = decodeQuotedText(line.slice('locked '.length));
+        current.lockReason = plainText(decodeQuotedText(line.slice('locked '.length)));
       }
     } else if (line === 'prunable' || line.startsWith('prunable ')) {
       current.prunable = true;
       if (line.length > 'prunable '.length) {
-        current.prunableReason = line.slice('prunable '.length);
+        current.prunableReason = plainText(line.slice('prunable '.length));
       }
     } else if (line === '') {
       // Empty line marks end of worktree entry

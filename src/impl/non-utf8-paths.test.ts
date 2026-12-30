@@ -201,6 +201,22 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
     expect(await tg.mergeEx(other, 'side')).toEqual({ success: false, conflicts: [Q_CAFE] });
   });
 
+  it('worktreeList', async () => {
+    const dir = Buffer.concat([Buffer.from(`${tempDir}/wt-`), CAFE.subarray(0, 4)]);
+    // Arguments reach Git as UTF-8, so the worktree is added elsewhere and moved.
+    await tg.raw(repo, ['worktree', 'add', '-q', '--detach', `${tempDir}/wt-tmp`], {
+      throwOnNonZero: true,
+    });
+    await rename(`${tempDir}/wt-tmp`, dir);
+    // Point the worktree's record at its new directory, as `git worktree repair <dir>` would.
+    await writeFile(
+      join(repo.workdir, '.git', 'worktrees', 'wt-tmp', 'gitdir'),
+      Buffer.concat([dir, Buffer.from('/.git\n')]),
+    );
+    const listed = (await tg.worktreeList(repo)).map((worktree) => worktree.path);
+    expect(listed).toContain(`"${tempDir}/wt-caf\\351"`);
+  });
+
   it('clean, as before', async () => {
     expect(await tg.clean(repo, { dryRun: true })).toEqual([Q_UNTRACKED]);
   });

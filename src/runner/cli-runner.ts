@@ -532,7 +532,11 @@ export type CliRunnerInternals = {
     args: string[],
     executable?: CompanionExecutable,
   ): string[];
-  mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null;
+  mapError(
+    result: RawResult | RawResult<Uint8Array>,
+    context: ExecutionContext,
+    argv: string[],
+  ): GitError | null;
   /** The environment a Git command starts with, before per-call overrides. */
   gitEnv(): Record<string, string>;
 };
@@ -1228,7 +1232,7 @@ export class CliRunner {
       const argv = executable
         ? [this.companionBinaries[executable], ...args]
         : this.buildArgv(context, args);
-      throw this.mapError(result as RawResult, context, argv);
+      throw this.mapError(result as RawResult | RawResult<Uint8Array>, context, argv);
     }
     return result;
   }
@@ -1566,7 +1570,17 @@ export class CliRunner {
   /**
    * Map Git result to GitError if needed
    */
-  public mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null {
+  public mapError(
+    given: RawResult | RawResult<Uint8Array>,
+    context: ExecutionContext,
+    argv: string[],
+  ): GitError | null {
+    // A call that read stdout as bytes (runBytes, runNames, strict `stdout: 'bytes'`) can end
+    // here, for example when a bound signal aborts it: the error's stdout is text either way.
+    const result: RawResult =
+      typeof given.stdout === 'string'
+        ? (given as RawResult)
+        : { ...given, stdout: plainText(decodeEscaped(given.stdout)) };
     if (result.aborted) {
       return new GitError('Aborted', 'Command was aborted', {
         argv,

@@ -61,7 +61,7 @@ export async function worktreeList(
 ): Promise<(Worktree | BareWorktree)[]> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
-  const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
+  const result = await runner.runNamesOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
   });
 

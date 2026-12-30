@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
+import type { RuntimeAdapters, SpawnResult } from '../core/adapters.js';
+import { GitError } from '../core/types.js';
+import { CliRunner } from '../runner/cli-runner.js';
 import { decodeEscaped, hasEscapedBytes, pathText, plainText } from './path-bytes.js';
+import { createWorktreeRepo } from './repo-state.js';
 
 const bytes = (...values: number[]): Uint8Array => new Uint8Array(values);
 const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
@@ -68,5 +73,68 @@ describe('path-bytes', () => {
     const text = decodeEscaped(utf8('\u{1F080}'));
     expect(hasEscapedBytes(text)).toBe(false);
     expect(pathText(text)).toBe('\u{1F080}');
+  });
+});
+
+describe('file-name output read as bytes', () => {
+  const exec = (result: Partial<SpawnResult<Uint8Array>>) => ({
+    getCapabilities: () => ({
+      canSpawnProcess: true,
+      canReadEnv: true,
+      canWriteTemp: true,
+      supportsAbortSignal: true,
+      supportsKillSignal: true,
+      runtime: 'node' as const,
+    }),
+    spawn: vi.fn(),
+    spawnBytes: vi.fn().mockResolvedValue({
+      stdout: new Uint8Array(0),
+      stderr: '',
+      exitCode: 0,
+      aborted: false,
+      ...result,
+    }),
+  });
+  const fs = {} as RuntimeAdapters['fs'];
+
+  it('gives a failed or aborted call text stdout in its error', async () => {
+    const partial = Uint8Array.of(...utf8('1 .M N... 100644 100644 100644 0 0 caf'), 0xe9, 0);
+    for (const result of [
+      { stdout: partial, exitCode: 128, stderr: 'fatal: x\n' },
+      { stdout: partial, exitCode: -1, aborted: true },
+    ]) {
+      const adapters = { exec: exec(result), fs } as unknown as RuntimeAdapters;
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+      const error = await tg.status(repo).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect((error as GitError).context.stdout).toBe(
+        '1 .M N... 100644 100644 100644 0 0 caf\uFFFD\0',
+      );
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    }
+  });
+
+  it('maps a bytes result to an error with text stdout', () => {
+    const runner = new CliRunner({ exec: exec({}), fs } as unknown as RuntimeAdapters);
+    const error = runner.mapError(
+      { stdout: Uint8Array.of(0x61, 0xff), stderr: '', exitCode: -1, aborted: true },
+      { type: 'global' },
+      ['git', 'x'],
+    );
+    expect(error?.context.stdout).toBe('a\uFFFD');
+  });
+
+  it('reads stdout as text with an adapter that has no spawnBytes', async () => {
+    const spawn = vi.fn().mockResolvedValue({
+      stdout: '? caf\uFFFD.txt\0',
+      stderr: '',
+      exitCode: 0,
+      aborted: false,
+    });
+    const adapters = { exec: { ...exec({}), spawn, spawnBytes: undefined }, fs };
+    const repo = createWorktreeRepo(new CliRunner(adapters as unknown as RuntimeAdapters), '/repo');
+    expect((await tg.status(repo)).entries).toEqual([
+      { path: 'caf\uFFFD.txt', index: '?', workdir: '?' },
+    ]);
   });
 });
