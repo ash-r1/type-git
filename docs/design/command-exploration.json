@@ -138787,7 +138787,7 @@
             "key": "end-of-options",
             "value": "flag",
             "consumesRest": true,
-            "laterDashDash": "operand"
+            "laterDashDash": "separator"
           }
         },
         "remainingShortOptions": [
@@ -187726,6 +187726,10 @@
           "1",
           "2"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -187743,8 +187747,8 @@
           "true"
         ]
       },
-      "total": "6480",
-      "accepted": "648",
+      "total": "12960",
+      "accepted": "1296",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.fsmonitor--daemon-start.operation": "{\"operands\":[\"value\"]}",
@@ -187780,6 +187784,10 @@
           "1",
           "2"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -187797,8 +187805,8 @@
           "true"
         ]
       },
-      "total": "6480",
-      "accepted": "648",
+      "total": "12960",
+      "accepted": "1296",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.fsmonitor--daemon-run.operation": "{\"operands\":[\"value\"]}",
@@ -187834,6 +187842,10 @@
           "1",
           "2"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -187851,8 +187863,8 @@
           "true"
         ]
       },
-      "total": "6480",
-      "accepted": "648",
+      "total": "12960",
+      "accepted": "1296",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.fsmonitor--daemon-stop.operation": "{\"operands\":[\"value\"]}",
@@ -187888,6 +187900,10 @@
           "1",
           "2"
         ],
+        "end-of-options": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -187905,8 +187921,8 @@
           "true"
         ]
       },
-      "total": "6480",
-      "accepted": "648",
+      "total": "12960",
+      "accepted": "1296",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.fsmonitor--daemon-status.operation": "{\"operands\":[\"value\"]}",
