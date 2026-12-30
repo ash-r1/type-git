@@ -44,8 +44,8 @@ git.status(repo, opts?): Promise<StatusPorcelain>;
 git.log(repo, opts?): Promise<Commit[]>;
 git.add(repo, paths, opts?): Promise<void>;
 git.commit(repo, opts?): Promise<CommitOutput>; // { raw }; commitEx() returns CommitResult
-git.fetch(repo, opts?): Promise<void>;
-git.push(repo, opts?): Promise<void>;
+git.fetch(repo, opts?): Promise<void>; // with porcelain: true, FetchRefUpdate[]
+git.push(repo, opts?): Promise<void>; // with porcelain: true, PushRefUpdate[]
 git.pull(repo, opts?): Promise<void>;
 git.raw(repo, argv, opts?): Promise<RawResult>;
 ```
@@ -173,6 +173,25 @@ await git.logLineRange(repo, [':main:src/main.c', '/^export/,+5:src/index.ts'], 
 
 Git digs the ranges from one commit, so `ref` is that commit or a range with one positive end,
 and the options `all` and `paths` are not accepted.
+
+### Ref updates of fetch and push
+
+With `porcelain: true`, `fetch` and `push` run Git with `--porcelain` and return the refs Git
+reports, one entry per line. `git fetch --porcelain` needs Git 2.41 or later; an older Git refuses
+the option and the call throws its `GitError`. Git lists unchanged refs only with `verbose`, and
+nothing with `quiet`.
+
+```typescript
+const fetched = await git.fetch(repo, { remote: 'origin', porcelain: true });
+// [{ status: 'fast-forward', oldOid: '1a2b…', newOid: '5d6e…', ref: 'refs/remotes/origin/main' }]
+const pushed = await git.push(repo, { remote: 'origin', refspec: 'main', porcelain: true });
+// [{ url: '…', status: 'fast-forward', source: 'refs/heads/main', ref: 'refs/heads/main',
+//    summary: '1a2b3c4..5d6e7f8' }]
+```
+
+A rejected push still throws; `pushRejections()` reads the rejected refs from the porcelain lines
+(with full ref names). Git refuses `fetch --porcelain` with submodule recursion, so the types and
+the call refuse `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'`.
 
 ## Function Index
 

@@ -1338,6 +1338,11 @@
         "false",
         "true"
       ],
+      "porcelain": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "writeFetchHead": [
         "undefined",
         "false",
@@ -1447,9 +1452,9 @@
         "true"
       ]
     },
-    "total": "2066158688796221644800",
-    "accepted": "6695884639617384960",
-    "nodes": 160,
+    "total": "6198476066388664934400",
+    "accepted": "16739711599043462400",
+    "nodes": 230,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
@@ -1466,7 +1471,10 @@
       "fetch.deepen": "{\"deepen\":1.5}",
       "fetch.deepen-range": "{\"deepen\":-1}",
       "fetch.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
-      "fetch.refmap-refspec": "{\"refmap\":\"\"}"
+      "fetch.refmap-refspec": "{\"refmap\":\"\"}",
+      "fetch.porcelain-recurseSubmodules-true": "{\"porcelain\":true,\"recurseSubmodules\":true}",
+      "fetch.porcelain-recurseSubmodules-yes": "{\"porcelain\":true,\"recurseSubmodules\":\"yes\"}",
+      "fetch.porcelain-recurseSubmodules-on-demand": "{\"porcelain\":true,\"recurseSubmodules\":\"on-demand\"}"
     }
   },
   {
@@ -1571,6 +1579,11 @@
         "false",
         "true"
       ],
+      "porcelain": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "forceIfIncludes": [
         "undefined",
         "false",
@@ -1627,8 +1640,8 @@
         "true"
       ]
     },
-    "total": "217575346622400",
-    "accepted": "15285093465600",
+    "total": "652726039867200",
+    "accepted": "45855280396800",
     "nodes": 120,
     "isolatedRuleWitnesses": {
       "push.all-mirror-refspec": "{\"all\":true,\"refspec\":\"value\",\"remote\":\"value\"}",

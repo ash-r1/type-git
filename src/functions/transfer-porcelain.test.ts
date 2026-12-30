@@ -1,0 +1,291 @@
+/**
+ * Real-Git tests for `porcelain: true` on fetch and push: the ref updates each one returns,
+ * the rejections read from the porcelain lines, and the refusal of fetch with submodules.
+ */
+
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { parseFetchPorcelain, parsePushPorcelain } from '../internal/transfer-porcelain.js';
+import { fetch } from './fetch.js';
+import { clone } from './git/clone.js';
+import { init } from './git/init.js';
+import { version } from './git/version.js';
+import { push } from './push.js';
+import { raw } from './repository.js';
+
+const OID = /^[0-9a-f]{40}$/;
+
+describe('fetch and push with porcelain', () => {
+  let tempDir: string;
+  let git: GitContext;
+  let counter = 0;
+  let fetchPorcelain = false;
+
+  async function run(target: WorktreeRepo, argv: string[]): Promise<string> {
+    const result = await raw(target, argv);
+    if (result.exitCode !== 0) {
+      throw new Error(`git ${argv.join(' ')} failed: ${result.stderr}`);
+    }
+    return result.stdout.trim();
+  }
+
+  /** A bare remote holding `main` and two clones of it. */
+  async function setup(): Promise<{ bare: string; a: WorktreeRepo; b: WorktreeRepo }> {
+    counter += 1;
+    const seed = (await init(git, join(tempDir, `seed-${counter}`), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
+    await writeFile(join(seed.workdir, 'f'), 'base\n');
+    await run(seed, ['add', 'f']);
+    await run(seed, ['commit', '-q', '-m', 'base']);
+    const bare = join(tempDir, `bare-${counter}.git`);
+    await run(seed, ['clone', '-q', '--bare', seed.workdir, bare]);
+    const a = (await clone(git, bare, join(tempDir, `a-${counter}`))) as WorktreeRepo;
+    const b = (await clone(git, bare, join(tempDir, `b-${counter}`))) as WorktreeRepo;
+    return { bare, a, b };
+  }
+
+  async function commit(target: WorktreeRepo, content: string): Promise<string> {
+    await writeFile(join(target.workdir, 'f'), content);
+    await run(target, ['commit', '-q', '-am', content.trim()]);
+    return run(target, ['rev-parse', 'HEAD']);
+  }
+
+  beforeAll(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-transfer-porcelain-'));
+    const env = { HOME: tempDir, XDG_CONFIG_HOME: join(tempDir, 'xdg'), GIT_CONFIG_NOSYSTEM: '1' };
+    await writeFile(
+      join(tempDir, '.gitconfig'),
+      '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
+    );
+    git = { runtime: createNodeAdapters(), env };
+    // Git 2.41 added fetch --porcelain; older Git refuses it as an unknown option
+    const [major = 0, minor = 0] = (await version(git)).split('.').map(Number);
+    fetchPorcelain = major > 2 || (major === 2 && minor >= 41);
+  });
+
+  afterAll(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('push reports new, fast-forward, forced, deleted and up-to-date refs', async () => {
+    const { bare, a } = await setup();
+    const base = await run(a, ['rev-parse', 'HEAD']);
+    await run(a, ['branch', 'side']);
+    expect(await push(a, { remote: 'origin', refspec: 'side', porcelain: true })).toEqual([
+      {
+        url: bare,
+        status: 'new',
+        source: 'refs/heads/side',
+        ref: 'refs/heads/side',
+        summary: '[new branch]',
+      },
+    ]);
+    const next = await commit(a, 'next\n');
+    const updates = await push(a, { remote: 'origin', refspec: ['main', 'side'], porcelain: true });
+    // Git prints the up-to-date refs before the updated ones (transport.c, print_push_status)
+    expect(updates).toEqual([
+      {
+        url: bare,
+        status: 'up-to-date',
+        source: 'refs/heads/side',
+        ref: 'refs/heads/side',
+        summary: '[up to date]',
+      },
+      {
+        url: bare,
+        status: 'fast-forward',
+        source: 'refs/heads/main',
+        ref: 'refs/heads/main',
+        summary: `${base.slice(0, 7)}..${next.slice(0, 7)}`,
+      },
+    ]);
+    await run(a, ['reset', '-q', '--hard', base]);
+    const [forced] = await push(a, {
+      remote: 'origin',
+      refspec: 'main',
+      force: true,
+      porcelain: true,
+    });
+    expect(forced).toMatchObject({ status: 'forced', ref: 'refs/heads/main' });
+    expect(forced?.summary).toMatch(/^[0-9a-f]{7,}\.\.\.[0-9a-f]{7,}$/);
+    expect(forced?.reason).toBe('forced update');
+    expect(await push(a, { remote: 'origin', refspec: ':side', porcelain: true })).toEqual([
+      { url: bare, status: 'deleted', source: null, ref: 'refs/heads/side', summary: '[deleted]' },
+    ]);
+    // quiet keeps only Git's `Done`, so no ref is reported
+    await run(a, ['tag', 'v1']);
+    expect(
+      await push(a, { remote: 'origin', refspec: 'v1', quiet: true, porcelain: true }),
+    ).toEqual([]);
+    // Without porcelain the result stays undefined
+    expect(await push(a, { remote: 'origin', refspec: 'main' })).toBeUndefined();
+  });
+
+  it('push reports each push URL', async () => {
+    const { bare, a } = await setup();
+    const second = join(tempDir, `second-${counter}.git`);
+    await run(a, ['clone', '-q', '--bare', bare, second]);
+    await run(a, ['remote', 'set-url', '--add', '--push', 'origin', bare]);
+    await run(a, ['remote', 'set-url', '--add', '--push', 'origin', second]);
+    await commit(a, 'both\n');
+    const updates = await push(a, { remote: 'origin', refspec: 'main', porcelain: true });
+    expect(updates.map((update) => [update.url, update.status])).toEqual([
+      [bare, 'fast-forward'],
+      [second, 'fast-forward'],
+    ]);
+  });
+
+  it('a rejected push still throws, with the rejection read from the porcelain lines', async () => {
+    const { a, b } = await setup();
+    await commit(a, 'a\n');
+    await push(a);
+    await commit(b, 'b\n');
+    const error = await push(b, { remote: 'origin', refspec: 'main', porcelain: true }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).pushRejections()).toEqual([
+      {
+        ref: 'refs/heads/main',
+        source: 'refs/heads/main',
+        reason: expect.stringMatching(/^(fetch first|non-fast-forward)$/),
+        remote: false,
+      },
+    ]);
+    expect((error as GitError).isPushRejected()).toBe(true);
+    expect(parsePushPorcelain((error as GitError).context.stdout ?? '')).toMatchObject([
+      { status: 'rejected', ref: 'refs/heads/main', summary: '[rejected]' },
+    ]);
+  });
+
+  it('a push the remote hook declines reads as a remote rejection', async () => {
+    const { bare, a } = await setup();
+    const hook = join(bare, 'hooks', 'pre-receive');
+    await writeFile(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    await commit(a, 'declined\n');
+    const error = await push(a, { remote: 'origin', refspec: 'main', porcelain: true }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect((error as GitError).pushRejections()).toEqual([
+      {
+        ref: 'refs/heads/main',
+        source: 'refs/heads/main',
+        reason: 'pre-receive hook declined',
+        remote: true,
+      },
+    ]);
+  });
+
+  it('fetch reports new, fast-forward, forced, tag and pruned refs', async (context) => {
+    if (!fetchPorcelain) {
+      context.skip();
+    }
+    const { a, b } = await setup();
+    const old = await run(b, ['rev-parse', 'origin/main']);
+    const next = await commit(a, 'next\n');
+    await run(a, ['branch', 'side']);
+    await run(a, ['tag', 'v1']);
+    await push(a, { remote: 'origin', refspec: ['main', 'side', 'v1'] });
+    const updates = await fetch(b, { porcelain: true });
+    expect(updates).toEqual(
+      expect.arrayContaining([
+        { status: 'fast-forward', oldOid: old, newOid: next, ref: 'refs/remotes/origin/main' },
+        { status: 'new', oldOid: null, newOid: next, ref: 'refs/remotes/origin/side' },
+        { status: 'new', oldOid: null, newOid: next, ref: 'refs/tags/v1' },
+      ]),
+    );
+    expect(updates).toHaveLength(3);
+    // up-to-date refs only with verbose
+    expect(await fetch(b, { porcelain: true })).toEqual([]);
+    expect(await fetch(b, { porcelain: true, verbose: true })).toContainEqual({
+      status: 'up-to-date',
+      oldOid: next,
+      newOid: next,
+      ref: 'refs/remotes/origin/main',
+    });
+    await run(a, ['reset', '-q', '--hard', old]);
+    const forced = await commit(a, 'forced\n');
+    await push(a, { remote: 'origin', refspec: ['main', ':side'], force: true });
+    await run(a, ['tag', '-f', 'v1', forced]);
+    await push(a, { remote: 'origin', refspec: 'v1', force: true });
+    const second = await fetch(b, { porcelain: true, prune: true, tags: true, force: true });
+    expect(second).toEqual(
+      expect.arrayContaining([
+        { status: 'forced', oldOid: next, newOid: forced, ref: 'refs/remotes/origin/main' },
+        { status: 'pruned', oldOid: next, newOid: null, ref: 'refs/remotes/origin/side' },
+        { status: 'tag-updated', oldOid: next, newOid: forced, ref: 'refs/tags/v1' },
+      ]),
+    );
+    expect(second.every((update) => update.oldOid === null || OID.test(update.oldOid))).toBe(true);
+    // quiet reports nothing; without porcelain the result stays undefined
+    expect(await fetch(b, { porcelain: true, quiet: true })).toEqual([]);
+    expect(await fetch(b)).toBeUndefined();
+  });
+
+  it('fetch of a refspec without a destination reports FETCH_HEAD', async (context) => {
+    if (!fetchPorcelain) {
+      context.skip();
+    }
+    const { a, b } = await setup();
+    const next = await commit(a, 'next\n');
+    await push(a);
+    // Git also updates the remote-tracking ref of the configured fetch refspec
+    expect(await fetch(b, { remote: 'origin', refspec: 'main', porcelain: true })).toEqual([
+      expect.objectContaining({ status: 'new', newOid: next, ref: 'FETCH_HEAD' }),
+      expect.objectContaining({
+        status: 'fast-forward',
+        newOid: next,
+        ref: 'refs/remotes/origin/main',
+      }),
+    ]);
+  });
+
+  it('fetch with porcelain throws the GitError of an older Git', async (context) => {
+    if (fetchPorcelain) {
+      context.skip();
+    }
+    const { b } = await setup();
+    await expect(fetch(b, { porcelain: true })).rejects.toThrow(/porcelain/);
+  });
+
+  it('fetch with porcelain refuses submodule recursion that Git refuses', async () => {
+    const { b } = await setup();
+    for (const recurseSubmodules of [true, 'yes', 'on-demand'] as const) {
+      // @ts-expect-error -- Git refuses --porcelain with --recurse-submodules
+      await expect(fetch(b, { porcelain: true, recurseSubmodules })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    if (fetchPorcelain) {
+      expect(await fetch(b, { porcelain: true, recurseSubmodules: 'no' })).toEqual([]);
+      expect(await fetch(b, { porcelain: true, recurseSubmodules: false })).toEqual([]);
+    }
+  });
+
+  it('parsers refuse lines they do not know and keep reasons whole', () => {
+    expect(() => parseFetchPorcelain('? 1 2 refs/x\n')).toThrow(GitError);
+    expect(
+      parsePushPorcelain(
+        'To /r\n!\trefs/heads/a:refs/heads/a\t[remote rejected] (hook said: no (really))\nDone\n',
+      ),
+    ).toEqual([
+      {
+        url: '/r',
+        status: 'rejected',
+        source: 'refs/heads/a',
+        ref: 'refs/heads/a',
+        summary: '[remote rejected]',
+        reason: 'hook said: no (really)',
+      },
+    ]);
+  });
+});

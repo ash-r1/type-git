@@ -20,7 +20,11 @@ import {
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
-import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
+import {
+  type GitPushRejection,
+  parsePorcelainPushRejections,
+  parsePushRejections,
+} from './push-rejection.js';
 import { redactArgv, redactMessageUrls, redactText } from './redact.js';
 
 // =============================================================================
@@ -585,8 +589,10 @@ export class GitError extends Error {
 
   /**
    * The refs that a failed `push` reports as rejected (` ! [rejected] main -> main
-   * (non-fast-forward)`, ` ! [remote rejected] ...`), read from `stderr`; empty for any other
-   * error. `category` is unchanged by this check: a non-fast-forward rejection stays `unknown`.
+   * (non-fast-forward)`, ` ! [remote rejected] ...`), read from `stderr`, or with
+   * `porcelain: true` from Git's porcelain lines on `stdout` (where `ref` and `source` are full
+   * ref names, `refs/heads/main`); empty for any other error. `category` is unchanged by this
+   * check: a non-fast-forward rejection stays `unknown`.
    * The remote's messages are copied into these lines, so a remote can also make up entries:
    * treat them as data the remote controls.
    *
@@ -603,8 +609,16 @@ export class GitError extends Error {
    * ```
    */
   public pushRejections(): GitPushRejection[] {
-    // Parsed from the stderr Git wrote, then given the redaction of `context.stderr`.
-    return parsePushRejections(rawStderr(this)).map((rejection) => ({
+    // Parsed from the stderr Git wrote, then given the redaction of `context.stderr`. With
+    // `porcelain: true` Git writes the status lines to stdout instead.
+    const fromStderr = parsePushRejections(rawStderr(this));
+    const rejections =
+      fromStderr.length > 0
+        ? fromStderr
+        : parsePorcelainPushRejections(
+            this.context.argv?.includes('--porcelain') ? (this.context.stdout ?? '') : '',
+          );
+    return rejections.map((rejection) => ({
       ...rejection,
       reason: redactText(rejection.reason),
       ...(rejection.source !== undefined ? { source: redactText(rejection.source) } : {}),

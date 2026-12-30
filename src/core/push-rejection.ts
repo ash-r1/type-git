@@ -117,3 +117,35 @@ export function parsePushRejections(stderr: string): GitPushRejection[] {
   }
   return rejections;
 }
+
+// `git push --porcelain` writes the status lines to stdout instead: `!\t<src>:<dst>\t[rejected]
+// (<reason>)`, with full ref names and `(delete)` or nothing as the source of a deletion
+// (transport.c, print_ref_status). The source is a ref name or `(delete)`, so the last colon
+// before the second tab separates it.
+const LINE_BREAK = /\r\n|\n/;
+const PORCELAIN_STATUS = /^\[(rejected|remote rejected|remote failure)\](?: \((.*)\))?$/s;
+
+/** The refs that a `git push --porcelain` reports as rejected on `stdout`, in Git's order. */
+export function parsePorcelainPushRejections(stdout: string): GitPushRejection[] {
+  const rejections: GitPushRejection[] = [];
+  for (const line of stdout.split(LINE_BREAK)) {
+    const fields = line.split('\t');
+    if (fields.length !== 3 || fields[0] !== '!') {
+      continue;
+    }
+    const refs = fields[1] as string;
+    const colon = refs.lastIndexOf(':');
+    const status = PORCELAIN_STATUS.exec(fields[2] as string);
+    if (colon === -1 || !status) {
+      continue;
+    }
+    const source = refs.slice(0, colon);
+    rejections.push({
+      ref: refs.slice(colon + 1),
+      ...(source !== '' ? { source } : {}),
+      reason: status[2] ?? '',
+      remote: status[1] !== 'rejected',
+    });
+  }
+  return rejections;
+}

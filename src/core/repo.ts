@@ -663,6 +663,49 @@ export type LogFilesEntry = Commit & {
 /**
  * Options for git fetch
  */
+/**
+ * One ref that `fetch(repo, { porcelain: true })` reports, from a line of `git fetch --porcelain`.
+ */
+export type FetchRefUpdate = {
+  /**
+   * What Git did: `'fast-forward'`, `'forced'` (a forced update), `'new'` (a new ref),
+   * `'tag-updated'`, `'pruned'` (deleted with `prune` or `pruneTags`), `'up-to-date'` (listed
+   * only with `verbose`) or `'rejected'` (Git then exits 1 and `fetch()` rejects).
+   */
+  status: 'fast-forward' | 'forced' | 'new' | 'tag-updated' | 'pruned' | 'up-to-date' | 'rejected';
+  /** Object ID before the update; `null` for a new ref. */
+  oldOid: string | null;
+  /** Object ID after the update; `null` for a pruned ref. */
+  newOid: string | null;
+  /** The local ref, in full (`refs/remotes/origin/main`, `refs/tags/v1`), or `FETCH_HEAD`. */
+  ref: string;
+};
+
+/** One ref that `push(repo, { porcelain: true })` reports, from a line of `git push --porcelain`. */
+export type PushRefUpdate = {
+  /** The push URL the line belongs to, as Git prints it after `To `. */
+  url: string;
+  /**
+   * What happened: `'fast-forward'`, `'forced'` (a forced update), `'new'` (a new ref),
+   * `'deleted'`, `'up-to-date'` or `'rejected'` (Git then exits 1 and `push()` rejects).
+   */
+  status: 'fast-forward' | 'forced' | 'new' | 'deleted' | 'up-to-date' | 'rejected';
+  /**
+   * The local side in full (`refs/heads/main`), or `null` for a deletion. A deletion with a lease
+   * prints `(delete)`, which is also `null`.
+   */
+  source: string | null;
+  /** The remote ref in full (`refs/heads/main`, `refs/tags/v1`). */
+  ref: string;
+  /**
+   * Git's summary: `[new branch]`, `[new tag]`, `[deleted]`, `[up to date]`, `[rejected]`,
+   * `[remote rejected]`, or the abbreviated range (`1a2b3c4..5d6e7f8`, `...` when forced).
+   */
+  summary: string;
+  /** Git's reason in parentheses (`non-fast-forward`, `forced update`, ...), when it gives one. */
+  reason?: string;
+};
+
 export type FetchOpts = CheckedOptions<
   {
     // Existing options
@@ -735,6 +778,14 @@ export type FetchOpts = CheckedOptions<
     recurseSubmodules?: boolean | 'yes' | 'on-demand' | 'no';
     /** Dry run - show what would be done without making changes */
     dryRun?: boolean;
+    /**
+     * Return the ref updates as a list (`--porcelain`): `fetch()` then resolves with one
+     * {@link FetchRefUpdate} per ref Git updated, in Git's order. Needs Git 2.41 or later; older
+     * Git exits with "unknown option `porcelain'". Git lists unchanged refs only with `verbose`
+     * and nothing with `quiet`, and refuses it with submodule fetching on (`recurseSubmodules`
+     * `true`, `'yes'` or `'on-demand'`).
+     */
+    porcelain?: boolean;
     /** Allow updating FETCH_HEAD. `false` (`--no-write-fetch-head`) needs Git 2.29 or later. */
     writeFetchHead?: boolean;
     /** Keep downloaded pack */
@@ -879,6 +930,13 @@ export type PushOpts = CheckedOptions<
     deleteRefs?: boolean;
     /** Dry run - show what would be pushed without pushing */
     dryRun?: boolean;
+    /**
+     * Return the ref updates as a list (`--porcelain`): `push()` then resolves with one
+     * {@link PushRefUpdate} per ref and push URL, in Git's order. Git lists nothing with `quiet`.
+     * When a ref is rejected Git still exits 1 and `push()` rejects with a `GitError` whose
+     * `pushRejections()` reads the rejected refs from Git's porcelain lines.
+     */
+    porcelain?: boolean;
     /**
      * Force only if the remote tip is included in local history. `'no'` passes
      * `--no-force-if-includes`, overriding `push.useForceIfIncludes`; `false` passes nothing and

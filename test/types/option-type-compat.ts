@@ -33,9 +33,11 @@ void git.push(repo, fromParameters);
 // The function used as a value and through a higher-order function.
 const pushFn = git.push;
 void pushFn(repo, { remote: 'origin' });
-const pushFns: Array<(r: WorktreeRepo, o?: PushOpts) => Promise<void>> = [git.push];
+// push resolves with the ref updates for `porcelain: true`, so its last overload's result is not
+// `Promise<void>`.
+const pushFns: Array<(r: WorktreeRepo, o?: PushOpts) => Promise<unknown>> = [git.push];
 void pushFns;
-async function run<A extends unknown[]>(f: (...a: A) => Promise<void>, ...args: A) {
+async function run<A extends unknown[]>(f: (...a: A) => Promise<unknown>, ...args: A) {
   await f(...args);
 }
 void run(git.push, repo, { remote: 'origin' });
