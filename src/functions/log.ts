@@ -29,10 +29,15 @@ export async function log(repo: Repo, opts?: LogOpts & ExecOpts): Promise<Commit
  * function runs.
  */
 export type LineRange<T extends string> = LogLineRangeLiteral<T> extends true ? T : never;
-/** `R` when every literal range in it is one Git may accept; a refused element becomes `never`. */
+/**
+ * `R` when every literal range in it is one Git may accept; a refused element becomes `never`, and
+ * so does an empty list, which names no range.
+ */
 type LineRanges<R> = R extends string
   ? LineRange<R>
-  : { readonly [I in keyof R]: R[I] extends string ? LineRange<R[I]> : R[I] };
+  : R extends readonly []
+    ? never
+    : { readonly [I in keyof R]: R[I] extends string ? LineRange<R[I]> : R[I] };
 
 /**
  * Get the commits that changed some lines of a file

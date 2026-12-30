@@ -95,7 +95,10 @@ describe('logLineRange', () => {
     await expect(logLineRange(repo, '0,3:b.c')).rejects.toBeInstanceOf(GitArgumentError);
     // @ts-expect-error -- an empty file name
     await expect(logLineRange(repo, ['1,3:b.c', '1,3:'])).rejects.toBeInstanceOf(GitArgumentError);
+    // @ts-expect-error -- no range at all
     await expect(logLineRange(repo, [])).rejects.toBeInstanceOf(GitArgumentError);
+    const none: string[] = [];
+    await expect(logLineRange(repo, none)).rejects.toBeInstanceOf(GitArgumentError);
     const dynamic: string = '1,+0:b.c';
     await expect(logLineRange(repo, dynamic)).rejects.toBeInstanceOf(GitArgumentError);
   });
