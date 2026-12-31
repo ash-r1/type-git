@@ -425,8 +425,9 @@ try {
 ```
 
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
-usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict),
-`error.wouldOverwriteLocalChanges()`, `error.isNotRepository()` and
+usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict;
+category `conflict`), `error.wouldOverwriteLocalChanges()` (whose `message` lists the paths Git
+names), `error.isNotRepository()` and
 `error.isRevisionNotFound()` (a revision, branch or ref that does not exist) tell the common
 refusals apart. `category` is read from Git's English messages and is `'unknown'` when none
 matches.
