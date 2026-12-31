@@ -19,3 +19,8 @@ The other numeric options with this check (`deepen`, `depth` and `jobs` of `fetc
 2147483647, the range of a C `int` that every build reads alike; before, any safe integer passed,
 and Git read a larger one according to its build (`fetch({ deepen: 4294967297 })` deepened by 1
 on some and failed on others).
+
+The error for a value that a common 64-bit build accepts but another build refuses names that
+build (for example `blob:limit=4g` and "a 32-bit C long"). `init({ shared })` also refuses a mode
+outside the range of a C `int` (such as `2 ** 32 + 0o660`), which a 64-bit `long` cuts to its low
+32 bits and a 32-bit one saturates.

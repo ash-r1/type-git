@@ -140,6 +140,10 @@ describe('option constraints against independent Git executions', () => {
       0o400,
       0o044,
       0o1600,
+      -1,
+      -0o177,
+      2 ** 31 - 1,
+      -(2 ** 31),
       1.5,
     ] as const) {
       const spelled =
@@ -159,6 +163,15 @@ describe('option constraints against independent Git executions', () => {
           GitArgumentError,
         );
       }
+    }
+    // Outside the C int range, a 64-bit long keeps the low 32 bits of the mode and a 32-bit one
+    // saturates it, so the same value means different modes: refused before Git runs.
+    for (const shared of [2 ** 31 + 0o600, 2 ** 32 + 0o660, -(2 ** 31) - 1]) {
+      const directory = target();
+      await expect(tg.init(git, directory, { shared }), String(shared)).rejects.toThrow(
+        'init: shared must be from',
+      );
+      expect(existsSync(directory)).toBe(false);
     }
     // check_refname_format of refs/heads/<name> decides the initial branch; Git refuses a bad
     // name only after creating the repository files, so type-git refuses it before running.

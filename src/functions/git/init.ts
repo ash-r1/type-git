@@ -64,6 +64,14 @@ export async function init(
   const baseRunner = contextRunner(ctx);
   const runner = baseRunner.forCall(opts?.env);
   validateOptions('init', opts);
+  // Git reads the octal mode with strtol into a long and stores it in an int: a 64-bit long keeps
+  // the low 32 bits of a larger mode, a 32-bit one saturates it, so builds read it differently.
+  const shared = opts?.shared;
+  if (typeof shared === 'number' && (shared < -(2 ** 31) || shared > 2 ** 31 - 1)) {
+    throw new GitArgumentError(
+      `init: shared must be from -0o20000000000 to 0o17777777777; Git builds read 0o${shared.toString(8)} differently.`,
+    );
+  }
   if (path === '') {
     throw new GitArgumentError('init: path must not be empty; Git cannot create an empty path.');
   }

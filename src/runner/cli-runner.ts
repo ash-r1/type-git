@@ -1230,14 +1230,37 @@ export class CliRunner {
         for (const negativeMagnitudes of [false, true]) {
           const profile = { longBits, negativeMagnitudes, depthAtoiBits };
           try {
-            checkOptions(name, options, { ...profile, unsignedChar: true });
+            try {
+              checkOptions(name, options, { ...profile, unsignedChar: true });
+            } catch (error) {
+              // A filter byte that only an unsigned-char build accepts is left to Git, which
+              // refuses it while parsing its options, before any transfer; the other check still
+              // applies.
+              if (!(error instanceof GitArgumentError)) {
+                throw error;
+              }
+              checkOptions(name, options, { ...profile, unsignedChar: false });
+            }
           } catch (error) {
-            // A filter byte that only an unsigned-char build accepts is left to Git, which refuses
-            // it while parsing its options, before any transfer; the other check still applies.
-            if (!(error instanceof GitArgumentError)) {
+            // The first profile is a common 64-bit build; a value it accepts that another build
+            // refuses is refused here with the reason, since the light API does not probe Git.
+            if (
+              !(error instanceof GitArgumentError) ||
+              (depthAtoiBits === 64 && longBits === 64 && !negativeMagnitudes)
+            ) {
               throw error;
             }
-            checkOptions(name, options, { ...profile, unsignedChar: false });
+            const build =
+              longBits === 32
+                ? 'a 32-bit C long (as on Windows)'
+                : negativeMagnitudes
+                  ? 'a build that reads a negative size such as -0 as a size'
+                  : 'a saturating 32-bit atoi for --depth';
+            throw new GitArgumentError(
+              `${error.message} Some Git builds accept this value, but one with ${build} ` +
+                'refuses it or reads it differently, so type-git refuses it on every build; ' +
+                'pass it with raw() or type-git/strict, which probe the build.',
+            );
           }
         }
       }

@@ -1748,6 +1748,23 @@ describe('selected unsigned magnitude sign policy', () => {
 });
 
 describe('convenience filter validation failure guard', () => {
+  it('names the build that refuses a filter size of 4 GiB or more, without starting Git', async () => {
+    const adapters = createMockAdapters();
+    const runner = new CliRunner(adapters);
+    for (const filter of ['blob:limit=4g', 'blob:limit=4294967296', 'tree:4294967296']) {
+      await expect(
+        runner.validateFilterOptions({ type: 'global' }, 'clone', { filter }),
+        filter,
+      ).rejects.toThrow(
+        /supported Git filter grammar\. Some Git builds accept this value, but one with a 32-bit C long/,
+      );
+    }
+    await expect(
+      runner.validateFilterOptions({ type: 'global' }, 'clone', { filter: 'blob:limit=3g' }),
+    ).resolves.toBeUndefined();
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
   it('refuses a filter size whose sign rule depends on the build, without starting Git', async () => {
     const adapters = createMockAdapters();
     await expect(
