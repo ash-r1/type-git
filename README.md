@@ -687,7 +687,10 @@ lists what each API level checks and what stays the caller's responsibility.
   `GIT_TEXTDOMAINDIR` at a path that cannot be a directory. Git then also skips `LC_TIME`, and
   Git before 2.39 skips `LC_CTYPE`. Put `localizedMessages: true` in the context or pass it to
   `openRepo()` to keep Git's translations; translated messages then leave the category
-  `unknown`.
+  `unknown`. git-lfs 3 picks its own translations from `LC_ALL`, `LC_MESSAGES` and `LANG` and
+  ignores `GIT_TEXTDOMAINDIR`, so type-git does not stop them; git-lfs 3.8.1 ships one Spanish
+  message (for `git lfs filter-process` started by hand) and no translation of the messages
+  `category` is read from.
 
 **Untrusted repositories** (`openRepo(ctx, path, { untrusted: true })`)
 

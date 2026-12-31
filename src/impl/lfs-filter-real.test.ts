@@ -36,6 +36,20 @@ function detectGitLfs(): boolean {
 
 const HAS_GIT_LFS = detectGitLfs();
 
+/**
+ * Git LFS 2 (checked with 2.13.3) matches every file with an empty pattern, or one of separators
+ * only, where Git LFS 3 matches nothing; type-git refuses such patterns with either.
+ */
+function gitLfsMajor(): number {
+  try {
+    const out = execFileSync('git', ['lfs', 'version'], { encoding: 'utf8' });
+    return Number(/git-lfs\/(\d+)\./.exec(out)?.[1] ?? 3);
+  } catch {
+    return 3;
+  }
+}
+const EMPTY_MATCHES_ALL = HAS_GIT_LFS && gitLfsMajor() < 3;
+
 if (REQUIRE_LFS && !HAS_GIT_LFS) {
   throw new Error('TYPE_GIT_REQUIRE_LFS=true but `git lfs version` failed: install git-lfs');
 }
@@ -46,10 +60,16 @@ const FILES = ['a.bin', 'd/b.bin', '\uFEFFa.bin', ' s.bin', 'c.txt'];
 type Reading =
   /** Git LFS reads the filter as no filter: both options select every file. */
   | { kind: 'no filter' }
-  /** Git LFS reduces a pattern to an empty one: include selects nothing, exclude every file. */
+  /**
+   * Git LFS reduces a pattern to an empty one: include selects nothing, exclude every file (Git
+   * LFS 3), or both options match every file (Git LFS 2, see EMPTY_MATCHES_ALL).
+   */
   | { kind: 'nothing' }
-  /** Git LFS trims or drops part of the filter: it selects what `value` selects. */
-  | { kind: 'like'; value: string }
+  /**
+   * Git LFS trims or drops part of the filter: it selects what `value` selects. With `empty`, the
+   * dropped part is an empty pattern, which Git LFS 2 reads as matching every file.
+   */
+  | { kind: 'like'; value: string; empty?: true }
   /** Git LFS applies the patterns as written; include selects `files`. */
   | { kind: 'as written'; files: string[] };
 
@@ -65,14 +85,19 @@ const CASES: [string, string | string[], Reading][] = [
   ['a separator alone', '/', { kind: 'nothing' }],
   ['a backslash alone', '\\', { kind: 'nothing' }],
   ['a list item of a separator alone', ['/'], { kind: 'nothing' }],
-  ['a list item naming a file that starts with a space', [' s.bin'], { kind: 'nothing' }],
-  ['a trailing comma', '*.bin,', { kind: 'like', value: '*.bin' }],
-  ['a separator pattern after a comma', '*.bin, /', { kind: 'like', value: '*.bin' }],
+  [
+    'a list item naming a file that starts with a space',
+    [' s.bin'],
+    { kind: 'like', value: 's.bin' },
+  ],
+  ['a trailing comma', '*.bin,', { kind: 'like', value: '*.bin', empty: true }],
+  ['a separator pattern after a comma', '*.bin, /', { kind: 'like', value: '*.bin', empty: true }],
   ['a list item with a leading space', [' a.bin'], { kind: 'like', value: 'a.bin' }],
   ['a list item with a trailing U+0085', ['a.bin\u0085'], { kind: 'like', value: 'a.bin' }],
   ['a plain pattern', 'a.bin', { kind: 'as written', files: ['a.bin'] }],
   ['a directory with two separators', 'd//', { kind: 'as written', files: ['d/b.bin'] }],
-  ['two separators, of which one is stripped', '//', { kind: 'as written', files: [] }],
+  ['two separators', '//', { kind: 'nothing' }],
+  ['a slash and a backslash', '/\\', { kind: 'nothing' }],
   ['U+FEFF alone, which Go keeps', '\uFEFF', { kind: 'as written', files: [] }],
   ['a leading U+FEFF', '\uFEFFa.bin', { kind: 'as written', files: ['\uFEFFa.bin'] }],
   ['a list', ['a.bin', '\uFEFFa.bin'], { kind: 'as written', files: ['a.bin', '\uFEFFa.bin'] }],
@@ -154,12 +179,17 @@ describe.skipIf(!HAS_GIT_LFS)('Git LFS filters against real git-lfs', () => {
           expect(excluded).toEqual(all);
           break;
         case 'nothing':
-          expect(included).toEqual([]);
-          expect(excluded).toEqual(all);
+          expect(included).toEqual(EMPTY_MATCHES_ALL ? all : []);
+          expect(excluded).toEqual(EMPTY_MATCHES_ALL ? [] : all);
           break;
         case 'like':
-          expect(included).toEqual(lfsSelects('--include', reading.value));
-          expect(excluded).toEqual(lfsSelects('--exclude', reading.value));
+          if (reading.empty && EMPTY_MATCHES_ALL) {
+            expect(included).toEqual(all);
+            expect(excluded).toEqual([]);
+          } else {
+            expect(included).toEqual(lfsSelects('--include', reading.value));
+            expect(excluded).toEqual(lfsSelects('--exclude', reading.value));
+          }
           break;
         case 'as written':
           expect(included).toEqual([...reading.files].sort());
