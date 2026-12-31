@@ -17,6 +17,7 @@ import { EXEC_OPTION_KEYS, optionKeys, refusedKeys, snapshotOptions } from './op
 const FETCH_OPTION_KEYS = [
   ...optionKeys<FetchOpts>({
     remote: true,
+    remotes: true,
     refspec: true,
     prune: true,
     tags: true,
@@ -74,6 +75,7 @@ export async function fetch(
     opts?.remote === undefined
       ? undefined
       : checkedOperand('fetch', 'remote', fetchRemote(opts.remote));
+  const remotes = opts?.remotes === undefined ? undefined : fetchRemotes(opts.remotes);
   // An empty refspec is passed on: `git fetch <remote> ''` fetches the remote's HEAD into
   // FETCH_HEAD only, which differs from leaving refspec out.
   const refspecs =
@@ -128,8 +130,6 @@ export async function fetch(
   if (opts?.force) {
     args.push('--force');
   }
-
-  // Multiple remotes
 
   // Prune options
   checkedBooleanOrNo('fetch', 'prune', opts?.prune);
@@ -291,6 +291,10 @@ export async function fetch(
   // Remote and refspec (must be last)
   if (remote) {
     args.push(remote);
+  }
+
+  if (remotes) {
+    args.push('--multiple', ...remotes);
   }
 
   args.push(...refspecs);
@@ -527,6 +531,23 @@ export async function push(
     onLfsProgress,
   });
   return porcelain ? parsePushPorcelain(result.stdout) : undefined;
+}
+
+/** The `--multiple` remotes, refused when the list or a name is empty or a name looks like an option. */
+function fetchRemotes(value: readonly string[]): string[] {
+  const remotes = checkedOperands('fetch', 'remotes', value);
+  if (remotes.includes('')) {
+    throw new GitArgumentError(
+      "fetch: remotes must not contain an empty name; git fetch --multiple '' names no remote.",
+    );
+  }
+  if (remotes.length === 0) {
+    throw new GitArgumentError(
+      'fetch: remotes must name at least one remote or group; git fetch --multiple alone fetches ' +
+        'the default remote. Leave remotes out to fetch from the default remote.',
+    );
+  }
+  return remotes;
 }
 
 /** The fetch remote, refused when empty: Git 2.56 and later fetch nothing and still exit 0. */

@@ -27,20 +27,15 @@ import { checkedPathList } from './shared.js';
  * Wraps: `git submodule status`
  *
  * Each entry is one line of `git submodule status`: the state its first character shows, the
- * commit, and the rest of the line as Git printed it (`pathAndDescribe`). Git prints the path
- * unquoted and a checked-out submodule's line ends with ` (<describe>)`, whose name comes from a
- * tag object and can hold spaces and ` (`, so the path and the describe part are not split. For an
- * `uninitialized` or `conflict` entry the rest is the path alone. When you need the paths
- * themselves, list the gitlinks of the index from a handle on the top-level directory:
- * `raw(repo, ['ls-files', '-z', '--stage'])`, keeping the records whose mode is `160000` (an
- * unmerged gitlink has one record per stage). Names, URLs and branches live in `.gitmodules`;
- * read them with `configGet`/`configList` on that file. A path that holds a newline (possible
- * only through a hand-edited `.gitmodules`) cannot be read from this output: its remainder
- * continues on lines of its own, which reject with a `ParseError`, are skipped when empty, or
- * read as further entries when they look like status lines. When the rest of the line is not valid
- * UTF-8, `pathAndDescribe` is that text in Git's C-quoted form (`"s\351 (v1.0)"`), as the
- * functions that return file names give such a name, so its bytes can be read back. The whole field
- * is quoted then, also when only the describe part (a tag name) is not UTF-8.
+ * commit, the path and, for a checked-out submodule, the describe name Git prints after the path
+ * as ` (<describe>)`. Git prints both unquoted, so they are split at the last ` (` (see
+ * {@link SubmoduleInfo} for the rare names that cannot be split this way). Names, URLs and
+ * branches live in `.gitmodules`; read them with `configGet`/`configList` on that file. A path
+ * that holds a newline (possible only through a hand-edited `.gitmodules`) cannot be read from
+ * this output: its remainder continues on lines of its own, which reject with a `ParseError`, are
+ * skipped when empty, or read as further entries when they look like status lines. A path or
+ * describe name that is not valid UTF-8 comes back in Git's C-quoted form (`"s\351"`), as the
+ * functions that return file names give such a name, so its bytes can be read back.
  */
 export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
@@ -57,9 +52,8 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
     }
     // Format: <state><object ID> <path>[ (<describe>)]
     const head = /^([ +\-U])([a-f0-9]{40}(?:[a-f0-9]{24})?) /.exec(line);
-    // A field that is not valid UTF-8 comes back in Git's quoted form, as file names do.
-    const pathAndDescribe = head ? pathText(line.slice(head[0].length)) : '';
-    if (!head || pathAndDescribe === '') {
+    const rest = head ? line.slice(head[0].length) : '';
+    if (!head || rest === '') {
       // A line that no state starts, such as the rest of a path that holds a newline.
       throw new GitError(
         'ParseError',
@@ -68,12 +62,27 @@ export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promis
       );
     }
     const state = SUBMODULE_STATES[head[1] as string] as SubmoduleState;
-    // A conflicted gitlink is printed with the null object ID, which names no commit.
-    submodules.push(
-      state === 'conflict'
-        ? { state, pathAndDescribe }
-        : { state, commit: head[2] as string, pathAndDescribe },
-    );
+    const commit = head[2] as string;
+    // A field that is not valid UTF-8 comes back in Git's quoted form, as file names do.
+    if (state === 'conflict') {
+      // A conflicted gitlink is printed with the null object ID, which names no commit.
+      submodules.push({ state, path: pathText(rest) });
+    } else if (state === 'uninitialized') {
+      submodules.push({ state, commit, path: pathText(rest) });
+    } else {
+      // print_status (builtin/submodule--helper.c) adds ` (<describe>)` when it finds a name.
+      const open = rest.endsWith(')') ? rest.lastIndexOf(' (') : -1;
+      submodules.push(
+        open > 0
+          ? {
+              state,
+              commit,
+              path: pathText(rest.slice(0, open)),
+              describe: pathText(rest.slice(open + 2, -1)),
+            }
+          : { state, commit, path: pathText(rest) },
+      );
+    }
   }
   return submodules;
 }
@@ -111,6 +120,7 @@ export async function submoduleInit(
 
 const SUBMODULE_UPDATE_KEYS = [
   ...optionKeys<SubmoduleOpts>({
+    paths: true,
     recursive: true,
     init: true,
     remote: true,
@@ -224,6 +234,13 @@ export async function submoduleUpdate(
   // --progress.
   if (opts?.onProgress) {
     args.push('--progress');
+  }
+
+  // A string spread into argv would become one path per character, such as `.` for every one.
+  const paths =
+    opts?.paths === undefined ? [] : checkedPathList('submoduleUpdate', 'paths', opts.paths);
+  if (paths.length > 0) {
+    args.push('--', ...paths);
   }
 
   await runner.runOrThrow(context, args, {

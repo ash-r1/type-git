@@ -414,7 +414,14 @@ export type Commit = {
     email: string;
     timestamp: number;
   };
+  /**
+   * The first paragraph of the message (Git's `%s`), its lines joined with spaces
+   */
   subject: string;
+  /**
+   * The message after the subject paragraph (Git's `%b`), as Git stores it: it ends with a
+   * newline (`'Body\n'`), and is `''` when the message has only a subject
+   */
   body: string;
   /**
    * Refs that decorate this commit, in Git's order. Present only when `log()` ran with
@@ -669,10 +676,31 @@ export type FetchOpts = CheckedOptions<
   {
     // Existing options
     /**
-     * Remote name to fetch from. An empty name is refused: Git fetches nothing and still
-     * exits 0, so the call would look like a successful fetch.
+     * Remote name to fetch from, or a remote group (`remotes.<group>`), which Git fetches like
+     * `remotes` and refuses together with `refspec`. An empty name is refused: Git fetches nothing
+     * and still exits 0, so the call would look like a successful fetch.
      */
     remote?: string;
+    /**
+     * Fetch from these remotes or remote groups (`remotes.<group>`) in one `git fetch --multiple`.
+     * Git fetches each one in its own child `git fetch`, in parallel with `jobs`, and passes on
+     * only some options: `dryRun`, `prune`, `pruneTags`, `updateHeadOk`, `force`, `keep`,
+     * `recurseSubmodules` (`false`/`'no'` from Git 2.41), `tags`, `noTags`, `verbose`, `quiet`
+     * and `porcelain`, plus `ipv4`/`ipv6` from Git 2.29, `writeFetchHead: false` from 2.41 and
+     * `serverOption` from 2.48. The parent still applies `append`, `writeCommitGraph`,
+     * `autoMaintenance` and `jobs`, and still checks `depth`, `deepen` and `unshallow` (Git
+     * refuses `unshallow` in a complete repository), but the child fetches get none of the
+     * shallow options, `refetch`, `setUpstream`, `prefetch`, `negotiationTip` or
+     * `showForcedUpdates`, so those have no effect. The same holds with `all` or a group in
+     * `remote`, and with a single remote in `remotes`. A remote named twice (also through a
+     * group) is fetched twice.
+     *
+     * Git refuses `atomic` and `filter` here, and reads every word as a remote, so `remote`, `all`
+     * and `refspec` cannot be combined with it. An empty list is refused, as `git fetch
+     * --multiple` alone fetches the default remote, and so is an empty name. A name that is
+     * neither a remote nor a group makes Git exit with "no such remote or remote group".
+     */
+    remotes?: string[];
     /** Refspec(s) to fetch */
     refspec?: string | string[];
     /**
@@ -1599,9 +1627,16 @@ export type CommitOpts = CheckedOptions<
     signoff?: boolean;
     /** How to clean up the commit message */
     cleanup?: 'strip' | 'whitespace' | 'verbatim' | 'scissors' | 'default';
-    /** Before committing, also stage specified paths */
+    /**
+     * Paths to commit, as `git commit -- <paths>`: by default only their current working-tree
+     * contents are committed and other staged changes stay staged (`--only`); with `include`
+     * they are staged on top of the index. Cannot be combined with `all`, a nonempty
+     * `pathspecFromFile` or a `reword:` fixup.
+     */
+    paths?: string[];
+    /** Before committing, also stage the given paths (`paths` or `pathspecFromFile`) */
     include?: boolean;
-    /** Commit only specified paths, ignoring staged changes */
+    /** Commit only the given paths (`paths` or `pathspecFromFile`), ignoring staged changes */
     only?: boolean;
     /** Bypass post-rewrite hook */
     noPostRewrite?: boolean;
@@ -2155,6 +2190,13 @@ export type ResetOpts = CheckedOptions<
      * only with `mode: 'mixed'` or no mode
      */
     intentToAdd?: boolean;
+    /**
+     * Paths whose index entries are reset to `target` (HEAD when `target` is left out), as
+     * `git reset [<target>] -- <paths>`; the working tree and HEAD are left alone. Leave `mode`
+     * out: Git refuses soft, hard, merge and keep with paths, and accepts `mode: 'mixed'` with
+     * a deprecation warning on stderr. Cannot be combined with a nonempty `pathspecFromFile`.
+     */
+    paths?: string[];
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
     /**
@@ -2448,8 +2490,8 @@ export type TagInfo = {
    */
   commit: string;
   /**
-   * The tag message as Git stores it, without the signature of a signed tag and with the closing
-   * line ending removed
+   * The tag message as Git stores it, closing line ending included (`'Release 1.0\n'`, as
+   * `Commit.body` keeps it), without the signature of a signed tag
    */
   message?: string;
   /**
@@ -3199,6 +3241,12 @@ export type RevParsePathOpts = {
  */
 export type SubmoduleOpts = CheckedOptions<
   {
+    /**
+     * Update only the submodules at these paths (`-- <path>...`), such as
+     * `{ init: true, paths: ['vendor/lib'] }`; all submodules when omitted or empty. A path that
+     * is not a submodule makes Git fail with "did not match any file(s) known to git".
+     */
+    paths?: string[];
     /** Recursive operation */
     recursive?: boolean;
     /** Initialize submodules */
@@ -3356,31 +3404,48 @@ export type SubmoduleSetBranchOpts<Branch extends string = string> = {
 };
 
 /**
- * One line of `git submodule status`. The state and the commit are split off; the rest of the line
- * is kept as Git printed it, because Git prints the path unquoted and a describe name can hold
- * spaces and ` (`, so the two cannot always be told apart.
+ * One line of `git submodule status`: the state, the commit, the path and, for a checked-out
+ * submodule, the describe name Git prints after it.
+ *
+ * Git prints `<path> (<describe>)` without quoting either part, so the two are split at the last
+ * ` (` of a line that ends with `)`. That is exact unless the describe name itself holds ` (`
+ * (only the name inside a tag object can, as `git describe` prints that name and a ref name
+ * cannot hold a space), or Git found no name at all (it then prints the path alone) and the path
+ * ends with ` (...)`. Git 2.25 lists a submodule that is initialized but not checked out (its
+ * directory empty) as current with no name, so on that release a path ending with ` (...)` is
+ * misread there; Git 2.26 and later list such a submodule as `uninitialized`.
  */
 export type SubmoduleInfo =
   | {
       /**
-       * State from the line's first character: `current` (space), `modified` (`+`, the
-       * checked-out commit differs from the recorded one) or `uninitialized` (`-`)
+       * State from the line's first character: `current` (space) or `modified` (`+`, the
+       * checked-out commit differs from the recorded one)
        */
-      state: Exclude<SubmoduleState, 'conflict'>;
-      /** Commit Git prints: the checked-out commit, or the recorded one when not initialized */
+      state: 'current' | 'modified';
+      /** The checked-out commit */
       commit: string;
+      /** The path, relative to the repository handle's directory, as Git prints it */
+      path: string;
       /**
-       * The rest of the line as Git printed it: the path, relative to the repository handle's
-       * directory, followed for a checked-out submodule by ` (<describe>)`. For `uninitialized`
-       * Git prints the path alone.
+       * The name `git describe` gives the checked-out commit (`git describe`, then `--tags`,
+       * `--contains` and `--all --always`), such as `v1.0-2-g1a2b3c4` or `heads/main`; absent
+       * when Git found none
        */
-      pathAndDescribe: string;
+      describe?: string;
+    }
+  | {
+      /** The submodule is not initialized (`-`) */
+      state: 'uninitialized';
+      /** The commit recorded in the superproject */
+      commit: string;
+      /** The path, relative to the repository handle's directory, as Git prints it */
+      path: string;
     }
   | {
       /** The gitlink has merge conflicts (`U`); Git prints no commit for it */
       state: 'conflict';
-      /** The rest of the line as Git printed it, which for this state is the path alone */
-      pathAndDescribe: string;
+      /** The path, relative to the repository handle's directory, as Git prints it */
+      path: string;
     };
 
 /** The state `git submodule status` shows in a line's first character */
@@ -4370,12 +4435,52 @@ export type HasDiffOpts = {
 export type RemoteUrlOpts = {
   /** Target push URL instead of fetch URL */
   push?: boolean | undefined;
-};
+} & (
+  | {
+      /**
+       * Add `url` as one more URL (`--add`) instead of replacing the URL. With `push`, the remote
+       * then pushes to every push URL.
+       */
+      add?: boolean | undefined;
+      delete?: false | undefined;
+      oldUrl?: undefined;
+    }
+  | {
+      /**
+       * Remove every URL that matches `url`, read as a POSIX extended regular expression
+       * (`--delete`), such as `'example\\.com'`. Git fails with "could not unset" when none
+       * matches, and refuses to remove every fetch URL ("Will not delete all non-push URLs").
+       * With `push` it removes push URLs, all of them too (Git then pushes to the fetch URL).
+       */
+      delete?: boolean | undefined;
+      add?: false | undefined;
+      oldUrl?: undefined;
+    }
+  | {
+      add?: false | undefined;
+      delete?: false | undefined;
+      /**
+       * Replace only the URL that matches this POSIX extended regular expression
+       * (`set-url <name> <url> <oldUrl>`); Git fails with "No such URL found" when none matches,
+       * and with "could not set" when several do. Without it, Git replaces the URL, and fails
+       * ("could not set") when the remote has several: pass `oldUrl` to choose one.
+       */
+      oldUrl?: string | undefined;
+    }
+);
 
 /**
  * Options for `remote.getUrl()`
  */
-export type RemoteGetUrlOpts = RemoteUrlOpts & {
+export type RemoteGetUrlOpts = {
+  /** Read the push URLs (the fetch URL when there is no push URL) instead of the fetch URLs */
+  push?: boolean | undefined;
+  /**
+   * Return every URL as an array (`--all`), in configuration order, instead of the first one.
+   * Git prints one URL per line without quoting, so a URL that holds a line break (Git takes
+   * one in a configured URL) comes back as several entries.
+   */
+  all?: boolean | undefined;
   /**
    * Return `undefined` instead of throwing when the remote is not configured in this repository's
    * configuration (Git exits with 2 and `No such remote`). A remote defined only in the global or

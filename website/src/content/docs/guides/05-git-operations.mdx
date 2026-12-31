@@ -213,6 +213,20 @@ try {
 Git refuses `fetch --porcelain` with submodule recursion, so the types and
 the call refuse `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'`.
 
+### Fetching from several remotes
+
+`remote` takes one remote or a remote group (`remotes.<group>` in the configuration). To name
+several remotes or groups in one call, pass `remotes`, which runs `git fetch --multiple`:
+
+```typescript
+await git.fetch(repo, { remotes: ['origin', 'upstream'], jobs: 2, prune: true });
+```
+
+Git fetches each remote in a child `git fetch` and passes on only some options (`prune`, `force`,
+`tags`, `porcelain` and a few more, listed on `FetchOpts.remotes`). Others, such as `depth`, have
+no effect, the same as with `all: true`. Git refuses `atomic` and `filter` with `--multiple`, so
+the types and the call refuse them with `remotes`, as they refuse `remote`, `all` and `refspec`.
+
 ## Function Index
 
 Every runtime export (functions, classes and values; types are in the API reference), grouped

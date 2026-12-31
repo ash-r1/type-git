@@ -63,7 +63,7 @@ describe('tagShow', () => {
     const object = await run(['hash-object', '-t', 'tag', '-w', file]);
     await run(['update-ref', 'refs/tags/signed', object]);
     const tag = await tagShow(repo, 'signed');
-    expect(tag?.message).toBe('Signed release\n\nbody');
+    expect(tag?.message).toBe('Signed release\n\nbody\n');
     expect(tag?.signature).toBe(signature);
     // An unsigned tag has no signature.
     await run(['tag', '-a', 'unsigned', '-m', 'plain']);
@@ -80,7 +80,7 @@ describe('tagShow', () => {
       await run(['hash-object', '-t', 'tag', '-w', file]),
     ]);
     const tagQuoted = await tagShow(repo, 'quoted');
-    expect(tagQuoted?.message).toBe(quoted.slice(0, -1));
+    expect(tagQuoted?.message).toBe(quoted);
     expect(tagQuoted?.signature).toBe(signature);
   });
 
@@ -98,10 +98,10 @@ describe('tagShow', () => {
     ]);
     const tag = await tagShow(repo, 'sshsigned');
     if (gitAtLeast(2, 34)) {
-      expect(tag?.message).toBe('SSH release');
+      expect(tag?.message).toBe('SSH release\n');
       expect(tag?.signature).toBe(signature);
     } else {
-      expect(tag?.message).toBe(`SSH release\n${signature.slice(0, -1)}`);
+      expect(tag?.message).toBe(`SSH release\n${signature}`);
       expect(tag).not.toHaveProperty('signature');
     }
   });
@@ -115,7 +115,7 @@ describe('tagShow', () => {
       peeled: head,
       commit: head,
       annotated: true,
-      message: 'Release 1\n\nbody line',
+      message: 'Release 1\n\nbody line\n',
       tagger: {
         name: 'Tagger Name',
         email: 'tagger@example.com',

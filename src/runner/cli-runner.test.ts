@@ -263,6 +263,47 @@ describe('CliRunner', () => {
       expect(error?.message).toBe('pathspec did not match any files');
     });
 
+    it('reads the error line before the closing line of cherry-pick and revert', () => {
+      for (const command of ['cherry-pick', 'revert']) {
+        const error = runner.mapError(
+          {
+            stdout: '',
+            stderr: `error: commit 1a2b is a merge but no -m option was given.\nfatal: ${command} failed\n`,
+            exitCode: 128,
+            aborted: false,
+          },
+          context,
+          ['git', command, 'HEAD'],
+        );
+        expect(error?.message).toBe('commit 1a2b is a merge but no -m option was given.');
+      }
+      // An `error:` inside an earlier warning line is not the reason.
+      const warned = runner.mapError(
+        {
+          stdout: '',
+          stderr:
+            'warning: hook said error: lint\nerror: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\nfatal: cherry-pick failed\n',
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'cherry-pick', 'HEAD'],
+      );
+      expect(warned?.message).toBe('your local changes would be overwritten by cherry-pick.');
+      // Any other fatal line still wins over an earlier error line.
+      const other = runner.mapError(
+        {
+          stdout: '',
+          stderr: 'error: unsupported value for gpg.format: ssh\nfatal: bad config variable\n',
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'revert', 'HEAD'],
+      );
+      expect(other?.message).toBe('bad config variable');
+    });
+
     it('should include context in error', () => {
       const result = { stdout: 'out', stderr: 'err', exitCode: 1, aborted: false };
       const error = runner.mapError(result, context, ['git', '-C', '/repo', 'status']);

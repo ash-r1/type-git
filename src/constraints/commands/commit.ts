@@ -60,15 +60,28 @@ export const commitConstraints = [
     reason: 'Commit --all cannot use a pathspec file.',
     source: git('builtin/commit.c'),
   },
-  // repo.commit emits no path operands and refuses an empty fixup. It forwards an empty
-  // pathspecFromFile, which Git 2.43 cannot open and newer Git ignores, so it supplies no paths.
+  // repo.commit refuses an empty fixup. It forwards an empty pathspecFromFile, which Git 2.43
+  // cannot open and newer Git ignores, so it supplies no paths.
   {
     id: 'commit.include-paths',
-    kind: 'requires',
+    kind: 'requiresAny',
     when: active('include'),
-    required: [{ key: 'pathspecFromFile', test: 'nonempty' }],
+    choices: [
+      { key: 'paths', test: 'nonempty' },
+      { key: 'pathspecFromFile', test: 'nonempty' },
+    ],
     origin: 'git',
-    reason: 'Include mode needs a pathspec file because repo.commit emits no paths.',
+    reason: 'Git dies with "No paths with --include/--only does not make sense."',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
+  },
+  {
+    id: 'commit.paths',
+    kind: 'conflicts',
+    when: { key: 'paths', test: 'nonempty' },
+    others: [active('all'), { key: 'pathspecFromFile', test: 'nonempty' }],
+    origin: 'git',
+    reason:
+      'Git refuses command-line paths with -a ("paths ... with -a does not make sense") and with a nonempty pathspec file.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
   },
   pathspecFileNulRequiresFile('commit', 'builtin/commit.c'),

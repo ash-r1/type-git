@@ -121,6 +121,30 @@ describe('submodule options', () => {
     );
   });
 
+  it('paths updates only the submodules named', async () => {
+    const two = (await init(git, path('two'), { initialBranch: 'main' })) as WorktreeRepo;
+    for (const name of ['a', 'b']) {
+      await run(two, ['submodule', 'add', `file://${upstream.workdir}`, name]);
+    }
+    await run(two, ['commit', '-m', 'add a and b']);
+    const repo = (await clone(git, `file://${two.workdir}`, path('two-clone'))) as WorktreeRepo;
+    await submoduleUpdate(repo, { init: true, paths: ['b'] });
+    expect(await exists(join(repo.workdir, 'b', '.git'))).toBe(true);
+    expect(await exists(join(repo.workdir, 'a', '.git'))).toBe(false);
+    await expect(submoduleUpdate(repo, { init: true, paths: ['nosuch'] })).rejects.toBeInstanceOf(
+      GitError,
+    );
+    await expect(
+      // @ts-expect-error -- a string would be spread into one path per character
+      submoduleUpdate(repo, { init: true, paths: 'a' }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    // After `--` a leading dash is a path, not an option.
+    await expect(submoduleUpdate(repo, { paths: ['-a'] })).rejects.toThrow(/did not match/);
+    expect(await exists(join(repo.workdir, 'a', '.git'))).toBe(false);
+    await submoduleUpdate(repo, { init: true, paths: [] });
+    expect(await exists(join(repo.workdir, 'a', '.git'))).toBe(true);
+  });
+
   it('depth clones the submodule shallow', async () => {
     const repo = await freshClone();
     await submoduleUpdate(repo, { init: true, depth: 1 });

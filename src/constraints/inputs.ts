@@ -43,7 +43,7 @@ export const INPUT_CONSTRAINTS = {
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
     },
   ],
-  // repo.commit emits no paths, and its fixup is a free string. These stay runtime checks:
+  // repo.commit's fixup is a free string. These stay runtime checks:
   // modeling them in CommitOpts multiplies the compiler's work on every caller of the type.
   commitPaths: [
     {
@@ -51,6 +51,7 @@ export const INPUT_CONSTRAINTS = {
       kind: 'requiresAny',
       when: { key: 'only', test: 'active' },
       choices: [
+        { key: 'paths', test: 'nonempty' },
         { key: 'pathspecFromFile', test: 'nonempty' },
         { key: 'allowEmpty', test: 'active' },
         { key: 'amend', test: 'active' },
@@ -68,9 +69,10 @@ export const INPUT_CONSTRAINTS = {
         { key: 'include', test: 'active' },
         { key: 'only', test: 'active' },
         { key: 'all', test: 'active' },
+        { key: 'paths', test: 'nonempty' },
       ],
       origin: 'git',
-      reason: 'A reword: fixup cannot include changed files.',
+      reason: 'A reword: fixup cannot include changed files or paths.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
     },
     // Runtime checks: in CommitOpts these exceed the compiler's union budget.
@@ -381,6 +383,7 @@ export const INPUT_DOMAINS = {
     allowEmpty: [undefined, false, true],
     amend: [undefined, false, true],
     pathspecFromFile: [undefined, '', 'paths'],
+    paths: [undefined, [], ['file']],
     fixup: [undefined, '', 'HEAD', 'amend:HEAD', 'reword:HEAD', 'Amend:HEAD', 'x:HEAD'],
     message: [undefined, '', 'm'],
     resetAuthor: [undefined, false, true],

@@ -173,6 +173,11 @@ function lfsFilter(
  * Pull LFS objects
  *
  * Wraps: `git lfs pull`
+ *
+ * git-lfs replaces the pointer files in the work tree only when Git LFS is installed for the
+ * repository (its filters configured, as `lfsInstall()` or `git lfs install` does). Otherwise
+ * it downloads the objects, leaves the pointer files, writes "Skipping object checkout, Git LFS
+ * is not installed for this repository." to stdout and exits 0, so the call resolves.
  */
 export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
@@ -905,6 +910,10 @@ export async function lfsLocks(
  * Checkout LFS files (replace pointer files with actual content)
  *
  * Wraps: `git lfs checkout`
+ *
+ * When Git LFS is not installed for the repository (see {@link lfsPull}), git-lfs leaves the
+ * pointer files, writes "Cannot checkout LFS objects, Git LFS is not installed." to stdout and
+ * exits 0, so the call resolves.
  */
 export function lfsCheckout(
   repo: WorktreeRepo,

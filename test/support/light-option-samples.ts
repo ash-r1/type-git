@@ -207,6 +207,7 @@ export const ADD = {
 export const COMMIT = {
   fixup: 'HEAD',
   include: withOptions(true, { pathspecFromFile: 'paths.txt' }),
+  paths: ['file.txt'],
   all: true,
   pathspecFromFile: 'paths.txt',
   message: 'another message',
@@ -360,6 +361,7 @@ export const FETCH = {
   unshallow: true,
   deepen: 1,
   remote: 'origin',
+  remotes: ['origin', 'upstream'],
   refspec: withOptions('main', { remote: 'origin' }),
   tags: true,
   dryRun: true,
@@ -537,6 +539,7 @@ export const RESET = {
   intentToAdd: true,
   mode: 'soft',
   pathspecFromFile: 'paths.txt',
+  paths: ['file.txt'],
   recurseSubmodules: true,
   quiet: true,
   noRefresh: true,

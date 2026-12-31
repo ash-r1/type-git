@@ -9,9 +9,9 @@
   {
     "command": "commitPaths",
     "scope": "operands",
-    "total": "2066715",
-    "accepted": "605430",
-    "nodes": 165
+    "total": "6200145",
+    "accepted": "1858698",
+    "nodes": 176
   },
   {
     "command": "restorePaths",
@@ -1225,6 +1225,12 @@
         "\"\"",
         "\"value\""
       ],
+      "remotes": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "refspec": [
         "undefined",
         "\"\"",
@@ -1452,9 +1458,9 @@
         "true"
       ]
     },
-    "total": "6198476066388664934400",
-    "accepted": "16739711599043462400",
-    "nodes": 230,
+    "total": "24793904265554659737600",
+    "accepted": "17650716311916576000",
+    "nodes": 308,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
@@ -1462,6 +1468,7 @@
       "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "fetch.all-remote": "{\"all\":true,\"remote\":\"\"}",
       "fetch.all-refspec": "{\"all\":true,\"refspec\":[]}",
+      "fetch.remotes-conflicts": "{\"remote\":\"\",\"remotes\":[]}",
       "fetch.refspec-remote": "{\"refspec\":\"\"}",
       "fetch.tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
       "fetch.unsupported": null,
@@ -1472,9 +1479,7 @@
       "fetch.deepen-range": "{\"deepen\":-1}",
       "fetch.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
       "fetch.refmap-refspec": "{\"refmap\":\"\"}",
-      "fetch.porcelain-recurseSubmodules-true": "{\"porcelain\":true,\"recurseSubmodules\":true}",
-      "fetch.porcelain-recurseSubmodules-yes": "{\"porcelain\":true,\"recurseSubmodules\":\"yes\"}",
-      "fetch.porcelain-recurseSubmodules-on-demand": "{\"porcelain\":true,\"recurseSubmodules\":\"on-demand\"}"
+      "fetch.porcelain-recurseSubmodules": "{\"porcelain\":true,\"recurseSubmodules\":true}"
     }
   },
   {
@@ -2335,6 +2340,12 @@
         "\"scissors\"",
         "\"default\""
       ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "include": [
         "undefined",
         "false",
@@ -2372,9 +2383,9 @@
         "true"
       ]
     },
-    "total": "48201307559424",
-    "accepted": "1782784733184",
-    "nodes": 243,
+    "total": "192805230237696",
+    "accepted": "5759766061056",
+    "nodes": 365,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",
       "commit.fixup-squash": "{\"fixup\":\"\",\"squash\":\"\"}",
@@ -2384,6 +2395,7 @@
       "commit.author-reset": "{\"author\":\"\",\"resetAuthor\":true}",
       "commit.all-pathspec-file": "{\"all\":true,\"pathspecFromFile\":\"\"}",
       "commit.include-paths": "{\"include\":true}",
+      "commit.paths": "{\"paths\":[\"\"],\"pathspecFromFile\":\"value\"}",
       "commit.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
@@ -3117,6 +3129,12 @@
         "false",
         "true"
       ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "pathspecFromFile": [
         "undefined",
         "\"\"",
@@ -3128,11 +3146,12 @@
         "true"
       ]
     },
-    "total": "5832",
-    "accepted": "3528",
-    "nodes": 25,
+    "total": "23328",
+    "accepted": "8784",
+    "nodes": 39,
     "isolatedRuleWitnesses": {
       "reset.intent-to-add-mode": "{\"intentToAdd\":true,\"mode\":\"soft\"}",
+      "reset.paths": "{\"paths\":[\"\"],\"pathspecFromFile\":\"value\"}",
       "reset.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
@@ -4198,6 +4217,12 @@
     "command": "submoduleUpdate",
     "type": "SubmoduleOpts",
     "domains": {
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "recursive": [
         "undefined",
         "false",
@@ -4298,8 +4323,8 @@
         "\"reftable\""
       ]
     },
-    "total": "2109289329",
-    "accepted": "114791256",
+    "total": "8437157316",
+    "accepted": "459165024",
     "nodes": 19,
     "isolatedRuleWitnesses": {
       "submoduleUpdate.filter-grammar": "{\"filter\":\"\",\"requireInit\":true}",

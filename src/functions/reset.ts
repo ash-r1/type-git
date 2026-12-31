@@ -1,8 +1,9 @@
 import { checkedBooleanOrNo, checkedRevision } from '../core/operands.js';
-import { validateOptions } from '../core/option-rules.js';
+import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { ResetOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, type NonEmptyOperand } from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { checkedPathList } from './shared.js';
 
 /** Modes `reset` turns into `--<mode>`; checked at runtime because the value names an option. */
 const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
@@ -22,6 +23,7 @@ const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
  * ```typescript
  * await git.reset(repo, 'HEAD~1', { mode: 'hard' });
  * await git.reset(repo, undefined, { mode: 'soft' });
+ * await git.reset(repo, undefined, { paths: ['src/a.ts'] }); // git reset -- src/a.ts
  * ```
  *
  * Leaving `target` out runs `git reset` (HEAD). An empty `target` is refused, as Git refuses
@@ -82,10 +84,19 @@ export async function reset(
     }
   }
 
+  const paths = opts?.paths === undefined ? [] : checkedPathList('reset', 'paths', opts.paths);
+  if (paths.length > 0) {
+    // Every listed path reaches parse_pathspec, which refuses an empty one.
+    validatePathInput('reset', [...paths], opts);
+  }
+
   if (target !== undefined) {
     // A trailing separator makes parse_args take the target as a revision even when a path
     // of the same name exists, and it keeps a pathspec file from meeting a command-line path.
-    args.push(checkedRevision('reset', 'target', target), '--');
+    args.push(checkedRevision('reset', 'target', target));
+  }
+  if (target !== undefined || paths.length > 0) {
+    args.push('--', ...paths);
   }
 
   await runner.runOrThrow(context, args, {

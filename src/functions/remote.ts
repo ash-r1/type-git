@@ -17,7 +17,7 @@ import type {
   RemoteUrlOpts,
   Repo,
 } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine, outputLines } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
@@ -190,34 +190,64 @@ export async function remoteRename(
  *
  * Wraps: `git remote get-url <name>`
  *
- * Throws `GitError` when the remote does not exist, unless `allowMissing` is `true`.
+ * Resolves with the first URL, or with `all: true` with every URL (`--all`). Throws `GitError`
+ * when the remote does not exist, unless `allowMissing` is `true`.
  */
 export function remoteGetUrl(
   repo: Repo,
   name: string,
-  opts?: RemoteGetUrlOpts & { allowMissing?: false | undefined } & ExecOpts,
+  opts: RemoteGetUrlOpts & { all: true; allowMissing?: false | undefined } & ExecOpts,
+): Promise<string[]>;
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts: RemoteGetUrlOpts & { all: true; allowMissing: true } & ExecOpts,
+): Promise<string[] | undefined>;
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts?: RemoteGetUrlOpts & {
+    all?: false | undefined;
+    allowMissing?: false | undefined;
+  } & ExecOpts,
 ): Promise<string>;
 export function remoteGetUrl(
   repo: Repo,
   name: string,
-  opts: RemoteGetUrlOpts & { allowMissing: true } & ExecOpts,
+  opts: RemoteGetUrlOpts & { all?: false | undefined; allowMissing: true } & ExecOpts,
+): Promise<string | undefined>;
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts: RemoteGetUrlOpts & { all: true } & ExecOpts,
+): Promise<string[] | undefined>;
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts: RemoteGetUrlOpts & { all?: false | undefined } & ExecOpts,
 ): Promise<string | undefined>;
 export function remoteGetUrl(
   repo: Repo,
   name: string,
   opts?: RemoteGetUrlOpts & ExecOpts,
-): Promise<string | undefined>;
+): Promise<string | string[] | undefined>;
 export async function remoteGetUrl(
   repo: Repo,
   name: string,
   opts?: RemoteGetUrlOpts & ExecOpts,
-): Promise<string | undefined> {
+): Promise<string | string[] | undefined> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'get-url'];
+  // Read once, so the argv and the result follow the same value
+  const all = opts?.all === true;
 
   if (opts?.push) {
     args.push('--push');
+  }
+
+  if (all) {
+    args.push('--all');
   }
 
   args.push(checkedOperand('remoteGetUrl', 'name', name));
@@ -245,13 +275,14 @@ export async function remoteGetUrl(
   }
   runner.checkResult(context, args, result);
 
-  return outputLine(result.stdout);
+  return all ? outputLines(result.stdout) : outputLine(result.stdout);
 }
 
 /**
  * Set remote URL
  *
- * Wraps: `git remote set-url <name> <url>`
+ * Wraps: `git remote set-url <name> <url> [<oldUrl>]`, `git remote set-url --add <name> <url>`
+ * and `git remote set-url --delete <name> <url>`
  */
 export async function remoteSetUrl(
   repo: Repo,
@@ -262,15 +293,41 @@ export async function remoteSetUrl(
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   const args = ['remote', 'set-url'];
+  const add = opts?.add === true;
+  const remove = opts?.delete === true;
+  const oldUrl = opts?.oldUrl;
+  // Git dies on --add with --delete, and prints its usage for an old URL with either.
+  if (add && remove) {
+    throw new GitArgumentError(
+      "remoteSetUrl: add and delete cannot be combined (Git: --add --delete doesn't make sense)",
+    );
+  }
+  if (oldUrl !== undefined && (add || remove)) {
+    throw new GitArgumentError(
+      'remoteSetUrl: oldUrl only replaces a URL; Git takes no old URL with --add or --delete',
+    );
+  }
 
   if (opts?.push) {
     args.push('--push');
+  }
+
+  if (add) {
+    args.push('--add');
+  }
+
+  if (remove) {
+    args.push('--delete');
   }
 
   args.push(
     checkedOperand('remoteSetUrl', 'name', name),
     checkedOperand('remoteSetUrl', 'url', url),
   );
+
+  if (oldUrl !== undefined) {
+    args.push(checkedOperand('remoteSetUrl', 'oldUrl', oldUrl));
+  }
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
