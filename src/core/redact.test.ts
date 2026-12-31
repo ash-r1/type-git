@@ -10,7 +10,13 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { cloneConfigArgs } from './clone-config.js';
 import { checkedConfigKey } from './operands.js';
-import { messageLines, redactArgv, redactArgvWord, redactText } from './redact.js';
+import {
+  messageLines,
+  redactArgv,
+  redactArgvWord,
+  redactMessageUrls,
+  redactText,
+} from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
 
@@ -233,10 +239,11 @@ describe('URL passwords that hold @, /, ? or ://', () => {
   });
 
   it('treats a key whose URL holds = as a key, and names outside git config as data', () => {
+    // The query in the key's URL is hidden like any URL query.
     expect(redactArgv(['config', '--', 'http.https://h.test/p?a=b.extraheader', 'S'])).toEqual([
       'config',
       '--',
-      'http.https://h.test/p?a=b.extraheader',
+      'http.https://h.test/p?***',
       '***',
     ]);
     expect(redactArgv(['-C', '/srv/extraheader-demo', 'status', '-z'])).toEqual([
@@ -596,6 +603,44 @@ describe('URL passwords that hold @, /, ? or ://', () => {
   it('redacts URL user information quoted in a GitArgumentError message', () => {
     expect(new GitArgumentError('bad (got "https://user:tok@host/r.git\\u0000")').message).toBe(
       'bad (got "https://***@host/r.git\\u0000")',
+    );
+  });
+});
+
+describe('URL queries, credential helper lines and inline helpers', () => {
+  it('hides the query of a URL in argv, stderr and messages', () => {
+    expect(redactArgvWord('https://h.test/r.git?access_token=tok')).toBe(
+      'https://h.test/r.git?***',
+    );
+    expect(redactArgvWord('https://u:p@h.test/r.git?t=1')).toBe('https://***@h.test/r.git?***');
+    expect(
+      redactText(
+        "error: failed to fetch 'https://s3.test/obj?X-Amz-Signature=abc&X-Amz-Expires=60': 403\n",
+      ),
+    ).toBe("error: failed to fetch 'https://s3.test/obj?***': 403\n");
+    expect(redactMessageUrls('see https://h.test/x?k=v and more')).toBe(
+      'see https://h.test/x?*** and more',
+    );
+    // A `?` outside a URL stays.
+    expect(redactText('fatal: what? no\n')).toBe('fatal: what? no\n');
+  });
+
+  it('hides the helper output Git quotes as an invalid credential line', () => {
+    expect(redactText('warning: invalid credential line: ghp_TOKEN\nfatal: x\n')).toBe(
+      'warning: invalid credential line: ***\nfatal: x\n',
+    );
+  });
+
+  it('hides the script of an inline credential helper in argv', () => {
+    expect(redactArgv(['-c', 'credential.helper=!f() { echo password=tok; }; f', 'fetch'])).toEqual(
+      ['-c', 'credential.helper=!***', 'fetch'],
+    );
+    expect(redactArgvWord('credential.https://h.test.helper=!echo password=tok')).toBe(
+      'credential.https://h.test.helper=!***',
+    );
+    // A helper that names a program is kept.
+    expect(redactArgvWord('credential.helper=store --file=/tmp/c')).toBe(
+      'credential.helper=store --file=/tmp/c',
     );
   });
 });

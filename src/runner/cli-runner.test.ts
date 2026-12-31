@@ -2035,3 +2035,34 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
     expect(await messageOf({})).toBe('Git exited with code 1');
   });
 });
+
+describe('CliRunner audit end event: credentials in stdout', () => {
+  async function endStdout(args: string[], stdout: string): Promise<string | undefined> {
+    const events: AuditEvent[] = [];
+    const runner = new CliRunner(createMockAdapters({ exitCode: 0, stdout }), {
+      audit: { onAudit: (event) => events.push(event) },
+    });
+    await runner.run({ type: 'global' }, args);
+    const end = events.find((event) => event.type === 'end');
+    return end?.type === 'end' ? end.stdout : undefined;
+  }
+
+  it('hides URL user information and queries, and extraHeader values, in the stdout it logs', async () => {
+    expect(
+      await endStdout(
+        ['remote', '-v'],
+        'origin\thttps://user:tok@h.test/r.git (fetch)\nlfs\thttps://h.test/o?sig=abc (push)\n',
+      ),
+    ).toBe('origin\thttps://***@h.test/r.git (fetch)\nlfs\thttps://h.test/o?*** (push)\n');
+    expect(
+      await endStdout(['config', '--list'], 'core.bare=false\nhttp.extraheader=Authorization: x\n'),
+    ).toBe('core.bare=false\nhttp.extraheader***\n');
+    // `git config --get http.extraHeader` prints the bare value.
+    expect(await endStdout(['config', '--get', 'http.extraHeader'], 'Authorization: x\n')).toBe(
+      '***',
+    );
+    expect(await endStdout(['-C', '/r', 'config', 'get', 'http.extraheader'], '')).toBe('');
+    // Other output is reported as it is.
+    expect(await endStdout(['log', '--oneline'], 'abc1234 subject\n')).toBe('abc1234 subject\n');
+  });
+});

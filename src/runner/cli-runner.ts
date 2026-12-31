@@ -27,7 +27,14 @@ import {
   rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
-import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
+import {
+  messageLines,
+  REDACTED,
+  redactArgv,
+  redactMessageUrls,
+  redactStdout,
+  redactText,
+} from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -306,6 +313,42 @@ function processProgressLine(
  * Whether `args` run `git credential fill`, whose output holds a user name and password.
  * Global options before the subcommand are skipped (`-c k=v`, `-C dir` and the like).
  */
+/**
+ * Whether `args` run `git config` with a word that names an `extraHeader` (a key, a name pattern):
+ * its standard output is then a header value, with no key beside it to show what it is.
+ */
+export function readsExtraHeader(args: readonly string[]): boolean {
+  return commandWord(args) === 'config' && args.some((word) => /extraheader/i.test(word));
+}
+
+/** The first word of `args` that is not one of Git's global options (or their values). */
+function commandWord(args: readonly string[]): string | undefined {
+  for (let index = 0; index < args.length; index++) {
+    const word = args[index] as string;
+    if (GLOBAL_OPTIONS_WITH_VALUE.has(word)) {
+      index++;
+      continue;
+    }
+    if (!word.startsWith('-')) {
+      return word;
+    }
+  }
+  return undefined;
+}
+
+/** Git's global options that take their value as the next word (git.c handle_options). */
+const GLOBAL_OPTIONS_WITH_VALUE = new Set([
+  '-c',
+  '-C',
+  '--config-env',
+  '--git-dir',
+  '--work-tree',
+  '--namespace',
+  '--super-prefix',
+  '--shallow-file',
+  '--attr-source',
+]);
+
 export function printsCredential(args: readonly string[]): boolean {
   // Git's global options that take their value as the next word (git.c handle_options).
   const withValue = new Set([
@@ -1309,8 +1352,10 @@ export class CliRunner {
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
     validateArgv(argv);
-    // Fixed with argv: `git credential fill` prints the credential, which the audit log omits.
+    // Fixed with argv: `git credential fill` prints the credential, which the audit log omits,
+    // and `git config` with an `extraHeader` key prints a header value, which it hides.
     const redactsStdout = printsCredential(args);
+    const hidesStdout = !redactsStdout && readsExtraHeader(args);
     const { signal, onProgress, onLfsProgress, env: envOverride } = opts ?? {};
 
     if (signal?.aborted) {
@@ -1557,7 +1602,12 @@ export class CliRunner {
         ...(redactsStdout
           ? { stdout: '' }
           : {
-              stdout: typeof result.stdout === 'string' ? result.stdout : '',
+              stdout:
+                typeof result.stdout !== 'string'
+                  ? ''
+                  : hidesStdout && result.stdout !== ''
+                    ? REDACTED
+                    : redactStdout(result.stdout),
               ...(typeof result.stdout === 'string'
                 ? {}
                 : { stdoutBytes: new Uint8Array(result.stdout) }),

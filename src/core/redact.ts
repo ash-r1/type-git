@@ -9,11 +9,15 @@
  * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
  * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
  * word, and the rest of a line after an `extraHeader` or curl `Send header:` mention; a GIT_TRACE
- * line keeps only the program and command of what it echoes. `stdout`, the results of `raw()`
- * and other commands, and the streams passed to progress callbacks are reported as they are, and
- * so are secrets in a URL query string with no `@` after them, proxy credentials written without
- * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
- * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
+ * line keeps only the program and command of what it echoes. The query string of a URL
+ * (`?access_token=...`, a presigned `X-Amz-Signature`) is replaced too, in all of these, and so is
+ * the line a credential helper printed that Git quotes in `warning: invalid credential line: `
+ * (a helper that prints a bare token), and the script of an inline `credential.helper` (`!...`)
+ * in argv. The `stdout` of an audit `end` event has URL user information, queries and
+ * `extraHeader` values replaced (all of it for a `git config` call that names an `extraHeader`).
+ * The `stdout` of a `GitError`, the results of `raw()` and other commands, and the streams passed
+ * to progress callbacks are reported as they are, and so are proxy credentials written without a
+ * scheme (`user:pass@proxy`) and a password given to `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
  * every word of the command that `submodule foreach`, `bisect run` or `for-each-repo` runs.
  */
 
@@ -89,6 +93,22 @@ const CONFIG_ENV_PREFIX = /^--config-env=/i;
  * reported copy can hide more than the credentials, never less.
  */
 function redactUrlUserinfo(word: string): string {
+  return redactUrlQuery(redactUserinfo(word));
+}
+
+/**
+ * Replace the query of every `<scheme>://...?<query>` in `word`, up to white space or a quote: a
+ * token in a query string (`?access_token=`, the signature of a presigned URL) is a credential as
+ * much as user information is. A fragment after the query is hidden with it.
+ */
+function redactUrlQuery(word: string): string {
+  return word.includes('?') ? word.replace(URL_QUERY, `$1${REDACTED}`) : word;
+}
+
+/** A URL up to and including the `?` of its query, then the query (not quotes or white space). */
+const URL_QUERY = /([a-z][a-z0-9+.-]*:\/\/[^\s'"?]*\?)[^\s'"]+/gi;
+
+function redactUserinfo(word: string): string {
   const lastAt = word.lastIndexOf('@');
   if (lastAt === -1) {
     return word;
@@ -143,6 +163,25 @@ export function redactText(text: string): string {
     })
     .join('');
 }
+
+/**
+ * Return Git's standard output with URL user information and queries replaced word by word, and
+ * the rest of a line after an `extraHeader` mention (`git config --list`, `remote -v`), for the
+ * `stdout` of an audit `end` event, which callers write to logs. Text with neither `://` nor
+ * `extraheader` is returned as it is, without a pass over it.
+ */
+export function redactStdout(text: string): string {
+  if (!text.includes('://') && !EXTRA_HEADERS_ANYWHERE.test(text)) {
+    return text;
+  }
+  return text
+    .split(/(?<=\n)/)
+    .map((line) => redactLine(line))
+    .join('');
+}
+
+/** `extraheader` anywhere, in any case. */
+const EXTRA_HEADERS_ANYWHERE = /extraheader/i;
 
 /**
  * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
@@ -209,7 +248,11 @@ function endsQuoted(text: string, quoted: boolean): boolean {
 function redactLine(line: string): string {
   const end = LINE_END.exec(line)?.[0] ?? '';
   const body = line.slice(0, line.length - end.length);
-  const header = [EXTRA_HEADER_VALUE.exec(body), CURL_HEADER.exec(body)]
+  const header = [
+    EXTRA_HEADER_VALUE.exec(body),
+    CURL_HEADER.exec(body),
+    INVALID_CREDENTIAL_LINE.exec(body),
+  ]
     .filter((match) => match !== null)
     .sort((a, b) => a.index - b.index)[0];
   const kept = header ? body.slice(0, header.index + header[0].length) : body;
@@ -320,6 +363,12 @@ function quoteWord(word: string): string {
   return /^[A-Za-z0-9_/.,:=@+%*-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
+/**
+ * credential.c quotes a line a helper printed that is not `<key>=<value>`: a helper that prints a
+ * bare token or `password: <token>` has it shown here.
+ */
+const INVALID_CREDENTIAL_LINE = /invalid credential line: /i;
+
 /** An `extraHeader` key followed by its value (`=value`, ` value`, `: value`). */
 const EXTRA_HEADER_VALUE = /extraheader(?=[=:\s]\s*\S)/i;
 
@@ -337,10 +386,18 @@ export function redactArgvWord(word: string): string {
   const credential = CREDENTIAL_PREFIX.exec(redacted);
   if (credential !== null) {
     const url = redactUrlUserinfo(redacted);
-    return url === redacted ? redacted : `${credential[0]}${REDACTED}`;
+    if (url !== redacted) {
+      return `${credential[0]}${REDACTED}`;
+    }
+    // An inline helper (`credential.helper=!<shell script>`) can hold the password it prints.
+    const inlineHelper = INLINE_HELPER.exec(redacted);
+    return inlineHelper === null ? redacted : `${inlineHelper[0]}${REDACTED}`;
   }
   return redactUrlUserinfo(redacted);
 }
+
+/** A `credential.helper` or `credential.<url>.helper` assignment of a shell script, up to `!`. */
+const INLINE_HELPER = /^(?:-c|--config=)?credential\.(?:\S*\.)?helper=!/i;
 
 /** `credential.` at the start of a word, after `-c` or `--config=` if any. */
 const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;
