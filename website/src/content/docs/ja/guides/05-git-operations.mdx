@@ -163,7 +163,7 @@ await git.logLineRange(repo, '10,20:src/app.ts');
 await git.logLineRange(repo, [':main:src/main.c', '/^export/,+5:src/index.ts'], { maxCount: 5 });
 ```
 
-Git は1つのコミットから範囲をたどるので、`ref` はそのコミットか、正の端が1つの範囲です。`all`・`paths` は受け付けません。
+Git は1つのコミットから範囲をたどります。起点は `ref`、正の端が1つの範囲、または参照の選択（`all`・`branches`・`tags`・`remotes`・`glob`）が指すものです。起点が2つ以上になるとき（`all` は `HEAD` とそのブランチを渡すので、たいていのリポジトリで失敗します）や1つもないときは Git が失敗します。`paths`・`follow` は受け付けません。
 
 ### fetch・push で更新された参照
 
