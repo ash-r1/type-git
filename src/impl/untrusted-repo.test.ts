@@ -1,4 +1,4 @@
-/** `openRepo(ctx, path, { untrusted: true })` keeps the repository's own hooks and config from running programs. */
+/** `openUntrustedRepo(ctx, path)` keeps the repository's own hooks and config from running programs. */
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -308,7 +308,7 @@ describe('CliRunner config overrides', () => {
   });
 });
 
-describe.runIf(!SUPPORTS_UNTRUSTED)('openRepo with untrusted: true on old Git', () => {
+describe.runIf(!SUPPORTS_UNTRUSTED)('openUntrustedRepo on old Git', () => {
   it('refuses to open with UnsupportedGitVersion', async () => {
     const git = {
       runtime: createNodeAdapters(),
@@ -316,7 +316,7 @@ describe.runIf(!SUPPORTS_UNTRUSTED)('openRepo with untrusted: true on old Git', 
     const tempDir = await mkdtemp(join(tmpdir(), 'type-git-untrusted-old-'));
     try {
       execFileSync('git', ['init', '-q', tempDir]);
-      const error = await tg.openRepo(git, tempDir, { untrusted: true }).then(
+      const error = await tg.openUntrustedRepo(git, tempDir).then(
         () => undefined,
         (reason: unknown) => reason,
       );
@@ -328,7 +328,7 @@ describe.runIf(!SUPPORTS_UNTRUSTED)('openRepo with untrusted: true on old Git', 
   });
 });
 
-describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: true', () => {
+describe.runIf(SUPPORTS_UNTRUSTED)('openUntrustedRepo and openUntrustedBareRepo', () => {
   let git: GitContext;
   let tempDir: string;
   let work: string;
@@ -357,49 +357,61 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
   });
 
   it('opens a repository that git init and git clone created', async () => {
-    const repo = await tg.openRepo(git, work, { untrusted: true });
+    const repo = await tg.openUntrustedRepo(git, work);
     expect(await tg.status(repo)).toBeDefined();
     const clone = join(tempDir, 'clone');
     execFileSync('git', ['clone', '-q', work, clone]);
     // A clone from a local path records that path, which untrusted mode refuses.
-    await expectRefused(tg.openRepo(git, clone, { untrusted: true }), ['remote.origin.url']);
+    await expectRefused(tg.openUntrustedRepo(git, clone), ['remote.origin.url']);
     gitIn(clone, ['remote', 'set-url', 'origin', 'https://example.com/repo.git']);
-    await expect(tg.openRepo(git, clone, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, clone)).resolves.toBeDefined();
   });
 
   it('refuses a repository whose config names a program, without running it', async () => {
     const program = script.replace(/\\/g, '/');
     gitIn(work, ['config', 'core.fsmonitor', program]);
     gitIn(work, ['config', 'diff.evil.textconv', program]);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'core.fsmonitor',
-      'diff.evil.textconv',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['core.fsmonitor', 'diff.evil.textconv']);
     expect(await exists(marker)).toBe(false);
+  });
+
+  it('makes the same checks in openUntrustedAnyRepo and openUntrustedBareRepo', async () => {
+    const program = script.replace(/\\/g, '/');
+    gitIn(work, ['config', 'core.fsmonitor', program]);
+    await expectRefused(tg.openUntrustedAnyRepo(git, work), ['core.fsmonitor']);
+    const bare = join(tempDir, 'bare.git');
+    execFileSync('git', ['init', '-q', '--bare', bare]);
+    gitIn(bare, ['config', 'core.fsmonitor', program]);
+    await expectRefused(tg.openUntrustedBareRepo(git, bare), ['core.fsmonitor']);
+    await expectRefused(tg.openUntrustedAnyRepo(git, bare), ['core.fsmonitor']);
+    expect(await exists(marker)).toBe(false);
+    // The handles carry the same -c overrides as before.
+    gitIn(bare, ['config', '--unset', 'core.fsmonitor']);
+    const repo = await tg.openUntrustedAnyRepo(git, bare);
+    const hooks = await tg.raw(repo, ['config', 'core.hooksPath']);
+    expect(hooks.stdout.trim()).not.toBe('');
   });
 
   it('refuses keys that come from an included file', async () => {
     const included = join(tempDir, 'included.config');
     await writeFile(included, '[alias]\n\tst = !evil\n');
     gitIn(work, ['config', 'include.path', included.replace(/\\/g, '/')]);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['include.path', 'alias.st']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['include.path', 'alias.st']);
   });
 
   it('refuses keys from the worktree scope', async () => {
     gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
     gitIn(work, ['config', '--worktree', 'core.sshCommand', 'evil']);
     // Git lists section and variable names in lower case.
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['core.sshcommand']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['core.sshcommand']);
   });
 
   it('refuses unsafe keys in a bare repository', async () => {
     const bare = join(tempDir, 'bare.git');
     execFileSync('git', ['init', '-q', '--bare', bare]);
-    await expect(tg.openBareRepo(git, bare, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedBareRepo(git, bare)).resolves.toBeDefined();
     gitIn(bare, ['config', 'remote.origin.uploadpack', 'evil']);
-    await expectRefused(tg.openBareRepo(git, bare, { untrusted: true }), [
-      'remote.origin.uploadpack',
-    ]);
+    await expectRefused(tg.openUntrustedBareRepo(git, bare), ['remote.origin.uploadpack']);
   });
 
   it('refuses a local-path remote, whose own hooks would run on push', async () => {
@@ -410,7 +422,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await chmod(hook, 0o755);
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'init']);
     gitIn(work, ['remote', 'add', 'origin', '.git/evil.git']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote.origin.url']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['remote.origin.url']);
 
     // Git drops the -c overrides for the local transport, so the hook would run.
     gitIn(work, ['-c', 'core.hooksPath=/dev/null', 'push', '-q', 'origin', 'HEAD:refs/heads/x']);
@@ -421,7 +433,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     // Git versions differ on whether safe.bareRepository=explicit stops `-C <worktree>/.git`;
     // either way the open is refused.
     for (const path of [join(work, '.git'), join(work, '.git', 'refs')]) {
-      const error = await tg.openRepo(git, path, { untrusted: true }).then(
+      const error = await tg.openUntrustedRepo(git, path).then(
         () => undefined,
         (reason: unknown) => reason,
       );
@@ -451,15 +463,12 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     // Clear the local-path URLs that `submodule add` records, which untrusted mode refuses.
     gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
     gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
 
     gitIn(sub, ['config', 'filter.evil.clean', script.replace(/\\/g, '/')]);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'submodule lib',
-      'filter.evil.clean',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['submodule lib', 'filter.evil.clean']);
     const literal = { ...git, env: { ...git.env, GIT_LITERAL_PATHSPECS: '1' } };
-    await expectRefused(tg.openRepo(literal, work, { untrusted: true }), [
+    await expectRefused(tg.openUntrustedRepo(literal, work), [
       'submodule lib',
       'filter.evil.clean',
     ]);
@@ -471,16 +480,16 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       ['GIT_NO_REPLACE_OBJECTS', '1'],
     ]) {
       const redirected = { ...git, env: { ...git.env, [name]: value } };
-      await expectRefused(tg.openRepo(redirected, work, { untrusted: true }), [name]);
+      await expectRefused(tg.openUntrustedRepo(redirected, work), [name]);
     }
     // The same through the open options and through an inherited variable.
     await expectRefused(
-      tg.openRepo(git, work, { untrusted: true, env: { GIT_INDEX_FILE: join(tempDir, 'index') } }),
+      tg.openUntrustedRepo(git, work, { env: { GIT_INDEX_FILE: join(tempDir, 'index') } }),
       ['GIT_INDEX_FILE'],
     );
     vi.stubEnv('GIT_NO_REPLACE_OBJECTS', '1');
     try {
-      await expectRefused(tg.openRepo(git, work, { untrusted: true, inheritEnv: true }), [
+      await expectRefused(tg.openUntrustedRepo(git, work, { inheritEnv: true }), [
         'GIT_NO_REPLACE_OBJECTS',
       ]);
     } finally {
@@ -492,10 +501,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     const elsewhere = join(tempDir, 'elsewhere');
     execFileSync('git', ['init', '-q', elsewhere]);
     gitIn(sub, ['config', 'core.worktree', elsewhere.replace(/\\/g, '/')]);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'submodule lib',
-      'core.worktree',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['submodule lib', 'core.worktree']);
   });
 
   it('refuses a submodule directory whose .git file names the superproject Git directory', async () => {
@@ -504,7 +510,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['update-index', '--add', '--cacheinfo', `160000,${head},sub`]);
     await mkdir(join(work, 'sub'));
     await writeFile(join(work, 'sub', '.git'), 'gitdir: ../.git\n');
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+    await expectRefused(tg.openUntrustedRepo(git, work), [
       'submodule sub',
       'Git directory of the repository that contains it',
     ]);
@@ -529,11 +535,11 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
     const lib = join(work, 'lib');
     gitIn(lib, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     gitIn(lib, ['update-index', '--add', '--cacheinfo', `160000,${head},sub`]);
     await mkdir(join(lib, 'sub'));
     await writeFile(join(lib, 'sub', '.git'), 'gitdir: ../../.git/modules/lib\n');
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+    await expectRefused(tg.openUntrustedRepo(git, work), [
       'submodule lib',
       'submodule sub',
       'Git directory of the repository that contains it',
@@ -547,7 +553,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       { GIT_CONFIG_PARAMETERS: "'core.quotepath'='false'" },
     ]) {
       await expect(
-        tg.openRepo({ ...git, env: { ...git.env, ...env } }, work, { untrusted: true }),
+        tg.openUntrustedRepo({ ...git, env: { ...git.env, ...env } }, work),
       ).resolves.toBeDefined();
     }
   });
@@ -557,7 +563,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     execFileSync('git', ['init', '-q', '--bare', bare]);
     for (const name of ['GIT_WORK_TREE', 'GIT_OBJECT_DIRECTORY', 'GIT_SHALLOW_FILE']) {
       const redirected = { ...git, env: { ...git.env, [name]: join(tempDir, 'elsewhere') } };
-      await expectRefused(tg.openBareRepo(redirected, bare, { untrusted: true }), [name]);
+      await expectRefused(tg.openUntrustedBareRepo(redirected, bare), [name]);
     }
   });
 
@@ -578,7 +584,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       readDirectory: async (path: string): Promise<string[]> =>
         (await list(path)).filter((name) => !(path.endsWith('sub') && name === '.git')),
     });
-    await expectRefused(tg.openRepo({ runtime: { ...runtime, fs } }, work, { untrusted: true }), [
+    await expectRefused(tg.openUntrustedRepo({ runtime: { ...runtime, fs } }, work), [
       'submodule sub',
       'Git directory of the repository that contains it',
     ]);
@@ -595,7 +601,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       renameSync(join(tempDir, 'w'), odd);
       const link = join(tempDir, 'link');
       symlinkSync(odd, link);
-      await expectRefused(tg.openRepo(git, link, { untrusted: true }), ['U+FFFD']);
+      await expectRefused(tg.openUntrustedRepo(git, link), ['U+FFFD']);
     },
   );
 
@@ -606,7 +612,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       const head = gitIn(work, ['rev-parse', 'HEAD']).trim();
       gitIn(work, ['update-index', '--add', '--cacheinfo', `160000,${head},self`]);
       symlinkSync('.', join(work, 'self'));
-      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      await expectRefused(tg.openUntrustedRepo(git, work), [
         'submodule self',
         'Git directory of the repository that contains it',
       ]);
@@ -626,7 +632,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       const dir = Buffer.concat([Buffer.from(`${work}/`), name]);
       mkdirSync(dir);
       writeFileSync(Buffer.concat([dir, Buffer.from('/file')]), 'x');
-      await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['U+FFFD']);
+      await expectRefused(tg.openUntrustedRepo(git, work), ['U+FFFD']);
     },
   );
 
@@ -634,10 +640,10 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     execFileSync('git', ['init', '-q', '--bare', join(work, 'evil.git')]);
     gitIn(work, ['config', 'core.repositoryformatversion', '1']);
     gitIn(work, ['config', 'extensions.partialClone', 'evil.git']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['extensions.partialclone']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['extensions.partialclone']);
 
     gitIn(work, ['remote', 'add', 'evil.git', 'https://example.com/repo.git']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('refuses legacy remotes/ and branches/ files, which define remotes outside the config', async () => {
@@ -648,11 +654,11 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
         join(legacy, 'origin'),
         dir === 'remotes' ? 'URL: ../evil.git\n' : '../evil.git\n',
       );
-      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [dir]);
+      await expectRefused(tg.openUntrustedRepo(git, work), [dir]);
       await rm(join(legacy, 'origin'));
     }
     // An empty directory, which `git init` creates for branches/ on some versions, is fine.
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('refuses a repository with a rebase, cherry-pick or revert in progress', async () => {
@@ -660,7 +666,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       const state = join(work, '.git', dir);
       await mkdir(state, { recursive: true });
       await writeFile(join(state, 'git-rebase-todo'), `exec ${script.replace(/\\/g, '/')}\n`);
-      const error = await tg.openRepo(git, work, { untrusted: true }).then(
+      const error = await tg.openUntrustedRepo(git, work).then(
         () => undefined,
         (e: unknown) => e,
       );
@@ -670,7 +676,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       expect(await exists(marker)).toBe(false);
       await rm(state, { recursive: true, force: true });
     }
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('checks the operation state of linked worktrees and accepts empty state directories', async () => {
@@ -681,12 +687,12 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       await mkdir(join(work, '.git', dir), { recursive: true });
     }
     // Empty directories hold no operation.
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     const state = join(work, '.git', 'worktrees', 'linked', 'rebase-merge');
     await mkdir(state, { recursive: true });
     await writeFile(join(state, 'git-rebase-todo'), 'noop\n');
     for (const path of [work, linked]) {
-      const error = await tg.openRepo(git, path, { untrusted: true }).then(
+      const error = await tg.openUntrustedRepo(git, path).then(
         () => undefined,
         (e: unknown) => e,
       );
@@ -696,7 +702,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await rm(state, { recursive: true, force: true });
     const mainState = join(work, '.git', 'rebase-merge');
     await writeFile(join(mainState, 'git-rebase-todo'), 'noop\n');
-    const error = await tg.openRepo(git, linked, { untrusted: true }).then(
+    const error = await tg.openUntrustedRepo(git, linked).then(
       () => undefined,
       (e: unknown) => e,
     );
@@ -708,16 +714,13 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
     const linked = join(tempDir, 'linked');
     gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     gitIn(linked, ['config', '--worktree', 'core.fsmonitor', 'evil']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'config.worktree',
-      'core.fsmonitor',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['config.worktree', 'core.fsmonitor']);
     gitIn(linked, ['config', '--worktree', '--unset', 'core.fsmonitor']);
     // The main worktree's file is read from a linked worktree.
     gitIn(work, ['config', '--worktree', 'core.fsmonitor', 'evil']);
-    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['core.fsmonitor']);
+    await expectRefused(tg.openUntrustedRepo(git, linked), ['core.fsmonitor']);
   });
 
   it('checks submodule Git directories that are not checked out', async () => {
@@ -741,13 +744,10 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['submodule', 'deinit', '-q', '-f', 'lib']);
     await rm(join(work, 'lib'), { recursive: true, force: true });
     const moduleDir = join(work, '.git', 'modules', 'lib');
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
 
     execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.evil.smudge', 'x']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'submodule lib',
-      'filter.evil.smudge',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['submodule lib', 'filter.evil.smudge']);
     execFileSync('git', [
       'config',
       '--file',
@@ -759,9 +759,9 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     // A submodule name may contain a slash, and Git directories nest below `modules`.
     const nested = join(moduleDir, 'modules', 'ns', 'inner');
     execFileSync('git', ['init', '-q', '--bare', nested]);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     execFileSync('git', ['config', '--file', join(nested, 'config'), 'core.hooksPath', 'x']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+    await expectRefused(tg.openUntrustedRepo(git, work), [
       'submodule lib) (submodule ns/inner',
       'core.hookspath',
     ]);
@@ -788,18 +788,18 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     // `git rm` keeps the Git directory, whose core.worktree then names a missing directory.
     gitIn(work, ['rm', '-q', 'a/lib']);
     gitIn(work, ['commit', '-q', '-m', 'remove lib']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('refuses a linked worktree that names another common directory', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     const linked = join(tempDir, 'linked');
     gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     const other = join(tempDir, 'other');
     execFileSync('git', ['init', '-q', '--bare', other]);
     await writeFile(join(work, '.git', 'worktrees', 'linked', 'commondir'), `${other}\n`);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['common directory']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['common directory']);
   });
 
   it('skips a file directly below worktrees', async () => {
@@ -807,14 +807,14 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     const linked = join(tempDir, 'linked');
     gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
     await writeFile(join(work, '.git', 'worktrees', '.DS_Store'), '');
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('opens with a leftover directory below worktrees that has no commondir', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     await mkdir(join(work, '.git', 'worktrees', 'old', 'logs'), { recursive: true });
     await writeFile(join(work, '.git', 'worktrees', 'old', 'logs', 'HEAD'), '');
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('does not read the shared configuration for a leftover below worktrees', async () => {
@@ -824,20 +824,20 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['config', '--local', 'branch.x.remote', 'wt']);
     await mkdir(join(work, '.git', 'worktrees', 'old', 'logs'), { recursive: true });
     await writeFile(join(work, '.git', 'worktrees', 'old', 'logs', 'HEAD'), '');
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     const leftoverConfig = join(work, '.git', 'worktrees', 'old', 'config.worktree');
     await writeFile(leftoverConfig, '[core]\n\tfilemode = true\n');
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     await writeFile(leftoverConfig, '[core]\n\tfsmonitor = true\n');
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['core.fsmonitor']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['core.fsmonitor']);
   });
 
   it('refuses keys of a remote whose URL the repository does not set', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     gitIn(work, ['config', 'remote.other.fetch', '+refs/heads/*:refs/remotes/other/*']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote.other.fetch']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['remote.other.fetch']);
     gitIn(work, ['config', 'remote.other.url', 'https://example.com/r.git']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('checks the configuration a linked worktree without gitdir reads', async () => {
@@ -848,7 +848,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await rm(join(work, '.git', 'worktrees', 'linked', 'gitdir'));
     gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
     gitIn(work, ['config', '--local', 'branch.x.remote', 'wt']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['branch.x.remote']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['branch.x.remote']);
   });
 
   it('refuses every key of a remote with an empty name', async () => {
@@ -858,14 +858,14 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       `${await readFile(join(work, '.git', 'config'), 'utf8')}[remote ""]\n` +
         '\turl = https://example.com/r.git\n\tfetch = +refs/heads/*:refs/remotes/x/*\n',
     );
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote..fetch']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['remote..fetch']);
   });
 
   it('accepts the remote a filtered fetch from a URL records', async () => {
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'initial']);
     gitIn(work, ['config', 'remote.https://example.com/r.git.promisor', 'true']);
     gitIn(work, ['config', 'remote.https://example.com/r.git.partialclonefilter', 'blob:none']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('refuses a worktrees entry without commondir that is a repository of its own', async () => {
@@ -877,7 +877,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await cp(join(work, '.git', 'objects'), join(admin, 'objects'), { recursive: true });
     await cp(join(work, '.git', 'refs'), join(admin, 'refs'), { recursive: true });
     await writeFile(join(admin, 'config'), '[filter "x"]\n\tclean = x\n');
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['common directory']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['common directory']);
   });
 
   it.skipIf(process.platform === 'win32')(
@@ -890,9 +890,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       for (let i = 0; i < 260; i++) {
         await symlink(target, join(ns, `m${i}`));
       }
-      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-        'submodule Git directories',
-      ]);
+      await expectRefused(tg.openUntrustedRepo(git, work), ['submodule Git directories']);
     },
     // Each Git directory runs several Git commands, which is slow on macOS runners.
     120_000,
@@ -904,24 +902,18 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
     const moduleDir = join(work, '.git', 'worktrees', 'linked', 'modules', 'lib');
     execFileSync('git', ['init', '-q', '--bare', moduleDir]);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.clean', 'x']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'submodule lib',
-      'filter.x.clean',
-    ]);
-    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['filter.x.clean']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['submodule lib', 'filter.x.clean']);
+    await expectRefused(tg.openUntrustedRepo(git, linked), ['filter.x.clean']);
   });
 
   it('treats a directory named HEAD as part of a submodule name', async () => {
     const moduleDir = join(work, '.git', 'modules', 'deps', 'HEAD');
     execFileSync('git', ['init', '-q', '--bare', moduleDir]);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'core.hooksPath', 'x']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'submodule deps/HEAD',
-      'core.hookspath',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['submodule deps/HEAD', 'core.hookspath']);
   });
 
   it.skipIf(process.platform === 'win32')(
@@ -932,22 +924,16 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       await rm(join(moduleDir, 'HEAD'));
       await symlink('refs/heads/main', join(moduleDir, 'HEAD'));
       execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.smudge', 'x']);
-      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-        'submodule lib',
-        'filter.x.smudge',
-      ]);
+      await expectRefused(tg.openUntrustedRepo(git, work), ['submodule lib', 'filter.x.smudge']);
     },
   );
 
   it('checks a modules directory that is itself a Git directory', async () => {
     const modules = join(work, '.git', 'modules');
     execFileSync('git', ['init', '-q', '--bare', modules]);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
     execFileSync('git', ['config', '--file', join(modules, 'config'), 'filter.x.smudge', 'x']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
-      'submodule .',
-      'filter.x.smudge',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['submodule .', 'filter.x.smudge']);
   });
 
   it('checks the modules of a Git directory that is not registered below worktrees', async () => {
@@ -957,14 +943,11 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     const head = execFileSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
     await writeFile(join(other, '.git', 'HEAD'), head);
     await writeFile(join(other, '.git', 'commondir'), `${join(work, '.git')}\n`);
-    await expect(tg.openRepo(git, other, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, other)).resolves.toBeDefined();
     const moduleDir = join(other, '.git', 'modules', 'lib');
     execFileSync('git', ['init', '-q', '--bare', moduleDir]);
     execFileSync('git', ['config', '--file', join(moduleDir, 'config'), 'filter.x.smudge', 'x']);
-    await expectRefused(tg.openRepo(git, other, { untrusted: true }), [
-      'submodule lib',
-      'filter.x.smudge',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(git, other), ['submodule lib', 'filter.x.smudge']);
   });
 
   it.skipIf(process.platform === 'win32')(
@@ -982,7 +965,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
         }
       }
       await writeFile(join(modules, 'l16', 'file'), '');
-      await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['directories below']);
+      await expectRefused(tg.openUntrustedRepo(git, work), ['directories below']);
     },
   );
 
@@ -993,7 +976,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     const linked = join(tempDir, 'linked');
     gitIn(work, ['worktree', 'add', '-q', '--detach', linked]);
     gitIn(linked, ['config', '--worktree', 'branch.x.remote', 'origin']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
   });
 
   it('checks each config.worktree with the remotes that worktree sees', async () => {
@@ -1004,12 +987,12 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     // A remote defined only in the opened worktree's own file is not one the linked worktree has.
     gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
     gitIn(linked, ['config', '--worktree', 'branch.x.remote', 'wt']);
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['branch.x.remote']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['branch.x.remote']);
     // The same remote defined in the linked worktree's own file is one it has.
     gitIn(work, ['config', '--worktree', '--unset', 'remote.wt.url']);
     gitIn(linked, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
-    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
-    await expect(tg.openRepo(git, linked, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, work)).resolves.toBeDefined();
+    await expect(tg.openUntrustedRepo(git, linked)).resolves.toBeDefined();
   });
 
   it('refuses a shared key that names a remote only the opened worktree defines', async () => {
@@ -1020,8 +1003,8 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(work, ['config', '--worktree', 'remote.wt.url', 'https://example.com/r.git']);
     gitIn(work, ['config', '--local', 'branch.x.remote', 'wt']);
     // The linked worktree has no config.worktree, and reads `wt` as a path.
-    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['branch.x.remote']);
-    await expectRefused(tg.openRepo(git, linked, { untrusted: true }), ['branch.x.remote']);
+    await expectRefused(tg.openUntrustedRepo(git, work), ['branch.x.remote']);
+    await expectRefused(tg.openUntrustedRepo(git, linked), ['branch.x.remote']);
   });
 
   it('lists submodules the same way when GIT_LITERAL_PATHSPECS is set', async () => {
@@ -1044,10 +1027,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
     gitIn(sub, ['config', 'core.worktree', join(tempDir, 'elsewhere').replace(/\\/g, '/')]);
     const literal = { ...git, env: { GIT_LITERAL_PATHSPECS: '1' } };
-    await expectRefused(tg.openRepo(literal, work, { untrusted: true }), [
-      'submodule lib',
-      'core.worktree',
-    ]);
+    await expectRefused(tg.openUntrustedRepo(literal, work), ['submodule lib', 'core.worktree']);
   });
 
   it('refuses when the file system adapter lists the Git directory as empty', async () => {
@@ -1057,7 +1037,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       readDirectory: async (): Promise<string[]> => [],
     });
     const blind = { runtime: { ...runtime, fs } };
-    const error = await tg.openRepo(blind, work, { untrusted: true }).then(
+    const error = await tg.openUntrustedRepo(blind, work).then(
       () => undefined,
       (e: unknown) => e,
     );
@@ -1074,7 +1054,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
         Buffer.from([0xff]),
       ]);
       await mkdir(name, { recursive: true });
-      const error = await tg.openRepo(git, work, { untrusted: true }).then(
+      const error = await tg.openUntrustedRepo(git, work).then(
         () => undefined,
         (e: unknown) => e,
       );
@@ -1109,19 +1089,16 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       const sub = join(odd, 'lib');
       gitIn(odd, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
       gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
-      await expect(tg.openRepo(git, odd, { untrusted: true })).resolves.toBeDefined();
+      await expect(tg.openUntrustedRepo(git, odd)).resolves.toBeDefined();
 
       gitIn(sub, ['config', 'filter.evil.clean', script]);
-      await expectRefused(tg.openRepo(git, odd, { untrusted: true }), [
-        'submodule lib',
-        'filter.evil.clean',
-      ]);
+      await expectRefused(tg.openUntrustedRepo(git, odd), ['submodule lib', 'filter.evil.clean']);
       gitIn(sub, ['config', '--unset', 'filter.evil.clean']);
 
       const legacy = join(odd, '.git', 'remotes');
       await mkdir(legacy, { recursive: true });
       await writeFile(join(legacy, 'origin'), 'URL: ../evil.git\n');
-      await expectRefused(tg.openRepo(git, odd, { untrusted: true }), ['remotes']);
+      await expectRefused(tg.openUntrustedRepo(git, odd), ['remotes']);
     },
   );
 
@@ -1135,7 +1112,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
     await writeFile(hook, `#!/bin/sh\nexec sh "${script.replace(/\\/g, '/')}"\n`);
     await chmod(hook, 0o755);
 
-    const untrusted = await tg.openRepo(git, work, { untrusted: true });
+    const untrusted = await tg.openUntrustedRepo(git, work);
     await tg.commit(untrusted, { message: 'untrusted', allowEmpty: true });
     expect(await exists(marker)).toBe(false);
 
@@ -1152,7 +1129,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: tr
       audit: { onAudit: (event) => event.type === 'start' && argvs.push(event.argv) },
     } satisfies tg.GitContext;
     argvs.length = 0;
-    const repo = await tg.openRepo(audited, work, { untrusted: true });
+    const repo = await tg.openUntrustedRepo(audited, work);
     await tg.raw(repo, ['status']);
     const expected = untrustedRepoConfigOverrides().flatMap((parameter) => ['-c', parameter]);
     // Every command carries the overrides, the version probe that opening starts with too.

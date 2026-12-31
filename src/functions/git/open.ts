@@ -612,8 +612,6 @@ async function unopenablePath(
   error: unknown,
   path: string,
   fs: FsAdapter,
-  runner: CliRunner,
-  probeArgv: string[],
 ): Promise<GitError | undefined> {
   if (!(error instanceof GitError) || error.kind !== 'SpawnFailed' || !isRootedPath(path)) {
     return undefined;
@@ -661,43 +659,41 @@ async function unopenablePath(
   // `path` exists. Either Git itself could not start, or `path` is a file that the checks above
   // cannot tell from a directory: Windows reports a file used as the working directory as
   // ENOENT, and resolves `<path>/.` to `path` itself.
-  return await changeDirectoryRefusal(error, path, runner, probeArgv);
+  return await changeDirectoryRefusal(error, path, fs);
 }
 
-/** Git's own `-C` refusal line, without its `fatal: ` prefix. */
-const CANNOT_CHANGE_DIRECTORY_PATTERN = /^fatal: (cannot change to [^\r\n]*)/m;
-
 /**
- * Ask Git, started without a working directory, to change to `path` itself. Git refuses a path
- * it cannot use as a directory (`cannot change to '<path>': ...`), which becomes the same
- * `Not a git repository` error as above. Returns `undefined` when Git cannot start either, or
- * when it can change to `path`, so that the spawn failure propagates unchanged.
+ * `path` exists but could not be the probe's working directory. Without starting another Git
+ * process, tell a file (which Git's `-C` would refuse with `cannot change to '<path>': Not a
+ * directory`) from a directory (then Git itself could not start, and the spawn failure
+ * propagates unchanged). A directory with entries lists them; an empty listing (which adapters
+ * also give for a file) is told apart by reading `path` as a file, which fails for a directory.
+ * Returns `undefined` when the adapter cannot tell, or `path` is a directory.
  */
 async function changeDirectoryRefusal(
   error: GitError,
   path: string,
-  runner: CliRunner,
-  probeArgv: string[],
+  fs: FsAdapter,
 ): Promise<GitError | undefined> {
-  let result: RawResult;
+  if (fs.readDirectory === undefined || fs.readFile === undefined) {
+    return undefined;
+  }
   try {
-    // Untranslated, so that the refusal can be recognized.
-    result = await runner.run({ type: 'global' }, ['-C', path, ...probeArgv], {
-      env: { LC_ALL: 'C', LANGUAGE: 'C' },
-    });
+    if ((await fs.readDirectory(path)).length > 0) {
+      return undefined;
+    }
+    await fs.readFile(path);
   } catch {
     return undefined;
   }
-  const refusal = result.stderr.match(CANNOT_CHANGE_DIRECTORY_PATTERN)?.[1];
-  if (result.exitCode === 0 || refusal === undefined) {
-    return undefined;
-  }
-  return new GitError('NonZeroExit', `Not a git repository: ${path} (${refusal})`, {
-    ...(error.context.argv ? { argv: error.context.argv } : {}),
-    workdir: path,
-    exitCode: result.exitCode,
-    stderr: result.stderr,
-  });
+  return new GitError(
+    'NonZeroExit',
+    `Not a git repository: ${path} (cannot change to '${path}': Not a directory)`,
+    {
+      ...(error.context.argv ? { argv: error.context.argv } : {}),
+      workdir: path,
+    },
+  );
 }
 
 /**
@@ -705,7 +701,7 @@ async function changeDirectoryRefusal(
  * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
  * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
  * its full result. The top-level result is the `--git-dir` probe's when it ran and failed;
- * otherwise (`probeBare: false`, a repository refused for its owner, or a Git directory that Git
+ * otherwise (no retry, a repository refused for its owner, or a Git directory that Git
  * refuses from inside) it is the first probe's.
  */
 function notARepository(
@@ -716,7 +712,7 @@ function notARepository(
   label = 'Not a git repository',
 ): GitError {
   const cause = worktreeResult.stderr.match(FATAL_LINE_PATTERN)?.[0];
-  // Without a second probe (`probeBare: false`), the top-level result is the first probe's.
+  // Without a second probe, the top-level result is the first probe's.
   const last = bareResult ?? worktreeResult;
   return new GitError(
     'NonZeroExit',
@@ -854,9 +850,13 @@ const LITERAL_PATHSPEC_ENV: Readonly<Record<string, string>> = {
  * `GIT_CONFIG_NOSYSTEM` and `literalPathspecs` sets {@link LITERAL_PATHSPEC_ENV}. The credential
  * fields are checked when the runner is created.
  */
-function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRunnerOptions {
+function toCliRunnerOptions(
+  fn: OpenFunctionName,
+  opts: GitOpenOptions | undefined,
+  untrusted: boolean,
+): CliRunnerOptions {
   if (!opts) {
-    return {};
+    return untrusted ? { configOverrides: untrustedRepoConfigOverrides() } : {};
   }
   if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
     throw new GitArgumentError(`${fn}: ignoreSystemConfig must be a boolean`);
@@ -904,7 +904,7 @@ function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRun
     home: opts.home,
     // Replaces the credential configured on the context as a whole.
     ...(merged !== undefined ? { credential: merged } : {}),
-    configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : [],
+    configOverrides: untrusted ? untrustedRepoConfigOverrides() : [],
   };
 }
 
@@ -920,21 +920,23 @@ const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
  * @param opts - Environment isolation and credential options
  * @returns WorktreeRepo
  * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
+ * Runs one Git process, `git -C <path> rev-parse --is-bare-repository`.
+ *
+ * @throws GitError with kind 'NotWorktreeRepo' also when Git refuses a bare repository under
+ *   `safe.bareRepository=explicit` (`fatal: cannot use bare repository`)
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
  *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
- *   from inside, for example for its owner (`detected dubious ownership`); only a refusal under
- *   `safe.bareRepository=explicit` is retried with `--git-dir` (unless `probeBare: false`)
- * @throws GitError with kind 'NonZeroExit' and message `Not an openable repository: <path> (...)`
- *   if `path` is a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>`
- *   probe refuses, for example under `safe.bareRepository=explicit` on some Git versions
- * @throws GitArgumentError if `opts.probeBare` is not a boolean
+ *   from inside, for example for its owner (`detected dubious ownership`) or for a non-bare Git
+ *   directory (such as `<worktree>/.git`) under `safe.bareRepository=explicit`
+ * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
+ *   `openUntrustedRepo` for an untrusted repository
  */
 export async function openRepo(
   ctx: GitContext,
   path: string,
   opts?: GitOpenOptions,
 ): Promise<WorktreeRepo> {
-  const repo = await openRepository('openRepo', ctx, path, opts);
+  const repo = await openRepository('openRepo', ctx, path, opts, PLAIN_WORKTREE_OPEN);
 
   if (!('workdir' in repo)) {
     throw new GitError(
@@ -958,15 +960,21 @@ export async function openRepo(
  * @param opts - Environment isolation and credential options
  * @returns BareRepo
  * @throws GitError with kind 'NotBareRepo' if the repository is not bare
- * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)` or
- *   `Not an openable repository: <path> (...)`) on the same conditions as {@link openRepo}
+ * Runs one Git process, `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository`:
+ * Git discovers the repository from inside `path` and applies its other checks, such as the
+ * owner's (`safe.directory`), so a bare repository opens also under `safe.bareRepository=explicit`.
+ *
+ * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) on the same
+ *   conditions as {@link openRepo}
+ * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
+ *   `openUntrustedBareRepo` for an untrusted repository
  */
 export async function openBareRepo(
   ctx: GitContext,
   path: string,
   opts?: GitOpenOptions,
 ): Promise<BareRepo> {
-  const repo = await openRepository('openBareRepo', ctx, path, opts);
+  const repo = await openRepository('openBareRepo', ctx, path, opts, PLAIN_BARE_OPEN);
 
   if ('workdir' in repo) {
     throw new GitError(
@@ -988,9 +996,18 @@ export async function openBareRepo(
  * Use this when you don't know the repository type at compile time.
  * Narrow the result with its `kind` field (`repo.kind === 'worktree'`).
  *
+ * Runs one Git process, `git -C <path> rev-parse --is-bare-repository`. Under
+ * `safe.bareRepository=explicit` Git refuses a bare repository that way, and this fails; open it
+ * with {@link openBareRepo}, or with `openAnyRepoEx`, which asks Git again.
+ *
  * @param path - Path to the repository (workdir or git-dir)
  * @param opts - Environment isolation and credential options
  * @returns WorktreeRepo or BareRepo depending on repository type
+ * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) on the same
+ *   conditions as {@link openRepo}, and for a bare repository refused under
+ *   `safe.bareRepository=explicit`
+ * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
+ *   `openUntrustedAnyRepo` for an untrusted repository
  *
  * @example
  * ```typescript
@@ -1007,11 +1024,35 @@ export async function openAnyRepo(
   path: string,
   opts?: GitOpenOptions,
 ): Promise<WorktreeRepo | BareRepo> {
-  return await openRepository('openAnyRepo', ctx, path, opts);
+  return await openRepository('openAnyRepo', ctx, path, opts, PLAIN_ANY_OPEN);
 }
 
 /** The public open functions, named in their argument errors. */
-type OpenFunctionName = 'openRepo' | 'openBareRepo' | 'openAnyRepo';
+export type OpenFunctionName =
+  | 'openRepo'
+  | 'openBareRepo'
+  | 'openAnyRepo'
+  | 'openAnyRepoEx'
+  | 'openUntrustedRepo'
+  | 'openUntrustedBareRepo'
+  | 'openUntrustedAnyRepo';
+
+/**
+ * How an open function opens `path`.
+ *
+ * - `untrusted`: the checks of the untrusted open functions (see `openUntrustedRepo`).
+ * - `retryBare`: when Git refuses a bare repository under `safe.bareRepository=explicit`, ask
+ *   again with `-c safe.bareRepository=all`, then open it with `--git-dir` (three processes).
+ * - `bareProbe`: the one probe runs with `-c safe.bareRepository=all` (openBareRepo).
+ */
+export type OpenMode = {
+  readonly untrusted: boolean;
+  readonly retryBare: boolean;
+  readonly bareProbe: boolean;
+};
+const PLAIN_WORKTREE_OPEN: OpenMode = { untrusted: false, retryBare: false, bareProbe: false };
+const PLAIN_BARE_OPEN: OpenMode = { untrusted: false, retryBare: false, bareProbe: true };
+const PLAIN_ANY_OPEN: OpenMode = PLAIN_WORKTREE_OPEN;
 
 /**
  * Throw `GitError` kind `Aborted` when the open's signal is aborted: the filesystem steps of the
@@ -1023,32 +1064,46 @@ function throwIfAborted(signal: AbortSignal | undefined, path: string): void {
   }
 }
 
-async function openRepository(
+/**
+ * Open `path` as `mode` says. Shared by the open functions here and the extended ones
+ * (`openAnyRepoEx`, `openUntrustedRepo`, ...), which are the ones that may run more than one
+ * Git process.
+ */
+export async function openRepository(
   fn: OpenFunctionName,
   ctx: GitContext,
   path: string,
-  options?: GitOpenOptions,
+  options: GitOpenOptions | undefined,
+  mode: OpenMode,
 ): Promise<WorktreeRepo | BareRepo> {
-  // Read the options once: `untrusted` decides checks made after the version probe awaits.
+  // Read the options once: the checks below run after awaits.
   const opts = snapshotOptions(options, GIT_OPEN_OPTION_KEYS);
   const runner = contextRunner(ctx);
-  // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
-  if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
-    throw new GitArgumentError(`${fn}: probeBare must be a boolean`);
+  // The removed options are refused, never ignored: an open that silently skipped the untrusted
+  // checks would let the repository's configuration run programs.
+  if (opts?.untrusted !== undefined) {
+    throw new GitArgumentError(
+      `${fn}: the untrusted option was removed; open the repository with openUntrustedRepo, ` +
+        'openUntrustedBareRepo or openUntrustedAnyRepo, which make the same checks',
+    );
   }
-  // A non-boolean value must not silently open the repository without the untrusted checks.
-  if (opts?.untrusted !== undefined && typeof opts.untrusted !== 'boolean') {
-    throw new GitArgumentError(`${fn}: untrusted must be a boolean`);
+  if (opts?.probeBare !== undefined) {
+    throw new GitArgumentError(
+      `${fn}: the probeBare option was removed; openRepo, openBareRepo and openAnyRepo run one ` +
+        'Git process, and openAnyRepoEx asks Git again for a bare repository refused under ' +
+        'safe.bareRepository=explicit',
+    );
   }
   const lfsMode = opts?.lfs === undefined ? undefined : checkedLfsMode(fn, opts.lfs);
   // Validates the options before any process starts.
-  const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
+  const runnerOptions =
+    opts || mode.untrusted ? toCliRunnerOptions(fn, opts, mode.untrusted) : undefined;
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
   // The open's own processes get the signal; the handle keeps repoRunner, without it.
   const probeRunner = repoRunner.withSignal(opts?.signal);
   try {
-    if (opts?.untrusted === true) {
+    if (mode.untrusted) {
       // Refused before any process starts.
       assertNoRepositoryEnv(probeRunner, path);
       // Asked of the runner the repository keeps, whose options (such as pathPrefix) may find another
@@ -1064,7 +1119,7 @@ async function openRepository(
     }
 
     // Check if it's a bare repository
-    const untrusted = opts?.untrusted === true;
+    const untrusted = mode.untrusted;
     // Untrusted mode also asks whether `path` is inside a .git directory, which it refuses.
     const worktreeArgv = [
       'rev-parse',
@@ -1075,19 +1130,16 @@ async function openRepository(
     try {
       // Read in English, so a refusal for ownership is recognized below.
       result = await probeRunner
-        .withOptions({ localizedMessages: false })
+        .withOptions({
+          localizedMessages: false,
+          ...(mode.bareProbe ? { configOverrides: ['safe.bareRepository=all'] } : {}),
+        })
         .run({ type: 'worktree', workdir: path }, worktreeArgv);
     } catch (error) {
       if (error instanceof GitError && error.kind === 'Aborted') {
         throw error;
       }
-      const diagnosed = await unopenablePath(
-        error,
-        path,
-        ctx.runtime.fs,
-        probeRunner,
-        worktreeArgv,
-      );
+      const diagnosed = await unopenablePath(error, path, ctx.runtime.fs);
       throwIfAborted(opts?.signal, path);
       throw diagnosed ?? error;
     }
@@ -1096,7 +1148,18 @@ async function openRepository(
       // Only a refusal under `safe.bareRepository=explicit`, where Git asks for an explicit
       // `--git-dir`, is opened that way. Any other refusal (a repository owned by another user, an
       // unreadable `.git` file, ...) stands, since `--git-dir` would skip the checks Git made.
-      if (opts?.probeBare === false || !BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
+      if (!BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
+        throw notARepository(path, worktreeArgv, result, undefined);
+      }
+      if (fn === 'openRepo') {
+        // Git refused it as a bare repository: no second process is needed to say so.
+        throw new GitError(
+          'NotWorktreeRepo',
+          `Expected worktree repository but found bare repository: ${path}`,
+          { gitDir: path, exitCode: result.exitCode, stderr: result.stderr },
+        );
+      }
+      if (!mode.retryBare) {
         throw notARepository(path, worktreeArgv, result, undefined);
       }
       // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
@@ -1118,7 +1181,7 @@ async function openRepository(
       }
 
       if (bareResult.stdout.trim() === 'true') {
-        if (opts?.untrusted === true) {
+        if (mode.untrusted) {
           await assertDataOnlyRepoConfig(
             probeRunner,
             ctx.runtime.fs,

@@ -48,7 +48,7 @@ describe('open probe failures', () => {
     );
     const git = { runtime: adapters };
 
-    const error = await tg.openRepo(git, '/srv/repo').catch((e: unknown) => e);
+    const error = await tg.openAnyRepoEx(git, '/srv/repo').catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({
@@ -66,6 +66,21 @@ describe('open probe failures', () => {
         },
       },
     });
+  });
+
+  it('reports a bare repository refused under explicit as one for openRepo, with one process', async () => {
+    const adapters = fakeAdapters(() => ({ exitCode: 128, stderr: BARE_REFUSAL }));
+    const git = { runtime: adapters };
+
+    await expect(tg.openRepo(git, '/srv/repo')).rejects.toMatchObject({
+      kind: 'NotWorktreeRepo',
+      context: { gitDir: '/srv/repo', exitCode: 128, stderr: BARE_REFUSAL },
+    });
+    await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: expect.stringContaining("safe.bareRepository is 'explicit'"),
+    });
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
   });
 
   it('does not reopen a repository that Git refuses for its owner', async () => {
@@ -116,7 +131,7 @@ describe('open probe failures', () => {
     );
     const git = { runtime: adapters };
 
-    await tg.openBareRepo(git, '/srv/repo.git');
+    await tg.openAnyRepoEx(git, '/srv/repo.git');
 
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
     // The first probe, the ownership check without safe.bareRepository, and the --git-dir probe.
@@ -127,18 +142,45 @@ describe('open probe failures', () => {
     ]);
     expect(calls[1]?.argv).toContain('safe.bareRepository=all');
   });
+
+  it('opens a bare repository with one probe under safe.bareRepository=all', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('safe.bareRepository=all')
+        ? { stdout: 'true\n' }
+        : { exitCode: 128, stderr: BARE_REFUSAL },
+    );
+    const git = { runtime: adapters };
+
+    const repo = await tg.openBareRepo(git, '/srv/repo.git');
+
+    expect(repo.kind).toBe('bare');
+    const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.argv.slice(-4)).toEqual([
+      '-C',
+      '/srv/repo.git',
+      'rev-parse',
+      '--is-bare-repository',
+    ]);
+  });
+
+  it('refuses a worktree as NotBareRepo with one probe', async () => {
+    const adapters = fakeAdapters(() => ({ stdout: 'false\n' }));
+    const git = { runtime: adapters };
+
+    await expect(tg.openBareRepo(git, '/srv/repo')).rejects.toMatchObject({ kind: 'NotBareRepo' });
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
+  });
 });
 
-describe('open with probeBare: false', () => {
+describe('openAnyRepo runs one probe; openAnyRepoEx asks again', () => {
   it('skips the --git-dir probe and reports the first probe', async () => {
     const adapters = fakeAdapters((options) =>
       options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
     );
     const git = { runtime: adapters };
 
-    const error = await tg
-      .openAnyRepo(git, '/srv/repo', { probeBare: false })
-      .catch((e: unknown) => e);
+    const error = await tg.openAnyRepo(git, '/srv/repo').catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({
@@ -155,7 +197,7 @@ describe('open with probeBare: false', () => {
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
   });
 
-  it('runs the --git-dir probe with an explicit probeBare: true', async () => {
+  it('openAnyRepoEx runs the --git-dir probe after a refusal under explicit', async () => {
     const adapters = fakeAdapters((options) =>
       options.argv.includes('safe.bareRepository=all')
         ? { stdout: 'true\n' }
@@ -165,7 +207,7 @@ describe('open with probeBare: false', () => {
     );
     const git = { runtime: adapters };
 
-    const repo = await tg.openAnyRepo(git, '/srv/repo.git', { probeBare: true });
+    const repo = await tg.openAnyRepoEx(git, '/srv/repo.git');
 
     expect('workdir' in repo).toBe(false);
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(3);
@@ -175,7 +217,7 @@ describe('open with probeBare: false', () => {
     const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
     const git = { runtime: adapters };
 
-    const repo = await tg.openAnyRepo(git, '/srv/repo.git', { probeBare: false });
+    const repo = await tg.openAnyRepo(git, '/srv/repo.git');
 
     expect('workdir' in repo).toBe(false);
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
@@ -217,10 +259,9 @@ describe('open with probeBare: false', () => {
         },
         ignoreSystemConfig: true,
       };
-      await expect(tg.openAnyRepo(git, path, explicit)).rejects.toThrow('dubious ownership');
-      await expect(tg.openAnyRepo(git, path, { ...opts, untrusted: true })).rejects.toThrow(
-        'dubious ownership',
-      );
+      await expect(tg.openAnyRepoEx(git, path, explicit)).rejects.toThrow('dubious ownership');
+      await expect(tg.openBareRepo(git, path, explicit)).rejects.toThrow('dubious ownership');
+      await expect(tg.openUntrustedAnyRepo(git, path, opts)).rejects.toThrow('dubious ownership');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -242,11 +283,13 @@ describe('open with probeBare: false', () => {
         GIT_CONFIG_VALUE_0: 'explicit',
       };
 
-      // The --git-dir probe is explicit, so by default the repository still opens.
-      const opened = await tg.openAnyRepo(git, path, { env });
+      // The --git-dir probe is explicit, so openAnyRepoEx still opens the repository, and so
+      // does openBareRepo, whose one probe sets safe.bareRepository=all.
+      const opened = await tg.openAnyRepoEx(git, path, { env });
       expect('workdir' in opened).toBe(false);
+      expect((await tg.openBareRepo(git, path, { env })).kind).toBe('bare');
 
-      await expect(tg.openAnyRepo(git, path, { env, probeBare: false })).rejects.toMatchObject({
+      await expect(tg.openAnyRepo(git, path, { env })).rejects.toMatchObject({
         kind: 'NonZeroExit',
         message: expect.stringContaining("safe.bareRepository is 'explicit'"),
       });
@@ -256,37 +299,42 @@ describe('open with probeBare: false', () => {
   });
 });
 
-describe('probeBare validation', () => {
-  it.each([0, 'false', null])('rejects %j before running Git', async (value) => {
-    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
-    const git = { runtime: adapters };
+describe('removed open options', () => {
+  const fns = ['openRepo', 'openBareRepo', 'openAnyRepo', 'openAnyRepoEx'] as const;
 
-    await expect(
-      tg.openAnyRepo(git, '/srv/repo.git', { probeBare: value as unknown as boolean }),
-    ).rejects.toThrow(new GitArgumentError('openAnyRepo: probeBare must be a boolean'));
-    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
-  });
-
-  it.each(['openRepo', 'openBareRepo'] as const)('names %s in the error', async (fn) => {
-    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
-    const git = { runtime: adapters };
-
-    await expect(
-      tg[fn](git, '/srv/repo.git', { probeBare: 'false' as unknown as boolean }),
-    ).rejects.toThrow(new GitArgumentError(`${fn}: probeBare must be a boolean`));
-    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
-  });
-});
-
-describe('untrusted validation', () => {
-  it.each([1, 'true', 'false', {}, null])('rejects %j before running Git', async (value) => {
-    for (const fn of ['openRepo', 'openBareRepo', 'openAnyRepo'] as const) {
+  it.each([
+    true,
+    false,
+    0,
+    'true',
+    null,
+  ])('refuses untrusted %j before running Git', async (value) => {
+    for (const fn of [...fns, 'openUntrustedRepo'] as const) {
       const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
       const git = { runtime: adapters };
 
       await expect(
-        tg[fn](git, '/srv/repo', { untrusted: value as unknown as boolean }),
-      ).rejects.toThrow(new GitArgumentError(`${fn}: untrusted must be a boolean`));
+        // @ts-expect-error -- the option was removed; its type names the replacement
+        tg[fn](git, '/srv/repo', { untrusted: value }),
+      ).rejects.toThrow(
+        new GitArgumentError(
+          `${fn}: the untrusted option was removed; open the repository with openUntrustedRepo, ` +
+            'openUntrustedBareRepo or openUntrustedAnyRepo, which make the same checks',
+        ),
+      );
+      expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each([true, false, 'false'])('refuses probeBare %j before running Git', async (value) => {
+    for (const fn of fns) {
+      const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+      const git = { runtime: adapters };
+
+      await expect(
+        // @ts-expect-error -- the option was removed; its type names the replacement
+        tg[fn](git, '/srv/repo.git', { probeBare: value }),
+      ).rejects.toThrow(`${fn}: the probeBare option was removed`);
       expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
     }
   });
@@ -363,7 +411,7 @@ describe('runner option shapes when opening', () => {
 });
 
 describe('open of a Git directory that Git refuses from inside', () => {
-  it('reports the same error from openBareRepo instead of NotBareRepo', async () => {
+  it('reports NotBareRepo from openBareRepo, whose one probe Git does not refuse', async () => {
     const adapters = fakeAdapters((options) =>
       options.argv.includes('safe.bareRepository=all')
         ? { stdout: 'false\n' }
@@ -374,6 +422,10 @@ describe('open of a Git directory that Git refuses from inside', () => {
     const git = { runtime: adapters };
 
     await expect(tg.openBareRepo(git, '/srv/repo/.git')).rejects.toMatchObject({
+      kind: 'NotBareRepo',
+    });
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
+    await expect(tg.openAnyRepoEx(git, '/srv/repo/.git')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message: expect.stringContaining('Not an openable repository: /srv/repo/.git'),
     });
@@ -399,7 +451,7 @@ describe('open of a Git directory that Git refuses from inside', () => {
         if (probe.exitCode === 0) {
           ctx.skip();
         }
-        await expect(tg.openAnyRepo(git, gitDir, { env })).rejects.toMatchObject({
+        await expect(tg.openAnyRepoEx(git, gitDir, { env })).rejects.toMatchObject({
           kind: 'NonZeroExit',
           message: expect.stringContaining(`Not an openable repository: ${gitDir}`),
         });
@@ -418,7 +470,7 @@ describe('open of a Git directory that Git refuses from inside', () => {
       // `GIT_DIR` stops `git -C`; the refusal stands, without a `--git-dir` probe.
       const env = { GIT_DIR: join(dir, 'missing') };
 
-      const error = await tg.openAnyRepo(git, gitDir, { env }).catch((e: unknown) => e);
+      const error = await tg.openAnyRepoEx(git, gitDir, { env }).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(GitError);
       expect(error).toMatchObject({
         kind: 'NonZeroExit',
@@ -426,7 +478,7 @@ describe('open of a Git directory that Git refuses from inside', () => {
         context: { exitCode: 128, firstProbe: { exitCode: 128 } },
       });
 
-      await expect(tg.openAnyRepo(git, gitDir, { env, probeBare: false })).rejects.toMatchObject({
+      await expect(tg.openAnyRepo(git, gitDir, { env })).rejects.toMatchObject({
         kind: 'NonZeroExit',
         message: expect.stringContaining(`Not a git repository: ${gitDir} (fatal: `),
       });
@@ -445,7 +497,7 @@ describe('open of a Git directory that Git refuses from inside', () => {
     );
     const git = { runtime: adapters };
 
-    await expect(tg.openAnyRepo(git, '/srv/repo/.git')).rejects.toMatchObject({
+    await expect(tg.openAnyRepoEx(git, '/srv/repo/.git')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
         "Not an openable repository: /srv/repo/.git (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit'))",
@@ -572,10 +624,6 @@ describe('open with an absolute path that is not a directory', () => {
     },
   );
 
-  function escapeRegExp(text: string): string {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
   /** Node adapters whose spawn fails as `spawn git ENOENT` (or `message`) when started in `cwd`. */
   function failingIn(
     cwd: string,
@@ -608,27 +656,20 @@ describe('open with an absolute path that is not a directory', () => {
     });
   });
 
-  it('asks Git when a file reads as a directory, as on Windows', async () => {
+  it('tells a file that reads as a directory, as on Windows, without starting Git', async () => {
     const file = join(base, 'file.txt');
     await writeFile(file, 'not a repository\n');
     // Windows resolves `<file>/.` to the file itself, so it exists.
     const exists = vi.fn(async (path: string) => path === file || path === `${file}/.`);
     const git = { runtime: failingIn(file, { exists }) };
 
-    // Git for Windows words the reason its own way.
-    const reason = process.platform === 'win32' ? '[^)]+' : 'Not a directory';
-    const message = new RegExp(
-      `^${escapeRegExp(`Not a git repository: ${file} (cannot change to '${file}': `)}${reason}\\)$`,
-    );
     for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo]) {
       await expect(open(git, file)).rejects.toMatchObject({
         kind: 'NonZeroExit',
-        message: expect.stringMatching(message),
+        message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
         context: {
           argv: expect.arrayContaining(['-C', file, 'rev-parse', '--is-bare-repository']),
           workdir: file,
-          exitCode: 128,
-          stderr: expect.stringContaining('cannot change to'),
         },
       });
     }

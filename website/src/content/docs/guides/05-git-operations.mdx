@@ -314,7 +314,10 @@ options, results and errors: the main entry under "API Reference", the other ent
 
 ### Main entry (`type-git`)
 
-- **Contexts and repositories:** `openRepo`, `openBareRepo`, `openAnyRepo`, `clone`, `init`,
+- **Contexts and repositories:** `openRepo`, `openBareRepo`, `openAnyRepo`, `openAnyRepoEx`
+  (asks Git again for a bare repository refused under `safe.bareRepository=explicit`),
+  `openUntrustedRepo`, `openUntrustedBareRepo`, `openUntrustedAnyRepo` (open a repository you do
+  not trust), `clone`, `init`,
   `version`, `checkVersion`, `raw`, `lsRemote` (a URL from a context, or a repository's remote),
   `diffNoIndex` (two paths, no repository), `isWorktree`, `isBare` (ask Git what a handle is now)
 - **Working tree and index:** `status`, `add`, `rm`, `mv`, `restore`, `reset`, `clean`, `switch`
