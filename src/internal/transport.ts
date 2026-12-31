@@ -68,7 +68,7 @@ export async function fetch(
 ): Promise<FetchRefUpdate[] | undefined> {
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, FETCH_OPTION_KEYS);
-  // Check operands before option probes can spawn Git.
+  // Check operands before the option checks.
   // An empty remote is refused rather than passed on: `git fetch ''` fetches nothing and exits 0
   // (Git 2.56.1 and 2.98.0). Dropping it would fetch the default remote instead.
   const remote =

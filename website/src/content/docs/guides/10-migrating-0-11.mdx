@@ -78,7 +78,8 @@ handle keeps the configuration of the context that `openRepo()` opened it with.
 
 `init(ctx, path, { initialBranch })` still works on Git older than 2.28 (which has no
 `--initial-branch`): when Git refuses the option, type-git initializes without it and points
-`HEAD` at the branch with `git symbolic-ref`, without probing the version first.
+`HEAD` at the branch with `git symbolic-ref`, without probing the version first. (0.12 removes
+this fallback: see the 0.12 migration guide.)
 
 ## Repositories become handles
 

@@ -390,8 +390,9 @@ text (`commit()`, `merge()`, `diff()`). It adds no output option and no second G
 not ask for. For the frequent commands, an `Ex` (extended) function puts a richer result together
 from several calls: `commitEx()` (the new commit's hash, branch, subject and counts),
 `mergeEx()` (the new HEAD, fast-forward, conflicted paths), `diffEx()` (changed
-files with line counts, and the patch) and `branchDeleteEx()` (refuses to delete the branch a bare
-repository's HEAD points to).
+files with line counts, and the patch), `branchDeleteEx()` (refuses to delete the branch a bare
+repository's HEAD points to) and `mergeBaseForkPointEx()` in `type-git/plumbing` (tells "no fork
+point" from history Git cannot read).
 
 File names come back as Git stores them, decoded as UTF-8. A name whose bytes are not valid UTF-8
 (written in Latin-1 or Shift_JIS, for example) comes back in Git's C-quoted form, as

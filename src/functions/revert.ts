@@ -76,7 +76,7 @@ export async function revert(
   const opts = snapshotOptions(options, REVERT_OPTION_KEYS);
   const runner = repoRunner.forCall(opts?.env);
   const control = opts?.abort || opts?.continue || opts?.skip || opts?.quit;
-  // Check operands before option probes can spawn Git.
+  // Check operands before the option checks.
   const commitList = control
     ? []
     : checkedOperands('revert', 'commits', Array.isArray(commits) ? commits : [commits]);
@@ -85,7 +85,7 @@ export async function revert(
     { control: Boolean(control), commits: commitList, emptyCommit: '' },
     'revert',
   );
-  // Refused before validateMainlineOptions, which may run Git to probe integer widths.
+  // Refused before validateMainlineOptions, which checks the number against every Git build.
   // Git 2.48 and later accept --strategy with every control option (earlier Git refuses it
   // there); --continue and --skip resume the sequencer with it, so only --abort and --quit leave
   // the value unused.

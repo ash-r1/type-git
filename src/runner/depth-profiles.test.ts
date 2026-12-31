@@ -238,7 +238,7 @@ describe('independent initial depth atoi profile', () => {
       ['end', ['git', 'fetch', '--all', '--depth=2147483648']],
     ]);
   });
-  it('refuses a convenience depth that only a 64-bit atoi reads, without starting Git', async () => {
+  it('refuses a depth that only a saturating 32-bit atoi reads as positive, without starting Git', async () => {
     const adapters = createNodeAdapters();
     adapters.exec.spawn = vi.fn();
     adapters.fs.createTempFile = vi.fn();
@@ -254,6 +254,21 @@ describe('independent initial depth atoi profile', () => {
     ).resolves.toBeUndefined();
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
     expect(adapters.fs.createTempFile).not.toHaveBeenCalled();
+  });
+  it('refuses a depth valid on every build that builds read differently', async () => {
+    // A 64-bit long narrows 4294967297 to 1; a 32-bit one saturates it.
+    const adapters = createNodeAdapters();
+    adapters.exec.spawn = vi.fn();
+    const runner = new CliRunner(adapters);
+    for (const name of ['clone', 'submoduleUpdate'] as const) {
+      await expect(
+        runner.validateFilterOptions({ type: 'global' }, name, { depth: 4294967297 }),
+      ).rejects.toThrow(`${name}: depth must be an integer from 1 to 2147483647`);
+    }
+    await expect(
+      runner.validateFetchOptions({ type: 'global' }, { depth: 4294967297 }),
+    ).rejects.toThrow('fetch: depth must be an integer from 1 to 2147483647');
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
   it('preserves native fallback for unknown output and cleans up the observation file', async () => {
     const adapters = createNodeAdapters();

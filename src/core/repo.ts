@@ -4663,8 +4663,9 @@ export type RemoteGetUrlOpts = {
    * Return `undefined` instead of throwing when the remote is not configured in this repository's
    * configuration (Git exits with 2 and `No such remote`). A remote defined only in the global or
    * system configuration counts as missing here, as it does for `git remote get-url`. Git before
-   * 2.30 exits with 128 for a missing remote, as for any other failure, so there the call throws;
-   * `remoteList` tells the two apart without a second process in this call.
+   * 2.30 exits with 128 for a missing remote, as for any other failure, so there the call throws.
+   * `remoteList` lists the configured remotes, also one defined only in global or system
+   * configuration, for which `get-url` fails on every version.
    */
   allowMissing?: boolean | undefined;
 };

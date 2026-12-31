@@ -1104,7 +1104,7 @@ export class CliRunner {
   /**
    * Run a Git command
    */
-  /** Resolve environment-dependent filter constraints before convenience execution. */
+  /** Check filter, depth and other numeric options against every Git build, without running Git. */
   public async validateFilterOptions(
     context: ExecutionContext,
     name: 'clone' | 'submoduleUpdate',
@@ -1114,7 +1114,7 @@ export class CliRunner {
     await this.validateNativeOptions(context, name, options, opts);
   }
 
-  /** Resolve mainline narrowing against the executable used by the convenience call. */
+  /** Check `mainline` against every Git build, without running Git. */
   public async validateMainlineOptions(
     context: ExecutionContext,
     name: 'cherryPick' | 'revert',
@@ -1194,7 +1194,7 @@ export class CliRunner {
     }
   }
 
-  /** Resolve depth and other native constraints for a convenience fetch call. */
+  /** Check depth and other numeric options of a fetch against every Git build, without running Git. */
   public async validateFetchOptions(
     context: ExecutionContext,
     options: object | undefined,
@@ -1206,8 +1206,10 @@ export class CliRunner {
   /**
    * Check the options against every Git build this library supports: the width of `long`, whether
    * a negative magnitude such as `-0` is read as a size, and the width that `clone --depth` reads.
-   * A value whose meaning depends on the build (for example a size beyond 32 bits, or a depth past
-   * 2^31 - 1) is refused, so no Git process is started to learn which build runs. Filters that
+   * A value that some build refuses (for example a size of 4 GiB or more, which a 32-bit `long`
+   * cannot hold, or `blob:limit=-0`, which some builds read as 0) is refused, and so is a `depth`
+   * or `mainline` outside 1 to 2147483647, which builds read differently; no Git process is
+   * started to learn which build runs. Filters that
    * either `char` signedness accepts pass, since Git checks them while parsing its options.
    * `context` is kept for the callers' signatures.
    */
@@ -1219,7 +1221,7 @@ export class CliRunner {
   ): Promise<void> {
     validateIO(opts);
     const depth =
-      name === 'clone' || name === 'fetch'
+      name === 'clone' || name === 'fetch' || name === 'submoduleUpdate'
         ? (options as { depth?: unknown } | undefined)?.depth
         : undefined;
     const depthBits: readonly (32 | 64)[] = depth === undefined ? [64] : [64, 32];
@@ -1239,6 +1241,19 @@ export class CliRunner {
           }
         }
       }
+    }
+    // A number valid on every build can still be read differently: a 64-bit `long` narrows
+    // 4294967297 to 1 where a 32-bit one saturates it, so only the range every build reads as
+    // written is accepted.
+    const key = name === 'cherryPick' || name === 'revert' ? 'mainline' : 'depth';
+    const value = (options as Record<string, unknown> | undefined)?.[key];
+    if (
+      typeof value === 'number' &&
+      !(Number.isInteger(value) && value >= 1 && value <= 2147483647)
+    ) {
+      throw new GitArgumentError(
+        `${name}: ${key} must be an integer from 1 to 2147483647; Git builds read ${value} differently`,
+      );
     }
   }
 

@@ -185,8 +185,8 @@ describe('final scalar constraints', () => {
     }
     expect(native.status, native.stderr).toBe(0);
     expect(native.stderr).not.toContain('--depth is ignored');
-    // A negative depth that atoi reads as positive on some builds only is refused by the light
-    // API, which does not probe the build; Git's own reading is still checked below.
+    // A depth outside 1 to 2147483647 is read differently by some builds, so the light API,
+    // which does not probe the build, refuses it; Git's own reading is still checked below.
     const cloned = await tg.clone(git, source, destination, { depth }).then(
       () => true,
       (error: unknown) => {
@@ -194,7 +194,7 @@ describe('final scalar constraints', () => {
         return false;
       },
     );
-    expect(cloned).toBe(depth > 0);
+    expect(cloned).toBe(depth >= 1 && depth <= 2147483647);
     // transport.c uses strtol (not atoi), then stores the value in an int.
     // LLP64 can therefore fetch a different history after the initial check.
     const minimum = -(1n << BigInt(transportLongBits - 1));

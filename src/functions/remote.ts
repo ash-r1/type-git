@@ -194,7 +194,8 @@ export async function remoteRename(
  * when the remote does not exist, unless `allowMissing` is `true`: then Git's exit code 2, which
  * Git 2.30 and later give only for a remote that is not configured, resolves with `undefined`.
  * Older Git exits with 128 for a missing remote as for any other failure, so there `allowMissing`
- * still throws; ask `remoteList` first to tell the two apart on such a Git.
+ * still throws; `remoteList` lists the configured remotes there (also one defined only in global or
+ * system configuration, which `get-url` does not find).
  */
 export function remoteGetUrl(
   repo: Repo,
