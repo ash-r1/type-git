@@ -1953,6 +1953,13 @@ export type DiffResult = DiffOutput | DiffNameStatus;
 export type MergeControlOpts = ExecOpts & ({ abort: true } | { continue: true } | { quit: true });
 
 /**
+ * One control action of a cherry-pick or revert in progress, for `cherryPick(repo, control)` and
+ * `revert(repo, control)`, which take no commits: `--abort`, `--continue`, `--skip` or `--quit`.
+ */
+export type SequencerControlOpts = ExecOpts &
+  ({ abort: true } | { continue: true } | { skip: true } | { quit: true });
+
+/**
  * Options for git merge
  */
 export type MergeOpts = CheckedOptions<

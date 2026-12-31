@@ -1,7 +1,7 @@
 import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
-import type { RevertOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { RevertOpts, SequencerControlOpts, WorktreeRepo } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import {
   EXEC_OPTION_KEYS,
   optionKeys,
@@ -40,14 +40,31 @@ const REVERT_OPTION_KEYS = [
  * ```typescript
  * await git.revert(repo, 'abc123');
  * await git.revert(repo, ['abc123', 'def456'], { noCommit: true });
+ * await git.revert(repo, { abort: true });
  * ```
  */
-export async function revert(
+export function revert(repo: WorktreeRepo, control: SequencerControlOpts): Promise<void>;
+export function revert(
   repo: WorktreeRepo,
   commits: string | string[],
   options?: RevertOpts & ExecOpts,
+): Promise<void>;
+export async function revert(
+  repo: WorktreeRepo,
+  commitsOrControl: string | string[] | SequencerControlOpts,
+  maybeOptions?: RevertOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  // A control action alone (`revert(repo, { continue: true })`) names no commits.
+  const controlOnly =
+    typeof commitsOrControl === 'object' &&
+    commitsOrControl !== null &&
+    !Array.isArray(commitsOrControl);
+  if (controlOnly && maybeOptions !== undefined) {
+    throw new GitArgumentError('revert: pass the options once, without commits');
+  }
+  const commits = controlOnly ? [] : (commitsOrControl as string | string[]);
+  const options = controlOnly ? (commitsOrControl as RevertOpts & ExecOpts) : maybeOptions;
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, REVERT_OPTION_KEYS);
   const runner = repoRunner.forCall(opts?.env);

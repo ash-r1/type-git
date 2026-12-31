@@ -652,6 +652,35 @@ describe('High-level API', () => {
     });
   });
 
+  describe('cherryPick and revert control actions', () => {
+    it('continue and abort without commits, as git cherry-pick --continue', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await tg.raw(repo, ['switch', '-c', 'side']);
+      await writeFile(join(repoPath, 'README.md'), 'side');
+      await tg.raw(repo, ['commit', '-am', 'side']);
+      await tg.raw(repo, ['switch', '-']);
+      await writeFile(join(repoPath, 'README.md'), 'main');
+      await tg.raw(repo, ['commit', '-am', 'main']);
+
+      await expect(tg.cherryPick(repo, 'side')).rejects.toThrow(GitError);
+      await writeFile(join(repoPath, 'README.md'), 'resolved');
+      await tg.add(repo, 'README.md');
+      await tg.cherryPick(repo, { continue: true });
+      expect((await tg.raw(repo, ['log', '-1', '--format=%s'])).stdout).toBe('side\n');
+
+      await expect(tg.revert(repo, 'HEAD~1')).rejects.toThrow(GitError);
+      await tg.revert(repo, { abort: true });
+      expect((await tg.raw(repo, ['status', '--porcelain'])).stdout).toBe('');
+      // The commits form still takes the control options.
+      await expect(tg.cherryPick(repo, [], { continue: true })).rejects.toThrow(GitError);
+      await expect(
+        // @ts-expect-error -- the control form takes its options once
+        tg.cherryPick(repo, { continue: true }, { quit: true }),
+      ).rejects.toThrow(GitArgumentError);
+    });
+  });
+
   describe('rm', () => {
     it('should remove a file from index', async () => {
       const repoPath = join(tempDir, 'repo');

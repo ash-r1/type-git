@@ -1,7 +1,7 @@
 import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
-import type { CherryPickOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { CherryPickOpts, SequencerControlOpts, WorktreeRepo } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import {
   EXEC_OPTION_KEYS,
   optionKeys,
@@ -45,14 +45,31 @@ const CHERRY_PICK_OPTION_KEYS = [
  * ```typescript
  * await git.cherryPick(repo, 'abc123');
  * await git.cherryPick(repo, ['abc123', 'def456']);
+ * await git.cherryPick(repo, { continue: true }); // after resolving a conflict
  * ```
  */
-export async function cherryPick(
+export function cherryPick(repo: WorktreeRepo, control: SequencerControlOpts): Promise<void>;
+export function cherryPick(
   repo: WorktreeRepo,
   commits: string | string[],
   options?: CherryPickOpts & ExecOpts,
+): Promise<void>;
+export async function cherryPick(
+  repo: WorktreeRepo,
+  commitsOrControl: string | string[] | SequencerControlOpts,
+  maybeOptions?: CherryPickOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  // A control action alone (`cherryPick(repo, { continue: true })`) names no commits.
+  const controlOnly =
+    typeof commitsOrControl === 'object' &&
+    commitsOrControl !== null &&
+    !Array.isArray(commitsOrControl);
+  if (controlOnly && maybeOptions !== undefined) {
+    throw new GitArgumentError('cherryPick: pass the options once, without commits');
+  }
+  const commits = controlOnly ? [] : (commitsOrControl as string | string[]);
+  const options = controlOnly ? (commitsOrControl as CherryPickOpts & ExecOpts) : maybeOptions;
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CHERRY_PICK_OPTION_KEYS);
   const runner = repoRunner.forCall(opts?.env);
