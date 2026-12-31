@@ -1,8 +1,9 @@
 import { checkedBooleanOrNo } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { AddOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { ExecOpts, PathspecStdinOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+import { pathspecStdin } from './shared.js';
 
 /**
  * Add files to the index
@@ -18,19 +19,19 @@ import { repoStateOf } from '../internal/repo-state.js';
 export function add(
   repo: WorktreeRepo,
   paths: [],
-  opts: AddOpts & { pathspecFromFile: string } & ExecOpts,
+  opts: AddOpts & { pathspecFromFile: string } & PathspecStdinOpts & ExecOpts,
 ): Promise<void>;
 
 export function add(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: AddOpts & { pathspecFromFile?: undefined } & ExecOpts,
+  opts?: AddOpts & { pathspecFromFile?: undefined; stdin?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function add(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: AddOpts & ExecOpts,
+  opts?: AddOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
@@ -109,5 +110,6 @@ export async function add(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('add', opts),
   });
 }

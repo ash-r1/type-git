@@ -229,6 +229,34 @@ Git fetches each remote in a child `git fetch` and passes on only some options (
 no effect, the same as with `all: true`. Git refuses `atomic` and `filter` with `--multiple`, so
 the types and the call refuse them with `remotes`, as they refuse `remote`, `all` and `refspec`.
 
+### File names that are not valid UTF-8
+
+Functions that return file names (`status`, `diff`, `lsFiles`, `clean` and others) return a name
+that is not valid UTF-8 in Git's C-quoted form, such as `"caf\351.txt"`, because a JavaScript
+string cannot hold its bytes. Such a name cannot be passed in `paths`, where Git takes it
+literally. Write the names one per line to `pathspecFromFile` instead: Git unquotes a line that
+starts with `"`. `add`, `checkout` with paths, `commit`, `commitEx`, `commitDryRun`, `reset`,
+`restore`, `rm` and `stashPush` take it (`rm` and `stashPush` need Git 2.26 or later). With
+`pathspecFromFile: '-'` the list is the call's `stdin`:
+
+```typescript
+// A valid UTF-8 name with a line feed or a closing carriage return is quoted first.
+const line = (path: string) => (/\n|\r$/.test(path) ? JSON.stringify(path) : path);
+const { entries } = await git.status(repo);
+if (entries.length > 0) {
+  const list = entries.map((entry) => line(entry.path)).join('\n');
+  await git.add(repo, [], { pathspecFromFile: '-', stdin: `${list}\n` });
+}
+```
+
+A name that is valid UTF-8 comes back as it is. One that holds a line feed, ends with a carriage
+return or starts with `"` must be quoted before it is written (`JSON.stringify(name)` gives a form
+Git reads unless the name holds another control character); a valid name that starts with `"` is
+rare, and the example leaves it out. An empty `stdin` is refused, because Git would then act on
+every path. Each line is a pathspec, so `*` and a
+leading `:` keep their meaning unless the repository was opened with `literalPathspecs`. Commands
+without `--pathspec-from-file`, such as `switch`, `log` and `diff`, cannot name such a file.
+
 ### Resolving conflicts
 
 `merge`, `rebase`, `cherryPick` and `revert` stop on conflicts with a `GitError` of category

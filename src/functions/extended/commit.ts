@@ -1,6 +1,6 @@
 import type { CommitLiterals } from '../../core/literal-values.js';
 import type { CommitOpts, CommitResult, WorktreeRepo } from '../../core/repo.js';
-import { type ExecOpts, GitError } from '../../core/types.js';
+import { type ExecOpts, GitError, type PathspecStdinOpts } from '../../core/types.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../../internal/options-snapshot.js';
 import { repoStateOf } from '../../internal/repo-state.js';
 import { outputLine, parseRecords } from '../../parsers/index.js';
@@ -39,6 +39,7 @@ const COMMIT_OPTION_KEYS = [
     allowEmptyMessage: true,
   }),
   ...EXEC_OPTION_KEYS,
+  ...optionKeys<PathspecStdinOpts>({ stdin: true }),
 ];
 
 /**
@@ -65,11 +66,11 @@ export function commitEx<
   Fixup extends string | undefined = string | undefined,
 >(
   repo: WorktreeRepo,
-  opts?: CommitOpts & ExecOpts & CommitLiterals<Author, CommitDate, Fixup>,
+  opts?: CommitOpts & PathspecStdinOpts & ExecOpts & CommitLiterals<Author, CommitDate, Fixup>,
 ): Promise<CommitResult>;
 export async function commitEx(
   repo: WorktreeRepo,
-  options?: CommitOpts & ExecOpts,
+  options?: CommitOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<CommitResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   // Read once, before the first await: commit() and every later process get the same values.

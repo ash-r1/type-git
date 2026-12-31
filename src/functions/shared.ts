@@ -55,6 +55,40 @@ export function checkedPathList(
   return copy as string[];
 }
 
+/**
+ * The standard input for `pathspecFromFile: '-'` (see `PathspecStdinOpts`): required with `-`,
+ * refused otherwise, as Git reads it only then.
+ */
+export function pathspecStdin(
+  method: string,
+  opts: { pathspecFromFile?: string | undefined; stdin?: unknown } | undefined,
+): string | Uint8Array | undefined {
+  const stdin = opts?.stdin;
+  if (opts?.pathspecFromFile === '-') {
+    if (typeof stdin !== 'string' && !(stdin instanceof Uint8Array)) {
+      throw new GitArgumentError(
+        `${method}: pathspecFromFile '-' reads the pathspecs from standard input, so stdin must ` +
+          'hold them (a string or a Uint8Array); with no input Git would read no pathspec.',
+      );
+    }
+    if (stdin.length === 0) {
+      // Git reads no pathspec from empty input and then acts as if none was given: reset and
+      // stash push take every path, and commit records the whole index.
+      throw new GitArgumentError(
+        `${method}: stdin for pathspecFromFile '-' is empty, so Git would read no pathspec and ` +
+          'act on every path.',
+      );
+    }
+    return stdin;
+  }
+  if (stdin !== undefined) {
+    throw new GitArgumentError(
+      `${method}: stdin is read only with pathspecFromFile '-' (Git reads no standard input otherwise).`,
+    );
+  }
+  return undefined;
+}
+
 /** The whitespace and algorithm options `diff()` and `show()` share. */
 type WhitespaceOpts = {
   ignoreSpaceChange?: boolean;

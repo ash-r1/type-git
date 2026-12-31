@@ -13,13 +13,18 @@ import type {
   StashStoreOpts,
   WorktreeRepo,
 } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
+import {
+  type ExecOpts,
+  GitArgumentError,
+  GitError,
+  type PathspecStdinOpts,
+} from '../core/types.js';
 import { withoutStaleAlternates } from '../internal/git-stderr.js';
 import { pathText, plainText } from '../internal/path-bytes.js';
 import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
-import { checkedPathList } from './shared.js';
+import { checkedPathList, pathspecStdin } from './shared.js';
 
 /**
  * The `stash@{<n>}` operand for a stash entry index. Git reads digits below 100000000 as an
@@ -79,7 +84,7 @@ export async function stashList(repo: WorktreeRepo, opts?: ExecOpts): Promise<St
  */
 export async function stashPush(
   repo: WorktreeRepo,
-  opts?: StashPushOpts & ExecOpts,
+  opts?: StashPushOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context, literalPathspecs } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
@@ -140,6 +145,7 @@ export async function stashPush(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('stashPush', opts),
     // `git stash push` also hands `:/` to its own `clean` and `checkout`, which the setting would
     // read as a file named `:/`.
     ...(literalPathspecs ? { env: { GIT_LITERAL_PATHSPECS: '0' } } : {}),

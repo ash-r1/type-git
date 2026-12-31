@@ -7,12 +7,12 @@ import type {
   StatusEntry,
   WorktreeRepo,
 } from '../core/repo.js';
-import { type ExecOpts, GitError } from '../core/types.js';
+import { type ExecOpts, GitError, type PathspecStdinOpts } from '../core/types.js';
 import { pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
-import { checkedPathList } from './shared.js';
+import { checkedPathList, pathspecStdin } from './shared.js';
 
 const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
 
@@ -37,7 +37,7 @@ const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
  */
 export async function commitDryRun(
   repo: WorktreeRepo,
-  opts?: CommitDryRunOpts & ExecOpts,
+  opts?: CommitDryRunOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<CommitDryRunResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
@@ -83,6 +83,7 @@ export async function commitDryRun(
   // Error lines are recognised by their untranslated prefix.
   const result = await runner.runNames(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('commitDryRun', opts),
     env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
   // Exit 1 is Git's "nothing to commit" answer, but Git also exits 1 after an error line, such
