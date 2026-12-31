@@ -319,4 +319,37 @@ describe('GitError refusal checks', () => {
     );
     expect(error.message).toMatch(/^! \[rejected\] .*\(non-fast-forward\)$/);
   });
+
+  it('names the ref a push rejected, and why, after the closing line', async () => {
+    const bare = join(tempDir, 'remote.git');
+    await tg.raw(repo, ['clone', '-q', '--bare', repo.workdir, bare], { throwOnNonZero: true });
+    const error = await failure(tg.push(repo, { remote: bare, refspec: 'side~1:refs/heads/side' }));
+    expect(error.message).toMatch(
+      /^failed to push some refs to '.*': ! \[rejected\] side~1 -> side \(non-fast-forward\)$/,
+    );
+  });
+
+  it('says why a commit has nothing to commit, which Git prints on stdout', async () => {
+    const clean = await failure(tg.commit(repo, { message: 'nothing' }));
+    expect(clean.message).toBe('nothing to commit, working tree clean');
+    await writeFile(join(repo.workdir, 'untracked'), 'u\n');
+    const untracked = await failure(tg.commit(repo, { message: 'nothing' }));
+    expect(untracked.message).toMatch(/^nothing added to commit but untracked files present/);
+  });
+
+  it('keeps the paths after a refusal that lists them, and a sentence Git wraps', async () => {
+    await writeFile(join(repo.workdir, '.gitignore'), 'build\n');
+    await writeFile(join(repo.workdir, 'build'), 'b\n');
+    const ignored = await failure(tg.add(repo, 'build'));
+    // Git 2.25 prints its advice without `hint: `, so it stays part of the message there.
+    expect(ignored.message).toMatch(
+      /^The following paths are ignored by one of your \.gitignore files:\nbuild(?:\nUse -f if you really want to add them\.)?$/,
+    );
+    await writeFile(join(repo.workdir, 'f'), 'staged\n');
+    await tg.add(repo, 'f');
+    await writeFile(join(repo.workdir, 'f'), 'changed again\n');
+    const removed = await failure(tg.rm(repo, 'f'));
+    expect(removed.message).toMatch(/^the following file has staged content different from both/);
+    expect(removed.message).toMatch(/\n {4}f\n/);
+  });
 });

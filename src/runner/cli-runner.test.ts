@@ -1872,3 +1872,144 @@ describe('CliRunner option shapes', () => {
     );
   });
 });
+
+describe('CliRunner GitError message: the reason Git prints around its first line', () => {
+  async function messageOf(result: Partial<SpawnResult>): Promise<string> {
+    const runner = new CliRunner(createMockAdapters({ exitCode: 1, ...result }));
+    const error = await runner.runOrThrow({ type: 'global' }, ['push']).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return (error as GitError).message;
+  }
+
+  it('adds the refs a push rejected, and the remote lines when the remote refused', async () => {
+    expect(
+      await messageOf({
+        stderr:
+          'To /tmp/r.git\n ! [rejected]        main -> main (fetch first)\n' +
+          " ! [rejected]        v1 -> v1 (already exists)\nerror: failed to push some refs to '/tmp/r.git'\n" +
+          'hint: Updates were rejected because the remote contains work that you do not\n',
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [rejected] main -> main (fetch first); " +
+        '! [rejected] v1 -> v1 (already exists)',
+    );
+    expect(
+      await messageOf({
+        stderr:
+          'remote: Resolving deltas: 100% (1/1)        \nremote: policy: no pushes today        \n' +
+          'To /tmp/r.git\n ! [remote rejected] HEAD -> topic (pre-receive hook declined)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
+        '(pre-receive hook declined); remote: policy: no pushes today',
+    );
+    // An atomic push names the first ref it could not update, before the ref lines.
+    expect(
+      await messageOf({
+        stderr:
+          'error: atomic push failed for ref refs/heads/main. status: 2\nTo /tmp/r.git\n' +
+          ' ! [rejected]        main -> main (non-fast-forward)\n' +
+          ' ! [rejected]        HEAD -> atom (atomic push failed)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      'atomic push failed for ref refs/heads/main. status: 2: ! [rejected] main -> main ' +
+        '(non-fast-forward); ! [rejected] HEAD -> atom (atomic push failed)',
+    );
+    // With --porcelain the ref lines are on stdout.
+    expect(
+      await messageOf({
+        stdout:
+          'To /tmp/r.git\n!\trefs/heads/main:refs/heads/main\t[rejected] (fetch first)\nDone\n',
+        stderr: "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! refs/heads/main:refs/heads/main " +
+        '[rejected] (fetch first)',
+    );
+    // Without ref lines (a push that could not connect) the line stays as it is.
+    expect(await messageOf({ stderr: "error: failed to push some refs to '/tmp/r.git'\n" })).toBe(
+      "failed to push some refs to '/tmp/r.git'",
+    );
+  });
+
+  it('keeps the list after a line that ends with a colon, and a wrapped sentence', async () => {
+    expect(
+      await messageOf({
+        stderr:
+          'The following paths are ignored by one of your .gitignore files:\nbuild\n' +
+          'hint: Use -f if you really want to add them.\n',
+      }),
+    ).toBe('The following paths are ignored by one of your .gitignore files:\nbuild');
+    expect(
+      await messageOf({
+        stderr:
+          'error: the following file has staged content different from both the\n' +
+          'file and the HEAD:\n    f\n(use -f to force removal)\n',
+      }),
+    ).toBe(
+      'the following file has staged content different from both the\nfile and the HEAD:\n' +
+        '    f\n(use -f to force removal)',
+    );
+    // A line with closing punctuation ends the message, and so does the next prefixed line.
+    expect(
+      await messageOf({
+        stderr:
+          'fatal: The current branch topic has no upstream branch.\n' +
+          'To push the current branch and set the remote as upstream, use\n',
+      }),
+    ).toBe('The current branch topic has no upstream branch.');
+    expect(
+      await messageOf({
+        stderr:
+          "error: pathspec 'a' did not match any file(s) known to git\n" +
+          "error: pathspec 'b' did not match any file(s) known to git\n",
+      }),
+    ).toBe("pathspec 'a' did not match any file(s) known to git");
+    // A remote pads its lines with spaces.
+    expect(
+      await messageOf({
+        stderr: 'remote: error: refusing to update checked out branch: refs/heads/main        \n',
+      }),
+    ).toBe('refusing to update checked out branch: refs/heads/main');
+  });
+
+  it('takes the error line before a fatal line that only closes the refusal', async () => {
+    expect(
+      await messageOf({
+        stderr: 'error: refname refs/heads/nosuch not found\nfatal: Branch rename failed\n',
+      }),
+    ).toBe('refname refs/heads/nosuch not found');
+    expect(
+      await messageOf({
+        stderr:
+          'error: atomic push failed for ref refs/heads/main. status: 2\n' +
+          'fatal: the remote end hung up unexpectedly\nTo /tmp/r.git\n' +
+          ' ! [rejected]        main -> main (non-fast-forward)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      'atomic push failed for ref refs/heads/main. status: 2: ! [rejected] main -> main ' +
+        '(non-fast-forward)',
+    );
+    // Alone, or with no error line before it, the fatal line is the message.
+    expect(await messageOf({ stderr: 'fatal: the remote end hung up unexpectedly\n' })).toBe(
+      'the remote end hung up unexpectedly',
+    );
+  });
+
+  it('takes the last stdout line when Git printed nothing on stderr (git commit)', async () => {
+    expect(
+      await messageOf({
+        stdout:
+          'On branch main\nUntracked files:\n\tu\n\nnothing added to commit but untracked ' +
+          'files present (use "git add" to track)\n',
+      }),
+    ).toBe('nothing added to commit but untracked files present (use "git add" to track)');
+    expect(await messageOf({})).toBe('Git exited with code 1');
+  });
+});

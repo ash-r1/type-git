@@ -58,6 +58,12 @@ const FATAL_ERROR_PATTERN = /fatal:\s*(.+)/i;
 const ERROR_PATTERN = /error:\s*(.+)/i;
 /** The closing line of a refused `git cherry-pick` or `git revert` (sequencer.c). */
 const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
+/**
+ * A `fatal:` line that only closes a refusal whose reason an earlier `error:` line gives:
+ * `git branch -m`/`-c` of older Git such as 2.25 (`error: refname ... not found`), a transport that
+ * stopped after a refused atomic push or a failed HTTP request (`error: RPC failed; ...`).
+ */
+const FATAL_SUMMARY = /^(?:Branch (?:rename|copy) failed|the remote end hung up unexpectedly)$/;
 /** The `error:` lines of Git's own stderr, which come before that closing line. */
 const SEQUENCER_REASON = /^error:\s*(.+)$/gm;
 /**
@@ -73,6 +79,25 @@ const FETCH_REPORT_LINE =
 /**
  * Regex pattern for splitting lines by carriage return or newline
  */
+/**
+ * The closing line of a refused `git push` (transport.c), and the line an atomic push prints first
+ * (send-pack.c). The reason is in the ref status lines (` ! [rejected] <src> -> <dst> (<why>)`)
+ * that Git prints between `To <url>` and that line.
+ */
+const PUSH_SUMMARY = /^(?:failed to push some refs to |atomic push failed for ref )/;
+/** A ref status line of a refused push (transport.c print_ref_status), and the remote's lines. */
+const PUSH_REJECTED_LINE = /^ ! \S/;
+/** Progress a remote prints while it receives a pack, which says nothing about a refusal. */
+const REMOTE_PROGRESS =
+  /^remote: (?:Resolving deltas|Counting objects|Compressing objects|Total |Enumerating objects|Writing objects|$)/;
+/**
+ * A line that does not continue the message before it: a line Git prefixes, an empty line, or the
+ * `To <url>` of a push.
+ */
+const MESSAGE_CONTINUATION_END = /^(?:(?:error|fatal|warning|hint|remote): |To \S|\s*$)/;
+/** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
+const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
+
 const LINE_SEPARATOR_PATTERN = /\r|\n/;
 
 /** A rooted Windows path (`\\x`, `/x`, `C:\\x`, `C:/x`, UNC), not drive-relative `C:x`. */
@@ -1716,13 +1741,29 @@ export class CliRunner {
       const reason = [...stderr.matchAll(SEQUENCER_REASON)].at(-1)?.[1];
       return reason ?? fatalMessage;
     }
+    if (fatalMessage && FATAL_SUMMARY.test(fatalMessage.trim()) && errorMessage) {
+      const fatalIndex = ownLines.findIndex((line) => FATAL_ERROR_PATTERN.test(line));
+      const errorIndex = ownLines.findIndex((line) => ERROR_PATTERN.test(line));
+      if (errorIndex !== -1 && errorIndex < fatalIndex) {
+        const message = errorMessage.trim();
+        return isPushSummary(message, ownLines)
+          ? withPushReasons(message, ownLines, result.stdout)
+          : message;
+      }
+    }
     if (fatalMessage) {
       // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
-      return unresolvedConflictReason(ownLines) ?? fatalMessage;
+      return (
+        unresolvedConflictReason(ownLines) ??
+        continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
+      );
     }
 
     if (errorMessage) {
-      return errorMessage;
+      const message = continuedMessage(ownLines, (line) => ERROR_PATTERN.test(line), errorMessage);
+      return isPushSummary(message, ownLines)
+        ? withPushReasons(message, ownLines, result.stdout)
+        : message;
     }
 
     // Return the first line, or a generic message. The ref lines a fetch prints first (`git pull`
@@ -1730,7 +1771,7 @@ export class CliRunner {
     const lines = stderr.split('\n').filter((line) => line.trim() !== '');
     const firstLine = lines.find((line) => !FETCH_REPORT_LINE.test(line));
     if (firstLine) {
-      return firstLine.trim();
+      return continuedMessage(ownLines, (line) => line === firstLine, firstLine.trim());
     }
     // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
     // only on stdout (the pull after the ref lines of its fetch), and so does `rebase --continue`
@@ -1740,9 +1781,20 @@ export class CliRunner {
       (rebaseUnresolved(result.stdout)
         ? 'You must edit all merge conflicts and then mark them as resolved using git add'
         : undefined);
+    // `git commit` with nothing to commit says so only at the end of the status it prints on
+    // stdout (`nothing to commit, working tree clean`, `no changes added to commit ...`).
+    const lastStdoutLine =
+      lines.length === 0
+        ? result.stdout
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line !== '')
+            .at(-1)
+        : undefined;
     return (
       conflict ??
       lines[0] ??
+      lastStdoutLine ??
       (result.signal
         ? `Git was stopped by ${result.signal}`
         : `Git exited with code ${result.exitCode}`)
@@ -1818,4 +1870,71 @@ export class CliRunner {
     }
     return result;
   }
+}
+
+/**
+ * The message Git began on the first of `lines` that `starts` matches, with the lines that carry
+ * it on: when that line ends with `:` (a list follows, as `git add` prints the ignored paths) or
+ * without closing punctuation (Git wrapped the sentence, as `git rm` does), the lines after it up
+ * to one Git prefixes, an empty line or a push's `To <url>`. The first line is trimmed and the
+ * others lose their trailing spaces (a remote pads its lines; a listed path keeps its indent); the
+ * lines are joined by line feeds.
+ */
+function continuedMessage(
+  lines: readonly string[],
+  starts: (line: string) => boolean,
+  message: string,
+): string {
+  const first = message.trim();
+  const index = lines.findIndex(starts);
+  if (index === -1 || !MESSAGE_CONTINUES.test(first)) {
+    return first;
+  }
+  const parts = [first];
+  for (const line of lines.slice(index + 1)) {
+    if (MESSAGE_CONTINUATION_END.test(line)) {
+      break;
+    }
+    parts.push(line.trimEnd());
+  }
+  return parts.join('\n');
+}
+
+/**
+ * A refused push's closing line with the reasons Git printed before it: each ` ! [...]` ref status
+ * line (or `!` line on stdout with `--porcelain`), and the remote's own lines (a hook's message)
+ * when the remote refused, joined by `; ` with runs of white space as one space.
+ */
+function withPushReasons(message: string, lines: readonly string[], stdout: string): string {
+  // With --porcelain Git prints the ref lines on stdout instead (`!<TAB><src>:<dst><TAB><why>`).
+  const rejected = [
+    ...lines.filter((line) => PUSH_REJECTED_LINE.test(line)),
+    ...stdout.split('\n').filter((line) => line.startsWith('!\t')),
+  ].map((line) => line.trim().replace(/\s+/g, ' '));
+  if (rejected.length === 0) {
+    return message;
+  }
+  const remote = rejected.some((line) => /^! (?:\S+ )?\[remote rejected\]/.test(line))
+    ? lines
+        .filter((line) => line.startsWith('remote: ') && !REMOTE_PROGRESS.test(line.trim()))
+        .map((line) => line.trim())
+    : [];
+  return `${message}: ${[...rejected, ...remote].join('; ')}`;
+}
+
+/**
+ * Whether `message` closes a refused push: Git's English closing line, or (when Git translates it,
+ * with `localizedMessages: true`) an `error:` line after the ` ! [...]` ref status lines, which
+ * transport.c prints untranslated.
+ */
+function isPushSummary(message: string, lines: readonly string[]): boolean {
+  if (PUSH_SUMMARY.test(message)) {
+    return true;
+  }
+  const rejected = lines.findIndex((line) => PUSH_REJECTED_LINE.test(line));
+  return (
+    rejected !== -1 &&
+    lines.findIndex((line, index) => index > rejected && ERROR_PATTERN.test(line)) ===
+      lines.findIndex((line) => ERROR_PATTERN.test(line))
+  );
 }
