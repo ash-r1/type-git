@@ -27,6 +27,9 @@ const INIT_OPTION_KEYS = [
 /** The directory to create: Git cannot create an empty path. */
 type InitPath<P> = NonEmptyLiteral<P, 'Git cannot create an empty path'>;
 
+/** Git's usage error for `--initial-branch` before 2.28, which names the option in any locale. */
+const INITIAL_BRANCH_REFUSAL = /[`']initial-branch'/;
+
 /**
  * Initialize a new repository
  *
@@ -153,6 +156,18 @@ export async function init(
       !alreadyAborted
     ) {
       await removeAbortedDestination(ctx.runtime.fs, path);
+    }
+    // Git before 2.28 has no --initial-branch (usage error 129, naming the option in any locale);
+    // name what does the same there.
+    if (
+      initialBranch &&
+      error instanceof GitError &&
+      error.kind === 'NonZeroExit' &&
+      error.context.exitCode === 129 &&
+      INITIAL_BRANCH_REFUSAL.test(error.context.stderr ?? '')
+    ) {
+      error.message +=
+        "; Git before 2.28 has no --initial-branch: call init without initialBranch, then symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')";
     }
     throw error;
   }

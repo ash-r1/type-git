@@ -212,7 +212,7 @@ const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
 
 0.12 の後のリリースで、次の関数が起動していた余分な Git をなくしました。
 
-- `init(ctx, path, { initialBranch })` は、`--initial-branch` のない Git 2.28 未満への回避をやめました。Git の拒否はそのまま例外になります。そのような Git では、`init(ctx, path)` のあとに `symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')` を呼んでください。
+- `init(ctx, path, { initialBranch })` は、`--initial-branch` のない Git 2.28 未満への回避をやめました。Git の拒否はそのまま例外になります。そのような Git では、`init(ctx, path)` のあとに `symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')` を呼んでください。エラーの message もこの書き方を案内します。
 - `remoteGetUrl(repo, name, { allowMissing: true })` が `undefined` を返すのは、Git の終了コードが 2 のときだけです。Git 2.30 以降は設定にないリモートでそう終了します。それより前の Git は 128 で終了し、この呼び出しは `git remote` に聞き直さずに例外を投げます。そこでは `remoteList(repo)` でリモートがあるかを確かめられます（グローバルの設定だけにあるリモートも一覧に出ますが、`get-url` はそれでも失敗します）。
 - `mergeBaseForkPoint()` は Git の答えをそのまま返すので、`undefined` には Git が読めない履歴の場合も含まれます。両者を区別するには、以前の `mergeBaseForkPoint()` と同じく聞き直す `mergeBaseForkPointEx()` を使ってください。
 - `clone`・`fetch`・`submoduleUpdate`・`cherryPick`・`revert` は、数の読み方を知るために手元の Git を調べなくなりました。どれかの Git のビルドが拒否する値や違う意味に読む値は、手元の Git が受け付けるものでも `GitArgumentError` で拒否します。1〜2147483647 の外の `depth`・`mainline`、32ビットの `long` に収まらない 4 GiB 以上のフィルターのサイズ（`blob:limit=4g`、`tree:4294967296`）、`blob:limit=-0` のような負のサイズが該当します。そのような値は、ビルドを調べる `raw()` または `type-git/strict` で渡してください。

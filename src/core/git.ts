@@ -145,7 +145,11 @@ export type InitOpts = CheckedOptions<
   {
     // Existing options
     bare?: boolean;
-    /** Name of the initial branch (`--initial-branch`). Needs Git 2.28 or later. */
+    /**
+     * Name of the initial branch (`--initial-branch`). Needs Git 2.28 or later; an older Git
+     * refuses the option. There, call `init` without it and then
+     * `symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')`.
+     */
     initialBranch?: string;
     /** Store .git directory at specified path instead of inside the repository */
     separateGitDir?: string;

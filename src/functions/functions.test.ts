@@ -88,6 +88,10 @@ describe('command functions', () => {
     const path = join(tempDir, 'old-git');
     await expect(tg.init({ runtime }, path, { initialBranch: 'trunk' })).rejects.toMatchObject({
       kind: 'NonZeroExit',
+      // The message names what does the same on such a Git.
+      message: expect.stringContaining(
+        "Git before 2.28 has no --initial-branch: call init without initialBranch, then symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')",
+      ),
       context: { exitCode: 129 },
     });
     expect(argvs.map((argv) => argv.slice(1).filter((arg) => arg !== path))).toEqual([
