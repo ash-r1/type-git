@@ -38,6 +38,20 @@ describe('unknown option hints', () => {
     );
   });
 
+  it('spells the value of a boolean option as a boolean', () => {
+    // git-lfs reads its options with pflag, where a boolean option takes =true or =false.
+    expect(refusal('lfs install', [['--force=false']])).toBe(
+      'lfs install: unknown option --force=false (give the value in its own element: ["--force", false])',
+    );
+    expect(refusal('lfs install', [['--force=yes']])).toBe(
+      'lfs install: unknown option --force=yes',
+    );
+    // A boolean short option in a word is on; the letters after it are options too.
+    expect(refusal('lfs install', [['-fl']])).toBe(
+      'lfs install: unknown option -fl (write it as ["-f"], ["-l"])',
+    );
+  });
+
   it('names an operand "-" and a scope registered under its own name', () => {
     expect(refusal('switch', [['-']])).toBe(
       'switch: unknown option - (pass "-" as an operand: { operand: "-" })',

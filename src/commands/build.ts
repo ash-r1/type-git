@@ -339,9 +339,17 @@ function unknownOptionHint(
   if (flag.startsWith('--')) {
     const equal = flag.indexOf('=');
     const name = flag.slice(0, equal);
-    return equal > 2 && known(name) && options[name]!.value !== 'flag'
-      ? ` (give the value in its own element: ["${name}", ${JSON.stringify(flag.slice(equal + 1))}])`
-      : '';
+    if (equal <= 2 || !known(name) || options[name]!.value === 'flag') {
+      return '';
+    }
+    const attached = flag.slice(equal + 1);
+    if (options[name]!.value === 'boolean') {
+      // The tuple takes a boolean, so only true and false have a spelling.
+      return attached === 'true' || attached === 'false'
+        ? ` (give the value in its own element: ["${name}", ${attached}])`
+        : '';
+    }
+    return ` (give the value in its own element: ["${name}", ${JSON.stringify(attached)}])`;
   }
   if (!/^-[^-\d]./.test(flag)) {
     return '';
@@ -354,7 +362,8 @@ function unknownOptionHint(
     if (!known(name)) {
       return '';
     }
-    if (options[name]!.value === 'flag') {
+    // A boolean option written alone in a word is on, and takes no value from the rest of it.
+    if (options[name]!.value === 'flag' || options[name]!.value === 'boolean') {
       tuples.push(`["${name}"]`);
       continue;
     }
