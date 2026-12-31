@@ -1816,6 +1816,19 @@ describe('error message from standard error', () => {
     await expect(new CliRunner(only).runOrThrow({ type: 'global' }, ['pull'])).rejects.toThrow(
       /^From \/tmp\/bare$/,
     );
+    // The notes after the ref lines are skipped too.
+    const notes = createMockAdapters({
+      exitCode: 1,
+      stderr:
+        'From /tmp/bare\n - [deleted]         (none)     -> origin/main\n' +
+        '   (refs/remotes/origin/HEAD has become dangling)\n' +
+        'Auto packing the repository in background for optimum performance.\n' +
+        'See "git help gc" for manual housekeeping.\n' +
+        'There is no tracking information for the current branch.\n',
+    });
+    await expect(new CliRunner(notes).runOrThrow({ type: 'global' }, ['pull'])).rejects.toThrow(
+      /^There is no tracking information for the current branch\.$/,
+    );
     // A rejected ref is the reason (a fetch that would not force a remote-tracking ref).
     const rejected = createMockAdapters({
       exitCode: 1,

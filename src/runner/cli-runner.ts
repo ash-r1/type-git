@@ -59,9 +59,11 @@ const SEQUENCER_REASON = /^error:\s*(.+)$/gm;
  * A line of the ref report `git fetch` prints on stderr that says nothing went wrong: `From
  * <url>`, `Fetching <remote>`, and ` <flag> <summary> <from> -> <to>` for an updated ref (`*`,
  * `+`, `-`, `=`, `t` or a space for a fast-forward). A rejected ref (` ! [rejected] ...`) is a
- * reason, so it is not one of them.
+ * reason, so it is not one of them. The notes a fetch can print after them are skipped too: a
+ * pruned branch left `refs/remotes/<remote>/HEAD` dangling, and `git gc --auto` starting.
  */
-const FETCH_REPORT_LINE = /^(?:From \S|Fetching \S| [ *+\-=t] .* -> )/;
+const FETCH_REPORT_LINE =
+  /^(?:From \S|Fetching \S| [ *+\-=t] .* -> |\s+\(?refs\/\S+ has become dangling|Auto packing the repository|See "git help gc")/;
 
 /**
  * Regex pattern for splitting lines by carriage return or newline
