@@ -638,6 +638,25 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     ).toBe('warning: url has no scheme: ***\nfatal: credential url cannot be parsed: ***\n');
   });
 
+  it('takes time in proportion to the length of a long line', () => {
+    // Each `://` and each `credential.` of a long word is read once, not from every later start.
+    const urls = `${'https://'.repeat(100_000)}?`;
+    const keys = `${'credential.'.repeat(100_000)}x\n`;
+    const started = Date.now();
+    expect(redactText(urls)).toBe(urls);
+    expect(redactStdout(urls)).toBe(urls);
+    expect(redactStdout(keys)).toBe(keys);
+    expect(redactStdout(keys.replace('\n', '\0'))).toBe(keys.replace('\n', '\0'));
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('hides the query of each URL in a word, and keeps an empty query', () => {
+    expect(redactText('a=https://h/r?t=1&u=2,b=http://h/?x')).toBe('a=https://h/r?***');
+    expect(redactText("'https://h/?t=1' 'ssh://h/r?' x")).toBe("'https://h/?***' 'ssh://h/r?' x");
+    expect(redactText('1https://h/?q')).toBe('1https://h/?***');
+    expect(redactText('://h/?q')).toBe('://h/?q');
+  });
+
   it('hides secret config values in stdout, in every format git config prints', () => {
     // --list, --get-regexp, and -z (key, line feed, value, NUL).
     expect(redactStdout('core.bare=false\ncredential.helper=!echo password=tok\n')).toBe(

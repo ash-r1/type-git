@@ -102,17 +102,52 @@ function redactUrlUserinfo(word: string): string {
  * much as user information is. A fragment after the query is hidden with it.
  */
 function redactUrlQuery(word: string): string {
-  return word.includes('?') && word.includes('://')
-    ? word.replace(URL_QUERY, `$1${REDACTED}`)
-    : word;
+  if (!(word.includes('?') && word.includes('://'))) {
+    return word;
+  }
+  // One pass: each `://` is looked at once, and the text after it is read up to its `?` or the
+  // end of the URL once, also when the query is empty, so no part is read again from a later
+  // start (a regular expression would retry from every `://` of a long word).
+  let result = '';
+  let done = 0;
+  let from = 0;
+  for (let sep = word.indexOf('://', from); sep !== -1; sep = word.indexOf('://', from)) {
+    let scheme = sep;
+    while (scheme > 0 && SCHEME_CHAR.test(word[scheme - 1] as string)) {
+      scheme--;
+    }
+    while (scheme < sep && !SCHEME_START.test(word[scheme] as string)) {
+      scheme++;
+    }
+    let at = sep + 3;
+    while (at < word.length && !URL_END.test(word[at] as string) && word[at] !== '?') {
+      at++;
+    }
+    from = at;
+    const queryStart = at + 1;
+    if (
+      scheme === sep ||
+      word[at] !== '?' ||
+      queryStart >= word.length ||
+      URL_END.test(word[queryStart] as string)
+    ) {
+      continue;
+    }
+    let end = queryStart;
+    while (end < word.length && !URL_END.test(word[end] as string)) {
+      end++;
+    }
+    result += `${word.slice(done, queryStart)}${REDACTED}`;
+    done = end;
+    from = end;
+  }
+  return done === 0 ? word : result + word.slice(done);
 }
 
-/**
- * A URL up to and including the `?` of its query, then the query (not quotes or white space). The
- * scheme starts where a run of scheme characters starts, so a long run is tried once, not from
- * each of its characters.
- */
-const URL_QUERY = /(?<![a-z0-9+.-])([a-z][a-z0-9+.-]*:\/\/[^\s'"?]*\?)[^\s'"]+/gi;
+/** A character of a URL scheme, the one it starts with, and what ends a URL in a word. */
+const SCHEME_CHAR = /[a-z0-9+.-]/i;
+const SCHEME_START = /[a-z]/i;
+const URL_END = /[\s'"]/;
 
 function redactUserinfo(word: string): string {
   const lastAt = word.lastIndexOf('@');
@@ -174,7 +209,7 @@ export function redactText(text: string): string {
  * Return Git's standard output with URL user information and queries replaced word by word, and
  * the rest of a line after an `extraHeader` mention (`git config --list`, `remote -v`), for the
  * `stdout` of an audit `end` event, which callers write to logs, and the values of secret config
- * keys (see SECRET_CONFIG_ENTRY). Only the lines with `://` or `extraheader` go through the
+ * keys (see CONFIG_ENTRY). Only the lines with `://` or `extraheader` go through the
  * line redaction: the header lines it also hides (`> Authorization: ...`) are lines of Git's
  * trace output on stderr, and on stdout such a line is content, such as a quoted commit message.
  * Text with neither marker nor secret key is returned as it is, without a pass over it.
@@ -182,8 +217,9 @@ export function redactText(text: string): string {
 export function redactStdout(text: string): string {
   const keyed = SECRET_CONFIG_KEYS.test(text)
     ? text.replace(
-        text.includes('\0') ? SECRET_CONFIG_ENTRY_NUL : SECRET_CONFIG_ENTRY,
-        `$1$2${REDACTED}`,
+        text.includes('\0') ? CONFIG_ENTRY_NUL : CONFIG_ENTRY,
+        (entry: string, before: string, key: string, separator: string) =>
+          isSecretConfigKey(key) ? `${before}${key}${separator}${REDACTED}` : entry,
       )
     : text;
   // Only the lines with a URL or an `extraHeader` mention can change: each is found by a search
@@ -210,21 +246,37 @@ const STDOUT_MARKER = /:\/\/|extraheader/gi;
 const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
 
 /**
- * A config entry with such a key, as `git config` prints it: `<key>=<value>` (`--list`) or
- * `<key> <value>` (`--get-regexp`), at the start of a line, after the origin and scope that
- * `--show-origin` and `--show-scope` print before it with a tab each. Group 1 is the key (with
- * what precedes it), group 2 the separator; the value runs to the line end and keeps the CR of a
- * CRLF line end, while a CR inside the value is part of it.
+ * A config entry as `git config` prints it: `<key>=<value>` (`--list`) or `<key> <value>`
+ * (`--get-regexp`), at the start of a line, after the origin and scope that `--show-origin` and
+ * `--show-scope` print before it with a tab each. Group 1 is what precedes the key, group 2 the
+ * key, group 3 the separator; the value runs to the line end and keeps the CR of a CRLF line end,
+ * while a CR inside the value is part of it. The key is taken whole and checked by
+ * isSecretConfigKey, so a long word is read once.
  */
-const SECRET_CONFIG_ENTRY =
-  /(^(?:[^\t\n\0]*\t){0,2}[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([= ])(?:[^\r\n\0]|\r(?!\n))*/gim;
+const CONFIG_ENTRY = /^((?:[^\t\n\0]*\t){0,2})([^\s=\0]+)([= ])(?:[^\r\n\0]|\r(?!\n))*/gm;
 
 /**
  * The same entry in `-z` output (`<key><LF><value><NUL>`, with `--show-origin` and `--show-scope`
  * as entries of their own before it), whose value may hold line feeds: it runs to the NUL.
  */
-const SECRET_CONFIG_ENTRY_NUL =
-  /((?:^|\0)[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))(\n)[^\0]*/gi;
+const CONFIG_ENTRY_NUL = /(^|\0)([^\s=\0]+)(\n)[^\0]*/g;
+
+/**
+ * Whether a config key holds a secret: an `extraHeader` (`http.<url>.extraHeader`), an SMTP
+ * password, or a credential helper (`credential.helper`, `credential.<url>.helper`).
+ */
+function isSecretConfigKey(key: string): boolean {
+  const lower = key.toLowerCase();
+  if (lower.endsWith('extraheader') || lower.endsWith('.smtppass')) {
+    return true;
+  }
+  const credential = lower.indexOf('credential.');
+  return (
+    lower.endsWith('helper') &&
+    credential !== -1 &&
+    credential + 'credential.'.length <= lower.length - 'helper'.length
+  );
+}
 
 /**
  * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
