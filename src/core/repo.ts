@@ -1954,9 +1954,9 @@ export type DiffResult = DiffOutput | DiffNameStatus;
  */
 export type MergeControlOpts = ExecOpts &
   (
-    | { abort: true; continue?: never; quit?: never }
-    | { continue: true; abort?: never; quit?: never }
-    | { quit: true; abort?: never; continue?: never }
+    | { abort: true; continue?: undefined; quit?: undefined }
+    | { continue: true; abort?: undefined; quit?: undefined }
+    | { quit: true; abort?: undefined; continue?: undefined }
   );
 
 /**
@@ -1966,10 +1966,10 @@ export type MergeControlOpts = ExecOpts &
  */
 export type SequencerControlOpts = ExecOpts &
   (
-    | { abort: true; continue?: never; skip?: never; quit?: never }
-    | { continue: true; abort?: never; skip?: never; quit?: never }
-    | { skip: true; abort?: never; continue?: never; quit?: never }
-    | { quit: true; abort?: never; continue?: never; skip?: never }
+    | { abort: true; continue?: undefined; skip?: undefined; quit?: undefined }
+    | { continue: true; abort?: undefined; skip?: undefined; quit?: undefined }
+    | { skip: true; abort?: undefined; continue?: undefined; quit?: undefined }
+    | { quit: true; abort?: undefined; continue?: undefined; skip?: undefined }
   );
 
 /**
