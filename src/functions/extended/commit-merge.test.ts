@@ -255,7 +255,10 @@ describe('plain commit and merge, and their Ex versions', () => {
     expect((await raw(repo, ['stash', 'pop', '-q'])).exitCode).not.toBe(0);
     const error = await mergeEx(repo, 'topic').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GitError);
-    expect(error).not.toMatchObject({ category: 'conflict' });
+    // Git's refusal has category `conflict`, like a merge that stopped, and is told apart by
+    // isUnresolvedConflict().
+    expect(error).toMatchObject({ category: 'conflict' });
+    expect((error as GitError).isUnresolvedConflict()).toBe(true);
   });
 
   it.skipIf(!MERGE_AUTOSTASH)(

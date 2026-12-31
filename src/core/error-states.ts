@@ -38,9 +38,20 @@ const UNRESOLVED_CONFLICT: readonly RegExp[] = [
  */
 export const REBASE_UNRESOLVED = /^You must edit all merge conflicts and then\r?$/m;
 
+/**
+ * Git prints the same refusal for unstaged changes with nothing unmerged; unmerged paths come
+ * with a `<path>: needs merge` line before it.
+ */
+const NEEDS_MERGE = /: needs merge\r?$/m;
+
+/** Whether `stdout` holds `rebase --continue`'s refusal over unmerged paths. */
+export function rebaseUnresolved(stdout: string): boolean {
+  return REBASE_UNRESOLVED.test(stdout) && NEEDS_MERGE.test(stdout);
+}
+
 /** Whether Git refused because the index still holds unmerged paths. */
 export function hasUnresolvedConflict(stderr: string, stdout = ''): boolean {
-  return someLine(stderr, UNRESOLVED_CONFLICT) || REBASE_UNRESOLVED.test(stdout);
+  return someLine(stderr, UNRESOLVED_CONFLICT) || rebaseUnresolved(stdout);
 }
 
 /** The `error:` line of {@link UNRESOLVED_CONFLICT} that says which command was refused. */
@@ -78,14 +89,20 @@ const LOCAL_CHANGES_ENTRY: readonly (readonly [opening: RegExp, closing: RegExp]
   [/^error: Untracked working tree file '/m, /' would be (?:overwritten|removed) by merge\.$/m],
 ];
 
-/** A line of paths that a refusal lists: a tab before each path, or two spaces before them all. */
-const LISTED_PATHS = /^(?:\t| {2})./;
+/**
+ * A line that ends the paths a refusal lists: Git's advice after them (`Please commit ...`,
+ * `Please move or remove ...`, or an empty line when the advice is off), `Aborting`, merge's
+ * `Merge with strategy <name> failed.`, or another message. Paths are printed as they are, so a
+ * path with a line feed continues on a line of its own.
+ */
+const LIST_END = /^(?:Please |Aborting$|Merge with strategy |(?:error|fatal|warning|hint): |$)/;
 
 /**
  * The refusal as Git words it, with the paths it lists: each header line of
- * {@link LOCAL_CHANGES} that ends with `:` (without `error: `) together with the tab-indented
- * path lines that follow it (merge's own check before a strategy runs indents one line of
- * space-separated paths by two spaces instead), and each one-line per-entry form; several refusals are joined by
+ * {@link LOCAL_CHANGES} that ends with `:` (without `error: `) together with the path lines that
+ * follow it up to {@link LIST_END} (a tab before each path; merge's own check before a strategy
+ * runs prints one line of space-separated paths after two spaces), and each one-line per-entry
+ * form, once; several refusals are joined by
  * line feeds. `undefined` when `lines` (Git's message lines, without line ends) hold no refusal
  * that lists paths.
  */
@@ -95,7 +112,7 @@ export function localChangesMessage(lines: readonly string[]): string | undefine
     const line = lines[i] as string;
     if (line.endsWith(':') && LOCAL_CHANGES.some((pattern) => pattern.test(line))) {
       const block = [line.replace(/^error: /, '')];
-      while (i + 1 < lines.length && LISTED_PATHS.test(lines[i + 1] as string)) {
+      while (i + 1 < lines.length && !LIST_END.test(lines[i + 1] as string)) {
         i += 1;
         block.push(lines[i] as string);
       }
@@ -108,7 +125,8 @@ export function localChangesMessage(lines: readonly string[]): string | undefine
       parts.push(line.replace(/^error: /, ''));
     }
   }
-  return parts.length > 0 ? parts.join('\n') : undefined;
+  // Git 2.25's `merge -s resolve` prints a per-entry refusal twice.
+  return parts.length > 0 ? [...new Set(parts)].join('\n') : undefined;
 }
 
 /** Whether Git refused because the command would overwrite or remove local changes. */

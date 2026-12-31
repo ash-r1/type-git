@@ -499,7 +499,8 @@ export class GitError extends Error {
    * `It is not possible to rebase because ...`), `fatal: Exiting because of an unresolved
    * conflict.`, or checkout's and switch's `error: you need to resolve your current index first`,
    * on one of Git's own lines of `stderr`, and `rebase --continue`'s `You must edit all merge
-   * conflicts and then` on standard output. Resolve the paths (or abort the operation) first.
+   * conflicts and then` on standard output after a `<path>: needs merge` line (Git prints the same
+   * refusal for unstaged changes with nothing unmerged, which does not count). Resolve the paths (or abort the operation) first.
    * These errors have `category` `'conflict'`, and `message` is the line that names the refused
    * step (`Committing is not possible because you have unmerged files.` for `continue`).
    *
@@ -522,8 +523,10 @@ export class GitError extends Error {
    * untracked files in them:`, the per-entry forms (`Entry '<path>' not uptodate. Cannot merge.`,
    * `Untracked working tree file '<path>' would be overwritten by merge.`) and the sequencer's
    * `your local changes would be overwritten by cherry-pick.`, on one of Git's own lines of
-   * `stderr`. `message` is the refusal with the paths Git lists after it, one per line after a
-   * tab, as Git prints them (the sequencer's form lists none). Commit, stash or remove the changes
+   * `stderr`. `message` is the refusal with the paths Git lists after it, as Git prints them: a
+   * tab before each path, or for merge's own check of staged changes one line of paths after two
+   * spaces; the per-entry forms name their path, and the sequencer's form lists none. Git lists
+   * every path, so the message can be long. Commit, stash or remove the changes
    * first. The refused command leaves the working tree and the index as they were; `pull`
    * fetches before it merges, so its remote-tracking branches and `FETCH_HEAD` may already be
    * updated.

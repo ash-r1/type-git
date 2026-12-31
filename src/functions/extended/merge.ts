@@ -167,7 +167,8 @@ export async function mergeEx(
     if (
       !(error instanceof GitError) ||
       error.kind !== 'NonZeroExit' ||
-      error.category !== 'conflict'
+      error.category !== 'conflict' ||
+      error.isUnresolvedConflict()
     ) {
       throw error;
     }

@@ -24,7 +24,7 @@ import type {
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
 import {
   localChangesMessage,
-  REBASE_UNRESOLVED,
+  rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
 import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
@@ -184,9 +184,7 @@ const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.
  * and revert, or `Automatic merge failed; fix conflicts ...` from `git merge`, which the `resolve`
  * and `octopus` strategies print without a `CONFLICT` line.
  */
-// `rebase --continue` with unmerged paths prints its refusal on stdout (REBASE_UNRESOLVED).
-const STDOUT_CONFLICT =
-  /^(?:CONFLICT \(|Automatic merge failed; fix conflicts|You must edit all merge conflicts and then\r?$)/m;
+const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
 /** Remove tracing variables (GIT_TRACE, GIT_TRACE2*, GIT_TRACE_*, GIT_CURL_VERBOSE) in place. */
@@ -1624,7 +1622,11 @@ export class CliRunner {
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       const fromStderr = detectErrorCategory(result.stderr);
       const category =
-        fromStderr === 'unknown' && STDOUT_CONFLICT.test(result.stdout) ? 'conflict' : fromStderr;
+        fromStderr === 'unknown' &&
+        // `rebase --continue` with unmerged paths prints its refusal on stdout.
+        (STDOUT_CONFLICT.test(result.stdout) || rebaseUnresolved(result.stdout))
+          ? 'conflict'
+          : fromStderr;
 
       return new GitError(
         kind,
@@ -1674,7 +1676,11 @@ export class CliRunner {
     // line (`fatal: cherry-pick failed`, rebase's `Could not detach HEAD`) would be the message.
     const overwrite = localChangesMessage(ownLines);
     if (overwrite !== undefined) {
-      return overwrite;
+      // `submodule update` ends with the submodule it could not check out, whose paths those are.
+      const submodule = ownLines.find((line) => /^fatal: .*\bsubmodule path '/.test(line));
+      return submodule === undefined
+        ? overwrite
+        : `${submodule.slice('fatal: '.length)}\n${overwrite}`;
     }
 
     // Look for "fatal:" or "error:" prefixed messages
@@ -1711,7 +1717,7 @@ export class CliRunner {
     // with unmerged paths.
     const conflict =
       /^CONFLICT \(.*$/m.exec(result.stdout)?.[0] ??
-      (REBASE_UNRESOLVED.test(result.stdout)
+      (rebaseUnresolved(result.stdout)
         ? 'You must edit all merge conflicts and then mark them as resolved using git add'
         : undefined);
     return (

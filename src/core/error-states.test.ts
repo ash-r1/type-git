@@ -206,6 +206,23 @@ describe('GitError refusal checks', () => {
     expect(
       localChangesMessage(lines("error: Entry 'a' not uptodate. Cannot merge.\nfatal: x")),
     ).toBe("Entry 'a' not uptodate. Cannot merge.");
+    // A path with a line feed continues on a line of its own; Git's advice ends the list.
+    expect(
+      localChangesMessage(
+        lines(
+          'error: Your local changes to the following files would be overwritten by checkout:\n\tnl\nname\n\tz\n\nAborting',
+        ),
+      ),
+    ).toBe(
+      'Your local changes to the following files would be overwritten by checkout:\n\tnl\nname\n\tz',
+    );
+    expect(
+      localChangesMessage(
+        lines(
+          "error: Entry 'h' would be overwritten by merge. Cannot merge.\nerror: Entry 'h' would be overwritten by merge. Cannot merge.",
+        ),
+      ),
+    ).toBe("Entry 'h' would be overwritten by merge. Cannot merge.");
     // The sequencer's form lists no paths, and a header without paths is left to the caller.
     expect(
       localChangesMessage(lines('error: your local changes would be overwritten by cherry-pick.')),

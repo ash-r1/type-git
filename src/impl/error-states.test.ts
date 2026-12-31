@@ -92,11 +92,11 @@ describe('GitError refusal checks', () => {
   it('names the refused step of an unresolved conflict, with category conflict', async () => {
     expect((await tg.raw(repo, ['merge', 'side'])).exitCode).toBe(1);
     const committing = 'Committing is not possible because you have unmerged files.';
-    for (const promise of [
-      tg.commit(repo, { message: 'resolved?' }),
-      tg.merge(repo, { continue: true }),
+    for (const run of [
+      () => tg.commit(repo, { message: 'resolved?' }),
+      () => tg.merge(repo, { continue: true }),
     ]) {
-      const error = await failure(promise);
+      const error = await failure(run());
       expect(error.message).toBe(committing);
       expect(error.category).toBe('conflict');
     }
@@ -132,6 +132,17 @@ describe('GitError refusal checks', () => {
     );
     expect(rebaseContinue.category).toBe('conflict');
     expectOnly(rebaseContinue, 'unresolved');
+    // The same refusal over unstaged changes, with nothing unmerged, is not a conflict.
+    await tg.raw(repo, ['add', 'f'], { throwOnNonZero: true });
+    await tg.raw(repo, ['-c', 'core.editor=:', 'rebase', '--continue'], { throwOnNonZero: true });
+    await tg.raw(repo, ['-c', 'sequence.editor=sed -i s/^pick/edit/', 'rebase', '-i', 'HEAD~1'], {
+      throwOnNonZero: true,
+    });
+    await writeFile(join(repo.workdir, 'f'), 'unstaged\n');
+    const unstaged = await failure(tg.rebase(repo, { continue: true }));
+    expect(unstaged.category).toBe('unknown');
+    expectOnly(unstaged, 'none');
+    await tg.rebase(repo, { abort: true });
   });
 
   it('keeps a command that stops on its own conflict apart', async () => {
@@ -167,12 +178,12 @@ describe('GitError refusal checks', () => {
     expect((await failure(tg.switch(repo, 'side'))).message).toBe(
       'Your local changes to the following files would be overwritten by checkout:\n\tf',
     );
-    for (const promise of [
-      tg.merge(repo, 'side'),
-      tg.cherryPick(repo, 'side'),
-      tg.pull(repo, { remote: '.', refspec: 'side', rebase: 'no' }),
+    for (const run of [
+      () => tg.merge(repo, 'side'),
+      () => tg.cherryPick(repo, 'side'),
+      () => tg.pull(repo, { remote: '.', refspec: 'side', rebase: 'no' }),
     ]) {
-      expect((await failure(promise)).message).toBe(
+      expect((await failure(run())).message).toBe(
         'Your local changes to the following files would be overwritten by merge:\n\tf',
       );
     }
