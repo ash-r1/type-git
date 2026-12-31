@@ -135,9 +135,13 @@ describe('GitError refusal checks', () => {
     // The same refusal over unstaged changes, with nothing unmerged, is not a conflict.
     await tg.raw(repo, ['add', 'f'], { throwOnNonZero: true });
     await tg.raw(repo, ['-c', 'core.editor=:', 'rebase', '--continue'], { throwOnNonZero: true });
-    await tg.raw(repo, ['-c', 'sequence.editor=sed -i s/^pick/edit/', 'rebase', '-i', 'HEAD~1'], {
-      throwOnNonZero: true,
-    });
+    await tg.raw(
+      repo,
+      ['-c', 'sequence.editor=sed -i.bak s/^pick/edit/', 'rebase', '-i', 'HEAD~1'],
+      {
+        throwOnNonZero: true,
+      },
+    );
     await writeFile(join(repo.workdir, 'f'), 'unstaged\n');
     const unstaged = await failure(tg.rebase(repo, { continue: true }));
     expect(unstaged.category).toBe('unknown');

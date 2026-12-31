@@ -1556,10 +1556,13 @@ export class CliRunner {
       let cwdProblem: string | undefined;
       if (!signal?.aborted && cwd !== undefined && SPAWN_NOT_FOUND.test(reason)) {
         try {
-          // `<dir>/.` exists only when `<dir>` is a directory.
+          // `<dir>/.` exists only when `<dir>` is a directory, except on Windows, which drops a
+          // trailing `.` from a path (Node and Bun then also word a file as `spawn git ENOENT`).
+          // There a file reads as an empty directory, and a repository directory is never empty.
           cwdProblem = !(await this.fs.exists(cwd))
             ? 'does not exist'
-            : !(await this.fs.exists(`${cwd}/.`))
+            : !(await this.fs.exists(`${cwd}/.`)) ||
+                (process.platform === 'win32' && (await this.listsNothing(cwd)))
               ? 'is not a directory'
               : undefined;
         } catch {
@@ -1742,6 +1745,18 @@ export class CliRunner {
     }
 
     return null;
+  }
+
+  /** Whether listing `directory` finds no entry or fails (as it does for a file). */
+  private async listsNothing(directory: string): Promise<boolean> {
+    if (this.fs.readDirectory === undefined) {
+      return false;
+    }
+    try {
+      return (await this.fs.readDirectory(directory)).length === 0;
+    } catch {
+      return true;
+    }
   }
 
   /**
