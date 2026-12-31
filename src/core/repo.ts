@@ -2765,7 +2765,8 @@ export type CherryPickOpts = CheckedOptions<
      * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
      * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`. Git
      * commits the resolved pick itself without them; to commit it with other options, call
-     * `commit()` before continuing. `edit` opens no editor here: type-git runs this with
+     * `commit()` instead, and continue only when picks are still to come (Git refuses `continue`
+     * once none is left). `edit` opens no editor here: type-git runs this with
      * `core.editor=:` (see `cherryPick()`), so a message is edited only through a `GIT_EDITOR`
      * passed in `env`.
      */
@@ -3060,7 +3061,8 @@ export type RevertOpts = CheckedOptions<
      * `reference` given here apply to the reverts still to come, except where the starting call
      * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
      * given (not `reference`). Git commits the resolved revert itself without them; to commit it
-     * with other options, call `commit()` before continuing. `edit` opens no editor here:
+     * with other options, call `commit()` instead, and continue only when reverts are still to
+     * come (Git refuses `continue` once none is left). `edit` opens no editor here:
      * type-git runs this with `core.editor=:` (see `revert()`), so a message is edited only
      * through a `GIT_EDITOR` passed in `env`.
      */
