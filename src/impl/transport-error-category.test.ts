@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { lacksGitFeature } from '../../test/support/git-features.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { GitError, type GitErrorCategory } from '../core/types.js';
@@ -62,6 +63,10 @@ async function closedPort(): Promise<number> {
   await close(server);
   return port;
 }
+
+const NO_HTTP = lacksGitFeature('http', 'the HTTP transport error categories');
+/** A test that talks HTTP to the local server. */
+const httpIt = it.skipIf(NO_HTTP);
 
 describe('transport error categories against real Git', () => {
   let tempDir: string;
@@ -196,7 +201,7 @@ describe('transport error categories against real Git', () => {
     expect(error.needsAuthentication()).toBe(category === 'auth');
   }
 
-  it.each([
+  httpIt.each([
     ['401 without credentials', '/401/repo.git', ''],
     ['401 with rejected credentials', '/401/repo.git', 'user:wrong@'],
     ['403', '/403/repo.git', ''],
@@ -205,7 +210,7 @@ describe('transport error categories against real Git', () => {
     expectCategory(await failure(url), 'auth');
   });
 
-  it.each([
+  httpIt.each([
     ['408', '/408/repo.git'],
     ['429', '/429/repo.git'],
     ['502', '/502/repo.git'],
@@ -215,7 +220,7 @@ describe('transport error categories against real Git', () => {
     expectCategory(await failure(`${httpBase}${path}`), 'network');
   });
 
-  it.each([
+  httpIt.each([
     ['403', 'auth'],
     ['502', 'network'],
     ['404', 'unknown'],
@@ -231,12 +236,12 @@ describe('transport error categories against real Git', () => {
     expectCategory(error as GitError, category);
   });
 
-  it('does not classify HTTP 404 or 500 as network', async () => {
+  httpIt('does not classify HTTP 404 or 500 as network', async () => {
     expectCategory(await failure(`${httpBase}/404/repo.git`), 'unknown');
     expectCategory(await failure(`${httpBase}/500/repo.git`), 'unknown');
   });
 
-  it.each([
+  httpIt.each([
     ['a reset connection', '/reset/repo.git'],
     ['an empty reply', '/empty/repo.git'],
     ['a truncated response', '/partial/repo.git'],
@@ -244,7 +249,7 @@ describe('transport error categories against real Git', () => {
     expectCategory(await failure(`${rawBase}${path}`), 'network');
   });
 
-  it('classifies a stalled transfer stopped by http.lowSpeedTime as network', async () => {
+  httpIt('classifies a stalled transfer stopped by http.lowSpeedTime as network', async () => {
     const error = await tg
       .raw(git, ['ls-remote', `${rawBase}/stall/repo.git`], {
         throwOnNonZero: true,
@@ -258,7 +263,7 @@ describe('transport error categories against real Git', () => {
     expectCategory(error as GitError, 'network');
   });
 
-  it('classifies a refused HTTP connection as network', async () => {
+  httpIt('classifies a refused HTTP connection as network', async () => {
     expectCategory(await failure(`http://127.0.0.1:${await closedPort()}/repo.git`), 'network');
   });
 
@@ -266,11 +271,11 @@ describe('transport error categories against real Git', () => {
     expectCategory(await failure(`git://127.0.0.1:${await closedPort()}/repo.git`), 'network');
   });
 
-  it('classifies an unresolvable host as network', async () => {
+  httpIt('classifies an unresolvable host as network', async () => {
     expectCategory(await failure('http://type-git-test.invalid/repo.git'), 'network');
   });
 
-  it('classifies a TLS connection closed during the handshake as network', async () => {
+  httpIt('classifies a TLS connection closed during the handshake as network', async () => {
     expectCategory(await failure(`https://127.0.0.1:${closingPort}/repo.git`), 'network');
   });
 

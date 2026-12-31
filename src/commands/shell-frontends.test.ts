@@ -5,6 +5,7 @@ import { delimiter, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { lacksGitFeatureInTest } from '../../test/support/git-features.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -70,6 +71,9 @@ describe('native shell frontends', () => {
       timeout: 10000,
     });
   const frontendMissing = (command: 'shell' | 'instaweb', documentation = false): boolean => {
+    if (lacksGitFeatureInTest({ program: command }, `native ${command} comparisons`)) {
+      return true;
+    }
     const probe = direct([command, documentation ? '--help' : command === 'shell' ? '-c' : '-h']);
     expect(probe.error).toBeUndefined();
     expect(probe.signal).toBeNull();
