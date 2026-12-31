@@ -119,18 +119,18 @@ function redactUrlQuery(word: string): string {
     while (scheme < sep && !SCHEME_START.test(word[scheme] as string)) {
       scheme++;
     }
+    if (scheme === sep) {
+      // No scheme before this `://`: a later one in the same word may start a URL.
+      from = sep + 3;
+      continue;
+    }
     let at = sep + 3;
     while (at < word.length && !URL_END.test(word[at] as string) && word[at] !== '?') {
       at++;
     }
     from = at;
     const queryStart = at + 1;
-    if (
-      scheme === sep ||
-      word[at] !== '?' ||
-      queryStart >= word.length ||
-      URL_END.test(word[queryStart] as string)
-    ) {
+    if (word[at] !== '?' || queryStart >= word.length || URL_END.test(word[queryStart] as string)) {
       continue;
     }
     let end = queryStart;

@@ -655,6 +655,12 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     expect(redactText("'https://h/?t=1' 'ssh://h/r?' x")).toBe("'https://h/?***' 'ssh://h/r?' x");
     expect(redactText('1https://h/?q')).toBe('1https://h/?***');
     expect(redactText('://h/?q')).toBe('://h/?q');
+    // A `://` without a scheme does not hide a URL after it in the same word.
+    expect(redactText('://https://h.test/?token=secret')).toBe('://https://h.test/?***');
+    const bare = `${'://'.repeat(100_000)}?`;
+    const started = Date.now();
+    expect(redactText(bare)).toBe(bare);
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 
   it('hides secret config values in stdout, in every format git config prints', () => {
