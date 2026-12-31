@@ -3576,6 +3576,27 @@ export type Explained<C extends GitCommandName, A extends readonly unknown[], Ch
     ? never // An argument typed any stays refused.
     : RefusedCommandArguments<C, RefusalReason<C, A>>
   : Checked;
+/**
+ * Whether a word of the argument list is typed `any`. Such a list is refused (the grammar cannot
+ * check the word); saying so before the grammar runs matters for an editor, which completes a word
+ * by resolving the call with that word typed `any`, and the full check of such a list took about
+ * half a second for every completion of an option word.
+ */
+type AnyWord<A extends readonly unknown[]> = true extends (
+  A[number] extends infer E
+    ? E extends readonly unknown[]
+      ? 0 extends 1 & E[number]
+        ? true
+        : false
+      : E extends { readonly operand: infer O }
+        ? 0 extends 1 & O
+          ? true
+          : false
+        : false
+    : false
+)
+  ? true
+  : false;
 type GenericRefusal =
   'a word out of place, an option without its value, a NUL, or a value Git cannot parse';
 /** The first final rule a refused state breaks, for the error message only; see CheckRules. */
@@ -3636,7 +3657,13 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C
+      ? unknown
+      : 0 extends 1 & A
+        ? never // An argument list typed any stays refused.
+        : AnyWord<A> extends true
+          ? RefusedCommandArguments<C, GenericRefusal>
+          : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3646,7 +3673,13 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C
+      ? unknown
+      : 0 extends 1 & A
+        ? never // An argument list typed any stays refused.
+        : AnyWord<A> extends true
+          ? RefusedCommandArguments<C, GenericRefusal>
+          : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3656,7 +3689,13 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C
+      ? unknown
+      : 0 extends 1 & A
+        ? never // An argument list typed any stays refused.
+        : AnyWord<A> extends true
+          ? RefusedCommandArguments<C, GenericRefusal>
+          : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3726,7 +3765,13 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C
+      ? unknown
+      : 0 extends 1 & A
+        ? never // An argument list typed any stays refused.
+        : AnyWord<A> extends true
+          ? RefusedCommandArguments<C, GenericRefusal>
+          : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,

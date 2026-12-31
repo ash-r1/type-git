@@ -164,6 +164,13 @@ describe('strict command() editor cost', () => {
     );
     expect(names).toContain('--short');
     expect(names).toContain('--untracked-files');
+    // The editor resolves the call with the word being completed typed any. Such a list is refused
+    // before the grammar runs: the full check and its refusal reason took about 0.19 million
+    // instantiations (about half a second) for each completion, against about 35 thousand now.
+    const program = languageService.getProgram() as ts.Program & {
+      getInstantiationCount(): number;
+    };
+    expect(program.getInstantiationCount()).toBeLessThan(100_000);
   });
 
   it('completes the command name without checking the arguments against every command', () => {
