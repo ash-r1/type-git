@@ -106,11 +106,10 @@ export async function logLineRange(
       throw new GitArgumentError(`logLineRange: ${key} is not accepted with line ranges`);
     }
   }
-  for (const key of ['glob', 'exclude'] as const) {
-    const value = loose?.[key];
-    if (Array.isArray(value) ? value.length > 0 : value !== undefined) {
-      throw new GitArgumentError(`logLineRange: ${key} is not accepted with line ranges`);
-    }
+  // exclude is passed on: with no selector before it, Git ignores it, as log() describes.
+  const glob = loose?.glob;
+  if (Array.isArray(glob) ? glob.length > 0 : glob !== undefined) {
+    throw new GitArgumentError('logLineRange: glob is not accepted with line ranges');
   }
   const paths = loose?.paths;
   if (Array.isArray(paths) ? paths.length > 0 : paths !== undefined) {
@@ -279,6 +278,10 @@ export function logInvocation(
   }
   for (const selector of selectors) {
     args.push(...exclude, selector);
+  }
+  // Without a selector Git reads the patterns and ignores them; they are passed on as given.
+  if (selectors.length === 0) {
+    args.push(...exclude);
   }
 
   if (opts?.order !== undefined) {

@@ -554,7 +554,8 @@ type LogOptionFields = {
    * `branches`, `tags`, `remotes` and `glob`. Git reads the pattern without `refs/heads/`,
    * `refs/tags/` or `refs/remotes/` for `branches`, `tags` and `remotes` (`'wip/*'`), and as a
    * full ref name for `all` and `glob` (`'refs/heads/wip/*'`), so with selectors of both forms
-   * a pattern matches in only one of them. Without a selector Git ignores the patterns.
+   * a pattern matches in only one of them. Without a selector Git ignores the patterns (they
+   * are still passed, also by `logLineRange()`, which takes no selector).
    * type-git repeats the patterns before each selector, since Git clears them after the next
    * one.
    */
@@ -632,17 +633,15 @@ export type LogOpts = CheckedOptions<LogOptionFields, 'log'>;
 /**
  * Options for git log -L (`logLineRange`). Git digs the line ranges from one commit, so `all`,
  * which adds every ref, is left out, as are the other ref selectors (`branches`, `tags`,
- * `remotes`, `glob`, and `exclude`, which only narrows them), and so is `paths`: Git 2.30 and
+ * `remotes`, `glob`). `exclude`, which only narrows a selector, is taken and passed on: with no
+ * selector Git ignores it. `paths` is left out too: Git 2.30 and
  * later refuse a pathspec next to -L (older Git limits the output to it). `follow` is left out
  * too: Git refuses it without exactly one pathspec. `ref` is that commit, or a range whose one
  * positive end is it. Git 2.54 and older do not filter -L output by `diffFilter`, `pickaxe` or
  * `pickaxeGrep` (Git 2.55 and later do).
  */
 export type LogLineRangeOpts = CheckedOptions<
-  Omit<
-    LogOptionFields,
-    'all' | 'paths' | 'branches' | 'tags' | 'remotes' | 'glob' | 'exclude' | 'follow'
-  >,
+  Omit<LogOptionFields, 'all' | 'paths' | 'branches' | 'tags' | 'remotes' | 'glob' | 'follow'>,
   'log'
 >;
 

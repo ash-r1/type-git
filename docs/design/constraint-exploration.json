@@ -1119,6 +1119,14 @@
         "\"\"",
         "\"value\""
       ],
+      "exclude": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "order": [
         "undefined",
         "\"topo\"",
@@ -1199,8 +1207,8 @@
         "\"value\""
       ]
     },
-    "total": "12596608375529472",
-    "accepted": "2380311484416000",
+    "total": "75579650253176832",
+    "accepted": "14281868906496000",
     "nodes": 17,
     "isolatedRuleWitnesses": {
       "log.unsupported": null,

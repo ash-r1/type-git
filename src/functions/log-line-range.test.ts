@@ -128,7 +128,6 @@ describe('logLineRange', () => {
       { tags: 'v*' },
       { remotes: true },
       { glob: 'refs/heads/*' },
-      { exclude: 'x' },
       { follow: true },
     ]) {
       const key = Object.keys(opts)[0]!;
@@ -142,6 +141,17 @@ describe('logLineRange', () => {
     await expect(logLineRange(repo, '1,3:b.c', { follow: true })).rejects.toThrow();
     const inactive = { branches: false, follow: false, glob: [], exclude: [] } as never;
     expect(await subjects(repo, '1,3:b.c', inactive)).toEqual(['edit main', 'first']);
+  });
+
+  it('passes exclude, which Git ignores without a ref selector', async () => {
+    expect(await subjects(repo, '1,3:b.c', { exclude: 'refs/tags/*' })).toEqual([
+      'edit main',
+      'first',
+    ]);
+    expect(await subjects(repo, '1,3:b.c', { exclude: ['x', 'y'], ref: 'HEAD' })).toEqual([
+      'edit main',
+      'first',
+    ]);
   });
 
   it('passes the commit filters of log(), which Git applies next to -L', async () => {
