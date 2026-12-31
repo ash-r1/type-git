@@ -1718,7 +1718,8 @@ export type CommitDryRunOpts = CheckedOptions<
     untrackedFiles?: 'no' | 'normal' | 'all';
   },
   'commitDryRun'
->;
+> &
+  CommitPathStates;
 
 /** The result of `commitDryRun()`. */
 export type CommitDryRunResult = {

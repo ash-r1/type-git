@@ -98,6 +98,7 @@ export const commitConstraints = [
 export const commitDryRunConstraints = [
   {
     id: 'commitDryRun.include-only-all',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'exclusive',
     keys: ['include', 'only', 'all'],
     origin: 'git',
@@ -106,6 +107,7 @@ export const commitDryRunConstraints = [
   },
   {
     id: 'commitDryRun.all-pathspec-file',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'exclusive',
     keys: ['all', 'pathspecFromFile'],
     origin: 'git',
@@ -114,6 +116,7 @@ export const commitDryRunConstraints = [
   },
   {
     id: 'commitDryRun.include-paths',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'requiresAny',
     when: active('include'),
     choices: [
@@ -126,6 +129,7 @@ export const commitDryRunConstraints = [
   },
   {
     id: 'commitDryRun.paths',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'conflicts',
     when: { key: 'paths', test: 'nonempty' },
     others: [active('all'), { key: 'pathspecFromFile', test: 'nonempty' }],
@@ -134,5 +138,5 @@ export const commitDryRunConstraints = [
       'Git refuses command-line paths with -a ("paths ... with -a does not make sense") and with a nonempty pathspec file.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
   },
-  pathspecFileNulRequiresFile('commitDryRun', 'builtin/commit.c'),
+  { ...pathspecFileNulRequiresFile('commitDryRun', 'builtin/commit.c'), typedByOptionType: true },
 ] as const satisfies readonly Constraint[];
