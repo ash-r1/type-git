@@ -165,4 +165,32 @@ describe('strict command() editor cost', () => {
     expect(names).toContain('--short');
     expect(names).toContain('--untracked-files');
   });
+
+  it('completes the command name without checking the arguments against every command', () => {
+    // The editor resolves the call with the name left out, so the command is every name there.
+    // Checking the arguments against each of them took several seconds for each completion; the
+    // check is skipped for the whole union. Counted against checking one named call.
+    const types = (source: string, position?: number): number => {
+      const languageService = service(source);
+      if (position === undefined) {
+        languageService.getSemanticDiagnostics(file);
+      } else {
+        const names = (
+          languageService.getCompletionsAtPosition(file, position, {})?.entries ?? []
+        ).map((entry) => entry.name);
+        expect(names).toContain('status');
+        expect(names).toContain('commit');
+      }
+      return (
+        languageService.getProgram() as ts.Program & { getTypeCount(): number }
+      ).getTypeCount();
+    };
+    const named = types(
+      `${header}\nexport const run = command(repo, 'status', [['--porcelain']]);\n`,
+    );
+    const text = `${header}\nexport const run = command(repo, '', [['--porcelain']]);\n`;
+    const completed = types(text, text.indexOf("''") + 1);
+    // About 92 thousand against 83 thousand; checking every command made it about 167 thousand.
+    expect(completed).toBeLessThan(named * 1.5);
+  }, 120_000);
 });

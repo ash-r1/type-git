@@ -3625,12 +3625,18 @@ type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Di
  * overload, and only these overloads describe the argument words of the named command. The text
  * overload is repeated last because TypeScript 7 reports only the last overload whose arity fits
  * a refused call, and only this one names the rule that the arguments break.
+ *
+ * When `C` is every command name, the check is skipped (`Checked` is `unknown`). An editor
+ * completing the command name resolves the call with the name left out, so `C` is the whole
+ * union there, and checking the arguments against each command took several seconds for every
+ * completion. A name typed as the whole `GitCommandName` gets only the word check of `A` at compile
+ * time; the runtime check still applies the command's rules.
  */
 export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3640,7 +3646,7 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3650,7 +3656,7 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3720,7 +3726,7 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = GitCommandName extends C ? unknown : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
