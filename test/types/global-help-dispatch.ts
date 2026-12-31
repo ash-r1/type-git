@@ -703,7 +703,7 @@ command(git, 'commit', [['--help'], ['-m', 'message']]);
 command(git, 'commit', [['--help'], ['--allow-empty']]);
 // @ts-expect-error New documentation-only options stay invalid outside their prefix.
 command(git, 'add', [['--man']]);
-// @ts-expect-error Child operation --help belongs to the child parser.
+// Child operation --help belongs to the child parser, which exits there and never reads --man.
 command(git, 'remote add', [['--help'], ['--man']]);
 // @ts-expect-error Scalar has its own command dispatcher.
 command(git, 'scalar', [['--help'], ['--man']]);
@@ -778,10 +778,10 @@ command(git, 'clone', [['--help'], ['--help-all'], ['--depth', 'bad']]);
 declare const primaryOrChild: 'commit' | 'remote add';
 // @ts-expect-error Documentation dispatch is not guaranteed for a possible child scope.
 command(git, primaryOrChild, [['--help'], ['--man']]);
-// @ts-expect-error Mixed scopes must not inherit ignored raw-word vocabulary.
+// Both parsers exit at -h before they read a later word.
 command(git, primaryOrChild, [['-h'], ['--unknown-word']]);
 declare const childOnly: 'remote add' | 'remote remove';
-// @ts-expect-error Neither child command acquires the primary documentation grammar.
+// Neither child command acquires the primary documentation grammar, but each exits at --help.
 command(git, childOnly, [['--help'], ['--man']]);
 declare const primaryOnly: 'add' | 'commit';
 command(git, primaryOnly, [['--help'], ['--man']]);

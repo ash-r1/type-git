@@ -14,7 +14,7 @@ Typed inputs are checked against supported output contracts, with runtime valida
 - **Type-safe API**: Full TypeScript support with proper type inference
 - **Plain functions**: Every command is a tree-shakable function of a context or repository handle
 - **Git LFS support**: Built-in support for Git LFS with progress tracking
-- **Progress tracking**: Real-time progress events for clone, fetch, push, and LFS operations
+- **Progress tracking**: Real-time progress events for clone, fetch, pull, push, and LFS operations
 - **Audit mode**: Track all Git command executions with start/end events and optional GIT_TRACE output
 - **Abort control**: Cancel operations using AbortController
 - **Cross-runtime**: Works with Node.js, Deno, and Bun
@@ -775,8 +775,9 @@ constraints have been checked against the source of the pinned Git release (2.56
 independent Git runs under the [completion criterion](docs/design/audit-completion.md). Having a
 typed API is not the same as having an audited one, and passing a finite set of Git runs is not
 proof of exhaustive coverage. The reverse holds too: several audited commands, such as
-`ls-files`, `for-each-ref`, `cat-file`, `reflog`, `notes`, `sparse-checkout`, `bisect`, `am` and
-`apply`, have no command function yet and are reached through `command()` or `raw()` only. The
+`for-each-ref`, `cat-file`, `reflog`, `notes`, `sparse-checkout`, `bisect`, `am` and `apply`, have
+no command function yet and are reached through `command()` or `raw()` only (`ls-files` has
+`lsFiles()` in `type-git/plumbing`). The
 command functions that have a constraint table (`status()`, `commit()`, ...) check option
 combinations against it, as [option constraints](docs/design/option-constraints.md) describes;
 the others check only the combinations their own code refuses, so an audited command does not

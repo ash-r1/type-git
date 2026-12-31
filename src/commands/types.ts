@@ -1291,33 +1291,56 @@ type ApplyToken<
                 } & OperandList<S, V>
               >
             : never
-    : ParsingEnded<C, S> extends true
-      ? never
-      : T extends readonly [infer K extends keyof O, ...unknown[]]
-        ? O[K] extends infer D extends OptionSpec
-          ? C extends 'ls-tree'
-            ? ApplyLsTreeOption<S, D, T, Remaining, First>
-            : C extends 'read-tree'
-              ? ApplyReadTreeOption<S, D, T, Remaining, First>
-              : C extends 'ls-remote'
-                ? ApplyLsRemoteOption<S, D, T, Remaining, First>
-                : C extends 'cherry'
-                  ? ApplyCherryOption<S, D, T, Remaining, First>
-                  : C extends 'commit-tree'
-                    ? ApplyCommitTreeOption<S, D, T, Remaining, First>
-                    : C extends 'for-each-repo'
-                      ? ApplyForEachRepoOption<S, D, T, Remaining, First>
-                      : C extends 'mailinfo'
-                        ? ApplyMailinfoOption<S, D, T, Remaining, First>
-                        : C extends 'repack'
-                          ? ApplyRepackOption<S, D, T, Remaining, First>
-                          : ApplySpec<S, ProfiledOption<S, D>, T, Remaining, First>
-          : never
-        : T extends readonly [infer K]
-          ? [Extract<K, DocumentationFlag>] extends [never]
-            ? ApplyNumeric<C, S, T, Remaining, First>
-            : never
-          : ApplyNumeric<C, S, T, Remaining, First>;
+    : T extends readonly ['--end-of-options']
+      ? OperandEndOfOptions<S, O> extends true
+        ? PutAll<S, { literalOperands: true; operandEndOfOptions: true }>
+        : ParsingEnded<C, S> extends true
+          ? never
+          : ApplyOptionToken<C, S, T, Remaining, First, O>
+      : ParsingEnded<C, S> extends true
+        ? never
+        : ApplyOptionToken<C, S, T, Remaining, First, O>;
+/**
+ * The revision parser's own --end-of-options after the first operand (bundle create): once,
+ * before any separator.
+ */
+type OperandEndOfOptions<S, O> = O extends { '--end-of-options': { afterOperand: true } }
+  ? S extends { ended: true } | { operandEndOfOptions: true } | { operands: readonly [] }
+    ? false
+    : true
+  : false;
+type ApplyOptionToken<
+  C extends GitCommandName,
+  S,
+  T,
+  Remaining extends readonly unknown[],
+  First extends boolean,
+  O,
+> = T extends readonly [infer K extends keyof O, ...unknown[]]
+  ? O[K] extends infer D extends OptionSpec
+    ? C extends 'ls-tree'
+      ? ApplyLsTreeOption<S, D, T, Remaining, First>
+      : C extends 'read-tree'
+        ? ApplyReadTreeOption<S, D, T, Remaining, First>
+        : C extends 'ls-remote'
+          ? ApplyLsRemoteOption<S, D, T, Remaining, First>
+          : C extends 'cherry'
+            ? ApplyCherryOption<S, D, T, Remaining, First>
+            : C extends 'commit-tree'
+              ? ApplyCommitTreeOption<S, D, T, Remaining, First>
+              : C extends 'for-each-repo'
+                ? ApplyForEachRepoOption<S, D, T, Remaining, First>
+                : C extends 'mailinfo'
+                  ? ApplyMailinfoOption<S, D, T, Remaining, First>
+                  : C extends 'repack'
+                    ? ApplyRepackOption<S, D, T, Remaining, First>
+                    : ApplySpec<S, ProfiledOption<S, D>, T, Remaining, First>
+    : never
+  : T extends readonly [infer K]
+    ? [Extract<K, DocumentationFlag>] extends [never]
+      ? ApplyNumeric<C, S, T, Remaining, First>
+      : never
+    : ApplyNumeric<C, S, T, Remaining, First>;
 type ExitFlag<C extends GitCommandName, First extends boolean> = Spec<C> extends {
   parserExit: { flags: readonly (infer Flag)[] };
 }
@@ -3004,28 +3027,49 @@ type TypedMarkerIn<A extends readonly unknown[]> = A extends readonly [infer H, 
 type KeptEndOfOptionsRejected<
   C extends GitCommandName,
   A extends readonly unknown[],
+  SeenOperand extends boolean = false,
 > = A extends readonly [infer H, ...infer R]
   ? H extends readonly ['--']
     ? TupleAfterTypedMarker<R>
     : H extends readonly ['--end-of-options']
-      ? AfterKeptEndOfOptions<R>
+      ? AfterKeptEndOfOptions<
+          R,
+          false,
+          // bundle create: a marker before the file leaves the revision parser one of its own
+          SeenOperand extends true ? false : RevisionMarkerAfterOperand<C>
+        >
       : H extends readonly [ExitFlag<C, false>, ...unknown[]]
         ? false
-        : KeptEndOfOptionsRejected<C, R>
+        : KeptEndOfOptionsRejected<C, R, H extends { operand: unknown } ? true : SeenOperand>
   : false;
+type RevisionMarkerAfterOperand<C extends GitCommandName> =
+  Spec<C> extends {
+    options: { '--end-of-options': { afterOperand: true } };
+  }
+    ? true
+    : false;
 type AfterKeptEndOfOptions<
   A extends readonly unknown[],
   Ended extends boolean = false,
+  Second extends boolean = false,
+  SeenOperand extends boolean = false,
 > = A extends readonly [infer H, ...infer R]
   ? H extends { operand: infer V }
     ? Ended extends false
       ? LiteralDashDashMember<V> extends true
-        ? true
-        : AfterKeptEndOfOptions<R, Ended>
-      : AfterKeptEndOfOptions<R, Ended>
+        ? // bundle create reads its file before the revision parser, so a first -- is the file.
+          [Second, SeenOperand] extends [true, false]
+          ? AfterKeptEndOfOptions<R, Ended, Second, true>
+          : true
+        : AfterKeptEndOfOptions<R, Ended, Second, true>
+      : AfterKeptEndOfOptions<R, Ended, Second, true>
     : H extends readonly ['--']
       ? AfterKeptEndOfOptions<R, true>
-      : true
+      : H extends readonly ['--end-of-options']
+        ? [Second, SeenOperand, Ended] extends [true, true, false]
+          ? AfterKeptEndOfOptions<R, Ended>
+          : true
+        : true
   : false;
 /**
  * Where the operand phase reads a later "--" as an ordinary word (am, apply, config, describe,
@@ -3410,14 +3454,32 @@ export type CheckedCommandArguments<
   : CheckedOriginalCommandGrammar<C, A, Ctx>;
 
 /** Ordinary dynamic argument arrays keep their original value vocabulary. */
+/**
+ * Commands whose parser exits at a reached usage or help word (usageExit, or a parserExit with
+ * -h, --help or --help-all): parse_options never reads a later word, so the tail is not checked.
+ */
 export type UsageCommand = {
-  [C in GitCommandName]: Spec<C> extends { usageExit: { flags: readonly string[] } } ? C : never;
+  [C in GitCommandName]: Spec<C> extends { usageExit: { flags: readonly string[] } }
+    ? C
+    : [HelpExitFlag<Spec<C>>] extends [never]
+      ? never
+      : C;
 }[GitCommandName];
-type UsageExitToken<C extends UsageCommand, First extends boolean> = Spec<C> extends {
-  usageExit: { flags: readonly (infer F extends string)[] };
+type HelpExitFlag<S> = S extends { parserExit: { flags: readonly (infer F extends string)[] } }
+  ? F & ('-h' | '--help' | '--help-all')
+  : never;
+type UsageExitSpec<S> = S extends { usageExit: infer U }
+  ? U
+  : S extends { parserExit: infer P }
+    ? P
+    : never;
+type UsageExitToken<C extends UsageCommand, First extends boolean> = UsageExitSpec<
+  Spec<C>
+> extends {
+  flags: readonly (infer F extends string)[];
 }
   ? First extends true
-    ? Spec<C> extends { usageExit: { exceptFirst: readonly (infer Excluded)[] } }
+    ? UsageExitSpec<Spec<C>> extends { exceptFirst: readonly (infer Excluded)[] }
       ? readonly [Exclude<F, Excluded>]
       : readonly [F]
     : readonly [F]

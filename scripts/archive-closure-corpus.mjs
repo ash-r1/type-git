@@ -214,16 +214,14 @@ try {
     if (failed && !delegated && site === undefined) {
       unexpected.push(`${diagnostic} <- ${JSON.stringify(argv)}`);
     }
-    // type-git restrictions, refused although Git accepts them: an unknown word is never a typed
-    // spelling, even after a help exit, and a completion helper must be the sole argument, while
-    // Git also honors it next to the -o, --remote and --exec words that its first parser removes.
+    // type-git restriction, refused although Git accepts it: a completion helper must be the sole
+    // argument, while Git also honors it next to the -o, --remote and --exec words that its first
+    // parser removes. An unknown word after a reached help exit is accepted, as Git never reads it.
     const restriction = failed
       ? undefined
-      : help && options.some((token) => Array.isArray(token) && token[0] === '--bogus')
-        ? 'unknown-after-help'
-        : !help && tokens.length > 1 && options.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'))
-          ? 'completion-with-first-pass-options'
-          : undefined;
+      : !help && tokens.length > 1 && options.some((token) => Array.isArray(token) && token[0].startsWith('--git-completion-helper'))
+        ? 'completion-with-first-pass-options'
+        : undefined;
     cases.push({
       command: 'archive',
       tokens,

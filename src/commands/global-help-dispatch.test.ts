@@ -180,7 +180,6 @@ describe('global first-word documentation dispatch', () => {
       ['commit', [['--help'], ['-m', 'message']]],
       ['commit', [['--help'], ['--allow-empty']]],
       ['add', [['--man']]],
-      ['remote add', [['--help'], ['--man']]],
       ['scalar', [['--help'], ['--man']]],
       ['gitk', [['--help'], ['--man']]],
       ['add', [['--help'], ['--unknown']]],
@@ -188,5 +187,12 @@ describe('global first-word documentation dispatch', () => {
     ] as const) {
       expect(() => commandArguments(command, args)).toThrow(GitArgumentError);
     }
+    // A child parser exits at its own --help before it reads --man (parse_options_step).
+    expect(commandArguments('remote add', [['--help'], ['--man']])).toEqual([
+      'remote',
+      'add',
+      '--help',
+      '--man',
+    ]);
   });
 });

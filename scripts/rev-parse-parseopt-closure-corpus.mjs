@@ -83,8 +83,8 @@ const WORDS = [
   ['--end-of-options'],
   ['-'],
 ];
-/** Abbreviations, --end-of-options and a lone - as an option word, which the typed arguments cannot spell (a type-git restriction). */
-const UNSPELLED = ['--keep', '--no-k', '--stu', '--end-of-options', '-'];
+/** Abbreviations and a lone - as an option word, which the typed arguments cannot spell (a type-git restriction). */
+const UNSPELLED = ['--keep', '--no-k', '--stu', '-'];
 /** Words the typed arguments cannot name at all; rows that use them are not argument types. */
 const UNTYPED = [...UNSPELLED, '--s', '--no-s', '--keep-dashdash=1', '--no-help-all', '-k'];
 const UNPAIRED = ['--git-completion-helper-all', '--keep', '--no-k', '--stu', '--s', '--no-s', '--keep-dashdash=1', '--no-help-all', '-k', '--end-of-options', '-'];

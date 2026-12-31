@@ -147,6 +147,22 @@ function ignoredUsageOption(
   return undefined;
 }
 
+/**
+ * Git's parse_options exits at a reached -h or --help before it reads a later word
+ * (parse-options.c:parse_options_step), so an unknown option there never reaches Git's option
+ * check and is serialized as given. A known option keeps its public tuple shape.
+ */
+function helpTailOption(flag: string, argument: readonly unknown[]): OptionSpec | undefined {
+  if (flag.startsWith('-') && (argument.length === 1 || argument.length === 2)) {
+    return {
+      key: 'ignored-usage-word',
+      value: argument.length === 1 ? 'flag' : 'string',
+      separateValue: true,
+    };
+  }
+  return undefined;
+}
+
 /** Select a registered child grammar after the dispatcher's permitted global options. */
 function dispatchArguments(
   spec: CommandSpec,
@@ -793,6 +809,8 @@ function buildArguments(
   // Words that a callback reads raw from argv (the three-word --cacheinfo form), as operands.
   let rawOperands = 0;
   let typedEndOfOptions = false;
+  // The revision parser's own marker after the first operand (bundle create)
+  let operandEndOfOptions = false;
   const soleFlag =
     args.length === 1 && Array.isArray(args[0]) && args[0].length === 1 ? args[0][0] : undefined;
   const first = args[0];
@@ -904,7 +922,9 @@ function buildArguments(
         !ended &&
         !parserExited &&
         !helpExited &&
-        spec.options['--end-of-options']?.laterDashDash === 'separator'
+        spec.options['--end-of-options']?.laterDashDash === 'separator' &&
+        // bundle create reads its file before the revision parser, so a first -- is the file.
+        !(spec.options['--end-of-options'].afterOperand === true && operands.length === 0)
       ) {
         throw new GitArgumentError(
           `${command}: Git reads a -- word after --end-of-options as its separator; spell it ["--"]`,
@@ -936,6 +956,26 @@ function buildArguments(
       throw new GitArgumentError(
         `${command}: Git reads this -- after --end-of-options as an operand word, not as a separator; spell a literal word as { operand: '--' }`,
       );
+    }
+    if (
+      arg[0] === '--end-of-options' &&
+      arg.length === 1 &&
+      spec.options['--end-of-options']?.afterOperand === true &&
+      operands.length > 0 &&
+      !ended &&
+      !operandEndOfOptions &&
+      !(helpExited || (evaluationMode === 'shape' ? guard && guardExited : parserExited))
+    ) {
+      // bundle create hands the words after its file to setup_revisions, which stops at one more
+      // marker of its own; the later words are revisions, and the first ["--"] still separates.
+      operandEndOfOptions = true;
+      typedEndOfOptions = true;
+      literalOperands = true;
+      if (guard && !guardExited) {
+        guardLiteral = true;
+      }
+      argv.push('--end-of-options');
+      continue;
     }
     if (
       !(
@@ -1016,6 +1056,9 @@ function buildArguments(
                     : Number(flag.slice(1)),
               }
             : undefined;
+    if (!option && helpExited && !documentationDispatch) {
+      option = helpTailOption(flag, arg);
+    }
     if (!option) {
       throw new GitArgumentError(`${command}: unknown option ${flag}`);
     }

@@ -49218,8 +49218,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -50274,8 +50273,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -110558,8 +110556,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -111810,8 +111807,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -173546,8 +173542,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -174798,8 +174793,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -244496,8 +244490,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -245944,8 +245937,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -317092,8 +317084,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -318540,8 +318531,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -388826,8 +388816,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -390274,8 +390263,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -451736,8 +451724,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -452988,8 +452975,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -522686,8 +522672,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
@@ -524134,8 +524119,7 @@
       "delegated": false,
       "status": 0,
       "diagnostic": "",
-      "help": true,
-      "restriction": "unknown-after-help"
+      "help": true
     },
     {
       "command": "archive",
