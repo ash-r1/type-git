@@ -4477,6 +4477,8 @@ export type RemoteGetUrlOpts = {
   push?: boolean | undefined;
   /**
    * Return every URL as an array (`--all`), in configuration order, instead of the first one.
+   * Git prints one URL per line without quoting, so a URL that holds a line break (Git takes
+   * one in a configured URL) comes back as several entries.
    */
   all?: boolean | undefined;
   /**

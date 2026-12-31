@@ -277,6 +277,19 @@ describe('CliRunner', () => {
         );
         expect(error?.message).toBe('commit 1a2b is a merge but no -m option was given.');
       }
+      // An `error:` inside an earlier warning line is not the reason.
+      const warned = runner.mapError(
+        {
+          stdout: '',
+          stderr:
+            'warning: hook said error: lint\nerror: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\nfatal: cherry-pick failed\n',
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'cherry-pick', 'HEAD'],
+      );
+      expect(warned?.message).toBe('your local changes would be overwritten by cherry-pick.');
       // Any other fatal line still wins over an earlier error line.
       const other = runner.mapError(
         {
