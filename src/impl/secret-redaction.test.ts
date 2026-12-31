@@ -47,8 +47,10 @@ describe('secrets in errors and audit events', () => {
     const git: GitContext = {
       runtime: createNodeAdapters(),
       home: tempDir,
-      env: { GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', SSH_ASKPASS: '' },
-      configOverrides,
+      // Leave out the system configuration and its credential helpers (Git for Windows sets Git
+      // Credential Manager there, which would wait for a sign-in), and clear any other helper.
+      env: { GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', SSH_ASKPASS: '', GIT_CONFIG_NOSYSTEM: '1' },
+      configOverrides: ['credential.helper=', ...configOverrides],
       audit: { onAudit: (event) => events.push(event) },
     };
     const error = await tg.lsRemote(git, url).then(
@@ -76,7 +78,11 @@ describe('secrets in errors and audit events', () => {
     const helper = join(tempDir, 'helper.sh');
     await writeFile(helper, `#!/bin/sh\necho username=u\necho password=p\necho ${SECRET}\n`);
     await chmod(helper, 0o755);
-    const { error, events } = await failWith([`credential.helper=${helper}`], `${base}/r.git`);
+    // Git runs the helper through sh, which reads a backslash as an escape: use `/` on Windows.
+    const { error, events } = await failWith(
+      [`credential.helper=${helper.replaceAll('\\', '/')}`],
+      `${base}/r.git`,
+    );
     // Git quotes the line it could not read; the reported copy hides it.
     expect(error.context.stderr).toContain('invalid credential line: ***');
     expectHidden(error, events);
