@@ -199,4 +199,13 @@ describe('GitError refusal checks', () => {
     expect(empty.category, empty.context.stderr).toBe('corruption');
     expectOnly(empty, 'none');
   });
+
+  it('names why a pull cannot merge, not the ref lines its fetch printed first', async () => {
+    // A remote with new branches and no upstream for main: Git fetches, prints the ref lines,
+    // then says there is no tracking information.
+    await tg.raw(repo, ['remote', 'add', 'self', repo.workdir], { throwOnNonZero: true });
+    const error = await failure(tg.pull(repo, { remote: 'self' }));
+    expect(error.context.stderr).toMatch(/^From /);
+    expect(error.message).toMatch(/^You asked to pull from the remote|^There is no tracking/);
+  });
 });

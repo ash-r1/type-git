@@ -1798,6 +1798,26 @@ describe('error message from standard error', () => {
     expect((error as Error).message).toBe('Git was stopped by SIGKILL');
   });
 
+  it('skips the ref lines a fetch prints before the reason (git pull)', async () => {
+    const adapters = createMockAdapters({
+      exitCode: 1,
+      stderr:
+        'From /tmp/bare\n * [new branch]      feature    -> origin/feature\n' +
+        '   1a2b3c4..5d6e7f8  main       -> origin/main\n' +
+        'There is no tracking information for the current branch.\n' +
+        'Please specify which branch you want to merge with.\n',
+    });
+    const runner = new CliRunner(adapters);
+    await expect(runner.runOrThrow({ type: 'global' }, ['pull'])).rejects.toThrow(
+      /^There is no tracking information for the current branch\.$/,
+    );
+    // Only ref lines: the first is still the message.
+    const only = createMockAdapters({ exitCode: 1, stderr: 'From /tmp/bare\n' });
+    await expect(new CliRunner(only).runOrThrow({ type: 'global' }, ['pull'])).rejects.toThrow(
+      /^From \/tmp\/bare$/,
+    );
+  });
+
   it('reads fatal: only from lines that are not trace lines', async () => {
     const adapters = createMockAdapters({
       exitCode: 1,

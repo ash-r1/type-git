@@ -55,6 +55,11 @@ const ERROR_PATTERN = /error:\s*(.+)/i;
 const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
 /** The `error:` lines of Git's own stderr, which come before that closing line. */
 const SEQUENCER_REASON = /^error:\s*(.+)$/gm;
+/**
+ * A line of the ref report `git fetch` prints on stderr: `From <url>`, `Fetching <remote>`, and
+ * ` <flag> <summary> <from> -> <to>` (`*`, `+`, `-`, `!`, `=`, `t` or a space for a fast-forward).
+ */
+const FETCH_REPORT_LINE = /^(?:From \S|Fetching \S| [ *+\-!=t] .* -> )/;
 
 /**
  * Regex pattern for splitting lines by carriage return or newline
@@ -1675,8 +1680,10 @@ export class CliRunner {
       return errorMessage;
     }
 
-    // Return the first line, or a generic message
-    const firstLine = stderr.split('\n').find((line) => line.trim() !== '');
+    // Return the first line, or a generic message. The ref lines a fetch prints first (`git pull`
+    // fetches before it says why it cannot merge) are skipped while another line follows.
+    const lines = stderr.split('\n').filter((line) => line.trim() !== '');
+    const firstLine = lines.find((line) => !FETCH_REPORT_LINE.test(line)) ?? lines[0];
     if (firstLine) {
       return firstLine;
     }
