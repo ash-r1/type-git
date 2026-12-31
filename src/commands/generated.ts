@@ -90103,7 +90103,6 @@ const commandSpec245 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {
@@ -91962,7 +91961,6 @@ const commandSpec271 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {
@@ -91995,7 +91993,6 @@ const commandSpec272 = {
     '--no-object-dir': sharedOption1224 as typeof sharedOption1224,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {
@@ -92026,7 +92023,6 @@ const commandSpec273 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {
@@ -92057,7 +92053,6 @@ const commandSpec274 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {
@@ -92158,7 +92153,6 @@ const commandSpec276 = {
     '--no-progress': sharedOption83 as typeof sharedOption83,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {
@@ -92314,7 +92308,6 @@ const commandSpec278 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--end-of-options': sharedOption6 as typeof sharedOption6,
   },
   rules: [
     {

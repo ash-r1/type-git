@@ -74,6 +74,19 @@ const CASES: {
   { command: 'submodule absorbgitdirs', tokens: [E], valid: true },
   { command: 'submodule absorbgitdirs', tokens: [E, { operand: '-x' }], valid: true },
   { command: 'mailsplit', tokens: [E], valid: false },
+  // A parent that requires a subcommand does not dispatch one after the marker.
+  {
+    command: 'bundle',
+    tokens: [E, { operand: 'list-heads' }, { operand: 'x' }],
+    valid: false,
+    since: [2, 44],
+  },
+  {
+    command: 'hook',
+    tokens: [E, { operand: 'list' }, { operand: 'pre-commit' }],
+    valid: false,
+    since: [2, 44],
+  },
   { command: 'submodule status', tokens: [E], valid: false },
 ];
 

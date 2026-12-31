@@ -69,3 +69,5 @@ command(git, 'bundle create', [
   { operand: 'HEAD' },
   { operand: '--' },
 ]);
+// @ts-expect-error A parent that requires a subcommand does not dispatch one after the marker.
+command(git, 'hook', [['--end-of-options'], { operand: 'list' }, { operand: 'pre-commit' }]);

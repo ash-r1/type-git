@@ -12,6 +12,8 @@ the command reads it as its separator (`hook run`, `check-attr`, `range-diff`, `
 `fast-export` and other revision walkers), it is spelled `['--']`. `bundle create` also takes
 one more marker after its file (`bundle create <file> --end-of-options <rev>`), which Git's
 revision parser reads there. `submodule absorbgitdirs` accepts the marker too, since Git hands
-its words to `parse_options`. Commands with their own argument loop, such as the other
+its words to `parse_options`. A parent that requires a subcommand, such as `bundle`, `hook`,
+`commit-graph` or `multi-pack-index`, still refuses the marker before it, since Git then has
+no subcommand to run. Commands with their own argument loop, such as the other
 `submodule` subcommands, `bisect`, `mailsplit` and `stash store`, still refuse the marker, as Git
 does.

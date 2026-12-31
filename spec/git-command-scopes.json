@@ -17455,14 +17455,7 @@
     ],
     "source": "builtin/submodule--helper.c",
     "optionParsing": "stop-at-operand",
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "sparse-checkout": {
     "tables": [
@@ -18334,14 +18327,7 @@
     "source": "builtin/bundle.c",
     "optionParsing": "stop-at-operand",
     "separator": false,
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "commit-graph": {
     "tables": [
@@ -18351,14 +18337,7 @@
     "source": "builtin/commit-graph.c",
     "optionParsing": "stop-at-operand",
     "separator": false,
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "history": {
     "tables": [
@@ -18367,14 +18346,7 @@
     "source": "builtin/history.c",
     "optionParsing": "stop-at-operand",
     "separator": false,
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "hook": {
     "tables": [
@@ -18383,14 +18355,7 @@
     "source": "builtin/hook.c",
     "optionParsing": "stop-at-operand",
     "separator": false,
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "maintenance": {
     "tables": [
@@ -18447,14 +18412,7 @@
     "source": "builtin/multi-pack-index.c",
     "optionParsing": "stop-at-operand",
     "separator": false,
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "refs": {
     "tables": [
@@ -18511,14 +18469,7 @@
     "source": "builtin/repo.c",
     "optionParsing": "stop-at-operand",
     "separator": false,
-    "options": {
-      "--end-of-options": {
-        "key": "end-of-options",
-        "value": "flag",
-        "consumesRest": true,
-        "laterDashDash": "operand"
-      }
-    }
+    "options": {}
   },
   "update-index": {
     "tables": [

@@ -176168,10 +176168,6 @@
           "undefined",
           "true"
         ],
-        "end-of-options": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -176207,8 +176203,8 @@
           "true"
         ]
       },
-      "total": "1200",
-      "accepted": "864",
+      "total": "600",
+      "accepted": "432",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.submodule--helper.operation": "{\"operands\":[]}",
@@ -178020,10 +178016,6 @@
           "undefined",
           "true"
         ],
-        "end-of-options": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -178046,8 +178038,8 @@
           "true"
         ]
       },
-      "total": "420",
-      "accepted": "240",
+      "total": "210",
+      "accepted": "120",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.bundle.operation": "{\"operands\":[]}",
@@ -178066,10 +178058,6 @@
           "\"1kb\""
         ],
         "help": [
-          "undefined",
-          "true"
-        ],
-        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -178093,8 +178081,8 @@
           "true"
         ]
       },
-      "total": "1500",
-      "accepted": "720",
+      "total": "750",
+      "accepted": "360",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.commit-graph.operation": "{\"operands\":[]}",
@@ -178106,10 +178094,6 @@
       "rules": 2,
       "domains": {
         "help": [
-          "undefined",
-          "true"
-        ],
-        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -178135,8 +178119,8 @@
           "true"
         ]
       },
-      "total": "420",
-      "accepted": "240",
+      "total": "210",
+      "accepted": "120",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.history.operation": "{\"operands\":[]}",
@@ -178148,10 +178132,6 @@
       "rules": 2,
       "domains": {
         "help": [
-          "undefined",
-          "true"
-        ],
-        "end-of-options": [
           "undefined",
           "true"
         ],
@@ -178175,8 +178155,8 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "144",
+      "total": "150",
+      "accepted": "72",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.hook.operation": "{\"operands\":[]}",
@@ -178294,10 +178274,6 @@
           "undefined",
           "true"
         ],
-        "end-of-options": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -178321,8 +178297,8 @@
           "true"
         ]
       },
-      "total": "7200",
-      "accepted": "4320",
+      "total": "3600",
+      "accepted": "2160",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.multi-pack-index.operation": "{\"operands\":[]}",
@@ -178853,10 +178829,6 @@
           "undefined",
           "true"
         ],
-        "end-of-options": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -178877,8 +178849,8 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "144",
+      "total": "150",
+      "accepted": "72",
       "nodes": 3,
       "isolatedRuleWitnesses": {
         "cli.repo.operation": "{\"operands\":[]}",
