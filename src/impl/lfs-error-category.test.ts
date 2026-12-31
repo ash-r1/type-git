@@ -34,6 +34,12 @@ function detectGitLfs(): boolean {
 }
 
 const HAS_GIT_LFS: boolean = detectGitLfs();
+/** git-lfs before 3.0 pushes nothing, and succeeds, when `git lfs push` names no ref. */
+const LFS_REQUIRES_REF: boolean =
+  HAS_GIT_LFS &&
+  Number(
+    /git-lfs\/(\d+)/.exec(execFileSync('git', ['lfs', 'version'], { encoding: 'utf8' }))?.[1],
+  ) >= 3;
 const UPLOAD_LINE = /^LFS: Put "/m;
 const CORRUPT_LINE = /^expected OID [0-9a-f]{64}, got /m;
 const BATCH_LINE = /^batch response: /m;
@@ -147,6 +153,40 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     if (tempDir) {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it.runIf(LFS_REQUIRES_REF)('reports the refusal git-lfs prints only on stdout', async () => {
+    // `git lfs push <remote>` without a ref or --all prints why on stdout, not stderr.
+    const error = await failure(() => tg.lfsPush(source, { remote: 'origin' }));
+    expect(error.message).toBe('At least one ref must be supplied without --all');
+  });
+
+  it('names the objects a push is missing locally', async () => {
+    const lonely = asWorktree(
+      await tg.init(git, join(tempDir, 'lonely'), { initialBranch: 'main' }),
+    );
+    await tg.configSet(lonely, 'user.name', 'LFS test');
+    await tg.configSet(lonely, 'user.email', 'lfs@example.com');
+    await tg.lfsInstall(lonely);
+    await writeFile(
+      join(lonely.workdir, '.gitattributes'),
+      '*.bin filter=lfs diff=lfs merge=lfs -text\n',
+    );
+    await writeFile(join(lonely.workdir, '.lfsconfig'), `[lfs]\n\turl = ${server.url}\n`);
+    // A pointer whose object was never stored: `add` keeps a pointer as it is.
+    const oid = createHash('sha256').update('never stored').digest('hex');
+    await writeFile(
+      join(lonely.workdir, 'gone.bin'),
+      `version https://git-lfs.github.com/spec/v1\noid sha256:${oid}\nsize 12\n`,
+    );
+    await tg.add(lonely, ['.gitattributes', '.lfsconfig', 'gone.bin']);
+    await tg.commit(lonely, { message: 'Add a pointer without its object' });
+    await tg.remoteAdd(lonely, 'origin', pathToFileURL(join(tempDir, 'origin.git')).href);
+    server.fault = undefined;
+    const error = await failure(() => tg.lfsPush(lonely, { remote: 'origin', ref: 'main' }));
+    expect(error.message, `stdout: ${error.context.stdout}`).toContain(
+      `(missing) gone.bin (${oid})`,
+    );
   });
 
   it('classifies an upload the server cuts off as network', async () => {

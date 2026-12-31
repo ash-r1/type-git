@@ -176,6 +176,10 @@ reason there:
   conflict);
 - for `rebase({ continue: true })` with unmerged paths, `You must edit all merge conflicts and
   then mark them as resolved using git add`;
+- for a `git lfs` command (`lfsPush()`, `lfsInstall()`, ...), which prints some refusals only on
+  standard output (`At least one ref must be supplied without --all`, the objects a push is
+  missing), its non-empty lines, up to 20, with URL credentials and secret config values hidden
+  (`error.context.stdout` keeps them as Git printed them);
 - for `commit()` with nothing to commit (and an empty standard error), the last line of the
   status it prints (`nothing to commit, working tree clean`, `nothing added to commit but
   untracked files present ...`).

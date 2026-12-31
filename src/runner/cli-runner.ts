@@ -133,6 +133,7 @@ const LFS_TRANSFER_SUMMARY =
  */
 const LFS_NOT_A_REASON =
   /^(?:Fetching reference |Errors logged to |Use `git lfs logs last`|Remote ".*" does not support the Git LFS locking API\. |Locking support detected on remote ".*"\. |\s+\$ git config )/;
+
 /** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
 const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
 
@@ -1945,6 +1946,21 @@ export class CliRunner {
         (line) => line.trim() === firstLine.trim(),
         firstLine.trim(),
       );
+    }
+    // git-lfs prints some refusals on stdout and nothing on stderr (`At least one ref must be
+    // supplied without --all`, the objects a push is missing, `git lfs install`'s conflict with an
+    // existing filter, `Not in a Git repository.`): commands/command_push.go, uploader.go,
+    // command_install.go and commands.go, which `Print` them before `ExitWithCode`.
+    if (runsCommand(argv, 'lfs')) {
+      // Hidden by the rules for standard output (a secret config value too), before the message's
+      // own redaction, which knows only the rules for standard error.
+      const printed = redactStdout(result.stdout)
+        .split(/\r?\n/)
+        .map((line) => line.trimEnd())
+        .filter((line) => line.trim() !== '');
+      if (printed.length > 0) {
+        return limitedList(printed).join('\n');
+      }
     }
     // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
     // only on stdout (the pull after the ref lines of its fetch), and so does `rebase --continue`

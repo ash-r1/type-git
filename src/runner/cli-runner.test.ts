@@ -2311,6 +2311,75 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(auth.lfsLockFailure()).toBeUndefined();
   });
 
+  async function stdoutErrorOf(args: string[], stdout: string, stderr = ''): Promise<GitError> {
+    const runner = new CliRunner(createMockAdapters({ exitCode: 1, stdout, stderr }));
+    const error = await runner.runOrThrow({ type: 'worktree', workdir: '/r' }, args).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return error as GitError;
+  }
+
+  it('takes the reason git-lfs prints only on stdout', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'push', 'origin'],
+      'At least one ref must be supplied without --all\n',
+    );
+    expect(error.message).toBe('At least one ref must be supplied without --all');
+  });
+
+  it('takes the objects a push is missing from stdout, after the locking warning', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'push', 'origin', 'main'],
+      'Git LFS upload failed:\n  (missing) a.bin (abc)\n' +
+        'hint: Your push was rejected due to missing or corrupt local objects.\n' +
+        'hint: You can disable this check with: `git config lfs.allowincompletepush true`\n',
+      'Locking support detected on remote "origin". Consider enabling it with:\n' +
+        '  $ git config lfs.http://h.test/r.git/info/lfs.locksverify true\n',
+    );
+    expect(error.message).toBe(
+      'Git LFS upload failed:\n  (missing) a.bin (abc)\n' +
+        'hint: Your push was rejected due to missing or corrupt local objects.\n' +
+        'hint: You can disable this check with: `git config lfs.allowincompletepush true`',
+    );
+  });
+
+  it("takes git lfs install's conflict with an existing filter from stdout", async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'install'],
+      'warning: the "filter.lfs.clean" attribute should be "git-lfs clean -- %f" but is "foo"\n' +
+        'Run `git lfs install --force` to reset Git configuration.\n',
+    );
+    expect(error.message).toBe(
+      'warning: the "filter.lfs.clean" attribute should be "git-lfs clean -- %f" but is "foo"\n' +
+        'Run `git lfs install --force` to reset Git configuration.',
+    );
+  });
+
+  it('hides credentials in a reason taken from stdout', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'push', 'origin', 'main'],
+      'Git LFS upload failed:\n  (missing) https://u:tg-secret@h.test/x (abc)\n',
+    );
+    expect(error.message).not.toContain('tg-secret');
+    expect(String(error)).not.toContain('tg-secret');
+  });
+
+  it('hides a secret config value in a reason taken from stdout, as the stdout rules do', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'install'],
+      'warning: conflicting configuration\ncredential.helper=!f() { echo password=tg-secret; }; f\n',
+    );
+    expect(error.message).not.toContain('tg-secret');
+    expect(error.message).toContain('warning: conflicting configuration');
+  });
+
+  it('does not take stdout as the message of a command other than git lfs', async () => {
+    const error = await stdoutErrorOf(['add', 'lfs'], 'some output\n');
+    expect(error.message).toBe('Git exited with code 1');
+  });
+
   const OID = 'a5c66bb4b5e430d98bffa9a5e84eed98c4654152c8a06aef5c1c7402c0481d38';
   const WARNING =
     'Locking support detected on remote "origin". Consider enabling it with:\n' +
