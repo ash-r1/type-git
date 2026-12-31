@@ -801,6 +801,20 @@ describe('High-level API', () => {
     });
   });
 
+  describe('a removed repository directory', () => {
+    it('names the directory, not the program, in the spawn failure', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await rm(repoPath, { recursive: true, force: true });
+      const error = await tg.status(repo).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect((error as GitError).kind).toBe('SpawnFailed');
+      expect((error as GitError).message).toMatch(
+        /^The repository directory does not exist: .*repo \(/,
+      );
+    });
+  });
+
   describe('rm', () => {
     it('should remove a file from index', async () => {
       const repoPath = join(tempDir, 'repo');

@@ -1474,9 +1474,14 @@ export class CliRunner {
       if (error instanceof GitError) {
         throw error;
       }
+      const reason = error instanceof Error ? error.message : String(error);
+      // A repository directory removed after the handle was made: Node and Bun then report the
+      // program as missing (`spawn git ENOENT`), so name the directory instead.
+      const missingCwd =
+        !signal?.aborted && cwd !== undefined && !(await this.fs.exists(cwd).catch(() => true));
       throw new GitError(
         signal?.aborted ? 'Aborted' : 'SpawnFailed',
-        error instanceof Error ? error.message : String(error),
+        missingCwd ? `The repository directory does not exist: ${cwd} (${reason})` : reason,
         {
           argv,
           ...(target.type === 'worktree'
