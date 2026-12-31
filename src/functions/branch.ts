@@ -141,6 +141,11 @@ export async function branchList(repo: Repo, opts?: BranchOpts & ExecOpts): Prom
     args.push('--ignore-case');
   }
 
+  // After `--`, a pattern that starts with `-` stays a pattern.
+  if (opts?.patterns !== undefined) {
+    args.push('--', ...(typeof opts.patterns === 'string' ? [opts.patterns] : opts.patterns));
+  }
+
   // `git branch` translates %(upstream:track) (`[gone]`), which `gone` is read from.
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,

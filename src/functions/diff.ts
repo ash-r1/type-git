@@ -18,7 +18,7 @@ import { type ExecOpts, GitArgumentError, GitError, type NonEmptyOperand } from 
 import { KEEP_NAME_BYTES, pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
-import { checkedPathList, exitCodeAnswer } from './shared.js';
+import { checkedPathList, exitCodeAnswer, whitespaceArgs } from './shared.js';
 
 /** `nameOnly`: the paths alone. */
 type NameOnly = { nameOnly: true };
@@ -175,6 +175,9 @@ export async function diff(
   const runner = repoRunner.forCall(opts?.env);
   validateOptions('diff', opts);
   checkedBareDiff('diff', context.type === 'bare', target, opts);
+  if (opts?.stage !== undefined) {
+    checkedStage('diff', opts.stage, target, opts.staged);
+  }
   if (opts?.mergeBase && target === undefined && !opts.staged) {
     throw new GitArgumentError(
       'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
@@ -319,6 +322,10 @@ export async function diff(
     args.push('--pickaxe-all');
   }
 
+  if (opts?.diffFilter !== undefined) {
+    args.push(`--diff-filter=${opts.diffFilter}`);
+  }
+
   if (opts?.text) {
     args.push('--text');
   }
@@ -329,6 +336,12 @@ export async function diff(
 
   if (opts?.wordDiff !== undefined) {
     args.push(`--word-diff=${checkedOptionValue('diff', 'wordDiff', opts.wordDiff)}`);
+  }
+
+  args.push(...whitespaceArgs('diff', opts));
+
+  if (opts?.stage !== undefined) {
+    args.push(`--${opts.stage}`);
   }
 
   if (target !== undefined) {
@@ -394,7 +407,8 @@ export async function diff(
  * Whether `git diff` finds any difference
  *
  * Wraps: `git -c diff.relative=false diff --quiet --no-ext-diff --no-textconv --no-renames
- * [--staged] [-w] [<target>] -- [<paths>]`
+ * [--staged] [-w] [-b] [--ignore-space-at-eol] [--ignore-cr-at-eol]
+ * [--base|--ours|--theirs] [<target>] -- [<paths>]`
  *
  * Compares the working tree with the index by default, the index with `target` (or `HEAD`)
  * with `staged`, and the working tree with `target` when `target` is given without `staged`.
@@ -402,7 +416,7 @@ export async function diff(
  * this throws). `target` is always a revision, never a path: `--` follows it.
  * Changes outside the handle's directory count, whatever `diff.relative` says.
  * Untracked files are not differences. Renames are not detected (`--no-renames`), so a renamed
- * file always counts as a difference, even with `ignoreWhitespace`. Git answers with its exit code: 1 is `true` and 0 is
+ * file always counts as a difference, even with `ignoreWhitespace` or the other whitespace options. Git answers with its exit code: 1 is `true` and 0 is
  * `false`. Any other failure, such as an unknown revision (exit 128) or a cancelled call,
  * throws `GitError`.
  *
@@ -457,6 +471,17 @@ export async function hasDiff(
   }
   if (opts?.ignoreWhitespace) {
     args.push('-w');
+  }
+  // diffAlgorithm is not read here: the algorithm never changes whether there is a difference.
+  args.push(
+    ...whitespaceArgs('hasDiff', {
+      ...opts,
+      ignoreBlankLines: undefined,
+      diffAlgorithm: undefined,
+    }),
+  );
+  if (opts?.stage !== undefined) {
+    args.push(`--${checkedStage('hasDiff', opts.stage, target, opts.staged)}`);
   }
   if (target !== undefined) {
     args.push(checkedRevision('hasDiff', 'target', target));
@@ -528,4 +553,26 @@ function maybeOneObject(target: string): boolean {
 /** `A..B` and `A...B` (an end may be omitted, but not both of `..`), `R^!` and `R^-<n>`. */
 function twoRevisions(target: string): boolean {
   return (target.includes('..') && target !== '..') || TWO_COMMIT_SUFFIX.test(target);
+}
+
+/** A `stage` option: `base`, `ours` or `theirs`, which Git refuses with `--cached` or a revision. */
+function checkedStage(
+  command: 'diff' | 'hasDiff',
+  stage: unknown,
+  target: string | undefined,
+  staged: unknown,
+): string {
+  checkedOptionChoice(
+    command,
+    'stage',
+    stage,
+    ['base', 'ours', 'theirs'].includes(stage as string),
+    "'base', 'ours' or 'theirs'",
+  );
+  if (target !== undefined || staged) {
+    throw new GitArgumentError(
+      `${command}: stage compares the working tree with the index; Git refuses it with staged or a target`,
+    );
+  }
+  return stage as string;
 }

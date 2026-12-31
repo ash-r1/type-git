@@ -65,6 +65,7 @@ import type {
   LfsStatusOpts,
   LfsTrackOpts,
   LfsUnlockOpts,
+  LogFilesOpts,
   LogLineRangeOpts,
   LogOpts,
   LsRemoteOpts,
@@ -227,6 +228,7 @@ expectType<true>(true as NoneRefuse<LfsPushOpts>);
 expectType<true>(true as NoneRefuse<LfsStatusOpts>);
 expectType<true>(true as NoneRefuse<LfsTrackOpts>);
 expectType<true>(true as NoneRefuse<LfsUnlockOpts>);
+expectType<true>(true as NoneRefuse<LogFilesOpts>);
 expectType<true>(true as NoneRefuse<LogLineRangeOpts>);
 expectType<true>(true as NoneRefuse<LogOpts>);
 expectType<true>(true as NoneRefuse<LsRemoteOpts>);

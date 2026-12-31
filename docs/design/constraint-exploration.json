@@ -817,12 +817,108 @@
       "grep": [
         "undefined",
         "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "committer": [
+        "undefined",
+        "\"\"",
         "\"value\""
+      ],
+      "ignoreCase": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "allMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "invertGrep": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "pickaxe": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "pickaxeGrep": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "pickaxeRegex": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "pickaxeAll": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "diffFilter": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "follow": [
+        "undefined",
+        "false",
+        "true"
       ],
       "all": [
         "undefined",
         "false",
         "true"
+      ],
+      "branches": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "tags": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "remotes": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "glob": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "exclude": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "order": [
+        "undefined",
+        "\"topo\"",
+        "\"date\"",
+        "\"author-date\""
       ],
       "firstParent": [
         "undefined",
@@ -904,13 +1000,17 @@
         "[\"value\"]"
       ]
     },
-    "total": "959961010176",
-    "accepted": "489776025600",
-    "nodes": 3,
+    "total": "2040650556835774464000",
+    "accepted": "321342050396160000000",
+    "nodes": 30,
     "isolatedRuleWitnesses": {
       "log.unsupported": null,
       "log.decorate": null,
       "log.source": null,
+      "log.follow-paths": "{\"follow\":true}",
+      "log.pickaxe-pickaxeGrep": "{\"pickaxe\":\"\",\"pickaxeGrep\":\"\"}",
+      "log.diffFilter": "{\"diffFilter\":\"value\"}",
+      "log.order": null,
       "log.maxCount": "{\"maxCount\":1.5}",
       "log.skip": "{\"skip\":1.5}"
     }
@@ -969,7 +1069,61 @@
       "grep": [
         "undefined",
         "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "committer": [
+        "undefined",
+        "\"\"",
         "\"value\""
+      ],
+      "ignoreCase": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "allMatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "invertGrep": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "pickaxe": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "pickaxeGrep": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "pickaxeRegex": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "pickaxeAll": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "diffFilter": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "order": [
+        "undefined",
+        "\"topo\"",
+        "\"date\"",
+        "\"author-date\""
       ],
       "firstParent": [
         "undefined",
@@ -1045,13 +1199,16 @@
         "\"value\""
       ]
     },
-    "total": "79996750848",
-    "accepted": "40814668800",
-    "nodes": 3,
+    "total": "12596608375529472",
+    "accepted": "2380311484416000",
+    "nodes": 17,
     "isolatedRuleWitnesses": {
       "log.unsupported": null,
       "log.decorate": null,
       "log.source": null,
+      "log.pickaxe-pickaxeGrep": "{\"pickaxe\":\"\",\"pickaxeGrep\":\"\"}",
+      "log.diffFilter": "{\"diffFilter\":\"value\"}",
+      "log.order": null,
       "log.maxCount": "{\"maxCount\":1.5}",
       "log.skip": "{\"skip\":1.5}"
     }
@@ -2353,6 +2510,11 @@
         "false",
         "true"
       ],
+      "diffFilter": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
       "text": [
         "undefined",
         "false",
@@ -2369,14 +2531,50 @@
         "\"plain\"",
         "\"porcelain\"",
         "\"none\""
+      ],
+      "ignoreSpaceChange": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreBlankLines": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreSpaceAtEol": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreCrAtEol": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "diffAlgorithm": [
+        "undefined",
+        "\"default\"",
+        "\"myers\"",
+        "\"minimal\"",
+        "\"patience\"",
+        "\"histogram\""
+      ],
+      "stage": [
+        "undefined",
+        "\"base\"",
+        "\"ours\"",
+        "\"theirs\""
       ]
     },
-    "total": "110737689772500",
-    "accepted": "19131876000000",
-    "nodes": 27,
+    "total": "645822206753220000",
+    "accepted": "55788550416000000",
+    "nodes": 41,
     "isolatedRuleWitnesses": {
+      "diff.diffFilter": "{\"diffFilter\":\"value\"}",
       "diff.nameOnly-nameStatus": "{\"nameOnly\":true,\"nameStatus\":true}",
       "diff.noRenames-copies": null,
+      "diff.stage-staged": "{\"stage\":\"base\",\"staged\":true}",
       "diff.unsupported": null,
       "diff.nul": "{\"nullTerminated\":false}",
       "diff.context": "{\"context\":1.5}",
@@ -3907,12 +4105,77 @@
         "\"full\"",
         "\"auto\"",
         "\"no\""
+      ],
+      "diffFilter": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "numstat": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreWhitespace": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreSpaceChange": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreBlankLines": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreSpaceAtEol": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreCrAtEol": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "diffAlgorithm": [
+        "undefined",
+        "\"default\"",
+        "\"myers\"",
+        "\"minimal\"",
+        "\"patience\"",
+        "\"histogram\""
+      ],
+      "firstParent": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "diffMerges": [
+        "undefined",
+        "\"off\"",
+        "\"on\"",
+        "\"first-parent\"",
+        "\"separate\"",
+        "\"combined\"",
+        "\"dense-combined\"",
+        "\"remerge\"",
+        "\"none\"",
+        "\"1\"",
+        "\"m\"",
+        "\"c\"",
+        "\"cc\"",
+        "\"r\""
       ]
     },
-    "total": "131220",
-    "accepted": "97200",
-    "nodes": 16,
+    "total": "72318491280",
+    "accepted": "35712835200",
+    "nodes": 20,
     "isolatedRuleWitnesses": {
+      "show.diffFilter": "{\"diffFilter\":\"value\"}",
       "show.nameOnly-nameStatus": "{\"nameOnly\":true,\"nameStatus\":true}",
       "show.quiet-nameOnly": "{\"nameOnly\":true,\"quiet\":true}",
       "show.quiet-nameStatus": "{\"nameStatus\":true,\"quiet\":true}"

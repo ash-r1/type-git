@@ -93,8 +93,15 @@ const DIFF_EX_OPTION_KEYS = [
     findCopiesHarder: true,
     pickaxe: true,
     pickaxeAll: true,
+    diffFilter: true,
     mergeBase: true,
     wordDiff: true,
+    ignoreSpaceChange: true,
+    ignoreBlankLines: true,
+    ignoreSpaceAtEol: true,
+    ignoreCrAtEol: true,
+    diffAlgorithm: true,
+    stage: true,
     withPatch: true,
   }),
   // Not in the types; kept so that the output-key check refuses an untyped caller's.
@@ -109,7 +116,8 @@ const DIFF_EX_OPTION_KEYS = [
  * `--numstat -z`, and with `withPatch` the patch. Use `diff()` to run Git once and get exactly
  * the output asked for. The runs are separate, so a change to the files between them can make
  * `files` and `patch` disagree. During a merge conflict an unmerged path is listed twice (`U`, then
- * its working-tree change), as Git lists it, and the patch is Git's combined diff. A path that
+ * its working-tree change), as Git lists it, and the patch is Git's combined diff (with `stage`,
+ * the diff against that stage). A path that
  * `--numstat` does not count (with `ignoreWhitespace`, whether a whitespace-only change is listed
  * at all depends on the Git version) has zero counts. A merge commit against all its parents
  * (`<merge>^!`) is not read: when Git prints a combined diff for it (one status per parent), the

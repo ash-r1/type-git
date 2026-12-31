@@ -1575,6 +1575,10 @@ export class CliRunner {
     context: ExecutionContext,
     argv: string[],
   ): GitError | null {
+    if (!given.aborted && given.exitCode === 0) {
+      // Nothing to report: the output (possibly a large byte buffer) is not decoded.
+      return null;
+    }
     // A call that read stdout as bytes (runBytes, runNames, strict `stdout: 'bytes'`) can end
     // here, for example when a bound signal aborts it: the error's stdout is text either way.
     const result: RawResult =
@@ -1677,7 +1681,11 @@ export class CliRunner {
   /**
    * Run a command and throw on error
    */
-  public checkResult(context: ExecutionContext, args: string[], result: RawResult): void {
+  public checkResult(
+    context: ExecutionContext,
+    args: string[],
+    result: RawResult | RawResult<Uint8Array>,
+  ): void {
     const error = this.mapError(result, context, this.buildArgv(context, args));
     if (error) {
       throw error;

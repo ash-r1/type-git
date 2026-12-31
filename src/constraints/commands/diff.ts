@@ -3,6 +3,15 @@ import { active, contract, equal, git } from './helpers.js';
 
 export const diffConstraints = [
   {
+    id: 'diff.diffFilter',
+    kind: 'scalar',
+    key: 'diffFilter',
+    parser: 'diff-filter-letters',
+    origin: 'git',
+    reason: 'Git refuses a --diff-filter letter outside its change classes.',
+    source: git('diff.c'),
+  },
+  {
     id: 'diff.nameOnly-nameStatus',
     kind: 'exclusive',
     keys: ['nameOnly', 'nameStatus'],
@@ -19,6 +28,15 @@ export const diffConstraints = [
     reason:
       '-C, which type-git sends after --no-renames, and --find-copies-harder in any position turn rename and copy detection back on, so detectRenames: "no" would have no effect.',
     source: git('diff.c'),
+  },
+  {
+    id: 'diff.stage-staged',
+    kind: 'conflicts',
+    when: active('stage'),
+    others: [active('staged')],
+    origin: 'git',
+    reason: 'Git accepts --base, --ours and --theirs only for the working tree against the index.',
+    source: git('builtin/diff.c'),
   },
   {
     id: 'diff.unsupported',

@@ -460,10 +460,103 @@ type LogOptionFields = {
   until?: string | Date;
   /** Limit commits to those by a specific author */
   author?: string;
-  /** Limit commits to those with log message matching the pattern */
-  grep?: string;
+  /**
+   * Limit commits to those whose message matches the pattern (`--grep`, repeatable). With
+   * several patterns a commit matching any of them is shown, or all of them with `allMatch`.
+   * An empty pattern is passed to Git, where it matches every message.
+   */
+  grep?: string | string[];
+  /** Limit commits to those whose committer matches the pattern (`--committer`) */
+  committer?: string;
+  /**
+   * Match `grep`, `author`, `committer`, `pickaxe` and `pickaxeGrep` case-insensitively
+   * (`--regexp-ignore-case`): it applies to all of them together. Without any of them Git
+   * ignores it.
+   */
+  ignoreCase?: boolean;
+  /**
+   * Show only commits whose message matches every `grep` pattern (`--all-match`). Without
+   * `grep` Git ignores it.
+   */
+  allMatch?: boolean;
+  /**
+   * Show only commits whose message does not match `grep` (`--invert-grep`). Without `grep`
+   * Git ignores it; Git 2.31 and older instead invert `author` and `committer`, so then no
+   * commit by that author is shown.
+   */
+  invertGrep?: boolean;
+  /**
+   * Show only commits that change the number of occurrences of this string (`-S`, pickaxe).
+   * Refused with `pickaxeGrep` (Git refuses `-S` with `-G`) and when empty (Git 2.31 and older
+   * return nothing, Git 2.42 stops with an internal error, newer Git refuses it).
+   */
+  pickaxe?: string;
+  /**
+   * Show only commits whose patch adds or removes a line matching this regular expression
+   * (`-G`). Refused with `pickaxe` (Git refuses the pair) and when empty (Git 2.31 and older
+   * return nothing, Git 2.42 stops with an internal error, newer Git refuses it).
+   */
+  pickaxeGrep?: string;
+  /**
+   * Read `pickaxe` as an extended regular expression (`--pickaxe-regex`). Git ignores it
+   * without `pickaxe`. With `pickaxeGrep`, Git 2.33 and later refuse it; older Git
+   * ignores it there.
+   */
+  pickaxeRegex?: boolean;
+  /**
+   * Keep every changed file of a commit that `pickaxe` or `pickaxeGrep` selects, instead of
+   * only the files with the match, before `diffFilter` is applied (`--pickaxe-all`). The
+   * commits returned change only together with `diffFilter`; without `pickaxe` or
+   * `pickaxeGrep` Git ignores it.
+   */
+  pickaxeAll?: boolean;
+  /**
+   * Show only commits that change files of these kinds (`--diff-filter`): the letters `A`
+   * (added), `C` (copied), `D` (deleted), `M` (modified), `R` (renamed), `T` (type changed),
+   * `U` (unmerged), `X` (unknown), `B` (pairing broken) and `*` (all or none). A lowercase
+   * letter excludes that kind; Git versions differ on a lowercase letter combined with `*`. Git
+   * refuses any other character. An empty string is passed to Git, which then filters nothing.
+   */
+  diffFilter?: string;
+  /**
+   * Follow the history of one file across renames (`--follow`). Requires exactly one path in
+   * `paths`, as Git does.
+   */
+  follow?: boolean;
   /** Pretend as if all refs are listed on the command line */
   all?: boolean;
+  /**
+   * Start from every branch (`--branches`), or from the branches matching a glob
+   * (`--branches=<pattern>`).
+   */
+  branches?: boolean | string;
+  /** Start from every tag (`--tags`), or from the tags matching a glob (`--tags=<pattern>`) */
+  tags?: boolean | string;
+  /**
+   * Start from every remote-tracking branch (`--remotes`), or from those matching a glob
+   * (`--remotes=<pattern>`).
+   */
+  remotes?: boolean | string;
+  /**
+   * Start from the refs matching these globs (`--glob=<pattern>`, repeatable). Git prefixes a
+   * pattern that does not start with `refs/` with `refs/`.
+   */
+  glob?: string | string[];
+  /**
+   * Leave out the refs matching these globs (`--exclude=<pattern>`, repeatable) from `all`,
+   * `branches`, `tags`, `remotes` and `glob`. Git reads the pattern without `refs/heads/`,
+   * `refs/tags/` or `refs/remotes/` for `branches`, `tags` and `remotes` (`'wip/*'`), and as a
+   * full ref name for `all` and `glob` (`'refs/heads/wip/*'`), so with selectors of both forms
+   * a pattern matches in only one of them. Without a selector Git ignores the patterns.
+   * type-git repeats the patterns before each selector, since Git clears them after the next
+   * one.
+   */
+  exclude?: string | string[];
+  /**
+   * Commit order: `'topo'` (`--topo-order`), `'date'` (`--date-order`) or `'author-date'`
+   * (`--author-date-order`). Without it Git shows commits in reverse chronological order.
+   */
+  order?: 'topo' | 'date' | 'author-date';
   /** Follow only the first parent commit upon seeing a merge commit */
   firstParent?: boolean;
 
@@ -531,11 +624,41 @@ export type LogOpts = CheckedOptions<LogOptionFields, 'log'>;
 
 /**
  * Options for git log -L (`logLineRange`). Git digs the line ranges from one commit, so `all`,
- * which adds every ref, is left out, and so is `paths`: Git 2.30 and later refuse a pathspec next
- * to -L (older Git limits the output to it). `ref` is that commit, or a range whose one positive
- * end is it.
+ * which adds every ref, is left out, as are the other ref selectors (`branches`, `tags`,
+ * `remotes`, `glob`, and `exclude`, which only narrows them), and so is `paths`: Git 2.30 and
+ * later refuse a pathspec next to -L (older Git limits the output to it). `follow` is left out
+ * too: Git refuses it without exactly one pathspec. `ref` is that commit, or a range whose one
+ * positive end is it. Git 2.54 and older do not filter -L output by `diffFilter`, `pickaxe` or
+ * `pickaxeGrep` (Git 2.55 and later do).
  */
-export type LogLineRangeOpts = CheckedOptions<Omit<LogOptionFields, 'all' | 'paths'>, 'log'>;
+export type LogLineRangeOpts = CheckedOptions<
+  Omit<
+    LogOptionFields,
+    'all' | 'paths' | 'branches' | 'tags' | 'remotes' | 'glob' | 'exclude' | 'follow'
+  >,
+  'log'
+>;
+
+/**
+ * Options of `logFiles()`: those of `log()`, and how renames are found.
+ */
+export type LogFilesOpts = LogOpts & {
+  /**
+   * Detect renames (`-M`, optionally with a threshold like '50%'). `'no'` passes `--no-renames`;
+   * `false` or leaving it out passes nothing and leaves it to `diff.renames` (on by default), as
+   * in `diff()`. An empty string is refused.
+   */
+  detectRenames?: boolean | string | undefined;
+};
+
+/** A commit from `logFiles()` with the files it changed. */
+export type LogFilesEntry = Commit & {
+  /**
+   * The paths the commit changed, from the top of the working tree. Empty for a merge commit
+   * unless `firstParent` is given, and for a commit that changes no file.
+   */
+  files: DiffEntry[];
+};
 
 /**
  * Options for git fetch
@@ -900,6 +1023,13 @@ export type BranchOpts = {
   pointsAt?: string | undefined;
   /** Sorting and filtering are case insensitive */
   ignoreCase?: boolean | undefined;
+  /**
+   * List only the branches matching any of these shell globs (`git branch --list <pattern>...`).
+   * A pattern matches the name without `refs/heads/` or `refs/remotes/` (`'feat/*'`,
+   * `'origin/*'` with `remotes` or `all`), case-insensitively with `ignoreCase`. An empty pattern
+   * is passed to Git, where it matches no branch.
+   */
+  patterns?: string | readonly string[] | undefined;
 };
 
 /** Options shared by `grep` and `grepFiles`. */
@@ -1553,6 +1683,14 @@ export type DiffOpts = CheckedOptions<
     pickaxe?: string;
     /** Show all files that changed, not just those with pickaxe match */
     pickaxeAll?: boolean;
+    /**
+     * Show only files with these kinds of change (`--diff-filter`): the letters `A` (added), `C`
+     * (copied), `D` (deleted), `M` (modified), `R` (renamed), `T` (type changed), `U`
+     * (unmerged), `X` (unknown), `B` (pairing broken) and `*` (all or none). A lowercase letter
+     * excludes that kind. Git refuses any other character. An empty string is passed to Git,
+     * which then filters nothing.
+     */
+    diffFilter?: string;
     /** Treat all files as text */
     text?: boolean;
     /**
@@ -1563,9 +1701,32 @@ export type DiffOpts = CheckedOptions<
     mergeBase?: boolean;
     /** Show word diff */
     wordDiff?: 'color' | 'plain' | 'porcelain' | 'none';
+    /** Ignore changes in the amount of whitespace (`-b`) */
+    ignoreSpaceChange?: boolean;
+    /** Ignore changes whose lines are all blank (`--ignore-blank-lines`) */
+    ignoreBlankLines?: boolean;
+    /** Ignore whitespace changes at the end of a line (`--ignore-space-at-eol`) */
+    ignoreSpaceAtEol?: boolean;
+    /** Ignore a carriage return at the end of a line (`--ignore-cr-at-eol`) */
+    ignoreCrAtEol?: boolean;
+    /** The diff algorithm (`--diff-algorithm`); Git's default is `myers` (`diff.algorithm`) */
+    diffAlgorithm?: DiffAlgorithm;
+    /**
+     * During a merge conflict, compare the working tree with one stage of the index instead of
+     * showing the combined diff: `'base'` (`--base`, the common ancestor), `'ours'` (`--ours`)
+     * or `'theirs'` (`--theirs`). Only for the working tree against the index: Git refuses it
+     * with `staged` or a target. A path that is not conflicted shows as usual.
+     */
+    stage?: 'base' | 'ours' | 'theirs';
   },
   'diff'
 >;
+
+/**
+ * A diff algorithm, as `--diff-algorithm` names it (`'default'` is `'myers'`). Git also reads the
+ * names in any letter case; the types take them in lowercase.
+ */
+export type DiffAlgorithm = 'default' | 'myers' | 'minimal' | 'patience' | 'histogram';
 
 /**
  * `DiffOpts` for a call that may have no target revision. Git accepts `--merge-base` only with a
@@ -2790,7 +2951,7 @@ export type RevertOpts = CheckedOptions<
 export type ShowOpts = CheckedOptions<
   {
     // Existing options
-    /** Show stat only */
+    /** Show stat only. With `quiet`, Git 2.42 and later still print it; older Git prints nothing. */
     stat?: boolean;
     /** Show name only */
     nameOnly?: boolean;
@@ -2816,9 +2977,73 @@ export type ShowOpts = CheckedOptions<
     decorateRefsExclude?: string;
     /** Decorate style */
     decorate?: 'short' | 'full' | 'auto' | 'no';
+    /**
+     * Show only files with these kinds of change (`--diff-filter`): the letters `A` (added), `C`
+     * (copied), `D` (deleted), `M` (modified), `R` (renamed), `T` (type changed), `U`
+     * (unmerged), `X` (unknown), `B` (pairing broken) and `*` (all or none). A lowercase letter
+     * excludes that kind. Git refuses any other character. An empty string is passed to Git,
+     * which then filters nothing. When no file of a commit matches, Git prints nothing for it,
+     * not even the commit header (unless `quiet`), so the result can be empty.
+     */
+    diffFilter?: string;
+    /**
+     * Show the number of added and deleted lines per file (`--numstat`). With `quiet`, Git 2.42
+     * and later still print it; older Git prints nothing.
+     */
+    numstat?: boolean;
+    /** Ignore whitespace when comparing lines (`-w`) */
+    ignoreWhitespace?: boolean;
+    /** Ignore changes in the amount of whitespace (`-b`) */
+    ignoreSpaceChange?: boolean;
+    /** Ignore changes whose lines are all blank (`--ignore-blank-lines`) */
+    ignoreBlankLines?: boolean;
+    /** Ignore whitespace changes at the end of a line (`--ignore-space-at-eol`) */
+    ignoreSpaceAtEol?: boolean;
+    /** Ignore a carriage return at the end of a line (`--ignore-cr-at-eol`) */
+    ignoreCrAtEol?: boolean;
+    /** The diff algorithm (`--diff-algorithm`); Git's default is `myers` (`diff.algorithm`) */
+    diffAlgorithm?: DiffAlgorithm;
+    /**
+     * For a merge commit, show the difference from its first parent (`--first-parent`) instead
+     * of the combined diff. For a range it also follows only first parents.
+     */
+    firstParent?: boolean;
+    /**
+     * How to show the diff of a merge commit (`--diff-merges`): `'off'` (none), `'on'` (the
+     * default format, from `log.diffMerges`), `'first-parent'`, `'separate'` (against each
+     * parent), `'combined'`, `'dense-combined'` (the default of `show`) or `'remerge'` (against
+     * an automatic re-merge), or Git's short names `'none'`, `'1'`, `'m'`, `'c'`, `'cc'` and
+     * `'r'`. Needs Git 2.31 or later; `'on'` needs 2.32, and `'remerge'` and `'r'` 2.36. `'m'` is
+     * `'separate'` on Git 2.31 and `'on'` from 2.32. It wins over the first-parent diff that
+     * `firstParent` implies, whatever the order, except that with `'separate'` `firstParent`
+     * still shows only the first parent.
+     */
+    diffMerges?:
+      | 'off'
+      | 'on'
+      | 'first-parent'
+      | 'separate'
+      | 'combined'
+      | 'dense-combined'
+      | 'remerge'
+      | 'none'
+      | '1'
+      | 'm'
+      | 'c'
+      | 'cc'
+      | 'r';
   },
   'show'
 >;
+
+/**
+ * `show()` returning Git's output as bytes (`Uint8Array`) instead of text, for a blob that is not
+ * UTF-8 text, such as `show(repo, 'HEAD:image.png', { bytes: true })`. The output is the same as
+ * without `bytes`, only not decoded. Git shows a blob as stored: no textconv (Git applies it to a
+ * blob only with `--textconv`) and no end-of-line conversion, and an LFS-tracked file gives its
+ * pointer.
+ */
+export type ShowBytes = { bytes: true };
 
 // ==========================================================================
 // rev-parse Types
@@ -4089,16 +4314,37 @@ export type CheckIgnoreOpts = {
  * Options for `hasDiff()`
  */
 export type HasDiffOpts = {
+  // No ignoreBlankLines: under --quiet with --no-ext-diff, which hasDiff always passes, Git does not
+  // apply --ignore-blank-lines (checked on Git 2.25 to 2.98), so a blank-line change still counts.
   /** Compare the index instead of the working tree (`--staged`) */
   staged?: boolean | undefined;
   /** Ignore whitespace when comparing lines (`-w`) */
   ignoreWhitespace?: boolean | undefined;
+  /** Ignore changes in the amount of whitespace (`-b`) */
+  ignoreSpaceChange?: boolean | undefined;
+  /** Ignore whitespace changes at the end of a line (`--ignore-space-at-eol`) */
+  ignoreSpaceAtEol?: boolean | undefined;
+  /** Ignore a carriage return at the end of a line (`--ignore-cr-at-eol`) */
+  ignoreCrAtEol?: boolean | undefined;
   /**
    * Limit the comparison to these pathspecs (after `--`). Unlike `checkIgnore()`, pathspec magic
    * such as `:(exclude)dist` applies. A path that holds a NUL character throws `GitArgumentError`.
    */
   paths?: string[] | undefined;
-};
+} & (
+  | { stage?: undefined }
+  | {
+      /**
+       * Compare the working tree with one stage of a conflicted path (`--base`, `--ours` or
+       * `--theirs`), as `diff()` does. It does not change the answer: Git counts every unmerged
+       * path as a difference, with or without it, and a path that is not conflicted compares
+       * as usual. Git refuses it with `staged` or a target, so they are refused here too
+       * (`staged` in the types).
+       */
+      stage: 'base' | 'ours' | 'theirs';
+      staged?: false | undefined;
+    }
+);
 
 /**
  * Options for getting/setting remote URL
