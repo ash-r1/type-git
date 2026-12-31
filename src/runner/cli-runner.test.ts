@@ -2062,6 +2062,12 @@ describe('CliRunner audit end event: credentials in stdout', () => {
       '***',
     );
     expect(await endStdout(['-C', '/r', 'config', 'get', 'http.extraheader'], '')).toBe('');
+    // A Git global option that names a header does not hide another key's value.
+    expect(
+      await endStdout(['-c', 'http.extraHeader=X: y', 'config', '--get', 'user.name'], 'Me\n'),
+    ).toBe('Me\n');
+    // The helpers Git ships print the stored credential for `get`.
+    expect(await endStdout(['credential-store', 'get'], 'password=tok\n')).toBe('');
     // Other output is reported as it is.
     expect(await endStdout(['log', '--oneline'], 'abc1234 subject\n')).toBe('abc1234 subject\n');
   });

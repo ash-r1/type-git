@@ -318,11 +318,16 @@ function processProgressLine(
  * its standard output is then a header value, with no key beside it to show what it is.
  */
 export function readsExtraHeader(args: readonly string[]): boolean {
-  return commandWord(args) === 'config' && args.some((word) => /extraheader/i.test(word));
+  const command = commandWordIndex(args);
+  return (
+    command !== -1 &&
+    args[command] === 'config' &&
+    args.slice(command + 1).some((word) => /extraheader/i.test(word))
+  );
 }
 
-/** The first word of `args` that is not one of Git's global options (or their values). */
-function commandWord(args: readonly string[]): string | undefined {
+/** The index of the first word of `args` that is not a Git global option (or its value). */
+function commandWordIndex(args: readonly string[]): number {
   for (let index = 0; index < args.length; index++) {
     const word = args[index] as string;
     if (GLOBAL_OPTIONS_WITH_VALUE.has(word)) {
@@ -330,10 +335,10 @@ function commandWord(args: readonly string[]): string | undefined {
       continue;
     }
     if (!word.startsWith('-')) {
-      return word;
+      return index;
     }
   }
-  return undefined;
+  return -1;
 }
 
 /** Git's global options that take their value as the next word (git.c handle_options). */
@@ -350,30 +355,18 @@ const GLOBAL_OPTIONS_WITH_VALUE = new Set([
 ]);
 
 export function printsCredential(args: readonly string[]): boolean {
-  // Git's global options that take their value as the next word (git.c handle_options).
-  const withValue = new Set([
-    '-c',
-    '-C',
-    '--config-env',
-    '--git-dir',
-    '--work-tree',
-    '--namespace',
-    '--super-prefix',
-    '--shallow-file',
-    '--attr-source',
-  ]);
-  for (let index = 0; index < args.length; index++) {
-    const word = args[index] as string;
-    if (withValue.has(word)) {
-      index++;
-      continue;
-    }
-    if (word.startsWith('-')) {
-      continue;
-    }
-    return word === 'credential' && args.slice(index + 1).includes('fill');
+  const command = commandWordIndex(args);
+  const rest = args.slice(command + 1);
+  switch (command === -1 ? undefined : args[command]) {
+    case 'credential':
+      return rest.includes('fill');
+    // A helper Git ships, run directly: `get` prints the stored credential.
+    case 'credential-store':
+    case 'credential-cache':
+      return rest.includes('get');
+    default:
+      return false;
   }
-  return false;
 }
 
 /**

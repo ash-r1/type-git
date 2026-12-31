@@ -15,6 +15,7 @@ import {
   redactArgv,
   redactArgvWord,
   redactMessageUrls,
+  redactStdout,
   redactText,
 } from './redact.js';
 import type { AuditEvent } from './types.js';
@@ -628,6 +629,32 @@ describe('URL queries, credential helper lines and inline helpers', () => {
   it('hides the helper output Git quotes as an invalid credential line', () => {
     expect(redactText('warning: invalid credential line: ghp_TOKEN\nfatal: x\n')).toBe(
       'warning: invalid credential line: ***\nfatal: x\n',
+    );
+    // A `url=` value from a helper without a scheme, or that does not parse.
+    expect(
+      redactText(
+        'warning: url has no scheme: tok:sec@h\nfatal: credential url cannot be parsed: tok:sec@h\n',
+      ),
+    ).toBe('warning: url has no scheme: ***\nfatal: credential url cannot be parsed: ***\n');
+  });
+
+  it('hides secret config values in stdout, in every format git config prints', () => {
+    // --list, --get-regexp, and -z (key, line feed, value, NUL).
+    expect(redactStdout('core.bare=false\ncredential.helper=!echo password=tok\n')).toBe(
+      'core.bare=false\ncredential.helper=***\n',
+    );
+    expect(redactStdout('sendemail.smtppass hunter2\nuser.name Me\n')).toBe(
+      'sendemail.smtppass ***\nuser.name Me\n',
+    );
+    expect(
+      redactStdout('user.name\nMe\0http.https://h.test/.extraheader\nAuthorization: x\0'),
+    ).toBe('user.name\nMe\0http.https://h.test/.extraheader\n***\0');
+    expect(redactStdout('local\0http.extraHeader\nAuthorization: x\0')).toBe(
+      'local\0http.extraHeader\n***\0',
+    );
+    // A value that only mentions such a key stays.
+    expect(redactStdout('alias.x=config credential.helper\n')).toBe(
+      'alias.x=config credential.helper\n',
     );
   });
 

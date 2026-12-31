@@ -7,11 +7,16 @@ Hide more credentials in what type-git reports.
 - The query string of a URL (`?access_token=...`, the signature of a presigned URL) is replaced by
   `***`, like URL user information, in the `argv`, `stderr` and message of a `GitError`, the argv
   and `stderr` of audit events, and the lines passed to `onTrace`.
-- A line a credential helper printed that is not `<key>=<value>` (a helper that prints a bare
-  token), which Git quotes as `warning: invalid credential line: <line>`, is replaced by `***`.
+- What a credential helper printed that Git cannot read and quotes back is replaced by `***`: a
+  line that is not `<key>=<value>` (`warning: invalid credential line: <line>`, a helper that
+  prints a bare token), and a `url=` value without a scheme or that does not parse.
 - The script of an inline `credential.helper` (`credential.helper=!...`, as `configOverrides` or
   `-c`) is replaced by `***` in argv.
-- The `stdout` of an audit `end` event has URL user information, queries and `extraHeader` values
-  replaced, and is `***` for a `git config` call that names an `extraHeader`: `remoteGetUrl()` and
-  `remoteList()` no longer put the credentials of a remote URL in the audit log. The values the
-  functions return, `GitError.context.stdout` and `raw()` results are unchanged.
+- The `stdout` of an audit `end` event has URL user information and queries replaced, and the
+  values of `extraHeader`, `credential.*helper` and `sendemail.smtpPass` entries in what
+  `git config` prints (`--list`, `--get-regexp`, `-z`); it is `***` for a `git config` call that
+  names an `extraHeader`, and empty for `credential-store get` and `credential-cache get` (as for
+  `credential fill`). So `remoteGetUrl()`, `remoteList()` and `configList()` no longer put a remote
+  URL's credentials or a header value in the audit log. Other secrets Git prints on stdout are
+  still reported, and so is binary stdout (`stdoutBytes`). The values the functions return,
+  `GitError.context.stdout` and `raw()` results are unchanged.

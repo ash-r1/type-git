@@ -171,10 +171,13 @@ export function redactText(text: string): string {
  * `extraheader` is returned as it is, without a pass over it.
  */
 export function redactStdout(text: string): string {
-  if (!text.includes('://') && !EXTRA_HEADERS_ANYWHERE.test(text)) {
-    return text;
+  const keyed = SECRET_CONFIG_KEYS.test(text)
+    ? text.replace(SECRET_CONFIG_ENTRY, `$1$2${REDACTED}`)
+    : text;
+  if (!keyed.includes('://') && !EXTRA_HEADERS_ANYWHERE.test(keyed)) {
+    return keyed;
   }
-  return text
+  return keyed
     .split(/(?<=\n)/)
     .map((line) => redactLine(line))
     .join('');
@@ -182,6 +185,17 @@ export function redactStdout(text: string): string {
 
 /** `extraheader` anywhere, in any case. */
 const EXTRA_HEADERS_ANYWHERE = /extraheader/i;
+
+/** A config key whose value is a secret: an `extraHeader`, a credential helper, an SMTP password. */
+const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
+
+/**
+ * A config entry with such a key, as `git config` prints it: `<key>=<value>` (`--list`),
+ * `<key> <value>` (`--get-regexp`), or `<key><LF><value>` with `-z`, each at the start of a line
+ * or after a NUL. Group 1 is the key, group 2 the separator; the value runs to a line feed or NUL.
+ */
+const SECRET_CONFIG_ENTRY =
+  /((?:^|[\n\0])[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([=\n ])[^\n\0]*/gim;
 
 /**
  * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
@@ -364,10 +378,12 @@ function quoteWord(word: string): string {
 }
 
 /**
- * credential.c quotes a line a helper printed that is not `<key>=<value>`: a helper that prints a
- * bare token or `password: <token>` has it shown here.
+ * credential.c quotes what a helper printed when it cannot read it: a line that is not
+ * `<key>=<value>` (a helper that prints a bare token or `password: <token>`), and a `url=` value
+ * without a scheme or that does not parse (`tok:secret@host`).
  */
-const INVALID_CREDENTIAL_LINE = /invalid credential line: /i;
+const INVALID_CREDENTIAL_LINE =
+  /(?:invalid credential line|url has no scheme|credential url cannot be parsed): /i;
 
 /** An `extraHeader` key followed by its value (`=value`, ` value`, `: value`). */
 const EXTRA_HEADER_VALUE = /extraheader(?=[=:\s]\s*\S)/i;
