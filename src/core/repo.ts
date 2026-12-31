@@ -1653,7 +1653,46 @@ export type CommitOpts = CheckedOptions<
     allowEmptyMessage?: boolean;
   },
   'commit'
->;
+> &
+  CommitPathStates;
+
+/**
+ * The states of `include`, `only`, `all`, `paths`, `pathspecFromFile` and `pathspecFileNul` that
+ * the rules of `commit` allow (at most one of include/only/all; all without a pathspec file;
+ * include with paths or a pathspec file; paths without all or a nonempty pathspec file; a NUL
+ * file only with a pathspec file). The rules are marked `typedByOptionType`, since expanding them
+ * one by one multiplied the members of `CommitOpts` to 288, which an editor walks for each
+ * completion inside the option object; this union has 8.
+ * `src/constraints/commit-path-states.test.ts` checks that it accepts the same states as the
+ * expansion of those rules.
+ */
+export type CommitPathStates =
+  | (NoCommitMode & { only?: boolean | undefined } & CommitPathsWithoutFile)
+  | (NoCommitMode & { only?: boolean | undefined } & CommitPathsWithEmptyFile)
+  | (NoCommitMode & { only?: boolean | undefined } & CommitFileWithoutPaths)
+  | (NoCommitMode & { only?: boolean | undefined } & CommitNoPaths & CommitMaybeFile)
+  | (IncludeMode & CommitNonemptyPaths & CommitNoFile)
+  | (IncludeMode & CommitPathsWithEmptyFile)
+  | (IncludeMode & CommitFileWithoutPaths)
+  | (AllMode & CommitNoPaths & { pathspecFromFile?: undefined; pathspecFileNul?: Off });
+type Off = false | undefined;
+// `include` and `all` are boolean in their own states, whose false half is a state above, so that
+// a value typed boolean (`all: opts.all`) is accepted as it is by the rules.
+type IncludeMode = { include?: boolean | undefined; only?: Off; all?: Off };
+type AllMode = { include?: Off; only?: Off; all?: boolean | undefined };
+type NoCommitMode = { include?: Off; all?: Off };
+type CommitNoPaths = { paths?: [] | undefined };
+type CommitNonemptyPaths = { paths: readonly [string, ...string[]] };
+type CommitNoFile = { pathspecFromFile?: undefined; pathspecFileNul?: Off };
+// A file typed string | undefined: accepted without paths, as long as no NUL file is asked for.
+type CommitMaybeFile = { pathspecFromFile?: string | undefined; pathspecFileNul?: Off };
+type CommitEmptyFile = { pathspecFromFile: ''; pathspecFileNul?: boolean | undefined };
+type CommitPathsWithoutFile = { paths?: string[] | undefined } & CommitNoFile;
+type CommitPathsWithEmptyFile = { paths?: string[] | undefined } & CommitEmptyFile;
+type CommitFileWithoutPaths = CommitNoPaths & {
+  pathspecFromFile: string;
+  pathspecFileNul?: boolean | undefined;
+};
 
 /**
  * Commit result

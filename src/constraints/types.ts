@@ -1656,11 +1656,21 @@ type CombinedExclusive<T, R extends readonly Constraint[]> = GroupsExclusive<
   ExclusiveKeys<T, R>,
   ConflictPairs<T, R>
 >;
-export type Constrained<T, R extends readonly Constraint[]> = T &
+export type Constrained<T, R extends readonly Constraint[]> = ConstrainedBy<T, ExpandedRules<R>>;
+type ConstrainedBy<T, R extends readonly Constraint[]> = T &
   (UnsatisfiableRule<T, FixedExclusiveRules<R>> extends true ? never : unknown) &
   CombinedExclusive<T, FixedExclusiveRules<R>> &
   CombinedForbids<T, UnguardedForbids<R>> &
   Rules<T, R>;
+// Rules that the option type writes out itself (typedByOptionType) are left out of the expansion.
+type ExpandedRules<
+  R extends readonly Constraint[],
+  Acc extends readonly Constraint[] = [],
+> = number extends R['length']
+  ? R
+  : R extends readonly [infer H extends Constraint, ...infer Rest extends readonly Constraint[]]
+    ? ExpandedRules<Rest, H extends { typedByOptionType: true } ? Acc : [...Acc, H]>
+    : Acc;
 
 /**
  * The requirement of one rule, without intersecting the entire input state again. Every optional

@@ -142,6 +142,11 @@ export type Constraint = Evidence & {
   beforeHelp?: boolean;
   /** The selected executable owns pack-redundant deprecation policy. */
   nativePackRedundantOptIn?: boolean;
+  /**
+   * The option type writes this rule out itself, as a union of the states the rules allow, so the
+   * type-level expansion leaves it out. It is still checked when the function runs.
+   */
+  typedByOptionType?: true;
 } & (
     | {
         kind: 'arity';
