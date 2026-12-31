@@ -197,6 +197,27 @@ describe('fetch and push with porcelain', () => {
     ]);
   });
 
+  it('a rejected push whose source holds a ref name and a tab keeps the source whole', async () => {
+    const { a, b } = await setup();
+    await commit(a, 'a\n');
+    await push(a);
+    await commit(b, 'x:refs/heads/fake\tz\n');
+    const error = await push(b, {
+      remote: 'origin',
+      refspec: ':/x:refs/heads/fake\tz:refs/heads/main',
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect((error as GitError).pushRejections()).toMatchObject([
+      { ref: 'refs/heads/main', source: ':/x:refs/heads/fake\tz' },
+    ]);
+    expect((error as GitError).pushRefUpdates()).toMatchObject([
+      { status: 'rejected', source: ':/x:refs/heads/fake\tz', ref: 'refs/heads/main' },
+    ]);
+  });
+
   it('a push the remote hook declines reads as a remote rejection', async () => {
     const { bare, a } = await setup();
     const hook = join(bare, 'hooks', 'pre-receive');

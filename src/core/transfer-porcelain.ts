@@ -110,8 +110,10 @@ export function parseFetchPorcelain(...outputs: string[]): FetchRefUpdate[] {
 // `<flag>\t<from>:<to>\t<rest>` (transport.c, print_ref_status). Git writes the source as the
 // caller spelled it, so it can hold a tab or a colon (`:/<text>` names a commit by its message);
 // the destination is a full ref name (`refs/...`), which holds neither. The rest (summary and
-// reason) can hold a tab too, so the first `:refs/...` followed by a tab ends the source.
-const PUSH_LINE = /^(.)\t(.*?):(refs\/[^\t:]*)\t(.*)$/s;
+// reason) can hold a tab too, so the source ends at the first `:refs/...` that a tab and a summary
+// follow: a bracketed word (`[new branch]`, `[rejected]`, ...) or `<old>..<new>` /
+// `<old>...<new>`. A source that itself holds such a sequence cannot be told apart.
+const PUSH_LINE = /^(.)\t(.*?):(refs\/[^\t:]*)\t((?:\[|[0-9a-f]+\.\.).*)$/s;
 
 /** The fields of one `git push --porcelain` status line, or undefined for any other line. */
 export function splitPushPorcelainLine(
