@@ -320,6 +320,52 @@ export function commandArguments(
 const LAST_WORD_DEFAULT_COMMANDS: ReadonlySet<GitCommandName> = new Set(['branch', 'tag']);
 
 /**
+ * How to write an option word that Git accepts on the command line but the tuple form does not:
+ * a value attached to the option (`-n5`, `--format=x`), several short options in one word (`-sb`),
+ * `-` meant as an operand, or the mode word of a scope registered under its own name.
+ */
+function unknownOptionHint(
+  command: string,
+  flag: string,
+  options: Readonly<Record<string, OptionSpec>>,
+): string {
+  const known = (name: string): boolean => Object.hasOwn(options, name);
+  if (Object.hasOwn(commandSpecs(), `${command} ${flag}`)) {
+    return ` (run it as the command ${JSON.stringify(`${command} ${flag}`)})`;
+  }
+  if (flag === '-') {
+    return ' (pass "-" as an operand: { operand: "-" })';
+  }
+  if (flag.startsWith('--')) {
+    const equal = flag.indexOf('=');
+    const name = flag.slice(0, equal);
+    return equal > 2 && known(name)
+      ? ` (give the value in its own element: ["${name}", ${JSON.stringify(flag.slice(equal + 1))}])`
+      : '';
+  }
+  if (!/^-[^-\d]./.test(flag)) {
+    return '';
+  }
+  // Git reads the letters as short options until one takes a value, which is the rest of the word
+  // (or the next word, written here as <value>).
+  const tuples: string[] = [];
+  for (let index = 1; index < flag.length; index++) {
+    const name = `-${flag[index]}`;
+    if (!known(name)) {
+      return '';
+    }
+    if (options[name]!.value === 'flag') {
+      tuples.push(`["${name}"]`);
+      continue;
+    }
+    const rest = flag.slice(index + 1);
+    tuples.push(`["${name}", ${JSON.stringify(rest === '' ? '<value>' : rest)}]`);
+    break;
+  }
+  return ` (write it as ${tuples.join(', ')})`;
+}
+
+/**
  * A PARSE_OPT_LASTARG_DEFAULT option (branch or tag --contains, --merged, ...) takes the next word as
  * its value whenever one follows, even an option word or "--"; only as the last word does it
  * use its default. A bare tuple followed by another token would therefore not mean what the
@@ -1060,7 +1106,9 @@ function buildArguments(
       option = helpTailOption(flag, arg);
     }
     if (!option) {
-      throw new GitArgumentError(`${command}: unknown option ${flag}`);
+      throw new GitArgumentError(
+        `${command}: unknown option ${flag}${unknownOptionHint(command, flag, activeOptions)}`,
+      );
     }
     if (
       evaluationMode !== 'shape' &&
@@ -1210,7 +1258,9 @@ function buildArguments(
     } else {
       const optional = option.value.startsWith('optional-');
       if (!(supplied || optional)) {
-        throw new GitArgumentError(`${flag}: missing option value`);
+        throw new GitArgumentError(
+          `${flag}: missing option value; give it in the same tuple, as in ["${flag}", "<value>"]`,
+        );
       }
       if (supplied) {
         const interpretedInteger = [

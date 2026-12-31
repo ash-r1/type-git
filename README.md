@@ -212,7 +212,9 @@ Remove or change one of the arguments the rule names. Other refusals give a gene
 word out of place, an option without its value, a NUL, or a value Git cannot parse), and for an
 unknown option the detail can compare it with an unrelated option. Check the tuple shape first,
 or run the call: the runtime check throws a `GitArgumentError` whose message names the option or
-rule, such as `log: unknown option --max-count=5`.
+rule, such as `log: unknown option --max-count=5 (give the value in its own element:
+["--max-count", "5"])`. A word Git reads as several short options or as an option with its value
+attached (`-sb`, `-n5`) is refused with the tuples to write instead.
 
 With TypeScript 5.9 and 6.0, a literal written after a spread tuple, as in
 `[...words, { operand: 'main' }]`, is widened to `string` and the call is refused; write the
