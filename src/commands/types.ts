@@ -3614,25 +3614,40 @@ type WordReason<G, E> = E extends readonly [infer W extends string, ...infer V]
     ? `unknown option ${W}${AttachedHint<G, W>}`
     : V extends readonly []
       ? `${W} takes a value; give it in the same tuple, as in ["${W}", "<value>"]`
-      : [Extract<G, readonly [W, unknown]>] extends [never]
+      : [TakesValue<G, W>] extends [never]
         ? `${W} takes no value`
         : `this value of ${W} is not accepted`
   : E extends { readonly operand: unknown }
     ? 'an operand is a string'
     : 'each argument is an option tuple, ["--"], or { operand: string }';
+/** The tuples of option W that have a value slot (required or optional). */
+type TakesValue<G, W extends string> = Exclude<
+  Extract<G, readonly [W, ...unknown[]]>,
+  readonly [W]
+>;
+/** Whether every letter of a short-option cluster is a flag of the command. */
+type AllFlags<G, R extends string> = R extends `${infer L}${infer Rest}`
+  ? [Extract<G, readonly [`-${L}`]>] extends [never]
+    ? false
+    : AllFlags<G, Rest>
+  : true;
 type AttachedHint<G, W extends string> = W extends `--${infer N}=${infer V}`
-  ? [Extract<G, readonly [`--${N}`, ...unknown[]]>] extends [never]
+  ? N extends ''
     ? ''
-    : ` (give the value in its own element: ["--${N}", "${V}"])`
-  : W extends `-${infer L}${infer R}`
-    ? R extends ''
+    : [TakesValue<G, `--${N}`>] extends [never]
       ? ''
-      : [Extract<G, readonly [`-${L}`, unknown]>] extends [never]
-        ? [Extract<G, readonly [`-${L}`]>] extends [never]
-          ? ''
-          : ' (write each short option in its own tuple)'
-        : ` (give the value in its own element: ["-${L}", "${R}"])`
-    : '';
+      : ` (give the value in its own element: ["--${N}", "${V}"])`
+  : W extends `--${string}`
+    ? ''
+    : W extends `-${infer L}${infer R}`
+      ? R extends ''
+        ? ''
+        : [TakesValue<G, `-${L}`>] extends [never]
+          ? AllFlags<G, `${L}${R}`> extends true
+            ? ' (write each short option in its own tuple)'
+            : ''
+          : ` (write it as ["-${L}", "${R}"])`
+      : '';
 type GenericRefusal =
   'a word out of place, an option without its value, a NUL, or a value Git cannot parse';
 /** The first final rule a refused state breaks, for the error message only; see CheckRules. */
@@ -3693,13 +3708,15 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C
-      ? unknown
-      : 0 extends 1 & A
-        ? never // An argument list typed any stays refused.
-        : AnyWord<A> extends true
-          ? RefusedCommandArguments<C, GenericRefusal>
-          : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3709,13 +3726,15 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C
-      ? unknown
-      : 0 extends 1 & A
-        ? never // An argument list typed any stays refused.
-        : AnyWord<A> extends true
-          ? RefusedCommandArguments<C, GenericRefusal>
-          : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3725,13 +3744,15 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C
-      ? unknown
-      : 0 extends 1 & A
-        ? never // An argument list typed any stays refused.
-        : AnyWord<A> extends true
-          ? RefusedCommandArguments<C, GenericRefusal>
-          : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3801,13 +3822,15 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = GitCommandName extends C
-      ? unknown
-      : 0 extends 1 & A
-        ? never // An argument list typed any stays refused.
-        : AnyWord<A> extends true
-          ? RefusedCommandArguments<C, GenericRefusal>
-          : Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3821,15 +3844,17 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly unknown[],
-    Checked = GitCommandName extends C
-      ? RefusedCommandArguments<C, GenericRefusal>
-      : 0 extends 1 & A
-        ? never
-        : AnyWord<A> extends true
-          ? RefusedCommandArguments<C, GenericRefusal>
-          : [VocabularyReason<C, A>] extends [never]
-            ? Explained<C, A, CheckedCommandArguments<C, A>>
-            : RefusedCommandArguments<C, VocabularyReason<C, A>>,
+    Checked = unknown extends C
+      ? never
+      : GitCommandName extends C
+        ? RefusedCommandArguments<C, GenericRefusal>
+        : 0 extends 1 & A
+          ? never
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : [VocabularyReason<C, A>] extends [never]
+              ? Explained<C, A, CheckedCommandArguments<C, A>>
+              : RefusedCommandArguments<C, VocabularyReason<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,

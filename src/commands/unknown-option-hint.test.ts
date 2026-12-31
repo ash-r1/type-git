@@ -32,6 +32,10 @@ describe('unknown option hints', () => {
     expect(refusal('commit', [['-am'], { operand: 'msg' }])).toBe(
       'commit: unknown option -am (write it as ["-a"], ["-m", "<value>"])',
     );
+    // A trailing letter whose value is optional takes none.
+    expect(refusal('status', [['-su']])).toBe(
+      'status: unknown option -su (write it as ["-s"], ["-u"])',
+    );
   });
 
   it('names an operand "-" and a scope registered under its own name', () => {
@@ -47,6 +51,8 @@ describe('unknown option hints', () => {
     expect(refusal('log', [['--definitely-not']])).toBe('log: unknown option --definitely-not');
     expect(refusal('status', [['-sQ']])).toBe('status: unknown option -sQ');
     expect(refusal('log', [['--nope=1']])).toBe('log: unknown option --nope=1');
+    // A flag takes no value, so no value is suggested for it.
+    expect(refusal('log', [['--oneline=1']])).toBe('log: unknown option --oneline=1');
   });
 
   it('says how to give a missing value', () => {

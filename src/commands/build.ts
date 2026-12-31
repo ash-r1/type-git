@@ -339,7 +339,7 @@ function unknownOptionHint(
   if (flag.startsWith('--')) {
     const equal = flag.indexOf('=');
     const name = flag.slice(0, equal);
-    return equal > 2 && known(name)
+    return equal > 2 && known(name) && options[name]!.value !== 'flag'
       ? ` (give the value in its own element: ["${name}", ${JSON.stringify(flag.slice(equal + 1))}])`
       : '';
   }
@@ -359,7 +359,15 @@ function unknownOptionHint(
       continue;
     }
     const rest = flag.slice(index + 1);
-    tuples.push(`["${name}", ${JSON.stringify(rest === '' ? '<value>' : rest)}]`);
+    if (rest !== '') {
+      tuples.push(`["${name}", ${JSON.stringify(rest)}]`);
+    } else {
+      // A trailing letter with an optional value takes none; one with a required value takes the
+      // next word.
+      tuples.push(
+        options[name]!.value.startsWith('optional-') ? `["${name}"]` : `["${name}", "<value>"]`,
+      );
+    }
     break;
   }
   return ` (write it as ${tuples.join(', ')})`;

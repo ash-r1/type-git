@@ -206,7 +206,7 @@ tuples to write when Git would read it as an option with its value attached:
 
 ```text
 Property '[refusedArguments]' is missing in type '[["-n5"]]' but required in type
-'RefusedCommandArguments<"log", "unknown option -n5 (give the value in its own element: [\"-n\", \"5\"])">'.
+'RefusedCommandArguments<"log", "unknown option -n5 (write it as [\"-n\", \"5\"])">'.
 ```
 
 An option without its value says to give the value in the same tuple, and a flag given a value
@@ -219,7 +219,7 @@ Property '[refusedArguments]' is missing in type '[["-m", "x"], ["-F", "f"]]' bu
 ```
 
 Remove or change one of the arguments the rule names. Other refusals give a general reason (a
-word out of place, a NUL, or a value Git cannot parse). The runtime check throws a
+word out of place, an option without its value, a NUL, or a value Git cannot parse). The runtime check throws a
 `GitArgumentError` whose message names the option or rule in the same way, such as
 `log: unknown option --max-count=5 (give the value in its own element: ["--max-count", "5"])`.
 
