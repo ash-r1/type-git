@@ -265,10 +265,18 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
       throw new Error('expected two LFS files');
     }
     expect(existsSync(localObject(clonePath, big.oid))).toBe(false);
+    expect(big).toMatchObject({ status: 'not-checked-out', downloaded: false });
 
     const progress: LfsProgress[] = [];
     await tg.lfsFetch(clone, { onLfsProgress: (event) => progress.push(event) });
     expect(existsSync(localObject(clonePath, big.oid))).toBe(true);
+    // Fetched but not checked out: `downloaded` tells it apart from a pointer with no object.
+    expect(
+      (await tg.lfsLsFiles(clone)).map(({ status, downloaded }) => ({ status, downloaded })),
+    ).toEqual([
+      { status: 'not-checked-out', downloaded: true },
+      { status: 'not-checked-out', downloaded: true },
+    ]);
     expect(existsSync(localObject(clonePath, second.oid))).toBe(true);
     expect(progress.length).toBeGreaterThan(0);
     for (const event of progress) {
@@ -409,6 +417,36 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     expect(server.objects.has(entry.oid)).toBe(false);
     await tg.lfsPush(clone, { remote: 'origin', objectId: [entry.oid] });
     expect(Buffer.from(third).equals(server.objects.get(entry.oid) ?? new Uint8Array())).toBe(true);
+  });
+
+  it('pushes only what the remote lacks unless all is set, as git lfs push does', async () => {
+    const clonePath = join(tempDir, 'push-all');
+    const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
+    await tg.configSet(clone, 'user.name', 'LFS test');
+    await tg.configSet(clone, 'user.email', 'lfs@example.com');
+    const [old] = await tg.lfsLsFiles(clone);
+    const kept = old && server.objects.get(old.oid);
+    if (!(old && kept)) {
+      throw new Error('expected an LFS object on the server');
+    }
+    await writeFile(join(clonePath, 'fourth.bin'), payload(16_000, 0xf0f0));
+    await tg.add(clone, 'fourth.bin');
+    await tg.commit(clone, { message: 'Add fourth LFS file' });
+    const fourth = (await tg.lfsLsFiles(clone)).find((f) => f.path === 'fourth.bin');
+    if (!fourth) {
+      throw new Error('fourth.bin is not tracked by LFS');
+    }
+    // origin/main reaches the old object, so a push of main does not send it again.
+    server.objects.delete(old.oid);
+    try {
+      await tg.lfsPush(clone, { remote: 'origin', ref: 'main' });
+      expect(server.objects.has(fourth.oid)).toBe(true);
+      expect(server.objects.has(old.oid)).toBe(false);
+      await tg.lfsPush(clone, { remote: 'origin', ref: 'main', all: true });
+      expect(server.objects.has(old.oid)).toBe(true);
+    } finally {
+      server.objects.set(old.oid, kept);
+    }
   });
 
   it('runs prune --dry-run without removing referenced objects', async () => {

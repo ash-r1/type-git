@@ -1884,6 +1884,71 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
     return (error as GitError).message;
   }
 
+  it('puts the reasons git-lfs prints before its closing transfer line first', async () => {
+    // git-lfs 3.8.1: `lfs fetch` closes with `error: failed to fetch some objects from`, whose
+    // reasons were dropped before; `lfs pull` prints the same lines without `error:`.
+    const oid = 'e102cc048a84ab60402d04294d30bfd8a7d02fbec6dee1288d7025751975286b';
+    const url = 'http://127.0.0.1:38537/r.git/info/lfs';
+    expect(
+      await messageOf({
+        stderr:
+          `Fetching reference refs/heads/main\n[${oid}] Object does not exist: [404] Object does not exist\n` +
+          `error: failed to fetch some objects from '${url}'\n`,
+      }),
+    ).toBe(
+      `[${oid}] Object does not exist: [404] Object does not exist\n` +
+        `failed to fetch some objects from '${url}'`,
+    );
+    // The `error:` inside a batch failure is not the message, nor is the log notice.
+    expect(
+      await messageOf({
+        stderr:
+          'Fetching reference refs/heads/main\nbatch response: Fatal error: internal error for the check\n\n' +
+          "Errors logged to '/w/.git/lfs/logs/20261228T171624.725948653.log'.\n" +
+          'Use `git lfs logs last` to view the log.\n' +
+          `error: failed to fetch some objects from '${url}'\n`,
+      }),
+    ).toBe(
+      `batch response: Fatal error: internal error for the check\nfailed to fetch some objects from '${url}'`,
+    );
+    expect(
+      await messageOf({
+        stderr: `LFS: Get "http://127.0.0.1:1/obj/${oid}": EOF\nFailed to fetch some objects from '${url}'\n`,
+      }),
+    ).toBe(
+      `LFS: Get "http://127.0.0.1:1/obj/${oid}": EOF\nFailed to fetch some objects from '${url}'`,
+    );
+    // Many objects: twenty reasons, then a count, then the closing line.
+    const many = Array.from(
+      { length: 25 },
+      (_, i) => `[${String(i).padStart(64, '0')}] Not Found: [404] Not Found`,
+    );
+    expect(
+      (
+        await messageOf({
+          stderr: `${many.join('\n')}\nFailed to fetch some objects from '${url}'\n`,
+        })
+      ).split('\n'),
+    ).toEqual([
+      ...many.slice(0, 20),
+      '... and 5 more lines',
+      `Failed to fetch some objects from '${url}'`,
+    ]);
+  });
+
+  it('skips the lock API warning git-lfs prints before the reason a push failed', async () => {
+    expect(
+      await messageOf({
+        stderr:
+          'Remote "origin" does not support the Git LFS locking API. Consider disabling it with:\n' +
+          '  $ git config lfs.http://127.0.0.1:1/none.locksverify false\n' +
+          'batch response: Post "http://127.0.0.1:1/none/objects/batch": dial tcp 127.0.0.1:1: connect: connection refused\n',
+      }),
+    ).toBe(
+      'batch response: Post "http://127.0.0.1:1/none/objects/batch": dial tcp 127.0.0.1:1: connect: connection refused',
+    );
+  });
+
   it('adds the refs a push rejected, and the remote lines when the remote refused', async () => {
     expect(
       await messageOf({

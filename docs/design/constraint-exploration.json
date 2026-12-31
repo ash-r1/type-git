@@ -4527,6 +4527,11 @@
         "\"\"",
         "\"value\""
       ],
+      "all": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "dryRun": [
         "undefined",
         "false",
@@ -4546,8 +4551,8 @@
         "true"
       ]
     },
-    "total": "486",
-    "accepted": "216",
+    "total": "1458",
+    "accepted": "648",
     "nodes": 7,
     "isolatedRuleWitnesses": {
       "lfsPush.ref-objectId": "{\"objectId\":\"\",\"ref\":\"\"}"

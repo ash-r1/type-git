@@ -246,7 +246,11 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   if (oids?.length === 0 && !opts?.stdin) {
     throw new TypeError('lfsPush with objectId requires at least one OID unless stdin is enabled');
   }
-  args.push(oids ? '--object-id' : '--all');
+  if (oids) {
+    args.push('--object-id');
+  } else if (opts?.all) {
+    args.push('--all');
+  }
   args.push(checkedOperand('lfsPush', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);

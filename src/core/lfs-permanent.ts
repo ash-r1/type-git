@@ -24,7 +24,21 @@ export const LFS_CONTENT_MISMATCH: RegExp = new RegExp(
   'm',
 );
 
+/**
+ * git-lfs's message for an object the server does not have (a 404 error for one object of a
+ * batch response: `[<oid>] Object does not exist: [404] Object does not exist`, the server's own
+ * words on both sides). A retry asks for the same object until someone pushes it.
+ */
+export const LFS_OBJECT_MISSING: RegExp = new RegExp(
+  `^(?:${LFS_SMUDGE_PREFIX})?\\[[0-9a-f]{64}\\] .*: \\[404\\] `,
+  'm',
+);
+
 /** Whether `stderr` holds one of the git-lfs failures above. */
 export function hasPermanentLfsFailure(stderr: string): boolean {
-  return LFS_CONTENT_MISMATCH.test(stderr) || LFS_STORAGE_FULL.some((p) => p.test(stderr));
+  return (
+    LFS_CONTENT_MISMATCH.test(stderr) ||
+    LFS_OBJECT_MISSING.test(stderr) ||
+    LFS_STORAGE_FULL.some((p) => p.test(stderr))
+  );
 }

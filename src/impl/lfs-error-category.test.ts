@@ -190,6 +190,39 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
     await tg.lfsPull(target);
   });
 
+  it('names each object the server does not have, as lfs and not retryable', async () => {
+    // The server answers 404 for an object it lacks in the batch response; `git lfs fetch` used
+    // to give only its closing line as the message.
+    server.fault = undefined;
+    const oid = createHash('sha256').update(CONTENT).digest('hex');
+    const stored = server.objects.get(oid);
+    if (stored === undefined) {
+      throw new Error('the server should hold the object');
+    }
+    const missing = asWorktree(
+      await tg.clone(
+        { ...git, env: { ...git.env, GIT_LFS_SKIP_SMUDGE: '1' } },
+        pathToFileURL(join(tempDir, 'origin.git')).href,
+        join(tempDir, 'missing'),
+      ),
+    );
+    server.objects.delete(oid);
+    try {
+      for (const run of [() => tg.lfsFetch(missing), () => tg.lfsPull(missing)]) {
+        const error = await failure(run);
+        expect(error.message).toMatch(
+          new RegExp(
+            `^\\[${oid}\\] Object does not exist: \\[404\\] Object does not exist\n` +
+              "[Ff]ailed to fetch some objects from '",
+          ),
+        );
+        expectCategory(error, 'lfs', false);
+      }
+    } finally {
+      server.objects.set(oid, stored);
+    }
+  });
+
   /**
    * Runs `run` with a signal, aborts it once the server holds an object transfer, and checks that
    * the call rejects as aborted and that git-lfs closes the held connection (it has ended).

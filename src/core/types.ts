@@ -450,8 +450,9 @@ export class GitError extends Error {
    * Network errors and some LFS errors are typically retryable. Lock conflicts
    * ({@link GitError.isLockConflict}) are not, nor are the LFS errors that fail the same way on
    * every attempt: a server out of space (HTTP 507, as git-lfs 2 and 3 word it for an upload or
-   * one object of a batch) and a downloaded object whose content does not match its ID, as
-   * `git lfs pull` reports it (`category` stays `lfs` for both).
+   * one object of a batch), an object the server does not have (HTTP 404 for one object of a
+   * batch) and a downloaded object whose content does not match its ID, as `git lfs pull`
+   * reports it (`category` stays `lfs` for all three).
    */
   public isRetryable(): boolean {
     if (this.category === 'network') {
