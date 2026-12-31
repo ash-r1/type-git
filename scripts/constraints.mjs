@@ -42,13 +42,23 @@ try {
   for (const { file, source } of sources) {
     for (const declaration of source.statements) {
       if (!ts.isTypeAliasDeclaration(declaration)) continue;
-      // `CheckedOptions<...> & States`: an option type that also writes out some of its rules
-      // (typedByOptionType) is checked as a whole.
-      const checked = ts.isIntersectionTypeNode(declaration.type)
-        ? declaration.type.types[0]
-        : declaration.type;
-      if (!ts.isTypeReferenceNode(checked)) continue;
-      if (checked.typeName.getText(source) !== 'CheckedOptions') continue;
+      // `CheckedOptions<...> & States` (in either order): an option type that also writes out some
+      // of its rules (typedByOptionType) is checked as a whole. A CheckedOptions anywhere else in
+      // the declaration (a union, a nested type, two of them) is refused rather than skipped.
+      const isChecked = (node) =>
+        ts.isTypeReferenceNode(node) && node.typeName.getText(source) === 'CheckedOptions';
+      const found = [];
+      const visit = (node) => {
+        if (isChecked(node)) found.push(node);
+        ts.forEachChild(node, visit);
+      };
+      visit(declaration.type);
+      if (found.length === 0) continue;
+      const top = ts.isIntersectionTypeNode(declaration.type) ? declaration.type.types : [declaration.type];
+      const checked = top.find(isChecked);
+      if (found.length !== 1 || checked === undefined) {
+        throw new Error(`Unrecognized CheckedOptions declaration: ${declaration.name.text}`);
+      }
       const [declared, name] = checked.typeArguments;
       // The options are a type literal, or an intersection of type literals and aliases of them,
       // or `Omit<options, 'key' | ...>` of those.
