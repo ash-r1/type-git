@@ -657,6 +657,17 @@ describe('URL queries, credential helper lines and inline helpers', () => {
       'a\r\ncredential.helper=***\r\nhttps://***@h/r\r\nb',
     );
     expect(redactStdout('x https://h/r?t=1')).toBe('x https://h/r?***');
+    // A CR inside a value is part of it, not a line end that would leave the rest shown.
+    expect(redactStdout('sendemail.smtppass=abc\rdef\nuser.name=Me\n')).toBe(
+      'sendemail.smtppass=***\nuser.name=Me\n',
+    );
+    expect(redactStdout('http.extraheader\nA\rB\0user.name\nMe\0')).toBe(
+      'http.extraheader\n***\0user.name\nMe\0',
+    );
+    // A header line without a URL or extraHeader is content on stdout (a quoted commit message).
+    expect(redactStdout('> Authorization: Bearer x\nsee https://h/\n')).toBe(
+      '> Authorization: Bearer x\nsee https://h/\n',
+    );
     // A value that only mentions such a key stays.
     expect(redactStdout('alias.x=config credential.helper\n')).toBe(
       'alias.x=config credential.helper\n',

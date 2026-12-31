@@ -167,8 +167,11 @@ export function redactText(text: string): string {
 /**
  * Return Git's standard output with URL user information and queries replaced word by word, and
  * the rest of a line after an `extraHeader` mention (`git config --list`, `remote -v`), for the
- * `stdout` of an audit `end` event, which callers write to logs. Text with neither `://` nor
- * `extraheader` is returned as it is, without a pass over it.
+ * `stdout` of an audit `end` event, which callers write to logs, and the values of secret config
+ * keys (see SECRET_CONFIG_ENTRY). Only the lines with `://` or `extraheader` go through the
+ * line redaction: the header lines it also hides (`> Authorization: ...`) are lines of Git's
+ * trace output on stderr, and on stdout such a line is content, such as a quoted commit message.
+ * Text with neither marker nor secret key is returned as it is, without a pass over it.
  */
 export function redactStdout(text: string): string {
   const keyed = SECRET_CONFIG_KEYS.test(text)
@@ -200,10 +203,11 @@ const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
 /**
  * A config entry with such a key, as `git config` prints it: `<key>=<value>` (`--list`),
  * `<key> <value>` (`--get-regexp`), or `<key><LF><value>` with `-z`, each at the start of a line
- * or after a NUL. Group 1 is the key, group 2 the separator; the value runs to a line end or NUL.
+ * or after a NUL. Group 1 is the key, group 2 the separator; the value runs to a line end or NUL
+ * and keeps the CR of a CRLF line end, while a CR inside the value is part of it.
  */
 const SECRET_CONFIG_ENTRY =
-  /((?:^|[\n\0])[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([=\n ])[^\r\n\0]*/gim;
+  /((?:^|[\n\0])[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([=\n ])(?:[^\r\n\0]|\r(?!\n))*/gim;
 
 /**
  * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
