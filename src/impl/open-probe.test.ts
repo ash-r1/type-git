@@ -76,14 +76,14 @@ describe('open probe failures', () => {
     await expect(tg.openRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo",
+        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo (if it is the .git directory of a worktree, open the worktree directory)",
       context: { gitDir: '/srv/repo', exitCode: 128, stderr: BARE_REFUSAL },
     });
     // openAnyRepo retried by default before 0.12, so its message names the functions that open it.
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all",
+        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all (if it is the .git directory of a worktree, open the worktree directory)",
     });
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
   });

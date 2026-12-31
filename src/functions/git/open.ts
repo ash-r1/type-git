@@ -917,9 +917,10 @@ const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
  * 2.38 to 2.44 refuse `<worktree>/.git` with the same line, so it says "if".
  */
 const BARE_REFUSAL_HINT: Partial<Record<OpenFunctionName, string>> = {
-  openRepo: '; if this is a bare repository, open it with openBareRepo',
+  openRepo:
+    '; if this is a bare repository, open it with openBareRepo (if it is the .git directory of a worktree, open the worktree directory)',
   openAnyRepo:
-    '; if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all',
+    '; if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all (if it is the .git directory of a worktree, open the worktree directory)',
 };
 
 /**
@@ -936,8 +937,9 @@ const BARE_REFUSAL_HINT: Partial<Record<OpenFunctionName, string>> = {
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
  *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
  *   from inside, for example for its owner (`detected dubious ownership`) or under
- *   `safe.bareRepository=explicit` (`cannot use bare repository`, and the message names
- *   `openBareRepo`; Git 2.38 to 2.44 also say so for `<worktree>/.git`)
+ *   `safe.bareRepository=explicit` (`cannot use bare repository`, which Git 2.38 to 2.44 also
+ *   say for `<worktree>/.git`; the message names `openBareRepo` for a bare repository and the
+ *   worktree directory for a `.git` directory)
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedRepo` for an untrusted repository
  */
