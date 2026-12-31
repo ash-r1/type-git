@@ -446,7 +446,7 @@ run no Git:
 try {
   await git.push(repo, { remote: 'origin', refspec: ['main', 'topic'], porcelain: true });
 } catch (error) {
-  if (!(error instanceof GitError)) throw error;
+  if (!(error instanceof git.GitError)) throw error;
   for (const update of error.pushRefUpdates()) {
     console.log(update.ref, update.status, update.reason); // 'refs/heads/main' 'rejected' 'fetch first'
   }
