@@ -113,35 +113,57 @@ describe('logLineRange', () => {
   });
 
   it('refuses the log options Git refuses next to -L', async () => {
-    const opts = { all: true } as never;
-    await expect(logLineRange(repo, '1,3:b.c', opts)).rejects.toThrow(/all is not accepted/);
     const paths = { paths: ['b.c'] } as never;
     await expect(logLineRange(repo, '1,3:b.c', paths)).rejects.toThrow(/paths is not accepted/);
-    const inactive = { all: false, paths: [] } as never;
+    // --follow needs exactly one pathspec, which -L never gives.
+    const follow = { follow: true } as never;
+    await expect(logLineRange(repo, '1,3:b.c', follow)).rejects.toThrow(/follow is not accepted/);
+    // @ts-expect-error -- LogLineRangeOpts leaves out follow
+    await expect(logLineRange(repo, '1,3:b.c', { follow: true })).rejects.toThrow();
+    const inactive = { follow: false, paths: [] } as never;
     expect(await subjects(repo, '1,3:b.c', inactive)).toEqual(['edit main', 'first']);
   });
 
-  it('refuses the ref selectors and follow, which Git refuses next to -L', async () => {
-    // Git digs from one commit ("More than one commit to dig from") and --follow needs a pathspec.
-    for (const opts of [
-      { branches: true },
-      { tags: 'v*' },
-      { remotes: true },
-      { glob: 'refs/heads/*' },
-      { exclude: 'x' },
-      { follow: true },
-    ]) {
-      const key = Object.keys(opts)[0]!;
-      await expect(logLineRange(repo, '1,3:b.c', opts as never)).rejects.toThrow(
-        new RegExp(`${key} is not accepted`),
-      );
+  it('passes the ref selectors, and leaves one starting commit or several to Git', async () => {
+    // One starting commit: the tag, or the one branch.
+    for (const opts of [{ tags: true }, { glob: 'refs/tags/*' }, { branches: 'mai*' }] as const) {
+      expect(await subjects(repo, '1,3:b.c', opts)).toContain('edit main');
     }
-    // @ts-expect-error -- LogLineRangeOpts leaves out the ref selectors
-    await expect(logLineRange(repo, '1,3:b.c', { branches: true })).rejects.toThrow();
-    // @ts-expect-error -- and follow
-    await expect(logLineRange(repo, '1,3:b.c', { follow: true })).rejects.toThrow();
-    const inactive = { branches: false, follow: false, glob: [], exclude: [] } as never;
-    expect(await subjects(repo, '1,3:b.c', inactive)).toEqual(['edit main', 'first']);
+    // Two starting commits: Git names them, and the GitError carries its reason.
+    await expect(logLineRange(repo, '1,3:b.c', { tags: true, ref: 'edited~1' })).rejects.toThrow(
+      /More than one commit to dig from/,
+    );
+    // With a selector, exclude takes effect: leaving the tag out leaves one starting commit.
+    const excluded = await subjects(repo, '1,3:b.c', {
+      tags: true,
+      exclude: 'edited',
+      ref: 'edited~1',
+    });
+    expect(excluded).not.toContain('edit main');
+    expect(excluded).toContain('first');
+    // Git counts the starting points it is given, not the commits: --all gives HEAD and the branch
+    // it is on, and a tag given twice is two.
+    await expect(logLineRange(repo, '1,3:b.c', { all: true })).rejects.toThrow(
+      /More than one commit to dig from/,
+    );
+    await expect(logLineRange(repo, '1,3:b.c', { tags: true, ref: 'edited' })).rejects.toThrow(
+      /More than one commit to dig from/,
+    );
+    // A selector that matches nothing leaves no starting point: Git does not fall back to HEAD.
+    for (const opts of [{ remotes: true }, { glob: 'refs/nothing/*' }] as const) {
+      await expect(logLineRange(repo, '1,3:b.c', opts)).rejects.toThrow(/No commit specified/);
+    }
+  });
+
+  it('passes exclude, which Git ignores without a ref selector', async () => {
+    expect(await subjects(repo, '1,3:b.c', { exclude: 'refs/tags/*' })).toEqual([
+      'edit main',
+      'first',
+    ]);
+    expect(await subjects(repo, '1,3:b.c', { exclude: ['x', 'y'], ref: 'HEAD' })).toEqual([
+      'edit main',
+      'first',
+    ]);
   });
 
   it('passes the commit filters of log(), which Git applies next to -L', async () => {

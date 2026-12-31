@@ -55,6 +55,15 @@ const ERROR_PATTERN = /error:\s*(.+)/i;
 const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
 /** The `error:` lines of Git's own stderr, which come before that closing line. */
 const SEQUENCER_REASON = /^error:\s*(.+)$/gm;
+/**
+ * A line of the ref report `git fetch` prints on stderr that says nothing went wrong: `From
+ * <url>`, `Fetching <remote>`, and ` <flag> <summary> <from> -> <to>` for an updated ref (`*`,
+ * `+`, `-`, `=`, `t` or a space for a fast-forward). A rejected ref (` ! [rejected] ...`) is a
+ * reason, so it is not one of them. The notes a fetch can print after them are skipped too: a
+ * pruned branch left `refs/remotes/<remote>/HEAD` dangling, and `git gc --auto` starting.
+ */
+const FETCH_REPORT_LINE =
+  /^(?:From \S|Fetching \S| [ *+\-=t] .* -> |\s+\(?refs\/\S+ has become dangling|Auto packing the repository|See "git help gc")/;
 
 /**
  * Regex pattern for splitting lines by carriage return or newline
@@ -1675,15 +1684,19 @@ export class CliRunner {
       return errorMessage;
     }
 
-    // Return the first line, or a generic message
-    const firstLine = stderr.split('\n').find((line) => line.trim() !== '');
+    // Return the first line, or a generic message. The ref lines a fetch prints first (`git pull`
+    // fetches before it says why it cannot merge) are skipped.
+    const lines = stderr.split('\n').filter((line) => line.trim() !== '');
+    const firstLine = lines.find((line) => !FETCH_REPORT_LINE.test(line));
     if (firstLine) {
-      return firstLine;
+      return firstLine.trim();
     }
-    // `stash pop`/`stash apply` report a conflict only on stdout.
+    // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
+    // only on stdout (the pull after the ref lines of its fetch).
     const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
     return (
       conflict ??
+      lines[0] ??
       (result.signal
         ? `Git was stopped by ${result.signal}`
         : `Git exited with code ${result.exitCode}`)

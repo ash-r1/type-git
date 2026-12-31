@@ -1119,6 +1119,48 @@
         "\"\"",
         "\"value\""
       ],
+      "all": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "branches": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "tags": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "remotes": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
+      ],
+      "glob": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "exclude": [
+        "undefined",
+        "\"\"",
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "order": [
         "undefined",
         "\"topo\"",
@@ -1199,8 +1241,8 @@
         "\"value\""
       ]
     },
-    "total": "12596608375529472",
-    "accepted": "2380311484416000",
+    "total": "170054213069647872000",
+    "accepted": "32134205039616000000",
     "nodes": 17,
     "isolatedRuleWitnesses": {
       "log.unsupported": null,
