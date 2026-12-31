@@ -2002,7 +2002,7 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
     );
   });
 
-  it('stops at progress, Everything up-to-date, and ten lines', async () => {
+  it('stops at progress and Everything up-to-date, and counts the lines past twenty', async () => {
     expect(
       await messageOf({
         stderr: 'fatal: the remote end hung up unexpectedly\nEverything up-to-date\n',
@@ -2013,8 +2013,11 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
         stderr: 'fatal: early EOF\nfatal: index-pack failed\n',
       }),
     ).toBe('early EOF');
-    const hook = ['> lint-staged', ...Array.from({ length: 20 }, (_, i) => `line ${i}`)];
-    expect(await messageOf({ stderr: `${hook.join('\n')}\n` })).toBe(hook.slice(0, 11).join('\n'));
+    // Past 20 lines the rest is counted.
+    const hook = ['> lint-staged', ...Array.from({ length: 50 }, (_, i) => `line ${i}`)];
+    expect(await messageOf({ stderr: `${hook.join('\n')}\n` })).toBe(
+      [...hook.slice(0, 21), '... and 30 more lines'].join('\n'),
+    );
   });
 
   it('takes the reason commit prints on stdout when Git printed nothing on stderr', async () => {

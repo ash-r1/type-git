@@ -233,4 +233,26 @@ describe('GitError refusal checks', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('lists twenty paths and counts the rest', () => {
+    const paths = Array.from({ length: 23 }, (_, i) => `\tp${i}`);
+    expect(
+      localChangesMessage([
+        'error: Your local changes to the following files would be overwritten by checkout:',
+        ...paths,
+        'Please commit your changes or stash them before you switch branches.',
+      ]),
+    ).toBe(
+      [
+        'Your local changes to the following files would be overwritten by checkout:',
+        ...paths.slice(0, 20),
+        '... and 3 more lines',
+      ].join('\n'),
+    );
+    const entries = Array.from(
+      { length: 21 },
+      (_, i) => `error: Entry 'e${i}' not uptodate. Cannot merge.`,
+    );
+    expect(localChangesMessage(entries)?.split('\n').at(-1)).toBe('... and 1 more line');
+  });
 });

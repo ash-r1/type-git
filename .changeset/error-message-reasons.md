@@ -14,7 +14,8 @@ Behavior change: the `GitError` message now carries the reason Git printed aroun
   `branchRename()` of a missing branch says "refname refs/heads/<name> not found" rather than
   "Branch rename failed", and a transport that hung up after a refused atomic push names the refs.
 - A line that ends with `:` keeps the list after it, and a sentence Git wraps keeps its next lines,
-  up to the next line Git prefixes, an empty line or progress, and at most ten lines: `add()` of an
+  up to the next line Git prefixes, an empty line or progress; past 20 lines a last line counts
+  the rest (`... and 30 more lines`), as for the paths of a refusal to overwrite: `add()` of an
   ignored path names the path, and `rm()` of a file with staged and unstaged changes names the file.
 - With nothing on stderr, a `commit()` with nothing to commit takes the line that says so from the
   status Git prints on stdout: "nothing to commit, working tree clean" (or "nothing added to commit but

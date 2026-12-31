@@ -23,6 +23,7 @@ import type {
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
 import {
+  limitedList,
   localChangesMessage,
   rebaseUnresolved,
   unresolvedConflictReason,
@@ -103,8 +104,6 @@ const REMOTE_PROGRESS =
  */
 const MESSAGE_CONTINUATION_END =
   /^(?:(?:error|fatal|warning|hint|remote): |To \S|\s*$|Everything up-to-date$|[A-Z][a-z]+(?: [a-z]+)*: +\d+% )/;
-/** At most this many lines carry a message on (a hook can print many lines on stderr). */
-const MESSAGE_CONTINUATION_LIMIT = 10;
 /**
  * The closing line of the status `git commit` prints on stdout when there is nothing to commit
  * (wt-status.c). Only these are taken from stdout: other output there (a diff, file contents) is
@@ -1938,7 +1937,8 @@ export class CliRunner {
  * it on: when that line ends with `:` (a list follows, as `git add` prints the ignored paths) or
  * without closing punctuation (Git wrapped the sentence, as `git rm` does), the lines after it up
  * to one Git prefixes, an empty line, a push's `To <url>` or `Everything up-to-date`, or progress
- * (`Receiving objects: 10% ...`), and at most {@link MESSAGE_CONTINUATION_LIMIT}. The first line is trimmed and the
+ * (`Receiving objects: 10% ...`); past `MESSAGE_LIST_LIMIT` (20) lines the rest is counted, as
+ * for the paths of a refusal (a hook can print many lines on stderr). The first line is trimmed and the
  * others lose their trailing spaces (a remote pads its lines; a listed path keeps its indent); the
  * lines are joined by line feeds.
  */
@@ -1952,14 +1952,14 @@ function continuedMessage(
   if (index === -1 || !MESSAGE_CONTINUES.test(first)) {
     return first;
   }
-  const parts = [first];
-  for (const line of lines.slice(index + 1, index + 1 + MESSAGE_CONTINUATION_LIMIT)) {
+  const rest: string[] = [];
+  for (const line of lines.slice(index + 1)) {
     if (MESSAGE_CONTINUATION_END.test(line)) {
       break;
     }
-    parts.push(line.trimEnd());
+    rest.push(line.trimEnd());
   }
-  return parts.join('\n');
+  return [first, ...limitedList(rest)].join('\n');
 }
 
 /**

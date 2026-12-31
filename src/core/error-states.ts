@@ -107,26 +107,49 @@ const LIST_END = /^(?:Please |Aborting$|Merge with strategy |(?:error|fatal|warn
  * that lists paths.
  */
 export function localChangesMessage(lines: readonly string[]): string | undefined {
-  const parts: string[] = [];
+  const blocks: string[] = [];
+  const entries: string[] = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] as string;
     if (line.endsWith(':') && LOCAL_CHANGES.some((pattern) => pattern.test(line))) {
-      const block = [line.replace(/^error: /, '')];
+      const paths: string[] = [];
       while (i + 1 < lines.length && !LIST_END.test(lines[i + 1] as string)) {
         i += 1;
-        block.push(lines[i] as string);
+        paths.push(lines[i] as string);
       }
-      if (block.length > 1) {
-        parts.push(block.join('\n'));
+      if (paths.length > 0) {
+        blocks.push([line.replace(/^error: /, ''), ...limitedList(paths)].join('\n'));
       }
     } else if (
       LOCAL_CHANGES_ENTRY.some(([opening, closing]) => opening.test(line) && closing.test(line))
     ) {
-      parts.push(line.replace(/^error: /, ''));
+      entries.push(line.replace(/^error: /, ''));
     }
   }
   // Git 2.25's `merge -s resolve` prints a per-entry refusal twice.
-  return parts.length > 0 ? [...new Set(parts)].join('\n') : undefined;
+  const parts = [...new Set(blocks), ...limitedList([...new Set(entries)])];
+  return parts.length > 0 ? parts.join('\n') : undefined;
+}
+
+/**
+ * The most lines a `GitError` message carries after the line it starts with: the paths a refusal
+ * lists, the per-entry refusals, the lines that carry a message on. Past it, the rest is counted.
+ */
+export const MESSAGE_LIST_LIMIT = 20;
+
+/**
+ * `lines` as a message shows them: all of them up to {@link MESSAGE_LIST_LIMIT}, or that many and
+ * a last line that counts the rest (`... and 30 more lines`).
+ */
+export function limitedList(lines: readonly string[]): string[] {
+  if (lines.length <= MESSAGE_LIST_LIMIT) {
+    return [...lines];
+  }
+  const rest = lines.length - MESSAGE_LIST_LIMIT;
+  return [
+    ...lines.slice(0, MESSAGE_LIST_LIMIT),
+    `... and ${rest} more line${rest === 1 ? '' : 's'}`,
+  ];
 }
 
 /** Whether Git refused because the command would overwrite or remove local changes. */
