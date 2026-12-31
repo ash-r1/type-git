@@ -102,6 +102,7 @@ const DIFF_EX_OPTION_KEYS = [
     ignoreCrAtEol: true,
     diffAlgorithm: true,
     stage: true,
+    relative: true,
     withPatch: true,
   }),
   // Not in the types; kept so that the output-key check refuses an untyped caller's.

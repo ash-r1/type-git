@@ -96,6 +96,7 @@ const CALLS: { [K in ExecNames]: Call } = {
   command: ({ repo, o }) => strict.command(repo, 'status', [], o),
   commit: ({ repo, o }) => tg.commit(repo, { ...o, message: 'm' }),
   commitEx: ({ repo, o }) => tg.commitEx(repo, { ...o, message: 'm' }),
+  commitDryRun: ({ repo, o }) => tg.commitDryRun(repo, o),
   configAdd: ({ repo, o }) => tg.configAdd(repo, 'user.name', 'n', o),
   configGet: ({ repo, o }) => tg.configGet(repo, 'user.name', o),
   configGetAll: ({ repo, o }) => tg.configGetAll(repo, 'user.name', o),

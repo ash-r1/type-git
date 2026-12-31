@@ -1698,6 +1698,48 @@ type CommitFileWithoutPaths = CommitNoPaths & {
  * Commit result
  */
 /** `commit()`: what `git commit` printed on standard output. */
+/**
+ * Options for `commitDryRun()`: the options of `commit()` that choose what would be committed.
+ * Git refuses the same combinations as for `commit()`.
+ */
+export type CommitDryRunOpts = CheckedOptions<
+  {
+    /** Also take the changes of every tracked file (`--all`) */
+    all?: boolean;
+    /** Show what amending the last commit would record (`--amend`) */
+    amend?: boolean;
+    /** Paths to commit, as for `commit()` (`-- <paths>`) */
+    paths?: string[];
+    /** Stage the given paths on top of the index (`--include`) */
+    include?: boolean;
+    /** Commit only the given paths (`--only`) */
+    only?: boolean;
+    /** Read pathspecs from a file instead of `paths` */
+    pathspecFromFile?: string;
+    /** Pathspecs in `pathspecFromFile` are separated by NUL. Requires a nonempty `pathspecFromFile`. */
+    pathspecFileNul?: boolean;
+    /** Which untracked files to list (`--untracked-files`) */
+    untrackedFiles?: 'no' | 'normal' | 'all';
+  },
+  'commitDryRun'
+>;
+
+/** The result of `commitDryRun()`. */
+export type CommitDryRunResult = {
+  /**
+   * Whether `git commit` with these options would record a commit (Git exits 0), rather than
+   * stop with nothing to commit (exit 1). Git answers `false` for a commit that changes nothing
+   * also when `commit()` would record it with `allowEmpty`.
+   */
+  committable: boolean;
+  /**
+   * The paths as Git lists them for the commit (its short status format): `index` is what the
+   * commit would record, `workdir` what stays only in the working tree. Codes are those of
+   * `status()` (`.` for unchanged), and paths are from the top of the working tree.
+   */
+  entries: StatusEntry[];
+};
+
 export type CommitOutput = {
   raw: string;
 };
@@ -1810,6 +1852,15 @@ export type DiffOpts = CheckedOptions<
      * with `staged` or a target. A path that is not conflicted shows as usual.
      */
     stage?: 'base' | 'ours' | 'theirs';
+    /**
+     * Leave out changes outside a directory and give the paths relative to it (`--relative`):
+     * `true` for the handle's directory, or a string for a directory named from the top of the
+     * working tree (`--relative=<path>`). Git matches that string as a plain prefix of each
+     * path, so end a directory with `/` (`'sub/'`): `'sub'` also takes `subway/b` and gives it
+     * as `way/b`. An empty string is passed on, and Git then keeps every path from the top.
+     * Without this option the paths are always from the top, whatever `diff.relative` says.
+     */
+    relative?: boolean | string;
   },
   'diff'
 >;

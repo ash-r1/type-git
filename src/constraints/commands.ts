@@ -4,7 +4,7 @@ import { checkoutPathConstraints } from './commands/checkout-path.js';
 import { cherryPickConstraints } from './commands/cherry-pick.js';
 import { cleanConstraints } from './commands/clean.js';
 import { cloneConstraints } from './commands/clone.js';
-import { commitConstraints } from './commands/commit.js';
+import { commitConstraints, commitDryRunConstraints } from './commands/commit.js';
 import { configGetConstraints } from './commands/config-get.js';
 import { configListConstraints } from './commands/config-list.js';
 import { describeConstraints } from './commands/describe.js';
@@ -74,6 +74,7 @@ export const COMMAND_CONSTRAINTS = {
   checkoutBranch: checkoutBranchConstraints,
   checkoutPath: checkoutPathConstraints,
   commit: commitConstraints,
+  commitDryRun: commitDryRunConstraints,
   diff: diffConstraints,
   merge: mergeConstraints,
   pull: pullConstraints,

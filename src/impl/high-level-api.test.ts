@@ -2,7 +2,7 @@
  * Tests for High-level API implementations
  */
 
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -348,6 +348,44 @@ describe('High-level API', () => {
   });
 
   describe('commit', () => {
+    it('shows what would be committed with commitDryRun, as git commit --dry-run', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      expect(await tg.commitDryRun(repo)).toEqual({ committable: false, entries: [] });
+
+      await writeFile(join(repoPath, 'README.md'), 'changed');
+      await writeFile(join(repoPath, 'new.txt'), 'new');
+      await tg.raw(repo, ['mv', 'README.md', 'MOVED.md']);
+      await writeFile(join(repoPath, 'MOVED.md'), 'changed again');
+      const staged = await tg.commitDryRun(repo);
+      expect(staged.committable).toBe(true);
+      expect(staged.entries).toEqual([
+        { path: 'MOVED.md', index: 'R', workdir: 'M', originalPath: 'README.md' },
+        { path: 'new.txt', index: '?', workdir: '?' },
+      ]);
+      expect((await tg.commitDryRun(repo, { untrackedFiles: 'no' })).entries).toHaveLength(1);
+      const all = await tg.commitDryRun(repo, { all: true, untrackedFiles: 'no' });
+      // The rewritten file no longer pairs with the old one.
+      expect(all.entries).toEqual([
+        { path: 'MOVED.md', index: 'A', workdir: '.' },
+        { path: 'README.md', index: 'D', workdir: '.' },
+      ]);
+      // Nothing was committed.
+      expect((await tg.raw(repo, ['rev-list', '--count', 'HEAD'])).stdout.trim()).toBe('1');
+    });
+
+    it('refuses the commitDryRun combinations Git refuses, and throws on other failures', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await expect(
+        // @ts-expect-error -- Git refuses paths with -a
+        tg.commitDryRun(repo, { all: true, paths: ['README.md'] }),
+      ).rejects.toThrow(GitArgumentError);
+      // @ts-expect-error -- include needs paths or a pathspec file
+      await expect(tg.commitDryRun(repo, { include: true })).rejects.toThrow(GitArgumentError);
+      await expect(tg.commitDryRun(repo, { paths: ['missing.txt'] })).rejects.toThrow(GitError);
+    });
+
     it('commits only the listed paths, as git commit -- <paths>', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
@@ -466,6 +504,39 @@ describe('High-level API', () => {
   });
 
   describe('diff', () => {
+    it('gives paths relative to a directory with relative, as git diff --relative', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await mkdir(join(repoPath, 'sub'));
+      await mkdir(join(repoPath, 'subway'));
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'a');
+      await writeFile(join(repoPath, 'subway', 'b.txt'), 'b');
+      await tg.add(repo, ['sub/a.txt', 'subway/b.txt']);
+      await tg.raw(repo, ['commit', '-m', 'dirs']);
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'a2');
+      await writeFile(join(repoPath, 'subway', 'b.txt'), 'b2');
+      await writeFile(join(repoPath, 'README.md'), 'changed');
+
+      const sub = await tg.openRepo(git, join(repoPath, 'sub'));
+      expect(await tg.diff(sub, undefined, { nameOnly: true })).toEqual([
+        'README.md',
+        'sub/a.txt',
+        'subway/b.txt',
+      ]);
+      expect(await tg.diff(sub, undefined, { nameOnly: true, relative: true })).toEqual(['a.txt']);
+      expect(await tg.diff(repo, undefined, { nameOnly: true, relative: 'sub/' })).toEqual([
+        'a.txt',
+      ]);
+      // Git matches the string as a plain prefix.
+      expect(await tg.diff(repo, undefined, { nameOnly: true, relative: 'sub' })).toEqual([
+        'a.txt',
+        'way/b.txt',
+      ]);
+      expect(await tg.diff(repo, undefined, { nameOnly: true, relative: '' })).toHaveLength(3);
+      const ex = await tg.diffEx(sub, undefined, { relative: true });
+      expect(ex.files.map((f) => f.path)).toEqual(['a.txt']);
+    });
+
     it('should show diff of working tree changes', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);

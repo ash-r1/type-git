@@ -151,6 +151,7 @@ export const DIFF = {
   ignoreCrAtEol: true,
   diffAlgorithm: 'histogram',
   stage: 'ours',
+  relative: 'sub/',
 } satisfies Samples<DiffOpts>;
 
 export const SHOW = {
