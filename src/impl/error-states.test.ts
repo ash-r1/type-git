@@ -208,4 +208,15 @@ describe('GitError refusal checks', () => {
     expect(error.context.stderr).toMatch(/^From /);
     expect(error.message).toMatch(/^You asked to pull from the remote|^There is no tracking/);
   });
+
+  it('names the rejected ref of a fetch that would not force it', async () => {
+    // A remote-tracking ref that the remote rewound: without + in the refspec Git refuses it.
+    await tg.raw(repo, ['remote', 'add', 'self', repo.workdir], { throwOnNonZero: true });
+    await tg.fetch(repo, { remote: 'self', refspec: 'refs/heads/side:refs/remotes/self/side' });
+    await tg.raw(repo, ['branch', '-f', 'side', 'side~1'], { throwOnNonZero: true });
+    const error = await failure(
+      tg.fetch(repo, { remote: 'self', refspec: 'refs/heads/side:refs/remotes/self/side' }),
+    );
+    expect(error.message).toMatch(/^! \[rejected\] .*\(non-fast-forward\)$/);
+  });
 });

@@ -1816,6 +1816,24 @@ describe('error message from standard error', () => {
     await expect(new CliRunner(only).runOrThrow({ type: 'global' }, ['pull'])).rejects.toThrow(
       /^From \/tmp\/bare$/,
     );
+    // A rejected ref is the reason (a fetch that would not force a remote-tracking ref).
+    const rejected = createMockAdapters({
+      exitCode: 1,
+      stderr:
+        'From /tmp/bare\n ! [rejected]        feature    -> origin/feature  (non-fast-forward)\n',
+    });
+    await expect(new CliRunner(rejected).runOrThrow({ type: 'global' }, ['fetch'])).rejects.toThrow(
+      /^! \[rejected\] +feature +-> origin\/feature +\(non-fast-forward\)$/,
+    );
+    // A pull that merged into a conflict prints the ref lines on stderr and CONFLICT on stdout.
+    const conflict = createMockAdapters({
+      exitCode: 1,
+      stdout: 'Auto-merging f\nCONFLICT (content): Merge conflict in f\n',
+      stderr: 'From /tmp/bare\n   1a2b3c4..5d6e7f8  main       -> origin/main\n',
+    });
+    await expect(new CliRunner(conflict).runOrThrow({ type: 'global' }, ['pull'])).rejects.toThrow(
+      /^CONFLICT \(content\): Merge conflict in f$/,
+    );
   });
 
   it('reads fatal: only from lines that are not trace lines', async () => {
