@@ -22,6 +22,11 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
+import {
+  localChangesMessage,
+  REBASE_UNRESOLVED,
+  unresolvedConflictReason,
+} from '../core/error-states.js';
 import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
 import type {
   AuditConfig,
@@ -179,7 +184,9 @@ const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.
  * and revert, or `Automatic merge failed; fix conflicts ...` from `git merge`, which the `resolve`
  * and `octopus` strategies print without a `CONFLICT` line.
  */
-const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
+// `rebase --continue` with unmerged paths prints its refusal on stdout (REBASE_UNRESOLVED).
+const STDOUT_CONFLICT =
+  /^(?:CONFLICT \(|Automatic merge failed; fix conflicts|You must edit all merge conflicts and then\r?$)/m;
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
 /** Remove tracing variables (GIT_TRACE, GIT_TRACE2*, GIT_TRACE_*, GIT_CURL_VERBOSE) in place. */
@@ -1661,7 +1668,14 @@ export class CliRunner {
    */
   private extractErrorMessage(result: RawResult): string {
     // Trace lines and the commands they echo are not messages.
-    const stderr = messageLines(result.stderr).join('\n').trim();
+    const ownLines = messageLines(result.stderr);
+    const stderr = ownLines.join('\n').trim();
+    // A refusal to overwrite local changes keeps the paths Git lists after it, also where a later
+    // line (`fatal: cherry-pick failed`, rebase's `Could not detach HEAD`) would be the message.
+    const overwrite = localChangesMessage(ownLines);
+    if (overwrite !== undefined) {
+      return overwrite;
+    }
 
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
@@ -1677,7 +1691,8 @@ export class CliRunner {
       return reason ?? fatalMessage;
     }
     if (fatalMessage) {
-      return fatalMessage;
+      // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
+      return unresolvedConflictReason(ownLines) ?? fatalMessage;
     }
 
     if (errorMessage) {
@@ -1692,8 +1707,13 @@ export class CliRunner {
       return firstLine.trim();
     }
     // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
-    // only on stdout (the pull after the ref lines of its fetch).
-    const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
+    // only on stdout (the pull after the ref lines of its fetch), and so does `rebase --continue`
+    // with unmerged paths.
+    const conflict =
+      /^CONFLICT \(.*$/m.exec(result.stdout)?.[0] ??
+      (REBASE_UNRESOLVED.test(result.stdout)
+        ? 'You must edit all merge conflicts and then mark them as resolved using git add'
+        : undefined);
     return (
       conflict ??
       lines[0] ??

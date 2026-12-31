@@ -32,9 +32,24 @@ const UNRESOLVED_CONFLICT: readonly RegExp[] = [
   /^error: you need to resolve your current index first$/,
 ];
 
+/**
+ * `git rebase --continue` with paths still unmerged prints this (after `<path>: needs merge`) on
+ * standard output, not on `stderr`, and exits 1.
+ */
+export const REBASE_UNRESOLVED = /^You must edit all merge conflicts and then\r?$/m;
+
 /** Whether Git refused because the index still holds unmerged paths. */
-export function hasUnresolvedConflict(stderr: string): boolean {
-  return someLine(stderr, UNRESOLVED_CONFLICT);
+export function hasUnresolvedConflict(stderr: string, stdout = ''): boolean {
+  return someLine(stderr, UNRESOLVED_CONFLICT) || REBASE_UNRESOLVED.test(stdout);
+}
+
+/** The `error:` line of {@link UNRESOLVED_CONFLICT} that says which command was refused. */
+export function unresolvedConflictReason(lines: readonly string[]): string | undefined {
+  const line = lines.find(
+    (candidate) =>
+      candidate.startsWith('error: ') && UNRESOLVED_CONFLICT.some((p) => p.test(candidate)),
+  );
+  return line?.slice('error: '.length);
 }
 
 /**
@@ -62,6 +77,39 @@ const LOCAL_CHANGES_ENTRY: readonly (readonly [opening: RegExp, closing: RegExp]
   [/^error: Entry '/m, /' (?:not uptodate|would be overwritten by merge)\. Cannot merge\.$/m],
   [/^error: Untracked working tree file '/m, /' would be (?:overwritten|removed) by merge\.$/m],
 ];
+
+/** A line of paths that a refusal lists: a tab before each path, or two spaces before them all. */
+const LISTED_PATHS = /^(?:\t| {2})./;
+
+/**
+ * The refusal as Git words it, with the paths it lists: each header line of
+ * {@link LOCAL_CHANGES} that ends with `:` (without `error: `) together with the tab-indented
+ * path lines that follow it (merge's own check before a strategy runs indents one line of
+ * space-separated paths by two spaces instead), and each one-line per-entry form; several refusals are joined by
+ * line feeds. `undefined` when `lines` (Git's message lines, without line ends) hold no refusal
+ * that lists paths.
+ */
+export function localChangesMessage(lines: readonly string[]): string | undefined {
+  const parts: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    if (line.endsWith(':') && LOCAL_CHANGES.some((pattern) => pattern.test(line))) {
+      const block = [line.replace(/^error: /, '')];
+      while (i + 1 < lines.length && LISTED_PATHS.test(lines[i + 1] as string)) {
+        i += 1;
+        block.push(lines[i] as string);
+      }
+      if (block.length > 1) {
+        parts.push(block.join('\n'));
+      }
+    } else if (
+      LOCAL_CHANGES_ENTRY.some(([opening, closing]) => opening.test(line) && closing.test(line))
+    ) {
+      parts.push(line.replace(/^error: /, ''));
+    }
+  }
+  return parts.length > 0 ? parts.join('\n') : undefined;
+}
 
 /** Whether Git refused because the command would overwrite or remove local changes. */
 export function hasLocalChangesRefusal(stderr: string): boolean {

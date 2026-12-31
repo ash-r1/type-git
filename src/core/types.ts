@@ -498,18 +498,20 @@ export class GitError extends Error {
    * for merging, pulling, cherry-picking, reverting and rebasing; Git before 2.42 words the last as
    * `It is not possible to rebase because ...`), `fatal: Exiting because of an unresolved
    * conflict.`, or checkout's and switch's `error: you need to resolve your current index first`,
-   * on one of Git's own lines of `stderr`. Resolve the paths (or abort the operation) first.
+   * on one of Git's own lines of `stderr`, and `rebase --continue`'s `You must edit all merge
+   * conflicts and then` on standard output. Resolve the paths (or abort the operation) first.
+   * These errors have `category` `'conflict'`, and `message` is the line that names the refused
+   * step (`Committing is not possible because you have unmerged files.` for `continue`).
    *
-   * `false` for a command that itself stops on conflicts (see `category` `'conflict'`), and for
+   * `false` for a command that itself stops on conflicts (also `'conflict'`), and for
    * refusals that do not name the unmerged paths this way: `rebase` and `stash` print only
    * `<path>: needs merge` (with `cannot rebase: You have unstaged changes.`), and `switch` while
    * a merge, cherry-pick or rebase is in progress says `cannot switch branch while merging`.
-   * `category` is unchanged by this check (`unknown`, except checkout's message, which is
-   * `conflict`). Git's English messages are read, so the check is `false` for errors of a context
-   * with `localizedMessages: true` whose messages Git translated.
+   * Git's English messages are read, so the check is `false` (and `category` `unknown`) for errors
+   * of a context with `localizedMessages: true` whose messages Git translated.
    */
   public isUnresolvedConflict(): boolean {
-    return hasUnresolvedConflict(rawStderr(this));
+    return hasUnresolvedConflict(rawStderr(this), this.context.stdout ?? '');
   }
 
   /**
@@ -520,7 +522,8 @@ export class GitError extends Error {
    * untracked files in them:`, the per-entry forms (`Entry '<path>' not uptodate. Cannot merge.`,
    * `Untracked working tree file '<path>' would be overwritten by merge.`) and the sequencer's
    * `your local changes would be overwritten by cherry-pick.`, on one of Git's own lines of
-   * `stderr`. The paths are listed in `stderr` after the line. Commit, stash or remove the changes
+   * `stderr`. `message` is the refusal with the paths Git lists after it, one per line after a
+   * tab, as Git prints them (the sequencer's form lists none). Commit, stash or remove the changes
    * first. The refused command leaves the working tree and the index as they were; `pull`
    * fetches before it merges, so its remote-tracking branches and `FETCH_HEAD` may already be
    * updated.

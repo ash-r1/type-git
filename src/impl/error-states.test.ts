@@ -89,6 +89,51 @@ describe('GitError refusal checks', () => {
     expectOnly(await failure(tg.switch(repo, 'side')), 'none');
   });
 
+  it('names the refused step of an unresolved conflict, with category conflict', async () => {
+    expect((await tg.raw(repo, ['merge', 'side'])).exitCode).toBe(1);
+    const committing = 'Committing is not possible because you have unmerged files.';
+    for (const promise of [
+      tg.commit(repo, { message: 'resolved?' }),
+      tg.merge(repo, { continue: true }),
+    ]) {
+      const error = await failure(promise);
+      expect(error.message).toBe(committing);
+      expect(error.category).toBe('conflict');
+    }
+    const merging = await failure(tg.merge(repo, 'side'));
+    expect([merging.message, merging.category]).toEqual([
+      'Merging is not possible because you have unmerged files.',
+      'conflict',
+    ]);
+    const picking = await failure(tg.cherryPick(repo, 'side'));
+    expect([picking.message, picking.category]).toEqual([
+      'Cherry-picking is not possible because you have unmerged files.',
+      'conflict',
+    ]);
+    // Git's messages stay untranslated by default, whatever the locale.
+    const german = { ...git, env: { ...IDENTITY, LANGUAGE: 'de', LANG: 'de_DE.UTF-8' } };
+    const germanError = await failure(
+      tg.merge(await tg.openRepo(german, repo.workdir), { continue: true }),
+    );
+    expect([germanError.message, germanError.category]).toEqual([committing, 'conflict']);
+    expectOnly(germanError, 'unresolved');
+    await tg.merge(repo, { abort: true });
+
+    // The sequencer's continue, and rebase's, which prints its refusal on standard output.
+    expect((await tg.raw(repo, ['cherry-pick', 'side'])).exitCode).not.toBe(0);
+    const pickContinue = await failure(tg.cherryPick(repo, { continue: true }));
+    expect([pickContinue.message, pickContinue.category]).toEqual([committing, 'conflict']);
+    expectOnly(pickContinue, 'unresolved');
+    await tg.cherryPick(repo, { abort: true });
+    expect((await tg.raw(repo, ['rebase', 'side'])).exitCode).not.toBe(0);
+    const rebaseContinue = await failure(tg.rebase(repo, { continue: true }));
+    expect(rebaseContinue.message).toBe(
+      'You must edit all merge conflicts and then mark them as resolved using git add',
+    );
+    expect(rebaseContinue.category).toBe('conflict');
+    expectOnly(rebaseContinue, 'unresolved');
+  });
+
   it('keeps a command that stops on its own conflict apart', async () => {
     const error = await failure(tg.cherryPick(repo, 'side'));
     expect(error.category).toBe('conflict');
@@ -115,6 +160,50 @@ describe('GitError refusal checks', () => {
     await writeFile(join(repo.workdir, 'g'), 'untracked\n');
     expectOnly(await failure(tg.switch(repo, 'side')), 'overwrite');
     expectOnly(await failure(tg.merge(repo, 'side')), 'overwrite');
+  });
+
+  it('lists the paths in the message of a refusal over local changes', async () => {
+    await writeFile(join(repo.workdir, 'f'), 'local\n');
+    expect((await failure(tg.switch(repo, 'side'))).message).toBe(
+      'Your local changes to the following files would be overwritten by checkout:\n\tf',
+    );
+    for (const promise of [
+      tg.merge(repo, 'side'),
+      tg.cherryPick(repo, 'side'),
+      tg.pull(repo, { remote: '.', refspec: 'side', rebase: 'no' }),
+    ]) {
+      expect((await failure(promise)).message).toBe(
+        'Your local changes to the following files would be overwritten by merge:\n\tf',
+      );
+    }
+    expect((await failure(tg.reset(repo, 'side', { mode: 'merge' }))).message).toBe(
+      "Entry 'f' not uptodate. Cannot merge.",
+    );
+    // merge's own check of a staged change lists the paths on one line.
+    await tg.add(repo, 'f');
+    expect((await failure(tg.merge(repo, 'side'))).message).toMatch(
+      /^Your local changes to the following files would be overwritten by merge:\n {2}f/,
+    );
+    await tg.raw(repo, ['reset', '-q', '--hard'], { throwOnNonZero: true });
+
+    // An untracked file in the way, also where a later line would be the message.
+    await writeFile(join(repo.workdir, 'g'), 'untracked\n');
+    const untracked = 'The following untracked working tree files would be overwritten by';
+    expect((await failure(tg.switch(repo, 'side'))).message).toBe(`${untracked} checkout:\n\tg`);
+    expect((await failure(tg.rebase(repo, { upstream: 'side' }))).message).toBe(
+      `${untracked} checkout:\n\tg`,
+    );
+    await rm(join(repo.workdir, 'g'));
+
+    // stash pop onto a changed file.
+    await tg.raw(repo, ['switch', '-q', 'side'], { throwOnNonZero: true });
+    await writeFile(join(repo.workdir, 'f'), 'stashed\n');
+    await tg.stashPush(repo);
+    await tg.raw(repo, ['switch', '-q', 'main'], { throwOnNonZero: true });
+    await writeFile(join(repo.workdir, 'f'), 'local\n');
+    expect((await failure(tg.stashPop(repo))).message).toBe(
+      'Your local changes to the following files would be overwritten by merge:\n\tf',
+    );
   });
 
   it('recognizes a directory outside any repository', async () => {
