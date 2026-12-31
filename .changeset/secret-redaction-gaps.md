@@ -14,7 +14,8 @@ Hide more credentials in what type-git reports.
   `-c`) is replaced by `***` in argv.
 - The `stdout` of an audit `end` event has URL user information and queries replaced, and the
   values of `extraHeader`, `credential.*helper` and `sendemail.smtpPass` entries in what
-  `git config` prints (`--list`, `--get-regexp`, `-z`); it is `***` for a `git config` call that
+  `git config` prints (`--list`, `--get-regexp`, `-z` with a value of several lines, and with
+  `--show-origin` or `--show-scope`); it is `***` for a `git config` call that
   names an `extraHeader`, and empty for `credential-store get` and `credential-cache get` (as for
   `credential fill`). So `remoteGetUrl()`, `remoteList()` and `configList()` no longer put a remote
   URL's credentials or a header value in the audit log. Other secrets Git prints on stdout are

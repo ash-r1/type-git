@@ -175,7 +175,10 @@ export function redactText(text: string): string {
  */
 export function redactStdout(text: string): string {
   const keyed = SECRET_CONFIG_KEYS.test(text)
-    ? text.replace(SECRET_CONFIG_ENTRY, `$1$2${REDACTED}`)
+    ? text.replace(
+        text.includes('\0') ? SECRET_CONFIG_ENTRY_NUL : SECRET_CONFIG_ENTRY,
+        `$1$2${REDACTED}`,
+      )
     : text;
   // Only the lines with a URL or an `extraHeader` mention can change: each is found by a search
   // and redacted alone, so a large output with a few URLs is not split into lines (the header
@@ -201,13 +204,21 @@ const STDOUT_MARKER = /:\/\/|extraheader/gi;
 const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
 
 /**
- * A config entry with such a key, as `git config` prints it: `<key>=<value>` (`--list`),
- * `<key> <value>` (`--get-regexp`), or `<key><LF><value>` with `-z`, each at the start of a line
- * or after a NUL. Group 1 is the key, group 2 the separator; the value runs to a line end or NUL
- * and keeps the CR of a CRLF line end, while a CR inside the value is part of it.
+ * A config entry with such a key, as `git config` prints it: `<key>=<value>` (`--list`) or
+ * `<key> <value>` (`--get-regexp`), at the start of a line, after the origin and scope that
+ * `--show-origin` and `--show-scope` print before it with a tab each. Group 1 is the key (with
+ * what precedes it), group 2 the separator; the value runs to the line end and keeps the CR of a
+ * CRLF line end, while a CR inside the value is part of it.
  */
 const SECRET_CONFIG_ENTRY =
-  /((?:^|[\n\0])[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([=\n ])(?:[^\r\n\0]|\r(?!\n))*/gim;
+  /(^(?:[^\t\n\0]*\t){0,2}[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([= ])(?:[^\r\n\0]|\r(?!\n))*/gim;
+
+/**
+ * The same entry in `-z` output (`<key><LF><value><NUL>`, with `--show-origin` and `--show-scope`
+ * as entries of their own before it), whose value may hold line feeds: it runs to the NUL.
+ */
+const SECRET_CONFIG_ENTRY_NUL =
+  /((?:^|\0)[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))(\n)[^\0]*/gi;
 
 /**
  * The lines of `text` that are neither trace lines nor the continuation of a command line a trace

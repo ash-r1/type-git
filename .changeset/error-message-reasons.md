@@ -6,8 +6,8 @@ Behavior change: the `GitError` message now carries the reason Git printed aroun
 
 - A refused `push()` adds each rejected ref to "failed to push some refs to '<url>'" (`: ! [rejected]
   main -> main (fetch first)`), from stderr or, with `porcelain`, from stdout, and the remote's own
-  lines when the remote refused (a hook's message; a hook's `remote: error:` line stays the message
-  by itself, as before). An atomic push does the same after its "atomic
+  lines when the remote refused (a hook's message, also a `remote: error:` line, which no longer
+  stands in for Git's closing line), up to 20 of each. An atomic push does the same after its "atomic
   push failed for ref ..." line. With `localizedMessages: true` the ref lines, which Git does not
   translate, are added to the translated closing line too.
 - A `fatal:` line that only closes the refusal gives way to the `error:` line before it: Git 2.25's

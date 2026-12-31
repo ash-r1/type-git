@@ -78,9 +78,10 @@ describe('secrets in errors and audit events', () => {
     const helper = join(tempDir, 'helper.sh');
     await writeFile(helper, `#!/bin/sh\necho username=u\necho password=p\necho ${SECRET}\n`);
     await chmod(helper, 0o755);
-    // Git runs the helper through sh, which reads a backslash as an escape: use `/` on Windows.
+    // Git runs the helper through sh, which reads a backslash as an escape (use `/` on Windows)
+    // and splits a path at its spaces (quote it).
     const { error, events } = await failWith(
-      [`credential.helper=${helper.replaceAll('\\', '/')}`],
+      [`credential.helper=!'${helper.replaceAll('\\', '/')}'`],
       `${base}/r.git`,
     );
     // Git quotes the line it could not read; the reported copy hides it.

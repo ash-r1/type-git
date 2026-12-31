@@ -668,6 +668,25 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     expect(redactStdout('> Authorization: Bearer x\nsee https://h/\n')).toBe(
       '> Authorization: Bearer x\nsee https://h/\n',
     );
+    // --show-origin and --show-scope print the origin and scope before the key, each with a tab.
+    expect(
+      redactStdout(
+        'file:/tmp/config\tcredential.helper=!echo password=tok\n' +
+          'local\tfile:.git/config\tsendemail.smtppass hunter2\nfile:x\tuser.name=Me\n',
+      ),
+    ).toBe(
+      'file:/tmp/config\tcredential.helper=***\n' +
+        'local\tfile:.git/config\tsendemail.smtppass ***\nfile:x\tuser.name=Me\n',
+    );
+    // With -z a value may hold line feeds: it is hidden up to its NUL, and the entries after stay.
+    expect(
+      redactStdout(
+        'file:.git/config\0credential.helper\n!f() {\necho password=tok\n}; f\0user.name\nMe\0',
+      ),
+    ).toBe('file:.git/config\0credential.helper\n***\0user.name\nMe\0');
+    expect(redactStdout('sendemail.smtppass\nhunter2\0user.name\nMe\0')).toBe(
+      'sendemail.smtppass\n***\0user.name\nMe\0',
+    );
     // A value that only mentions such a key stays.
     expect(redactStdout('alias.x=config credential.helper\n')).toBe(
       'alias.x=config credential.helper\n',

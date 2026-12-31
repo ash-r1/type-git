@@ -1874,9 +1874,9 @@ describe('CliRunner option shapes', () => {
 });
 
 describe('CliRunner GitError message: the reason Git prints around its first line', () => {
-  async function messageOf(result: Partial<SpawnResult>): Promise<string> {
+  async function messageOf(result: Partial<SpawnResult>, args = ['push']): Promise<string> {
     const runner = new CliRunner(createMockAdapters({ exitCode: 1, ...result }));
-    const error = await runner.runOrThrow({ type: 'global' }, ['push']).then(
+    const error = await runner.runOrThrow({ type: 'global' }, args).then(
       () => undefined,
       (e: unknown) => e,
     );
@@ -1907,6 +1907,28 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
       "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
         '(pre-receive hook declined); remote: policy: no pushes today',
     );
+    // A hook's `remote: error:` line is a reason, not the closing line, and the refs stay.
+    expect(
+      await messageOf({
+        stderr:
+          'remote: error: blocked by policy\n' +
+          'To /tmp/r.git\n ! [remote rejected] HEAD -> topic (pre-receive hook declined)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
+        '(pre-receive hook declined); remote: error: blocked by policy',
+    );
+    // At most 20 rejected refs, and the count of the rest.
+    const refs = Array.from(
+      { length: 23 },
+      (_, i) => ` ! [rejected]        b${i} -> b${i} (fetch first)\n`,
+    );
+    const many = await messageOf({
+      stderr: `To /tmp/r.git\n${refs.join('')}error: failed to push some refs to '/tmp/r.git'\n`,
+    });
+    expect(many).toContain('! [rejected] b19 -> b19 (fetch first); ... and 3 more lines');
+    expect(many).not.toContain('b20 ->');
     // An atomic push names the first ref it could not update, before the ref lines.
     expect(
       await messageOf({
@@ -1997,6 +2019,12 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
         '(non-fast-forward)',
     );
     // Alone, or with no error line before it, the fatal line is the message.
+    // An `error:` reason before the closing `fatal:` keeps the lines it continues on.
+    expect(
+      await messageOf({
+        stderr: 'error: reason:\n  detail\nfatal: the remote end hung up unexpectedly\n',
+      }),
+    ).toBe('reason:\n  detail');
     expect(await messageOf({ stderr: 'fatal: the remote end hung up unexpectedly\n' })).toBe(
       'the remote end hung up unexpectedly',
     );
@@ -2022,15 +2050,25 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
 
   it('takes the reason commit prints on stdout when Git printed nothing on stderr', async () => {
     expect(
-      await messageOf({
-        stdout:
-          'On branch main\nUntracked files:\n\tu\n\nnothing added to commit but untracked ' +
-          'files present (use "git add" to track)\n',
-      }),
+      await messageOf(
+        {
+          stdout:
+            'On branch main\nUntracked files:\n\tu\n\nnothing added to commit but untracked ' +
+            'files present (use "git add" to track)\n',
+        },
+        ['commit'],
+      ),
     ).toBe('nothing added to commit but untracked files present (use "git add" to track)');
-    expect(await messageOf({ stdout: 'nothing to commit, working tree clean\n' })).toBe(
+    expect(await messageOf({ stdout: 'nothing to commit, working tree clean\n' }, ['commit'])).toBe(
       'nothing to commit, working tree clean',
     );
+    // Only commit's: a diff whose last line reads the same is content.
+    expect(
+      await messageOf({ stdout: 'diff --git a/n b/n\n+x\n nothing to commit\n' }, ['diff']),
+    ).toBe('Git exited with code 1');
+    expect(
+      await messageOf({ stdout: 'nothing to commit\n' }, ['-c', 'a.b=c', 'show', 'HEAD:n']),
+    ).toBe('Git exited with code 1');
     // Other stdout (a diff of `diff --exit-code`, file contents) is not a message.
     expect(await messageOf({ stdout: 'diff --git a/.env b/.env\n+TOKEN=secret\n' })).toBe(
       'Git exited with code 1',

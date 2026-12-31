@@ -1717,7 +1717,7 @@ export class CliRunner {
 
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
-      const message = this.extractErrorMessage(result);
+      const message = this.extractErrorMessage(result, argv);
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       const fromStderr = detectErrorCategory(result.stderr);
@@ -1780,7 +1780,7 @@ export class CliRunner {
   /**
    * Extract user-friendly error message from stderr
    */
-  private extractErrorMessage(result: RawResult): string {
+  private extractErrorMessage(result: RawResult, argv: readonly string[] = []): string {
     // Trace lines and the commands they echo are not messages.
     const ownLines = messageLines(result.stderr);
     const stderr = ownLines.join('\n').trim();
@@ -1798,7 +1798,11 @@ export class CliRunner {
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
     const fatalMessage = fatalMatch?.[1];
-    const errorMatch = stderr.match(ERROR_PATTERN);
+    // Git's own `error:` line, not one a remote's hook printed (`remote: error: ...`), which is
+    // a reason; a remote's line is the message only when Git printed none.
+    const ownError = ownLines.some(isOwnErrorLine);
+    const errorStarts = ownError ? isOwnErrorLine : (line: string) => ERROR_PATTERN.test(line);
+    const errorMatch = (ownLines.find(errorStarts) ?? stderr).match(ERROR_PATTERN);
     const errorMessage = errorMatch?.[1];
     if (fatalMessage && SEQUENCER_SUMMARY.test(fatalMessage)) {
       // cherry-pick and revert end every refusal with `fatal: <command> failed` after the
@@ -1810,9 +1814,9 @@ export class CliRunner {
     }
     if (fatalMessage && FATAL_SUMMARY.test(fatalMessage.trim()) && errorMessage) {
       const fatalIndex = ownLines.findIndex((line) => FATAL_ERROR_PATTERN.test(line));
-      const errorIndex = ownLines.findIndex((line) => ERROR_PATTERN.test(line));
+      const errorIndex = ownLines.findIndex(errorStarts);
       if (errorIndex !== -1 && errorIndex < fatalIndex) {
-        const message = errorMessage.trim();
+        const message = continuedMessage(ownLines, errorStarts, errorMessage);
         return isPushSummary(message, ownLines, result.stdout)
           ? withPushReasons(message, ownLines, result.stdout)
           : message;
@@ -1827,7 +1831,7 @@ export class CliRunner {
     }
 
     if (errorMessage) {
-      const message = continuedMessage(ownLines, (line) => ERROR_PATTERN.test(line), errorMessage);
+      const message = continuedMessage(ownLines, errorStarts, errorMessage);
       return isPushSummary(message, ownLines, result.stdout)
         ? withPushReasons(message, ownLines, result.stdout)
         : message;
@@ -1855,7 +1859,7 @@ export class CliRunner {
     // `git commit` with nothing to commit says so only at the end of the status it prints on
     // stdout (`nothing to commit, working tree clean`, `no changes added to commit ...`).
     const lastStdoutLine =
-      lines.length === 0
+      lines.length === 0 && runsCommand(argv, 'commit')
         ? result.stdout
             .split('\n')
             .map((line) => line.trim())
@@ -1996,7 +2000,18 @@ function withPushReasons(message: string, lines: readonly string[], stdout: stri
         .filter((line) => line.startsWith('remote: ') && !REMOTE_PROGRESS.test(line.trim()))
         .map((line) => line.trim())
     : [];
-  return `${message}: ${[...rejected, ...remote].join('; ')}`;
+  return `${message}: ${[...limitedList(rejected), ...limitedList(remote)].join('; ')}`;
+}
+
+/** An `error:` line Git printed itself, not one of the remote's lines (`remote: error: ...`). */
+function isOwnErrorLine(line: string): boolean {
+  return !line.startsWith('remote:') && ERROR_PATTERN.test(line);
+}
+
+/** Whether `argv` (`git [<global options>] <command> ...`) runs `command`. */
+function runsCommand(argv: readonly string[], command: string): boolean {
+  const args = argv.slice(1);
+  return args[commandWordIndex(args)] === command;
 }
 
 /**
@@ -2015,7 +2030,7 @@ function isPushSummary(message: string, lines: readonly string[], stdout: string
   const rejected = lines.findIndex((line) => PUSH_REJECTED_LINE.test(line));
   return (
     rejected !== -1 &&
-    lines.findIndex((line, index) => index > rejected && ERROR_PATTERN.test(line)) ===
-      lines.findIndex((line) => ERROR_PATTERN.test(line))
+    lines.findIndex((line, index) => index > rejected && isOwnErrorLine(line)) ===
+      lines.findIndex(isOwnErrorLine)
   );
 }
