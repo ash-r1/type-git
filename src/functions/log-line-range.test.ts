@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
@@ -147,6 +148,10 @@ describe('logLineRange', () => {
     expect(await subjects(repo, '1,3:b.c', { grep: 'edit', diffFilter: 'M' })).toEqual([
       'edit main',
     ]);
+    // Git 2.55 and later apply diffFilter (and pickaxe) to -L output; older Git ignores them there.
+    expect(await subjects(repo, '1,3:b.c', { grep: 'edit', diffFilter: 'D' })).toEqual(
+      gitAtLeast(2, 55) ? [] : ['edit main'],
+    );
   });
 
   it('keeps ancestryPath, which narrows a revision range', async () => {

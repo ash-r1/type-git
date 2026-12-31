@@ -1,3 +1,4 @@
+import { checkedOptionChoice } from '../core/operands.js';
 import type { Repo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -86,12 +87,13 @@ export function whitespaceArgs(command: string, opts: WhitespaceOpts | undefined
   }
   const algorithm = opts?.diffAlgorithm;
   if (algorithm !== undefined) {
-    if (typeof algorithm !== 'string' || !DIFF_ALGORITHMS.includes(algorithm.toLowerCase())) {
-      throw new GitArgumentError(
-        `${command}: diffAlgorithm must be 'default', 'myers', 'minimal', 'patience' or ` +
-          `'histogram' (got ${JSON.stringify(algorithm)})`,
-      );
-    }
+    checkedOptionChoice(
+      command,
+      'diffAlgorithm',
+      algorithm,
+      typeof algorithm === 'string' && DIFF_ALGORITHMS.includes(algorithm.toLowerCase()),
+      "'default', 'myers', 'minimal', 'patience' or 'histogram'",
+    );
     args.push(`--diff-algorithm=${algorithm}`);
   }
   return args;

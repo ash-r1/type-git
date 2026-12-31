@@ -39,13 +39,17 @@ describe('show bytes', () => {
     const textconv = join(root, 'textconv.sh');
     await writeFile(textconv, '#!/bin/sh\necho CONVERTED\n', { mode: 0o755 });
     // A textconv driver and CRLF conversion in the configuration must not change the bytes.
+    // Git runs the driver through sh, so its path is quoted for sh (a space or a quote in the
+    // temporary directory stays in it) and written with `/` (sh reads `\` as an escape on
+    // Windows); GIT_CONFIG_PARAMETERS quotes each entry the same way again.
+    const quoted = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
+    const driver = quoted(textconv.replaceAll('\\', '/'));
     const git: GitContext = {
       runtime: createNodeAdapters(),
       home: join(root, 'home'),
       env: {
         ...identity,
-        // Git runs the driver through sh, which reads a backslash as an escape: use `/` on Windows.
-        GIT_CONFIG_PARAMETERS: `'diff.conv.textconv=${textconv.replaceAll('\\', '/')}' 'core.autocrlf=true'`,
+        GIT_CONFIG_PARAMETERS: `${quoted(`diff.conv.textconv=${driver}`)} 'core.autocrlf=true'`,
       },
     };
     repo = (await init(git, join(root, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;

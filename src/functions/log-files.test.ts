@@ -143,6 +143,15 @@ describe('logFiles', () => {
     }
   });
 
+  it('reads options inherited from a prototype, as log() does', async () => {
+    const opts = Object.create({ maxCount: 1, detectRenames: 'no' }) as Parameters<
+      typeof logFiles
+    >[1];
+    const [commit, ...rest] = await logFiles(repo, opts);
+    expect(rest).toEqual([]);
+    expect(commit?.files.map((file) => file.status)).toEqual(['D', 'M', 'A']);
+  });
+
   it('limits the files with paths, diffFilter and pickaxe', async () => {
     expect(await summary({ paths: ['dir'] })).toEqual([
       ['mv', ['M dir/d.txt']],

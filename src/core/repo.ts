@@ -628,8 +628,8 @@ export type LogOpts = CheckedOptions<LogOptionFields, 'log'>;
  * `remotes`, `glob`, and `exclude`, which only narrows them), and so is `paths`: Git 2.30 and
  * later refuse a pathspec next to -L (older Git limits the output to it). `follow` is left out
  * too: Git refuses it without exactly one pathspec. `ref` is that commit, or a range whose one
- * positive end is it. Git 2.42 and older do not filter -L output by `pickaxe` or `pickaxeGrep`
- * (newer Git does).
+ * positive end is it. Git 2.54 and older do not filter -L output by `diffFilter`, `pickaxe` or
+ * `pickaxeGrep` (Git 2.55 and later do).
  */
 export type LogLineRangeOpts = CheckedOptions<
   Omit<

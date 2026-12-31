@@ -156,6 +156,10 @@ describe('diff and show diff options', () => {
       );
       // @ts-expect-error -- not an algorithm Git knows
       await expect(diff(repo, 'base', { diffAlgorithm: 'fast' })).rejects.toThrow(GitArgumentError);
+      // A value JSON cannot show is refused the same way.
+      await expect(diff(repo, 'base', { diffAlgorithm: 1n as never })).rejects.toThrow(
+        GitArgumentError,
+      );
       // @ts-expect-error -- not an algorithm Git knows
       await expect(show(repo, 'HEAD', { diffAlgorithm: 'fast' })).rejects.toThrow(GitArgumentError);
     });

@@ -11,6 +11,7 @@ and `show`, and branch patterns for `branchList`.
   (`'topo'`, `'date'` or `'author-date'`). `grep` also takes several patterns.
   `logLineRange()` takes the same filters, but not the ref selectors (Git digs the line ranges
   from one commit) or `follow` (Git refuses it without a path); they are refused as `all` is.
+  Git 2.54 and older do not apply `diffFilter`, `pickaxe` or `pickaxeGrep` to -L output.
 - `diff()`, `diffEx()`, `log()` and `show()`: `diffFilter` (`--diff-filter`); a letter Git does not
   know is refused before Git runs.
 - `branchList()`: `patterns` (`git branch --list <pattern>...`), passed after `--` so a pattern

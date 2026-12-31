@@ -38,7 +38,8 @@ export async function logFiles(
 ): Promise<LogFilesEntry[]> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
-  const { detectRenames, ...logOpts } = opts ?? {};
+  // Read directly, not spread: a spread copy drops getters and inherited options.
+  const detectRenames = opts?.detectRenames;
   checkedOptionChoice(
     'logFiles',
     'detectRenames',
@@ -63,7 +64,7 @@ export async function logFiles(
   if (opts?.firstParent) {
     output.push('-m');
   }
-  const { args, decorate, source } = logInvocation(logOpts as LogFilesOpts, output, 'logFiles');
+  const { args, decorate, source } = logInvocation(opts, output, 'logFiles');
   // File names are read as bytes, so a name that is not valid UTF-8 comes back quoted as
   // `diff()` returns it; the commit fields read as text.
   const result = await runner.runNamesOrThrow(
