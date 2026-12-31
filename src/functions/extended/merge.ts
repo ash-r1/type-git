@@ -196,7 +196,8 @@ export async function mergeEx(
 
 /**
  * The commits a merge without a branch may fast-forward to, beyond `@{upstream}`: with more than
- * one `branch.<name>.merge` value, the commit of every ref and of every value that names a commit.
+ * one `branch.<name>.merge` value, the commit of every ref (and the object an annotated tag points
+ * at) and of every value that names a commit.
  * Empty with one value (or none, or a detached HEAD), where `@{upstream}` is the commit Git merges.
  */
 async function knownCommits(
@@ -217,11 +218,15 @@ async function knownCommits(
   if (values.length < 2) {
     return [];
   }
+  // `%(*objectname)` is the object an annotated tag points at: a fetch refspec can map an upstream
+  // to a tag, and Git merges the commit it tags.
   const commits = (
-    await runner.runOrThrow(context, ['for-each-ref', '--format=%(objectname)'], { signal })
+    await runner.runOrThrow(context, ['for-each-ref', '--format=%(objectname) %(*objectname)'], {
+      signal,
+    })
   ).stdout
-    .split('\n')
-    .filter((line) => line !== '');
+    .split(/\s+/)
+    .filter((id) => id !== '');
   // A value that starts with `-` would be read as an option; Git does not merge one either.
   for (const value of values.filter((line) => !line.startsWith('-'))) {
     const named = await runner.run(

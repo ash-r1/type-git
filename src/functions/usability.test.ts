@@ -198,6 +198,19 @@ describe('usability fixes', () => {
     await run(repo, ['config', 'branch.main.merge', 'refs/heads/first']);
     await run(repo, ['config', '--add', 'branch.main.merge', loose]);
     expect(await merge(repo, {})).toEqual({ success: true, hash: loose, fastForward: true });
+    // An upstream that the fetch refspec maps to an annotated tag: Git merges the commit it tags.
+    const tagged = (
+      await raw(repo, ['commit-tree', `${tip}^{tree}`, '-p', base, '-m', 'tagged'])
+    ).stdout.trim();
+    await run(repo, ['reset', '-q', '--hard', base]);
+    await run(repo, ['tag', 'cached/base', base]);
+    await run(repo, ['tag', '-a', '-m', 'annotated', 'cached/tip', tagged]);
+    await run(repo, ['config', 'remote...fetch', '+refs/tags/*:refs/tags/cached/*']);
+    await run(repo, ['config', '--unset-all', 'branch.main.merge']);
+    await run(repo, ['config', 'branch.main.merge', 'refs/tags/base']);
+    await run(repo, ['config', '--add', 'branch.main.merge', 'refs/tags/tip']);
+    expect(await merge(repo, {})).toEqual({ success: true, hash: tagged, fastForward: true });
+    await run(repo, ['config', '--unset', 'remote...fetch']);
     await run(repo, ['config', '--unset-all', 'branch.main.merge']);
     await run(repo, ['config', 'branch.main.merge', 'refs/heads/topic']);
     // @ts-expect-error: no options after an options object
