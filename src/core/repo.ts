@@ -1728,7 +1728,9 @@ export type CommitDryRunResult = {
    * stop with nothing to commit (exit 1). Git answers `false` for a commit that changes nothing
    * also when `commit()` would record it with `allowEmpty`. It is Git's exit code only: Git
    * answers `true` when unmerged paths come with another staged change, or during a merge with
-   * nothing left unmerged, although `commit()` refuses unmerged paths; look for `U` in `entries`.
+   * nothing left unmerged, although `commit()` refuses unmerged paths. An unmerged path has
+   * `index` and `workdir` of `UU`, `AA`, `DD`, `AU`, `UA`, `DU` or `UD` in `entries` (both added
+   * and both deleted show no `U`).
    */
   committable: boolean;
   /**
@@ -1950,14 +1952,25 @@ export type DiffResult = DiffOutput | DiffNameStatus;
  * Options for concluding a merge in progress, which needs no branch: one of `abort`,
  * `continue` or `quit`.
  */
-export type MergeControlOpts = ExecOpts & ({ abort: true } | { continue: true } | { quit: true });
+export type MergeControlOpts = ExecOpts &
+  (
+    | { abort: true; continue?: never; quit?: never }
+    | { continue: true; abort?: never; quit?: never }
+    | { quit: true; abort?: never; continue?: never }
+  );
 
 /**
  * One control action of a cherry-pick or revert in progress, for `cherryPick(repo, control)` and
  * `revert(repo, control)`, which take no commits: `--abort`, `--continue`, `--skip` or `--quit`.
+ * Only one of them: Git refuses two together.
  */
 export type SequencerControlOpts = ExecOpts &
-  ({ abort: true } | { continue: true } | { skip: true } | { quit: true });
+  (
+    | { abort: true; continue?: never; skip?: never; quit?: never }
+    | { continue: true; abort?: never; skip?: never; quit?: never }
+    | { skip: true; abort?: never; continue?: never; quit?: never }
+    | { quit: true; abort?: never; continue?: never; skip?: never }
+  );
 
 /**
  * Options for git merge

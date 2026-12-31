@@ -22,9 +22,10 @@ const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
  * Wraps: `git commit --dry-run --porcelain -z [...]` (once)
  *
  * Resolves with `committable` (Git's exit code: 0 when there is something to commit, 1 when
- * there is nothing) and the paths Git lists for the commit. Unmerged paths are listed with `U`
- * and do not count as something to commit, but another staged change still makes `committable`
- * `true` although `commit()` would refuse them. A failure that Git reports on an `error:` or
+ * there is nothing) and the paths Git lists for the commit. Unmerged paths (`index` and `workdir`
+ * of `UU`, `AA`, `DD`, `AU`, `UA`, `DU` or `UD`: both added or both deleted show no `U`) do not
+ * count as something to commit, but another staged change still makes `committable` `true`
+ * although `commit()` would refuse them. A failure that Git reports on an `error:` or
  * `fatal:` line, such as a path that matches no file, throws `GitError`; Git's messages are kept
  * untranslated for this, whatever `localizedMessages` says. Hooks do not run and no message is
  * needed.

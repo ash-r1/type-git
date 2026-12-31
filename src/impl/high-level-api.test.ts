@@ -580,6 +580,34 @@ describe('High-level API', () => {
       expect(ex.files.map((f) => f.path)).toEqual(['a.txt']);
     });
 
+    it('pairs the counts of an unmerged path with relative, which Git prints from the top', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await mkdir(join(repoPath, 'sub'));
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'base\n');
+      await tg.add(repo, 'sub/a.txt');
+      await tg.raw(repo, ['commit', '-m', 'base']);
+      const main = (await tg.raw(repo, ['symbolic-ref', '--short', 'HEAD'])).stdout.trim();
+      await tg.raw(repo, ['checkout', '-b', 'other']);
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'other\n');
+      await tg.raw(repo, ['commit', '-am', 'other']);
+      await tg.raw(repo, ['checkout', main]);
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'main\n');
+      await tg.raw(repo, ['commit', '-am', 'main']);
+      await tg.raw(repo, ['merge', 'other']);
+
+      const sub = await tg.openRepo(git, join(repoPath, 'sub'));
+      for (const relative of [true, 'sub/'] as const) {
+        const handle = relative === true ? sub : repo;
+        const { files } = await tg.diffEx(handle, undefined, { relative });
+        expect(files.map((f) => [f.status, f.path])).toEqual([
+          ['U', 'a.txt'],
+          ['M', 'a.txt'],
+        ]);
+        expect(files[0]).toMatchObject({ additions: 0, deletions: 0 });
+      }
+    });
+
     it('should show diff of working tree changes', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);

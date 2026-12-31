@@ -166,11 +166,21 @@ export async function diffEx(
   // (with `ignoreWhitespace`, some Git versions list a whitespace-only change in `--name-status`
   // only): that path gets zero counts.
   const counts = parseNumstat(counted.raw);
+  // With `relative`, Git prints the record of an unmerged path from the top of the working tree
+  // (`sub/a.txt`) while --name-status gives it relative (`a.txt`), so that record is matched by
+  // its end.
+  const relative = selection.relative !== undefined && selection.relative !== false;
+  const matches = (key: string, entry: DiffEntry): boolean =>
+    key === keyOf(entry.oldPath, entry.path) ||
+    (relative &&
+      entry.status === 'U' &&
+      key.length > entry.path.length &&
+      key.endsWith(entry.path));
   let next = 0;
   const files = named.files.map((entry): DiffExEntry => {
     const at = counts[next];
     let count: [number, number] | 'binary' = [0, 0];
-    if (at !== undefined && at.key === keyOf(entry.oldPath, entry.path)) {
+    if (at !== undefined && matches(at.key, entry)) {
       count = at.count;
       next++;
     }
