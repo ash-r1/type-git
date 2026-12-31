@@ -4219,6 +4219,12 @@
     "command": "submoduleUpdate",
     "type": "SubmoduleOpts",
     "domains": {
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "recursive": [
         "undefined",
         "false",
@@ -4319,8 +4325,8 @@
         "\"reftable\""
       ]
     },
-    "total": "2109289329",
-    "accepted": "114791256",
+    "total": "8437157316",
+    "accepted": "459165024",
     "nodes": 19,
     "isolatedRuleWitnesses": {
       "submoduleUpdate.filter-grammar": "{\"filter\":\"\",\"requireInit\":true}",

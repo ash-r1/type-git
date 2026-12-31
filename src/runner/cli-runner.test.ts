@@ -263,6 +263,34 @@ describe('CliRunner', () => {
       expect(error?.message).toBe('pathspec did not match any files');
     });
 
+    it('reads the error line before the closing line of cherry-pick and revert', () => {
+      for (const command of ['cherry-pick', 'revert']) {
+        const error = runner.mapError(
+          {
+            stdout: '',
+            stderr: `error: commit 1a2b is a merge but no -m option was given.\nfatal: ${command} failed\n`,
+            exitCode: 128,
+            aborted: false,
+          },
+          context,
+          ['git', command, 'HEAD'],
+        );
+        expect(error?.message).toBe('commit 1a2b is a merge but no -m option was given.');
+      }
+      // Any other fatal line still wins over an earlier error line.
+      const other = runner.mapError(
+        {
+          stdout: '',
+          stderr: 'error: unsupported value for gpg.format: ssh\nfatal: bad config variable\n',
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'revert', 'HEAD'],
+      );
+      expect(other?.message).toBe('bad config variable');
+    });
+
     it('should include context in error', () => {
       const result = { stdout: 'out', stderr: 'err', exitCode: 1, aborted: false };
       const error = runner.mapError(result, context, ['git', '-C', '/repo', 'status']);

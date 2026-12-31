@@ -111,6 +111,7 @@ export async function submoduleInit(
 
 const SUBMODULE_UPDATE_KEYS = [
   ...optionKeys<SubmoduleOpts>({
+    paths: true,
     recursive: true,
     init: true,
     remote: true,
@@ -224,6 +225,13 @@ export async function submoduleUpdate(
   // --progress.
   if (opts?.onProgress) {
     args.push('--progress');
+  }
+
+  // A string spread into argv would become one path per character, such as `.` for every one.
+  const paths =
+    opts?.paths === undefined ? [] : checkedPathList('submoduleUpdate', 'paths', opts.paths);
+  if (paths.length > 0) {
+    args.push('--', ...paths);
   }
 
   await runner.runOrThrow(context, args, {

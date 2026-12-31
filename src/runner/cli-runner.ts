@@ -51,6 +51,8 @@ import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '.
  */
 const FATAL_ERROR_PATTERN = /fatal:\s*(.+)/i;
 const ERROR_PATTERN = /error:\s*(.+)/i;
+/** The closing line of a refused `git cherry-pick` or `git revert` (sequencer.c). */
+const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
 
 /**
  * Regex pattern for splitting lines by carriage return or newline
@@ -1653,12 +1655,15 @@ export class CliRunner {
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
     const fatalMessage = fatalMatch?.[1];
-    if (fatalMessage) {
+    const errorMatch = stderr.match(ERROR_PATTERN);
+    const errorMessage = errorMatch?.[1];
+    // cherry-pick and revert end every refusal with `fatal: <command> failed` after the
+    // `error:` line that says why (a merge commit without -m, unmerged files, no operation in
+    // progress, ...), so that line is the message.
+    if (fatalMessage && !(errorMessage && SEQUENCER_SUMMARY.test(fatalMessage))) {
       return fatalMessage;
     }
 
-    const errorMatch = stderr.match(ERROR_PATTERN);
-    const errorMessage = errorMatch?.[1];
     if (errorMessage) {
       return errorMessage;
     }

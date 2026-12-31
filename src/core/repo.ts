@@ -3241,6 +3241,12 @@ export type RevParsePathOpts = {
  */
 export type SubmoduleOpts = CheckedOptions<
   {
+    /**
+     * Update only the submodules at these paths (`-- <path>...`), such as
+     * `{ init: true, paths: ['vendor/lib'] }`; all submodules when omitted or empty. A path that
+     * is not a submodule makes Git fail with "did not match any file(s) known to git".
+     */
+    paths?: string[];
     /** Recursive operation */
     recursive?: boolean;
     /** Initialize submodules */

@@ -112,6 +112,10 @@ export async function configAdd<K extends ConfigKey>(
  * Unset a typed config value
  *
  * Wraps: `git config --unset <key>`
+ *
+ * Git exits with code 5 and prints nothing when the key is not set, so the call throws a
+ * `GitError` whose `context.exitCode` is 5 (message "Git exited with code 5"); it also exits with 5,
+ * with a warning, when the key has several values.
  */
 export async function configUnset<K extends ConfigKey>(
   repo: Repo,
