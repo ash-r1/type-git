@@ -1,5 +1,81 @@
 # type-git
 
+## 0.12.24
+
+### Patch Changes
+
+- [#659](https://github.com/ash-r1/type-git/pull/659) [`cc8f953`](https://github.com/ash-r1/type-git/commit/cc8f953cf04cfb1a600fb90578ea8e51771648cb) Thanks [@ash-r1](https://github.com/ash-r1)! - strict `command()` now accepts `--end-of-options` in every command whose options Git reads with
+  `parse_options`, such as `show-ref`, `for-each-ref`, `ls-tree`, `cat-file`, `merge-base`,
+  `remote remove`, `fsmonitor--daemon` and the `refs`, `notes`, `reflog` and `sparse-checkout` subcommands. Git stops
+  reading options there and takes the later words as operands, even when they start with a dash,
+  so strict does the same. Before, strict refused the marker in these commands as an unknown
+  option. A later `--` is an operand word in most of them and is spelled `{ operand: '--' }`; where
+  the command reads it as its separator (`hook run`, `check-attr`, `range-diff`, `bundle create`,
+  `fast-export` and other revision walkers), it is spelled `['--']`. `bundle create` also takes
+  one more marker after its file (`bundle create <file> --end-of-options <rev>`), which Git's
+  revision parser reads there. `submodule absorbgitdirs` accepts the marker too, since Git hands
+  its words to `parse_options`. A parent that requires a subcommand, such as `bundle`, `hook`,
+  `commit-graph` or `multi-pack-index`, still refuses the marker before it, since Git then has
+  no subcommand to run. Commands with their own argument loop, such as the other
+  `submodule` subcommands, `bisect`, `mailsplit` and `stash store`, still refuse the marker, as Git
+  does.
+
+- [#658](https://github.com/ash-r1/type-git/pull/658) [`45f0caa`](https://github.com/ash-r1/type-git/commit/45f0caab019b46ddced575eb62f16c059416eb85) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `remotes` to `fetch`: it names several remotes or remote groups and runs `git fetch --multiple`.
+  An empty list is refused (Git would fetch the default remote), and so are `remote`, `all`,
+  `refspec`, `atomic` and `filter` with it, in the types and at run time. The `remote` and `remotes`
+  documentation now says that a remote group is fetched like several remotes and that Git passes
+  only some options (not `depth`, for example) on to the fetch of each remote.
+
+- [#659](https://github.com/ash-r1/type-git/pull/659) [`cc8f953`](https://github.com/ash-r1/type-git/commit/cc8f953cf04cfb1a600fb90578ea8e51771648cb) Thanks [@ash-r1](https://github.com/ash-r1)! - strict `command()` now accepts any option word after a reached `-h`, `--help` or `--help-all` (for example `command(repo, 'remote remove', [['--help'], ['--end-of-options']])` or `command(repo, 'commit', [['-h'], ['--unknown']])`), as Git does: its option parser exits there and never reads the later words. An unknown option before the help word is still refused, a known option keeps its value shape, and a first-word `--help` of a single-word command still goes to `git help`, whose own options are checked.
+
+- [#661](https://github.com/ash-r1/type-git/pull/661) [`ee7a551`](https://github.com/ash-r1/type-git/commit/ee7a5515815ba40bc139f76d3eeb76d118b8d37a) Thanks [@ash-r1](https://github.com/ash-r1)! - `logLineRange()` takes the ref selectors `all`, `branches`, `tags`, `remotes` and `glob`, and
+  `exclude`, instead of refusing them. Git digs the line ranges from one starting point: when the selectors
+  (with `ref`) give two or more, Git fails with "More than one commit to dig from" (so `all`, which
+  gives `HEAD` and its branch, nearly always fails), and when they match nothing, with "No commit
+  specified?"; the `GitError` reports Git's reason. `exclude` narrows the selectors, and without one Git ignores it. Behavior
+  change: `log()` passes `exclude` to Git also when no selector is set; Git ignores it there, so the
+  result is the same.
+
+- [#661](https://github.com/ash-r1/type-git/pull/661) [`ee7a551`](https://github.com/ash-r1/type-git/commit/ee7a5515815ba40bc139f76d3eeb76d118b8d37a) Thanks [@ash-r1](https://github.com/ash-r1)! - Fix `mergeEx()`'s `fastForward` without a branch when the current branch has several `branch.<name>.merge` values. A `post-merge` hook that pointed a ref at the new merge commit made it `true` for a merge commit, and a value that is a commit ID rather than a ref made it `false` after Git fast-forwarded to that commit. With several values, `mergeEx()` now reads, before the merge, the commits that the refs and the values name (for an annotated tag, which a fetch refspec can map an upstream to, the commit it tags), and reports a fast-forward when the new HEAD is one of them; the merge commit a merge makes is new, so it is not among them (unless it is identical to an earlier commit that a ref names, as with fixed commit dates). Every `mergeEx()` without a branch now reads the current branch and its `branch.<name>.merge` values before the merge. With a single value nothing changes: the new HEAD is compared with `@{upstream}`.
+
+- [#661](https://github.com/ash-r1/type-git/pull/661) [`ee7a551`](https://github.com/ash-r1/type-git/commit/ee7a5515815ba40bc139f76d3eeb76d118b8d37a) Thanks [@ash-r1](https://github.com/ash-r1)! - Behavior change: when Git prints no `fatal:` or `error:` line, the `GitError` message skips the ref
+  lines a fetch prints first (`From <url>`, ` * [new branch] ... -> ...`, `   1a2b..3c4d  main ->
+...`). So a `pull()` that fetched and then could not merge says why ("There is no tracking
+  information for the current branch."), a `pull()` that merged into a conflict gives Git's
+  `CONFLICT (...)` line from stdout (as `stashPop()` does), and a `fetch()` that refused a
+  non-fast-forward update gives the `! [rejected] ... (non-fast-forward)` line, instead of
+  "From <url>". The notes a fetch may print after its ref lines (a dangling `origin/HEAD`, `git gc --auto`
+  starting) are skipped as well. With `localizedMessages: true` Git translates `From`, so the
+  message there stays as before.
+
+- [#658](https://github.com/ash-r1/type-git/pull/658) [`45f0caa`](https://github.com/ash-r1/type-git/commit/45f0caab019b46ddced575eb62f16c059416eb85) Thanks [@ash-r1](https://github.com/ash-r1)! - `reset()` and `commit()` (and `commitEx()`) take `paths`, so `git reset [<commit>] -- <paths>` and `git commit [--include|--only] -- <paths>` can be written without a pathspec file. Before this, only `pathspecFromFile` named paths, and `include`/`only` could not be used with ordinary paths. type-git refuses the pairs Git refuses: paths with a `reset` mode of soft, hard, merge or keep, paths with `commit`'s `all` or a `reword:` fixup, `include` with neither paths nor a pathspec file, and paths together with a nonempty `pathspecFromFile`. `mode: 'mixed'` with paths is passed on; Git accepts it with a deprecation warning. `Commit.subject` and `Commit.body` now say what they hold: `body` keeps Git's trailing newline and is `''` for a subject-only message.
+
+- [#658](https://github.com/ash-r1/type-git/pull/658) [`45f0caa`](https://github.com/ash-r1/type-git/commit/45f0caab019b46ddced575eb62f16c059416eb85) Thanks [@ash-r1](https://github.com/ash-r1)! - `fetch()` and `push()` without `porcelain` cost the compiler less again: their overload without
+  `porcelain` comes first, so a common call checks its options once, and the three rules that refuse
+  `porcelain` with submodule recursion are one rule. The refused combinations and the result types
+  are unchanged.
+
+- [#658](https://github.com/ash-r1/type-git/pull/658) [`45f0caa`](https://github.com/ash-r1/type-git/commit/45f0caab019b46ddced575eb62f16c059416eb85) Thanks [@ash-r1](https://github.com/ash-r1)! - `submoduleUpdate()` takes `paths`, which limits the update to the submodules at those paths
+  (`git submodule update [--init] -- <path>...`); a string is refused, as it would be spread into
+  one path per character. A refused `cherryPick()` or `revert()` now uses Git's `error:` line as the
+  message (for example "commit … is a merge but no -m option was given.") instead of the closing
+  "cherry-pick failed" / "revert failed" line. `lfsPull()` and `lfsCheckout()` document that
+  git-lfs leaves the pointer files and exits 0 when Git LFS is not installed for the repository,
+  and `configUnset()` that Git exits with code 5, printing nothing, for a key that is not set.
+
+- [#658](https://github.com/ash-r1/type-git/pull/658) [`45f0caa`](https://github.com/ash-r1/type-git/commit/45f0caab019b46ddced575eb62f16c059416eb85) Thanks [@ash-r1](https://github.com/ash-r1)! - - `remoteSetUrl()` takes `add` (`--add`), `delete` (`--delete`, `url` read as a regular
+  expression) and `oldUrl` (replace only the URL that matches). `add` with `delete`, and `oldUrl`
+  with either, are refused in the types and at run time, as Git refuses them.
+  - `remoteGetUrl()` takes `all` and then resolves with every URL as an array (`--all`).
+  - `tagDelete()` takes several names and deletes them in one `git tag -d`. When some are missing
+    Git still deletes the others, and the call throws. Names are passed as given.
+  - Behavior change: `submoduleList()` entries have `path` and, for a checked-out submodule,
+    `describe` instead of `pathAndDescribe`. The two are split at the last ` (` of the line (exact
+    unless a tag object's name holds ` (`; on Git 2.25 a submodule initialized but not checked out
+    is listed as current with no name, so a path ending in ` (...)` is misread there).
+  - Behavior change: `TagInfo.message` (`tagShow()`) keeps the closing line ending Git stores,
+    as `Commit.body` does (`'Release 1.0\n'` instead of `'Release 1.0'`).
+
 ## 0.12.23
 
 ### Patch Changes

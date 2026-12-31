@@ -1,6 +1,6 @@
 {
   "name": "type-git",
-  "version": "0.12.23",
+  "version": "0.12.24",
   "description": "Type-safe Git wrapper library with LFS support, progress tracking, and abort control for Node.js/Deno/Bun",
   "type": "module",
   "main": "./dist/index.cjs",
