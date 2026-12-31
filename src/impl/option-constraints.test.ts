@@ -16,7 +16,7 @@ import { violations } from '../constraints/model.js';
 import type { GitContext } from '../core/context.js';
 import type { CloneOpts } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 
 const supportsSubmoduleFilter = spawnSync('git', ['clone', '-h'], {
   encoding: 'utf8',
@@ -1544,12 +1544,25 @@ describe('option constraints against independent Git executions', () => {
         await expect(tg.tagCreate(repo, name), label).rejects.toBeInstanceOf(GitArgumentError);
       }
     }
-    // A name whose refs/tags/<name> is malformed can never exist, so deleting it always fails.
-    for (const name of ['', 'a..b', 'a.lock', 'a b', '.a']) {
+    // A tag named -x can still exist (fetched, or made by update-ref or an older Git), and
+    // `git tag -d -- -x` deletes it.
+    raw(['-C', repo.workdir, 'update-ref', 'refs/tags/-x', 'HEAD']);
+    await expect(tg.tagDelete(repo, '-x')).resolves.toBeUndefined();
+    expect(tags()).not.toMatch(/^-x$/m);
+    // A name whose refs/tags/<name> is malformed can never exist: Git reports it as not found
+    // and still deletes the other names.
+    const heads = raw(['-C', repo.workdir, 'for-each-ref', 'refs/heads']).stdout;
+    const head = raw(['-C', repo.workdir, 'symbolic-ref', '--short', 'HEAD']).stdout.trim();
+    for (const name of ['', 'a..b', 'a.lock', 'a b', '.a', `../heads/${head}`]) {
       const deleted = raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
       expect(deleted.stderr, name).toMatch(/not found/);
-      await expect(tg.tagDelete(repo, name), name).rejects.toBeInstanceOf(GitArgumentError);
+      raw(['-C', repo.workdir, 'tag', 'other']);
+      const error = await tg.tagDelete(repo, [name, 'other']).catch((e: unknown) => e);
+      expect(error, name).toBeInstanceOf(GitError);
+      expect((error as GitError).message, name).toMatch(/not found/);
+      expect(tags(), name).not.toMatch(/^other$/m);
     }
+    expect(raw(['-C', repo.workdir, 'for-each-ref', 'refs/heads']).stdout).toBe(heads);
     for (const cleanup of ['strip', 'verbatim', 'whitespace', 'bogus', 'Strip', 'scissors']) {
       const result = raw(['-C', repo.workdir, 'tag', '-a', '-m', 'm', `--cleanup=${cleanup}`, 'c']);
       raw(['-C', repo.workdir, 'tag', '-d', 'c']);
