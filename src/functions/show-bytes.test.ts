@@ -44,7 +44,8 @@ describe('show bytes', () => {
       home: join(root, 'home'),
       env: {
         ...identity,
-        GIT_CONFIG_PARAMETERS: `'diff.conv.textconv=${textconv}' 'core.autocrlf=true'`,
+        // Git runs the driver through sh, which reads a backslash as an escape: use `/` on Windows.
+        GIT_CONFIG_PARAMETERS: `'diff.conv.textconv=${textconv.replaceAll('\\', '/')}' 'core.autocrlf=true'`,
       },
     };
     repo = (await init(git, join(root, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
