@@ -114,20 +114,8 @@ export const LOG = {
 } satisfies Samples<LogOpts>;
 
 /** `log` without the options Git refuses next to `-L`. */
-// logLineRange leaves out the ref selectors, follow and paths. exclude stays: with no selector
-// Git ignores it.
-const {
-  all: _all,
-  paths: _paths,
-  branches: _branches,
-  tags: _tags,
-  remotes: _remotes,
-  glob: _glob,
-  exclude: _exclude,
-  follow: _follow,
-  ...LOG_LINE_RANGE_REST
-} = LOG;
-const LOG_LINE_RANGE_SAMPLES = { ...LOG_LINE_RANGE_REST, exclude: 'refs/tags/*' };
+// logLineRange leaves out follow and paths, which Git refuses next to -L (paths from Git 2.30).
+const { paths: _paths, follow: _follow, ...LOG_LINE_RANGE_SAMPLES } = LOG;
 export const LOG_LINE_RANGE = LOG_LINE_RANGE_SAMPLES satisfies Samples<LogLineRangeOpts>;
 
 export const DIFF = {

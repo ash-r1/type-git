@@ -55,7 +55,7 @@ type LineRanges<R> = R extends string
 /**
  * Get the commits that changed some lines of a file
  *
- * Wraps: `git log -L<range> [-L<range>...] [<ref>]`
+ * Wraps: `git log [<ref selectors>] -L<range> [-L<range>...] [<ref>]`
  *
  * Each range is in Git's form: `10,20:src/a.ts`, `10,+5:src/a.ts`, `/^function main/,+3:a.ts`,
  * `:main:src/a.ts` (the function Git finds by its funcname pattern). The file is relative to
@@ -98,18 +98,11 @@ export async function logLineRange(
       );
     }
   }
-  // Only reachable through a cast: LogLineRangeOpts leaves these keys out.
+  // Only reachable through a cast: LogLineRangeOpts leaves these keys out. The ref selectors are
+  // passed on: Git decides from the repository whether they name one commit to dig from.
   const loose = opts as Record<string, unknown> | undefined;
-  for (const key of ['all', 'branches', 'tags', 'remotes', 'follow'] as const) {
-    const value = loose?.[key];
-    if (value === true || (key !== 'all' && key !== 'follow' && typeof value === 'string')) {
-      throw new GitArgumentError(`logLineRange: ${key} is not accepted with line ranges`);
-    }
-  }
-  // exclude is passed on: with no selector before it, Git ignores it, as log() describes.
-  const glob = loose?.glob;
-  if (Array.isArray(glob) ? glob.length > 0 : glob !== undefined) {
-    throw new GitArgumentError('logLineRange: glob is not accepted with line ranges');
+  if (loose?.follow === true) {
+    throw new GitArgumentError('logLineRange: follow is not accepted with line ranges');
   }
   const paths = loose?.paths;
   if (Array.isArray(paths) ? paths.length > 0 : paths !== undefined) {
