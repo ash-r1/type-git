@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, git, present } from './helpers.js';
+import { active, contract, equal, git, present } from './helpers.js';
 
 export const fetchConstraints = [
   {
@@ -150,6 +150,33 @@ export const fetchConstraints = [
     required: [{ key: 'refspec', test: 'sent' }],
     origin: 'git',
     reason: 'Git refuses --refmap without command-line refspecs.',
+    source: git('builtin/fetch.c'),
+  },
+  {
+    id: 'fetch.porcelain-recurseSubmodules-true',
+    kind: 'forbid',
+    when: [active('porcelain'), equal('recurseSubmodules', true)],
+    origin: 'git',
+    reason:
+      'Git refuses --porcelain with --recurse-submodules (porcelain ref lines of submodules would be ambiguous).',
+    source: git('builtin/fetch.c'),
+  },
+  {
+    id: 'fetch.porcelain-recurseSubmodules-yes',
+    kind: 'forbid',
+    when: [active('porcelain'), equal('recurseSubmodules', 'yes')],
+    origin: 'git',
+    reason:
+      'Git refuses --porcelain with --recurse-submodules (porcelain ref lines of submodules would be ambiguous).',
+    source: git('builtin/fetch.c'),
+  },
+  {
+    id: 'fetch.porcelain-recurseSubmodules-on-demand',
+    kind: 'forbid',
+    when: [active('porcelain'), equal('recurseSubmodules', 'on-demand')],
+    origin: 'git',
+    reason:
+      'Git refuses --porcelain with --recurse-submodules (porcelain ref lines of submodules would be ambiguous).',
     source: git('builtin/fetch.c'),
   },
 ] as const satisfies readonly Constraint[];

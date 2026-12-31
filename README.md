@@ -425,6 +425,25 @@ says why, such as `RefusedLiteral<"Git refuses this branch name (git check-ref-f
 for `branchCreate(repo, 'bad name')`. Change the value; a value that is only known at runtime is
 checked when the call runs.
 
+A push that Git rejects for some refs still rejects as a whole. `error.pushRejections()` lists
+the rejected refs with Git's reason. With `porcelain: true`, `error.pushRefUpdates()` and
+`error.fetchRefUpdates()` list every ref line Git printed, rejected refs included, so check each
+`status`. When Git rejects a ref in an `atomic` fetch, it updates none of the refs, although it
+printed lines for the ones it would have updated. A call that was cancelled or killed may stop
+after Git updated its refs, so read the refs themselves to know. They read the error's output and
+run no Git:
+
+```typescript
+try {
+  await git.push(repo, { remote: 'origin', refspec: ['main', 'topic'], porcelain: true });
+} catch (error) {
+  if (!(error instanceof GitError)) throw error;
+  for (const update of error.pushRefUpdates()) {
+    console.log(update.ref, update.status, update.reason); // 'refs/heads/main' 'rejected' 'fetch first'
+  }
+}
+```
+
 ### Audit Mode
 
 Track all Git command executions for logging, debugging, or monitoring:

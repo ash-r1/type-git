@@ -20,8 +20,18 @@ import {
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
-import { type GitPushRejection, parsePushRejections } from './push-rejection.js';
-import { redactArgv, redactMessageUrls, redactText } from './redact.js';
+import {
+  type GitPushRejection,
+  parsePorcelainPushRejections,
+  parsePushRejections,
+} from './push-rejection.js';
+import { commandIndex, redactArgv, redactMessageUrls, redactText } from './redact.js';
+import {
+  type FetchRefUpdate,
+  type PushRefUpdate,
+  parseFetchPorcelain,
+  parsePushPorcelain,
+} from './transfer-porcelain.js';
 
 // =============================================================================
 // Branded Types for Type Safety
@@ -391,6 +401,9 @@ function rawStderr(error: GitError): string {
   return RAW_STDERR.get(error) ?? error.context.stderr ?? '';
 }
 
+/** The command a {@link GitError} ran with `--porcelain`, read from its argv before redaction. */
+const PORCELAIN_COMMAND = new WeakMap<object, string | undefined>();
+
 /**
  * Git error with detailed context
  */
@@ -411,6 +424,8 @@ export class GitError extends Error {
     super(redactText(message));
     this.name = 'GitError';
     RAW_STDERR.set(this, context.stderr ?? '');
+    // Read before redaction, which hides every word after a bare `-c http.extraHeader`
+    PORCELAIN_COMMAND.set(this, porcelainCommand(context.argv));
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
@@ -585,8 +600,10 @@ export class GitError extends Error {
 
   /**
    * The refs that a failed `push` reports as rejected (` ! [rejected] main -> main
-   * (non-fast-forward)`, ` ! [remote rejected] ...`), read from `stderr`; empty for any other
-   * error. `category` is unchanged by this check: a non-fast-forward rejection stays `unknown`.
+   * (non-fast-forward)`, ` ! [remote rejected] ...`), read from `stderr`, or with
+   * `porcelain: true` from Git's porcelain lines on `stdout` (where `ref` and `source` are full
+   * ref names, `refs/heads/main`); empty for any other error. `category` is unchanged by this
+   * check: a non-fast-forward rejection stays `unknown`.
    * The remote's messages are copied into these lines, so a remote can also make up entries:
    * treat them as data the remote controls.
    *
@@ -603,8 +620,16 @@ export class GitError extends Error {
    * ```
    */
   public pushRejections(): GitPushRejection[] {
-    // Parsed from the stderr Git wrote, then given the redaction of `context.stderr`.
-    return parsePushRejections(rawStderr(this)).map((rejection) => ({
+    // Parsed from the stderr Git wrote, then given the redaction of `context.stderr`. With
+    // `porcelain: true` Git writes the status lines to stdout instead.
+    const fromStderr = parsePushRejections(rawStderr(this));
+    const rejections =
+      fromStderr.length > 0
+        ? fromStderr
+        : parsePorcelainPushRejections(
+            porcelainRun(this, 'push') ? (this.context.stdout ?? '') : '',
+          );
+    return rejections.map((rejection) => ({
       ...rejection,
       reason: redactText(rejection.reason),
       ...(rejection.source !== undefined ? { source: redactText(rejection.source) } : {}),
@@ -618,6 +643,76 @@ export class GitError extends Error {
   public isPushRejected(): boolean {
     return this.pushRejections().length > 0;
   }
+
+  /**
+   * The ref lines of a failed `fetch(repo, { porcelain: true })`, read from the error's output
+   * without running Git: the lines Git printed for the refs it updated, and for the ones it
+   * rejected (`status: 'rejected'`; Git prints no reason for them). Empty for any other error.
+   * When Git rejects a ref in an `atomic` fetch, it updates none of the refs, although it printed
+   * lines for the ones that would have been updated. A cancelled or killed call may stop after Git
+   * updated its refs, so read the refs themselves to know.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await fetch(repo, { remote: 'origin', porcelain: true });
+   * } catch (e) {
+   *   const updates = e instanceof GitError ? e.fetchRefUpdates() : [];
+   *   const rejected = updates.filter((u) => u.status === 'rejected').map((u) => u.ref);
+   * }
+   * ```
+   */
+  public fetchRefUpdates(): FetchRefUpdate[] {
+    if (!porcelainRun(this, 'fetch')) {
+      return [];
+    }
+    // A parallel fetch of several remotes sends each remote's ref lines to stderr
+    return parseFetchPorcelain(this.context.stdout ?? '', this.context.stderr ?? '');
+  }
+
+  /**
+   * The ref lines of a failed `push(repo, { porcelain: true })`, read from the error's output
+   * without running Git: the refs Git updated and the rejected ones with their reason, for each
+   * push URL. Empty for any other error.
+   *
+   * @example
+   * ```typescript
+   * try {
+   *   await push(repo, { remote: 'origin', refspec: ['main', 'topic'], porcelain: true });
+   * } catch (e) {
+   *   const updates = e instanceof GitError ? e.pushRefUpdates() : [];
+   *   const pushed = updates.filter((u) => u.status !== 'rejected').map((u) => u.ref);
+   * }
+   * ```
+   */
+  public pushRefUpdates(): PushRefUpdate[] {
+    if (!porcelainRun(this, 'push')) {
+      return [];
+    }
+    return parsePushPorcelain(this.context.stdout ?? '');
+  }
+}
+
+/**
+ * The command word of `argv` (`git [<global options>] <command> ...`, with any Git binary name)
+ * when `--porcelain` follows it, else `undefined`. Only the command word counts, so a refspec
+ * named `push` does not.
+ */
+function porcelainCommand(argv: readonly string[] | undefined): string | undefined {
+  // argv[0] is the Git binary, whatever its name (even `config` or `submodule`)
+  const index = argv ? commandIndex(argv, 1) : -1;
+  return index !== -1 && argv?.includes('--porcelain', index + 1) ? argv[index] : undefined;
+}
+
+/**
+ * Whether `error` ran `command` with `--porcelain`; an object that is not the error itself (a
+ * `Proxy` around it) is read from its redacted argv.
+ */
+function porcelainRun(error: GitError, command: string): boolean {
+  const known = PORCELAIN_COMMAND.has(error)
+    ? PORCELAIN_COMMAND.get(error)
+    : porcelainCommand(error.context.argv);
+  return known === command;
 }
 
 /**

@@ -1,6 +1,11 @@
 // Ways callers use option types that must keep type-checking when the rule expansion
 // behind CheckedOptions changes (annotated values, wrappers, Parameters, function values).
-import type { LfsMigrateImportOpts, PushOpts, WorktreeRepo } from '../../src/core/repo.js';
+import type {
+  FetchOpts,
+  LfsMigrateImportOpts,
+  PushOpts,
+  WorktreeRepo,
+} from '../../src/core/repo.js';
 import * as main from '../../src/index.js';
 import * as lfs from '../../src/lfs/index.js';
 
@@ -35,6 +40,10 @@ const pushFn = git.push;
 void pushFn(repo, { remote: 'origin' });
 const pushFns: Array<(r: WorktreeRepo, o?: PushOpts) => Promise<void>> = [git.push];
 void pushFns;
+const fetchFns: Array<(r: WorktreeRepo, o?: FetchOpts) => Promise<void>> = [git.fetch];
+void fetchFns;
+const pushResult: ReturnType<typeof git.push> = Promise.resolve();
+void pushResult;
 async function run<A extends unknown[]>(f: (...a: A) => Promise<void>, ...args: A) {
   await f(...args);
 }

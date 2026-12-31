@@ -44,8 +44,8 @@ git.status(repo, opts?): Promise<StatusPorcelain>;
 git.log(repo, opts?): Promise<Commit[]>;
 git.add(repo, paths, opts?): Promise<void>;
 git.commit(repo, opts?): Promise<CommitOutput>; // { raw }; commitEx() returns CommitResult
-git.fetch(repo, opts?): Promise<void>;
-git.push(repo, opts?): Promise<void>;
+git.fetch(repo, opts?): Promise<void>; // with porcelain: true, FetchRefUpdate[]
+git.push(repo, opts?): Promise<void>; // with porcelain: true, PushRefUpdate[]
 git.pull(repo, opts?): Promise<void>;
 git.raw(repo, argv, opts?): Promise<RawResult>;
 ```
@@ -76,6 +76,9 @@ class GitError extends Error {
   isRetryable(): boolean;
   needsAuthentication(): boolean;
   isLockConflict(): boolean;
+  pushRejections(): GitPushRejection[];
+  pushRefUpdates(): PushRefUpdate[]; // a failed push with porcelain: true
+  fetchRefUpdates(): FetchRefUpdate[]; // a failed fetch with porcelain: true
   // ...
 }
 ```
@@ -173,6 +176,42 @@ await git.logLineRange(repo, [':main:src/main.c', '/^export/,+5:src/index.ts'], 
 
 Git digs the ranges from one commit, so `ref` is that commit or a range with one positive end,
 and the options `all` and `paths` are not accepted.
+
+### Ref updates of fetch and push
+
+With `porcelain: true`, `fetch` and `push` run Git with `--porcelain` and return the refs Git
+reports, one entry per line. `git fetch --porcelain` needs Git 2.41 or later; an older Git refuses
+the option and the call throws its `GitError`. `fetch` lists unchanged refs only with `verbose`;
+`push` always lists them. With `quiet` Git lists nothing unless the push fails.
+
+```typescript
+const fetched = await git.fetch(repo, { remote: 'origin', porcelain: true });
+// [{ status: 'fast-forward', oldOid: '1a2b…', newOid: '5d6e…', ref: 'refs/remotes/origin/main' }]
+const pushed = await git.push(repo, { remote: 'origin', refspec: 'main', porcelain: true });
+// [{ url: '…', status: 'fast-forward', source: 'refs/heads/main', ref: 'refs/heads/main',
+//    summary: '1a2b3c4..5d6e7f8' }]
+```
+
+A rejected push still throws; `pushRejections()` reads the rejected refs from the porcelain lines
+(with full ref names). A fetch that Git rejects for a ref (a non-fast-forward or a tag it would
+clobber) throws too; Git prints no reason for it. When only some refs fail, `pushRefUpdates()`
+and `fetchRefUpdates()` on the error list every ref line, updated and rejected, from the error's
+output without running Git. When Git rejects a ref in an `atomic` fetch, it updates none of the
+refs, although it printed lines for the ones it would have updated; a call that was cancelled or
+killed may stop after Git updated its refs, so read the refs themselves to know:
+
+```typescript
+try {
+  const refspec = ['main:refs/remotes/origin/main', 'side:side'];
+  await git.fetch(repo, { remote: 'origin', refspec, porcelain: true });
+} catch (error) {
+  if (!(error instanceof git.GitError)) throw error;
+  const rejected = error.fetchRefUpdates().filter((u) => u.status === 'rejected');
+}
+```
+
+Git refuses `fetch --porcelain` with submodule recursion, so the types and
+the call refuse `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'`.
 
 ## Function Index
 

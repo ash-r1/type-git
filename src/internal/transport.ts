@@ -8,7 +8,8 @@ import {
   checkedString,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { FetchOpts, PushOpts } from '../core/repo.js';
+import type { FetchOpts, FetchRefUpdate, PushOpts, PushRefUpdate } from '../core/repo.js';
+import { parseFetchPorcelain, parsePushPorcelain } from '../core/transfer-porcelain.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 import { EXEC_OPTION_KEYS, optionKeys, refusedKeys, snapshotOptions } from './options-snapshot.js';
@@ -34,6 +35,7 @@ const FETCH_OPTION_KEYS = [
     pruneTags: true,
     recurseSubmodules: true,
     dryRun: true,
+    porcelain: true,
     writeFetchHead: true,
     keep: true,
     updateHeadOk: true,
@@ -62,7 +64,7 @@ export async function fetch(
   runner: CliRunner,
   context: ExecutionContext,
   options?: FetchOpts & ExecOpts,
-): Promise<void> {
+): Promise<FetchRefUpdate[] | undefined> {
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, FETCH_OPTION_KEYS);
   // Check operands before option probes can spawn Git.
@@ -185,6 +187,11 @@ export async function fetch(
     args.push('--dry-run');
   }
 
+  // Ref updates on stdout, one line per ref (parsed into the result)
+  if (opts?.porcelain) {
+    args.push('--porcelain');
+  }
+
   // FETCH_HEAD writing
   if (opts?.writeFetchHead === false) {
     args.push('--no-write-fetch-head');
@@ -288,10 +295,12 @@ export async function fetch(
 
   args.push(...refspecs);
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress: opts?.onProgress,
   });
+  // A parallel fetch of several remotes writes each remote's ref lines to stderr
+  return opts?.porcelain ? parseFetchPorcelain(result.stdout, result.stderr) : undefined;
 }
 
 /** `--server-option=<option>` for each server option (protocol v2). */
@@ -320,7 +329,7 @@ export async function push(
   runner: CliRunner,
   context: ExecutionContext,
   opts?: PushOpts & ExecOpts,
-): Promise<void> {
+): Promise<PushRefUpdate[] | undefined> {
   validateOptions('push', opts);
   const lease = opts?.forceWithLease;
   // Git 2.98 refuses a lease whose ref is not a valid ref name; earlier releases silently ignore
@@ -341,6 +350,8 @@ export async function push(
   const progress = opts?.progress;
   const onProgress = opts?.onProgress;
   const onLfsProgress = opts?.onLfsProgress;
+  // Read once, so the argv and the result follow the same value
+  const porcelain = opts?.porcelain;
   if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
   } else if (progress === false) {
@@ -408,6 +419,11 @@ export async function push(
   // Dry run
   if (opts?.dryRun) {
     args.push('--dry-run');
+  }
+
+  // Ref updates on stdout, one line per ref (parsed into the result)
+  if (porcelain) {
+    args.push('--porcelain');
   }
 
   // Submodule recursion
@@ -505,11 +521,12 @@ export async function push(
     args.push(...checkedOperands('push', 'refspec', refspecs));
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress,
     onLfsProgress,
   });
+  return porcelain ? parsePushPorcelain(result.stdout) : undefined;
 }
 
 /** The fetch remote, refused when empty: Git 2.56 and later fetch nothing and still exit 0. */

@@ -660,6 +660,8 @@ export type LogFilesEntry = Commit & {
   files: DiffEntry[];
 };
 
+export type { FetchRefUpdate, PushRefUpdate } from './transfer-porcelain.js';
+
 /**
  * Options for git fetch
  */
@@ -735,6 +737,14 @@ export type FetchOpts = CheckedOptions<
     recurseSubmodules?: boolean | 'yes' | 'on-demand' | 'no';
     /** Dry run - show what would be done without making changes */
     dryRun?: boolean;
+    /**
+     * Return the ref updates as a list (`--porcelain`): `fetch()` then resolves with one
+     * {@link FetchRefUpdate} per ref Git updated, in Git's order. Needs Git 2.41 or later; older
+     * Git exits with "unknown option `porcelain'". Git lists unchanged refs only with `verbose`
+     * and nothing with `quiet`, and refuses it with submodule fetching on (`recurseSubmodules`
+     * `true`, `'yes'` or `'on-demand'`).
+     */
+    porcelain?: boolean;
     /** Allow updating FETCH_HEAD. `false` (`--no-write-fetch-head`) needs Git 2.29 or later. */
     writeFetchHead?: boolean;
     /** Keep downloaded pack */
@@ -879,6 +889,14 @@ export type PushOpts = CheckedOptions<
     deleteRefs?: boolean;
     /** Dry run - show what would be pushed without pushing */
     dryRun?: boolean;
+    /**
+     * Return the ref updates as a list (`--porcelain`): `push()` then resolves with one
+     * {@link PushRefUpdate} per ref and push URL, in Git's order, up-to-date refs included. Git
+     * lists nothing with `quiet` unless the push fails.
+     * When a ref is rejected Git still exits 1 and `push()` rejects with a `GitError` whose
+     * `pushRejections()` reads the rejected refs from Git's porcelain lines.
+     */
+    porcelain?: boolean;
     /**
      * Force only if the remote tip is included in local history. `'no'` passes
      * `--no-force-if-includes`, overriding `push.useForceIfIncludes`; `false` passes nothing and
