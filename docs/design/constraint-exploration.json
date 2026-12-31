@@ -1460,7 +1460,7 @@
     },
     "total": "24793904265554659737600",
     "accepted": "17650716311916576000",
-    "nodes": 370,
+    "nodes": 308,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
@@ -1479,9 +1479,7 @@
       "fetch.deepen-range": "{\"deepen\":-1}",
       "fetch.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
       "fetch.refmap-refspec": "{\"refmap\":\"\"}",
-      "fetch.porcelain-recurseSubmodules-true": "{\"porcelain\":true,\"recurseSubmodules\":true}",
-      "fetch.porcelain-recurseSubmodules-yes": "{\"porcelain\":true,\"recurseSubmodules\":\"yes\"}",
-      "fetch.porcelain-recurseSubmodules-on-demand": "{\"porcelain\":true,\"recurseSubmodules\":\"on-demand\"}"
+      "fetch.porcelain-recurseSubmodules": "{\"porcelain\":true,\"recurseSubmodules\":true}"
     }
   },
   {

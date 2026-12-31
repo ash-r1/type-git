@@ -19,14 +19,15 @@ import { push as pushRepository } from '../internal/transport.js';
  * //    summary: '[new branch]' }]
  * ```
  */
-export function push(
-  repo: Repo,
-  opts: PushOpts & { porcelain: true } & ExecOpts,
-): Promise<PushRefUpdate[]>;
+// Without porcelain first: the common call matches the first overload and checks its options once
 export function push(
   repo: Repo,
   opts?: PushOpts & { porcelain?: false | undefined } & ExecOpts,
 ): Promise<undefined>;
+export function push(
+  repo: Repo,
+  opts: PushOpts & { porcelain: true } & ExecOpts,
+): Promise<PushRefUpdate[]>;
 export function push(repo: Repo, opts?: PushOpts & ExecOpts): Promise<PushRefUpdate[] | undefined>;
 // Last, so that `push` as a value still fits a function type that returns `Promise<void>` (a type
 // that ignores the result) and `ReturnType<typeof push>` stays `Promise<void>`; a call never

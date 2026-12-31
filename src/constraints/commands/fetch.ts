@@ -163,27 +163,14 @@ export const fetchConstraints = [
     source: git('builtin/fetch.c'),
   },
   {
-    id: 'fetch.porcelain-recurseSubmodules-true',
-    kind: 'forbid',
-    when: [active('porcelain'), equal('recurseSubmodules', true)],
-    origin: 'git',
-    reason:
-      'Git refuses --porcelain with --recurse-submodules (porcelain ref lines of submodules would be ambiguous).',
-    source: git('builtin/fetch.c'),
-  },
-  {
-    id: 'fetch.porcelain-recurseSubmodules-yes',
-    kind: 'forbid',
-    when: [active('porcelain'), equal('recurseSubmodules', 'yes')],
-    origin: 'git',
-    reason:
-      'Git refuses --porcelain with --recurse-submodules (porcelain ref lines of submodules would be ambiguous).',
-    source: git('builtin/fetch.c'),
-  },
-  {
-    id: 'fetch.porcelain-recurseSubmodules-on-demand',
-    kind: 'forbid',
-    when: [active('porcelain'), equal('recurseSubmodules', 'on-demand')],
+    id: 'fetch.porcelain-recurseSubmodules',
+    kind: 'conflicts',
+    when: active('porcelain'),
+    others: [
+      equal('recurseSubmodules', true),
+      equal('recurseSubmodules', 'yes'),
+      equal('recurseSubmodules', 'on-demand'),
+    ],
     origin: 'git',
     reason:
       'Git refuses --porcelain with --recurse-submodules (porcelain ref lines of submodules would be ambiguous).',

@@ -18,14 +18,15 @@ import { fetch as fetchRepository } from '../internal/transport.js';
  * // [{ status: 'fast-forward', oldOid: '1a2b…', newOid: '5d6e…', ref: 'refs/remotes/origin/main' }]
  * ```
  */
-export function fetch(
-  repo: Repo,
-  opts: FetchOpts & { porcelain: true } & ExecOpts,
-): Promise<FetchRefUpdate[]>;
+// Without porcelain first: the common call matches the first overload and checks its options once
 export function fetch(
   repo: Repo,
   opts?: FetchOpts & { porcelain?: false | undefined } & ExecOpts,
 ): Promise<undefined>;
+export function fetch(
+  repo: Repo,
+  opts: FetchOpts & { porcelain: true } & ExecOpts,
+): Promise<FetchRefUpdate[]>;
 export function fetch(
   repo: Repo,
   opts?: FetchOpts & ExecOpts,
