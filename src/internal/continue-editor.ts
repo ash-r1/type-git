@@ -2,10 +2,11 @@ import type { ExecutionContext } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 
 /**
- * Leading `git -c` option for `merge --continue` and `rebase --continue`.
+ * Leading `git -c` option for `merge --continue`, `rebase --continue`, `cherry-pick --continue`
+ * and `revert --continue`.
  *
- * Both commit through an editor for the prepared message, and a library call has no terminal
- * for one. `core.editor=:` makes Git skip the editor and commit the message as prepared, as when
+ * All of them commit through an editor for the prepared message, and a library call has no
+ * terminal for one. `core.editor=:` makes Git skip the editor and commit the message as prepared, as when
  * it is saved unchanged. Only a `GIT_EDITOR` passed in the environment still runs;
  * `core.editor`, `VISUAL` and `EDITOR` are not used.
  */

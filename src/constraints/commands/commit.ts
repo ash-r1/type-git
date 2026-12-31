@@ -34,7 +34,7 @@ export const commitConstraints = [
     removed: true,
     origin: 'type-git',
     reason:
-      'dryRun prints status output instead of committing (use raw()); editor interaction is not supported.',
+      'dryRun prints status output instead of committing (use commitDryRun()); editor interaction is not supported.',
     source: contract,
   },
   {
@@ -89,4 +89,54 @@ export const commitConstraints = [
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
   },
   { ...pathspecFileNulRequiresFile('commit', 'builtin/commit.c'), typedByOptionType: true },
+] as const satisfies readonly Constraint[];
+
+/**
+ * `commitDryRun()` runs `git commit --dry-run` with the options of `commit()` that choose what
+ * would be committed, so Git refuses the same combinations of them.
+ */
+export const commitDryRunConstraints = [
+  {
+    id: 'commitDryRun.include-only-all',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
+    kind: 'exclusive',
+    keys: ['include', 'only', 'all'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: git('builtin/commit.c'),
+  },
+  {
+    id: 'commitDryRun.all-pathspec-file',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
+    kind: 'exclusive',
+    keys: ['all', 'pathspecFromFile'],
+    origin: 'git',
+    reason: 'Commit --all cannot use a pathspec file.',
+    source: git('builtin/commit.c'),
+  },
+  {
+    id: 'commitDryRun.include-paths',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
+    kind: 'requiresAny',
+    when: active('include'),
+    choices: [
+      { key: 'paths', test: 'nonempty' },
+      { key: 'pathspecFromFile', test: 'nonempty' },
+    ],
+    origin: 'git',
+    reason: 'Git dies with "No paths with --include/--only does not make sense."',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
+  },
+  {
+    id: 'commitDryRun.paths',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
+    kind: 'conflicts',
+    when: { key: 'paths', test: 'nonempty' },
+    others: [active('all'), { key: 'pathspecFromFile', test: 'nonempty' }],
+    origin: 'git',
+    reason:
+      'Git refuses command-line paths with -a ("paths ... with -a does not make sense") and with a nonempty pathspec file.',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
+  },
+  { ...pathspecFileNulRequiresFile('commitDryRun', 'builtin/commit.c'), typedByOptionType: true },
 ] as const satisfies readonly Constraint[];

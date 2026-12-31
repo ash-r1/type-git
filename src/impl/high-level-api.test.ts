@@ -2,7 +2,7 @@
  * Tests for High-level API implementations
  */
 
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -348,6 +348,87 @@ describe('High-level API', () => {
   });
 
   describe('commit', () => {
+    it('shows what would be committed with commitDryRun, as git commit --dry-run', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      expect(await tg.commitDryRun(repo)).toEqual({ committable: false, entries: [] });
+
+      await writeFile(join(repoPath, 'README.md'), 'changed');
+      await writeFile(join(repoPath, 'new.txt'), 'new');
+      await tg.raw(repo, ['mv', 'README.md', 'MOVED.md']);
+      await writeFile(join(repoPath, 'MOVED.md'), 'changed again');
+      const staged = await tg.commitDryRun(repo);
+      expect(staged.committable).toBe(true);
+      expect(staged.entries).toEqual([
+        { path: 'MOVED.md', index: 'R', workdir: 'M', originalPath: 'README.md' },
+        { path: 'new.txt', index: '?', workdir: '?' },
+      ]);
+      expect((await tg.commitDryRun(repo, { untrackedFiles: 'no' })).entries).toHaveLength(1);
+      const all = await tg.commitDryRun(repo, { all: true, untrackedFiles: 'no' });
+      // The rewritten file no longer pairs with the old one.
+      expect(all.entries).toEqual([
+        { path: 'MOVED.md', index: 'A', workdir: '.' },
+        { path: 'README.md', index: 'D', workdir: '.' },
+      ]);
+      // Nothing was committed.
+      expect((await tg.raw(repo, ['rev-list', '--count', 'HEAD'])).stdout.trim()).toBe('1');
+    });
+
+    it('refuses the commitDryRun combinations Git refuses, and throws on other failures', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await expect(
+        // @ts-expect-error -- Git refuses paths with -a
+        tg.commitDryRun(repo, { all: true, paths: ['README.md'] }),
+      ).rejects.toThrow(GitArgumentError);
+      // @ts-expect-error -- include needs paths or a pathspec file
+      await expect(tg.commitDryRun(repo, { include: true })).rejects.toThrow(GitArgumentError);
+      await expect(tg.commitDryRun(repo, { paths: ['missing.txt'] })).rejects.toThrow(GitError);
+      // The error line is recognised also when Git would print translated messages.
+      const localized = {
+        ...git,
+        localizedMessages: true,
+        env: { LANGUAGE: 'de', LANG: 'de_DE.UTF-8', LC_ALL: 'de_DE.UTF-8' },
+      };
+      const localRepo = await tg.openRepo(localized, repoPath);
+      await expect(tg.commitDryRun(localRepo, { paths: ['missing.txt'] })).rejects.toThrow(
+        GitError,
+      );
+      // Nothing to amend on an unborn branch: Git dies (exit 128).
+      const unborn = await tg.init(git, join(tempDir, 'unborn'));
+      if (!('workdir' in unborn)) {
+        throw new Error('Expected worktree repo');
+      }
+      await expect(tg.commitDryRun(unborn, { amend: true })).rejects.toThrow(GitError);
+    });
+
+    it('lists unmerged paths in commitDryRun with the exit code Git gives', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await tg.raw(repo, ['switch', '-c', 'side']);
+      await writeFile(join(repoPath, 'README.md'), 'side');
+      await tg.raw(repo, ['commit', '-am', 'side']);
+      await tg.raw(repo, ['switch', '-']);
+      await writeFile(join(repoPath, 'README.md'), 'main');
+      await tg.raw(repo, ['commit', '-am', 'main']);
+      await expect(tg.merge(repo, 'side')).rejects.toThrow(GitError);
+
+      const unmerged = await tg.commitDryRun(repo);
+      expect(unmerged.committable).toBe(false);
+      expect(unmerged.entries).toEqual([
+        expect.objectContaining({ path: 'README.md', index: 'U', workdir: 'U' }),
+      ]);
+      // Another staged change makes Git answer committable, unmerged paths or not.
+      await writeFile(join(repoPath, 'new.txt'), 'new');
+      await tg.add(repo, 'new.txt');
+      const mixed = await tg.commitDryRun(repo);
+      expect(mixed.committable).toBe(true);
+      expect(mixed.entries.map((entry) => `${entry.index}${entry.workdir} ${entry.path}`)).toEqual([
+        'UU README.md',
+        'A. new.txt',
+      ]);
+    });
+
     it('commits only the listed paths, as git commit -- <paths>', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
@@ -466,6 +547,67 @@ describe('High-level API', () => {
   });
 
   describe('diff', () => {
+    it('gives paths relative to a directory with relative, as git diff --relative', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await mkdir(join(repoPath, 'sub'));
+      await mkdir(join(repoPath, 'subway'));
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'a');
+      await writeFile(join(repoPath, 'subway', 'b.txt'), 'b');
+      await tg.add(repo, ['sub/a.txt', 'subway/b.txt']);
+      await tg.raw(repo, ['commit', '-m', 'dirs']);
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'a2');
+      await writeFile(join(repoPath, 'subway', 'b.txt'), 'b2');
+      await writeFile(join(repoPath, 'README.md'), 'changed');
+
+      const sub = await tg.openRepo(git, join(repoPath, 'sub'));
+      expect(await tg.diff(sub, undefined, { nameOnly: true })).toEqual([
+        'README.md',
+        'sub/a.txt',
+        'subway/b.txt',
+      ]);
+      expect(await tg.diff(sub, undefined, { nameOnly: true, relative: true })).toEqual(['a.txt']);
+      expect(await tg.diff(repo, undefined, { nameOnly: true, relative: 'sub/' })).toEqual([
+        'a.txt',
+      ]);
+      // Git matches the string as a plain prefix.
+      expect(await tg.diff(repo, undefined, { nameOnly: true, relative: 'sub' })).toEqual([
+        'a.txt',
+        'way/b.txt',
+      ]);
+      expect(await tg.diff(repo, undefined, { nameOnly: true, relative: '' })).toHaveLength(3);
+      const ex = await tg.diffEx(sub, undefined, { relative: true });
+      expect(ex.files.map((f) => f.path)).toEqual(['a.txt']);
+    });
+
+    it('pairs the counts of an unmerged path with relative, which Git prints from the top', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await mkdir(join(repoPath, 'sub'));
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'base\n');
+      await tg.add(repo, 'sub/a.txt');
+      await tg.raw(repo, ['commit', '-m', 'base']);
+      const main = (await tg.raw(repo, ['symbolic-ref', '--short', 'HEAD'])).stdout.trim();
+      await tg.raw(repo, ['checkout', '-b', 'other']);
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'other\n');
+      await tg.raw(repo, ['commit', '-am', 'other']);
+      await tg.raw(repo, ['checkout', main]);
+      await writeFile(join(repoPath, 'sub', 'a.txt'), 'main\n');
+      await tg.raw(repo, ['commit', '-am', 'main']);
+      await tg.raw(repo, ['merge', 'other']);
+
+      const sub = await tg.openRepo(git, join(repoPath, 'sub'));
+      for (const relative of [true, 'sub/'] as const) {
+        const handle = relative === true ? sub : repo;
+        const { files } = await tg.diffEx(handle, undefined, { relative });
+        expect(files.map((f) => [f.status, f.path])).toEqual([
+          ['U', 'a.txt'],
+          ['M', 'a.txt'],
+        ]);
+        expect(files[0]).toMatchObject({ additions: 0, deletions: 0 });
+      }
+    });
+
     it('should show diff of working tree changes', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
@@ -578,6 +720,84 @@ describe('High-level API', () => {
       expect((await tg.raw(repo, ['diff', '--cached', '--name-only'])).stdout).toBe('a.txt\n');
       await tg.reset(repo, 'HEAD', { mode: 'mixed', paths: ['a.txt'] });
       expect((await tg.raw(repo, ['diff', '--cached', '--name-only'])).stdout).toBe('');
+    });
+  });
+
+  describe('cherryPick and revert control actions', () => {
+    it('continue and abort without commits, as git cherry-pick --continue', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await tg.raw(repo, ['switch', '-c', 'side']);
+      await writeFile(join(repoPath, 'README.md'), 'side');
+      await tg.raw(repo, ['commit', '-am', 'side']);
+      await tg.raw(repo, ['switch', '-']);
+      await writeFile(join(repoPath, 'README.md'), 'main');
+      await tg.raw(repo, ['commit', '-am', 'main']);
+
+      await expect(tg.cherryPick(repo, 'side')).rejects.toThrow(GitError);
+      await writeFile(join(repoPath, 'README.md'), 'resolved');
+      await tg.add(repo, 'README.md');
+      await tg.cherryPick(repo, { continue: true });
+      expect((await tg.raw(repo, ['log', '-1', '--format=%s'])).stdout).toBe('side\n');
+
+      await expect(tg.revert(repo, 'HEAD~1')).rejects.toThrow(GitError);
+      await tg.revert(repo, { abort: true });
+      expect((await tg.raw(repo, ['status', '--porcelain'])).stdout).toBe('');
+      // Continuing commits the prepared message without an editor, also on Git 2.25.
+      await expect(tg.revert(repo, 'HEAD~1')).rejects.toThrow(GitError);
+      await writeFile(join(repoPath, 'README.md'), 'reverted');
+      await tg.add(repo, 'README.md');
+      await tg.revert(repo, { continue: true });
+      expect((await tg.raw(repo, ['log', '-1', '--format=%s'])).stdout).toMatch(/^Revert "main"/);
+      // The commits form still takes the control options.
+      await expect(tg.cherryPick(repo, [], { continue: true })).rejects.toThrow(GitError);
+      await expect(
+        // @ts-expect-error -- the control form takes its options once
+        tg.cherryPick(repo, { continue: true }, { quit: true }),
+      ).rejects.toThrow(GitArgumentError);
+    });
+
+    it('continue and skip open no editor for a sequence started with edit', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      // An editor that fails, so a step that opens one fails the call.
+      await tg.raw(repo, ['config', 'core.editor', 'false']);
+      await tg.raw(repo, ['switch', '-c', 'side']);
+      await writeFile(join(repoPath, 'README.md'), 'side');
+      await tg.raw(repo, ['commit', '-am', 'side one']);
+      await writeFile(join(repoPath, 'two.txt'), 'two');
+      await tg.add(repo, 'two.txt');
+      await tg.raw(repo, ['commit', '-m', 'side two']);
+      await writeFile(join(repoPath, 'three.txt'), 'three');
+      await tg.add(repo, 'three.txt');
+      await tg.raw(repo, ['commit', '-m', 'side three']);
+      await tg.raw(repo, ['switch', '-']);
+      await writeFile(join(repoPath, 'README.md'), 'main');
+      await tg.raw(repo, ['commit', '-am', 'main']);
+
+      await expect(tg.cherryPick(repo, ['side~2', 'side~1'], { edit: true })).rejects.toThrow(
+        GitError,
+      );
+      await writeFile(join(repoPath, 'README.md'), 'resolved');
+      await tg.add(repo, 'README.md');
+      await tg.cherryPick(repo, { continue: true });
+      expect((await tg.raw(repo, ['log', '-2', '--format=%s'])).stdout).toBe(
+        'side two\nside one\n',
+      );
+
+      await tg.raw(repo, ['reset', '--hard', 'main']);
+      await expect(tg.cherryPick(repo, ['side~2', 'side'], { edit: true })).rejects.toThrow(
+        GitError,
+      );
+      await tg.cherryPick(repo, { skip: true });
+      expect((await tg.raw(repo, ['log', '-1', '--format=%s'])).stdout).toBe('side three\n');
+
+      await tg.raw(repo, ['reset', '--hard', 'main']);
+      await expect(tg.cherryPick(repo, ['side~2', 'side'])).rejects.toThrow(GitError);
+      await tg.cherryPick(repo, { quit: true });
+      expect(
+        (await tg.raw(repo, ['rev-parse', '-q', '--verify', 'CHERRY_PICK_HEAD'])).exitCode,
+      ).toBe(1);
     });
   });
 

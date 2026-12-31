@@ -39,6 +39,7 @@ export { cherry } from './functions/cherry.js';
 export { cherryPick } from './functions/cherry-pick.js';
 export { clean } from './functions/clean.js';
 export { commit } from './functions/commit.js';
+export { commitDryRun } from './functions/commit-dry-run.js';
 export {
   configAdd,
   configGet,

@@ -159,7 +159,7 @@ The inventory is the explicit list. Current categories are:
   result contract.
 - Unrepresentable results or operands: URL/symbolic-ref output in a ref-list API,
   log decorations/statistics in `Commit[]`, names-only config in key/value entries,
-  dry-run commit in a completed-commit result, and multi-remote/no-index operand
+  dry-run commit in a completed-commit result (`commitDryRun()` has its own), and multi-remote/no-index operand
   forms not expressed by the current methods. These remain available via `raw()`.
 - Editor/terminal protocols: interactive staging, interactive rebase, and commit
   message re-editing require interaction not provided by the typed methods.

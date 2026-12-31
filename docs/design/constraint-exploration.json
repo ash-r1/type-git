@@ -2442,6 +2442,64 @@
     }
   },
   {
+    "command": "commitDryRun",
+    "type": "CommitDryRunOpts",
+    "domains": {
+      "all": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "amend": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
+      "include": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "only": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "pathspecFromFile": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "untrackedFiles": [
+        "undefined",
+        "\"no\"",
+        "\"normal\"",
+        "\"all\""
+      ]
+    },
+    "total": "11664",
+    "accepted": "4032",
+    "nodes": 63,
+    "isolatedRuleWitnesses": {
+      "commitDryRun.include-only-all": "{\"include\":true,\"only\":true,\"pathspecFromFile\":\"value\"}",
+      "commitDryRun.all-pathspec-file": "{\"all\":true,\"pathspecFromFile\":\"\"}",
+      "commitDryRun.include-paths": "{\"include\":true}",
+      "commitDryRun.paths": "{\"paths\":[\"\"],\"pathspecFromFile\":\"value\"}",
+      "commitDryRun.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
+    }
+  },
+  {
     "command": "diff",
     "type": "DiffOpts",
     "domains": {
@@ -2632,10 +2690,17 @@
         "\"base\"",
         "\"ours\"",
         "\"theirs\""
+      ],
+      "relative": [
+        "undefined",
+        "false",
+        "true",
+        "\"\"",
+        "\"value\""
       ]
     },
-    "total": "645822206753220000",
-    "accepted": "55788550416000000",
+    "total": "3229111033766100000",
+    "accepted": "278942752080000000",
     "nodes": 41,
     "isolatedRuleWitnesses": {
       "diff.diffFilter": "{\"diffFilter\":\"value\"}",

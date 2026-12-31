@@ -44,7 +44,8 @@ type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M
  * Wraps: `git -c diff.relative=false diff --no-ext-diff --no-textconv --no-color [...]`
  *
  * Paths are from the top of the working tree, and changes outside the handle's directory are
- * included, whatever `diff.relative` says; `paths` are still read from the handle's directory.
+ * included, whatever `diff.relative` says, unless `relative` asks otherwise; `paths` are still
+ * read from the handle's directory.
  * The result follows the options: `nameOnly` gives the paths, `nameStatus` gives `files` (each
  * path with its status), and otherwise `raw` is Git's output as printed for the options (the
  * patch by default, or the `stat`, `numstat`, ... text). No output format is added that was not
@@ -342,6 +343,13 @@ export async function diff(
 
   if (opts?.stage !== undefined) {
     args.push(`--${opts.stage}`);
+  }
+
+  // An explicit --relative overrides the diff.relative=false set above.
+  if (typeof opts?.relative === 'string') {
+    args.push(`--relative=${opts.relative}`);
+  } else if (opts?.relative) {
+    args.push('--relative');
   }
 
   if (target !== undefined) {

@@ -1695,8 +1695,52 @@ type CommitFileWithoutPaths = CommitNoPaths & {
 };
 
 /**
- * Commit result
+ * Options for `commitDryRun()`: the options of `commit()` that choose what would be committed.
+ * Git refuses the same combinations as for `commit()`.
  */
+export type CommitDryRunOpts = CheckedOptions<
+  {
+    /** Also take the changes of every tracked file (`--all`) */
+    all?: boolean;
+    /** Show what amending the last commit would record (`--amend`) */
+    amend?: boolean;
+    /** Paths to commit, as for `commit()` (`-- <paths>`) */
+    paths?: string[];
+    /** Stage the given paths on top of the index (`--include`) */
+    include?: boolean;
+    /** Commit only the given paths (`--only`) */
+    only?: boolean;
+    /** Read pathspecs from a file instead of `paths` */
+    pathspecFromFile?: string;
+    /** Pathspecs in `pathspecFromFile` are separated by NUL. Requires a nonempty `pathspecFromFile`. */
+    pathspecFileNul?: boolean;
+    /** Which untracked files to list (`--untracked-files`) */
+    untrackedFiles?: 'no' | 'normal' | 'all';
+  },
+  'commitDryRun'
+> &
+  CommitPathStates;
+
+/** The result of `commitDryRun()`. */
+export type CommitDryRunResult = {
+  /**
+   * Whether `git commit` with these options would record a commit (Git exits 0), rather than
+   * stop with nothing to commit (exit 1). Git answers `false` for a commit that changes nothing
+   * also when `commit()` would record it with `allowEmpty`. It is Git's exit code only: Git
+   * answers `true` when unmerged paths come with another staged change, or during a merge with
+   * nothing left unmerged, although `commit()` refuses unmerged paths. An unmerged path has
+   * `index` and `workdir` of `UU`, `AA`, `DD`, `AU`, `UA`, `DU` or `UD` in `entries` (both added
+   * and both deleted show no `U`).
+   */
+  committable: boolean;
+  /**
+   * The paths as Git lists them for the commit (its short status format): `index` is what the
+   * commit would record, `workdir` what stays only in the working tree. Codes are those of
+   * `status()` (`.` for unchanged), and paths are from the top of the working tree.
+   */
+  entries: StatusEntry[];
+};
+
 /** `commit()`: what `git commit` printed on standard output. */
 export type CommitOutput = {
   raw: string;
@@ -1810,6 +1854,15 @@ export type DiffOpts = CheckedOptions<
      * with `staged` or a target. A path that is not conflicted shows as usual.
      */
     stage?: 'base' | 'ours' | 'theirs';
+    /**
+     * Leave out changes outside a directory and give the paths relative to it (`--relative`):
+     * `true` for the handle's directory, or a string for a directory named from the top of the
+     * working tree (`--relative=<path>`). Git matches that string as a plain prefix of each
+     * path, so end a directory with `/` (`'sub/'`): `'sub'` also takes `subway/b` and gives it
+     * as `way/b`. An empty string is passed on, and Git then keeps every path from the top.
+     * Without this option the paths are always from the top, whatever `diff.relative` says.
+     */
+    relative?: boolean | string;
   },
   'diff'
 >;
@@ -1899,7 +1952,25 @@ export type DiffResult = DiffOutput | DiffNameStatus;
  * Options for concluding a merge in progress, which needs no branch: one of `abort`,
  * `continue` or `quit`.
  */
-export type MergeControlOpts = ExecOpts & ({ abort: true } | { continue: true } | { quit: true });
+export type MergeControlOpts = ExecOpts &
+  (
+    | { abort: true; continue?: undefined; quit?: undefined }
+    | { continue: true; abort?: undefined; quit?: undefined }
+    | { quit: true; abort?: undefined; continue?: undefined }
+  );
+
+/**
+ * One control action of a cherry-pick or revert in progress, for `cherryPick(repo, control)` and
+ * `revert(repo, control)`, which take no commits: `--abort`, `--continue`, `--skip` or `--quit`.
+ * Only one of them: Git refuses two together.
+ */
+export type SequencerControlOpts = ExecOpts &
+  (
+    | { abort: true; continue?: undefined; skip?: undefined; quit?: undefined }
+    | { continue: true; abort?: undefined; skip?: undefined; quit?: undefined }
+    | { skip: true; abort?: undefined; continue?: undefined; quit?: undefined }
+    | { quit: true; abort?: undefined; continue?: undefined; skip?: undefined }
+  );
 
 /**
  * Options for git merge
@@ -2707,7 +2778,10 @@ export type CherryPickOpts = CheckedOptions<
      * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
      * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`. Git
      * commits the resolved pick itself without them; to commit it with other options, call
-     * `commit()` before continuing.
+     * `commit()` instead, and continue only when picks are still to come (Git refuses `continue`
+     * once none is left). `edit` opens no editor here: type-git runs this with
+     * `core.editor=:` (see `cherryPick()`), so a message is edited only through a `GIT_EDITOR`
+     * passed in `env`.
      */
     continue?: boolean;
     /**
@@ -2715,6 +2789,7 @@ export type CherryPickOpts = CheckedOptions<
      * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come, except
      * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
      * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`.
+     * As with `continue`, `edit` opens no editor unless a `GIT_EDITOR` is passed in `env`.
      */
     skip?: boolean;
     /**
@@ -2999,14 +3074,18 @@ export type RevertOpts = CheckedOptions<
      * `reference` given here apply to the reverts still to come, except where the starting call
      * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
      * given (not `reference`). Git commits the resolved revert itself without them; to commit it
-     * with other options, call `commit()` before continuing.
+     * with other options, call `commit()` instead, and continue only when reverts are still to
+     * come (Git refuses `continue` once none is left). `edit` opens no editor here:
+     * type-git runs this with `core.editor=:` (see `revert()`), so a message is edited only
+     * through a `GIT_EDITOR` passed in `env`.
      */
     continue?: boolean;
     /**
      * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
      * `reference` given here apply to the reverts still to come, except where the starting call
      * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
-     * given (not `reference`).
+     * given (not `reference`). As with `continue`, `edit` opens no editor unless a `GIT_EDITOR`
+     * is passed in `env`.
      */
     skip?: boolean;
     /**

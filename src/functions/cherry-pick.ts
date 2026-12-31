@@ -1,7 +1,8 @@
 import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
-import type { CherryPickOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { CherryPickOpts, SequencerControlOpts, WorktreeRepo } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import {
   EXEC_OPTION_KEYS,
   optionKeys,
@@ -41,18 +42,41 @@ const CHERRY_PICK_OPTION_KEYS = [
  *
  * Wraps: `git cherry-pick`
  *
+ * `continue` runs `git -c core.editor=: cherry-pick --continue`, which commits the resolved step with
+ * the message Git prepared, as when it is saved unchanged in the editor (Git 2.25 opens the
+ * editor for it even without a terminal). `skip` runs with the same option, so `edit` saved by the
+ * starting call opens no editor for the later steps either. A `GIT_EDITOR` passed in the
+ * environment still runs.
+ *
  * @example
  * ```typescript
  * await git.cherryPick(repo, 'abc123');
  * await git.cherryPick(repo, ['abc123', 'def456']);
+ * await git.cherryPick(repo, { continue: true }); // after resolving a conflict
  * ```
  */
-export async function cherryPick(
+export function cherryPick(repo: WorktreeRepo, control: SequencerControlOpts): Promise<void>;
+export function cherryPick(
   repo: WorktreeRepo,
   commits: string | string[],
   options?: CherryPickOpts & ExecOpts,
+): Promise<void>;
+export async function cherryPick(
+  repo: WorktreeRepo,
+  commitsOrControl: string | string[] | SequencerControlOpts,
+  maybeOptions?: CherryPickOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
+  // A control action alone (`cherryPick(repo, { continue: true })`) names no commits.
+  const controlOnly =
+    typeof commitsOrControl === 'object' &&
+    commitsOrControl !== null &&
+    !Array.isArray(commitsOrControl);
+  if (controlOnly && maybeOptions !== undefined) {
+    throw new GitArgumentError('cherryPick: pass the options once, without commits');
+  }
+  const commits = controlOnly ? [] : (commitsOrControl as string | string[]);
+  const options = controlOnly ? (commitsOrControl as CherryPickOpts & ExecOpts) : maybeOptions;
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CHERRY_PICK_OPTION_KEYS);
   const runner = repoRunner.forCall(opts?.env);
@@ -76,7 +100,11 @@ export async function cherryPick(
   await runner.validateMainlineOptions(context, 'cherryPick', opts, {
     signal: opts?.signal,
   });
-  const args = ['cherry-pick'];
+  // --continue commits the resolved pick through an editor for the prepared message (Git 2.25
+  // opens it even without a terminal), and --continue and --skip open one for each later pick
+  // when the sequence was started with --edit; see CONTINUE_WITHOUT_EDITOR.
+  const resumes = opts?.continue === true || opts?.skip === true;
+  const args = [...(resumes ? CONTINUE_WITHOUT_EDITOR : []), 'cherry-pick'];
   if (opts?.abort) {
     args.push('--abort');
   }

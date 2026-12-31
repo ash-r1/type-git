@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { OptionalUndefined } from '../core/option-rules.js';
-import type { CommitOpts, CommitPathStates } from '../core/repo.js';
-import type { commitConstraints } from './commands/commit.js';
+import type { CommitDryRunOpts, CommitOpts, CommitPathStates } from '../core/repo.js';
+import type { commitConstraints, commitDryRunConstraints } from './commands/commit.js';
 import type { Constrained } from './types.js';
 
 type Rule = (typeof commitConstraints)[number];
@@ -76,6 +76,31 @@ type Mismatches<
 
 // The written union accepts exactly the states the expanded rules accept.
 const same: [Mismatches] extends [never] ? true : false = true;
+// commitDryRun() has the same path rules, so CommitDryRunOpts uses the same written union.
+type DryRule = (typeof commitDryRunConstraints)[number];
+type DryMarked<Id extends string> = Untyped<Extract<DryRule, { id: Id }>>;
+type DryExpanded = Constrained<
+  PathFields,
+  [
+    DryMarked<'commitDryRun.include-only-all'>,
+    DryMarked<'commitDryRun.all-pathspec-file'>,
+    DryMarked<'commitDryRun.include-paths'>,
+    DryMarked<'commitDryRun.paths'>,
+    DryMarked<'commitDryRun.pathspecFileNul-pathspecFromFile'>,
+  ]
+>;
+const sameDry: Same<DryExpanded, Expanded> = true;
+const dryMarked: Same<
+  Extract<DryRule, { typedByOptionType: true }>['id'],
+  | 'commitDryRun.include-only-all'
+  | 'commitDryRun.all-pathspec-file'
+  | 'commitDryRun.include-paths'
+  | 'commitDryRun.paths'
+  | 'commitDryRun.pathspecFileNul-pathspecFromFile'
+> = true;
+// @ts-expect-error -- include needs paths or a pathspec file
+const dryNoPaths: CommitDryRunOpts = { include: true };
+const dryAccepted: CommitDryRunOpts = { include: true, paths: ['a'], untrackedFiles: 'no' };
 // Exactly the five path rules are marked.
 const marked: Same<
   MarkedIds,
@@ -115,7 +140,13 @@ const allFile: CommitOpts = { message: 'm', all: true, pathspecFromFile: someFil
 
 describe('CommitPathStates', () => {
   it('is checked by the type checker', () => {
-    expect([same, marked, accepted.length]).toEqual([true, true, 9]);
-    void [noPaths, pathsAll, pathsFile, nulOnly, includeOnly, allFile];
+    expect([same, marked, sameDry, dryMarked, accepted.length]).toEqual([
+      true,
+      true,
+      true,
+      true,
+      9,
+    ]);
+    void [noPaths, pathsAll, pathsFile, nulOnly, includeOnly, allFile, dryNoPaths, dryAccepted];
   });
 });
