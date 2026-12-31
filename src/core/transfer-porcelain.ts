@@ -74,9 +74,11 @@ function oidOrNull(oid: string): string | null {
 }
 
 // `<flag> <old-oid> <new-oid> <local-ref>` (builtin/fetch.c, display_ref_update with
-// DISPLAY_FORMAT_PORCELAIN); a ref name has no space, and the flag itself can be a space.
+// DISPLAY_FORMAT_PORCELAIN); the flag itself can be a space. A ref name has no ASCII space or
+// control character (refs.c, check_refname_component), but other Unicode spaces are allowed.
 const FETCH_LINE =
-  /^([ +*t=!-]) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) (\S+)$/;
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: check_refname_format refuses them.
+  /^([ +*t=!-]) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([^\x00-\x20\x7f]+)$/;
 
 /**
  * The ref lines of `git fetch --porcelain`, in order. Other lines are skipped: Git also prints

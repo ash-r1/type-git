@@ -253,6 +253,22 @@ describe('fetch and push with porcelain', () => {
     ]);
   });
 
+  it('fetch reports a ref whose name holds a non-ASCII space', async (context) => {
+    if (!fetchPorcelain) {
+      context.skip();
+    }
+    const { a, b } = await setup();
+    const head = await commit(a, 'thin\n');
+    await push(a, { remote: 'origin', refspec: 'HEAD:refs/heads/thin\u2009space' });
+    expect(await fetch(b, { porcelain: true })).toEqual([
+      expect.objectContaining({
+        status: 'new',
+        newOid: head,
+        ref: 'refs/remotes/origin/thin\u2009space',
+      }),
+    ]);
+  });
+
   it('fetch with porcelain throws the GitError of an older Git', async (context) => {
     if (fetchPorcelain) {
       context.skip();
