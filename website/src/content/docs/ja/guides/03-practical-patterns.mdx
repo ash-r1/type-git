@@ -165,7 +165,13 @@ try {
 }
 ```
 
-Gitが標準エラーに何も書かないとき、`error.message` は標準出力に `CONFLICT (` で始まる行があればその最初の行（競合したときの `stash pop` など）、なければ、シグナルでGitが止まったときは `Git was stopped by <signal>`、それ以外は `Git exited with code <n>` だけになります。こうしたコマンドは残りの説明も標準出力に書くので、`error.context.stdout` も確かめてください。
+Gitが標準エラーに何も書かないとき、Gitが理由を標準出力に書く場合は `error.message` をそこから取ります。
+
+- `CONFLICT (` で始まる最初の行（競合したときの `stash pop` など）
+- 未解決のパスがある `rebase({ continue: true })` では `You must edit all merge conflicts and then mark them as resolved using git add`
+- コミットするものがない `commit()` では、出力される状態の最後の行（`nothing to commit, working tree clean`、`nothing added to commit but untracked files present ...` など）
+
+それ以外は、シグナルでGitが止まったときは `Git was stopped by <signal>`、理由が何もないときは `Git exited with code <n>` だけになります。こうしたコマンドは残りの説明も標準出力に書くので、`error.context.stdout` も確かめてください。
 
 ### GitErrorの構造
 
