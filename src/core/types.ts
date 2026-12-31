@@ -648,8 +648,9 @@ export class GitError extends Error {
    * The ref lines of a failed `fetch(repo, { porcelain: true })`, read from the error's output
    * without running Git: the lines Git printed for the refs it updated, and for the ones it
    * rejected (`status: 'rejected'`; Git prints no reason for them). Empty for any other error.
-   * After a failed `atomic` fetch, Git updates no ref, although it printed lines for the refs
-   * that would have been updated.
+   * When Git rejects a ref in an `atomic` fetch, it updates none of the refs, although it printed
+   * lines for the ones that would have been updated. A cancelled or killed call may stop after Git
+   * updated its refs, so read the refs themselves to know.
    *
    * @example
    * ```typescript

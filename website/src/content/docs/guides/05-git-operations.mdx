@@ -196,8 +196,9 @@ A rejected push still throws; `pushRejections()` reads the rejected refs from th
 (with full ref names). A fetch that Git rejects for a ref (a non-fast-forward or a tag it would
 clobber) throws too; Git prints no reason for it. When only some refs fail, `pushRefUpdates()`
 and `fetchRefUpdates()` on the error list every ref line, updated and rejected, from the error's
-output without running Git. After a failed `atomic` fetch, Git updates no ref, although it printed
-lines for the refs it would have updated. An `atomic` push is atomic at each push URL: where it
+output without running Git. When Git rejects a ref in an `atomic` fetch, it updates none of the
+refs, although it printed lines for the ones it would have updated; a call that was cancelled or
+killed may stop after Git updated its refs, so read the refs themselves to know. An `atomic` push is atomic at each push URL: where it
 fails, no ref is updated, but the updates at the other URLs stay:
 
 ```typescript
