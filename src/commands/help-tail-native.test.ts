@@ -86,6 +86,16 @@ describe('unknown options after a reached help exit', () => {
       // it reads is reported as such.
       const refused = /unknown (option|switch)/.test(result.stderr);
       expect({ command, tokens, accepted: !refused }).toEqual({ command, tokens, accepted: valid });
+      if (valid) {
+        // The help exit, not some later failure: usage and its exit status, no signal.
+        expect({ command, tokens, signal: result.signal }).toEqual({
+          command,
+          tokens,
+          signal: null,
+        });
+        expect([0, 129]).toContain(result.status);
+        expect(`${result.stdout}${result.stderr}`).toMatch(/^usage: git /m);
+      }
     }
   });
 });

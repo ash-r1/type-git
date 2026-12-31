@@ -71,3 +71,7 @@ command(git, 'bundle create', [
 ]);
 // @ts-expect-error A parent that requires a subcommand does not dispatch one after the marker.
 command(git, 'hook', [['--end-of-options'], { operand: 'list' }, { operand: 'pre-commit' }]);
+// bundle create reads its file first, so a -- right after the marker names the file.
+command(git, 'bundle create', [['--end-of-options'], { operand: '--' }, { operand: 'HEAD' }]);
+// @ts-expect-error After the file, a -- is the revision parser's separator, spelled ['--'].
+command(git, 'bundle create', [['--end-of-options'], { operand: 'b' }, { operand: '--' }]);

@@ -922,7 +922,9 @@ function buildArguments(
         !ended &&
         !parserExited &&
         !helpExited &&
-        spec.options['--end-of-options']?.laterDashDash === 'separator'
+        spec.options['--end-of-options']?.laterDashDash === 'separator' &&
+        // bundle create reads its file before the revision parser, so a first -- is the file.
+        !(spec.options['--end-of-options'].afterOperand === true && operands.length === 0)
       ) {
         throw new GitArgumentError(
           `${command}: Git reads a -- word after --end-of-options as its separator; spell it ["--"]`,

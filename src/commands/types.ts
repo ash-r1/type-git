@@ -3057,7 +3057,10 @@ type AfterKeptEndOfOptions<
   ? H extends { operand: infer V }
     ? Ended extends false
       ? LiteralDashDashMember<V> extends true
-        ? true
+        ? // bundle create reads its file before the revision parser, so a first -- is the file.
+          [Second, SeenOperand] extends [true, false]
+          ? AfterKeptEndOfOptions<R, Ended, Second, true>
+          : true
         : AfterKeptEndOfOptions<R, Ended, Second, true>
       : AfterKeptEndOfOptions<R, Ended, Second, true>
     : H extends readonly ['--']

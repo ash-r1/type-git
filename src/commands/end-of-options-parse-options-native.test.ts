@@ -73,6 +73,8 @@ const CASES: {
   // submodule absorbgitdirs reads its options with parse_options (git-submodule.sh passes them on)
   { command: 'submodule absorbgitdirs', tokens: [E], valid: true },
   { command: 'submodule absorbgitdirs', tokens: [E, { operand: '-x' }], valid: true },
+  // bundle create reads its file first, so a -- right after the marker names the file.
+  { command: 'bundle create', tokens: [E, { operand: '--' }, { operand: 'HEAD' }], valid: true },
   { command: 'mailsplit', tokens: [E], valid: false },
   // A parent that requires a subcommand does not dispatch one after the marker.
   {
