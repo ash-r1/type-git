@@ -94,7 +94,17 @@ const REMOTE_PROGRESS =
  * A line that does not continue the message before it: a line Git prefixes, an empty line, or the
  * `To <url>` of a push.
  */
-const MESSAGE_CONTINUATION_END = /^(?:(?:error|fatal|warning|hint|remote): |To \S|\s*$)/;
+const MESSAGE_CONTINUATION_END =
+  /^(?:(?:error|fatal|warning|hint|remote): |To \S|\s*$|Everything up-to-date$|[A-Z][a-z]+(?: [a-z]+)*: +\d+% )/;
+/** At most this many lines carry a message on (a hook can print many lines on stderr). */
+const MESSAGE_CONTINUATION_LIMIT = 10;
+/**
+ * The closing line of the status `git commit` prints on stdout when there is nothing to commit
+ * (wt-status.c). Only these are taken from stdout: other output there (a diff, file contents) is
+ * not a message.
+ */
+const NOTHING_TO_COMMIT =
+  /^(?:nothing to commit\b|nothing added to commit\b|no changes added to commit\b)/;
 /** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
 const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
 
@@ -1746,7 +1756,7 @@ export class CliRunner {
       const errorIndex = ownLines.findIndex((line) => ERROR_PATTERN.test(line));
       if (errorIndex !== -1 && errorIndex < fatalIndex) {
         const message = errorMessage.trim();
-        return isPushSummary(message, ownLines)
+        return isPushSummary(message, ownLines, result.stdout)
           ? withPushReasons(message, ownLines, result.stdout)
           : message;
       }
@@ -1761,7 +1771,7 @@ export class CliRunner {
 
     if (errorMessage) {
       const message = continuedMessage(ownLines, (line) => ERROR_PATTERN.test(line), errorMessage);
-      return isPushSummary(message, ownLines)
+      return isPushSummary(message, ownLines, result.stdout)
         ? withPushReasons(message, ownLines, result.stdout)
         : message;
     }
@@ -1771,7 +1781,11 @@ export class CliRunner {
     const lines = stderr.split('\n').filter((line) => line.trim() !== '');
     const firstLine = lines.find((line) => !FETCH_REPORT_LINE.test(line));
     if (firstLine) {
-      return continuedMessage(ownLines, (line) => line === firstLine, firstLine.trim());
+      return continuedMessage(
+        ownLines,
+        (line) => line.trim() === firstLine.trim(),
+        firstLine.trim(),
+      );
     }
     // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
     // only on stdout (the pull after the ref lines of its fetch), and so does `rebase --continue`
@@ -1791,10 +1805,14 @@ export class CliRunner {
             .filter((line) => line !== '')
             .at(-1)
         : undefined;
+    const nothingToCommit =
+      lastStdoutLine !== undefined && NOTHING_TO_COMMIT.test(lastStdoutLine)
+        ? lastStdoutLine
+        : undefined;
     return (
       conflict ??
       lines[0] ??
-      lastStdoutLine ??
+      nothingToCommit ??
       (result.signal
         ? `Git was stopped by ${result.signal}`
         : `Git exited with code ${result.exitCode}`)
@@ -1876,7 +1894,8 @@ export class CliRunner {
  * The message Git began on the first of `lines` that `starts` matches, with the lines that carry
  * it on: when that line ends with `:` (a list follows, as `git add` prints the ignored paths) or
  * without closing punctuation (Git wrapped the sentence, as `git rm` does), the lines after it up
- * to one Git prefixes, an empty line or a push's `To <url>`. The first line is trimmed and the
+ * to one Git prefixes, an empty line, a push's `To <url>` or `Everything up-to-date`, or progress
+ * (`Receiving objects: 10% ...`), and at most {@link MESSAGE_CONTINUATION_LIMIT}. The first line is trimmed and the
  * others lose their trailing spaces (a remote pads its lines; a listed path keeps its indent); the
  * lines are joined by line feeds.
  */
@@ -1891,7 +1910,7 @@ function continuedMessage(
     return first;
   }
   const parts = [first];
-  for (const line of lines.slice(index + 1)) {
+  for (const line of lines.slice(index + 1, index + 1 + MESSAGE_CONTINUATION_LIMIT)) {
     if (MESSAGE_CONTINUATION_END.test(line)) {
       break;
     }
@@ -1927,8 +1946,12 @@ function withPushReasons(message: string, lines: readonly string[], stdout: stri
  * with `localizedMessages: true`) an `error:` line after the ` ! [...]` ref status lines, which
  * transport.c prints untranslated.
  */
-function isPushSummary(message: string, lines: readonly string[]): boolean {
+function isPushSummary(message: string, lines: readonly string[], stdout: string): boolean {
   if (PUSH_SUMMARY.test(message)) {
+    return true;
+  }
+  // With --porcelain the ref lines are on stdout, so an `error:` line closes them.
+  if (stdout.split('\n').some((line) => line.startsWith('!\t'))) {
     return true;
   }
   const rejected = lines.findIndex((line) => PUSH_REJECTED_LINE.test(line));

@@ -2002,7 +2002,22 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
     );
   });
 
-  it('takes the last stdout line when Git printed nothing on stderr (git commit)', async () => {
+  it('stops at progress, Everything up-to-date, and ten lines', async () => {
+    expect(
+      await messageOf({
+        stderr: 'fatal: the remote end hung up unexpectedly\nEverything up-to-date\n',
+      }),
+    ).toBe('the remote end hung up unexpectedly');
+    expect(
+      await messageOf({
+        stderr: 'fatal: early EOF\nfatal: index-pack failed\n',
+      }),
+    ).toBe('early EOF');
+    const hook = ['> lint-staged', ...Array.from({ length: 20 }, (_, i) => `line ${i}`)];
+    expect(await messageOf({ stderr: `${hook.join('\n')}\n` })).toBe(hook.slice(0, 11).join('\n'));
+  });
+
+  it('takes the reason commit prints on stdout when Git printed nothing on stderr', async () => {
     expect(
       await messageOf({
         stdout:
@@ -2010,6 +2025,13 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
           'files present (use "git add" to track)\n',
       }),
     ).toBe('nothing added to commit but untracked files present (use "git add" to track)');
+    expect(await messageOf({ stdout: 'nothing to commit, working tree clean\n' })).toBe(
+      'nothing to commit, working tree clean',
+    );
+    // Other stdout (a diff of `diff --exit-code`, file contents) is not a message.
+    expect(await messageOf({ stdout: 'diff --git a/.env b/.env\n+TOKEN=secret\n' })).toBe(
+      'Git exited with code 1',
+    );
     expect(await messageOf({})).toBe('Git exited with code 1');
   });
 });
