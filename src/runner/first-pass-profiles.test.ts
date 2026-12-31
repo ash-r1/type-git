@@ -56,6 +56,33 @@ describe('observed initial parser profiles', () => {
       'HEAD',
     ]);
   });
+  it('keeps rebase --empty registered whichever cherry-pick profile Git selects', async () => {
+    // rebase refuses unknown options in its only pass, so its --empty never becomes a retained
+    // word; `git rebase --empty=drop <upstream>` must run as Git runs it.
+    for (const firstPassEmpty of [false, true]) {
+      expect(
+        commandArguments('rebase', [['--empty', 'drop'], ['-h']], true, {
+          longBits: 64,
+          sizeTBits: 64,
+          firstPassEmpty,
+        }),
+      ).toEqual(['rebase', '--empty=drop', '-h']);
+    }
+    const adapters = createNodeAdapters();
+    adapters.exec.spawn = vi.fn().mockResolvedValue(response(0));
+    await new StrictCommandRunner(new CliRunner(adapters)).runCommand(
+      { type: 'global' },
+      'rebase',
+      [['--empty', 'drop'], { operand: 'HEAD' }],
+      true,
+    );
+    expect(vi.mocked(adapters.exec.spawn).mock.calls.at(-1)![0].argv).toEqual([
+      'git',
+      'rebase',
+      '--empty=drop',
+      'HEAD',
+    ]);
+  });
   it('falls back for an unrelated empty diagnostic instead of selecting an option set', async () => {
     const adapters = createNodeAdapters();
     adapters.exec.spawn = vi

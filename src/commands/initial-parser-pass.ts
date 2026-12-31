@@ -32,12 +32,15 @@ export function initialParserPass(
   onToken?: (token: readonly string[]) => boolean,
   literal?: readonly boolean[],
 ): InitialParserPassResult {
+  // Only a pass that retains unknown options (cherry-pick) can leave a legacy --empty for a
+  // later parser; a pass that refuses unknown options (rebase) always registers it.
+  const keepEmpty = emptyRegistered || exit.unknownOptions === 'error';
   const recognized = new Set(
     exit.firstPassOptions?.filter(
-      (flag) => !exit.flags.includes(flag) && (emptyRegistered || flag !== '--empty'),
+      (flag) => !exit.flags.includes(flag) && (keepEmpty || flag !== '--empty'),
     ),
   );
-  const longNames = exit.firstPassLongNames?.filter((name) => emptyRegistered || name !== 'empty');
+  const longNames = exit.firstPassLongNames?.filter((name) => keepEmpty || name !== 'empty');
   const tokens: string[][] = [];
   const remaining: string[] = [];
   let flags: readonly boolean[] = literal ?? [];
