@@ -29,6 +29,7 @@ const COMMIT_OPTION_KEYS = [
     trailer: true,
     signoff: true,
     cleanup: true,
+    paths: true,
     include: true,
     only: true,
     noPostRewrite: true,

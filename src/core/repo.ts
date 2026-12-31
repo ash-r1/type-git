@@ -414,7 +414,14 @@ export type Commit = {
     email: string;
     timestamp: number;
   };
+  /**
+   * The first paragraph of the message (Git's `%s`), its lines joined with spaces
+   */
   subject: string;
+  /**
+   * The message after the subject paragraph (Git's `%b`), as Git stores it: it ends with a
+   * newline (`'Body\n'`), and is `''` when the message has only a subject
+   */
   body: string;
   /**
    * Refs that decorate this commit, in Git's order. Present only when `log()` ran with
@@ -1599,9 +1606,15 @@ export type CommitOpts = CheckedOptions<
     signoff?: boolean;
     /** How to clean up the commit message */
     cleanup?: 'strip' | 'whitespace' | 'verbatim' | 'scissors' | 'default';
-    /** Before committing, also stage specified paths */
+    /**
+     * Paths to commit, as `git commit -- <paths>`: by default only their current working-tree
+     * contents are committed and other staged changes stay staged (`--only`); with `include`
+     * they are staged on top of the index. Cannot be combined with `all` or `pathspecFromFile`.
+     */
+    paths?: string[];
+    /** Before committing, also stage the given paths (`paths` or `pathspecFromFile`) */
     include?: boolean;
-    /** Commit only specified paths, ignoring staged changes */
+    /** Commit only the given paths (`paths` or `pathspecFromFile`), ignoring staged changes */
     only?: boolean;
     /** Bypass post-rewrite hook */
     noPostRewrite?: boolean;
@@ -2155,6 +2168,13 @@ export type ResetOpts = CheckedOptions<
      * only with `mode: 'mixed'` or no mode
      */
     intentToAdd?: boolean;
+    /**
+     * Paths whose index entries are reset to `target` (HEAD when `target` is left out), as
+     * `git reset [<target>] -- <paths>`; the working tree and HEAD are left alone. Only with
+     * `mode: 'mixed'` or no mode: Git refuses the other modes with paths. Cannot be combined
+     * with `pathspecFromFile`.
+     */
+    paths?: string[];
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
     /**

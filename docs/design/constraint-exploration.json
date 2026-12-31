@@ -2335,6 +2335,12 @@
         "\"scissors\"",
         "\"default\""
       ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "include": [
         "undefined",
         "false",
@@ -2372,9 +2378,9 @@
         "true"
       ]
     },
-    "total": "48201307559424",
-    "accepted": "1782784733184",
-    "nodes": 243,
+    "total": "192805230237696",
+    "accepted": "4662667763712",
+    "nodes": 353,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",
       "commit.fixup-squash": "{\"fixup\":\"\",\"squash\":\"\"}",
@@ -2384,6 +2390,7 @@
       "commit.author-reset": "{\"author\":\"\",\"resetAuthor\":true}",
       "commit.all-pathspec-file": "{\"all\":true,\"pathspecFromFile\":\"\"}",
       "commit.include-paths": "{\"include\":true}",
+      "commit.paths-all": "{\"paths\":[\"\"],\"pathspecFromFile\":\"\"}",
       "commit.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
@@ -3117,6 +3124,12 @@
         "false",
         "true"
       ],
+      "paths": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "pathspecFromFile": [
         "undefined",
         "\"\"",
@@ -3128,11 +3141,13 @@
         "true"
       ]
     },
-    "total": "5832",
-    "accepted": "3528",
-    "nodes": 25,
+    "total": "23328",
+    "accepted": "7920",
+    "nodes": 41,
     "isolatedRuleWitnesses": {
       "reset.intent-to-add-mode": "{\"intentToAdd\":true,\"mode\":\"soft\"}",
+      "reset.paths-mode": "{\"mode\":\"soft\",\"paths\":[\"\"]}",
+      "reset.pathspec": "{\"paths\":[\"\"],\"pathspecFromFile\":\"\"}",
       "reset.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },

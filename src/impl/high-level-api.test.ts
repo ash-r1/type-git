@@ -348,6 +348,43 @@ describe('High-level API', () => {
   });
 
   describe('commit', () => {
+    it('commits only the listed paths, as git commit -- <paths>', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await writeFile(join(repoPath, 'a.txt'), 'a');
+      await writeFile(join(repoPath, 'b.txt'), 'b');
+      await tg.add(repo, ['a.txt', 'b.txt']);
+      await writeFile(join(repoPath, 'a.txt'), 'a2');
+
+      await tg.commit(repo, { message: 'only a', paths: ['a.txt'] });
+      const shown = await tg.raw(repo, ['show', '--name-only', '--format=', 'HEAD']);
+      expect(shown.stdout).toBe('a.txt\n');
+      expect((await tg.raw(repo, ['show', 'HEAD:a.txt'])).stdout).toBe('a2');
+      const staged = await tg.raw(repo, ['diff', '--cached', '--name-only']);
+      expect(staged.stdout).toBe('b.txt\n');
+
+      await writeFile(join(repoPath, 'README.md'), 'changed');
+      await tg.commit(repo, { message: 'include', paths: ['README.md'], include: true });
+      const both = await tg.raw(repo, ['show', '--name-only', '--format=', 'HEAD']);
+      expect(both.stdout).toBe('README.md\nb.txt\n');
+    });
+
+    it('refuses paths with all, an empty path, and include without paths', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await expect(
+        // @ts-expect-error -- Git refuses paths with -a
+        tg.commit(repo, { message: 'm', all: true, paths: ['README.md'] }),
+      ).rejects.toThrow(GitArgumentError);
+      await expect(tg.commit(repo, { message: 'm', paths: [''] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      // @ts-expect-error -- include needs paths or a pathspec file
+      await expect(tg.commit(repo, { message: 'm', include: true, paths: [] })).rejects.toThrow(
+        GitArgumentError,
+      );
+    });
+
     it('refuses authors and dates that Git refuses before running Git', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
@@ -480,6 +517,41 @@ describe('High-level API', () => {
       const head = await tg.raw(repo, ['rev-parse', 'HEAD', 'topic']);
       const [current, topic] = head.stdout.trim().split('\n');
       expect(current).toBe(topic);
+    });
+
+    it('resets only the listed paths in the index, as git reset [<commit>] -- <paths>', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await writeFile(join(repoPath, 'a.txt'), 'a');
+      await writeFile(join(repoPath, 'b.txt'), 'b');
+      await tg.add(repo, ['a.txt', 'b.txt']);
+
+      await tg.reset(repo, undefined, { paths: ['a.txt'] });
+      let staged = await tg.raw(repo, ['diff', '--cached', '--name-only']);
+      expect(staged.stdout).toBe('b.txt\n');
+
+      await tg.raw(repo, ['commit', '-m', 'add b']);
+      await writeFile(join(repoPath, 'README.md'), 'changed');
+      await tg.add(repo, 'README.md');
+      await tg.reset(repo, 'HEAD~1', { paths: ['b.txt', 'README.md'] });
+      staged = await tg.raw(repo, ['diff', '--cached', '--name-status']);
+      expect(staged.stdout).toBe('D\tb.txt\n');
+      expect(await readFile(join(repoPath, 'b.txt'), 'utf8')).toBe('b');
+    });
+
+    it('refuses paths with a mode Git refuses, an empty path, and a pathspec file', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      // @ts-expect-error -- Git refuses a hard reset with paths
+      await expect(tg.reset(repo, 'HEAD', { mode: 'hard', paths: ['README.md'] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(tg.reset(repo, 'HEAD', { paths: [''] })).rejects.toThrow(GitArgumentError);
+      await expect(
+        // @ts-expect-error -- a pathspec file cannot be combined with paths
+        tg.reset(repo, 'HEAD', { pathspecFromFile: 'list.txt', paths: ['README.md'] }),
+      ).rejects.toThrow(GitArgumentError);
+      await expect(tg.reset(repo, 'HEAD', { mode: 'mixed', paths: [] })).resolves.toBeUndefined();
     });
   });
 

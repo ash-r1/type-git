@@ -1,9 +1,10 @@
 import type { CommitLiterals } from '../core/literal-values.js';
 import { checkedBooleanOrNo, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
-import { validateInput, validateOptions } from '../core/option-rules.js';
+import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+import { checkedPathList } from './shared.js';
 
 const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
 
@@ -18,6 +19,7 @@ const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
  * @example
  * ```typescript
  * await git.commit(repo, { message: 'feat: add new feature' });
+ * await git.commit(repo, { message: 'fix: only this file', paths: ['src/a.ts'] });
  * ```
  *
  * A literal `author`, `date` or `fixup` that Git refuses in every repository is a type error (see
@@ -172,6 +174,13 @@ export async function commit(
 
   if (opts?.allowEmptyMessage) {
     args.push('--allow-empty-message');
+  }
+
+  const paths = opts?.paths === undefined ? [] : checkedPathList('commit', 'paths', opts.paths);
+  if (paths.length > 0) {
+    // Every listed path reaches parse_pathspec, which refuses an empty one.
+    validatePathInput('commit', [...paths], opts);
+    args.push('--', ...paths);
   }
 
   const result = await runner.runOrThrow(context, args, {
