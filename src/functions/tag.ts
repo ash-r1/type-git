@@ -1,6 +1,7 @@
 import {
   checkedNewTagName,
   checkedOperand,
+  checkedOperands,
   checkedOptionValue,
   checkedRefSortKey,
   checkedRevision,
@@ -146,20 +147,30 @@ export async function tagCreate(
 }
 
 /**
- * Delete a tag
+ * Delete tags
  *
- * Wraps: `git tag -d <name>`
+ * Wraps: `git tag -d <name>...` (one call for every name)
+ *
+ * When some names are not tags, Git still deletes the others, reports "tag '<name>' not found."
+ * for each missing one and exits 1, so the call throws a `GitError` after the deletions. A name
+ * given twice is passed once: Git 2.25 reports the second as not found, and later releases delete
+ * none of the names ("multiple updates for ref"). An empty list runs `git tag -d` with no name,
+ * which deletes nothing.
  */
-export async function tagDelete(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
+export async function tagDelete(
+  repo: Repo,
+  name: string | string[],
+  opts?: ExecOpts,
+): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
-  await runner.runOrThrow(
-    context,
-    ['tag', '-d', checkedTagName('tagDelete', 'name', checkedOperand('tagDelete', 'name', name))],
-    {
-      signal: opts?.signal,
-    },
+  const names = typeof name === 'string' ? [name] : checkedOperands('tagDelete', 'name', name);
+  const checked = [...new Set(names)].map((tag) =>
+    checkedTagName('tagDelete', 'name', checkedOperand('tagDelete', 'name', tag)),
   );
+  await runner.runOrThrow(context, ['tag', '-d', ...checked], {
+    signal: opts?.signal,
+  });
 }
 
 const TAG_FIELDS = [
@@ -183,7 +194,7 @@ const TAG_FIELDS = [
  * Wraps: `git for-each-ref --format=... refs/tags/<name>` (one call). `object` is the object the
  * tag names (for an annotated tag, the object its tag object points to), `objectType` its type and
  * `peeled` the first object that is not a tag. `message` is the tag
- * object's message as `%(contents)` prints it (Git leaves out leading blank lines), without its
+ * object's message as `%(contents)` prints it (Git leaves out leading blank lines), with its
  * closing line ending and without the signature of a signed tag, which is `signature`
  * (`%(contents:signature)`); signatures are not verified.
  *
@@ -249,8 +260,8 @@ export async function tagShow(
       ...(peeledType && peeledType !== 'tag' ? { peeled: peeledName ?? '' } : {}),
       commit: target ?? '',
       annotated: true,
-      // Only the closing line ending is removed: the message can start or end with whitespace.
-      message: message?.replace(/\r?\n$/, '') || undefined,
+      // As Git stores it, closing line ending included (as Commit.body keeps it).
+      message: message || undefined,
       ...(signature ? { signature } : {}),
       tagger:
         tagger && Number.isFinite(seconds)

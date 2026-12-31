@@ -2490,8 +2490,8 @@ export type TagInfo = {
    */
   commit: string;
   /**
-   * The tag message as Git stores it, without the signature of a signed tag and with the closing
-   * line ending removed
+   * The tag message as Git stores it, closing line ending included (`'Release 1.0\n'`, as
+   * `Commit.body` keeps it), without the signature of a signed tag
    */
   message?: string;
   /**
@@ -3404,31 +3404,48 @@ export type SubmoduleSetBranchOpts<Branch extends string = string> = {
 };
 
 /**
- * One line of `git submodule status`. The state and the commit are split off; the rest of the line
- * is kept as Git printed it, because Git prints the path unquoted and a describe name can hold
- * spaces and ` (`, so the two cannot always be told apart.
+ * One line of `git submodule status`: the state, the commit, the path and, for a checked-out
+ * submodule, the describe name Git prints after it.
+ *
+ * Git prints `<path> (<describe>)` without quoting either part, so the two are split at the last
+ * ` (` of a line that ends with `)`. That is exact unless the describe name itself holds ` (`
+ * (only the name inside a tag object can, as `git describe` prints that name and a ref name
+ * cannot hold a space), or Git found no name at all (it then prints the path alone) and the path
+ * ends with ` (...)`. Git 2.25 lists a submodule that is initialized but not checked out (its
+ * directory empty) as current with no name, so on that release a path ending with ` (...)` is
+ * misread there; Git 2.26 and later list such a submodule as `uninitialized`.
  */
 export type SubmoduleInfo =
   | {
       /**
-       * State from the line's first character: `current` (space), `modified` (`+`, the
-       * checked-out commit differs from the recorded one) or `uninitialized` (`-`)
+       * State from the line's first character: `current` (space) or `modified` (`+`, the
+       * checked-out commit differs from the recorded one)
        */
-      state: Exclude<SubmoduleState, 'conflict'>;
-      /** Commit Git prints: the checked-out commit, or the recorded one when not initialized */
+      state: 'current' | 'modified';
+      /** The checked-out commit */
       commit: string;
+      /** The path, relative to the repository handle's directory, as Git prints it */
+      path: string;
       /**
-       * The rest of the line as Git printed it: the path, relative to the repository handle's
-       * directory, followed for a checked-out submodule by ` (<describe>)`. For `uninitialized`
-       * Git prints the path alone.
+       * The name `git describe` gives the checked-out commit (`git describe`, then `--tags`,
+       * `--contains` and `--all --always`), such as `v1.0-2-g1a2b3c4` or `heads/main`; absent
+       * when Git found none
        */
-      pathAndDescribe: string;
+      describe?: string;
+    }
+  | {
+      /** The submodule is not initialized (`-`) */
+      state: 'uninitialized';
+      /** The commit recorded in the superproject */
+      commit: string;
+      /** The path, relative to the repository handle's directory, as Git prints it */
+      path: string;
     }
   | {
       /** The gitlink has merge conflicts (`U`); Git prints no commit for it */
       state: 'conflict';
-      /** The rest of the line as Git printed it, which for this state is the path alone */
-      pathAndDescribe: string;
+      /** The path, relative to the repository handle's directory, as Git prints it */
+      path: string;
     };
 
 /** The state `git submodule status` shows in a line's first character */
@@ -4418,12 +4435,50 @@ export type HasDiffOpts = {
 export type RemoteUrlOpts = {
   /** Target push URL instead of fetch URL */
   push?: boolean | undefined;
-};
+} & (
+  | {
+      /**
+       * Add `url` as one more URL (`--add`) instead of replacing the URL. With `push`, the remote
+       * then pushes to every push URL.
+       */
+      add?: boolean | undefined;
+      delete?: false | undefined;
+      oldUrl?: undefined;
+    }
+  | {
+      /**
+       * Remove every URL that matches `url`, read as a POSIX extended regular expression
+       * (`--delete`), such as `'example\\.com'`. Git fails with "could not unset" when none
+       * matches, and refuses to remove every fetch URL ("Will not delete all non-push URLs").
+       * With `push` it removes push URLs, all of them too (Git then pushes to the fetch URL).
+       */
+      delete?: boolean | undefined;
+      add?: false | undefined;
+      oldUrl?: undefined;
+    }
+  | {
+      add?: false | undefined;
+      delete?: false | undefined;
+      /**
+       * Replace only the URL that matches this POSIX extended regular expression
+       * (`set-url <name> <url> <oldUrl>`); Git fails with "No such URL found" when none matches,
+       * and with "could not set" when several do. Without it, Git replaces the URL, and fails
+       * ("could not set") when the remote has several: pass `oldUrl` to choose one.
+       */
+      oldUrl?: string | undefined;
+    }
+);
 
 /**
  * Options for `remote.getUrl()`
  */
-export type RemoteGetUrlOpts = RemoteUrlOpts & {
+export type RemoteGetUrlOpts = {
+  /** Read the push URLs (the fetch URL when there is no push URL) instead of the fetch URLs */
+  push?: boolean | undefined;
+  /**
+   * Return every URL as an array (`--all`), in configuration order, instead of the first one.
+   */
+  all?: boolean | undefined;
   /**
    * Return `undefined` instead of throwing when the remote is not configured in this repository's
    * configuration (Git exits with 2 and `No such remote`). A remote defined only in the global or

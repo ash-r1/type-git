@@ -326,7 +326,7 @@ describe.skipIf(process.platform !== 'linux')('file names that are not valid UTF
       ]),
     );
     expect(await tg.submoduleList(top)).toEqual([
-      { state: 'uninitialized', commit: head, pathAndDescribe: Q_CAFE },
+      { state: 'uninitialized', commit: head, path: Q_CAFE },
     ]);
   });
 

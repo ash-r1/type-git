@@ -715,7 +715,7 @@ describe('High-level API', () => {
       const info = await tg.tagShow(repo, 'v1.0.0');
 
       expect(info?.annotated).toBe(true);
-      expect(info?.message).toBe('Release 1.0.0');
+      expect(info?.message).toBe('Release 1.0.0\n');
     });
 
     it('should delete a tag', async () => {

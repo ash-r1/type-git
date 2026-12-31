@@ -23,7 +23,27 @@ export async function checkMissingLookupTypes(repo: WorktreeRepo): Promise<void>
     string | undefined
   >();
   const opts = {} as RemoteGetUrlOpts;
-  expectTypeOf(await tg.remoteGetUrl(repo, 'origin', opts)).toEqualTypeOf<string | undefined>();
+  expectTypeOf(await tg.remoteGetUrl(repo, 'origin', opts)).toEqualTypeOf<
+    string | string[] | undefined
+  >();
+  // all: true reads every URL.
+  expectTypeOf(await tg.remoteGetUrl(repo, 'origin', { all: true })).toEqualTypeOf<string[]>();
+  expectTypeOf(
+    await tg.remoteGetUrl(repo, 'origin', { all: true, allowMissing: true }),
+  ).toEqualTypeOf<string[] | undefined>();
+  expectTypeOf(
+    await tg.remoteGetUrl(repo, 'origin', { all: true, allowMissing: flag }),
+  ).toEqualTypeOf<string[] | undefined>();
+  // A computed add or delete flag compiles; both together, or oldUrl with either, do not.
+  await tg.remoteSetUrl(repo, 'origin', 'u', { add: flag, push: true });
+  await tg.remoteSetUrl(repo, 'origin', 'u', { delete: flag });
+  // @ts-expect-error Git refuses --add with --delete.
+  await tg.remoteSetUrl(repo, 'origin', 'u', { add: flag, delete: flag });
+  // @ts-expect-error Git takes no old URL with --add.
+  await tg.remoteSetUrl(repo, 'origin', 'u', { add: true, oldUrl: 'x' });
+  expectTypeOf(
+    await tg.remoteGetUrl(repo, 'origin', { all: false, allowMissing: flag }),
+  ).toEqualTypeOf<string | undefined>();
   // @ts-expect-error allowMissing is a boolean.
   await tg.remoteGetUrl(repo, 'origin', { allowMissing: 'yes' });
 }
